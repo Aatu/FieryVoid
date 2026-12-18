@@ -653,7 +653,7 @@ class AIView
        stripForJson - and some have a default here that means nothing (Weapon::$specialArcs is
        true on every weapon). So: a public property is read as it is; anything else counts only
        if the weapon's payload carries it. */
-    private function flag(Weapon $weapon, string $name): int|bool|array|null
+    private function flag(Weapon $weapon, string $name): mixed // any weapon property (smoke batch 24: a string flightExclusiveGroup)
     {
         $key = spl_object_id($weapon);
         if (!isset($this->sent[$key])) $this->sent[$key] = array(get_object_vars($weapon), null);

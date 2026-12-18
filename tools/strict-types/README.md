@@ -143,3 +143,19 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
 - `SITE_HINTS` (assign.php): hand-judged write sites, "file:line:prop" => receiver class (`recv`, null for a stdClass),
   stored kinds (`kinds`) or `keep` (cannot change the kind), with a one-line `why`. A hint whose site moved is listed
   by apply.php as stale.
+
+## Batch 24: parameter inference from call sites
+
+- A method with NO evidence gets a parameter type from its call sites (StAssign::inferParam, used by paramPlan): every
+  site that can reach it is resolved (assign.php's resolution: overrides for `$obj->m()` / `static::`, unknown
+  receivers by name) and the argument at that position is certain at every site (certainKinds); the type is the union,
+  plus the default's kind (a null default makes it nullable). The family rules are paramPlan's: a child joins its
+  nearest ancestor's kinds, a typed descendant must take every member.
+- Left untyped: constructors and magic methods (`new $class` builds ships, terrain and criticals by name), a name
+  that is any string literal in the code or `Class::name` (callbacks, call_user_func, `self::$method()`), a name
+  called or quoted in PHP outside source/server, a name some call could not resolve, unpacked / named / missing
+  arguments, a method with no call site; and a touch-test veto: touched.json shows the base tree ran the method fine
+  with a kind the type would not take (check only, never evidence).
+- Repeat the apply run until it writes 0 (a typed parameter makes its callees' arguments certain); then `--check`,
+  strip + re-apply while it is not 0, and touchcheck. `ST_NO_PARAM_INFER=1` turns it off; `ST_PARAM_INFER_LIST=<file>`
+  lists the inferred ones; the skip reasons are printed per run.

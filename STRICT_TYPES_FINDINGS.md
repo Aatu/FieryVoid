@@ -580,3 +580,38 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   AIView.php:3009 foreach target (63); `$defaultShots` int|float sites (customSW 130/206/330, pulse 29, gravitic 56:
   the family would need int|float, 51); InterceptModel.php:177 (50). Params (78.9%) are the far lever left: 2,613
   never-ran methods stay untyped by policy.
+
+## Batch 24: $fireControl typed (no rename), parameter inference from call sites
+
+- `$fireControl` is ONE meaning: Ammo's is Weapon's per-size array (fighters, mediums, capitals), copied from the
+  launcher. No rename, wire format untouched (nothing on aava-php-base-casts changed, base.sh REF stays c2eec12eb).
+  What differed: Ammo / MissileFB / SWFtrMissile `__construct` took `int|float|array|null $fireControl` (evidence:
+  array|null only). The int|float came from a tool bug: StAssign::varKinds joined an untyped parameter's ANCESTORS'
+  evidence by position also for constructors (MissileFY's untyped `$fireControl`, position 2, picked up Ammo's
+  `$powerReq` and Weapon's position 2). Constructors no longer join (as apply.php's paramPlan already did); the three
+  params are now `?array`; SITE_HINT ammo.php:32 (inside `if ($fireControl != null)`: never null). Result: 596
+  declarations `array $fireControl` (+5 `?int $endArc` that followed). Five suites green on both trees.
+- Parameter inference (README "Batch 24"): a method with no evidence gets a param type when every call site that can
+  reach it resolves and its argument there is certain (certainKinds). 884 params inferred over 7 apply runs (681 on
+  the first, chaining to 0); untyped params 5,922 -> 5,024. Skip reasons (last run, per param): uncertain argument
+  2,333, constructor or magic method 848, named in a string literal 391, called outside source/server 214, no call
+  site 131, unresolved call site 53, touch-test veto 34, only defaults 8, missing argument 4.
+- The first apply gave 24 touchcheck contradictions (made-up touch arguments: bool <- int, BaseShip <- array, ...).
+  Rule tightened: a touch-test veto (check only, never evidence): an inferred type is dropped when touched.json shows
+  the base tree ran fine with a kind it does not take (34 vetoed). Then 36 params / 2 returns / 10 properties
+  downstream failed `--check` (callers now typed `?int` etc.); strip + re-apply, 3 rounds, to `--check` 0.
+- touch: TrekShieldFtr::doProtect now throws a TypeError on its made-up `$target` array (the base threw on it too,
+  after changing state); added to touch/accepted.json with why. Nothing re-recorded.
+- SITE_HINTS are line-keyed: ShipClasses.php:1191 moved to 1192 (a grouped `$forwardDefense, $sideDefense` was split)
+  and the hint was updated by hand. A stale hint is reported by apply.php ("no write matches").
+- Gates: five suites green (typed; base after task 1), ai-driver 0 not ok, `php -l` clean, `--check` 0, touchcheck 0
+  over 1,892 targets, static ship generation (to /tmp) 92 files, no warnings.
+- Smoke (48 games, 995000+): 1 typing error, not from this batch: AIView::flag() `int|bool|array|null` (evidence) got
+  the string `flightExclusiveGroup` of the Mapmaker probes (a game with Walkers of Sigma-957 fighters). It returns
+  any weapon property: now `mixed` by hand, on ST_SKIP.
+- Counts: params 5,922 -> 5,024 untyped (78.9% -> 82.1% typed), returns 1,084 -> 1,084 (91.2%), properties
+  1,750 -> 1,139 (87.6% -> 91.9%).
+- Next: the batch-23 small blocker sites (plasma.php:2100 `$guns` 83, `$shots` firing.php:199 / gravitic.php:1611 64,
+  AIView.php:3009 63, weapon.php:3696 `$shots` 61, `$defaultShots` int|float 51) are still open. Params: 2,333 never-ran
+  params have an uncertain argument at some site (locals, array reads, other receivers): widening certainKinds to
+  locals with one certain assignment would be the next lever; 848 are constructors/magic (left by design).
