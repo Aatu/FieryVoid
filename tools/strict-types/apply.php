@@ -1,0 +1,325 @@
+<?php
+/* Writes native types into the real source from the recorder's evidence (coercive mode: no declare(strict_types)).
+ *
+ *   php apply.php <repo root> <types.json> [--dry] [--report <file>] <file or dir under source/server> ...
+ *
+ * Only the given files are edited; the whole of source/server is read to find every override and redeclaration.
+ * Text edits at the type positions only (everything else byte-identical). The rules (README.md):
+ *   - a type comes from observed values only (numeric strings are strings; a float makes it int|float; null makes
+ *     it nullable; objects are lifted to the root class of their hierarchy); more than 3 members, or an unknown
+ *     kind of value, leaves the member untyped;
+ *   - parameters: the method's own calls AND every ancestor declaration must have evidence and be edited in the
+ *     same run (a parent left untyped would make a typed child narrower, a fatal error); each declaration gets the
+ *     union of its own and its ancestors' evidence, so children are never narrower than parents;
+ *   - returns: the method and every override below it must have evidence (or all be void); each gets the union of
+ *     its subtree, so children are never wider; a body that can end without a return value is not typed;
+ *     literal return values in the bodies (return null; return false;) are added even when not observed;
+ *     void when no declaration in the subtree returns a value;
+ *   - properties: every redeclaration in the hierarchy gets the same type; all must be observed and edited in the
+ *     same run; a declaration without a default gets `= null` and a nullable type (same value as before);
+ *   - by-reference and variadic parameters, defaults that are not literals, and members already typed are left alone.
+ */
+require __DIR__ . '/lib.php';
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
+
+$args = array_slice($argv, 1);
+$repo = realpath(array_shift($args));
+$db = json_decode(file_get_contents(array_shift($args)), true);
+$dry = false; $reportFile = null; $targets = [];
+for ($i = 0; $i < count($args); $i++) {
+    if ($args[$i] === '--dry') $dry = true;
+    elseif ($args[$i] === '--report') $reportFile = $args[++$i];
+    else $targets[] = realpath($args[$i]);
+}
+$isTarget = function (string $file) use ($targets): bool {
+    foreach ($targets as $t) if ($file === $t || str_starts_with($file, $t . '/')) return true;
+    return false;
+};
+
+/* ---- read everything ---- */
+$classes = []; // lc name => [name, parent lc, file, methods lc => [node, key], props => [name => node]]
+$files = [];   // file => [src, tokens]
+$funcs = [];   // global functions: [file, node, key]
+foreach (stServerFiles($repo) as $file) {
+    $src = file_get_contents($file);
+    try { $ast = stParser()->parse($src); } catch (Throwable $e) { continue; }
+    $files[$file] = [$src, stParser()->getTokens()];
+    $walk = function ($n) use (&$walk, &$classes, &$funcs, $file) {
+        if (is_array($n)) { foreach ($n as $x) $walk($x); return; }
+        if (!$n instanceof Node) return;
+        if ($n instanceof Stmt\ClassLike && $n->name !== null) {
+            $lc = strtolower($n->name->toString());
+            if (isset($classes[$lc])) return; // duplicate class name (an _old copy): the first wins, as in the classmap
+            $c = ['name' => $n->name->toString(), 'parent' => null, 'file' => $file, 'iface' => !$n instanceof Stmt\Class_,
+                  'ext' => [], 'methods' => [], 'props' => []];
+            if ($n instanceof Stmt\Class_) {
+                if ($n->extends) $c['parent'] = strtolower($n->extends->toString());
+                foreach ($n->implements as $i) $c['ext'][] = $i->toString();
+            }
+            foreach ($n->getMethods() as $m) $c['methods'][strtolower($m->name->toString())] = [$m, stKey($n, $m)];
+            foreach ($n->getProperties() as $p) foreach ($p->props as $item) $c['props'][$item->name->toString()] = $p;
+            $classes[$lc] = $c;
+            return;
+        }
+        if ($n instanceof Stmt\Function_) { $funcs[] = [$file, $n, stKey(null, $n)]; return; }
+        foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
+    };
+    $walk($ast);
+}
+$children = [];
+foreach ($classes as $lc => $c) if ($c['parent'] !== null) $children[$c['parent']][] = $lc;
+
+function ancestors(array $classes, string $lc): array
+{
+    $out = [];
+    while (($p = $classes[$lc]['parent'] ?? null) !== null && isset($classes[$p])) { $out[] = $p; $lc = $p; }
+    return $out;
+}
+function descendants(array $children, string $lc): array
+{
+    $out = [];
+    foreach ($children[$lc] ?? [] as $c) { $out[] = $c; array_push($out, ...descendants($children, $c)); }
+    return $out;
+}
+/** True when $lc or an ancestor extends/implements something outside source/server that has $method / is unknown. */
+function externalHas(array $classes, string $lc, string $method): bool
+{
+    foreach (array_merge([$lc], ancestors($classes, $lc)) as $a) {
+        $c = $classes[$a];
+        if ($c['parent'] !== null && !isset($classes[$c['parent']])) {
+            if (!class_exists($c['parent']) || method_exists($c['parent'], $method)) return true;
+        }
+        foreach ($c['ext'] as $i) {
+            if (isset($classes[strtolower($i)])) return true; // own interfaces: their declarations are untyped, keep away
+            if (!interface_exists($i) || method_exists($i, $method)) return true;
+        }
+    }
+    return false;
+}
+function rootClass(array $classes, string $name): string
+{
+    $lc = strtolower($name);
+    if (!isset($classes[$lc])) return $name;
+    $anc = ancestors($classes, $lc);
+    return $classes[$anc ? end($anc) : $lc]['name'];
+}
+
+/** Native type for a set of observed kinds, or null when it cannot be typed. */
+function typeFor(array $classes, array $kinds): ?string
+{
+    $nullable = isset($kinds['null']);
+    unset($kinds['null']);
+    if (!$kinds) return null;
+    $m = [];
+    foreach (array_keys($kinds) as $k) {
+        switch ($k) {
+            case 'int': $m['int'] = 1; break;
+            case 'float': $m['int'] = 1; $m['float'] = 1; break;
+            case 'string': case 'numstr': $m['string'] = 1; break;
+            case 'bool': $m['bool'] = 1; break;
+            case 'array': $m['array'] = 1; break;
+            case 'other': return null;
+            default: $m['~' . rootClass($classes, $k)] = 1;
+        }
+    }
+    if (count($m) > 3) return null;
+    $order = ['int' => 0, 'float' => 1, 'string' => 2, 'bool' => 3, 'array' => 4];
+    $names = array_keys($m);
+    usort($names, fn($a, $b) => [$order[$a] ?? 9, $a] <=> [$order[$b] ?? 9, $b]);
+    $names = array_map(fn($n) => ltrim($n, '~'), $names);
+    if ($nullable) return count($names) === 1 ? '?' . $names[0] : implode('|', $names) . '|null';
+    return implode('|', $names);
+}
+
+/** Kind of a default value expression, or false when it is not a literal. */
+function defaultKind(?Expr $e)
+{
+    if ($e === null) return null;
+    if ($e instanceof Node\Scalar\Int_) return 'int';
+    if ($e instanceof Node\Scalar\Float_) return 'float';
+    if ($e instanceof Node\Scalar\String_) return is_numeric($e->value) ? 'numstr' : 'string';
+    if ($e instanceof Expr\Array_) return 'array';
+    if ($e instanceof Expr\UnaryMinus) return defaultKind($e->expr);
+    if ($e instanceof Expr\ConstFetch) {
+        $n = strtolower($e->name->toString());
+        if ($n === 'null') return 'null';
+        if ($n === 'true' || $n === 'false') return 'bool';
+    }
+    return false;
+}
+
+/** True when the statement list always ends in return/throw/exit. */
+function terminates(array $stmts): bool
+{
+    $last = end($stmts);
+    if (!$last) return false;
+    if ($last instanceof Stmt\Return_) return true;
+    if ($last instanceof Stmt\Expression && ($last->expr instanceof Expr\Throw_ || $last->expr instanceof Expr\Exit_)) return true;
+    if ($last instanceof Stmt\If_) {
+        if (!$last->else || !terminates($last->stmts) || !terminates($last->else->stmts)) return false;
+        foreach ($last->elseifs as $ei) if (!terminates($ei->stmts)) return false;
+        return true;
+    }
+    return false;
+}
+
+$fev = $db['functions'];
+$pev = $db['properties'];
+
+/* ---- per method: what each declaration could take on its own ---- */
+$decl = []; // "lc::mlc" => info
+foreach ($classes as $lc => $c) {
+    foreach ($c['methods'] as $mlc => [$m, $key]) {
+        $ev = $fev[$key] ?? null;
+        $returns = stOwnReturns($m, $hasYield);
+        $valueReturns = array_filter($returns, fn($r) => $r->expr !== null);
+        $decl["$lc::$mlc"] = [
+            'class' => $lc, 'node' => $m, 'file' => $c['file'], 'ev' => $ev, 'iface' => $c['iface'],
+            'abstract' => $m->stmts === null, 'external' => externalHas($classes, $lc, $mlc),
+            'void' => !$valueReturns && !$hasYield && !$m->byRef && $m->stmts !== null,
+            'retOk' => $m->stmts !== null && !$hasYield && !$m->byRef && count($valueReturns) === count($returns) && terminates($m->stmts),
+        ];
+    }
+}
+$declOf = fn(string $lc, string $mlc) => $decl["$lc::$mlc"] ?? null;
+
+/* Return type of a declaration: [type, kinds] or false. Typed only when every override below it is typed too
+   (each with the union of its own subtree, so a child is never wider than its parent). */
+$retMemo = [];
+$retPlan = function (string $id) use (&$retPlan, &$retMemo, $decl, $declOf, $classes, $children, $isTarget) {
+    if (array_key_exists($id, $retMemo)) return $retMemo[$id] === false ? false : $retMemo[$id][0];
+    $retMemo[$id] = false; // no cycles in a class tree, but be safe
+    $d = $decl[$id];
+    [$lc, $mlc] = explode('::', $id);
+    if ($d['node']->returnType !== null || in_array($mlc, ['__construct', '__destruct', '__clone'], true)
+        || !$isTarget($d['file']) || $d['abstract'] || $d['iface'] || $d['external']) return false;
+    $kinds = []; $voids = 0; $n = 0;
+    foreach ($children[$lc] ?? [] as $child) {
+        // the nearest overrides below: walk down until a class declares it
+        $stack = [$child];
+        while ($stack) {
+            $c = array_pop($stack);
+            if ($declOf($c, $mlc) !== null) {
+                if ($retPlan("$c::$mlc") === false) return false;
+                [$t, $k] = $retMemo["$c::$mlc"];
+                $n++;
+                if ($t === 'void') $voids++; else $kinds += $k;
+            } else {
+                foreach ($children[$c] ?? [] as $cc) $stack[] = $cc;
+            }
+        }
+    }
+    if ($d['void']) {
+        if ($voids !== $n) return false;
+        $retMemo[$id] = ['void', []];
+        return 'void';
+    }
+    if ($voids || !$d['retOk'] || empty($d['ev']['return'])) return false;
+    foreach ($d['ev']['return'] as $k => $c) $kinds[$k] = 1;
+    foreach (stOwnReturns($d['node']) as $r) { // literal returns on paths the tests did not take (return null; ...)
+        $lk = defaultKind($r->expr);
+        if ($lk !== false && $lk !== null) $kinds[$lk] = 1;
+    }
+    $type = typeFor($classes, $kinds);
+    if ($type === null) return false;
+    $retMemo[$id] = [$type, $kinds];
+    return $type;
+};
+
+$edits = []; // file => [[pos, len, text]]
+$stats = ['params' => 0, 'returns' => 0, 'void' => 0, 'props' => 0];
+$report = [];
+$noReturnType = ['__construct', '__destruct', '__clone'];
+
+foreach ($decl as $id => $d) {
+    if (!$isTarget($d['file']) || $d['iface'] || $d['abstract'] || $d['external']) continue;
+    [$lc, $mlc] = explode('::', $id);
+    $m = $d['node'];
+    $tokens = $files[$d['file']][1];
+    $anc = array_values(array_filter(array_map(fn($a) => $declOf($a, $mlc), ancestors($classes, $lc))));
+    $desc = array_values(array_filter(array_map(fn($a) => $declOf($a, $mlc), descendants($children, $lc))));
+
+    /* parameters */
+    if ($d['ev'] !== null) {
+        foreach ($m->params as $i => $p) {
+            if ($p->type !== null || $p->byRef || $p->variadic) continue;
+            $dk = defaultKind($p->default);
+            if ($dk === false) continue;
+            $kinds = $d['ev']['params'][$i] ?? [];
+            $ok = (bool)$kinds;
+            foreach ($anc as $a) {
+                $ap = $a['node']->params[$i] ?? null;
+                if (!$isTarget($a['file']) || $a['ev'] === null || $a['abstract'] || $a['iface'] || $a['external']
+                    || $ap === null || $ap->type !== null || $ap->byRef || $ap->variadic || defaultKind($ap->default) === false
+                    || empty($a['ev']['params'][$i])) { $ok = false; break; }
+                foreach ($a['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
+                if (($adk = defaultKind($ap->default)) !== null) $kinds[$adk] = 1;
+            }
+            if (!$ok) continue;
+            if ($dk !== null) $kinds[$dk] = 1;
+            $t = typeFor($classes, $kinds);
+            if ($t === null) continue;
+            $edits[$d['file']][] = [$p->getStartFilePos(), 0, $t . ' '];
+            $stats['params']++;
+            $report[] = "param  {$d['node']->name}@{$classes[$lc]['name']} \${$p->var->name}: $t";
+        }
+    }
+
+    /* return type */
+    if ($m->returnType !== null || in_array($mlc, $noReturnType, true)) continue;
+    $type = $retPlan($id);
+    if ($type === false) continue;
+    $edits[$d['file']][] = [stParamsClose($tokens, $m) + 1, 0, ': ' . $type];
+    $stats[$type === 'void' ? 'void' : 'returns']++;
+    $report[] = "return {$m->name}@{$classes[$lc]['name']}: $type";
+}
+
+/* properties */
+foreach ($classes as $lc => $c) {
+    if (!$isTarget($c['file'])) continue;
+    foreach ($c['props'] as $name => $p) {
+        if ($p->type !== null || $p->isStatic() || count($p->props) !== 1) continue;
+        $family = [];
+        $anc = ancestors($classes, $lc);
+        $root = $anc ? end($anc) : $lc; // the whole hierarchy: siblings' redeclarations must match the parent's type too
+        foreach (array_merge([$root], descendants($children, $root)) as $a) {
+            if (isset($classes[$a]['props'][$name])) $family[$a] = $classes[$a]['props'][$name];
+        }
+        $kinds = []; $ok = true;
+        foreach ($family as $a => $fp) {
+            $ev = $pev[$classes[$a]['name'] . '::$' . $name] ?? null;
+            if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $fp->isStatic() || count($fp->props) !== 1) { $ok = false; break; }
+            $dk = defaultKind($fp->props[0]->default);
+            if ($dk === false) { $ok = false; break; }
+            $kinds[$dk ?? 'null'] = 1;
+            foreach ($ev as $k => $n) $kinds[$k] = 1;
+        }
+        if (!$ok || !isset($family[$lc])) continue;
+        $t = typeFor($classes, $kinds);
+        if ($t === null) continue;
+        $item = $p->props[0];
+        $edits[$c['file']][] = [$item->getStartFilePos(), 0, $t . ' '];
+        if ($item->default === null) $edits[$c['file']][] = [$item->getEndFilePos() + 1, 0, ' = null'];
+        $stats['props']++;
+        $report[] = "prop   {$c['name']}::\$$name: $t";
+    }
+}
+
+/* ---- evidence coverage of the targets ---- */
+$members = 0; $withEv = 0;
+foreach ($decl as $d) {
+    if (!$isTarget($d['file']) || $d['abstract']) continue;
+    $members++;
+    if ($d['ev'] !== null) $withEv++;
+}
+
+foreach ($edits as $file => $e) {
+    $new = stApplyEdits($files[$file][0], $e);
+    if (!$dry) file_put_contents($file, $new);
+}
+if ($reportFile) file_put_contents($reportFile, implode("\n", $report) . "\n");
+printf("%d of %d methods in the targets were called by the tests; typed %d params, %d returns, %d void, %d properties%s\n",
+    $withEv, $members, $stats['params'], $stats['returns'], $stats['void'], $stats['props'], $dry ? ' (dry run)' : '');

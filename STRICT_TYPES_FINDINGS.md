@@ -64,3 +64,18 @@ Progress is counted by `php scripts/untyped-count.php` (add `--files` for a per-
 - Static ship generation (generateStaticShipFile.php) writes into source/public/static; to keep source/public
   untouched it was run from a copy in the container's /tmp with its output paths sed-ed to /tmp/fvstatic and
   `__DIR__` pointed at the worktree. It runs clean (92 JSON files, no warnings).
+
+## Batch 2: evidence tooling (tools/strict-types/)
+
+- ShipClasses.php and FighterFlight.php got the recorder's types: 249 parameters, 81 return types, 22 void,
+  179 properties (tools/strict-types/apply.php; no hand edits). 205 of the 315 methods in the two files were reached
+  by the suites plus the static ship generation; the rest stay untyped.
+- The first apply (evidence from the two suites only) passed both suites but broke the static ship generation:
+  `getSystemsByNameLoc($name, int $location)` was given `'1'` by Officers::sideReach (enhancement offer lists, which
+  classes.php leaves off), and ShipClasses.php is strict, so it threw. The static generation is now a third
+  evidence source in collect.sh, and `$location` is `int|string`.
+- ShipClasses.php has `declare(strict_types=1)` (batch 1): its own calls into the new parameter types are strict,
+  not coercive, so an untested path inside the file that passes a numeric string throws instead of converting.
+- `int|string` evidence (DB values leaking as numeric strings) in these files: `$turn` of isDestroyed,
+  getAllFireOrders, getLastTurnMovement, isHitSectionAmbiguous; the `iniative` and `spawned` properties; and others
+  in /tmp/fvtypes/report.txt of a run. Each is a candidate for an `(int)` at the source before Phase B.
