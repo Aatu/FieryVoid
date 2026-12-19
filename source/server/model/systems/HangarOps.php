@@ -550,6 +550,7 @@ class HangarOps {
 		'Grome Autocracy'  => 'ShuttleGrome',		
 		'Hurr Republic'  => 'ShuttleHurr',
 		'Hyach Gerontocracy'  => 'ShuttleHyach',
+		'Ipsha Baronies'  => 'ShuttleIpsha',
 		'Kor-Lyan Kingdoms'  => 'ShuttleKL',
 		'Llort'  => 'ShuttleLlort',	
 		'Markab Theocracy'  => 'ShuttleMarkab',																		
