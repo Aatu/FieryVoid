@@ -2694,7 +2694,7 @@ class HangarOps {
 	 *     12 boxes hold 24 Zorth but a lone Zorth still consumes a whole box.
 	 * Ordinary craft (unitSize == 1) occupy exactly one box. Cached per phpclass to
 	 * avoid re-instantiating blueprints on every call. Return type is int|float. */
-	public static function boxesPerCraftForClass(string $phpclass): int|float{
+	public static function boxesPerCraftForClass(?string $phpclass): int|float{
 		static $cache = array();
 		if (!is_string($phpclass) || $phpclass === '') return 1;
 		if (isset($cache[$phpclass])) return $cache[$phpclass];
@@ -5887,7 +5887,7 @@ class HangarOps {
 	 * search prefers exact-category matches first, then universal hangars.
 	 * Returns a list of [hangar, freeBoxes] pairs.
 	 */
-	public static function eligibleHangarsForLanding($carrier, $flight, $gamedata){
+	public static function eligibleHangarsForLanding(BaseShip $carrier, $flight, $gamedata){
 		$out = array();
 		$hangars = self::collectHangars($carrier);
 		if (empty($hangars)) return $out;
@@ -6292,7 +6292,7 @@ class HangarOps {
 	 * flight's box requirement is met. Returns [] (and sets $reason) if the
 	 * flight's approach fails (canApproachCarrier) or the carrier can't hold
 	 * $count after all. */
-	public static function buildDockBays(BaseShip $carrier, $flight, array $preferredHangars, $count, TacGamedata $gamedata, &$reason = null): array{
+	public static function buildDockBays(BaseShip $carrier, BaseShip $flight, array $preferredHangars, $count, TacGamedata $gamedata, &$reason = null): array{
 		$category = self::trueSizeOf($flight);
 		//Fractional-safe per-craft box cost; don't clamp bpc to 1 or 24 Zorth (12
 		//boxes) would be mis-priced as 24 boxes and rejected on a 12-box hangar.

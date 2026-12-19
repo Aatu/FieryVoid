@@ -263,7 +263,7 @@ class MoveDecider
        Losing speed costs: a ship that can turn away keeps its way on rather than braking to a
        halt at the edge. Each order costs a little, so the plainest plan among equals wins, and a
        ship in open space never manoeuvres at all. */
-    private static function score(array $path, OffsetCoordinate $end, $heading, $speed, $cruise, array $actions, array $blocked, $bounds)
+    private static function score(array $path, OffsetCoordinate $end, int $heading, int $speed, $cruise, array $actions, array $blocked, ?array $bounds)
     {
         $score = self::hazard($path, $end, $heading, $speed, $blocked, $bounds);
         if ($score == 0) return 0;

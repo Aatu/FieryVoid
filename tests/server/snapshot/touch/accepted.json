@@ -7,9 +7,9 @@
  },
  "handlers/movement.php Movement::getJumpOutVortex": {
   "entry": {
-   "e": "TypeError: Movement::getJumpOutOrder(): Argument #1 ($movement) must be of type array, MovementOrder given, called in source/server/handlers/movement.php on line 590"
+   "e": "TypeError: Movement::getJumpOutVortex(): Argument #1 ($movement) must be of type array, MovementOrder given"
   },
-  "why": "made-up $movement (a MovementOrder by name evidence); the callers pass the ship's movement array"
+  "why": "made-up $movement (a MovementOrder by name evidence); the callers pass the ship's movement array; batch 30 passthrough.php: the same TypeError now at entry (it passes $movement straight to getJumpOutOrder(array))"
  },
  "model/ships/FleetPrice.php FleetPrice::isBallisticPick": {
   "entry": {
@@ -163,5 +163,17 @@
    }
   },
   "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour)"
+ },
+ "model/weapons/customTrek.php TrekShieldProjection::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjection::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
  }
 }

@@ -99,8 +99,8 @@ class Weapon extends ShipSystem
     public bool $alwaysoverloading = false;
     public bool $autoFireOnly = false; //ture for weapons that should never be fired manually
     public array $autoFireOnlyArray = array(); //per-mode override of autoFireOnly (applied in changeFiringMode)
-    public $overloadturns = 0;
-    public $overloadshots = 0;
+    public ?int $overloadturns = 0;
+    public ?int $overloadshots = 0;
     public int $extraoverloadshots = 0;
     public array $extraoverloadshotsArray = array();
 

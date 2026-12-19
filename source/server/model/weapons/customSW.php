@@ -292,7 +292,7 @@ class SWDirectWeapon extends Pulse{
 	}
 	
 	//these will ned to be overridden for each particular weapon! (taking into accunt salvo mode if eligible)
-	//public function getDamage(?FireOrder $fireOrder){        return ??;   }
+	//public function getDamage($fireOrder){        return ??;   }
 	//public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
 	//public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
 	
@@ -384,7 +384,7 @@ class SWBallisticWeapon extends Torpedo{
 	}
 	
 	//these will ned to be overridden for each particular weapon!
-	//public function getDamage(?FireOrder $fireOrder){        return ??;   }
+	//public function getDamage($fireOrder){        return ??;   }
 	//public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
 	//public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
 

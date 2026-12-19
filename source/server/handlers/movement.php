@@ -586,7 +586,7 @@
          * The path is truncated at the jump-out order before the entry test, because that order
          * is where the unit's movement ENDS - anything a client appended after it is not part of
          * how the unit got there. */
-        public static function getJumpOutVortex($movement, TacGamedata $gamedata): ?BaseShip{
+        public static function getJumpOutVortex(array $movement, TacGamedata $gamedata): ?BaseShip{
             $order = self::getJumpOutOrder($movement, $gamedata->turn);
             if (!$order) return null;
 

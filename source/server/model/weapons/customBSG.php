@@ -1113,7 +1113,7 @@ class FlakBlast extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-//    	public function getDamage(?FireOrder $fireOrder){        return Dice::d(6, 1)+2;   }
+//    	public function getDamage($fireOrder){        return Dice::d(6, 1)+2;   }
     	public function getDamage(?FireOrder $fireOrder): int{        return 12;   }
         public function setMinDamage(): void{     $this->minDamage = 12;      }
         public function setMaxDamage(): void{     $this->maxDamage = 12;      }

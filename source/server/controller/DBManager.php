@@ -142,7 +142,7 @@ class DBManager
         }
     }
 
-    private function found($sql): bool
+    private function found(string $sql): bool
     {
         $result = $this->query($sql);
 

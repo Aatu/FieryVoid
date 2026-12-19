@@ -89,7 +89,7 @@ class JumpDecider
     }
 
     //The declaration of one plan() entry, as weaponManager.createJumpPointOrder builds it (mode = facing + 1, the hex in x / y).
-    public static function declaration($ship, array $jump, $turn): array
+    public static function declaration($ship, array $jump, int|float|null $turn): array
     {
         $engine = $jump['engine'];
         return AIOrderBuilder::jumpPoint($ship->id, $engine->id, $turn, $jump['facing'], $jump['hex'], (int)$engine->defaultShots, self::damageClass($engine));
@@ -229,7 +229,7 @@ class JumpDecider
 
     /* Where to declare: the plan of this turn ShipDecider scores best among those ending where a jump point may be declared from
        here (legalSite), entered through the hex side its mouth will face. array('hex', 'facing', 'rows'), or null when none can. */
-    private static function site(AIView $view, $ship, JumpEngine $engine, Hazards $hazards): ?array
+    private static function site(AIView $view, BaseShip $ship, JumpEngine $engine, Hazards $hazards): ?array
     {
         $mover = ShipMover::forShip($ship, $view->gamedata);
         if ($mover === null) return null;

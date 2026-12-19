@@ -516,7 +516,7 @@ private static $neighbours = [
 
        ⚠️ MIRROR PAIR with mathlib.getHexDirection in mathlib.js. The two must agree exactly, or a
        path the client drew is a path the server refuses. */
-    public static function getHexDirection($from, $to){
+    public static function getHexDirection(BaseShip|OffsetCoordinate|null $from, $to){
         $distance = self::getDistanceHex($from, $to);
         if ($distance <= 0) return 0;
 

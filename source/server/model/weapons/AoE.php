@@ -1210,7 +1210,7 @@ class EnergyDrainingMine extends AoE {
     }
 
     //Mines LAUNCHED this turn (BallisticTorpedo's override: a count, not a boolean).
-    public function firedOnTurn($turn){
+    public function firedOnTurn(int|float|null $turn){
         $totalShots = 0;
         foreach ($this->fireOrders as $fire){
             if ($fire->weaponid == $this->id && $fire->turn == $turn){

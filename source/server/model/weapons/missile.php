@@ -3228,7 +3228,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	} //endof getFiringHex    
 
 
-	public function notActuallyHexTargeted($fireOrder): void
+	public function notActuallyHexTargeted(FireOrder $fireOrder): void
 	{
 		if ($fireOrder->targetid != -1)	{
 			$this->hextarget = false;

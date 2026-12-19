@@ -169,7 +169,7 @@ class TacticalAI
        masked view of the bot's (principle P2 - the mask is put on once: prepareForPlayer must never run twice on a load). No faction
        carries both, and neither prices the other's effect (a net moves a unit, a shifter turns one). Returns the entries, one per unit
        the bot owns, its nets' and shifters' orders on them; the line for tac_ai_log is left in $lastSummary (null when nothing fired). */
-    public static function preFiring(TacGamedata $gamedata, $botId, array $seat): array
+    public static function preFiring(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $gamedata->prepareForPlayer();
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));

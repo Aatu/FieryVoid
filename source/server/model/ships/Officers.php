@@ -2828,7 +2828,7 @@ class Officers{
 	   to alter the facing from its original position)" - JumpEngine::openExitVortex turns the doorway one
 	   step back towards the declared facing, never past it. The doorway, so every unit riding it comes out
 	   facing the way it does. */
-	public static function cancelsFacingShift($opener, int|float|null $turn): bool{
+	public static function cancelsFacingShift(BaseShip $opener, int|float|null $turn): bool{
 		return self::isActive($opener, 'OFF_JUMP', $turn);
 	}
 
@@ -4013,7 +4013,7 @@ class Officers{
 	   The pod's serving Expert Troop Leader; killed is the kill rule's own record, one OffKilled note on his pod, written straight through
 	   (the delivery and the missions run inside advance()). He serves the rest of the turn he dies (D3), so a second party lost that turn
 	   finds him killed already and rolls nothing. No combat log line names him (D4). */
-	private static function troopEscape($flight, $craft, TacGamedata $gamedata, $wreakHavoc): void{
+	private static function troopEscape(BaseShip $flight, ShipSystem $craft, TacGamedata $gamedata, $wreakHavoc): void{
 		$turn = (int)$gamedata->turn;
 		$i = self::servingIndex($flight, 'OFF_TRPOD', $craft, $turn);
 		if ($i === null) return;
@@ -6625,7 +6625,7 @@ class Officers{
 	}
 
 	//...and the thrust they give the flight on $turn: its plot is the client's (movement.js - movement.php checks no flight's thrust). ⚠️ MIRROR PAIR with officers.shuntThrust (JS)
-	public static function shuntThrust($flight, $turn): int{
+	public static function shuntThrust(BaseShip $flight, int|float $turn): int{
 		$shunt = self::shuntOn($flight, $turn);
 		return $shunt ? (int)$shunt['thrust'] : 0;
 	}

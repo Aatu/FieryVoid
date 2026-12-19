@@ -472,7 +472,7 @@
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 	}		
 
-        public function getBonusCharges($turn): int|float{
+        public function getBonusCharges(int|float $turn): int|float{
             return $this->getBoostLevel($turn);
         }
     } //endof class EMWaveDisruptor
@@ -914,7 +914,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			$this->baseRating = $this->getEffectiveBaseRating($turn);
         }
 
-	    public function setCritical($critical, $turn = 0): void{
+	    public function setCritical(Critical $critical, int|float|null $turn = 0): void{
 			//Shield projection ignores normal criticals, BUT must keep the permanent phasing-reduction crit
 			//(Phased Gravitic Torpedo) - otherwise getCriticalsForShips would silently drop it on load and
 			//the reduction would not persist across turns.
@@ -1235,7 +1235,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->baseRating = max(0, $this->blueprintRating - $redMod);
         }
 
-	    public function setCritical($critical, $turn = 0): void{
+	    public function setCritical(Critical $critical, int|float|null $turn = 0): void{
 			//Shield projection ignores normal criticals, BUT must keep the permanent phasing-reduction
 			//crit (Phased Gravitic Torpedo) - otherwise getCriticalsForShips would silently drop it on
 			//load and the reduction would not persist across turns. This single DamageReductionReduced

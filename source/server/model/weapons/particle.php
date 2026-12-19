@@ -506,9 +506,9 @@
         
         // Set to make the weapon start already overloaded.
         public bool $alwaysoverloading = true;
-        public $overloadturns = 2;
+        public ?int $overloadturns = 2;
         public int $extraoverloadshots = 2;
-        public $overloadshots = 2;
+        public ?int $overloadshots = 2;
         public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
@@ -2046,7 +2046,7 @@ class PentagonArray extends Raking{
 			return $rakesize;
 	}
 
-	public function getDamage(?FireOrder $fireOrder){
+	public function getDamage($fireOrder){
 		$this->rakes = array();
 		$damage = 0;
 		$rake = Dice::d(10);

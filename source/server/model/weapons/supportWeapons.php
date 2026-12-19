@@ -815,7 +815,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading): void{
+    public function setLoading(?WeaponLoading $loading): void{
 		if (!$loading)
 			return;
 
@@ -1136,7 +1136,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}//end of checkForCollisions()		
 
 
-	private function getTempBearing($shipPosition, $asteroidPosition, BaseShip $ship, $facing){
+	private function getTempBearing(OffsetCoordinate $shipPosition, OffsetCoordinate $asteroidPosition, BaseShip $ship, $facing){
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($asteroidPosition); //Convert to pixel format

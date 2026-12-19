@@ -1686,7 +1686,7 @@ class SubReactorUniversal extends ShipSystem{
 	
 	
 	//critical - add to primary reactor instead!
-    public function addCritical(?int $shipid, $phpclass, TacGamedata $gamedata): void {
+    public function addCritical(?int $shipid, string $phpclass, TacGamedata $gamedata): void {
 		//find main reactor
 		$ship = $gamedata->getShipById($shipid);
 		$mainReactor = $ship->getSystemByName("Reactor");
@@ -4384,7 +4384,7 @@ class MagGraviticThruster extends Thruster{
 	protected array $possibleCriticals = array(20=>"HalfEfficiency");
 	
 	//Mag-Grav Thrusters are considerd Gravitic, complete with first crit ignored effect:
-	public function addCritical(?int $shipid, $phpclass, TacGamedata $gamedata)
+	public function addCritical(?int $shipid, string $phpclass, TacGamedata $gamedata)
     {
 	    //does GravThrusterCritIgnored exist? if yes, go ahead. If not, ignore critical and add GravThrusterCritIgnored instead.
 	    //should affect only HalfEfficiency crit!
@@ -7433,7 +7433,7 @@ class JumpEngine extends Weapon{
      * to it rather than rejecting (see Firing::getGateSignalBlock for why). */
     const GATE_HOLD_PER_DAMAGE = 15;
 
-    public static function getGateMaxHold($gate)
+    public static function getGateMaxHold(BaseShip $gate)
     {
         $damage = self::getGateReactorDamage($gate);
 
@@ -9483,7 +9483,7 @@ class JumpEngine extends Weapon{
      *
      * ⚠️ notekey_human is varchar(40) and an overflow is a mysqli 1406 that aborts the whole
      * submission rather than truncating (trap 7). 'VortexScatter' is 13. */
-    protected function writeVortexScatterNote($opener, $vortexId, $hexes, int $facingSteps, TacGamedata $gamedata): void
+    protected function writeVortexScatterNote($opener, int|string|null $vortexId, $hexes, int $facingSteps, TacGamedata $gamedata): void
     {
         $note = new IndividualNote(
             -1,
@@ -10102,7 +10102,7 @@ class JumpEngine extends Weapon{
      *
      * ⚠️ notekey_human is varchar(40) and an overflow is a mysqli 1406 that aborts the whole player
      * submission, not a truncation (plan trap 7). "VortexHold" is 10. */
-    protected function writeVortexHoldNote($gate, $vortexId, $hold, $winnerUserId, TacGamedata $gamedata): void
+    protected function writeVortexHoldNote($gate, int|string|null $vortexId, $hold, $winnerUserId, TacGamedata $gamedata): void
     {
         $note = new IndividualNote(
             -1,
@@ -11655,7 +11655,7 @@ class KirishiacOrbital extends ShipSystem{
 	public array $systemHitChart = array(); //sub-chart bands, ship-chart convention (highest d20 roll => band): 'Weapon' = paired beam, 'Self Repair' = attached repair system (Heavy), anything else = the orbital itself
 
 	private int|float|string|null $pairing = null;
-	protected $pairedWeapon= null;
+	protected ?ShipSystem $pairedWeapon= null;
 	/* KIRISHIAC_ORBITAL_REFITS_PLAN.md D8 - EVERY system mounted on this orbital, the paired
 	   weapon (or the refit that replaced it) FIRST. Without a refit this is exactly
 	   array($pairedWeapon), and every loop below over it does what the single-weapon code did.
@@ -11698,7 +11698,7 @@ class KirishiacOrbital extends ShipSystem{
 	   system of another class, IN PLACE (the ship's systems[] entry is replaced by
 	   BaseShip::replaceEnhancementSystem; this keeps the orbital's own references in step). Only
 	   ever called by Enhancements' mount step, at game load, before damage is read. */
-	public function replaceOrbitalWeapon($system): void{
+	public function replaceOrbitalWeapon(ShipSystem $system): void{
 		$this->pairedWeapon = $system;
 		if (empty($this->mountedSystems)) $this->mountedSystems = array($system);
 		else $this->mountedSystems[0] = $system;
@@ -11723,7 +11723,7 @@ class KirishiacOrbital extends ShipSystem{
 		foreach ($this->mountedSystems as $mounted) $mounted->structureHomeLocation = $location;
 	}
 
-	public function getOrbitalWeapon(): ShipSystem{
+	public function getOrbitalWeapon(): ?ShipSystem{
 		return $this->pairedWeapon;
 	}
 
@@ -19081,7 +19081,7 @@ class AmmoMissileJ extends AmmoMissileTemplate{
         return 0;
     }	
 
-		public function beforeFiringOrderResolution(TacGamedata $gamedata, $weapon, $originalFireOrder): void
+		public function beforeFiringOrderResolution(TacGamedata $gamedata, ShipSystem $weapon, $originalFireOrder): void
 		{
         			// Shouldn't happen with null FC, but just in case.
 						if ($originalFireOrder->targetid != -1) {// Sometimes player might target ship after all...

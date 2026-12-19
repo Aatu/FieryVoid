@@ -1142,7 +1142,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 			return $divider;
 		}
 		
-		public function getDamage(?FireOrder $fireOrder) {
+		public function getDamage($fireOrder) {
 			//$dmg = 0;
             $diceMod = 0;	
 			$loadedtime = $this->turnsloaded;

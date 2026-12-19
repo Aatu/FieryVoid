@@ -487,7 +487,7 @@ class PreBattleDamage
      * @param array $critRows   [[kind, ref, type, amount, param], …] (param may be absent
      *                          on rows written before tac_saved_crit.param existed)
      */
-    public static function sanitiseSavedRows($ship, $damageRows, $critRows): array
+    public static function sanitiseSavedRows(BaseShip $ship, $damageRows, $critRows): array
     {
         $raw = array('sys' => array(), 'ftr' => array(), 'mne' => array());
 

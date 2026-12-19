@@ -24,7 +24,7 @@ class DualWeapon extends Weapon{
         }
     }
     
-    public function setDamages(array $damages){
+    public function setDamages($damages){
         $this->damage = $damages;
 
         foreach($this->weapons as $weapon){
@@ -54,7 +54,7 @@ class DualWeapon extends Weapon{
     
     // Never called if all is well
 /* should not be needed - base weapon is never actually fired for dual weapon!
-    public function fire(TacGamedata $gamedata, FireOrder $fireOrder){
+    public function fire($gamedata, $fireOrder){
         $firingMode = $fireOrder->firingMode;
         $this->weapons[$firingMode]->fire($gamedata, $fireOrder);
     }

@@ -560,7 +560,7 @@ class EdjdAbduction
     /* D64 - does a chain against $targetId stand as of LAST turn, anchored by a drive on $team? That is
        "the target has been successfully targeted by a friendly EDJD", which is what lets a supporting
        drive join. The anchors are "shipId:systemId" keys, and only an EDJD can be one. */
-    public static function isHeldByTeam($targetId, $team, $gamedata): bool
+    public static function isHeldByTeam($targetId, $team, TacGamedata $gamedata): bool
     {
         $chains = self::getChains($gamedata, (int)$gamedata->turn - 1);
         if (!isset($chains[(int)$targetId])) return false;

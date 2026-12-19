@@ -1853,8 +1853,8 @@ class HyperplasmaCutter extends Weapon{
 	}
 
 	public int|float $intercept = 1; // each die = 5% reduction
-	public $overloadturns = 0;
-	public $overloadshots = 0;
+	public ?int $overloadturns = 0;
+	public ?int $overloadshots = 0;
 	public int $extraoverloadshots = 0;
 
 	public int|array $damageDice = array();

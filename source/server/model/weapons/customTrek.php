@@ -1157,7 +1157,7 @@ public bool $canOffLine = true;
 		$this->output=$rating;//output is displayed anyway, make it show something useful... in this case - number of points absorbed per hit
 			}
 	
-    public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
+    public function setCritical(Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
     public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
@@ -1714,7 +1714,7 @@ class TrekShieldFtr extends ShipSystem{
         }
 
 	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage($fireOrder){
 			return Dice::d(6, 2)+4;
 		}
         public function setMinDamage(){   return  $this->minDamage = 6 ;      }
@@ -3062,7 +3062,7 @@ class CombatTransporter extends Weapon{
 
 
 
-	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
+	protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -3146,7 +3146,7 @@ public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): 
 
 
 /*
-	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder)
+	public function calculateHitBase($gamedata, $fireOrder)
 	{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);	
@@ -3429,7 +3429,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading): void{
+    public function setLoading(?WeaponLoading $loading): void{
 		if (!$loading)
 			return;
 
@@ -3472,7 +3472,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	}
 
 	//I kept the ballistic hit change mod after a jump, seem appropriate but can be removed if Wolfgang doesn't want it
-	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon) {
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon) {
 		// Only applies to ballistic weapons
 		if (!$weapon->ballistic) {
 			return 0;
@@ -3513,7 +3513,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		}	
 	}
 
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		return 0;
 	}
 	*/
@@ -3800,7 +3800,7 @@ public ?string $name = "TrekShieldProjection";
 	private array $projectorList = array();
 	
 	
-    public function setCritical($critical, $turn = 0): void{ //do nothing, shield projection should not receive any criticals
+    public function setCritical(Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
     public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
@@ -4145,8 +4145,8 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         public bool $alwaysoverloading = true;
         public int $extraoverloadshots = 2;
         public array $extraoverloadshotsArray = array(1=>2, 2=>0);       
-        public $overloadturns = 2;
-        public $overloadshots = 2;
+        public ?int $overloadturns = 2;
+        public ?int $overloadshots = 2;
         private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
         private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.
 
@@ -4624,7 +4624,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 
       
-        public function firedOnTurn($turn){  
+        public function firedOnTurn(int|float|null $turn){  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -4913,7 +4913,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
     }
 
 	//Required to be overwritten in weapon for IncreasedRecharge1 crit to function. 
-    public function setLoading($loading): void{
+    public function setLoading(?WeaponLoading $loading): void{
 		if (!$loading)
 			return;
 
@@ -4956,7 +4956,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	}
 
 	//I kept the ballistic hit change mod after a jump, seem appropriate but can be removed if Wolfgang doesn't want it
-	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon) {
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon) {
 		// Only applies to ballistic weapons
 		if (!$weapon->ballistic) {
 			return 0;
@@ -4997,7 +4997,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		}	
 	}
 
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		return 0;
 	}
 	*/

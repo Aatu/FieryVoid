@@ -2205,7 +2205,7 @@ class Manager{
        ShipPayload::buildShips returns. Everything after the decode is one body, shared with the
        human path line for line: lock, transaction, surrender, the checks, process(), cache touch,
        notifications. Returns the same JSON text - '{}' or '{"error": ...}'. */
-    public static function submitShipsForPlayer($gameid, $userid, $turn, $phase, $activeship, array $ships, string $status = '', $slotid = 0){
+    public static function submitShipsForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, array $ships, string $status = '', int $slotid = 0){
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, true);
     }
 
@@ -3128,7 +3128,7 @@ class Manager{
         return self::$dbManager->getShipOwnership($shipid);
     }
 
-    public static function submitShipCustomization($gameid, $shipid, $json): void{
+    public static function submitShipCustomization(int $gameid, $shipid, $json): void{
         self::initDBManager();
         self::$dbManager->submitShipCustomization($gameid, $shipid, $json);
         self::touchGame($gameid); //the game's cached JSON is stale now

@@ -287,9 +287,9 @@ class PlasmaSiegeCannon extends Weapon {
         // Set to make the weapon start already overloaded.
         public array $firingModes = array( 1 => "Sustained");
         public bool $alwaysoverloading = true;
-        public $overloadturns = 2;
+        public ?int $overloadturns = 2;
         public int $extraoverloadshots = 2;
-        public $overloadshots = 2;
+        public ?int $overloadshots = 2;
         public int $priority = 8;
 
         public int $raking = 10;
@@ -364,7 +364,7 @@ class DirectEMine extends Weapon{
 			$this->data["Special"] .= "Ignores half of armor.";
 		}
         
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage($fireOrder){
             return Dice::d(10, 3);
        }
     
@@ -669,7 +669,7 @@ class AncientBurstBeam extends Weapon{
 		}
 	}
 	
-	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
+	protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -875,7 +875,7 @@ class AncientShockCannon extends Weapon{
 			}
 		}
 
-		public function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder){
+		public function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): int|float{
 			$dmgToReturn = $damage;
 			if ($system instanceof Structure){
 				$dmgToReturn = 0; //no Structure damage
@@ -991,9 +991,9 @@ class AncientPlasmaArc extends PlasmaStream {
         
         // Set to make the weapon start already overloaded.
         public bool $alwaysoverloading = true;
-        public $overloadturns = 2;
+        public ?int $overloadturns = 2;
         public int $extraoverloadshots = 2;
-        public $overloadshots = 2;
+        public ?int $overloadshots = 2;
         public int|float|null $loadingtime = 2;
         public int $priority = 8;
 
@@ -1162,7 +1162,7 @@ class AncientPlasmaArc extends PlasmaStream {
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, $pos, int|float|null $turn, $shield, $mod) {
+        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod) {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -1179,7 +1179,7 @@ class AncientPlasmaArc extends PlasmaStream {
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn($turn = null): bool{
+        public function isOverloadingOnTurn(int|float|null $turn = null): bool{
             return true;
         }  
 

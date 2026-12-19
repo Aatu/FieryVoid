@@ -950,7 +950,7 @@ class ShipMover
 
        $deadline (stage T5f-8): an AIConfig::cpuSeconds() time the search stops at, with what it has
        found - the plainest plans, straight on always among them - and $searchCut set. */
-    public static function plans($ship, TacGamedata $gamedata, $limit = 400)
+    public static function plans(BaseShip $ship, TacGamedata $gamedata, $limit = 400)
     {
         $start = self::forShip($ship, $gamedata);
         return $start === null ? array() : $start->enumerate($limit);

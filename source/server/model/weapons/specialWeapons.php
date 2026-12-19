@@ -208,7 +208,7 @@ class PlasmaStream extends Raking{
 	    $this->data["Special"] .= "<br>Does not ignore already pierced armor (eg. every rake needs to pierce armor anew, even to the same location).";
 	}
 	
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (!$system->advancedArmor){//advanced armor prevents effect 
 			$crit = new ArmorReduced(-1, $ship->id, $system->id, "ArmorReduced", $gamedata->turn);
@@ -225,7 +225,7 @@ class PlasmaStream extends Raking{
 		$fireOrder->armorIgnored = array(); //clear armorIgnored array - next rake should be met with full armor value!
 	}
 	
-	public function getDamage(?FireOrder $fireOrder){        return Dice::d(10,3)+4;   }
+	public function getDamage($fireOrder){        return Dice::d(10,3)+4;   }
 	public function setMinDamage(){     $this->minDamage = 7 ;      }
 	public function setMaxDamage(){     $this->maxDamage = 34 ;      }
 }//endof class PlasmaStream
@@ -265,7 +265,7 @@ class DualPlasmaStream extends Raking{
 	    $this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 		 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (!$system->advancedArmor){//advanced armor prevents effect 
 			$crit = new ArmorReduced(-1, $ship->id, $system->id, "ArmorReduced", $gamedata->turn);
@@ -275,7 +275,7 @@ class DualPlasmaStream extends Raking{
 		}
 	}
 		
-	public function getDamage(?FireOrder $fireOrder){        return Dice::d(10,6)+8;   }
+	public function getDamage($fireOrder){        return Dice::d(10,6)+8;   }
 	public function setMinDamage(){     $this->minDamage = 14;     }
 	public function setMaxDamage(){     $this->maxDamage = 68;      }
 	
@@ -3364,7 +3364,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}//endof getTerrainReturnHitLocation()
 
 
-//	public function fire(TacGamedata $gamedata, FireOrder $fireOrder){
+//	public function fire($gamedata, $fireOrder){
 		// If hit, firing unit itself suffers damage, too (based on ramming factor of target)!
 //		$this->gamedata = $gamedata;			
 	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
@@ -8242,13 +8242,13 @@ class ProximityLaserLauncher extends Weapon{
 			$this->data["Special"] .= "<br>IMPORTANT - No effect unless Proximity Laser " . $this->pairing ." targeted at the same time as launcher is fired.";		 			
 		}	
 		
-		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder)
+		public function calculateHitBase($gamedata, $fireOrder)
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;
 		}
 		
-	    public function fire(TacGamedata $gamedata, FireOrder $fireOrder)
+	    public function fire($gamedata, $fireOrder)
 	    { 
 	        $this->changeFiringMode($fireOrder->firingMode);//changing firing mode may cause other changes, too!
 	        $shooter = $gamedata->getShipById($fireOrder->shooterid);        
@@ -8263,7 +8263,7 @@ class ProximityLaserLauncher extends Weapon{
 		} //endof function fire	
 
      	
-		public function getDamage(?FireOrder $fireOrder){       return 0;  }
+		public function getDamage($fireOrder){       return 0;  }
 		public function setMinDamage(){     $this->minDamage = 0 ;      }
 		public function setMaxDamage(){     $this->maxDamage = 0 ;      }
 	
@@ -8357,11 +8357,11 @@ class ProximityLaserLauncher extends Weapon{
         }
 
 
-        public function setAmmo(int $firingMode, int $amount){
+        public function setAmmo($firingMode, $amount){
             $this->ammunition = $amount;
         }
 
-		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder)
+		public function calculateHitBase($gamedata, $fireOrder)
 		{
 			$launcherFireOrder = $this->launcher->getFireOrders($gamedata->turn);
 						
@@ -8389,7 +8389,7 @@ class ProximityLaserLauncher extends Weapon{
 		}//endof calculateHitBase()
 
 		
-       public function fire(TacGamedata $gamedata, FireOrder $fireOrder){ //note ammo usage
+       public function fire($gamedata, $fireOrder){ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
@@ -8421,7 +8421,7 @@ class ProximityLaserLauncher extends Weapon{
         }
 
         
-        public function getDamage(?FireOrder $fireOrder){        return Dice::d(10, 3)+8;   }
+        public function getDamage($fireOrder){        return Dice::d(10, 3)+8;   }
         public function setMinDamage(){     $this->minDamage = 11 ;      }
         public function setMaxDamage(){     $this->maxDamage = 38 ;      }    
     }
@@ -9025,7 +9025,7 @@ class PulsarMine extends Weapon{
     	
 	} //endof beforeFiringOrderResolution
 
-	private function getTempBearing($shipPosition, $targetPostion, $currFacing){
+	private function getTempBearing(OffsetCoordinate $shipPosition, OffsetCoordinate $targetPostion, $currFacing){
 		$relativeBearing = null;
 		
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
@@ -9045,7 +9045,7 @@ class PulsarMine extends Weapon{
 	}
 	
 
-	private function checkTargetConditions($previousBearing, $shipPosition, $targetPostion, $shipfacing, TacGamedata $gamedata): bool{
+	private function checkTargetConditions($previousBearing, BaseShip|OffsetCoordinate|null $shipPosition, $targetPostion, $shipfacing, TacGamedata $gamedata): bool{
 		
 		$distance =	mathlib::getDistanceHex($shipPosition, $targetPostion);//Compare starting positions.						
 		$targetBearing = 0;
@@ -9515,7 +9515,7 @@ class Marines extends Weapon implements SpecialAbility{
 
 	//Folds one occupant into the tally built by getSectionOccupancy. $location is the raw
 	//attachment location; the section key is resolved here.
-	private static function addSectionOccupant(&$occ, BaseShip $target, $unit, $location): void{
+	private static function addSectionOccupant(&$occ, BaseShip $target, $unit, int $location): void{
 		$section = Marines::resolveAttachSection($target, $location);
 		if (!isset($occ['sections'][$section])){
 			$occ['sections'][$section] = array('pods' => 0, 'claws' => 0, 'units' => 0);
@@ -10664,7 +10664,7 @@ class SecondSight extends Weapon{
 			}
 	}
 
-    public function getFiringHex(?TacGamedata $gamedata, $fireOrder){
+    public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder){
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$pos = $shooter->getHexPos();
 		$launchPos = null;		
@@ -11634,7 +11634,7 @@ public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): 
     // Rolls entry table and applies hits separately per section.
     // Mirrors ResonanceGenerator::beforeDamage pattern.
     // -------------------------------------------------------------------------
-    protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void {
+    protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void {
         if ($fireOrder->damageclass !== 'SingularityCollision') {
             parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
             return;

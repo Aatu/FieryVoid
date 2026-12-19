@@ -524,8 +524,8 @@ class GraviticLance extends Raking{
         public bool $alwaysoverloading = true;
         public int $extraoverloadshots = 2;
         public array $extraoverloadshotsArray = array(1=>2, 2=>0, 3=>0);       
-        public $overloadturns = 4;
-        public $overloadshots = 2;
+        public ?int $overloadturns = 4;
+        public ?int $overloadshots = 2;
 
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
 		public array $canSplitShotsArray = array(1=>false, 2=>false, 3=>true );
@@ -1783,7 +1783,7 @@ class HypergravitonBlaster extends Weapon {
         /* Creates and registers a synthetic addToDB fire order for a transfer victim, so the
          * transfer shot appears as its own line in the combat log. Hit chance is computed via
          * the standard calculateHitBase against the new target. */
-        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, $gamedata): FireOrder
+        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, TacGamedata $gamedata): FireOrder
         {
             $transferOrder = new FireOrder(
                 -1, "normal", $shooter->id, $newTarget->id, $this->id, -1,

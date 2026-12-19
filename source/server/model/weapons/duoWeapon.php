@@ -20,7 +20,7 @@ class DuoWeapon extends Weapon{
         }
     }
     
-    public function setDamages(array $damages){
+    public function setDamages($damages){
         $this->damage = $damages;
 
         foreach($this->weapons as $weapon){

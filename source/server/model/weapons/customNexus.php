@@ -433,7 +433,7 @@ class NexusLaserMissile extends Laser{
 		$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 	}
     
-//        public function getDamage(?FireOrder $fireOrder){ return Dice::d(10, 2)+2;   }
+//        public function getDamage($fireOrder){ return Dice::d(10, 2)+2;   }
 //        public function setMinDamage(){     $this->minDamage = 5;      }
 //        public function setMaxDamage(){     $this->maxDamage = 23;      }
 		
@@ -1539,7 +1539,7 @@ class NexusPlasmaCharge extends Weapon {
                 $this->normalload = 1;
         }
         
-//        public function getDamage(?FireOrder $fireOrder){        return $this->getCurDamage($fireOrder->turn);   }
+//        public function getDamage($fireOrder){        return $this->getCurDamage($fireOrder->turn);   }
 //        public function setMinDamage(){  $this->minDamage = $this->curDamage ;      }
 //        public function setMaxDamage(){  $this->maxDamage = $this->curDamage ;      }
 
@@ -2849,7 +2849,7 @@ class NexusShatterGunFtr extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ return Dice::d(6, 1)+3;   }
+        public function getDamage($fireOrder){ return Dice::d(6, 1)+3;   }
         public function setMinDamage(){     $this->minDamage = 4 ;      }
         public function setMaxDamage(){     $this->maxDamage = 9 ;      }
 	}// endof NexusACIDS
@@ -2921,7 +2921,7 @@ class NexusShatterGunFtr extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ return Dice::d(6, 1)+3;   }
+        public function getDamage($fireOrder){ return Dice::d(6, 1)+3;   }
         public function setMinDamage(){     $this->minDamage = 4 ;      }
         public function setMaxDamage(){     $this->maxDamage = 9 ;      }
 	}// endof NexusCIDS
@@ -3036,7 +3036,7 @@ class NexusShatterGunFtr extends Weapon{
         public function setMinDamage(): void{     $this->minDamage = 2 ;      }
         public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
 /*	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage($fireOrder){
             return 3; 
         }
  
@@ -3156,7 +3156,7 @@ class NexusShatterGunFtr extends Weapon{
 
 
 /*	    
-        public function getDamage(?FireOrder $fireOrder){
+        public function getDamage($fireOrder){
             return 4; 
         }
  
@@ -3666,7 +3666,7 @@ class NexusLightParticleArray extends Particle{
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ return Dice::d(3, 2)+1;   }
+        public function getDamage($fireOrder){ return Dice::d(3, 2)+1;   }
         public function setMinDamage(){     $this->minDamage = 3 ;      }
         public function setMaxDamage(){     $this->maxDamage = 7 ;      }
 }// endof NexusLightParticleArray
@@ -5135,7 +5135,7 @@ class NexusMatterGun extends Matter{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage($fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+7; //Standard shot
@@ -5352,7 +5352,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
         }
 
 	
-        public function getDamage(?FireOrder $fireOrder){ 
+        public function getDamage($fireOrder){ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 2)+12; //Standard shot
@@ -9333,7 +9333,7 @@ class NexusSandCaster extends Weapon{
 			}
 	} //endof function fire
 /*			
-	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -9674,12 +9674,12 @@ class Enveloper extends Weapon{
 		}
 	}
 	
-	public function isTargetAmbiguous(TacGamedata $gamedata, $fireOrder): bool{//targat always ambiguous - just so enveloping weapon is not used to decide target section!
+	public function isTargetAmbiguous(TacGamedata $gamedata, FireOrder $fireOrder): bool{//targat always ambiguous - just so enveloping weapon is not used to decide target section!
 		return true;
 	}
 	
 	/*attacks every not destroyed (as of NOW!) ship section*/
-	protected function beforeDamage($target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
+	protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		//fighters are untargetable, so we know it's a ship
 		if ($target->isDestroyed()) return; //no point allocating
 		$activeStructures = $target->getSystemsByName("Structure",false);//list of non-destroyed Structure blocks

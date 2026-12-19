@@ -711,7 +711,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		}
 	}
 
-	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, $targetSystem, $damageAmount, $missionName, ?FireOrder $fireOrder): bool {
+	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, $targetSystem, $damageAmount, ?string $missionName, ?FireOrder $fireOrder): bool {
 		$maxDamage = $targetSystem->getRemainingHealth();
 		$damageCaused = min($damageAmount, $maxDamage);
 		$systemDestroyed = ($damageAmount >= $maxDamage);
@@ -1381,7 +1381,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
     
 	/*used by estiamtions only, doesn't take all things into account - do not use in actual damage dealing routines!*/
-    public  function getArmourComplete(BaseShip $target, BaseShip $shooter, string $dmgClass, $pos=null): int|float{ //gets armour - from indicated direction if necessary direction 
+    public  function getArmourComplete(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float{ //gets armour - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		$armour = $this->getArmourBase($target, $shooter, $dmgClass, $pos);    
 		$armour += $this->getArmourAdaptive($target, $shooter, $dmgClass, $pos);    

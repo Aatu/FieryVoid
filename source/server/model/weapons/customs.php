@@ -158,9 +158,9 @@ class CustomMatterStream extends Matter {
 	
         // Set to make the weapon start already overloaded.
         public bool $alwaysoverloading = true;
-        public $overloadturns = 3;
+        public ?int $overloadturns = 3;
         public int $extraoverloadshots = 2;
-        public $overloadshots = 2;
+        public ?int $overloadshots = 2;
 	
         public array $fireControl = array(-3, 2, 2); // fighters, <mediums, <capitals 
 
@@ -607,7 +607,7 @@ class CustomStrikeLaser extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage(?FireOrder $fireOrder){ return Dice::d(10, 2)+8; }
+        public function getDamage($fireOrder){ return Dice::d(10, 2)+8; }
         public function setMinDamage(){ $this->minDamage = 10 ; }
         public function setMaxDamage(){ $this->maxDamage = 28 ; }
 }//CustomStrikeLaser
@@ -1554,7 +1554,7 @@ class LightScattergun extends Pulse{
 		return $pulses;
 	}	
 	
-	public function getDamage(?FireOrder $fireOrder){        return Dice::d(6,2);   }
+	public function getDamage($fireOrder){        return Dice::d(6,2);   }
 	public function setMinDamage(){     $this->minDamage = 2 ;      }
 	public function setMaxDamage(){     $this->maxDamage = 12 ;      }
 } //end of class LightScattergun
@@ -2455,9 +2455,9 @@ class GromeHvyRailgun extends Weapon{
         
         // Set to make the weapon start already overloaded.
         public bool $alwaysoverloading = true;
-        public $overloadturns = 2;
+        public ?int $overloadturns = 2;
         public int $extraoverloadshots = 2;
-        public $overloadshots = 2;
+        public ?int $overloadshots = 2;
         public int|float|null $loadingtime = 2;
         public int $priority = 8; //light Raking weapon
 
@@ -3459,7 +3459,7 @@ class HvyGraviticBolt extends Gravitic
             return $dam;
         }
 
-        public function getInterceptRating($turn){
+        public function getInterceptRating(int|float|null $turn){
             return 1 + $this->getBoostLevel($turn);            
         }
         

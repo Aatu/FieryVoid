@@ -114,7 +114,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage(?FireOrder $fireOrder){
+       	public function getDamage($fireOrder){
                 return $damage = 2 + 4*floor(($fireOrder->needed - $fireOrder->rolled)/5);
             }
 

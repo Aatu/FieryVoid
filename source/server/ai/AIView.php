@@ -1431,7 +1431,7 @@ class AIView
        Weapon::calculateHitBase) without its cache and without its legality tests, for a decider that has put a throwaway order on the
        board (a pod's - the shooter's getOEW reads it) and must see what that order changes. Null when it cannot be priced without a
        die. The weapon is left in $mode, as shot() leaves it. */
-    public function reprice($unit, Weapon $weapon, $target, $mode): ?array
+    public function reprice(BaseShip $unit, Weapon $weapon, BaseShip $target, $mode): ?array
     {
         if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
         return $this->price($unit, $weapon, $target, (int)$mode, $unit->getHexPos()->distanceTo($target->getHexPos()), $this->ballistics);
@@ -2090,7 +2090,7 @@ class AIView
     }
 
     //For the harnesses (G1): the pulses one shot of $weapon in its present state should land at $chance percent (expectedPulses).
-    public function pulsesAt(Weapon $weapon, $chance): int|float
+    public function pulsesAt(Weapon $weapon, int|float|null $chance): int|float
     {
         return $this->expectedPulses($weapon, $chance);
     }
@@ -2657,7 +2657,7 @@ class AIView
        still whole) x, for each gun and shot: the first's chance p of a hit, then a second that hits by itself and meets no armour on the
        structure the first pierced and no shield (damagePerHit's $follow), plus 1 - p of a miss, then the same shot again (its chance,
        its hit). The first shot's interception is FireDecider's to take off (it scales this as it scales the shot). */
-    private function followUp(Weapon $weapon, $unit, $target, array $shot, $distance)
+    private function followUp(Weapon $weapon, BaseShip $unit, BaseShip $target, array $shot, int|float $distance)
     {
         $p = max(0, min(100, (int)$shot['chance'])) / 100;
         $auto = $this->damagePerHit($weapon, $unit, $target, $shot['hitLoc'], $distance, null, true);
