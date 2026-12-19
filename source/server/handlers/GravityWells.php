@@ -117,7 +117,7 @@ class GravityWells {
     /* One hex nearer the well. Off its six hex lines two neighbours are equally near, and the one nearer the unit's
        heading is taken (R3). Those two are always ADJACENT directions, so against a whole-number heading they can
        never be equally near it either - the rule's "last appropriate direction" fallback is never needed. */
-    public static function getPullStep(OffsetCoordinate $from, OffsetCoordinate $wellHex, int $heading): ?OffsetCoordinate{
+    public static function getPullStep(OffsetCoordinate $from, OffsetCoordinate $wellHex, ?int $heading): ?OffsetCoordinate{
         $distance = $from->distanceTo($wellHex);
         if ($distance <= 0) return null;
         $heading = (((int)$heading % 6) + 6) % 6;
@@ -176,7 +176,7 @@ class GravityWells {
 
     /* Destroyed outright - a ship's primary structure, or every craft of a flight (which has no primary structure).
        Each entry names this weapon, so DBManager::submitDamages finds the collision order it belongs to. */
-    public static function destroyOutright(BaseShip $target, ShipSystem $weapon, FireOrder $fireOrder, TacGamedata $gamedata): void{
+    public static function destroyOutright(?BaseShip $target, ShipSystem $weapon, FireOrder $fireOrder, TacGamedata $gamedata): void{
         $shooterId = $weapon->getUnit()->id;
         $systems = array();
         if ($target instanceof FighterFlight) {
@@ -197,7 +197,7 @@ class GravityWells {
     }
 
     //A unit's name for a log line. Bare: the client colours it for whoever is reading (combatLog.colourShipLinksInNotes).
-    public static function shipLink(BaseShip $unit): string{
+    public static function shipLink(?BaseShip $unit): string{
         return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
     }
 }

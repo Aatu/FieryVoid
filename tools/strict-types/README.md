@@ -293,7 +293,7 @@ then apply runs to 0.
 - `ST_MAYNULL=1` (assign.php `maybe()`): in the narrow rule a value that MAY be null widens a parameter / return to
   nullable, as a possible float does (batch 19): a ternary / `??` / match with a null arm next to an unknown one, a
   local or param with a null write or a nullable type next to unknown writes. `ST_MAYNULL_CALLS=1` also counts an
-  own call whose type or evidence returns null. Opt-in until the widening is applied: run `--check` with it, strip,
-  re-apply with it (every apply / check run of that loop needs the variable), then make it the default.
+  own call whose type or evidence returns null. Batch 35 applied the widening and made it the DEFAULT:
+  `ST_MAYNULL=0` turns it off (to measure it). `ST_MAYNULL_CALLS` stays off (batch 34: its callers exclude null first).
 - smoke.php: the human slots' limit is 50,000 (random catalogue fleets were refused as too expensive); the CPU slot
   keeps the drawn points.

@@ -289,14 +289,14 @@
 		$this->systems[] = $system;
         }
 
-public function setSystemDataWindow(int|float $turn): void{
+public function setSystemDataWindow(int|float|null $turn): void{
     parent::setSystemDataWindow($turn);			
     foreach ($this->systems as $system){
         $system->setSystemDataWindow($turn);	
     }
 }
 		
-		public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+		public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
 			parent::onConstructed($ship, $turn, $phase);	
 			foreach ($this->systems as $system){
 				$system->onConstructed($ship, $turn, $phase);
@@ -317,7 +317,7 @@ public function setSystemDataWindow(int|float $turn): void{
             }		
     }		
 		
-	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{
+	public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0): array{
 		$d = Dice::d(10);
 		
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	//one-time penalty to dropout roll
@@ -350,7 +350,7 @@ public function setSystemDataWindow(int|float $turn): void{
 		}
 		
 
-    public  function getArmourBase(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets armor value - from indicated direction if necessary direction 
+    public  function getArmourBase(?BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int{ //gets armor value - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		if($pos==null){
 			$loc = $target->doGetHitSection($shooter); //finds array with relevant data!
@@ -371,7 +371,7 @@ public function setSystemDataWindow(int|float $turn): void{
 		return $loc["armour"];
     }
 	
-	public function getArmourAdaptive(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|string{ //gets adaptive part of armour
+	public function getArmourAdaptive(?BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|string{ //gets adaptive part of armour
 		$armour = 0;
 		$AAController = $this->getAdaptiveArmorController(); //AA subsystem of fighter, not of fighter flight
 		if($AAController){
@@ -394,7 +394,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
     }
 
 
-    public function setInitialSystemData(BaseShip $ship): void
+    public function setInitialSystemData(?BaseShip $ship): void
     {
         foreach ($this->systems as $system)
         {
@@ -413,7 +413,7 @@ throw new Exception("getArmourAdaptive (fighter)! $dmgClass $armour");
     } //endof function getRammingFactor
 
 
-    public function checkMissileLoss(BaseShip $ship, TacGamedata $gamedata): void
+    public function checkMissileLoss(?BaseShip $ship, ?TacGamedata $gamedata): void
     {
 		$magazine = null;
 		foreach($this->systems as $system){

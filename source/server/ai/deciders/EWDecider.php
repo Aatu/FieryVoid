@@ -949,7 +949,7 @@ class EWDecider
          blanket  BDEW +1, down to the page's own floor
          support  SDEW +1 on ONE friend (the user: "more efficient on a single valuable target"); the SOEW package while no SOEW stands,
                   then SOEW on one more friend up to EW_SOEW_FRIENDS; at Hard DIST + a step on an enemy ship and JAM +1 on an HK flight */
-    private static function elintMoves(array $state, array $alloc, string $mode, int $minDew, int $pageMinDew): array
+    private static function elintMoves(array $state, array $alloc, ?string $mode, int $minDew, int $pageMinDew): array
     {
         $e = $state['elint'];
         $list = array();
@@ -1295,7 +1295,7 @@ class EWDecider
     }
 
     //A unit one turn straight on from where it stands, as a movement row - or null for one that will not move.
-    private static function ahead(BaseShip $unit, int $turn): ?MovementOrder
+    private static function ahead(BaseShip $unit, ?int $turn): ?MovementOrder
     {
         return AIView::straightOn($unit, $turn);
     }

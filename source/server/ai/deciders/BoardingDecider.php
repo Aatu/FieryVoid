@@ -323,7 +323,7 @@ class BoardingDecider
     /* $unit claims $target this turn: boarding at raw location $section (null: attached already, or a tie), $contingents marines,
        $perTurn deliveries a turn, mission $mode (null: not chosen yet - counted as Capture), $missions pod orders filed. A unit holds one
        claim: a new one replaces it, wherever it was. */
-    public static function note(AIView $view, BaseShip $unit, BaseShip $target, ?int $section, int $contingents, int $perTurn = 1, ?int $mode = null, int $missions = 0): void
+    public static function note(AIView $view, BaseShip $unit, ?BaseShip $target, ?int $section, int $contingents, int $perTurn = 1, ?int $mode = null, int $missions = 0): void
     {
         self::book($view);
         $g = $view->gamedata;

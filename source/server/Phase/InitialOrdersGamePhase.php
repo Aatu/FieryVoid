@@ -189,7 +189,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager): void
      * the power loop above has submitted this POST's rows (submitPower runs before either reload), so
      * it has this turn's boost AND the notes. The POST-side ship is the fallback only if the lookup
      * finds nothing. */
-    private static function dropFireOfJumpingShip(BaseShip $ship, array $orders, int|float|null $turn, ?TacGamedata $gd = null): array
+    private static function dropFireOfJumpingShip(BaseShip $ship, ?array $orders, int|float|null $turn, ?TacGamedata $gd = null): ?array
     {
         $source = ($gd && $gd->getShipById($ship->id)) ? $gd->getShipById($ship->id) : $ship;
         $engine = JumpEngine::getUnitJumpingEngine($source, $turn);

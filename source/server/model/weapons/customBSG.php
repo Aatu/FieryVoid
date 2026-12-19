@@ -32,7 +32,7 @@ class BSGHypergun extends Pulse{
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
 
-	function __construct(int|float $startArc, int|float $endArc, int|float $nrOfShots = 1){
+	function __construct(int|float $startArc, int|float $endArc, $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -297,7 +297,7 @@ class BSGCenturions extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -450,14 +450,14 @@ class BSGCenturions extends Weapon{
         public string $damageType = "Flash"; 
         public string $weaponClass = "Matter";
 
-        public function onConstructed(BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
      
         }
         
-        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -466,7 +466,7 @@ class BSGCenturions extends Weapon{
             return $output;
         }
 
-        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             return 0;
         }
 		
@@ -483,7 +483,7 @@ class BSGCenturions extends Weapon{
 			$this->data["Special"] .= "<br>May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 5 hexes.";
 		}
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -639,7 +639,7 @@ mode and can still intercept for friendly units.*/
 
 		} //endof function fire
 			
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -734,7 +734,7 @@ class SensorSpearFtr extends Weapon{
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors (-1d3) rating next turn";  
     }	
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
@@ -810,7 +810,7 @@ class SensorSpikeFtr extends Weapon{
 	      $this->data["Special"] = "Does no damage, but weakens target's Sensors (-1d6) rating next turn";  
     }	
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
@@ -888,7 +888,7 @@ class CommJammerFtr extends Weapon{
 	      $this->data["Special"] = "Does no damage, but weakens target's Initiative (-1d6) rating next turn.";  
     }	
     
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		
@@ -969,7 +969,7 @@ class BSGMedScattergun extends Pulse{
 	}
 	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		//$pulses+= $this->getExtraPulses($needed, $rolled); //no grouping bonus for this weapon
 		return $pulses;
@@ -1356,7 +1356,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		switch($this->firingMode){
 			case 1:
@@ -1508,7 +1508,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		switch($this->firingMode){
 			case 1:
@@ -1671,7 +1671,7 @@ class BSGHypergunVA extends Pulse{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		switch($this->firingMode){
 			case 1:
@@ -1879,7 +1879,7 @@ class BSGHypergunVA extends Pulse{
 		}
 */
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor

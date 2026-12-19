@@ -244,7 +244,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
 
-    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $output){
+    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float|null $output){
         $this->armour = $armour;
         $this->maxhealth = (int)$maxhealth;
         $this->powerReq = (int)$powerReq;
@@ -473,7 +473,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	destroyed: null = normal flow (section Structure), a system = redirect overkill there
 	(Antigravity Beam -> its Orbital), false = overkill is lost entirely (deployed Kirishiac
 	Orbital - excess damage dissipates into space rather than hitting the ship)*/
-	public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+	public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 		return null;
 	}
 
@@ -502,7 +502,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}		
 	*/
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+    public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
         if($ship->getAdvancedArmor()==true){
             $this->advancedArmor = true;
         }
@@ -1229,7 +1229,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	/*generates individual notes (if necessary)
 	base version is empty, to be redefined by systems as necessary
 	*/
-	public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager){	}
+	public function generateIndividualNotes(TacGamedata $gamedata, ?DBManager $dbManager){	}
 
 	/* A per-system DECLARATION made in the Fire phase, persisted so the advance can read it back.
 	   Called from FireGamePhase::process, for the submitting player's own ships only, immediately
@@ -1358,7 +1358,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         $this->id = $id;
     }
     
-    public function setCritical(Critical $critical, int|float|null $turn = 0): void{ //turn no longer relevant
+    public function setCritical(?Critical $critical, int|float|null $turn = 0): void{ //turn no longer relevant
 		/* obsolete now that Criticals are considered with turn restriction
         if ($critical->param){            
             $currentTurn = TacGamedata::$currentTurn;
@@ -1378,20 +1378,20 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
     
 	/*used by estiamtions only, doesn't take all things into account - do not use in actual damage dealing routines!*/
-    public  function getArmourComplete(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float{ //gets armour - from indicated direction if necessary direction 
+    public  function getArmourComplete(?BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float{ //gets armour - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		$armour = $this->getArmourBase($target, $shooter, $dmgClass, $pos);    
 		$armour += $this->getArmourAdaptive($target, $shooter, $dmgClass, $pos);    
 		return $armour;
     }
 		
-    public  function getArmourBase(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float|array{ //gets armour - from indicated direction if necessary direction 
+    public  function getArmourBase(?BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|float|array{ //gets armour - from indicated direction if necessary direction 
 		//$pos is to be included if launch position is different than firing unit position
 		$armour = $this->armour;    
 		return $armour;
     }
 	
-    public function getArmourAdaptive(BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|string{ //gets adaptive part of armour
+    public function getArmourAdaptive(?BaseShip $target, BaseShip $shooter, string $dmgClass, array|OffsetCoordinate|null $pos=null): int|string{ //gets adaptive part of armour
 		$armour = 0;
 		$AAController = $this->unit->getAdaptiveArmorController(); 
 		if($AAController){
@@ -1402,7 +1402,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	    
 	
     
-    public function setSystemDataWindow(int|float $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		//now with advent of self repair - system ID might get important...
 		$this->data["ID"] = $this->id;
 		
@@ -1443,7 +1443,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         }
     }
     
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{
+    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){
 		//use additional value to critical!
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	
 		$crits = array_values($crits); //in case some criticals were deleted!		
@@ -1513,7 +1513,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return $tier;
     }
 
-    public function addCritical(?int $shipid, string $phpclass, TacGamedata $gamedata){
+    public function addCritical(?int $shipid, string $phpclass, ?TacGamedata $gamedata){
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
 		$this->setCritical($crit);
@@ -1584,7 +1584,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         return $output;
     }
 
-    public function getOutputWhenOffline(): int|float{        
+    public function getOutputWhenOffline(): int|float|null{        
         
         $output = $this->output;
         $output += $this->outputMod; //outputMod negative is negative in itself!
@@ -1781,7 +1781,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     {
     }
     
-    public function setInitialSystemData(BaseShip $ship)
+    public function setInitialSystemData(?BaseShip $ship)
     {
     }
 	
@@ -1792,10 +1792,10 @@ public function setParentFighter(ShipSystem $fighter): void {
 	   override stays valid; getSystemProtectingFromDamage() and the three fighter-flight damage
 	   estimators pass it. Anything that needs the shooter here must tolerate null - the value is
 	   advisory (it only ranks candidate protectors), and doProtect() has always had the real one. */
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float{ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
+	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null){ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
 		return 0;
 	}
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		return $returnValues;
 	}
@@ -1819,7 +1819,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	special treatment for Flash: assign only as much damage as necessary to destroy system and treat it as an entire shot! (important for defensive systems such as Diffusers and Bulkheads)
 	*/
 	//public function assignDamageReturnOverkill($target, $shooter, $weapon, $gamedata, $fireOrder, $damage, $armour, $pos = null){ //earlier version
-	public function assignDamageReturnOverkill(BaseShip $target, BaseShip $shooter, ShipSystem $weapon, TacGamedata $gamedata, FireOrder $fireOrder, int|float $damage, int|float $armour, array|OffsetCoordinate|null $pos, int|bool $damageWasDealt): array{
+	public function assignDamageReturnOverkill(?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?TacGamedata $gamedata, FireOrder $fireOrder, int|float|null $damage, int|float $armour, array|OffsetCoordinate|null $pos, int|bool|null $damageWasDealt): array{
 		$returnArray = array("dmgDealt"=>0, "dmgRemaining"=>0, "armorPierced"=>0);
 		$effectiveDamage = $damage;
 		$remainingDamage = 0;

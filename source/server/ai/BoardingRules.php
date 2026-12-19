@@ -32,7 +32,7 @@ class BoardingRules
     }
 
     //BaseShip::fillLocationsGUI's outerSections, built without writing them: the outer locations and whether their systems may be called
-    public static function outerSections(BaseShip $target): array
+    public static function outerSections(?BaseShip $target): array
     {
         $call = ((int)$target->shipSizeClass > 1); //MCVs are one big PRIMARY
         $list = array();
@@ -45,7 +45,7 @@ class BoardingRules
 
     /* The raw location a boarder takes: the section whose arc is CENTRED nearest its bearing (BaseShip::doGetAttachSectionBearing, the
        page's getAttachLocation), null when two distinct sections tie (the server rolls), 0 on a hull with no outer section. */
-    public static function attachLocation(BaseShip $target, BaseShip $shooter): ?int
+    public static function attachLocation(?BaseShip $target, BaseShip $shooter): ?int
     {
         $outer = self::outerSections($target);
         if (count($outer) === 0) return 0;
@@ -71,7 +71,7 @@ class BoardingRules
 
     //The SERVER's chosen location (getAttachSection): attachLocation, then getHitSection's redirect - the Structure there destroyed as
     //of last turn -> Primary (0). Null on a tie.
-    public static function attachSection(BaseShip $target, BaseShip $shooter, int|float|null $turn): ?int
+    public static function attachSection(?BaseShip $target, BaseShip $shooter, int|float|null $turn): ?int
     {
         $loc = self::attachLocation($target, $shooter);
         if ($loc === null) return null;
@@ -277,7 +277,7 @@ class BoardingRules
        systems of the section it holds (its location's call flag) or primary-targetable ones; any other calls through the section arc that
        faces it (the compass heading, rolled arcs mirrored) or, for a Primary / MCV system, the system's own arc. Plus what the click needs:
        a system still standing, never a subsystem (the page calls one through its parent; the bot never names one). */
-    public static function callable(BaseShip $target, ShipSystem $system, BaseShip $shooter): bool
+    public static function callable(BaseShip $target, ?ShipSystem $system, BaseShip $shooter): bool
     {
         if (!$shooter || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
         if (isset($system->parentId) && (int)$system->parentId > 0) return false;
@@ -420,7 +420,7 @@ class BoardingRules
             self::deliveryOdds($deliverMod), self::hit($attackMod), self::hit($defendMod), $turns);
     }
 
-    private static function captureStep(string $ctx, int $t, int $pending, int $perTurn, int $aboard, int $defenders, array $odds, int|float $pa, int|float $pd, int $turns): int|float
+    private static function captureStep(string $ctx, int $t, int $pending, int $perTurn, int $aboard, int $defenders, array $odds, int|float $pa, int|float $pd, ?int $turns): int|float
     {
         if ($t >= $turns) return 0.0;
         if ($pending <= 0 && $aboard <= 0) return 0.0;
@@ -510,7 +510,7 @@ class BoardingRules
         return self::sabotageStep($ctx, 0, -1, 0, $health, self::deliveryOdds($deliverMod), (int)$mod, $turns);
     }
 
-    private static function sabotageStep(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, int $turns): int|float
+    private static function sabotageStep(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, ?int $turns): int|float
     {
         if ($t >= $turns) return 0.0;
         $key = $t . ':' . $aboard . ':' . $damage;
@@ -536,7 +536,7 @@ class BoardingRules
         return $p;
     }
 
-    private static function sabotageDamage(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, int $turns, array $dist, bool $goesOn): int|float
+    private static function sabotageDamage(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, ?int $turns, array $dist, bool $goesOn): int|float
     {
         $p = 0.0;
         foreach ($dist as $amount => $chance) {

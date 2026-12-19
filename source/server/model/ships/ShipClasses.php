@@ -391,7 +391,7 @@ class BaseShip {
 	protected bool $IFFSystem = false;  
     protected $commandControl = false;     
 	    
-        function __construct(int $id, int $userid, string $name, int $slot){
+        function __construct(?int $id, ?int $userid, string $name, ?int $slot){
             $this->id = (int)$id;
             $this->userid = (int)$userid;
             $this->name = $name;
@@ -451,7 +451,7 @@ class BaseShip {
             return false;
         }
 
-        public function getCommonIniModifiers( TacGamedata $gamedata ): int{ //common Initiative modifiers: speed, criticals
+        public function getCommonIniModifiers( ?TacGamedata $gamedata ): int{ //common Initiative modifiers: speed, criticals
             $mod = 0;
             $speed = $this->getSpeed();
 			
@@ -558,7 +558,7 @@ class BaseShip {
      * opener's engine, which a POST-side object does not carry (plan trap 3). Both callers -
      * Manager::generateIniative and SimultaneousMovementRule - roll on a full server load, which is
      * also the only moment initiative is generated. */
-    public function getReinforcementArrivalIniModifier(TacGamedata $gamedata): int
+    public function getReinforcementArrivalIniModifier(?TacGamedata $gamedata): int
     {
         if (empty($this->reinforcement)) return 0;
         if (!$gamedata || !$gamedata->rules || !$gamedata->rules->hasRuleName('allowReinforcements')) return 0;
@@ -827,7 +827,7 @@ class BaseShip {
 	*/
 
 
-    public function isLoSBlocked(OffsetCoordinate $shooterPos, OffsetCoordinate $targetPos, TacGamedata $gamedata): bool {
+    public function isLoSBlocked(OffsetCoordinate $shooterPos, OffsetCoordinate $targetPos, ?TacGamedata $gamedata): bool {
         //$blockedHexes = $gamedata->getBlockedHexes();
 		$blockedHexes = $gamedata->blockedHexes; //Just do this once outside loop	        
 
@@ -1428,7 +1428,7 @@ class BaseShip {
 
 
 
-        public function getInitiativebonus(TacGamedata $gamedata): int|float{
+        public function getInitiativebonus(?TacGamedata $gamedata): int|float{
             if($this instanceof Terrain) return 0;
             if($this instanceof Mine) return 0;
 
@@ -1604,7 +1604,7 @@ class BaseShip {
     	} //end of doDilgarInitiativeBonus  
     */        
     
-        private function doPakmaraInitiativeBonus(TacGamedata $gamedata): int|float{
+        private function doPakmaraInitiativeBonus(?TacGamedata $gamedata): int|float{
         	
 	        $mod = 0;
 			$alivePakShips = 0;
@@ -1625,7 +1625,7 @@ class BaseShip {
     	} //end of doPakmaraInitiativeBonus    
 
 
-        private function doPolarenInitiativeBonus(TacGamedata $gamedata): int|float{
+        private function doPolarenInitiativeBonus(?TacGamedata $gamedata): int|float{
         	
 	        $mod = 0;
 			$alivePolarenShips = 0;
@@ -1787,7 +1787,7 @@ class BaseShip {
 
 
 
-    public function onConstructed(int|float|null $turn, int|float|null $phase, TacGamedata $gamedata): void
+    public function onConstructed(int|float|null $turn, int|float|null $phase, ?TacGamedata $gamedata): void
     {	    
 		//OFFICERS_PLAN.md D2 - officers' posts are picked BEFORE any enhancement moves an output
 		Officers::pickPosts($this);
@@ -2434,7 +2434,7 @@ class BaseShip {
 	  function of its damage list.
 
 	  The converse - the real ship dying first - is moot: destruction ends the deception anyway.*/
-	public function checkChameleonDivergentDestruction(TacGamedata $gamedata): void
+	public function checkChameleonDivergentDestruction(?TacGamedata $gamedata): void
 	{
 		if ($this->chameleonPhantom === null) return;
 		if ($this->isDestroyed()) return;                    //real ship dead: nothing left to protect
@@ -2949,7 +2949,7 @@ class BaseShip {
 
 	//get systems by display name
 	//15.09.2023 - bearing added, needed to get system by tag
-    public function getSystemsByNameLoc(string $name, int|string $location, int|float $bearing, bool $acceptDestroyed = false): array{ /*get list of required systems on a particular location*/
+    public function getSystemsByNameLoc(string $name, int|string|null $location, int|float $bearing, bool $acceptDestroyed = false){ /*get list of required systems on a particular location*/
         /*name may indicate different location?...*/
         /*'destroyed' means either destroyed as of PREVIOUS turn, OR reduced to health 0*/
         $location_different_array = explode (':' , $name);
@@ -3044,7 +3044,7 @@ class BaseShip {
 
 	//defensive system that can affect damage dealing - only one (best) such system will be called
 	//call overridden by FighterFlight to get only systems on a fighter actually hit
-	public function getSystemProtectingFromDamage(BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon, ShipSystem $systemhit, int|float $expectedDmg, int|bool $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
+	public function getSystemProtectingFromDamage(?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon, ?ShipSystem $systemhit, int|float|null $expectedDmg, int|bool|null $damageWasDealt = false, bool $isUnderShield = false): ?ShipSystem{ //$systemhit actually used by fighter flight
 		$chosenSystem = null;
 		$chosenValue=0;
 		if($this instanceOf FighterFlight){ //only subsystems of a particular fighter
@@ -3131,7 +3131,7 @@ class BaseShip {
 	*/
 	
 
-    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getHitChanceMod(?BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3166,7 +3166,7 @@ class BaseShip {
         return (-array_sum($affectingSystems));
     }
 
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDamageMod(?BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
         }
@@ -3190,7 +3190,7 @@ class BaseShip {
         return array_sum($affectingSystems);
     }
 
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $weapon): bool{
+    private function checkIsValidAffectingSystem(ShipSystem $system, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $weapon): bool{
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
         //If the system was destroyed last turn continue
@@ -3219,7 +3219,7 @@ class BaseShip {
     }
 
 
-    public function getLastTurnMovement(int|float|string|null $turn): MovementOrder{
+    public function getLastTurnMovement(int|float|string|null $turn): ?MovementOrder{
         /*new code - returns last move of turn previous to indicated*/
         $trgtTurn = $turn - 1;
         $movement =  null;
@@ -3344,7 +3344,7 @@ class BaseShip {
         return 0;
     }
 
-    public function getOEW(BaseShip $target, int|float|null $turn): int|float{
+    public function getOEW(?BaseShip $target, int|float|null $turn): int|float{
 	$totalAmount = 0;
         if ($target instanceof FighterFlight){
             foreach ($this->EW as $EW){
@@ -3574,7 +3574,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
      * (the tooltip line and the click), which is all a wasted shot needs; nothing on the server
      * refuses such a fire order yet - see plan 3.17/Stage 18, where a real rule depends on it.
      */
-    public function isTargetableBy($shooter = null, bool $turn = false): bool{
+    public function isTargetableBy($shooter = null, int|float|bool|null $turn = false): bool{
         return empty($this->unTargetable);
     }
 
@@ -3779,7 +3779,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function getBearingOnPos(array|OffsetCoordinate $pos){ //returns relative angle from this unit to indicated coordinates
+    public function getBearingOnPos(array|OffsetCoordinate|null $pos){ //returns relative angle from this unit to indicated coordinates
         $tf = $this->getFacingAngle(); //ship facing
         $compassHeading = mathlib::getCompassHeadingOfPos($this, $pos); //absolute bearing
         $relativeBearing =  Mathlib::addToDirection($compassHeading, -$tf);//relative bearing
@@ -3791,7 +3791,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         return round($relativeBearing); //round to full degrees - otherwise there were sometimes problems!!!
     }
 
-    public function getBearingOnUnit(BaseShip $unit): float{ //returns relative angle from this unit to indicated unit
+    public function getBearingOnUnit(?BaseShip $unit){ //returns relative angle from this unit to indicated unit
         $tf = $this->getFacingAngle(); //ship facing
         $compassHeading = mathlib::getCompassHeadingOfShip($this, $unit); //absolute bearing
         $relativeBearing =  Mathlib::addToDirection($compassHeading, -$tf);//relative bearing
@@ -3905,14 +3905,14 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function doGetHitSectionPos(array|OffsetCoordinate $pos): array{ //pick section hit from given coordinates; return array with all data!
+    public function doGetHitSectionPos(array|OffsetCoordinate|null $pos): array{ //pick section hit from given coordinates; return array with all data!
         $relativeBearing =  $this->getBearingOnPos($pos);
         $result = $this->doGetHitSectionBearing($relativeBearing);
         return $result;
     }
 
 
-    public function doGetHitSection(BaseShip $shooter): array{   //pick section hit from given unit; return array with all data!
+    public function doGetHitSection(?BaseShip $shooter): array{   //pick section hit from given unit; return array with all data!
         $relativeBearing =  $this->getBearingOnUnit($shooter);
         $result = $this->doGetHitSectionBearing($relativeBearing);
         return $result;
@@ -4081,7 +4081,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         }
         return $foundLocation;
     }
-    public function getHitSection(BaseShip $shooter, int|float|string|null $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
+    public function getHitSection(?BaseShip $shooter, int|float|string|null $turn, bool $returnDestroyed = false): int{ //returns value - location! DO NOT USE FOR BALLISTICS!
         $foundLocation = 0;
 		/*19.12.2024: set up Vree hit locations like for anyone else; but clear them after shot (separate call from firing routine!)*/
         if(isset($this->activeHitLocations[$shooter->id]) /*&& ($this->VreeHitLocations != true)*/){		
@@ -4166,7 +4166,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         return $filled[0];
     }
 
-    public function getHitSectionPos(array $pos, int|float|string|null $turn, bool $returnDestroyed = false): int{ //returns value - location! THIS IS FOR BALLISTICS!
+    public function getHitSectionPos(?array $pos, int|float|string|null $turn, bool $returnDestroyed = false): int{ //returns value - location! THIS IS FOR BALLISTICS!
         $foundLocation = 0;
         $loc = $this->doGetHitSectionPos($pos); //finds array with relevant data!
         $foundLocation = $loc["loc"];
@@ -4200,7 +4200,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 
 
 
-    public function getHitSystem(BaseShip $shooter, FireOrder $fireOrder, ShipSystem|stdClass $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
+    public function getHitSystem(?BaseShip $shooter, FireOrder $fireOrder, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
         /*if something has to choose system by firing position, use getHitSystemPos instead*/
         /*$sourceOverride (pixel coords) forces a synthetic source for in-arc system filtering - used by Piercing 3rd-part*/
         if (isset($this->hitChart[0])){
@@ -4217,7 +4217,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 
 
 
-    public function getHitSystemByTable(BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, int $location, ?array $sourceOverride = null): ShipSystem{
+    public function getHitSystemByTable(?BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, ?int $location, ?array $sourceOverride = null): ?ShipSystem{
         /*DOES NOT take care of overkill!!! returns section structure if no system can be hit, whether that section is still alive or not*/
         /*$sourceOverride (pixel coords) forces synthetic source - used by Piercing 3rd-part to filter exit-side systems*/
         $system = null;
@@ -4611,7 +4611,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 	} //end of function GetHitSystemByDice
 		
         
-        public static function hasBetterIniative(BaseShip $a, BaseShip $b): bool{
+        public static function hasBetterIniative(BaseShip $a, ?BaseShip $b){
 			if ($a->iniative > $b->iniative) return true;
 			if ($a->iniative < $b->iniative) return false;
 
@@ -4666,7 +4666,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         
         
 	/*note expected damage - important for deciding ambiguous shots!*/
-	public function setExpectedDamage(int $hitLoc, int|float $hitChance, ShipSystem $weapon, BaseShip $shooter): void{
+	public function setExpectedDamage(?int $hitLoc, int|float $hitChance, ShipSystem $weapon, BaseShip $shooter): void{
 		//add to table private $expectedDamage = array(); //loc => dam; damage the unit is expected to take this turn
 		if(($hitLoc==0) || ($hitChance<=0)) return; //no point checking, PRIMARY damage not relevant for this decision; same when hit chance is less than 0
 		if(!isset($this->expectedDamage[$hitLoc])){
@@ -4827,7 +4827,7 @@ class HeavyCombatVesselLeftRight extends BaseShip{
 class MediumShip extends BaseShip{
     public int $shipSizeClass = 1;
 
-    function __construct(int $id, int $userid, string $name, int $slot){
+    function __construct(?int $id, ?int $userid, string $name, ?int $slot){
         parent::__construct($id, $userid, $name, $slot);
     }
 

@@ -366,7 +366,7 @@
          *   (the start hex alone would test a breaching pod where its host STARTED, where the old
          *   end-of-move check tested it where the host ended). The line follows the row's heading
          *   when that reaches it, and is the straight hex line otherwise. */
-        public static function getHexesEnteredFrom(OffsetCoordinate $start, array $rows, int|float|null $turn): array{
+        public static function getHexesEnteredFrom(?OffsetCoordinate $start, array $rows, int|float|null $turn): array{
             if (!($start instanceof OffsetCoordinate)) return array();
 
             $hexes = array($start);
@@ -1135,7 +1135,7 @@
         }
 
 
-        public static function isPivoting(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): int{
+        public static function isPivoting(?BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): int{
 			if ($ship->agile || $ship instanceof FighterFlight)
 				return 0;
 
@@ -1239,7 +1239,7 @@
             return false;
         }
         
-        public static function isRolling(BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): bool{
+        public static function isRolling(?BaseShip $ship, int|float|null $turn, ?TacGamedata $gamedata = null): bool{
 			if ($ship->agile || $ship instanceof FighterFlight)
 				return false;
 
@@ -1277,7 +1277,7 @@
             return false;
         }
 		
-        public static function getJinking(BaseShip $ship, int|float|null $turn): int{
+        public static function getJinking(?BaseShip $ship, int|float|null $turn): int{
 			$jinking = 0;
 			
 			foreach ($ship->movement as $move){
@@ -1362,7 +1362,7 @@
 		const GRAV_ROTATE = 'gravRotate';
 
 		//Did the ship rotate its gravitic drive this turn - the -3 to hit (Officers::rotationPenalty)
-		public static function hasGravRotated(BaseShip $ship, int|float $turn): bool{
+		public static function hasGravRotated(BaseShip $ship, int|float|null $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && $move->type == self::GRAV_ROTATE) return true;
@@ -1713,7 +1713,7 @@
 
  
         
-         public static function isRolled(BaseShip $ship, int|float|null $turn = -1): bool{
+         public static function isRolled(?BaseShip $ship, int|float|null $turn = -1): bool{
              $ret = false;
              $turnwas = 0;
              $lastmove = $ship->getLastMovement();
@@ -1899,7 +1899,7 @@
 		//Called from setPreturnMovementStatus above if conditions are met.
 		//$engines: the stuck Engine, or an array of them when more than one engine on the hull is stuck this turn.
 		//Only THEIR thrust is used - an engine that is not stuck contributes nothing here and stays the player's to spend.
-		public static function doStuckEngine(BaseShip $ship, array $engines, int|float $turn, MovementOrder $lastmove): ?MovementOrder {
+		public static function doStuckEngine(BaseShip $ship, array $engines, int|float|null $turn, MovementOrder $lastmove): ?MovementOrder {
 
 		    $newMovement = null;
 		    if (!is_array($engines)) $engines = array($engines);

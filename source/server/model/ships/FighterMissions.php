@@ -99,7 +99,7 @@ class FighterMissions
 	}
 
 	//The latest entry dated <= $turn ($strict: < $turn), or null.
-	private static function latest(BaseShip $flight, int|float $turn, bool $strict = false): ?array{
+	private static function latest(?BaseShip $flight, int|float|null $turn, bool $strict = false): ?array{
 		$best = null;
 		foreach ($flight->getFighterMissions() as $entry){
 			if ($strict ? ($entry['t'] >= (int)$turn) : ($entry['t'] > (int)$turn)) continue;
@@ -314,7 +314,7 @@ class FighterMissions
 	}
 
 	//where a unit stood when this turn's Initial Orders closed: its last move of last turn, or its deployment
-	private static function startOfTurnHex(BaseShip $unit, int $turn): OffsetCoordinate{
+	private static function startOfTurnHex(BaseShip $unit, int $turn): ?OffsetCoordinate{
 		$move = $unit->getLastTurnMovement($turn);
 		return $move ? $move->position : $unit->getHexPos();
 	}

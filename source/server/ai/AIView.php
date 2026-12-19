@@ -180,7 +180,7 @@ class AIView
        other weapon at its host ('host'), nor into a Grappling Claw's blind spot - the arc of a claw that holds the host ('claw blind spot':
        the page's tooltip says "Cannot Target", though its click and the server let it through - the bot keeps to the rule); a host never
        targets a unit attached to it ('rider' - "Parent cannot target the attached pod"). Null when none applies. */
-    public function riderBlock(BaseShip $unit, Weapon $weapon, BaseShip $target): ?string
+    public function riderBlock(BaseShip $unit, Weapon $weapon, ?BaseShip $target): ?string
     {
         $boarding = BoardingRules::isBoarder($weapon) || !empty($weapon->isBoardingAction);
         if (!empty($unit->attached)) {
@@ -421,7 +421,7 @@ class AIView
     /* What one hit of a rollScaled() weapon does on average, before armour, when it needs $needed percent (interception already taken
        off - the figure Weapon::fire rolls against): the weapon's own getDamage over every d100 roll that hits, 1 to $needed (100 at most),
        in its current mode. A need over 100 hits on any roll and still raises X. Remembered per weapon, mode and need. */
-    private function rollDamage(Weapon $weapon, int|float $needed): int|float
+    private function rollDamage(Weapon $weapon, int|float|null $needed): int|float
     {
         $needed = (int)floor($needed);
         $key = spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . $needed;
@@ -508,7 +508,7 @@ class AIView
     }
 
     //A torpedo shot priced at one roll of its 'pulses' (price()), made the whole volley of $count (torpedoShot).
-    private static function asVolley(array $shot, BaseShip $target, int $count): array
+    private static function asVolley(array $shot, ?BaseShip $target, int $count): array
     {
         $flight = ($target instanceof FighterFlight);
         $shot['orders'] = $count;
@@ -799,7 +799,7 @@ class AIView
 
     /* (2026-11-26) A flight's jinking this turn, as a cache-key suffix ('' for anything else): BallisticDecider asks the same pairing
        with a flight jinking (the jinking it would likely take once it sees the launches) - shot() must not answer from the plain one. */
-    private function jinkKey(BaseShip $target): string
+    private function jinkKey(?BaseShip $target): string
     {
         if (!($target instanceof FighterFlight)) return '';
         $jink = Movement::getJinking($target, $this->turn);
@@ -816,7 +816,7 @@ class AIView
        one click makes on the page (the Twin Array family's doMultipleFireOrders: one order, one shot, damage class 'Sweeping'), priced
        as shot() prices a volley: 'orders' 1, 'damage' one gun's share. Null where the page would make no such order, or for a weapon
        whose page split the bot has not ported (SPLIT_FAMILIES). The weapon is LEFT IN $mode; answers are remembered as shot()'s. */
-    public function splitShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode): array
+    public function splitShot(BaseShip $unit, Weapon $weapon, BaseShip $target, ?int $mode): array
     {
         $key = 'split:' . $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id;
         if (!array_key_exists($key, $this->shots)) {
@@ -1273,7 +1273,7 @@ class AIView
 
     //$pulses: price() it at that many pulses at most on one roll (stage T9, M8 - a torpedo volley); null for the weapon's own figure
     //$called (W9): the system a called shot names (price()), -1 for none - only limpetShot calls
-    private function work(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, bool $split = false, ?int $pulses = null, int $called = -1): ?array
+    private function work(BaseShip $unit, Weapon $weapon, ?BaseShip $target, int $mode, bool $split = false, ?int $pulses = null, int $called = -1): ?array
     {
         if (!isset($weapon->firingModes[$mode])) return $this->refuse('mode');
         if ((int)$weapon->firingMode !== $mode) $weapon->changeFiringMode($mode);
@@ -1327,7 +1327,7 @@ class AIView
        system's own modifiers (a called-shot bonus; the Limpet's call costs nothing - calledShotMod 0). ⚠️ With officers in the game the
        order stays uncalled (the header: pricing a called shot may SPEND an Expert Gunner's bonus) - only the call's officer bonuses
        are missed. 'calledSystem' on the shot then gives InterceptModel's throwaway order the call too (getBestInterception's x1.1). */
-    private function price(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, int|float $distance, bool $ballistic, ?int $pulses = null, int $called = -1): ?array
+    private function price(BaseShip $unit, Weapon $weapon, ?BaseShip $target, int $mode, int|float $distance, bool $ballistic, ?int $pulses = null, int $called = -1): ?array
     {
         $calledId = TacGamedata::$officersPresent ? -1 : (int)$called;
         $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, $calledId, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
@@ -1429,7 +1429,7 @@ class AIView
        page prices the shot on the forward / aft profile. The two can differ by the gap between a
        hull's profiles (10-15 points of hit chance), in either direction. The bot prices such a
        shot at the roll's expectation (hitBase); a decider only has to keep a wider margin on it. */
-    public function onEdge(BaseShip $unit, BaseShip $target): bool
+    public function onEdge(BaseShip $unit, ?BaseShip $target): bool
     {
         return fmod((float)$target->getBearingOnUnit($unit), 30) == 0;
     }
@@ -1468,7 +1468,7 @@ class AIView
        choice of entry is replaced by that choice's expectation.
        Returns a list of array('weight', 'needed', 'loc'): one entry when the section is certain,
        none when it cannot be priced without a die. */
-    private function hitBase(Weapon $weapon, BaseShip $shooter, BaseShip $target, FireOrder $order)
+    private function hitBase(Weapon $weapon, BaseShip $shooter, ?BaseShip $target, FireOrder $order)
     {
         /* W2: the second shot of a sustained sequence whose first HIT hits by itself - the class's own calculateHitBase, asked once here
            for what it leaves on the weapon (uninterceptable: InterceptModel and the server's interception then leave the shot alone).
@@ -1581,7 +1581,7 @@ class AIView
        section still stands after the damage already expected this turn - doGetHitSectionBearing's
        own test, on the same filled entries. Fewer than two: no roll. A flight has no sections of
        its own and is never rolled for. */
-    private function rolledSections(Weapon $weapon, BaseShip $shooter, BaseShip $target, FireOrder $order, array $expectedDamage): array
+    private function rolledSections(Weapon $weapon, BaseShip $shooter, ?BaseShip $target, FireOrder $order, array $expectedDamage): array
     {
         if ($target instanceof FighterFlight) return array();
 
@@ -1609,7 +1609,7 @@ class AIView
 
     /* Do two or more entries of $target's hit table hold this whole bearing (Mathlib::isInArc, the test rolledSections makes)? Only
        around a line between two sections. Remembered per unit and bearing for the view (the arcs of a table do not change in it). */
-    private function overlapAt(BaseShip $target, int $bearing): bool
+    private function overlapAt(?BaseShip $target, int $bearing): bool
     {
         $id = (int)$target->id;
         if (!isset($this->overlaps[$id][$bearing])) {
@@ -1624,7 +1624,7 @@ class AIView
     }
 
     //The bearing the engine picks a section by: the shooter's, or a ballistic's launch hex's.
-    private function launchBearing(Weapon $weapon, ?BaseShip $shooter, BaseShip $target, FireOrder $order): int|float
+    private function launchBearing(Weapon $weapon, ?BaseShip $shooter, ?BaseShip $target, FireOrder $order): int|float
     {
         return $weapon->ballistic
             ? $target->getBearingOnPos(Mathlib::hexCoToPixel($weapon->getFiringHex($this->gamedata, $order)))
@@ -1634,7 +1634,7 @@ class AIView
     /* A ballistic's entry, forced for one call (see hitBase). False when the table does not take
        the profile from the hull's two figures, so the entry cannot be forced; the caller has put
        everything back by then or will. */
-    private function forceLaunchEntry(BaseShip $target, array $candidates, array $entry, Weapon $weapon, FireOrder $order): bool
+    private function forceLaunchEntry(?BaseShip $target, array $candidates, array $entry, Weapon $weapon, FireOrder $order): bool
     {
         $target->forwardDefense = $entry['profile'];
         $target->sideDefense = $entry['profile'];
@@ -1649,7 +1649,7 @@ class AIView
     /* Read ($restore null) or put back a target's section bookkeeping for one shooter:
        array(had a cached section, that section, the expected-damage table). Both live on BaseShip,
        one protected and one private, hence the bound closure. */
-    private static function bookkeeping(BaseShip $target, ?int $shooterId, ?array $restore = null): array
+    private static function bookkeeping(?BaseShip $target, ?int $shooterId, ?array $restore = null): array
     {
         $access = function ($shooterId, $restore) {
             if ($restore === null) {
@@ -1667,7 +1667,7 @@ class AIView
     /* For one call: every candidate but $loc looks destroyed by the damage expected this turn, so
        the engine has nothing to roll between, and $loc is beyond reproach in the toughness
        comparison that then decides (pickLocationForHit). Undone by bookkeeping(). */
-    private static function force(BaseShip $target, array $candidates, int $loc): void
+    private static function force(?BaseShip $target, array $candidates, int $loc): void
     {
         $access = function ($candidates, $loc) {
             foreach ($candidates as $candidate) $this->expectedDamage[$candidate['loc']] = ($candidate['loc'] == $loc) ? -1000000 : 1000000;
@@ -1679,7 +1679,7 @@ class AIView
        the weapon's arc turned by the shooter's facing (and mirrored on a rolled ship). Written
        out rather than asked of BaseShip::getBearingOnUnit, which answers 360 for a unit dead
        ahead and then fails an arc that starts at 0. */
-    public function onArc(BaseShip $unit, Weapon $weapon, BaseShip $target): bool
+    public function onArc(BaseShip $unit, Weapon $weapon, ?BaseShip $target): bool
     {
         return $this->inArcAt($unit, $weapon, round(Mathlib::getCompassHeadingOfShip($unit, $target)));
     }
@@ -1702,7 +1702,7 @@ class AIView
        Stage T9, M10: a SPLIT-ARC mount (the Centauri Primus's forward Twin Arrays, 240-300 and 60-120 at once) bears in EVERY one of its
        arcs - weaponManager.isOnWeaponArcMultiple / isPosOnWeaponArc over shipManager.systems.getMultipleArcs (each arc mirrored on its own
        by a roll); the live startArc/endArc is only the first of them. */
-    private static function inArcAt(BaseShip $unit, Weapon $weapon, int|float $heading): bool
+    private static function inArcAt(BaseShip $unit, Weapon $weapon, int|float|null $heading): bool
     {
         foreach (self::arcsOf($weapon) as $arc) {
             if (self::wedgeHolds($unit, $arc[0], $arc[1], $heading)) return true;
@@ -1734,7 +1734,7 @@ class AIView
     }
 
     //One wedge, $start..$end of the unit's own frame, at compass $heading - getArcs (a roll mirrors it) + isInArc.
-    private static function wedgeHolds(BaseShip $unit, int $start, int $end, int|float $heading): bool
+    private static function wedgeHolds(BaseShip $unit, int $start, int $end, int|float|null $heading): bool
     {
         $length = ($start > $end) ? 360 - $start + $end : $end - $start;
         $fullCircle = ($start === $end || $start == $end || $length >= 360);
@@ -1767,7 +1767,7 @@ class AIView
        shortens the range; where the page looks closely (was the jammer on last turn, how far
        off is the stealth hull) this simply takes the worse case, which can only cost the bot a
        shot, never give it one the page would refuse. */
-    public function inRange(BaseShip $unit, Weapon $weapon, BaseShip $target, int|float $distance): bool
+    public function inRange(BaseShip $unit, Weapon $weapon, ?BaseShip $target, int|float $distance): bool
     {
         $range = $weapon->range;
         if ($range == 0) return true;
@@ -1789,7 +1789,7 @@ class AIView
     /* What a volley at $chance percent should do: every gun, every shot (or pulse) of it, after armour and range. $needed: the need
        before it was clipped to 0..100, for a rollScaled weapon's hit (stage T9) and a pulse weapon's count (G1: a need over 100 still
        adds pulses); $pulses: atChance's. */
-    private function expected(Weapon $weapon, BaseShip $unit, BaseShip $target, int $chance, ?int $hitLoc, int|float $distance, ?int $needed = null, ?int $pulses = null): int|float
+    private function expected(Weapon $weapon, BaseShip $unit, ?BaseShip $target, int $chance, ?int $hitLoc, int|float $distance, ?int $needed = null, ?int $pulses = null): int|float
     {
         return $this->atChance($weapon, $this->damagePerHit($weapon, $unit, $target, $hitLoc, $distance, $needed), $chance, $pulses, $needed, self::chainShots($weapon, $unit, $target, $this->turn));
     }
@@ -1829,7 +1829,7 @@ class AIView
        shield takes anything off it (shieldInteractionDamage - 0 at the sequence's target) and the structure's armour is gone (the
        first shot's damage there, at least its armour, left one note a point; hardened advanced armour keeps half - as the engine's
        assignDamageReturnOverkill). A shot of THIS turn meets what the notes it carries say (piercedBefore). */
-    private function damagePerHit(Weapon $weapon, BaseShip $unit, BaseShip $target, ?int $hitLoc, int|float $distance = 0, ?int $needed = null, bool $follow = false): int|float
+    private function damagePerHit(Weapon $weapon, BaseShip $unit, ?BaseShip $target, ?int $hitLoc, int|float $distance = 0, ?int $needed = null, bool $follow = false): int|float
     {
         $average = ($weapon->minDamage + $weapon->maxDamage) / 2;
         if ($weapon->maxDamage <= 0) return 1; //no damage of its own: an effect weapon, counted as a token
@@ -1919,7 +1919,7 @@ class AIView
        prediction"): a point off the system's own armour for each one in force on $turn, never below 0, before the class rules - as
        Weapon::getSystemArmourBase takes it (fireRulesHarness Z). Not claimed, as before: a weapon's own armour rules (its getSystemArmourBase -
        the Maser, the molecular weapons...). */
-    private static function armourAgainst(Weapon $weapon, ShipSystem $system, BaseShip $target, BaseShip $shooter, ?int $turn): int|float
+    private static function armourAgainst(Weapon $weapon, ShipSystem $system, ?BaseShip $target, BaseShip $shooter, ?int $turn): int|float
     {
         if (self::$classRules === null) {
             self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
@@ -1931,7 +1931,7 @@ class AIView
     private static $classRules = null; //armourAgainst's way in to the protected Weapon::applyAdvancedArmor
 
     //Does $target carry a Shield-type defence (a Shield, an EM Shield, a fighter's shield...)? Remembered per unit for the view's life.
-    private function shielded(BaseShip $target): bool
+    private function shielded(?BaseShip $target): bool
     {
         $key = (int)$target->id;
         if (!isset($this->shieldedUnits[$key])) {
@@ -1983,7 +1983,7 @@ class AIView
     }
 
     //1 pulse a hit, +1 for each `grouping` the roll beats the need by, $max at most - the count before G1, kept for a torpedo volley.
-    private static function plainPulses(Weapon $weapon, int|float $chance, int $max): int|float
+    private static function plainPulses(Weapon $weapon, int|float|null $chance, int $max): int|float
     {
         $chance = max(0, min(100, $chance));
         $grouping = (float)$weapon->grouping;
@@ -2101,7 +2101,7 @@ class AIView
        its bearing hits, shared out by profile as the engine picks among them), else the mean of the outer sections. A
        destroyed section adds nothing: a hit there goes into the primary. Without the skill - Easy - the primary alone, which
        made a flight value its shots at a ship about twice too high and left guns unfired at a ship "dead on paper". */
-    public function healthLeft(BaseShip $unit, ?BaseShip $shooter = null): int|float
+    public function healthLeft(?BaseShip $unit, ?BaseShip $shooter = null): int|float
     {
         $left = 0;
         if ($unit instanceof FighterFlight) {
@@ -2119,7 +2119,7 @@ class AIView
     }
 
     //The mean of what is left of a ship's outer sections' structure, a destroyed one counting 0.
-    private function outerStructure(BaseShip $unit): int|float
+    private function outerStructure(?BaseShip $unit): int|float
     {
         $sum = 0;
         $count = 0;
@@ -2134,7 +2134,7 @@ class AIView
     /* The outer structure a hit from $bearing (degrees from the ship's facing) goes through: the entries of its hit table
        whose arc holds the bearing, shared out by profile (exposureAt's choice), each its section's structure left - 0 for a
        destroyed section, or for an entry the primary takes itself. */
-    private function sectionStructureAt(BaseShip $unit, int|float $bearing): int|float
+    private function sectionStructureAt(?BaseShip $unit, int|float $bearing): int|float
     {
         $weights = 0;
         $total = 0;
@@ -2353,14 +2353,14 @@ class AIView
     }
 
     //estimate() in the weapon's current mode, whatever the weapon.
-    private function plainEstimate(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc): int|float
+    private function plainEstimate(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc): int|float
     {
         $found = $this->hitAnswers($shooter, $weapon, $target, $needArc);
         return ($found === null) ? 0 : $this->answersValue($shooter, $weapon, $target, $found);
     }
 
     //What hitAnswers' answers (array(answers, distance)) say the weapon's shot should do: each entry of the hit table by its weight.
-    private function answersValue(BaseShip $shooter, Weapon $weapon, BaseShip $target, array $found): int|float
+    private function answersValue(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, array $found): int|float
     {
         list($answers, $distance) = $found;
 
@@ -2515,7 +2515,7 @@ class AIView
     /* W11 - how many shots a Repeater (Particle Repeater, Repeater Gun) fires at $target this turn, when boosted past one - as its own
        fire() sets them: 1 + its boost, and the Particle Repeater's extra shots only with an OEW lock of the shooter's on the target
        ("providing you have a OEW lock"). Null for every other weapon, and for a Repeater firing its one plain shot. */
-    public static function chainShots(Weapon $weapon, BaseShip $unit, BaseShip $target, ?int $turn)
+    public static function chainShots(Weapon $weapon, BaseShip $unit, ?BaseShip $target, ?int $turn)
     {
         if (!($weapon instanceof ParticleRepeater) && !($weapon instanceof RepeaterGun)) return null;
         $shots = 1 + self::boostLevel($weapon, $turn);
@@ -2607,7 +2607,7 @@ class AIView
     }
 
     //Does the page price $weapon at $target in $mode at 0 for its sustained sequence (sustainedTargets): another unit, or another mode?
-    public function sustainRefuses(Weapon $weapon, BaseShip $target, int|string|null $mode): bool
+    public function sustainRefuses(Weapon $weapon, ?BaseShip $target, int|string|null $mode): bool
     {
         $kept = $this->sustainedTargets($weapon);
         if (count($kept) == 0) return false;
@@ -2617,7 +2617,7 @@ class AIView
     /* Does $weapon's shot at $target hit by itself - the second shot of a sequence whose first hit it (the class's calculateHitBase)?
        Only a SUSTAINED class's: hitBase knows how that one picks its section. Public for FireDecider::interceptableIncoming - such a
        shot is no order for an interceptor to cover. */
-    public function sustainedHit(Weapon $weapon, BaseShip $target): bool
+    public function sustainedHit(Weapon $weapon, ?BaseShip $target): bool
     {
         if (!self::sustained($weapon)) return false;
         $kept = $this->sustainedTargets($weapon);
@@ -2639,7 +2639,7 @@ class AIView
        still whole) x, for each gun and shot: the first's chance p of a hit, then a second that hits by itself and meets no armour on the
        structure the first pierced and no shield (damagePerHit's $follow), plus 1 - p of a miss, then the same shot again (its chance,
        its hit). The first shot's interception is FireDecider's to take off (it scales this as it scales the shot). */
-    private function followUp(Weapon $weapon, BaseShip $unit, BaseShip $target, array $shot, int|float $distance): int|float
+    private function followUp(Weapon $weapon, BaseShip $unit, ?BaseShip $target, array $shot, int|float $distance): int|float
     {
         $p = max(0, min(100, (int)$shot['chance'])) / 100;
         $auto = $this->damagePerHit($weapon, $unit, $target, $shot['hitLoc'], $distance, null, true);
@@ -2704,7 +2704,7 @@ class AIView
     }
 
     //The turns a shot of $n combined mounts of $weapon's class ties each of them up: its loading time - or, with a cooldown, this turn and the n - 1 after.
-    public static function turnsTied(Weapon $weapon, int $n): int
+    public static function turnsTied(Weapon $weapon, ?int $n): int
     {
         $rule = self::combines($weapon);
         $load = max(1, (int)$weapon->getLoadingTime());
@@ -2716,7 +2716,7 @@ class AIView
        a Particle Concentrator's 3 for the 2 turns any of its shots takes: 3. The user's tabletop pattern - "4-5 Surge Cannons combined at
        long range, then 2-4 at medium, and 1-3 at short range" - is what this gives with the range penalties of the modes (2, 1, 0.5,
        0.33, 0.25 a hex). */
-    public static function combineCost(Weapon $weapon, int $n): int|float
+    public static function combineCost(Weapon $weapon, ?int $n): int|float
     {
         $n = max(1, (int)$n);
         return $n * self::turnsTied($weapon, $n) / self::turnsTied($weapon, 1);
@@ -2747,7 +2747,7 @@ class AIView
        best rate found reaches the next ceiling; and once a mode has been priced, a mode whose best hit THROUGH THE ARMOUR of the sections
        that shot found (the section a shot hits hangs on where the shooter stands, not on the mode - fireHarness holds this sweep to the
        full one on every board) cannot beat the best rate is not priced either. The same answer, fewer calls of the hit formula. */
-    private function combineRate(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc): int|float
+    private function combineRate(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc): int|float
     {
         $kept = (int)$weapon->firingMode;
         /* MOVEMENT (combineMemo - MoveDecider sets it on the one view of a Movement decision): the mode found best for this shooter's
@@ -2827,7 +2827,7 @@ class AIView
        (minDamageArray / maxDamageArray - a damage critical's cut included), over combineCost. No hit is priced higher (damagePerHit: the
        average less armour, a shield, the range; at least 0.5), no chance over 100: plainEstimate never exceeds it. INF for a mode whose
        tables are missing (then it is always priced). */
-    private static function combineCeiling(Weapon $weapon, int $n): int|float
+    private static function combineCeiling(Weapon $weapon, ?int $n): int|float
     {
         if (!isset($weapon->minDamageArray[$n]) || !isset($weapon->maxDamageArray[$n])) return INF;
         $shots = isset($weapon->defaultShotsArray[$n]) ? $weapon->defaultShotsArray[$n] : $weapon->defaultShots;
@@ -2983,7 +2983,7 @@ class AIView
     }
 
     //estimate()'s and chanceOf()'s tests and the server's hit table for the pairing: array(answers, distance), or null for no shot.
-    private function hitAnswers(BaseShip $shooter, Weapon $weapon, BaseShip $target, bool $needArc)
+    private function hitAnswers(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc)
     {
         //⚠️ see the header: with officers aboard, pricing a Piercing shot may spend an Expert Gunner's bonus
         if (TacGamedata::$officersPresent && $weapon->damageType === 'Piercing') return null;
@@ -3034,7 +3034,7 @@ class AIView
     /* How many attacks the engine makes on $unit (AntimatterShredder::prepareShredderOrders): count => probability. A flight: one for each
        live craft, certain; a ship under capital size (shipSizeClass < 3): d3; an Enormous unit: d6+3; any other: d6 - in the engine's order
        of tests. */
-    public static function shredderDie(BaseShip $unit): array
+    public static function shredderDie(?BaseShip $unit): array
     {
         if ($unit instanceof FighterFlight) {
             $craft = 0;
@@ -3052,7 +3052,7 @@ class AIView
     }
 
     //The attacks on $unit on average (shredderDie).
-    public static function shredderAttacks(BaseShip $unit): int|float
+    public static function shredderAttacks(?BaseShip $unit): int|float
     {
         $mean = 0;
         foreach (self::shredderDie($unit) as $count => $chance) $mean += $count * $chance;
@@ -3179,7 +3179,7 @@ class AIView
        lowest initiative first: one at a time in TacGamedata::sortShips order, or a bracket at a time (SimultaneousMovementRule -
        whenever the active units are a list); a unit active now, or in the active bracket, has not moved yet for all the bot can tell
        (it plots "simultaneously"). $mover: the bot's unit asking (default: its active unit, mover()). */
-    public function hasMoved(BaseShip $unit, ?BaseShip $mover = null): bool
+    public function hasMoved(?BaseShip $unit, ?BaseShip $mover = null): bool
     {
         if (!empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) return true;
         if ($unit->getLastTurnMoved() >= $this->turn) return true;

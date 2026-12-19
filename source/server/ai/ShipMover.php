@@ -514,7 +514,7 @@ class ShipMover
         $this->adrift = $disabled || ($cnc && $cnc->isDestroyed());
     }
 
-    private static function boostOf(ShipSystem $system, int $turn): int
+    private static function boostOf(ShipSystem $system, ?int $turn): int
     {
         $boost = 0;
         foreach ($system->power as $power) {
@@ -2853,7 +2853,7 @@ class ShipMover
         return $out;
     }
 
-    private function judgedRefusal(string $why, string $kind): bool
+    private function judgedRefusal(?string $why, string $kind): bool
     {
         array_pop($this->rows);
         $this->judgeWhy = $why;

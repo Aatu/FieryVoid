@@ -93,7 +93,7 @@ class TrekImpulseDrive extends Engine{
 	}
 	
 	
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		//$this->output = $this->getOutput();	
 		parent::setSystemDataWindow($turn); 	
 		$this->output = $this->getOutput();	
@@ -1157,21 +1157,21 @@ public bool $canOffLine = true;
 		$this->output=$rating;//output is displayed anyway, make it show something useful... in this case - number of points absorbed per hit
 			}
 	
-    public function setCritical(Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
+    public function setCritical(?Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
         return false;
     }
 	
 
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 		/*		
 		if (!isset($this->data["Special"])) {
@@ -1207,7 +1207,7 @@ public bool $canOffLine = true;
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage(BaseShip $ship,TacGamedata $gamedata,int|float $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it. The combat log finds
 		//a shot's damage by matching entries on fireorderid (weaponManager.getDamagesCausedBy), so
 		//without it a fully absorbed shot read as "damaged for 0" and looked like nothing happened.
@@ -1225,7 +1225,7 @@ public bool $canOffLine = true;
 
 
 	//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
 		$ship = $this->getUnit(); //GTS
 		if($damageWasDealt || $isUnderShield) return 0; //does not protect from overkill damage, just first impact. Also does not protect from internal damage.
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -1238,7 +1238,7 @@ public bool $canOffLine = true;
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -1345,17 +1345,17 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
 	}
 	
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter): bool{ //no flying under shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter): bool{ //no flying under shield
         return false;
     }
 
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn); 
 		$this->data["Special"] = "Shield projector - replenishes structure of appropriate Shield Projection by Projector's rating at end of turn.";
 		$this->data["Special"] .= "<br>Can be boosted.";
@@ -1367,7 +1367,7 @@ class TrekShieldProjector  extends Shield implements DefensiveSystem { //defensi
     }
 	
 	
-	private function getBoostLevel(int|float $turn): int|float{
+	private function getBoostLevel(int|float|null $turn): int|float{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn) continue;
@@ -1405,7 +1405,7 @@ class TrekShieldFtr extends ShipSystem{
 	}
 
     
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		//add information about damage stored - ships do have visual reminder about it, but fighters do not!
 		parent::setSystemDataWindow($turn); 
 		
@@ -1447,7 +1447,7 @@ class TrekShieldFtr extends ShipSystem{
 		return $this->usedCapacityTotal;
 	}
 	
-	public function absorbDamage(BaseShip $ship,TacGamedata $gamedata,int|float $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,$gamedata,$value, $fireOrderid = -1, $shooterid = null, $weaponid = null){ //or dissipate, with negative value
 		$this->usedCapacityTotal += $value; //running count
 		$this->thisTurnEntries[] = $value; //mark for database
 
@@ -1469,7 +1469,7 @@ class TrekShieldFtr extends ShipSystem{
 
 
 	//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
 		if($damageWasDealt || $isUnderShield) return 0; //does not protect from overkill damage, just first impact. Also does not protect from internal damage.
 		
 		$remainingCapacity = $this->getRemainingCapacity();
@@ -1482,7 +1482,7 @@ class TrekShieldFtr extends ShipSystem{
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 		$damageAbsorbed=0;
@@ -1543,7 +1543,7 @@ class TrekShieldFtr extends ShipSystem{
 	in this case: 
 	 - Firing phase: add information on stored/dissipated energy (every entry separately)
 	*/
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 				case 5: //pre-firing phase - rams and collisions resolve here, and what they cost the projection must persist too (each phase reloads, so unsaved entries are lost)
@@ -1824,7 +1824,7 @@ class TrekIon extends Weapon{
     }
 	
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //make vulnerable to next critical
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //make vulnerable to next critical
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	
 		if ($system->advancedArmor) return;
 		
@@ -1843,7 +1843,7 @@ class TrekIon extends Weapon{
 	
 	
 	//halve damage after armor!
-    protected function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): int|float
+    protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null
     {
 		$damageAfterArmor = $damage-$armour;
 		if($damageAfterArmor<=1) return $damage; //up to 1 damage dealt - leave as is!
@@ -1854,7 +1854,7 @@ class TrekIon extends Weapon{
 	
 	
 	//cause immediate but temporary power shortage
-	protected function causeTemporaryShortage(BaseShip $ship,int|float|null $currTurn, int|float $turns, int|float $count): void{ //target ship, current turn, how long critical should last, how many criticals should be applied
+	protected function causeTemporaryShortage(?BaseShip $ship,int|float|null $currTurn, int|float $turns, int|float $count): void{ //target ship, current turn, how long critical should last, how many criticals should be applied
 		if ($ship->advancedArmor) return;
 //		if ($system->hardAdvancedArmor) return;  // Hardened Advanced Armor - GTS
 		
@@ -1923,7 +1923,7 @@ class TrekEarlyFighterDisabler extends TrekFighterDisablerBase{
     }
 	
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //call parent, cause temporary shortages
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //call parent, cause temporary shortages
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		$length = 1;
 		$amount = 1;
@@ -1959,7 +1959,7 @@ class TrekFighterDisabler extends TrekFighterDisablerBase{
     }
 	
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //call parent, cause temporary shortages
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //call parent, cause temporary shortages
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		$length = 1;
 		$amount = 1;
@@ -2022,7 +2022,7 @@ class TrekLightDisabler extends TrekShipDisablerBase{
 		$this->data["Special"] .= "If actual damage was done: +1 turn."; 
     }	
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //call parent, cause temporary shortages
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //call parent, cause temporary shortages
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		$length = Dice::d(2);
 		$amount = 1;
@@ -2079,7 +2079,7 @@ class TrekMediumDisabler extends TrekShipDisablerBase{
 		$this->data["Special"] .= "If actual damage was done: +1 turn."; 
     }	
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //call parent, cause temporary shortages
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //call parent, cause temporary shortages
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		$length = Dice::d(2);
 		$amount = Dice::d(3);
@@ -2112,7 +2112,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		parent::__construct($armour, $maxhealth, $powerReq, $output);
 	}	
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+	public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -2129,7 +2129,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 	}	
 */
 
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -2161,7 +2161,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$this->doIndividualNotesTransfer();
 		$ship = $this->getUnit();	
 		
@@ -2549,7 +2549,7 @@ class TrekLightDisruptor extends Pulse{
         public int|float $rangePenalty = 1.32;
         public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 			if (!$system->advancedArmor){//advanced armor prevents effect
 				if (!$ship instanceof FighterFlight) {
@@ -2674,7 +2674,7 @@ class TrekMedDisruptor extends Pulse{
         public int|float $rangePenalty = 0.66;
         public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 			if ($system instanceof Structure) {  //Only checking for structure damage
 				$this->postArmorTotal += max(0, $damage - $armour); //clamp this so that you do not remove damage scored if armor exceeds damage
@@ -2771,7 +2771,7 @@ class TrekEarlyMedDisruptor extends Pulse{
         public int|float $rangePenalty = 0.66;
         public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 			if (!$system->advancedArmor){//advanced armor prevents effect
 				if (!$ship instanceof FighterFlight) {
@@ -2856,7 +2856,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 			$this->postArmorTotal += max(0, $damage - $armour); //clamp this so that you do not remove damage scored if armor exceeds damage
 
@@ -2944,7 +2944,7 @@ class TrekDisruptorCannon extends TrekDisruptorBase {
 			return $rangePenalty;
 		}
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 			$this->postArmorTotal += max(0, $damage - $armour); //clamp this so that you do not remove damage scored if armor exceeds damage
 
@@ -3061,7 +3061,7 @@ class CombatTransporter extends Weapon{
 
 
 
-	protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
+	protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if shooter or target has active shield along line of fire, transport fails
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -3196,7 +3196,7 @@ public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): 
 	    Marines::$boardedThisTurn[] = $targetId;
 	}	
 
-	private function getDeliveryRollMod(?BaseShip $shooter, ?BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder){
+	private function getDeliveryRollMod(?BaseShip $shooter, ?BaseShip $target, ?TacGamedata $gamedata, FireOrder $fireOrder){
 		$rollMod = 0;
 		if($this->eliteMarines) $rollMod -= 1; //Elite Marines board more easily.
 
@@ -3224,7 +3224,7 @@ public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): 
         		
 	}//endof getDeliveryRollMod
 	
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -3396,7 +3396,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+	public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){
@@ -3798,21 +3798,21 @@ public ?string $name = "TrekShieldProjection";
 	private array $projectorList = array();
 	
 	
-    public function setCritical(Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
+    public function setCritical(?Critical $critical, int|float|null $turn = 0): void{ //do nothing, shield projection should not receive any criticals
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no shield-like damage reduction
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 		return 0;
 	}
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
         return false;
     }
 	
 
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 
 		$absorb = $this->output - $this->armour;
@@ -3833,7 +3833,7 @@ public ?string $name = "TrekShieldProjection";
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage(BaseShip $ship,TacGamedata $gamedata,int|float $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
+	public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
 		//$fireOrderid ties what the projection soaked to the shot that caused it, and $shooterid/$weaponid
 		//let submitDamages link it when that order has no id yet - see the identical note on
 		//TrekShieldProjection::absorbDamage. Regeneration passes none of them and stays unlinked (-1).
@@ -3845,7 +3845,7 @@ public ?string $name = "TrekShieldProjection";
 	
 	
 	//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-	public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
 		$ship = $this->getUnit(); //GTS
 		if($damageWasDealt || $isUnderShield) return 0; //does not protect from overkill damage, just first impact. Also does not protect from internal damage.
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -3858,7 +3858,7 @@ public ?string $name = "TrekShieldProjection";
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
 		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
@@ -4021,7 +4021,7 @@ class TrekPhaserKelly extends TrekPhaserBase{
             return $add;
         }
 
-         private function getBoostLevel(int|float $turn): int|float{
+         private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -4184,7 +4184,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         }
 
 
-        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -4306,7 +4306,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -4337,7 +4337,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
 				$this->data["Boostlevel"] = $boost;				
 			}
 	
-        private function getExtraDicebyBoostlevel(int|float $turn): int{
+        private function getExtraDicebyBoostlevel(int|float|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -4367,7 +4367,7 @@ class TrekPhaserKellyType7 extends TrekPhaserBase{
             return $add;
         }
 
-         private function getBoostLevel(int|float $turn): int|float{
+         private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -4604,16 +4604,16 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 
 		//base number of torpedoes that land on a hit: the shot hit at all, so at least one
-		protected function getPulses(int|float $turn): int{
+		protected function getPulses(int|float|null $turn): int{
 			return 1;
 		}
 
 		//every $grouping (=3) points the shot beats its needed number lands an extra torpedo
-		protected function getExtraPulses(int|float $needed, int|float $rolled): int|float{
+		protected function getExtraPulses($needed, $rolled): int|float{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+		public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -4750,7 +4750,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 	
 	        
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -4801,7 +4801,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	}
 	*/
 	
-	public function setSystemDataWindow(int|float $turn): void{
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn); 	
 		//$this->output = $this->getOutput();	
 		$this->data["Efficiency"] = $this->boostEfficiency;
@@ -4879,7 +4879,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 		$this->baseLoadingTime = $loading;       
     }
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+	public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 
 		foreach($ship->systems as $system){

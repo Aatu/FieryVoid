@@ -534,12 +534,12 @@ final class StAssign
 
     /** Sure mode (batch 33): as mayFloat, and a part that may be null makes the result possibly null too (a ternary or
         `??` with a null arm, a local with a null assignment or a nullable param; ST_MAYNULL_CALLS=1 adds an own call
-        returning ?T): a null is what breaks a non-nullable parameter. Opt-in (ST_MAYNULL=1) until the widening it asks
-        for is applied: 716 params / 19 returns (with calls 1,139 / 42) against /tmp/fvtypes33 (batch 33). */
+        returning ?T): a null is what breaks a non-nullable parameter. On by default since batch 35 (ST_MAYNULL=0 off), which applied the widening it asked
+        for: 716 params / 19 returns (with calls 1,139 / 42) against /tmp/fvtypes33 (batch 33). */
     private static function maybe(?array ...$parts): ?array
     {
         $out = self::mayFloat(...$parts) ?? [];
-        if (getenv('ST_MAYNULL')) foreach ($parts as $p) if ($p !== null && isset($p['null'])) $out['null'] = 1;
+        if (getenv('ST_MAYNULL') !== '0') foreach ($parts as $p) if ($p !== null && isset($p['null'])) $out['null'] = 1;
         return $out ?: null;
     }
 

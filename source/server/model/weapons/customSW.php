@@ -28,20 +28,20 @@ class SWRayShield extends Shield implements DefensiveSystem{
 	$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+    public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under SW shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under SW shield
         return false;
     }
 	
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output + $this->getBoostLevel($turn);
 		//Ballistic, Matter, SWIon - passes through!
@@ -55,7 +55,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int|float $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput;    
@@ -135,19 +135,19 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -237,7 +237,7 @@ class SWDirectWeapon extends Pulse{
 			$this->data["Special"] .= '<br>Alternate firing mode: Salvo: single shot with increased damage but lowered FC (all weapons in battery fire together instead of sequentially).';
         }	
     
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -363,18 +363,18 @@ class SWBallisticWeapon extends Torpedo{
 	
 	
 	//needed as this is not based on Pulse class
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d($this->useDie);
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	    
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn); //$this->useDie usually
 		$pulses -= 1;
 		$pulses+= $this->getExtraPulses($needed, $rolled);
@@ -419,7 +419,7 @@ class SWIon extends SWDirectWeapon{
 		return parent::dynamicScale($avgDmg,max(1.75,$multiplier)); //multiplier of no less than 1.75 
 	}
 	
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //make vulnerable to next critical
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //make vulnerable to next critical
 	if ($system->advancedArmor) return;
 //	if ($system->hardAdvancedArmor) return; //no additional effect on Hardened Advanced Armor - GTS
       $dmg = $damage - $armour;
@@ -447,7 +447,7 @@ class SWIonHandler{
 	private static $turn = 0; //turn for which data is held
 
 	
-	public static function addDamage(BaseShip $targetUnit, ShipSystem $targetSystem, int|float $dmgInflicted): void{
+	public static function addDamage(?BaseShip $targetUnit, ?ShipSystem $targetSystem, int|float $dmgInflicted): void{
 		if($dmgInflicted<1) return;//no point if no damage was actually done
 		if($targetSystem->advancedArmor) return;//Advanced Armor prevents additional effects
 //		if ($targetSystem->hardAdvancedArmor) return; //no additional effect on Hardened Advanced Armor - GTS
@@ -1239,7 +1239,7 @@ class SWTractorBeam extends SWDirectWeapon{
 		//$this->addSalvoMode(); //no salvo mode for Tractor!
 	}    
 	
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //target is held critical on PRIMARY Structure!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //target is held critical on PRIMARY Structure!
 		//marked to C&C
 		$CnC = $ship->getSystemByName("CnC");
 		if($CnC){

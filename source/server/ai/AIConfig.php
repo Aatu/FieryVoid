@@ -935,7 +935,7 @@ class AIConfig
     const FLIGHT_LEASH = 11;
 
     //A seat's level (DBManager::getCpuSeats row): one SKILLS knows - a harness may seat 'legacy' - else the default.
-    public static function seatLevel(array $seat): string
+    public static function seatLevel(array $seat): ?string
     {
         $level = isset($seat['cpu']['level']) ? $seat['cpu']['level'] : null;
         return (is_string($level) && isset(self::SKILLS[$level])) ? $level : self::DEFAULT_LEVEL;

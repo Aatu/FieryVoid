@@ -593,7 +593,7 @@ class HangarOps {
 	 * and by populateInitialHangarUsage's leftover-capacity step. Minesweeping
 	 * shuttles bypass this and stay 'MinesweepingShuttle' regardless of faction.
 	 */
-	public static function factionShuttleClass(BaseShip $ship): string{
+	public static function factionShuttleClass(?BaseShip $ship): string{
 		if (!$ship || !isset($ship->faction)) return 'Shuttle';
 		if (isset(self::$factionShuttleMap[$ship->faction])) return self::$factionShuttleMap[$ship->faction];
 		return 'Shuttle';
@@ -614,7 +614,7 @@ class HangarOps {
 	 * class_exists() falls back to generic 'MinesweepingShuttle' when a faction
 	 * has no shuttle, or its minesweeping variant hasn't been defined — so this
 	 * degrades safely rather than producing an unloadable phpclass. */
-	public static function factionMinesweepingShuttleClass(BaseShip $ship): string{
+	public static function factionMinesweepingShuttleClass(?BaseShip $ship): string{
 		$base = self::factionShuttleClass($ship);
 		if ($base === 'Shuttle') return 'MinesweepingShuttle';
 		$candidate = 'Minesweeping' . $base;
@@ -633,7 +633,7 @@ class HangarOps {
 	/* True for the generic MinesweepingShuttle and every faction variant — they
 	 * all share the 'Minesweeping' name prefix, so this classifies a stored
 	 * phpclass string without instantiating it. */
-	public static function isMinesweepingShuttleClass(string $phpclass): bool{
+	public static function isMinesweepingShuttleClass(?string $phpclass): bool{
 		return is_string($phpclass) && strpos($phpclass, 'Minesweeping') === 0;
 	}
 
@@ -703,7 +703,7 @@ class HangarOps {
 	/* By-faction-name variant, for game.php's blueprint preload pass. Unlike
 	 * shuttleClassForFactionName this never returns null: the Civilian fallback is a real class
 	 * the client must be able to resolve, and it is NOT one of Hangar's preload defaults. */
-	public static function armedShuttleClassForFactionName(string $faction): string{
+	public static function armedShuttleClassForFactionName(?string $faction): string{
 		$candidate = 'genericArmedShuttle';
 		if (is_string($faction) && isset(self::$factionArmedShuttleMap[$faction])){
 			$candidate = self::$factionArmedShuttleMap[$faction];
@@ -770,14 +770,14 @@ class HangarOps {
 	 * MerkulArmedAM already matches that method's `stripos($phpclass, 'shuttle')` test and is
 	 * shed before real fighters, which is the behaviour a BOUGHT armed shuttle docking into a bay
 	 * has always had. Changing it would re-order eviction in games already in progress. */
-	public static function isArmedShuttleClass(string $phpclass): bool{
+	public static function isArmedShuttleClass(?string $phpclass): bool{
 		if (!is_string($phpclass) || $phpclass === '') return false;
 		if ($phpclass === 'genericArmedShuttle') return true;
 		return in_array($phpclass, self::$factionArmedShuttleMap, true);
 	}
 
 	/* Display name for a shuttle phpclass — used in hangar tooltip aggregation. */
-	public static function shuttleDisplayNameFor(string $phpclass){
+	public static function shuttleDisplayNameFor(?string $phpclass){
 	if (self::isMinesweepingShuttleClass($phpclass)) return 'Minesweeping Shuttle';	
 		switch ($phpclass) {
 			case 'MinesweepingShuttle':
@@ -825,7 +825,7 @@ class HangarOps {
 	 * encounter order. Paired with fairShareCap() in the caller to bound how much
 	 * each write takes.
 	 */
-	public static function pickHangarForShuttle(array $hangars, int $flightSize): ShipSystem{
+	public static function pickHangarForShuttle(array $hangars, int $flightSize): ?ShipSystem{
 		$best = null;
 		$bestUsage = PHP_INT_MAX;
 		foreach (self::distributionHangars($hangars) as $h){
@@ -1017,7 +1017,7 @@ class HangarOps {
 	}
 
 	/* All Hangar systems on a given ship, in encounter order (primary, front, etc.) */
-	public static function collectHangars(BaseShip $ship): array{
+	public static function collectHangars(?BaseShip $ship): array{
 		$hangars = array();
 		if (!isset($ship->systems) || !is_array($ship->systems)) return $hangars;
 		foreach ($ship->systems as $sys){
@@ -1988,7 +1988,7 @@ class HangarOps {
 	 * ⭐ IT TELLS A DOCKING RIDE FROM A BOARDING ACTION, which `attached` alone cannot: a breaching
 	 * pod and a docking Waymarker are the same state to the movement mirror, the tooltip and
 	 * mathlib. The bay's own shipsAttaching list is the discriminator. */
-	public static function attachedBayShipFor($carrier, TacGamedata $gamedata){
+	public static function attachedBayShipFor($carrier, ?TacGamedata $gamedata){
 		if (!$carrier || empty($carrier->hasAttached) || !is_array($carrier->systems)) return null;
 		foreach ($carrier->systems as $bay){
 			if (empty($bay->isDockingBay) || empty($bay->shipsAttaching)) continue;
@@ -2017,7 +2017,7 @@ class HangarOps {
 	/* Is $ship itself riding a carrier in the middle of a Docking Bay manoeuvre? Returns the CARRIER
 	 * or null. The mirror of attachedBayShipFor, asked from the rider's side - which is what the
 	 * fire withdrawal and the status banner need. */
-	public static function bayCarrierAttachedTo(BaseShip $ship, ?TacGamedata $gamedata){
+	public static function bayCarrierAttachedTo(?BaseShip $ship, ?TacGamedata $gamedata){
 		if (!$ship || empty($ship->attached) || !$gamedata) return null;
 		foreach (array_keys($ship->attached) as $hostId){
 			$host = $gamedata->getShipById((int)$hostId);
@@ -2739,7 +2739,7 @@ class HangarOps {
 	 * occupancy lists. Added to $hangar's own usage so free-box math sees a bay
 	 * filled by a multi-bay flight whose primary entry lives elsewhere.
 	 * Catapults never participate in occupancy (single-fighter, 1:1). */
-	public static function foreignOccupancyBoxesOn(ShipSystem $hangar, BaseShip $ship): int{
+	public static function foreignOccupancyBoxesOn(ShipSystem $hangar, ?BaseShip $ship): int{
 		if (!empty($hangar->isCatapult)) return 0;
 		if (!$ship || !isset($ship->systems) || !is_array($ship->systems)) return 0;
 		$myId = (int)$hangar->id;
@@ -2915,7 +2915,7 @@ class HangarOps {
 	 *   'shuttles' | 'minesweeping shuttles' | 'assault shuttles' | 'Breaching Pods'
 	 *   'superheavy' | <custom>
 	 */
-	public static function trueSizeOf(BaseShip $flight){
+	public static function trueSizeOf(?BaseShip $flight){
 		$req = isset($flight->hangarRequired) ? $flight->hangarRequired : 'fighters';
 		$reqLower = strtolower(trim((string)$req));
 		if ($reqLower === '' || $reqLower === 'fighters' || $reqLower === 'normal') {
@@ -4003,7 +4003,7 @@ class HangarOps {
 	 * so the abort surfaces in the combat log. Returns true when the launch is
 	 * ABORTED (caller must bail), false when it may proceed. A non-inadequate bay
 	 * always returns false. */
-	public static function inadequateLaunchAborts(BaseShip $carrier, ShipSystem $bay, string $phpclass, int $size, TacGamedata $gamedata): bool{
+	public static function inadequateLaunchAborts(BaseShip $carrier, ?ShipSystem $bay, string $phpclass, int $size, TacGamedata $gamedata): bool{
 		if (empty($bay->inadequate)) return false;
 		$roll = self::nextInadequateRoll($bay, 6, $gamedata);
 		if ($roll != 1) return false;
@@ -4711,7 +4711,7 @@ class HangarOps {
 	/* Generates a name for a launched flight, e.g. "Aurora Flight 1".
 	 * Counts existing same-phpclass ships from the same slot to pick the suffix.
 	 */
-	public static function flightNameFor(string $phpclass, BaseShip $carrier): string{
+	public static function flightNameFor(string $phpclass, ?BaseShip $carrier): string{
 		$base = $phpclass;
 		//Try to use the static blueprint's shipClass for a friendlier name
 		if (class_exists($phpclass)) {
@@ -7750,7 +7750,7 @@ class HangarOps {
 	 * canShipReceive and processJumpingCarrierDockOrders to identify carriers
 	 * that should still complete pending docks despite being isDestroyed().
 	 */
-	public static function hasJumpDamageThisTurn(BaseShip $carrier, TacGamedata $gamedata): bool{
+	public static function hasJumpDamageThisTurn(BaseShip $carrier, ?TacGamedata $gamedata): bool{
 		$struct = $carrier->getStructureSystem(0);
 		if (!$struct || !is_array($struct->damage)) return false;
 		foreach ($struct->damage as $entry) {

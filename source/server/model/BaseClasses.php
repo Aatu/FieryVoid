@@ -132,7 +132,7 @@ class PlayerSlot {
     public array $formingExits = array();
 
     function __construct(
-        ?int $playerid, int $slot, int $team, int $lastturn, int $lastphase, string $name, int $points,
+        ?int $playerid, ?int $slot, int $team, int $lastturn, int $lastphase, string $name, int $points,
         int|string $depx, int|string $depy, string $deptype, int $depwidth, int $depheight, int $depavailable,
         ?string $playername, int|bool $waiting, $surrendered
     ) {
@@ -198,7 +198,7 @@ class MovementOrder{
     public bool $forced = false;
     
     
-    function __construct(?int $id, string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|float|null $turn, int|float|string|null $value, int|float|string $at_initiative){
+    function __construct(?int $id, ?string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|float|null $turn, int|float|string|null $value, int|float|string|null $at_initiative){
         $this->id = (int)$id;
         $this->position = $position;
         $this->type = $type;
@@ -284,7 +284,7 @@ class DamageEntry{
 	public int|bool|null $undestroyed = null;//for self-repair - add ability to restore sdestroyed system to function
     public ?string $damageclass = null;
     
-    function __construct(int $id, ?int $shipid, ?int $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int|float $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
+    function __construct(int $id, ?int $shipid, ?int $gameid, int|float|string|null $turn, ?int $systemid, int|float|null $damage, int|float $armour, int|float|null $shields, ?int $fireorderid, int|bool $destroyed, int|bool $undestroyed, string $pubnotes, ?string $damageclass = null, ?int $shooterid = null, ?int $weaponid = null){
         $this->id = $id;
         $this->shipid = $shipid;
         $this->gameid = $gameid;
@@ -437,7 +437,7 @@ class PowerManagementEntry{
     
     //types: 1:offline 2:boost, 3:overload
     
-    function __construct(int $id, ?int $shipid, ?int $systemid, int $type, int|float $turn, int $amount){
+    function __construct(int $id, ?int $shipid, ?int $systemid, int $type, int|float|null $turn, int $amount){
         $this->id = (int)$id;
         $this->shipid = (int)$shipid;
         $this->systemid = (int)$systemid;

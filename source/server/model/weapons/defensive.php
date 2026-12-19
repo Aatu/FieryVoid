@@ -39,14 +39,14 @@
             return "Interceptor";
         }
         
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
      
         }
         
-        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -55,7 +55,7 @@
             return $output;
         }
 
-        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             return 0;
         }
 
@@ -314,7 +314,7 @@
 	);
 	    
 	    
-        private function getBoostLevel(int|float $turn): int|float{
+        private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn) continue;
@@ -330,14 +330,14 @@
             return $ir;
         }
 	    
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->tohitPenalty = $this->getOutput();
             $this->damagePenalty = 0;
             $this->intercept = $this->getInterceptRating($turn);
             $this->output = $this->getOutput();
         }
-        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+        public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
             if ($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn)) return 0;
             //now it affects everything, as per rules :)
             //if (!($shooter instanceof FighterFlight)) return 0;//affects fighters only!
@@ -345,7 +345,7 @@
             $output -= $this->outputMod;
             return $output;
         }
-        public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+        public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
             //no effect on actual damage
             return 0;
         }
@@ -438,7 +438,7 @@
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
 
-        protected function getBoostLevel(int|float $turn): int|float{
+        protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -451,7 +451,7 @@
             return $boostLevel;
         }
 	    
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		/*causes fighter hit to drop out*/
 		$crit = null;
 		
@@ -513,7 +513,7 @@
 //			InterdictorHandler::addInterdictor($this);//so all Interdictors are accessible together, and firing orders can be uniformly created
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 5 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;
@@ -532,7 +532,7 @@
 
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
 
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -550,7 +550,7 @@
 
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		Interdictor::$alreadyIntercepted[] = $interceptedWeapon;
@@ -603,7 +603,7 @@
             $this->data["Special"] .= "<br>Note - Automated intercept routines will often prioritise ship or missile fire, so aim Interdictor carefully to make full use of it against enemy fighter fire.";            
         }
 
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -621,7 +621,7 @@
 		}
 
 	//return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;	
 		$interceptMod = 0;
@@ -706,25 +706,25 @@ class FtrShield extends Shield implements DefensiveSystem{
 		$this->baseOutput = $shieldFactor;
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+    public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
         	parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under fighter shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under fighter shield
         return false;
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ 
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{ 
             return $this->output;
     }
 	
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
 	    return $this->output;
     }
 	
-    public function setSystemDataWindow(int|float $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Basic Strength"] = $this->output;      
 		if (!array_key_exists ( "Special" , $this->data )) {
@@ -756,11 +756,11 @@ class FtrGravShield extends FtrShield{
     }
 
     //while open, the shield provides no defensive benefit
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
         return $this->active ? 0 : $this->output;
     }
 
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
         return $this->active ? 0 : $this->output;
     }
 
@@ -778,7 +778,7 @@ class FtrGravShield extends FtrShield{
         $this->individualNotesTransfer = array(); //empty, just in case
     }
 
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
         $this->doIndividualNotesTransfer();
         $ship = $this->getUnit();
 
@@ -805,7 +805,7 @@ class FtrGravShield extends FtrShield{
         $this->individualNotes = array();
     }
 
-    public function setSystemDataWindow(int|float $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
         parent::setSystemDataWindow($turn);
         $this->data["Special"] .= "<br>May be toggled off during Initial Orders to gain +2 Thrust; whilst off the shield provides no defensive benefit.";
     }
@@ -902,14 +902,14 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 			//Apply the phasing reduction to the effective rating ONLY (not maxhealth - the permanent turn-1
 			//SetShield! entry is pinned to the original maxhealth; see the ThoughtShield note). Idempotent.
 			$this->baseRating = $this->getEffectiveBaseRating($turn);
         }
 
-	    public function setCritical(Critical $critical, int|float|null $turn = 0): void{
+	    public function setCritical(?Critical $critical, int|float|null $turn = 0): void{
 			//Shield projection ignores normal criticals, BUT must keep the permanent phasing-reduction crit
 			//(Phased Gravitic Torpedo) - otherwise getCriticalsForShips would silently drop it on load and
 			//the reduction would not persist across turns.
@@ -918,18 +918,18 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			}
 	    }
 
-	    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
 	            return 0;
 	    }
-		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no shield-like damage reduction
+		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{ //no shield-like damage reduction
 			return 0;
 		}
-	    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
+	    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
 	        return false;
 	    }
 		
 
-		public function setSystemDataWindow(int|float $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Absorbs damage from incoming shots in its arc, up to its capacity, before the ship is damaged.";
 			$this->data["Special"] .= "<br>Cannot be flown under, and does not reduce enemy damage or hit chance.";
@@ -960,7 +960,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 		//the behaviour can be switched on deliberately rather than by accident.
 		private bool $rakeArmourDedupe = false;
 
-		private function checkArmourDeduction(TacGamedata $gamedata, FireOrder $fireOrder): bool{
+		private function checkArmourDeduction(?TacGamedata $gamedata, FireOrder $fireOrder): bool{
 			$deductArmour = true;
 
 			//This "armour applies to the first rake only" dedupe has NEVER actually fired: it matches
@@ -982,7 +982,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return 	$deductArmour;		
 		}//endof checkArmourDeduction
 		
-		public function absorbDamage(BaseShip $ship,TacGamedata $gamedata,int|float $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
+		public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
 			//$fireOrderid ties what the shield soaked to the shot that caused it. The combat log finds
 			//a shot's damage by matching entries on fireorderid (weaponManager.getDamagesCausedBy), so
 			//without it a fully absorbed shot read as "damaged for 0" and looked like nothing happened.
@@ -999,7 +999,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			
 		
 		//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-		public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {	
+		public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {	
 			
 			if($isUnderShield) return 0; //shield does not protect from internal damage
 
@@ -1011,7 +1011,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 			return $protectionValue;
 		}
 		//actual protection
-		public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+		public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 			$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 			$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 			$damageAbsorbed=0;
@@ -1062,7 +1062,7 @@ class ThirdspaceShield extends Shield implements DefensiveSystem { //defensive v
 	}
 	
 		
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -1216,7 +1216,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			return max(0, $this->blueprintRating - $this->getRatingReduction($turn));
 		}
 
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
 
 			//Apply the phasing reduction to the effective absorption/regen rating ONLY. Idempotent:
@@ -1230,7 +1230,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->baseRating = max(0, $this->blueprintRating - $redMod);
         }
 
-	    public function setCritical(Critical $critical, int|float|null $turn = 0): void{
+	    public function setCritical(?Critical $critical, int|float|null $turn = 0): void{
 			//Shield projection ignores normal criticals, BUT must keep the permanent phasing-reduction
 			//crit (Phased Gravitic Torpedo) - otherwise getCriticalsForShips would silently drop it on
 			//load and the reduction would not persist across turns. This single DamageReductionReduced
@@ -1242,12 +1242,12 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	    }
 
 		//ThoughtShield CAN be reinforced to act as a EM Shield as well, so we need to add some checks and not just return 0.
-	    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ //no defensive hit chance change
+	    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{ //no defensive hit chance change
 	        if ($this->checkIsFighterUnderShield($target, $shooter, $weapon)) return 0;
  
 	        return $this->defenceMod;
 	    }
-		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ //normally 0; non-zero only while reinforced (EM-Shield layer)
+		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{ //normally 0; non-zero only while reinforced (EM-Shield layer)
 	        if ($this->checkIsFighterUnderShield($target, $shooter, $weapon)) return 0;
 
 			//The SAME DamageReductionReduced crits that reduce the base pool also reduce the EM-Shield
@@ -1256,7 +1256,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 
 	        return max(0, $this->defenceMod - $redMod);
 		}
-	    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
+	    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under shield
 			if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 			if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
 		        $dis = mathlib::getDistanceOfShipInHex($target, $shooter);
@@ -1267,7 +1267,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		}
 	   		
 
-		public function setSystemDataWindow(int|float $turn): void{
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);  
 			$this->data["Special"] = "Defensive system which absorbs damage from incoming shots within its arc.";
 			$this->data["Special"] .= "<br>Can absorb up to its maximum capacity before allowing damage to ship.";		
@@ -1310,7 +1310,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 			$this->damage[] = $damageEntry;
 		}
 		
-		public function absorbDamage(BaseShip $ship,TacGamedata $gamedata,int|float $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
+		public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
 			//$fireOrderid ties what the shield soaked to the shot that caused it, and $shooterid/$weaponid
 			//let submitDamages link it when that order has no id yet - see the identical note on
 			//ThirdspaceShield::absorbDamage. Regeneration calls pass none of them and stay unlinked (-1).
@@ -1327,7 +1327,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		//DORMANT - see checkShieldDeduction().
 		private bool $rakeShieldDedupe = false;
 
-		private function checkShieldDeduction(TacGamedata $gamedata, FireOrder $fireOrder): bool{
+		private function checkShieldDeduction(?TacGamedata $gamedata, FireOrder $fireOrder): bool{
 			$deductShieldRating = true;
 			//how to check it's this turn?  Check damage entries for this turn instead, with Shooter and Weapon ids?
 
@@ -1352,7 +1352,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 		}//endof checkShieldDeduction		
 		
 		//decision whether this system can protect from damage - value used only for choosing strongest shield to balance load.
-		public function doesProtectFromDamage(int|float $expectedDmg, ?ShipSystem $systemProtected = null, int|bool $damageWasDealt = false, int|float $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
+		public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
 			
 			if($isUnderShield) return 0; //shield does not protect from internal damage
 
@@ -1372,7 +1372,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 
 
 		//actual protection
-		public function doProtect(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float $effectiveDamage,int|float $effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+		public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 			$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 			$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 			$damageAbsorbed=0;
@@ -1460,7 +1460,7 @@ class ThoughtShield extends Shield implements DefensiveSystem {
 	}
 	
 		
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					

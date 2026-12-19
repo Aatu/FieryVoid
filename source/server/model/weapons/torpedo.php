@@ -135,16 +135,16 @@
 		}
 
 		//base number of torpedoes that land on a hit: the shot hit at all, so at least one
-		protected function getPulses(int|float $turn): int{
+		protected function getPulses(int|float|null $turn): int{
 			return 1;
 		}
 
 		//every $grouping (=3) points the shot beats its needed number lands an extra torpedo
-		protected function getExtraPulses(int|float $needed, int|float $rolled): int|float{
+		protected function getExtraPulses($needed, $rolled): int|float{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+		public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -281,7 +281,7 @@
 		}
 	
 	        
-        public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
@@ -375,7 +375,7 @@
 		the launcher is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		behave normally. Mirrors HypergravitonBeam::getOverkillDestination.*/
-		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -415,7 +415,7 @@
 		absorbed). Banking now happens once per torpedo in getFinalDamage(), against the single shield
 		that actually absorbs/reduces. Here we only REPORT the shield's current reduction - which already
 		reflects the crit just banked (getDefensiveDamageMod sums the params), so return it unchanged.*/
-		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+		public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 			// younger races: absorption ignored entirely (house rule: EMShields still work)
 			if ($target->factionAge <= 2 && !$shield instanceof EMShield) return 0;
 			return $mod;
@@ -424,7 +424,7 @@
 		/*Bank the per-torpedo phasing crit ONCE, on the single shield that actually protects this hit,
 		then let the normal damage flow run (it re-reads the crit live, so this shot's reduction already
 		reflects it). Runs once per pulse.*/
-		protected function getFinalDamage(BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
+		protected function getFinalDamage(?BaseShip $shooter, ?BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
 		{
 			/*A flight keeps its shields on the individual craft (eg. the System Drone's Shield Projection),
 			and the craft that takes this pulse is only picked later, inside damage(). So a flight is phased
@@ -436,7 +436,7 @@
 		/*Flights only: the hit craft is known here, so phase THAT craft's shield (once per pulse - a flight
 		takes no overkill, so doDamage is not re-entered for the same hit). Skipped for a craft that is
 		already gone, as the pulse deals nothing to it.*/
-		protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if (($target instanceof FighterFlight) && ($system instanceof Fighter) && ($system->getRemainingHealth() > 0)){
 				$this->applyPhasing($target, $shooter, $pos, $gamedata, $system);
@@ -446,7 +446,7 @@
 
 		//Pick the one shield this hit will actually use and bank a single rolled crit on it.
 		//$craft = the individual fighter hit (flights only); null for ships.
-		private function applyPhasing(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, TacGamedata $gamedata, ?ShipSystem $craft = null): void{
+		private function applyPhasing(?BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, ?ShipSystem $craft = null): void{
 			$turn = $gamedata->turn;
 
 			$shield = $this->getPhasingShield($target, $shooter, $pos, $turn, $craft);
@@ -465,7 +465,7 @@
 
 		//The single shield that protects this hit: the capacity-pool absorber if any (Thought/Thirdspace),
 		//otherwise the in-arc EM Shield with the greatest current damage reduction. Null if none applies.
-		private function getPhasingShield(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate $pos, int|float $turn, ?ShipSystem $craft = null){
+		private function getPhasingShield(?BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ?ShipSystem $craft = null){
 			//Younger races: the torpedo IGNORES non-EM shield absorption entirely (rules) - so it never
 			//phases a capacity-pool projection shield on a younger-race ship; only EM Shields (house rule)
 			//are still affected. (In practice projection shields only appear on Primordial/Ancient hulls.)
@@ -501,7 +501,7 @@
 
 		//Banks ONE permanent DamageReductionReduced critical carrying $amount in its param (not $amount
 		//separate crits). No crit is added if $amount <= 0 (the shield is already phased to zero).
-		private function bankReduction($shield, BaseShip $target, $amount): void{
+		private function bankReduction($shield, ?BaseShip $target, $amount): void{
 			$amount = (int)$amount;
 			if ($amount <= 0) return; //already reduced to 0 - do not apply any further crits
 			$crit = new DamageReductionReduced(-1, $target->id, $shield->id, 'DamageReductionReduced', TacGamedata::$currentTurn, 0, false, $amount);
@@ -708,7 +708,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }	
 		
 		//Ignores armor, nasty for flash damage on fighters.
-		public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
+		public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 		if (($system->advancedArmor) && (!$system->hardAdvancedArmor)){ //Negates Advanced armor's +2 bonus against ballistics and reduces by a further 2. No impact on hardened advanced armor
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour-4;
@@ -721,7 +721,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }
 	}    	
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		//Weapon has hit, so apply+1 to crit roll, +1 to dropout roll to the damge elements
 		$mod = 2;
@@ -925,7 +925,7 @@ class LimpetBoreTorpedo extends Torpedo{
         }
 
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		
 		if ($system->advancedArmor) {//no effect on Advanced Armor	
 			$fireOrder->pubnotes .= "<br> Limpet Bore cannot attach to advanced armor.";				

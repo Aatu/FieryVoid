@@ -218,7 +218,7 @@ class TacGamedata {
     public bool $areMinesPresent = false; //Marks that ENEMY mines are present.
     
     
-    function __construct(int $id, int $turn, int $phase, int|array $activeship, int $forPlayer, string $name, string $status, int $points, string $background, int $creator, string $description='', ?string $gamespace = null, string|array|null $rules = null){
+    function __construct(int $id, int $turn, int $phase, int|array $activeship, ?int $forPlayer, string $name, string $status, int $points, string $background, int $creator, string $description='', ?string $gamespace = null, string|array|null $rules = null){
         $this->setId($id);
         $this->setTurn($turn);
         $this->setPhase($phase);
@@ -641,7 +641,7 @@ class TacGamedata {
         $this->ships = $ships;
     }
     
-    public static function sortShips(BaseShip $a, BaseShip $b){	    
+    public static function sortShips(?BaseShip $a, ?BaseShip $b){	    
         if ($a->iniative > $b->iniative) return 1;
 
         if ($a->iniative < $b->iniative) return -1;
@@ -850,7 +850,7 @@ class TacGamedata {
 		return null;
 	}    
     
-    private function setForPlayer(int $player): void{
+    private function setForPlayer(?int $player): void{
         $this->forPlayer = $player;
         self::$currentForPlayer = $player;
     }
@@ -933,7 +933,7 @@ class TacGamedata {
         return null;
     }
     
-    public function getShipsInDistance(BaseShip|OffsetCoordinate $pos, int|float $dis = 0): array{
+    public function getShipsInDistance(BaseShip|OffsetCoordinate|null $pos, int|float $dis = 0): array{
 
         if ($pos instanceof BaseShip) {
             $pos = $pos->getHexPos();
@@ -2651,7 +2651,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
        $edfSources records the same hex the other way round - shipId => team - so the drain
        resolver can name the hull doing the draining. Two flat maps rather than one nested one
        because only the first is published. */
-    private static function addEdfHex(&$edfHexes, &$edfSources, ?int $q, ?int $r, int $team, ?int $shipId): void{
+    private static function addEdfHex(&$edfHexes, &$edfSources, ?int $q, ?int $r, ?int $team, ?int $shipId): void{
         $key = $q . ',' . $r;
         if (!isset($edfHexes[$key])) $edfHexes[$key] = array('teams' => array());
         $edfHexes[$key]['teams'][$team] = 1;

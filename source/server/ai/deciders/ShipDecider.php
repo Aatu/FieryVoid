@@ -1403,7 +1403,7 @@ class ShipDecider
        facing is geometry: asked once, where the ship stands now - the bearing between the two does not change along the line that joins
        them, on which the ship is stood at each distance (rayHexes), so the target is hit on the same side throughout (its facing as it
        stands). Empty when no gun counts. $lock is set to the lock it was priced at (0: none), $held to the largest it holds. */
-    public static function rangeProfile(AIView $view, BaseShip $ship, BaseShip $target, &$lock = 0, &$held = 0): array
+    public static function rangeProfile(AIView $view, BaseShip $ship, ?BaseShip $target, &$lock = 0, &$held = 0): array
     {
         $kinds = array();
         foreach ($view->mounts($ship) as $mount) {

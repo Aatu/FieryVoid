@@ -74,7 +74,7 @@ class AIOrderBuilder
 
     /* One power row, in the shape power.js writes it. $type: 1 = switched off, 2 = boost,
        3 = overload. It goes on its system's entry: $entry['systems'][$systemid]['power'][]. */
-    public static function power(?int $shipid, ?int $systemid, int|float $turn, int $type, int $amount = 0): array
+    public static function power(?int $shipid, ?int $systemid, int|float|null $turn, int $type, int $amount = 0): array
     {
         return array(
             'id' => null,

@@ -515,7 +515,7 @@ public function addMoons(TacGamedata $gameData, DBManager $dbManager, int $small
        A trailing " #<n>" is STRIPPED first: a fleet saved out of a live game keeps one
        copy's real name ("Sentry #3") as the row name, and without this the next battle
        would field "Sentry #3 #1". */
-    private function bulkNameStem(BaseShip $ship): string
+    private function bulkNameStem(BaseShip $ship): ?string
     {
         $stem = (isset($ship->name) && $ship->name !== '') ? $ship->name : $ship->shipClass;
         $stem = preg_replace('/\s*#\d+$/', '', (string)$stem);

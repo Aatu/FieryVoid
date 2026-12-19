@@ -585,7 +585,7 @@ class FlightDecider
        over its three-turn or two-turn ceiling - where it would end flying straight on - could never come down to it. For each such ceiling,
        the same search again from the flight braked to it (or as far as its thrust allows: a speed change comes first in a move), at most
        FLIGHT_BRAKE_PLANS plans each. */
-    private static function brakedPlans(ShipMover $mover, array $context, int|float $searchEnd): array
+    private static function brakedPlans(ShipMover $mover, array $context, int|float|null $searchEnd): array
     {
         $e = $context['engage'];
         $speed = (int)$mover->state()['speed'];

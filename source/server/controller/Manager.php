@@ -880,7 +880,7 @@ class Manager{
 		self::$dbManager->submitAmmo($shipid, $systemid, $gameid, 1, $ammoAmount, $turn);
     }
     
-    public static function touchGame(int $gameid): void {
+    public static function touchGame(?int $gameid): void {
         $prefix = self::getCachePrefix();
         if (function_exists('apcu_store')) {
             $ts = microtime(true);
@@ -2193,7 +2193,7 @@ class Manager{
        ShipPayload::buildShips returns. Everything after the decode is one body, shared with the
        human path line for line: lock, transaction, surrender, the checks, process(), cache touch,
        notifications. Returns the same JSON text - '{}' or '{"error": ...}'. */
-    public static function submitShipsForPlayer(int $gameid, int $userid, int|float $turn, int $phase, int $activeship, array $ships, string $status = '', int $slotid = 0): string{
+    public static function submitShipsForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, ?int $activeship, array $ships, string $status = '', int $slotid = 0): string{
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, true);
     }
 
@@ -2452,7 +2452,7 @@ class Manager{
         }
     }
 
-    private static function submitForPlayer(int $gameid, int $userid, int|float $turn, int $phase, int|array $activeship, string|array $ships, string $status, int $slotid, bool $shipsAreBuilt){
+    private static function submitForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, int|array|null $activeship, string|array $ships, string $status, int $slotid, bool $shipsAreBuilt){
         try {
 
             //    file_put_contents('/tmp/fierylog', "Gameid: $gameid submitTacGamedata ships:". var_export($ships, true) ."\n\n", FILE_APPEND);
@@ -2867,7 +2867,7 @@ class Manager{
     }
 */
 
-    public static function advanceGameState(int $playerid, int $gameid): void{
+    public static function advanceGameState(?int $playerid, ?int $gameid): void{
         try{
            if (!self::$dbManager->checkIfPhaseReady($gameid))
                 return;
@@ -2964,7 +2964,7 @@ class Manager{
   
 
     //New function called in Manager::getTacGamedata() to search for slots that skip Deployment on Turn 1 - DK July 2025
-    public static function updateLateDeployments(TacGamedata $gamedata): void{
+    public static function updateLateDeployments(?TacGamedata $gamedata): void{
         foreach($gamedata->slots as $slot){
             if($slot->depavailable > 1){
                 //PLACEMENT turn, not arrival turn: reinforcements pick their entry hexes a turn
@@ -3122,7 +3122,7 @@ class Manager{
         self::touchGame($gameid); //the game's cached JSON is stale now
     }
 
-    public static function insertSingleShip(TacGamedata $gamedata, BaseShip $ship, ?int $userid): int{
+    public static function insertSingleShip(TacGamedata $gamedata, ?BaseShip $ship, ?int $userid): int{
 		//submitShip returns LAST_INSERT_ID() via mysqli_fetch_object, which yields a
 		//STRING. TacGamedata::getShipById compares $ship->id === $id with STRICT ===,
 		//so a string id on a freshly-spawned ship fails that lookup for the rest of the

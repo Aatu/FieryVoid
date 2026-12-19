@@ -29,17 +29,17 @@ class Pulse extends Weapon{
             $this->defaultShots = $this->maxpulses;       
         }
         
-        protected function getPulses(int|float $turn): int|float|null
+        protected function getPulses(int|float|null $turn): int|float|null
         {
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
 	
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -368,7 +368,7 @@ class QuadPulsar extends Pulse{
 			$this->data["Special"] .= '<br>1 turn: d3 pulses, no volley count bonus';
         }        
 
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             if ($this->turnsloaded == 1)
             {
@@ -380,7 +380,7 @@ class QuadPulsar extends Pulse{
             }
         } 
 	    
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             if ($this->turnsloaded == 1)
             {
@@ -605,7 +605,7 @@ class QuadPulsar extends Pulse{
 	} //endof function beforeFiringOrderResolution
         
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -620,7 +620,7 @@ class QuadPulsar extends Pulse{
 	}//endof  getInterceptionMod
         
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted!
-	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 		$this->alreadyIntercepted[] = $interceptedWeapon;
@@ -875,7 +875,7 @@ class PulseAccelerator extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	protected function getPulses(int|float $turn): int|float|null{
+	protected function getPulses(int|float|null $turn): int|float|null{
 		switch($this->turnsloaded){
 			Case 0:
 			case 1:
@@ -960,7 +960,7 @@ class PulseAccelerator extends Pulse{
 		
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+		public function shieldInteractionDefense(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;
@@ -968,7 +968,7 @@ class PulseAccelerator extends Pulse{
 		}
 		
 		//ignores shields, unless EM or on Ancient+ ship
-		public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+		public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 			$toReturn = min(0,$mod);//negative "shielding" is usually a techincal system of some kind (Vorlon Petals?), do NOT ignore it
 			if ($target->factionAge>=3) $toReturn = $mod;
 			if ($shield instanceOf EMShield) $toReturn = $mod;
@@ -1058,12 +1058,12 @@ class PulseAccelerator extends Pulse{
 		$this->data["Special"] = "Always fires three pulses.";
         }
 
-        protected function getPulses(int|float $turn): int
+        protected function getPulses(int|float|null $turn): int
         {
             return 3;
         }
 	
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int
+        protected function getExtraPulses($needed, $rolled): int
         {
             return 0;
         }
@@ -1134,16 +1134,16 @@ class UltraPulseCannon extends Pulse{
 		$this->data["Special"] .= '<br> - LIGHT: 12 Damage, D6 Pulses, 10% grouping, Max. Pulses: 12';			
 	}
         
-    protected function getPulses(int|float $turn): int|float{
+    protected function getPulses(int|float|null $turn): int|float{
     	return Dice::d($this->useDie) + $this->fixedBonusPulses;
     }
 	
-    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+    protected function getExtraPulses($needed, $rolled): int|float
     {
          return floor(($needed - $rolled) / ($this->grouping));
     }
 	
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -1426,7 +1426,7 @@ class ChromaticPulseDriver extends Pulse {
         );
     }
 
-    protected function getPulses(int|float $turn): int|float{
+    protected function getPulses(int|float|null $turn): int|float{
         $row = $this->getChargeRow();
         return Dice::d($row['useDie']) + $this->fixedBonusPulses;
     }
@@ -1434,7 +1434,7 @@ class ChromaticPulseDriver extends Pulse {
     /* Same shape as Pulse::rollPulses, but clamped against the ROW's ceiling rather than against
        whatever $this->maxpulses happens to be holding - so the cap is right even if something
        resolves a shot before applyChargeProfile() has run. */
-    public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+    public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
         $row     = $this->getChargeRow();
         $pulses  = $this->getPulses($turn);
         $pulses += $this->getExtraPulses($needed, $rolled);
@@ -1479,7 +1479,7 @@ class ChromaticPulseDriver extends Pulse {
 
     /* The per-hit hook. A Scanning hit does no damage at all - it never calls the parent, so
        nothing rolls a hit location, nothing touches armour and no DamageEntry is created. */
-    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
         if (!$this->isScanning($fireOrder)) {
             parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
             return;
@@ -1490,7 +1490,7 @@ class ChromaticPulseDriver extends Pulse {
     /* One point of adaptation against the TARGET HULL's faction string, if the target actually
        carries shields to learn about. ⚠️ Read faction off the hull, never off its ships directory
        name - the two do not always match, which is why ShipLoader::getFactionDirMap() exists. */
-    protected function recordScanHit(BaseShip $target, FireOrder $fireOrder): void{
+    protected function recordScanHit(?BaseShip $target, FireOrder $fireOrder): void{
         if ($target === null) return;
 
         if (!self::unitHasShieldSystem($target)) {
@@ -1514,7 +1514,7 @@ class ChromaticPulseDriver extends Pulse {
        Flare Generator, Plasma Web, Water Caster) without naming any of them.
        A FighterFlight keeps its defensive systems on the individual fighters, exactly as
        FighterFlight::getHitChanceMod has to allow for - hence the second loop. */
-    public static function unitHasShieldSystem(BaseShip $target): bool{
+    public static function unitHasShieldSystem(?BaseShip $target): bool{
         if ($target === null || !isset($target->systems)) return false;
 
         foreach ($target->systems as $system){
@@ -1543,7 +1543,7 @@ class ChromaticPulseDriver extends Pulse {
        ⚠️ notekey and notekey_human are varchar(40) and an overflow is a fatal that aborts the whole
        player submission (plan trap 4). Truncating collides with nothing that matters: the same
        truncated form is what onIndividualNotesLoaded uses as the registry key. */
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{
         if (empty($this->pendingScans)) return;
 
         $ship = $this->getUnit();

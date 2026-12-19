@@ -167,7 +167,7 @@ class FleetPrice
     }
 
     //every per-system row of a fleet-priced officer (the Evangelist's placed twin) given $price; true when the unit has one
-    private static function pricePlaced(BaseShip $ship, int $price): bool
+    private static function pricePlaced(BaseShip $ship, ?int $price): bool
     {
         if (empty($ship->systemEnhancements) || !is_array($ship->systemEnhancements)) return false;
         $found = false;

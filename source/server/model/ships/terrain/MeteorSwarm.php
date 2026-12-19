@@ -3,7 +3,7 @@ class MeteorSwarm extends Terrain {
     public bool $isMeteoroid = true;
     public string $terrainCollisionType = 'MeteoroidCollision';
 
-    function __construct(?int $id, int $userid, string $name, int $slot) {
+    function __construct(?int $id, int $userid, string $name, ?int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->pointCost = 2;
         $this->faction = "Terrain";

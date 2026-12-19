@@ -1058,3 +1058,46 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Time: about 35 minutes (collect 29, check runs and the sample 4, notes 2); the rest of the box could not hold the loop,
   the gates and a 7-minute smoke round. Next time: use the batch-33 evidence size
   (24 games) or start the collect in the previous batch: 48 games and the loop do not fit in 45 minutes.
+
+## Batch 35: the possible-null widening applied, ST_MAYNULL on by default (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`, worktree at /usr/src/current). First commit: smoke.sh takes `FV_PHP_CONTAINER`
+  (default `fvlab-php-1`), `FV_SMOKE_SUBDIR` empty by default; READMEs and usage lines name the lab container.
+- Evidence: batch 34's /tmp/fvtypes34/types.json (48 games + suites) holds no absolute paths, so no remap was needed.
+  `--check` without ST_MAYNULL on it was NOT 0 but 1: JumpEngine::getVortexRechargeLoad p0 (seen null: firing.php:567
+  passes `$gamedata->turn`); widened with the rest.
+- Hand widening before the first strip (84 declarations + 2 by hand): rollPulses p1, getPulses p0, doesProtectFromDamage
+  p0 / p3, canInterceptAtAll p0 / p1 / p3 / p4, getInterceptionMod p0 / p1, applyCooldown p0, doGetHitSectionPos p0 in
+  every declaration; BoardingDecider::note p2 `?BaseShip`; MovementOrder::__construct p1 `?string`, p11 `+null`. Most were
+  SEEN null at runtime in the evidence; fighter.php:358 and BoardingDecider.php:397 are rule false positives (the null is
+  excluded by an if before the call), widened anyway.
+- assign.php maybe(): ST_MAYNULL on unless `ST_MAYNULL=0`; ST_MAYNULL_CALLS stays off.
+- The loop: strip / re-apply (apply to 0, passthrough, consensus, ctor-forward --methods, apply) 3 rounds, `--check`
+  716 -> 646 -> 444 -> 214 -> 75 -> 56: each round goes one call level deeper (a param widened to ?T makes its callees'
+  arguments possibly null; a ?TacGamedata walked down the whole damage chain: doDamage p6, beforeDamagedSystem p4,
+  getOverkillSystem p4, addCritical p2 ...). A round takes ~7 min (each strips ~15,000 types in ~2,800 files), so the rest
+  was done by widening the flagged null-only params directly in every declaration of the method (check 35 s, 4 passes:
+  56 -> 32 -> 24 -> 13) plus BaseShip / MediumShip / DamageEntry / PlayerSlot constructors by hand.
+- LESSON: the strip rounds also NARROWED types: apply rewrote stripped families from evidence alone and lost HEAD's wider
+  hand / family-tool types (Weapon::getDamageMod p2 `int|float|BaseShip|null` -> `?BaseShip`, ShipSystem::__construct
+  armour `int|float|array` -> `int|array`, RammingAttack::getCollisionLocation p0 `int|float` -> `int`; 719 params
+  narrower than HEAD in all), and newly typed params HEAD left untyped that the touch test then broke
+  (Movement::getEntryDirection p0 `array` <- MovementOrder ...). Final safety pass over every changed signature: each
+  param and return = HEAD's type UNION the new one, untyped on either side stays untyped (LSP-safe both ways: both trees
+  were valid); `void`/`static`/`self`/`mixed` returns keep HEAD's; changed non-signature lines (property types) put back to
+  HEAD. So nothing is narrower than HEAD and every widening is kept. Mathlib::getDistanceHex p1 back to untyped (HEAD).
+- COST (to recover next batch): untyped params 1,630 -> 2,662 (94.1% -> 90.4%), missing returns 479 -> 633 (92.4% of those
+  that can take one): HEAD types the strips removed and the loop did not write back, now untyped (safe: untyped never
+  throws). Properties unchanged (488). Recovery idea: for each param / return typed at HEAD and untyped now, write HEAD's
+  type with `null` added where `--check` wants it, family-wide, then `--check` / touch / suites (tooling, not by hand).
+- Touch: the two accepted made-up arguments (legacyBerthFits, firingSpentAbility) now report `?BaseShip` / `?int` in
+  their TypeError text: accepted.json entries updated (callers checked: the jump-in placement passes the opening ship,
+  the turn is the game turn).
+- Gates (lab): five suites green (run 17 ok, classes all match, firing all match, gamedata all match, touch all match),
+  ai-driver 182 decisions 0 not ok, `php -l` clean on the 136 changed files, `--check` 0 with the new default (0 static),
+  touchcheck 0 over 1,808 of 1,856, comments.php output unchanged from HEAD (AIView comment tokens identical to HEAD),
+  wire no new groups (3 / 12), static ship generation (to /tmp) 92 files, no warnings.
+- Not done (time box): the held-out uninstrumented smoke round (e.g. 300+48, at most 8 jobs, in the lab:
+  `sh tools/strict-types/smoke.sh 300 48 8`), and the type recovery above.
+- KNOWN_BUGS: nothing new.
+- Time: about 45 minutes (hand widening 5, strip rounds 20, direct widening 3, safety union and gates 12, notes 5).

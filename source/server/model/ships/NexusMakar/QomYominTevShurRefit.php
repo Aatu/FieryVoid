@@ -59,7 +59,7 @@ class QomYominTevShurRefit extends FighterFlight{
     }
 
 
-    public function getInitiativebonus(TacGamedata $gamedata): int|float{
+    public function getInitiativebonus(?TacGamedata $gamedata): int|float{
         $iniBonus = parent::getInitiativebonus($gamedata);
 	$iniBonus += HkControlNode::getIniMod($this->userid,$gamedata);
         return $iniBonus;

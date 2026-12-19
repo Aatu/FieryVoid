@@ -19,7 +19,7 @@ class Firing
 
     /* $playerOrders = false for orders the SERVER made (InitialOrdersGamePhase's mine attacks - judged for every mine
        on the board, whoever owns it): Stage 5's fireProblems are a player's rules and are not asked of them. */
-    public static function validateFireOrders(array $fireOrders, TacGamedata $gamedata, bool $playerOrders = true): bool
+    public static function validateFireOrders(?array $fireOrders, TacGamedata $gamedata, bool $playerOrders = true): bool
     {
         //Submit-time corruption guard. A stale client blueprint (out-of-date
         //staticShips for a phpclass) posts fire orders whose weaponid belongs to
@@ -179,7 +179,7 @@ class Firing
      * A legal declaration is also NORMALISED, so what is written is the server's reckoning rather than
      * the client's: the unit itself as target, nothing blocked yet, and ->shots = the weapon's guns in
      * the declared mode - every gun is committed (D5), and each can take one meteor (§1.3). */
-    private static function validateMeteorDefenceDeclaration($fire, TacGamedata $gamedata, array $fireOrders): void
+    private static function validateMeteorDefenceDeclaration($fire, TacGamedata $gamedata, ?array $fireOrders): void
     {
         if ($gamedata->phase != 1) return;
         if ($fire->turn != $gamedata->turn) return;
@@ -211,7 +211,7 @@ class Firing
     /* The rules themselves (plan §1.1): null when the declaration is legal, else a short reason for the
      * log. The normal intercept identification - isValidInterceptor / validateManualIntercept - minus the
      * consent rule, because the declaration IS the consent. $guns is filled in on success. */
-    private static function getMeteorDefenceBlock($fire, ?BaseShip $shooter, $weapon, TacGamedata $gamedata, array $fireOrders, &$guns): ?string
+    private static function getMeteorDefenceBlock($fire, ?BaseShip $shooter, $weapon, TacGamedata $gamedata, ?array $fireOrders, &$guns): ?string
     {
         if (!$shooter) return "shooterid does not resolve to a unit";
         if ($shooter->userid != $gamedata->forPlayer) return "unit does not belong to the submitting player";
@@ -314,7 +314,7 @@ class Firing
      * detachFireOrder is deliberately not called here for the same reason - it matches by object
      * identity and the $gd ship holds different objects. ->rejected is what carries: submitFireorders
      * skips any order flagged with it, which is exactly the caller that matters. */
-    private static function validateVortexDeclaration($fire, $weapon, $shooter, TacGamedata $gamedata, array $fireOrders): void
+    private static function validateVortexDeclaration($fire, $weapon, $shooter, TacGamedata $gamedata, ?array $fireOrders): void
     {
         if (!$shooter) return;
         if ($gamedata->phase != 1) return;      //see above - only judge fresh declarations
@@ -844,7 +844,7 @@ class Firing
 
     /* ORDER_VALIDATION_PLAN.md STAGE 5 - log every problem with a player's order; when enforcing, mark it rejected and
        detach it (D2) - submitFireorders skips a rejected order, and the rest of the submission carries on. */
-    private static function judgeFireLegality(TacGamedata $gamedata, FireOrder $fire, BaseShip $shooter, Weapon $weapon, array $fireOrders): void
+    private static function judgeFireLegality(TacGamedata $gamedata, FireOrder $fire, BaseShip $shooter, Weapon $weapon, ?array $fireOrders): void
     {
         $problems = self::fireProblems($gamedata, $fire, $shooter, $weapon, is_array($fireOrders) ? $fireOrders : array());
         //STAGE 6 - arc and range (fireArcRangeNotes): enforced by default, like Stage 5 (D4); its own switch
@@ -1172,7 +1172,7 @@ class Firing
 
     /* returns best possible shot to intercept (or null if none is available)
     */
-    public static function getBestInterception(TacGamedata $gamedata, ShipSystem $currInterceptor, array $incomingShots): ?FireOrder
+    public static function getBestInterception(TacGamedata $gamedata, ShipSystem $currInterceptor, ?array $incomingShots): ?FireOrder
     {
         $bestInterception = null;
         $bestInterceptionVal = 0;
@@ -1259,7 +1259,7 @@ class Firing
     /*adds indicated weapon's capabilities to total interception variables
     	may create intercept order itself if needed
     */
-    public static function addToInterceptionTotal(TacGamedata $gamedata, FireOrder $intercepted, ShipSystem $interceptor, bool $prepareOrder = false): void
+    public static function addToInterceptionTotal(TacGamedata $gamedata, FireOrder $intercepted, ?ShipSystem $interceptor, bool $prepareOrder = false): void
     {
         //update numbers appropriately
         $intercepted->totalIntercept += $interceptor->getInterceptionMod($gamedata, $intercepted);
@@ -1694,7 +1694,7 @@ class Firing
 
 
     /*would this be a legal interception?...*/
-    public static function isLegalIntercept(?TacGamedata $gd, ShipSystem $weapon, FireOrder $fire): bool
+    public static function isLegalIntercept(?TacGamedata $gd, ShipSystem $weapon, ?FireOrder $fire): bool
     {
         if ($fire->type == "intercept") {
             //Debug::log("Fire is intercept\n");
@@ -2159,7 +2159,7 @@ public static function firePreFiringWeapons(TacGamedata $gamedata): void{
      * roll to hit against its own ship and "fire". The same four gathers consult it as consult
      * isHyperspaceLogOrder, plus Firing::fire as the backstop. Its only reader is RammingAttack's
      * MeteoroidCollision branch, which finds it on the struck unit's weapons. */
-    public static function isDeclarationOnly(FireOrder $fire): bool{
+    public static function isDeclarationOnly(?FireOrder $fire): bool{
         return $fire->type === 'meteorDefence';
     }
 

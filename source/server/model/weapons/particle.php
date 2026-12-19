@@ -554,7 +554,7 @@
         }
  
 
-        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -677,7 +677,7 @@
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -743,7 +743,7 @@
             parent::setSystemDataWindow($turn);
         } 
                    
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 per 2 extra shots above first 2)
 		$turnToAdd = 0;
@@ -916,7 +916,7 @@
             return $this->hitChanceMod;
         }
         
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{ 
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{ 
             //if target is fighter flight, ensure that the same fighter is hit every time if no Gunsights!
             if($target instanceof FighterFlight && !$this->canSplitShots){
                 $fireOrder->linkedHit = $system;
@@ -980,7 +980,7 @@
             parent::setSystemDataWindow($turn);
         } 
         
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 per extra shot)
 		$turnToAdd = 0;
@@ -1037,7 +1037,7 @@
             return $this->hitChanceMod;
         }
         
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{ 
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{ 
             //if target is fighter flight, ensure that the same fighter is hit every time!
             if($target instanceof FighterFlight){
                 $fireOrder->linkedHit = $system;
@@ -1159,7 +1159,7 @@
         }
 		
 		/*actually repeating damage scored on appropriate Structure*/
-		private function doRepeatDamageOnStructure(FireOrder $fireOrder,BaseShip $target,ShipSystem $systemHit, int|float $damage, TacGamedata $gamedata): void{
+		private function doRepeatDamageOnStructure(FireOrder $fireOrder,?BaseShip $target,?ShipSystem $systemHit, int|float|null $damage, ?TacGamedata $gamedata): void{
             //Debug::log(json_encode($damageToRepeat));
             $damageToRepeat = $this->damageToRepeat;
 
@@ -1202,13 +1202,13 @@
               for non-fighter targets
         */
 
-        protected function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+        protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null{
             //Debug::log(json_encode($damage));
             $this->damageToRepeat = $damage-$armour; //Saved damage amount before any protection from Diffusers/shields etc.
             return $damage;
         }
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
 		{
 			$target = $ship;
 			if(!$target instanceof FighterFlight){
@@ -1229,7 +1229,7 @@
 		}//endof onDamagedSystem
 		
 		//overkill should return damaged system itself, even if it is destroyed! - necessary for redefined doDamage to work properly
-		protected function getOverkillSystem(BaseShip $target, BaseShip $shooter, ShipSystem $system, FireOrder $fireOrder, TacGamedata $gamedata, bool $damageWasDealt, ?int $location = null): ?ShipSystem
+		protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null): ?ShipSystem
 		{
 			if($damageWasDealt){
 				if(!$target instanceof FighterFlight){
@@ -1243,7 +1243,7 @@
 		}//endof function getOverkillSystem
 		
 		//if damage was already dealt - proceed immediately to melting effect (of overkill) - else regular behavior
-		protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if($damageWasDealt){
 				$this->doRepeatDamageOnStructure($fireOrder,$target,$system,$damage, $gamedata);
@@ -1914,7 +1914,7 @@ class PentagonArray extends Raking{
 			return $rakesize;
 	}
 
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		return 5; //Always 5 pulses/rakes against fighters
 	}
 
@@ -1942,7 +1942,7 @@ class PentagonArray extends Raking{
 		return $damage;
 	}			
 
-	protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
+	protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
     {
 		if ($system->getRemainingHealth() > 0) { //Vree Structure systems are considered not there despite not being formally destroyed
             $damage = floor($damage);//make sure damage is a whole number, without fractions!
@@ -2939,7 +2939,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         }
 		
 		/*actually repeating damage scored on appropriate Structure*/
-		private function doRepeatDamageOnStructure(FireOrder $fireOrder,BaseShip $target,ShipSystem $systemHit, int|float $damage, TacGamedata $gamedata): void{
+		private function doRepeatDamageOnStructure(FireOrder $fireOrder,?BaseShip $target,?ShipSystem $systemHit, int|float|null $damage, ?TacGamedata $gamedata): void{
             //Debug::log(json_encode($damageToRepeat));
             $damageToRepeat = $this->damageToRepeat;
 
@@ -2977,13 +2977,13 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 		}//endof function doRepeatDamageOnStructure
 		
-        protected function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+        protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null{
             //Debug::log(json_encode($damage));
             $this->damageToRepeat = $damage-$armour; //Saved damage amount before any protection from Diffusers/shields etc.
             return $damage;
         }
 
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
 		{
 			$target = $ship;
 			if(!$target instanceof FighterFlight){
@@ -2993,7 +2993,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 		}//endof onDamagedSystem
 		
 		//overkill should return damaged system itself, even if it is destroyed! - necessary for redefined doDamage to work properly
-		protected function getOverkillSystem(BaseShip $target, BaseShip $shooter, ShipSystem $system, FireOrder $fireOrder, TacGamedata $gamedata, bool $damageWasDealt, ?int $location = null): ?ShipSystem
+		protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null)
 		{
 			if($damageWasDealt){
 				return null;
@@ -3002,7 +3002,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 		}//endof function getOverkillSystem
 		
 		//if damage was already dealt - proceed immediately to melting effect (of overkill) - else regular behavior
-		protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if($damageWasDealt){
 				$this->doRepeatDamageOnStructure($fireOrder,$target,$system,$damage, $gamedata);

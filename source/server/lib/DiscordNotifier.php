@@ -32,7 +32,7 @@ class DiscordNotifier
     // Called from DBManager::setPlayerWaitingStatus / setPlayersWaitingStatusInGame.
     // $playerid === 'ALL' means every player in the game. $waiting mirrors the DB
     // column: waiting = 0 <=> the game needs this player's input.
-    public static function recordWaiting(int $gameid, int|string $playerid, bool $waiting): void
+    public static function recordWaiting(?int $gameid, int|string|null $playerid, bool $waiting): void
     {
         if (!self::isEnabled()) return;
         self::$ops[$gameid][] = array($playerid, !$waiting);
@@ -55,7 +55,7 @@ class DiscordNotifier
     // Called AFTER endTransaction(false). $gamedata is the request's (post-process/
     // post-advance) in-memory TacGamedata; $triggeringUserid is the submitter or
     // the poller whose request performed the advance — they're online, never pinged.
-    public static function flush(DBManager $dbManager, TacGamedata $gamedata, int $triggeringUserid): void
+    public static function flush(DBManager $dbManager, TacGamedata $gamedata, ?int $triggeringUserid): void
     {
         if (empty(self::$ops) || !self::isEnabled()) return;
         if (!is_object($gamedata)) { self::clear(); return; }

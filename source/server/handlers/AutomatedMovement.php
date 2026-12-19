@@ -640,7 +640,7 @@ class AutomatedMovement
 
     /* MovementOrder builders — keep the walk readable. All carry assignedThrust in slot 0
      * (flight thrust is undirected) so getRemainingEngineThrust accounts for them. */
-    private static function speedChangeOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, int|float|string|null $delta, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
+    private static function speedChangeOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, int|float|string|null $delta, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         $order = new MovementOrder(null, 'speedchange', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, $delta, $iniative);
         $cost = abs($delta);
@@ -658,12 +658,12 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function moveOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
+    private static function moveOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         return new MovementOrder(null, 'move', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
     }
 
-    private static function slipOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, $right, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
+    private static function slipOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, $right, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'slipright' : 'slipleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);

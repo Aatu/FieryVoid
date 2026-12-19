@@ -616,7 +616,7 @@ class HeavyPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -672,7 +672,7 @@ class MediumPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -726,7 +726,7 @@ class LightPlasmaBolter extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -790,7 +790,7 @@ class LightPlasmaBolterFighter extends LinkedWeapon{
 		}	
 
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -1236,7 +1236,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
 	    // Variable initialization
 	    $output = 0;
 	    $targetpos = null;
@@ -1268,7 +1268,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveHitChangeMod
 
 
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
 
 	    // Variable initialization
 	    $output = 0;
@@ -1652,7 +1652,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	}
 	
 
-   public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+   public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		
 		switch($gameData->phase){
@@ -1874,7 +1874,7 @@ class HyperplasmaCutter extends Weapon{
 	   ⚠️ NOT "how many intercept orders exist", which is what this used to key on: every manual order is
 	   already in the array when the first one is credited, so each was paired with the wrong block, or
 	   with none and worth 0. */
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float{
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float{
 		if ($this->overloadshots > 0) return 0;
 		if (!empty($this->sustainedTarget)) return 0;
 
@@ -2177,7 +2177,7 @@ class HyperplasmaCutter extends Weapon{
 		}
 	}
 
-	public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{
+	public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{
 		switch($gameData->phase){
 			case 4:
 				$ship = $this->getUnit();
@@ -2282,7 +2282,7 @@ class HyperplasmaCutter extends Weapon{
 		return null;
 	}
 
-	public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float{
+	public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float{
 		$toReturn = max(0, $mod);
 		if (!empty($this->sustainedTarget) && array_key_exists($target->id, $this->sustainedTarget)){
 			$toReturn = 0;
@@ -2465,8 +2465,8 @@ class HyperplasmaMatrix extends Weapon {
     }
 
     // Skip damage to the shooting flight when it is immune to own flash.
-    public function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder,
-                              array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $noOverkill = false, ?int $location = null): void {
+    public function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder,
+                              array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $noOverkill = false, ?int $location = null): void {
         if (!empty($shooter->hyperplasmaMatrixImmune) && $target->id == $shooter->id) {
             return;
         }

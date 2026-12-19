@@ -128,7 +128,7 @@ class MissileLauncher extends Weapon{
     }
 
     
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
+    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
 
         $roll = Dice::d(20);
@@ -145,7 +145,7 @@ class MissileLauncher extends Weapon{
     } //endof function testCritical
 
 
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
 		$fireOrder = new FireOrder(
 			-1, "normal", $ship->id, $ship->id,
 			$this->id, -1, $gamedata->turn, 1, 
@@ -174,7 +174,7 @@ class MissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, ?TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -656,7 +656,7 @@ class ReloadRack extends Weapon //ShipSystem
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -892,7 +892,7 @@ class MultiMissileLauncher extends Weapon{
 	*/
     
     
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
+    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -908,7 +908,7 @@ class MultiMissileLauncher extends Weapon{
     } //endof function testCritical
     
 
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -928,7 +928,7 @@ class MultiMissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, ?TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -1070,7 +1070,7 @@ class MultiBombRack extends Weapon{
     }
     
     
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
+    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -1085,7 +1085,7 @@ class MultiBombRack extends Weapon{
         return $crits;
     } //endof function testCritical
     
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1105,7 +1105,7 @@ class MultiBombRack extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, ?TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -1460,7 +1460,7 @@ class AmmoMissileRackS extends Weapon{
 	
 
 	/*some missiles have special effects on impact*/
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -1486,7 +1486,7 @@ class AmmoMissileRackS extends Weapon{
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1526,7 +1526,7 @@ class AmmoMissileRackS extends Weapon{
 			}
     	 }
     	 
-    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+    protected function getExtraPulses($needed, $rolled)
    		 {
 		$currAmmo = null;
         //find appropriate ammo
@@ -1540,7 +1540,7 @@ class AmmoMissileRackS extends Weapon{
 			return 0;	
 			}
 	    }	    
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float
 	    {
 			$currAmmo = null;
 	        //find appropriate ammo
@@ -1615,7 +1615,7 @@ class AmmoMissileRackS extends Weapon{
 	   only thing standing between a loaded launcher and an automatic intercept.
 	   ====================================================================================== */
 	//can intercept only if Magazine holds enough ammo of correct type...
-	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$ammoIsAvailable = false;
     	$modeName = $this->firingModes[$this->firingMode];	
@@ -1627,7 +1627,7 @@ class AmmoMissileRackS extends Weapon{
 		return $ammoIsAvailable;
 	}
 
-	public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void//Note that a missile has been used when launcher is fired defensively.
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void//Note that a missile has been used when launcher is fired defensively.
 	{
 		$magazine =  $this->getAmmoMagazine();
     	$modeName = $this->firingModes[$this->firingMode];
@@ -1791,7 +1791,7 @@ class AmmoMissileRackS extends Weapon{
 	  null for every other order, which is what makes each override below fall through to parent.
 
 	  ⚠️ Takes no $gamedata deliberately - isInDistanceRange is not given any.*/
-	protected function getHomingLaunchHex(FireOrder $fireOrder): ?OffsetCoordinate
+	protected function getHomingLaunchHex(?FireOrder $fireOrder): ?OffsetCoordinate
 	{
 		if ($fireOrder === null) return null;
 		if ($fireOrder->damageclass !== AmmoMissileHM::REATTACK_CLASS) return null;
@@ -1806,7 +1806,7 @@ class AmmoMissileRackS extends Weapon{
 	  ⚠️ NOT done by setting $hasSpecialLaunchHexCalculation = true. That is a CLASS-WIDE flag and
 	  it also switches off the launcher's line-of-sight fire-control penalty in calculateHitBase -
 	  for ordinary launches from this same rack as well. LoS always matters (user ruling).*/
-	public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder): ?OffsetCoordinate
+	public function getFiringHex(?TacGamedata $gamedata, ?FireOrder $fireOrder): ?OffsetCoordinate
 	{
 		$homingHex = $this->getHomingLaunchHex($fireOrder);
 		if ($homingHex !== null) return $homingHex;
@@ -2061,7 +2061,7 @@ class AmmoMissileRackS extends Weapon{
 	  arrive in phases 1 and 3. Phase 4 exists only inside FireGamePhase::advance, which sets it
 	  before loading server-authoritative gamedata and then runs prepareFiring -> fireWeapons ->
 	  THIS, on the very objects that just resolved.*/
-	public function generateIndividualNotes(TacGamedata $gamedata, DBManager $dbManager): void
+	public function generateIndividualNotes(TacGamedata $gamedata, ?DBManager $dbManager): void
 	{
 		parent::generateIndividualNotes($gamedata, $dbManager);
 
@@ -2753,7 +2753,7 @@ class AmmoMissileRackF extends AmmoMissileRackS {
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 			/*⚠️ The parent writes the HOMING MISSILE survival note, and it does it at phase 4 - which
 			  this method's own switch does not handle at all, so the two cannot collide. Without
 			  this call a Homing missile fired from a Class-F rack would simply never come back, on
@@ -3194,7 +3194,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	}//endof fire
 
 
-	public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder): ?OffsetCoordinate {
+	public function getFiringHex(?TacGamedata $gamedata, ?FireOrder $fireOrder): ?OffsetCoordinate {
 
 		$launchPos = null;
 		$allFireOrders = $this->getFireOrders($gamedata->turn);
@@ -3219,7 +3219,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	} //endof getFiringHex    
 
 
-	public function notActuallyHexTargeted(FireOrder $fireOrder): void
+	public function notActuallyHexTargeted(?FireOrder $fireOrder): void
 	{
 		if ($fireOrder->targetid != -1)	{
 			$this->hextarget = false;

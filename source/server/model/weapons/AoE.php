@@ -122,7 +122,7 @@ public function calculateHit($gamedata, $fireOrder){
     } //endof function fire
 
 
-    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int|float $damage, TacGamedata $gamedata): void
+    public function AOEdamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $sourceHex, int|float|null $damage, TacGamedata $gamedata): void
     {
         if ($target->isDestroyed()) return; //no point allocating
         if ($target->mine) return; //Mines are not damaged by Proximity weapons.
@@ -352,7 +352,7 @@ class CaptorMine extends Weapon{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -489,7 +489,7 @@ class CaptorMine extends Weapon{
 		parent::fire($gamedata, $fireOrder);
 	}
 
-	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, OffsetCoordinate $minePosition, TacGamedata $gamedata): ?BaseShip{
+	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, ?OffsetCoordinate $minePosition, TacGamedata $gamedata): ?BaseShip{
 
         // Sort units by ascending initiative (lower value = moved first this turn).
         usort($relevantUnits, function($a, $b) {
@@ -530,7 +530,7 @@ class CaptorMine extends Weapon{
 	}//end of checkForValidTargets    
 
 
-	private function checkTargetConditions(OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
+	private function checkTargetConditions(?OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; //Start with max range.
@@ -668,7 +668,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	    $this->individualNotesTransfer = array(); // Empty, just in case
 	}	    
 
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
            
 		switch($gameData->phase){
@@ -832,7 +832,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		parent::fire($gamedata, $fireOrder);
 	}
 
-	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, OffsetCoordinate $minePosition, TacGamedata $gamedata): ?array{
+	private function checkForValidTargets(array $relevantUnits, BaseShip $mine, ?OffsetCoordinate $minePosition, TacGamedata $gamedata): ?array{
 
         // Sort units by ascending initiative (lower value = moved first this turn).
         usort($relevantUnits, function($a, $b) {
@@ -887,7 +887,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}//end of checkForValidTargets    
 
     
-	private function getMineBearing(OffsetCoordinate $minePosition, ?OffsetCoordinate $shipPosition, BaseShip $ship, int $facing){
+	private function getMineBearing(?OffsetCoordinate $minePosition, ?OffsetCoordinate $shipPosition, BaseShip $ship, int $facing){
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($minePosition); //Convert to pixel format
@@ -927,7 +927,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
     
 
 
-	private function checkTargetConditions(OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
+	private function checkTargetConditions(?OffsetCoordinate $minePosition, ?OffsetCoordinate $targetPostion, TacGamedata $gamedata, BaseShip $mine, BaseShip $target): bool{
 		
 		$distance =	mathlib::getDistanceHex($minePosition, $targetPostion);//Compare starting positions.						
         $effectiveRange = $this->range; 
@@ -1167,7 +1167,7 @@ class EnergyDrainingMine extends AoE {
 
     /* ------------------------------------------------------------------ storage ------ */
 
-    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+    public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
         parent::onConstructed($ship, $turn, $phase);
         $this->shots = $this->turnsloaded; //mines held, not shots per gun
     }

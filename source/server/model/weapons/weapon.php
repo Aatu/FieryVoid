@@ -633,14 +633,14 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
+	public function canFreeInterceptShot($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
 	{
 		return false;
 	}
 	
     //can intercept at all? true means standard rules apply, false blocks interception
 	//added for Vorlon weapons that need to check whether they have power available to continue firing, but interface is large to enable possible further needs
-	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		return true;
 	}
@@ -691,12 +691,12 @@ class Weapon extends ShipSystem
     }
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDefense(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDefense(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
@@ -936,7 +936,7 @@ class Weapon extends ShipSystem
     /*if this weapon was to be used for interception of indicated shot - how high intercept mod would be?
         assume that intercept itself is legal
     */
-    public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+    public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
     {
         $interceptMod = 0;
         $shooter = $gamedata->getShipById($intercepted->shooterid);
@@ -1205,7 +1205,7 @@ class Weapon extends ShipSystem
         }
     }
 
-    public function setInitialSystemData(BaseShip $ship): void
+    public function setInitialSystemData(?BaseShip $ship): void
     {
         $data = $this->getStartLoadingForShip($ship);
         if ($data)
@@ -1230,7 +1230,7 @@ class Weapon extends ShipSystem
      * FRESH game rather than a reload, and any Wanderer already on a board keeps the charge it was
      * created with.
      */
-    public function getStartLoadingForShip(BaseShip $ship): WeaponLoading
+    public function getStartLoadingForShip(?BaseShip $ship): WeaponLoading
     {
         if ($this->seedsBelowFullCharge && self::hullStartsFullyCharged($ship)) {
             return $this->getFullStartLoading();
@@ -1254,7 +1254,7 @@ class Weapon extends ShipSystem
      * iterated nor serialised. */
     const FULLY_CHARGED_HULL_CLASSES = array('Wanderer');
 
-    public static function hullStartsFullyCharged(BaseShip $ship): bool
+    public static function hullStartsFullyCharged(?BaseShip $ship): bool
     {
         if (!$ship || !isset($ship->phpclass)) return false;
         return in_array($ship->phpclass, self::FULLY_CHARGED_HULL_CLASSES, true);
@@ -1697,7 +1697,7 @@ public function getFullStartLoading(): WeaponLoading
         return false;
     }
 
-    public function getFiringHex(?TacGamedata $gamedata, FireOrder $fireOrder){
+    public function getFiringHex(?TacGamedata $gamedata, ?FireOrder $fireOrder){
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$pos = $shooter->getHexPos();
 		$launchPos = null;
@@ -1718,7 +1718,7 @@ public function getFullStartLoading(): WeaponLoading
      * the exit slug coming from the target's interior, not the original shooter.
      * Non-ballistic path keeps getBearingOnUnit($shooter) so the same-hex initiative tiebreak still applies.
      */
-    public function getIncomingBearing(BaseShip $observer, FireOrder $fireOrder, TacGamedata $gamedata, $sourceOverride = null): int|float
+    public function getIncomingBearing(?BaseShip $observer, ?FireOrder $fireOrder, ?TacGamedata $gamedata, $sourceOverride = null): int|float
     {
         if ($sourceOverride !== null) {
             return $observer->getBearingOnPos($sourceOverride);
@@ -1736,7 +1736,7 @@ public function getFullStartLoading(): WeaponLoading
      * Ballistic: launch hex from getFiringHex (polymorphic - covers BallisticMineLauncher, ProximityLaser etc).
      * Non-ballistic: shooter's current hex position in pixel coords.
      */
-    public function getIncomingPos(FireOrder $fireOrder, TacGamedata $gamedata, $sourceOverride = null): ?array
+    public function getIncomingPos(?FireOrder $fireOrder, ?TacGamedata $gamedata, $sourceOverride = null): ?array
     {
         if ($sourceOverride !== null) return $sourceOverride;
         $key = spl_object_id($fireOrder);
@@ -2621,7 +2621,7 @@ public function getFullStartLoading(): WeaponLoading
 	called in firing.php addToInterceptionTotal - if a weapon is for some reason NOT automatically assigned to intercept, 
 		does not use this method and needs a backlash - it should call fireDefensively on its own (or devise own method of adding said backlash)
     */
-    public function fireDefensively(TacGamedata $gamedata, FireOrder $interceptedWeapon): void
+    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
     {
     	$this->firedDefensivelyAlready++; //may be used to check if weapon was already fired, in case of multiple defensive shots but only single backlash effect
     }
@@ -2806,13 +2806,13 @@ public function getFullStartLoading(): WeaponLoading
 
     } //endof fire
 
-    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata)
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata)
     {
         $damage = $this->getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder);        
         $this->damage($target, $shooter, $fireOrder, $gamedata, $damage);
     }
 
-    protected function getOverkillSystem(BaseShip $target, BaseShip $shooter, ShipSystem $system, FireOrder $fireOrder, TacGamedata $gamedata, bool $damageWasDealt, ?int $location = null)
+    protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null)
     {
         /*Location only relevant for Flash damage, which overkills to a new roll on hit table rather than to Structure*/
         /*$damageWasDealt=true indicates this is actual overkill, instead of just passing through previously destroyed system that nevertheless was chosen as target*/
@@ -2870,7 +2870,7 @@ public function getFullStartLoading(): WeaponLoading
     Overkill spills into whichever of those quarter Structures is in the arc of the incoming shot,
     chosen at random if more than one, rather than dropping straight through to PRIMARY. Returns
     null (normal flow) when the system opts out, or when no live quarter Structure is in arc.*/
-    protected function getArcOverkillStructure(BaseShip $target, BaseShip $shooter, ShipSystem $system, FireOrder $fireOrder): ?ShipSystem
+    protected function getArcOverkillStructure(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder): ?ShipSystem
     {
         if (empty($system->overkillArcStructures)) return null;
 
@@ -2904,7 +2904,7 @@ public function getFullStartLoading(): WeaponLoading
        (WALKERS_OF_SIGMA_PLAN.md 3.3) is the only one today.
        ⚠️ Keep the TacGamedata::$edfPresent short-circuit first in every override: a game with no
        field in it must not pay for a hex lookup on every flash hit. */
-    protected function edfSuppressesCollateral(BaseShip $target, FireOrder $fireOrder, TacGamedata $gamedata): bool
+    protected function edfSuppressesCollateral(?BaseShip $target, FireOrder $fireOrder, ?TacGamedata $gamedata): bool
     {
         return TacGamedata::$edfPresent && $gamedata->isHexInEdfField($target->getHexPos());
     }
@@ -2915,13 +2915,13 @@ public function getFullStartLoading(): WeaponLoading
        ⚠️ A hook, and overrides must recompute from $damage rather than scaling the 25% figure:
        rounding an already-rounded number is systematically high (10 damage gives 3, and doubling
        that is 6, where 50% of 10 is 5). */
-    protected function getFlashCollateralAmount(int|float $damage, BaseShip $target, FireOrder $fireOrder, TacGamedata $gamedata): int
+    protected function getFlashCollateralAmount(int|float $damage, ?BaseShip $target, FireOrder $fireOrder, ?TacGamedata $gamedata): int
     {
         return (int)round($damage / 4, 0, PHP_ROUND_HALF_UP);
     }
 
     /*collateral damage from a Flash explosion (if any), called from function damage*/
-    public function doCollateralDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int $flashDamageAmount): void
+    public function doCollateralDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int $flashDamageAmount): void
     {
         if ($this->noCollateral) return; //Some flash weapons don't actually damage ships in hex e.g. Gravitic Mines.
         /* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 2.1): "Flash weapons are extremely
@@ -2988,7 +2988,7 @@ public function getFullStartLoading(): WeaponLoading
       ⚠️ A weapon with its own allocation strategy overrides damageOneSheet(), NEVER this. Replacing
       damage() drops the mirror pass silently - no error, no warning, just a simulacrum that quietly
       stops taking hits from that one weapon while every other weapon keeps updating it.*/
-    public function damage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
+    public function damage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
         $this->damageOneSheet($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary);
         $this->mirrorChameleonDamage($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary);
     }
@@ -3006,7 +3006,7 @@ public function getFullStartLoading(): WeaponLoading
       narrative, a linked-shot system memory - would corrupt the REAL shot's record. chosenLocation
       is deliberately cleared rather than copied: the sheets have different sections, and the
       phantom must pick its own.*/
-    protected function mirrorChameleonDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
+    protected function mirrorChameleonDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
         if (!TacGamedata::$chameleonPresent) return;
         if ($target === null) return;
         if ($target->chameleonPhantom === null) return;
@@ -3098,7 +3098,7 @@ public function getFullStartLoading(): WeaponLoading
         $target->checkChameleonDivergentDestruction($gamedata);
     }
 
-    protected function damageOneSheet(?BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
+    protected function damageOneSheet(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
 	    /*find details of shot, proceed to doDamage*/
 
         $flashDamageAmount = 0; //also read further down, for other fighters in a hit flight - keep it defined on every path
@@ -3284,7 +3284,7 @@ public function getFullStartLoading(): WeaponLoading
 	
     /* returns armor protection of system 
     */
-    public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float
+    public function getSystemArmourComplete(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float
     { 
 		$armor = $this->getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 		//modify by AdvancedArmor if relevant
@@ -3293,7 +3293,7 @@ public function getFullStartLoading(): WeaponLoading
         return $armor;
     }//endof function getSystemArmourComplete
 		
-    public function getSystemArmourAdaptive(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|string
+    public function getSystemArmourAdaptive(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|string
     { 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 /*$ss = $this->weaponClass;
@@ -3303,7 +3303,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
     }//endof function getSystemArmourAdaptive
 	
 	
-    public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null)
+    public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null)
     { 
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
         $armor = 0;
@@ -3330,7 +3330,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
        Bolters, the Nexus Enhanced Plasmas and Charged Plasma Guns, the Nexus Heavy Plasma Charge). A plasma shot from a
        ship with a serving Expert Plasma Scientist (OFFICERS_PLAN.md Stage 12) ignores its first two hexes - behind the
        static, so every other shot pays one read. */
-    protected function getRangeDamageDistance(BaseShip $shooter, OffsetCoordinate $sourcePos, int|float|BaseShip $target): int|float
+    protected function getRangeDamageDistance(?BaseShip $shooter, ?OffsetCoordinate $sourcePos, int|float|BaseShip|null $target): int|float
     {
         $dis = mathlib::getDistanceHex($sourcePos, $target);
         if (TacGamedata::$officersPresent && $this->weaponClass === 'Plasma' && $shooter instanceof BaseShip) {
@@ -3391,7 +3391,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
     } //endof function getDamageMod
 
 
-    protected function getFinalDamage(BaseShip $shooter, BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
+    protected function getFinalDamage(?BaseShip $shooter, ?BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
     {          
         /* ⭐ ELITE CREW - "+1 POINT OF DAMAGE PER DIE", AND THIS IS THE ONLY PLACE IT CAN GO.
            getDamage() is overridden ~900 times across the weapon tree and rolls its dice inline;
@@ -3487,7 +3487,7 @@ full Advanced Armor effects (by rules) for reference:
  - Tractor beams, gravitic shifters and the like will still function normally.
  - Ballistic weapons are anticipated by advanced armor due to their slower rate of approach. The armor’s value is considered 2 points higher versus any ballistic device (missile, torpedo, energy mine, etc.).
 */
-	protected function applyAdvancedArmor(ShipSystem $system, int|float $armour): int|float{
+	protected function applyAdvancedArmor(?ShipSystem $system, int|float $armour): int|float{
 		$returnArmour = $armour;
 		//only do this if target is actually protected by advanced armor
 		//and firing WEAPON age is not very advanced (<3 - less than Ancient)
@@ -3527,7 +3527,7 @@ full Advanced Armor effects (by rules) for reference:
 		return $returnArmour;
 	}
 
-    protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void
+    protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
     {
         /*$pos ONLY relevant for FIGHTER armor if damage source position is different than one from weapon itself*/
         /*otherwise best leave null BUT fill $location!*/
@@ -3577,13 +3577,13 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*weapons with special effects affecting damage done to system will redefine this - if effect should happen just before actual damage dealing*/
-    protected function beforeDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder)
+    protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder)
     {
         return $damage;
     }
 
 	/*weapons with special effects affecting system hit will redefine this*/
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
     {
         if($system instanceof Fighter && $damage >= 2) $system->checkMissileLoss($ship, $gamedata); //Damage to fighters carrying missiles can 
         return;
@@ -3751,7 +3751,7 @@ full Advanced Armor effects (by rules) for reference:
 		return;
 	}
 
-	public function notActuallyHexTargeted(FireOrder $fireOrder): void
+	public function notActuallyHexTargeted(?FireOrder $fireOrder): void
 	{
 		return;
 	}
@@ -3767,7 +3767,7 @@ full Advanced Armor effects (by rules) for reference:
         return true;    
     }         
 
-    public function isLoSBlocked(OffsetCoordinate $shooterPos, OffsetCoordinate $targetPos, TacGamedata $gamedata): bool {
+    public function isLoSBlocked(?OffsetCoordinate $shooterPos, ?OffsetCoordinate $targetPos, ?TacGamedata $gamedata): bool {
         //$blockedLosHex = $gamedata->getBlockedHexes();
 		$blockedLosHex = $gamedata->blockedHexes; //Just do this once outside loop	        
 
@@ -3806,7 +3806,7 @@ class checkForSelfInterceptFire
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }
 
-    public static function checkFired(?int $shipid, ?int $weaponid, int|float $turn): bool
+    public static function checkFired(?int $shipid, ?int $weaponid, int|float|null $turn): bool
     {
         foreach (checkForSelfInterceptFire::$fired as $weapon) {
             if ($weapon['shipid'] == $shipid && $weapon['weaponid'] == $weaponid && $weapon['turn'] == $turn) {

@@ -118,7 +118,7 @@ class OrderGuard
     }
 
     //One (sub)system's power rows and fire orders - see pinEntries
-    private static function pinSystem(ShipSystem $system, ShipSystem $realSystem, int $unitId, array &$reasons): void
+    private static function pinSystem(ShipSystem $system, ?ShipSystem $realSystem, int $unitId, array &$reasons): void
     {
         $systemId = (int)$system->id;
 

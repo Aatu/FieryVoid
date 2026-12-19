@@ -53,7 +53,7 @@ class Mathlib{
     }
     
     
-    public static function getCompassHeadingOfPos(BaseShip $observer, array|OffsetCoordinate $pos): int|float{
+    public static function getCompassHeadingOfPos(BaseShip $observer, array|OffsetCoordinate|null $pos): int|float{
         
         $oPos = $observer->getCoPos();
         $tPos = ($pos instanceof OffsetCoordinate) ? self::hexCoToPixel($pos) : $pos;
@@ -69,7 +69,7 @@ class Mathlib{
     }
     
     
-    public static function getCompassHeadingOfShip(BaseShip $observer, BaseShip $target): int|float{
+    public static function getCompassHeadingOfShip(BaseShip $observer, ?BaseShip $target): int|float{
 
         $oPos = $observer->getCoPos();
         $tPos = $target->getCoPos();
@@ -100,7 +100,7 @@ class Mathlib{
 
     }
         
-    public static function getCompassHeadingOfPoint(array $observer, array $target): int|float{
+    public static function getCompassHeadingOfPoint(array $observer, ?array $target): int|float{
 
         $heading = self::radianToDegree(atan2($target["y"] - $observer["y"], $target["x"] - $observer["x"]));
 
@@ -152,7 +152,7 @@ class Mathlib{
         return ($d > 180) ? 360 - $d : $d;
     }
 
-    public static function isInArc(int|float $direction, int|float|null $start, int|float|null $end): bool{
+    public static function isInArc(int|float|null $direction, int|float|null $start, int|float|null $end): bool{
 
         if ($start == $end)
             return true;
@@ -330,7 +330,7 @@ class Mathlib{
         return $corners;
     }
     
-    public static function isLoSBlocked(OffsetCoordinate $start, OffsetCoordinate $end, ?array $blockedHexes) {
+    public static function isLoSBlocked(?OffsetCoordinate $start, ?OffsetCoordinate $end, ?array $blockedHexes) {
         $startPixel = self::hexCoToPixelLoS($start);
         $endPixel = self::hexCoToPixelLoS($end);
         $hexSize = 50;
@@ -463,7 +463,7 @@ private static $neighbours = [
      * @param int $distance      number of hexes to move
      * @return OffsetCoordinate            new position after movement
      */
-    public static function moveInDirection(OffsetCoordinate $pos, int|float $bearing, int|float $distance): OffsetCoordinate {
+    public static function moveInDirection(?OffsetCoordinate $pos, int|float $bearing, int|float $distance): OffsetCoordinate {
         $current = new OffsetCoordinate($pos->q, $pos->r);
         $direction = self::bearingToDirectionIndex($bearing);
 
@@ -654,7 +654,7 @@ private static function bearingToDirectionIndex(int|float $bearing): int {
         return ["q" => (int)$newQ, "r" => (int)$newR];
     }
 
-    public static function getRotatedHex(OffsetCoordinate $center, array $offset, int $facing): OffsetCoordinate {
+    public static function getRotatedHex(OffsetCoordinate $center, array $offset, ?int $facing): OffsetCoordinate {
         // Ensure center is OffsetCoordinate for conversion
         if (!($center instanceof OffsetCoordinate)) {
             $cq = is_array($center) ? $center['q'] : $center->q;

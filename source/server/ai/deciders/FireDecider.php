@@ -697,7 +697,7 @@ class FireDecider
        best shot left at that target in a shell still there - its other modes, the same tests as when the options were made (the gun's
        floor, the edge rule, modeRank) - or loses that target; the floor holdSlow set (the weapon's loading time: a shell changes no
        reload) carries over. What a changed shot adds to its target's volley is judged again. */
-    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, int $skip): void
+    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, ?int $skip): void
     {
         foreach (array_keys($guns) as $index) {
             if ($index === $skip || $guns[$index]['magazine'] !== $magazine) continue;

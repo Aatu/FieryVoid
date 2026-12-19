@@ -211,7 +211,7 @@ class CustomMatterStream extends Matter {
         }
  
 
-        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -334,7 +334,7 @@ class CustomMatterStream extends Matter {
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -698,15 +698,15 @@ class HLPA extends Weapon{
 	
 	
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -802,15 +802,15 @@ class MLPA extends Weapon{
 	
 	
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -850,20 +850,20 @@ class AbsorbtionShield extends Shield implements DefensiveSystem{
 		$this->maxBoostLevel = min(2,$shieldFactor); //maximum of +2 effect, costs $powerReq each - but can't more than double shield!
     }
 	
-    public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+    public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
         parent::onConstructed($ship, $turn, $phase);
 		$this->tohitPenalty = 0;
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
             return 0;
     }
-    private function checkIsFighterUnderShield(BaseShip $target, BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under absorbtion shield
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under absorbtion shield
         return false;
     }
 	
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output + $this->getBoostLevel($turn);
 		$output += $this->outputMod; //outputMod itself is negative!
@@ -872,7 +872,7 @@ class AbsorbtionShield extends Shield implements DefensiveSystem{
         return $output;
     }
 	
-    public function setSystemDataWindow(int|float $turn): void{
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		//$this->output = $this->baseOutput + $this->getBoostLevel($turn); //handled in front end
 		$this->data["Basic Strength"] = $this->baseOutput; 
@@ -1365,7 +1365,7 @@ class customMphasedBeamAcc extends Weapon{
         }
 	
 	    //Multiphased Beam ignores half armor!
-		public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
+		public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 			$armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			if (is_numeric($armour)){
 				$toIgnore = ceil($armour /2);
@@ -1641,15 +1641,15 @@ class CustomBPALight extends Weapon{
 	}
 	
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -1741,15 +1741,15 @@ class CustomBPAMedium extends Weapon{
 	
 	
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -1840,15 +1840,15 @@ class CustomBPAHeavy extends Weapon{
 	}
 	
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2127,11 +2127,11 @@ class GromeLgtRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2269,11 +2269,11 @@ class GromeMedRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2423,11 +2423,11 @@ class GromeHvyRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2510,7 +2510,7 @@ class GromeHvyRailgun extends Weapon{
         }
  
 
-        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -2633,7 +2633,7 @@ class GromeHvyRailgun extends Weapon{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -2739,7 +2739,7 @@ class GromeHvyRailgun extends Weapon{
             $this->data["Special"] .= "<br>Intercept rating is doubled against ballistics.";            
 		}
 
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $fireOrder): int|float{
 						
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);		
 	    $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -2832,7 +2832,7 @@ class GromeHvyRailgun extends Weapon{
 		}	
 	}		
 
-	public function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ 
+	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ 
 
 		switch($this->firingMode){
 				
@@ -3273,7 +3273,7 @@ class OrieniFlakArray extends Weapon{
 			}
 	} //endof function fire
 			
-	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -3290,7 +3290,7 @@ class OrieniFlakArray extends Weapon{
 			
 	}//endof function canFreeInterceptShot
 
-	public function getInterceptionMod(?TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $fireOrder): int|float{
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -3428,7 +3428,7 @@ class HvyGraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel(int|float|string|null $turn): int|float{
+        private function getBoostLevel($turn){
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)

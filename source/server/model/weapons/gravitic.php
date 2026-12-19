@@ -86,7 +86,7 @@
 			$this->normalload = 1;
         }
         
-        protected function getPulses(int|float $turn): int|float|null
+        protected function getPulses(int|float|null $turn): int|float|null
         {
             switch($this->getBoostLevel($turn)){
                 case 0:
@@ -101,7 +101,7 @@
             }            
         return null; }
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){
@@ -156,7 +156,7 @@
 		return $boostLevel;
 	}
 
-	private function getMaxPulses(int|float $turn): int|float{
+	private function getMaxPulses(int|float|null $turn): int|float{
 		return 3 + $this->getBoostLevel($turn);
 	}
 
@@ -271,7 +271,7 @@ class GraviticBolt extends Gravitic
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){
@@ -574,7 +574,7 @@ class GraviticLance extends Raking{
         }   
  
 
-        public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -697,7 +697,7 @@ class GraviticLance extends Raking{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage(BaseShip $target, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $shield, int|float $mod): int|float {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -963,7 +963,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         parent::fire($gamedata, $fireOrder); 
     }
 
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
         if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
             $fireOrder->pubnotes = "<br>Mines are not affected by Gravitic Shifters.";
@@ -1101,7 +1101,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }        
     }
     
-    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1155,7 +1155,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }         
     }    
     
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1329,7 +1329,7 @@ class HypergravitonBlaster extends Weapon {
 		/*paired-weapon overkill (Kirishiac Citadel Heavy Orbitals) - as HypergravitonBeam: while the
 		orbital is deployed, excess damage passes into it; if the orbital is already gone the excess is
 		lost. Docked, overkill follows the normal ship flow. Standalone mounts behave normally.*/
-		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1809,7 +1809,7 @@ class HypergravitonBlaster extends Weapon {
          * $isFirstShot only matters for setting $this->firstShotMissed (later stages).
          * $attempts is filled (by reference) with the number of to-hit rolls actually made.
          */
-        protected function rollToHitWithRakeReroll(TacGamedata $gamedata, FireOrder $fireOrder, BaseShip $target, &$damageRemaining, int $rakeSize, bool $isFirstShot = false, &$attempts = 0): bool
+        protected function rollToHitWithRakeReroll(TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, &$damageRemaining, int $rakeSize, bool $isFirstShot = false, &$attempts = 0): bool
         {
             $needed   = $fireOrder->needed;
             $attempts = 0;
@@ -1984,7 +1984,7 @@ class HypergravitonBeam extends Weapon {
 		the beam is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		(Conqueror) behave normally.*/
-		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2122,7 +2122,7 @@ class MedAntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts behave normally.*/
-		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2251,7 +2251,7 @@ class AntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts (Mastership, Kingship) behave normally.*/
-		public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -2754,7 +2754,7 @@ class GraviticMine extends Weapon{
         return HexZone::containsUnit($unitPos, $minePositions);
     }
 
-    public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
+    public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
         if ($fireOrder->damageclass === 'graviticShear') return 0; // Shearing ignores armor (Molecular Slicer pattern).
         return parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
     }

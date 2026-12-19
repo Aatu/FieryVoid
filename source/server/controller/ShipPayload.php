@@ -29,7 +29,7 @@ class ShipPayload
        Every unit a game can hold passed this on 2026-11-30 (all 2,737 static blueprint classes and every
        phpclass in the local tac_ship / tac_saved_ship), terrain, mines and jump points included - they
        are all BaseShip subclasses. A name that fails used to fatal on `new` anyway (class not found). */
-    public static function isShipClass(string $className): bool
+    public static function isShipClass(?string $className): bool
     {
         return is_string($className)
             && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $className) === 1

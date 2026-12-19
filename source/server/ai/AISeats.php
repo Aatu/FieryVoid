@@ -23,7 +23,7 @@ class AISeats
     /* Seat a free bot in slot $slot of lobby game $gameid. Returns the bot's player id.
        Throws when it cannot: feature off, game not in its lobby, a ladder game (ruling A1: never),
        slot taken, or no bot left that is not already in this game. */
-    public static function seat(int $gameid, int $slot, ?string $level = null, $personality = null, $seed = null): int
+    public static function seat(int $gameid, int $slot, ?string $level = null, $personality = null, $seed = null): ?int
     {
         if (!Features::reachable(AIConfig::FLAG)) throw new Exception("CPU opponents are not available.");
 

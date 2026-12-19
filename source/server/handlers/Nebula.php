@@ -32,7 +32,7 @@ class Nebula {
        (KS 12.5.14) - and only an advanced race's ship may use an EM weapon in one. Ancient and Primordial
        alike (user). ⚠️ ASK THE UNIT, NEVER THE WEAPON: a weapon's own factionAge is always 1, because only
        ship classes set it. */
-    public static function isAdvanced(BaseShip $unit): bool{
+    public static function isAdvanced(?BaseShip $unit): bool{
         return $unit !== null && (int)$unit->factionAge >= 3;
     }
 
@@ -142,7 +142,7 @@ class Nebula {
     /* "Electromagnetic weapons do not function unless mounted on advanced race ships." Asked of the MODE a
        shot is fired in - three BSG guided missiles carry EM and non-EM modes side by side, and only their EM
        ones are switched off. $mode null = the weapon's current mode. */
-    public static function isEmDisabled(ShipSystem $weapon, ?int $mode = null): bool{
+    public static function isEmDisabled(?ShipSystem $weapon, ?int $mode = null): bool{
         $class = $weapon->weaponClass;
         if ($mode !== null && isset($weapon->weaponClassArray[$mode])) $class = $weapon->weaponClassArray[$mode];
         if ($class !== 'Electromagnetic') return false;

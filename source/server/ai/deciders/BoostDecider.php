@@ -93,7 +93,7 @@ class BoostDecider
        cooldown forces it off), LOADED (the page's initBoostableInfo takes the boost of an unloaded gun back off), no order and no boost or
        overload of its own yet, not locked; up to its maxBoostLevel where the class has a limit (hasMaxBoost - the Bolt, Pulsar, Cutter,
        Agitator), else AIConfig::BOOST_OPEN_LIMIT (the Repeaters and the EM-Wave Disruptor have none). */
-    private static function limit(AIView $view, Weapon $weapon, int $turn): int
+    private static function limit(AIView $view, Weapon $weapon, ?int $turn): int
     {
         if ($weapon->isDestroyed() || empty($weapon->boostable) || PowerDecider::isOff($weapon, $turn) || !$view->loaded($weapon)) return 0;
         foreach ($weapon->power as $power) {
@@ -271,7 +271,7 @@ class BoostDecider
     /* power.js checkBoostValid, for a level of $scanner to be clicked when $levels are already bought and the ship's balance stands at
        $surplus: on a Pak'ma'ra ship with charge in its batteries the reactor's surplus WITHOUT that charge must pay the scanner's rating
        (as boosted so far) plus one - "Power from Plasma Batteries cannot be used to boost sensors". */
-    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, int $turn, int $levels, int|float $surplus): bool
+    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, ?int $turn, int $levels, int|float $surplus): bool
     {
         if ($ship->faction !== "Pak'ma'ra Confederacy") return true;
         $battery = self::batteryCharge($ship);

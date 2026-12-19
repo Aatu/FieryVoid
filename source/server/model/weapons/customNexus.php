@@ -1448,7 +1448,7 @@ class NexusPlasmaCharge extends Weapon {
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){
@@ -1583,7 +1583,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }
 
 
-        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -1599,7 +1599,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }
 
 
-         private function getBoostLevel(int|float|string|null $turn): int|float{
+         private function getBoostLevel($turn){
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -1624,7 +1624,7 @@ class NexusPlasmaChargeThrust extends Weapon {
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){
@@ -2446,15 +2446,15 @@ class NexusShatterGun extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(3);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2579,15 +2579,15 @@ class NexusShatterGunFtr extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(2);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 //		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -2909,7 +2909,7 @@ class NexusShatterGunFtr extends Weapon{
 	} //endof function beforeFiringOrderResolution
         
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -3024,7 +3024,7 @@ class NexusShatterGunFtr extends Weapon{
 	} //endof function beforeFiringOrderResolution
         
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -3468,7 +3468,7 @@ class NexusLightParticleArray extends Particle{
         public string $weaponClass = "Particle"; 
         
 
-        function __construct(int|float $startArc, int|float $endArc, int|float $damagebonus, int|float $nrOfShots = 2){
+        function __construct(int|float $startArc, int|float $endArc, $damagebonus, $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -3811,15 +3811,15 @@ class NexusMinigun extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -3943,15 +3943,15 @@ class NexusMinigunFtr extends Weapon{
 		}
 
 	//necessary for Pulse mode
-        protected function getPulses(int|float $turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d(3);
         }
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 //		$pulses+= $this->getExtraPulses($needed, $rolled);
 		$pulses=min($pulses,$this->maxpulses);
@@ -4024,7 +4024,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] .= "<br>Can intercept laser weapons.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4077,7 +4077,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4121,7 +4121,7 @@ class NexusMauler extends Particle{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Particle";
 
-	function __construct(int|float $startArc, int|float $endArc, int|float $nrOfShots = 1){
+	function __construct(int|float $startArc, int|float $endArc, $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -5483,7 +5483,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
         public bool $noOverkill = true;		
 
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //Maser treats armor as doubled
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //Maser treats armor as doubled
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour * 2;
             $armour = max(0,$armour);
@@ -5509,7 +5509,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::setSystemDataWindow($turn);
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=max(0, ($damage-$armour)); //+twice damage to all critical/dropout rolls on system hit this turn
@@ -5548,7 +5548,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 
         public bool $noOverkill = true;		
 
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null){ //Maser treats armor as doubled
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null){ //Maser treats armor as doubled
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour * 2;
             $armour = max(0,$armour);
@@ -5574,7 +5574,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::setSystemDataWindow($turn);
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=max(0, ($damage-$armour)); //+twice damage to all critical/dropout rolls on system hit this turn
@@ -6139,7 +6139,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = "Uninterceptable. May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+		public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -6527,7 +6527,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -6542,7 +6542,7 @@ class NexusChargedPlasmaGun extends Plasma{
             return $add;
         }
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){
@@ -6554,7 +6554,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		} 
 	}
 
-         private function getBoostLevel(int|float|string|null $turn): int{
+         private function getBoostLevel($turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -6685,7 +6685,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
+        private function getExtraDicebyBoostlevel($turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -6700,7 +6700,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
             return $add;
         }
 
-	protected function applyCooldown(TacGamedata $gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){
@@ -6712,7 +6712,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		} 
 	}
 
-         private function getBoostLevel(int|float|string|null $turn): int|float{
+         private function getBoostLevel($turn){
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -6957,7 +6957,7 @@ class NexusHeavyEnhPlasma extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7014,7 +7014,7 @@ class NexusMedEnhPlasma extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7071,7 +7071,7 @@ class NexusLightEnhPlasma extends Plasma{
 				parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 		}
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7135,7 +7135,7 @@ class NexusLtEnhPlasmaFtr extends LinkedWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}	
 
-	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float
+	protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata): int|float|null
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7471,7 +7471,7 @@ class NexusLightBurstBeam extends Weapon{
 	}
 	
 	//Burst Beams ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
-	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float{
+	public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float{
 		if (WeaponEM::isTargetEMResistant($target,$system)){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -7481,7 +7481,7 @@ class NexusLightBurstBeam extends Weapon{
 		}
 	}
 	
-	protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
+	protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{ //if target is protected by EM shield, that shield is hit automatically
 		if($target instanceof FighterFlight){ //for fighters - regular allocation
 			parent::beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata);
 			return;
@@ -7512,7 +7512,7 @@ class NexusLightBurstBeam extends Weapon{
 		}
 	}//endof function beforeDamage
 		
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -7587,7 +7587,7 @@ class NexusLightBurstBeam extends Weapon{
         }
 
 		//ignores 1 point of armor; advanced armor ignores this effect
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
 			if (WeaponEM::isTargetEMResistant($target,$system)){
 				return $armor;
 			}else{
@@ -7598,7 +7598,7 @@ class NexusLightBurstBeam extends Weapon{
 			}
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=2; //+2 to all critical/dropout rolls on system hit this turn
@@ -7653,7 +7653,7 @@ class NexusLightBurstBeam extends Weapon{
         }
 
 		//ignores 1 point of armor; advanced armor ignores this effect
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null){ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null){ //standard part of armor - reduce by 1!
 			if (WeaponEM::isTargetEMResistant($target,$system)){
 				return $armor;
 			}else{
@@ -7664,7 +7664,7 @@ class NexusLightBurstBeam extends Weapon{
 			}
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=3; //+3 to all critical/dropout rolls on system hit this turn
@@ -7953,7 +7953,7 @@ public function getDefensiveType(): string
         return "Shield";
     }
     
-public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{
 
 //variable initialization    	
           $output = 0;
@@ -7985,7 +7985,7 @@ public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, ar
 
 
 
-public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
 
 		//variable initialization
           $output = 0;
@@ -8229,11 +8229,11 @@ class NexusLightRadCannon extends Weapon{
 	
 	//don't care about armor whatsover - due to "marking damage boxes destroyed" rather than dealing true damage
 	//due to that ignore Adaptive Armor as well effectively
-	public function getSystemArmourComplete(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
+	public function getSystemArmourComplete(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int{
 		return 0;
 	}
 	
-	protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
+	protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		//fighters are untargetable, so we know it's a ship
 		//hit shield if active in arc and not destroyed (proceed to onDamagedSystem directly) (use instanceof Shield to determine!)
 		
@@ -8266,7 +8266,7 @@ class NexusLightRadCannon extends Weapon{
 	}//endof function beforeDamage
 	
 	//weapon formally always does 0 damage; now apply appropriate effect depending on system hit!
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		if ($ship->isDestroyed()) return; //no point allocating
 		if ($system->isDestroyed()) return; //no point allocating
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -9013,7 +9013,7 @@ class NexusSandCaster extends Weapon{
 	}//endof function canFreeInterceptShot
 */
 
-	public function getInterceptionMod(?TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $fireOrder): int|float{
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -9178,7 +9178,7 @@ class AmmoMag extends Weapon {
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -9256,12 +9256,12 @@ class NexusTestBlaster extends Weapon{
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
 	
-        protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
+        protected function getExtraPulses($needed, $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
 	
-		public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
+		public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses+= $this->getExtraPulses($needed, $rolled);
 			$pulses=min($pulses,$this->maxpulses);
@@ -9323,7 +9323,7 @@ class Enveloper extends Weapon{
 	}
 
 	//ignore armor; advanced armor halves effect (due to this weapon being Electromagnetic)
-	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
+	public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
 		if (WeaponEM::isTargetEMResistant($target,$system)){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -9338,7 +9338,7 @@ class Enveloper extends Weapon{
 	}
 	
 	/*attacks every not destroyed (as of NOW!) ship section*/
-	protected function beforeDamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
+	protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		//fighters are untargetable, so we know it's a ship
 		if ($target->isDestroyed()) return; //no point allocating
 		$activeStructures = $target->getSystemsByName("Structure",false);//list of non-destroyed Structure blocks
@@ -9428,7 +9428,7 @@ class MultiDefenseLauncher extends Weapon {
 		parent::__construct($armour, $maxhealth, 0, $startArc, $endArc);
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 //		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
 //		$allFire = $ship->getAllFireOrders($gamedata->turn);
@@ -9565,7 +9565,7 @@ class MultiDefenseLauncher extends Weapon {
         return true;
     }
 
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
+    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -9580,7 +9580,7 @@ class MultiDefenseLauncher extends Weapon {
         return $crits;
     } //endof function testCritical
 
-    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -9600,7 +9600,7 @@ class MultiDefenseLauncher extends Weapon {
         }
     }
 
-    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, ?TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;

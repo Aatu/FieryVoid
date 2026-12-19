@@ -162,7 +162,7 @@
 		   REMAINDER rather than an allocation (which is what makes convertUnusedToDEW idempotent).
 		   ⚠️ "Detect Mines" rows are NOT counted. They come out of the flight's Offensive Bonus, which
 		   is the other pool - see FighterFlight::$ewCapacity. */
-		public static function getFlightEwLeft(BaseShip $ship, int|float $turn): int{
+		public static function getFlightEwLeft(BaseShip $ship, int|float|null $turn): int{
 			$capacity = self::getFlightEwCapacity($ship);
 			if ($capacity <= 0) return 0;
 
@@ -539,7 +539,7 @@
 		/* How many of $detectors cover $position for $team. Split out from the ship question below
 		   because the rule asks it TWICE of the same unit - once at Initial Orders and once at the
 		   end of Movement - and the second position is not one a BaseShip can be asked for. */
-		public static function countEwDetectorsCovering(array $detectors, int $team, OffsetCoordinate $position): int{
+		public static function countEwDetectorsCovering(?array $detectors, int $team, OffsetCoordinate $position): int{
 			if (empty($detectors) || $position === null) return 0;
 
 			$team = (int)$team;
@@ -574,7 +574,7 @@
 		   client's getEWLeft() performs.
 		   ⚠️ The fallback is for READING only. submitLateEw() refuses to spend without a real row,
 		   because a spend has to be DEBITED somewhere and there is nothing to debit. */
-		public static function getUnspentEw(BaseShip $ship, int|float $turn): int{
+		public static function getUnspentEw(BaseShip $ship, int|float|null $turn): int{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn != $turn) continue;
 				if ($entry->type !== "DEW") continue;
@@ -593,7 +593,7 @@
 		/* Does this ship hold a committed DEW row for the turn? Distinguishes "no row yet" from
 		   "a row that reads 0", which getDEW() cannot - and the two mean opposite things to
 		   submitLateEw(). */
-		public static function hasCommittedDewRow(BaseShip $ship, int|float $turn): bool{
+		public static function hasCommittedDewRow(BaseShip $ship, int|float|null $turn): bool{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn == $turn && $entry->type === "DEW") return true;
 			}

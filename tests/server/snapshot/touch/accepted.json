@@ -1,7 +1,7 @@
 {
  "Phase/InitialOrdersGamePhase.php InitialOrdersGamePhase::legacyBerthFits": {
   "entry": {
-   "e": "TypeError: HangarOps::collectHangars(): Argument #1 ($ship) must be of type BaseShip, int given, called in source/server/Phase/InitialOrdersGamePhase.php on line 506"
+   "e": "TypeError: HangarOps::collectHangars(): Argument #1 ($ship) must be of type ?BaseShip, int given, called in source/server/Phase/InitialOrdersGamePhase.php on line 506"
   },
   "why": "made-up $opener 1 (no evidence); the caller passes the opening ship"
  },
@@ -55,7 +55,7 @@
  },
  "model/ships/Officers.php Officers::firingSpentAbility": {
   "entry": {
-   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type int, array given, called in source/server/model/ships/Officers.php on line 4229"
+   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type ?int, array given, called in source/server/model/ships/Officers.php on line 4229"
   },
   "why": "made-up array arguments reach $turn"
  },

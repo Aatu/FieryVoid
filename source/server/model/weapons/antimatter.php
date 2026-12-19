@@ -50,7 +50,7 @@
 			}			
         }
 		
-		public function getX(FireOrder $fireOrder): int|float{
+		public function getX(?FireOrder $fireOrder): int|float{
 			$X = floor(($fireOrder->needed - $fireOrder->rolled)/5);
 			$X = min($this->maxX, $X);
 			//Damage Reduced: reduces X by 2 (no less than 0)			

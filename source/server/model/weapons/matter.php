@@ -206,7 +206,7 @@
 	    
 	//The ALLOCATION strategy only - Weapon::damage() is the entry point and adds the Chameleon
 	//mirror pass (D3) around whichever strategy the weapon uses.
-	protected function damageOneSheet(?BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{ //always hit Structure...
+	protected function damageOneSheet(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{ //always hit Structure...
 		if ($target->isDestroyed()) return;
 		$tmpLocation = $fireOrder->chosenLocation;	
 
@@ -636,7 +636,7 @@ class GromeFlakCannon extends Weapon{
 	} //endof function fire
     
 			
-	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
+	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -655,7 +655,7 @@ class GromeFlakCannon extends Weapon{
 	}//endof function canFreeInterceptShot
 
 
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $fireOrder): int|float{
+	public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $fireOrder): int|float{
 		
 		$interceptMod = parent::getInterceptionMod($gamedata, $fireOrder);
 
@@ -669,7 +669,7 @@ class GromeFlakCannon extends Weapon{
 	
 	
 	//on weapon being ordered to intercept - note which shot (fireorder, actually) was intercepted and intercept others at same target!
-	public function fireDefensively(TacGamedata $gamedata, FireOrder $intercepted): void //Gamedata and a fireOrder passed.
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $intercepted): void //Gamedata and a fireOrder passed.
 	{		
         $shooter = $gamedata->getShipById($intercepted->shooterid);
 		$ship = $this->getUnit();      					
@@ -1038,7 +1038,7 @@ public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 
 
 
-public function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 
         $warrior = $this->getParentFighter(); //The fighter this weapon belongs to.
 

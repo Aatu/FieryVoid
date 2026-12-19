@@ -50,7 +50,7 @@ class InterceptModel
 
     /* One unit's interceptors, in the order the server tries them (Firing::compareInterceptAbility,
        a stable sort over the unit's systems as listed). */
-    public function pool(BaseShip $unit): array
+    public function pool(?BaseShip $unit): array
     {
         $id = (int)$unit->id;
         if (isset($this->pools[$id])) return $this->pools[$id];
@@ -104,7 +104,7 @@ class InterceptModel
 
     /* The throwaway orders of a volley - one per gun - in the order the server lists them: unit by
        unit as the game lists its units, within a unit system by system (getAllFireOrders). */
-    public function orders(BaseShip $target, array $entries): array
+    public function orders(?BaseShip $target, array $entries): array
     {
         usort($entries, function ($a, $b) {
             $ua = $this->listed[(int)$a['unit']->id];
@@ -181,7 +181,7 @@ class InterceptModel
     }
 
     //allocate()'s loop: each gun of each interceptor to the incoming order where it stops the most.
-    private function allocateGuns(TacGamedata $gamedata, array $pool, array $incoming): void
+    private function allocateGuns(?TacGamedata $gamedata, array $pool, array $incoming): void
     {
         foreach ($pool as $interceptor) {
             for ($gun = 0; $gun < $interceptor->guns; $gun++) {

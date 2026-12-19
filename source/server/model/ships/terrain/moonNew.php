@@ -1,7 +1,7 @@
 <?php declare(strict_types=1);
 class moonNew  extends Terrain{
     
-    function __construct(?int $id, int $userid, string $name,  int $slot){
+    function __construct(?int $id, int $userid, string $name,  ?int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 5;

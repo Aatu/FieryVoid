@@ -365,7 +365,7 @@ class FighterFlight extends BaseShip
     private $autoid = 1;
 
 
-    public function getInitiativebonus(TacGamedata $gamedata): int|float
+    public function getInitiativebonus(?TacGamedata $gamedata): int|float
     {
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
 
@@ -393,7 +393,7 @@ class FighterFlight extends BaseShip
         return $this->specialDropout;
     }    
 
-    public function getDropOutBonusSpecial(TacGamedata $gamedata): int
+    public function getDropOutBonusSpecial(?TacGamedata $gamedata): int
     {
         $dropOutBonus = 0;
 
@@ -538,7 +538,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getDamageMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
+    public function getDamageMod(?BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -570,7 +570,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition - as defensive systems will be on actual fighters*/
     /*assuming all fighters are equal, it's enough to get system from first fighter, whether it's alive or not!*/
-    public function getHitChanceMod(BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
+    public function getHitChanceMod(?BaseShip $shooter, ?OffsetCoordinate $pos, int|float|null $turn, ShipSystem $weapon): int|float
     {
         if ($pos !== null) {
             $pos = Mathlib::hexCoToPixel($pos);
@@ -598,7 +598,7 @@ class FighterFlight extends BaseShip
 
     /*redefinition; for fighter, don't check whether system is destroyed - it doesn't matter as long as entire flight isn't!*/
     /*also, fighter systems don't get disabled :)*/
-    private function checkIsValidAffectingSystem(ShipSystem $system, BaseShip $shooter, ?array $pos, int|float $turn, ShipSystem $weapon): bool
+    private function checkIsValidAffectingSystem(ShipSystem $system, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $weapon): bool
     {
         if (!($system instanceof DefensiveSystem)) return false; //this isn't a defensive system at all
 
@@ -743,7 +743,7 @@ class FighterFlight extends BaseShip
 
     }
 
-    public function getOEW(BaseShip $target, int|float|null $turn): int
+    public function getOEW(?BaseShip $target, int|float|null $turn): int
     {
 
         foreach ($this->EW as $EW) {
@@ -829,7 +829,7 @@ class FighterFlight extends BaseShip
     }
 
 
-    public function getHitSystem(BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null)
+    public function getHitSystem(?BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null)
     {
         //$sourceOverride is unused for fighter flights (no directional armor by section), accepted for parent signature parity
         $skipStandard = false;
@@ -986,7 +986,7 @@ class FighterFlight extends BaseShip
 
 
     /*always nothing to do for fighters*/
-    public function setExpectedDamage(int $hitLoc, int|float $hitChance, ShipSystem $weapon, BaseShip $shooter): void
+    public function setExpectedDamage(?int $hitLoc, int|float $hitChance, ShipSystem $weapon, BaseShip $shooter): void
     {
         return;
     }

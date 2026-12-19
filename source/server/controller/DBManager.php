@@ -200,7 +200,7 @@ class DBManager
     }
 
 
-    public function submitShip(?int $gameid, BaseShip $ship, ?int $userid): ?int
+    public function submitShip(?int $gameid, ?BaseShip $ship, ?int $userid): ?int
     {
 		/*it turned out that empty ship name is plain problematic... force change it to SOMETHING!*/
 		if($ship->name == ''){
@@ -388,7 +388,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function submitAmmo(int $shipid, int $systemid, ?int $gameid, int $firingMode, int|float $ammoAmount, int|float $turn): void
+    public function submitAmmo(?int $shipid, ?int $systemid, ?int $gameid, int $firingMode, int|float $ammoAmount, int|float|null $turn): void
     {
         $stmt = $this->connection->prepare("
             INSERT INTO 
@@ -1268,7 +1268,7 @@ class DBManager
        Order matters: the slot is CLAIMED first, by an UPDATE that only matches while it is still free,
        so of two players taking it at once exactly one wins - and only then are this player's slots on
        the other team given up, so a refused take never costs them the slot they had. */
-    public function takeSlot(int $userid, int $gameid, int $slotid)
+    public function takeSlot(?int $userid, int $gameid, int $slotid)
     {
         $userid = (int)$userid;
         $gameid = (int)$gameid;
@@ -1680,7 +1680,7 @@ class DBManager
 
     }
 
-    public function submitFireorders(?int $gameid, array $fireOrders, int|float|null $turn, ?int $phase): void
+    public function submitFireorders(?int $gameid, ?array $fireOrders, int|float|null $turn, ?int $phase): void
     {
 
         foreach ($fireOrders as $fire) {
@@ -3038,7 +3038,7 @@ class DBManager
         return $row;
     }
 
-    public function getTacGame(int $gameid, int $playerid): array|TacGamedata|null
+    public function getTacGame(?int $gameid, ?int $playerid): array|TacGamedata|null
     {
         /* ⛔ SECURITY (2026-12-03) - CAST. gamedata.php's POST gameid reached here raw (Manager::submitForPlayer ->
            getTacGamedata), so `10 AND (SELECT ...)='x'` turned every order submission into a yes/no oracle on any
@@ -3105,7 +3105,7 @@ class DBManager
 */
 
 
-    public function getSlotsInGame(int $gameid): array
+    public function getSlotsInGame(?int $gameid): array
     {
         $slots = array();
 
@@ -3195,7 +3195,7 @@ class DBManager
 		$ship->arrivalVia    = ($arrivalvia  === null) ? null : (int)$arrivalvia;
 	}
 
-    public function getTacShips(TacGamedata $gamedata, int|float $turn, bool $allData = true): void
+    public function getTacShips(TacGamedata $gamedata, int|float|null $turn, bool $allData = true): void
     {
 
         //$starttime = time();
@@ -3348,7 +3348,7 @@ class DBManager
 */	
 
 
-    private function getIniativeForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getIniativeForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT
@@ -3376,7 +3376,7 @@ class DBManager
     }//endof function getIniativeForShips
 	
 
-    private function getMovesForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getMovesForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare("
@@ -3489,7 +3489,7 @@ class DBManager
 
 
 	
-    private function getEWForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getEWForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
 
         $stmt = $this->connection->prepare(
@@ -3524,7 +3524,7 @@ class DBManager
 
  
  
-    private function getDamageForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getDamageForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         $damageStmt = $this->connection->prepare(
             "SELECT 
@@ -3556,7 +3556,7 @@ class DBManager
     }
 
 
-    private function getCriticalsForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getCriticalsForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         $criticalStmt = $this->connection->prepare(
             "SELECT 
@@ -3655,7 +3655,7 @@ class DBManager
       records (1 offline, 2 boost, 3 overload), so no entries is the normal healthy state that every
       real ship on the board also has. Synthesising anything here would make the phantom the odd one
       out, which is the opposite of the intent.*/
-    private function getChameleonPhantoms(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getChameleonPhantoms(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         if (!TacGamedata::$chameleonPresent) return;
 
@@ -3682,7 +3682,7 @@ class DBManager
         }
     }
 
-    private function getChameleonPhantomDamage(TacGamedata $gamedata, array $phantoms, int|float $fetchTurn): void
+    private function getChameleonPhantomDamage(TacGamedata $gamedata, array $phantoms, int|float|null $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT
@@ -3712,7 +3712,7 @@ class DBManager
         $stmt->close();
     }
 
-    private function getChameleonPhantomCriticals(TacGamedata $gamedata, array $phantoms, int|float $fetchTurn): void
+    private function getChameleonPhantomCriticals(TacGamedata $gamedata, array $phantoms, int|float|null $fetchTurn): void
     {
         /*Phantoms take damage but roll no criticals of their own (D3c) - Criticals::setCriticals
           walks $gamedata->ships, which they are deliberately not in. This loader exists anyway so
@@ -3759,7 +3759,7 @@ class DBManager
         $stmt->close();
     }
 
-    private function getPowerForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    private function getPowerForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         $powerStmt = $this->connection->prepare(
             "SELECT
@@ -3788,7 +3788,7 @@ class DBManager
     }
 
 
-    public function getSystemDataForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    public function getSystemDataForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         // Optmization: Fetch ALL system data up to current turn, ordered by turn ASC.
         // We will then iterate and overwrite the data in a PHP array. 
@@ -4112,7 +4112,7 @@ class DBManager
     }
 
     // Optimized bulk fetcher
-	public function getIndividualNotesForGame(TacGamedata $gamedata, int|float $turn): array
+	public function getIndividualNotesForGame(TacGamedata $gamedata, int|float|null $turn): array
 	{
 		$toReturn = array(); // Map shipid -> array of Note objects
 		$stmt = $this->connection->prepare(
@@ -4226,7 +4226,7 @@ class DBManager
 
 
 
-    public function getFireOrdersForShips(TacGamedata $gamedata, int|float $fetchTurn): void
+    public function getFireOrdersForShips(TacGamedata $gamedata, int|float|null $fetchTurn): void
     {
         $stmt = $this->connection->prepare(
             "SELECT 
@@ -4395,7 +4395,7 @@ class DBManager
 	}
 
 
-    public function isNewGamedata(int $gameid, int $turn, int $phase, array $activeship)
+    public function isNewGamedata(?int $gameid, int $turn, int $phase, array $activeship)
     {
         try {
             if ($stmt = $this->connection->prepare("
@@ -4702,7 +4702,7 @@ class DBManager
         }
     }
 
-    public function releaseGameSubmitLock(int $gameid): void
+    public function releaseGameSubmitLock(?int $gameid): void
     {
         try {
             if ($stmt = $this->connection->prepare(
@@ -4790,7 +4790,7 @@ class DBManager
         }
     }
 
-    public function getGameSubmitLock(int $gameid): bool
+    public function getGameSubmitLock(?int $gameid): bool
     {
         $result = false;
         try {
@@ -4862,7 +4862,7 @@ class DBManager
         return $result;
     }
 
-    public function checkIfPhaseReady(int $gameid): bool
+    public function checkIfPhaseReady(?int $gameid): bool
     {
         try {
             $stmt = $this->connection->prepare(
@@ -5263,7 +5263,7 @@ class DBManager
     }
 
     /* Every unit's final hexes this turn, by unit id - what a commit must keep. */
-    public function getMineSweepFinalHexes(int $gameid, int|float $turn): array
+    public function getMineSweepFinalHexes(?int $gameid, int|float|null $turn): array
     {
         $out = array();
         $stmt = $this->connection->prepare("SELECT shipid, hexes FROM tac_minesweep WHERE gameid = ? AND turn = ?");
@@ -5332,7 +5332,7 @@ class DBManager
     }
 
     /* Every row of a game - Movement is over (MovementGamePhase::advance). */
-    public function deleteMineSweeps(int $gameid): void
+    public function deleteMineSweeps(?int $gameid): void
     {
         $stmt = $this->connection->prepare("DELETE FROM tac_minesweep WHERE gameid = ?");
         if (!$stmt) throw new Exception("Prepare failed: " . $this->connection->error);
@@ -6044,7 +6044,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         return $state;
     }
 
-    public function setAiState(int $gameid, int $playerid, int|float $turn, array $state): void
+    public function setAiState(int $gameid, int $playerid, int|float|null $turn, array $state): void
     {
         $json = json_encode($state);
         $stmt = $this->connection->prepare(
@@ -6061,7 +6061,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
        that is an AI bug), 'fallback', 'decision', 'info'. Capped per game at $cap rows so a long
        game cannot grow the table without bound; a defect is still written past the cap, up to
        twice it, because it is the one kind somebody will come looking for. */
-    public function aiLog(int $gameid, int $playerid, int|float $turn, int $phase, string $kind, string $message, int $cap = 2000): void
+    public function aiLog(int $gameid, int $playerid, int|float|null $turn, ?int $phase, string $kind, ?string $message, int $cap = 2000): void
     {
         $rows = $this->query("SELECT COUNT(*) AS n FROM tac_ai_log WHERE gameid = " . (int)$gameid);
         $count = ($rows && count($rows) > 0) ? (int)$rows[0]->n : 0;

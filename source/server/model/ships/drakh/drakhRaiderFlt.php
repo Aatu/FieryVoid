@@ -62,7 +62,7 @@ class DrakhRaiderFlt extends FighterFlight{
        }
     }
     
-        public function getInitiativebonus(TacGamedata $gamedata): int|float{
+        public function getInitiativebonus(?TacGamedata $gamedata): int|float{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by  Raider Controller...
 	    $iniBonus += DrakhRaiderController::getIniBonus($this, $gamedata);

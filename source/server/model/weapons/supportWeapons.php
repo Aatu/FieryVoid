@@ -72,7 +72,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 			return $this->output;			
 		}
 
-    private function checkIsFighterUnderShield($target, BaseShip $shooter, ShipSystem $weapon): bool{
+    private function checkIsFighterUnderShield($target, $shooter, $weapon): bool{
 	if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 	if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
         $dis = mathlib::getDistanceOfShipInHex($target, $shooter);
@@ -87,7 +87,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
 		//Cannot shield if destroyed, offline or has fired in Initial Orders phase.
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $this->getTurnsloaded() < 1)
             return 0;
@@ -100,7 +100,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return $output;
     }
     
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
 		//Cannot shield if destroyed, offline or has fired in Initial Orders phase.
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $this->getTurnsloaded() < 1)
             return 0;
@@ -437,7 +437,7 @@ class ShieldReinforcement extends Weapon{
 	}
 	
 		
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 		switch($gameData->phase){
 					
@@ -793,7 +793,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	private int $baseLoadingTime = 2; //Can be altered by a IncreasedRecharge1 critical, so we need to remember it's base value.
     public bool $ignoresLoS = true;
 
-	public function onConstructed(BaseShip $ship, int|float $turn, int|float $phase): void{
+	public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
 		parent::onConstructed($ship, $turn, $phase);
 	}
 
@@ -856,7 +856,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		return "Blink"; //Different category so it works in parallel with EM Shield effect of Shading Field
 	}
 
-	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float {
+	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon) {
 		// Only applies to ballistic weapons
 		if (!$weapon->ballistic) {
 			return 0;
@@ -897,7 +897,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		}	
 	}
 
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{
+	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int{
 		return 0;
 	}
 
@@ -1004,7 +1004,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 
 	} //endof function fire	
 
-	private function doTransverseJump(TacGamedata $gamedata, OffsetCoordinate $targetPos, BaseShip $ship, int|float $distance): void{
+	private function doTransverseJump(TacGamedata $gamedata, ?OffsetCoordinate $targetPos, BaseShip $ship, int|float $distance): void{
 	
 		$lastMove = $ship->getLastMovement();
 		
@@ -1135,7 +1135,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}//end of checkForCollisions()		
 
 
-	private function getTempBearing(OffsetCoordinate $shipPosition, OffsetCoordinate $asteroidPosition, BaseShip $ship, $facing){
+	private function getTempBearing(?OffsetCoordinate $shipPosition, ?OffsetCoordinate $asteroidPosition, BaseShip $ship, $facing){
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($asteroidPosition); //Convert to pixel format
@@ -1421,7 +1421,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	/*paired-mount overkill: while the Orbital is deployed, excess damage passes into the
 	Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 	mounts behave normally. Mirrors AntigravityBeam::getOverkillDestination. */
-	public function getOverkillDestination(BaseShip $target): bool|ShipSystem|null{
+	public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 		if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 		if ($this->linkedOrbital->activeEffective) return null; //docked - Augmenter cannot be hit anyway
 		if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1705,7 +1705,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * it does 0 damage but damageType is "Standard", so the damage pipeline's standard branch calls
 	 * doDamage() (and thus onDamagedSystem) once even at 0 damage. (A "Raking" damageType would skip
 	 * this - its `while ($damage > 0)` loop never runs at 0 damage.) */
- 	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+ 	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
         if($fireOrder->firingMode != 3) return; //Not gravitic shifting mode.
  		if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
@@ -1925,7 +1925,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Apply flash damage to a single target ship or fighter flight.
     //Damage is applied directly without EW/defensive modifiers - Mode 2 auto-hits
     //the generating ship's hex regardless of EW state.
-    private function aoeFlashDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void {
+    private function aoeFlashDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $sourceHex, int $damage, TacGamedata $gamedata): void {
         if ($target instanceof FighterFlight) {
             foreach ($target->systems as $fighter) {
                 if ($fighter == null || $fighter->isDestroyed()) continue;
@@ -1940,7 +1940,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
 
     //Save Mode 2 firing state so getDefensiveHitChangeMod knows to apply range brackets
     //during firing resolution (which happens after Initial Orders phase).
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void {
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
         switch ($gameData->phase) {
             case 1: //Initial Orders phase - save if Mode 2 was fired
                 $ship = $this->getUnit();
@@ -1979,7 +1979,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     //Returns the EM shield hit change modifier based on current state.
     //Passive: strength 4 always (when powered and not destroyed).
     //Mode 2 turn: range-bracketed values based on shooter distance.
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
+    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
         if ($this->isDestroyed($turn - 1) || $this->isOfflineOnTurn($turn)) return 0;
 
         $mode2Active = $this->mode2FiredThisTurn;
@@ -2004,7 +2004,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     }
 
     //Damage reduction mirrors hit change mod.
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
+    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
         if ($this->isDestroyed($turn - 1) || $this->isOfflineOnTurn($turn)) return 0;
 
         $mode2Active = $this->mode2FiredThisTurn;

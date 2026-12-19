@@ -1798,7 +1798,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }        
     }
 	
-    protected function beforeDamage(BaseShip $target, BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1837,7 +1837,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }         
     }    
 	
-    public function generateIndividualNotes(TacGamedata $gameData, DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1900,7 +1900,7 @@ class TractingRodHandler {
 		self::$tractingRods[] = $weapon;		
 	}
 
-    public static function getPrimaryTractingRodPerTarget(BaseShip $target){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target
+    public static function getPrimaryTractingRodPerTarget(?BaseShip $target){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target
         $hittingTractingRodsOnTarget = self::getHittingTractingRodsOnTarget($target); //get all hitting gravity nets on the same target.
         $priorityTractingRods = self::getPriorityTractingRods($hittingTractingRodsOnTarget); //see if any priority mode grav nets exist
 
@@ -1912,7 +1912,7 @@ class TractingRodHandler {
         return $primaryTractingRod;
     }
 
-    private static function getHittingTractingRodsOnTarget(BaseShip $target): array{//get all gravity nets that target same target and hit.
+    private static function getHittingTractingRodsOnTarget(?BaseShip $target): array{//get all gravity nets that target same target and hit.
         $hittingTractingRodsOnTarget = array();
         foreach(self::$tractingRods as $tractingRod){            
             foreach($tractingRod->fireOrders as $fireOrder){                
@@ -2025,7 +2025,7 @@ class TractingRodHandler {
 		}
 
 	//ignore armor; advanced armor halves effect (due to this weapon being Electromagnetic)
-	public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float{
+	public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float{
 		if (WeaponEM::isTargetEMResistant($target,$system)){
 			$returnArmour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			$returnArmour = floor($returnArmour/2);
@@ -2035,7 +2035,7 @@ class TractingRodHandler {
 		}
 	}
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	        
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		if ($ship instanceof FighterFlight) {
@@ -2091,7 +2091,7 @@ class TractingRodHandler {
 			$this->data["Special"] = "+3 to criticals and +2 to dropout rolls";
 		}
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
+	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
 		$crit = null;
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return;
 		if ($ship instanceof FighterFlight) 2;
@@ -2464,7 +2464,7 @@ class EWFlakBattery extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 			$system->critRollMod += 3;
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem
@@ -2511,7 +2511,7 @@ class EWFlakBattery extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
 			$system->critRollMod += 4;
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem

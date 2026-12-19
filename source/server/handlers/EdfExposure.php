@@ -280,7 +280,7 @@ class EdfExposure
     /* ⚠️ PUBLIC since the EM storm (EM_STORM_PLAN.md D14): its one-turn power loss can leave the same unsheddable
        deficit, so EMStorm calls this too, and the drain measured here is BOTH one-turn drains in force next turn - a
        field's and a storm's together are what the ship has to cover. */
-    public static function applyPowerBlackout(BaseShip $unit, ShipSystem $reactor, TacGamedata $gamedata): bool
+    public static function applyPowerBlackout(BaseShip $unit, ?ShipSystem $reactor, TacGamedata $gamedata): bool
     {
         if ($reactor->isDestroyed()) return false;
 
@@ -333,7 +333,7 @@ class EdfExposure
      * A STARBASE has one reactor per section and Reactor::addCritical blacks out only that
      * section, so the sweep is restricted to the section the drained reactor sits in.
      */
-    private static function getMaxAvailablePower(BaseShip $unit, ShipSystem $reactor, TacGamedata $gamedata): int
+    private static function getMaxAvailablePower(BaseShip $unit, ?ShipSystem $reactor, TacGamedata $gamedata): int
     {
         $turn      = (int)$gamedata->turn;
         $fixed     = !empty($reactor->fixedPower);
@@ -444,7 +444,7 @@ class EdfExposure
         return false;
     }
 
-    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, TacGamedata $gamedata): void
+    private static function addParamCrit(?ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, TacGamedata $gamedata): void
     {
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $gamedata->turn, 0, false, (int)$amount);
         $crit->updated = true;
@@ -461,7 +461,7 @@ class EdfExposure
        same system HkJamming logs through.
        ⚠️ NOT the EnergyDrainingField itself: it is a ShipSystem, not a Weapon, and the client's
        log loop calls weapon.changeFiringMode() on whatever it resolves. */
-    private static function logHost(BaseShip $unit): ?ShipSystem
+    private static function logHost(?BaseShip $unit): ?ShipSystem
     {
         $ram = $unit->getSystemByName("RammingAttack");
         if ($ram) return $ram;

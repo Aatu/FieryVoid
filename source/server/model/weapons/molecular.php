@@ -166,7 +166,7 @@
             $this->data["Special"] .= "Reduces armor of facing structure.";
         }
 
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return; //advanced armor prevents effect 
             if(!$this->alreadyReduced){ 
@@ -240,7 +240,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] .= "Reduces armor of facing structure by 2 points.";
         }
 
-		protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
 		    parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 		    
 		    if ($system->advancedArmor) return; // advanced armor prevents effect
@@ -405,7 +405,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public function setMinDamage(): void{     $this->minDamage = 0;      }
         public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             //$location is guaranteed to be filled in this case!     
             if($this->alreadyFlayed) return;
             $this->alreadyFlayed = true; //avoid doing that multiple times
@@ -507,7 +507,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             return $boostLevel;
         }
  
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour - 1;
             $armour = max(0,$armour);
@@ -562,7 +562,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         public string $damageType = "Raking"; 
         public string $weaponClass = "Molecular"; 
 
-        public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour - 1;
             $armour = max(0,$armour);
@@ -641,7 +641,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 fighters hit';
         }
 
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return;
             if(!$this->alreadyReduced){ 
@@ -697,7 +697,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 shots hit';
         }
 
-        protected function doDamage(BaseShip $target, BaseShip $shooter, ShipSystem $system, int|float $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, TacGamedata $gamedata, int|bool $damageWasDealt, ?int $location = null): void{
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return;
             if(!$this->alreadyReduced){ 
@@ -729,7 +729,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         /* checks if armor reduction should occur (returns true if so)
             increases internal counters needed to do so
         */
-        public static function checkArmorReduction(BaseShip $target, BaseShip $shooter): bool{ 
+        public static function checkArmorReduction(?BaseShip $target, ?BaseShip $shooter): bool{ 
             $currentTurn = TacGamedata::$currentTurn;
 
             // Always clean-up first.
@@ -916,7 +916,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 		/*Slicers ignore armor, except against hardened advanced armor*/
-		public function getSystemArmourBase(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
+		public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 		$tempArmor = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			if ($system->hardAdvancedArmor) {
 				return $tempArmor / 2;
@@ -1074,7 +1074,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             
 		}  
 
-    public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float{
+    public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float{
         //Slicers can freely combine their self-intercepts into a single strong intercept or multiple small ones.
         //Therefore, two self-intercepts at -10 would always be -20 e.g. no degradation.
         //How many separate shots may be engaged is set by the self-intercept orders the

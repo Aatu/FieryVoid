@@ -28,7 +28,7 @@ class GravityWellRule implements JsonSerializable {
         return $this->strength === 0;
     }
 
-    public function getGravityWellClass(): string {
+    public function getGravityWellClass(): ?string {
         return self::$classes[$this->strength] ?? null;
     }
 

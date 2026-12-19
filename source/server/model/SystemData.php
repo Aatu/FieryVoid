@@ -14,7 +14,7 @@ class SystemData
     public ?int $turn = null;
     public array $data = Array();
 
-    public function __construct(int $systemid, int $subsystem, int $shipid, int $gameid, int $turn)
+    public function __construct(?int $systemid, int $subsystem, ?int $shipid, int $gameid, ?int $turn)
     {
         $this->systemid = $systemid;
         $this->subsystem = $subsystem;

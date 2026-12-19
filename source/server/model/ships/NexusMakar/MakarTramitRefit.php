@@ -77,7 +77,7 @@ class MakarTramitRefit extends LCV{
         ); //end of hit chart
     }
 
-        public function getInitiativebonus(TacGamedata $gamedata): int|float{
+        public function getInitiativebonus(?TacGamedata $gamedata): int|float{
 	    $iniBonus = parent::getInitiativebonus($gamedata);
             //may be boosted by LCV Controller...
 	    $iniBonus += NexusLCVController::getIniBonus($this, $gamedata);

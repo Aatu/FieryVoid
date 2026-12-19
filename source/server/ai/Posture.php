@@ -65,7 +65,7 @@ class Posture
        The ruling: this is the second such turn (or later), it is behind on value, and it is turn 3 or later. A turn with no enemy in
        sight says nothing either way (a cloaked enemy is not a beaten one) - see run(). G3 (the user, 2026-12-11): "a CPU player with an
        undestroyed base should never surrender". */
-    public static function surrender(array $assessment, int|float $turn, int $run): bool
+    public static function surrender(array $assessment, int|float|null $turn, int $run): bool
     {
         if (!empty($assessment['base'])) return false;
         if (!empty($assessment['escorted'])) return false; //plan 10.17: a convoy whose escort is a teammate's - it holds while the escort fights
@@ -400,7 +400,7 @@ class Posture
     /* The turn each of the bot's flights last fired (tac_ai_state 'shots'), brought up to date: $flights the ids of its flights on
        the board now (one gone is forgotten), $firing the units firing in this phase's orders. A flight not seen before counts from
        the turn before this one - its turns without a shot start now. */
-    public static function shots(array $shots, array $flights, array $firing, int|float $turn): array
+    public static function shots(array $shots, array $flights, array $firing, int|float|null $turn): array
     {
         $out = array();
         foreach ($flights as $id) $out[(int)$id] = isset($shots[$id]) ? (int)$shots[$id] : (int)$turn - 1;
@@ -412,7 +412,7 @@ class Posture
 
     /* The flights that have fired nothing for FLIGHT_MAX_IDLE_TURNS - 1 turns: this turn must not be one more ("can't go three
        turns without firing a shot"). */
-    public static function mustShoot(array $shots, int|float $turn): array
+    public static function mustShoot(array $shots, int|float|null $turn): array
     {
         $out = array();
         foreach ($shots as $id => $last) {

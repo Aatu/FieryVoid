@@ -4123,7 +4123,7 @@ class Enhancements{
 	   ONE intended divergence: the client exempts orbitalMounted systems so they can take
 	   pre-battle DAMAGE; this gate does not, so they get no enhancement offers (user ruling
 	   2026-10-18). Do not "re-sync" either side. */
-	public static function systemMayBeEnhanced(BaseShip $ship, ShipSystem $system): bool{
+	public static function systemMayBeEnhanced(BaseShip $ship, ?ShipSystem $system): bool{
 		if(!is_object($ship) || !is_object($system)) return false;
 		//D6 - hull age is still the primary gate, but it is now a PER-ENHANCEMENT question
 		//(WALKERS_OF_SIGMA_PLAN.md 3.3). This asks only "is anything at all open to this hull";
@@ -4158,7 +4158,7 @@ class Enhancements{
 	}
 
 	/* Every enhID this system may be OFFERED, or an empty array. Pure - no mutation, no DB. */
-	public static function systemEnhancementsFor(BaseShip $ship, ShipSystem $system): array{
+	public static function systemEnhancementsFor(BaseShip $ship, ?ShipSystem $system): array{
 		$out = array();
 		if(!self::systemMayBeEnhanced($ship, $system)) return $out;
 		foreach(self::$systemEnhancementRegistry as $enhID => $def){
@@ -4173,7 +4173,7 @@ class Enhancements{
 
 	/* Would this system be OFFERED this one enhancement? systemEnhancementsFor's question for a single id -
 	   Officers::pickPlacedPosts asks it of every bought officer row, so a doctored row buys nothing. */
-	public static function systemEnhancementOffered(BaseShip $ship, ShipSystem $system, string $enhID): bool{
+	public static function systemEnhancementOffered(BaseShip $ship, ?ShipSystem $system, ?string $enhID): bool{
 		if(!isset(self::$systemEnhancementRegistry[$enhID])) return false;
 		return in_array($enhID, self::systemEnhancementsFor($ship, $system), true);
 	}
@@ -4185,14 +4185,14 @@ class Enhancements{
 	   would retroactively change what a thruster refit costs and how many levels the cap allows.
 	   Offer generation runs on a freshly-constructed ship (setEnhancementOptions, before any
 	   applier), so "current" IS "blueprint" at every site that calls this. Keep it that way. */
-	public static function systemEnhancementPrice(BaseShip $ship, ShipSystem $system, string $enhID, int $level): int{
+	public static function systemEnhancementPrice(?BaseShip $ship, ShipSystem $system, string $enhID, int $level): int{
 		$p = self::regCall($enhID, 'price', array($ship, $system, (int)$level));
 		return $p === null ? 0 : (int)$p;
 	}
 
 	/* THE limit question. 0 means "not purchasable", which systemEnhancementsFor treats as
 	   not-offered (a weapon already at intercept 4 cannot buy SYS_ADT at all). */
-	public static function systemEnhancementLimit(BaseShip $ship, ShipSystem $system, string $enhID): int{
+	public static function systemEnhancementLimit(BaseShip $ship, ?ShipSystem $system, string $enhID): int{
 		$l = self::regCall($enhID, 'limit', array($ship, $system));
 		return $l === null ? 0 : max(0, (int)$l);
 	}
@@ -5105,7 +5105,7 @@ class Enhancements{
 	   have been through it ([[arch_post_side_ship_reconstruction]]). ->location and
 	   getStructureLocation() are set in the constructor and are always there.
 	   Public for Officers::placePoliticalPicks (OFFICERS_PLAN.md Stage 25), which places armour only where a refit could go. */
-	public static function sysEnhDestroyedSystemIds(BaseShip $ship, array $cleanPreBattle): array{
+	public static function sysEnhDestroyedSystemIds(BaseShip $ship, ?array $cleanPreBattle): array{
 		$destroyed = array();
 		if(empty($cleanPreBattle['sys']) || !is_array($cleanPreBattle['sys'])) return $destroyed;
 
