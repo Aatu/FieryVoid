@@ -8,8 +8,6 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
   out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32) Referred to Geoff
   (Nexus author), 2026-12-19: the feature may still be under development; leave it to him.
-- **ShipSystem::doWreakHavocMission** roll 1 (ShipSystem.php:823) caps the damage with `$this->getRemainingHealth()`,
-  the C&C's health, not the hit system's; the log line can then name more damage than applyMarineDamage deals. (scenarios)
 - **HangarOps whole-flight dock has no team check**: processWholeFlightDocks (HangarOps.php:6137) -> buildDockBays
   (6194) -> canApproachCarrier (5504) / canShipReceive (5404) never compare the flight's team with the carrier's, so a
   dock order naming an ENEMY flight in the carrier's hex docks it (scenario hangar/dock-enemy-carrier). The bay-ship

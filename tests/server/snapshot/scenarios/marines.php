@@ -56,6 +56,13 @@ return [
     'wreak-havoc' => scMarinesAboard('Omega', [['Sabotage', 'CnC']]),
     'wreak-havoc-elite-long' => scMarinesAboard('Tethys', [['SabotageElite', 'CnC']], 6, 2),
     'wreak-havoc-narn' => scMarinesAboard('GQuan', [['Sabotage', 'CnC']]),
+    /* Roll 1 (damage to a random primary system) forced - an elite party (-1) against a very Poor Crew (-9): the roll is 0 -
+       with the C&C down to 1 box. The damage is the d6, capped by the HIT system's boxes (until 2026-12-19 by the C&C's). */
+    'wreak-havoc-damage-damaged-cnc' => scMarinesAboard('Omega', [['SabotageElite', 'CnC']], 2, 2, function ($gd, $pod, $ship) {
+        $ship->enhancementOptions = [['POOR_CREW', 'Poor Crew', 9, 9, 0, 0]];
+        $cnc = scSystem($ship, 'CnC');
+        scDamage($gd, $ship, $cnc, 1, false, $cnc->maxhealth - 1);
+    }),
     'sabotage-weapon' => scMarinesAboard('Omega', [['Sabotage', 'heavyLaser']]),
     'sabotage-elite-small-system' => scMarinesAboard('Tethys', [['SabotageElite', 'lightPulse']]),
     'sabotage-target-destroyed' => scMarinesAboard('Omega', [['Sabotage', 'heavyLaser']], 2, 2,

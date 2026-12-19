@@ -1872,3 +1872,13 @@ the live server the exception stops the firing step, so the turn cannot resolve 
   "Marines return to pod") re-recorded on purpose; new rescue-captured-no-pod (captured an earlier turn, no pod: no note)
   and rescue-captured-this-turn-no-pod (the note once, "No pod free: they stay aboard"). Same fix on
   aava-php-base-casts (b32ee0289).
+
+## Bug fix: Wreak Havoc roll 1 capped its damage by the C&C (2026-12-19)
+- doWreakHavocMission runs on the C&C (the party's critical sits there); roll 1 deals d6 to a random primary system, but
+  capped the d6 with `$this->getRemainingHealth()` - the C&C's boxes. applyMarineDamage then capped by the hit system's
+  boxes, so the log could name more damage than dealt, and a damaged C&C cut the damage to every other system. It now
+  caps by the hit system's boxes: log and damage agree.
+- Test: new scenario marines/wreak-havoc-damage-damaged-cnc (roll 1 forced: an elite party against a Poor Crew of 9;
+  the Omega's C&C down to 1 box): the full d6 lands (3-6 on four seeds; the old code dealt 1 on each); a hit on the C&C
+  itself stays capped at its last box. No existing seed rolled 1, so nothing else changed. Same fix on
+  aava-php-base-casts (57b579b75).
