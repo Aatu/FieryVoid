@@ -359,3 +359,14 @@ then apply runs to 0.
 - `ST_PARAM_WHY=<file>` (apply.php): one line per untyped param in the targets with why paramPlan left it; an
   uncertain call-site argument names its shape (local, param, `$x->p`, array read, `$x->m()` ...).
 
+
+## Batch 41: outside calls by class, the instanceof guard (opt-in)
+
+- inferParam's "called outside source/server": a `Name::m(` call outside source/server with a literal class name blocks
+  only the m of Name's lineage (Name, its ancestors, its descendants); `->m(`, `self::` / `static::` / `$x::` calls and
+  strings still block every m of that name (`ST_NO_EXT_CLASS=1` off).
+- `ST_GUARD=1` (opt-in, assign.php guardMap): certainKinds takes a variable inside `if ($x instanceof T [&& ..])` or after
+  `if (!$x instanceof T [|| ..]) { ..; continue|break|return|throw; }` as a T when the guarded region cannot write it.
+  Off by default: on, `--check` lists 26 contradictions on older families (findings, batch 41).
+- Entry points are typed by hand from source/public's callers; after typing them, do the LIVE check (curl against the
+  lab site): the suites and smoke call Manager directly and never pass what the pages pass.
