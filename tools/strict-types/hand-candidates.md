@@ -1,6 +1,18 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 33): start here
+## Next (after batch 34): start here
+Batch 34 collected 48 games (29 min) and measured, but did not apply, the null widening (time box). See
+STRICT_TYPES_FINDINGS.md batch 34 for the ST_SKIP list and the ST_MAYNULL_CALLS sample.
+- 0. Apply the null widening (batch 33's item 0), split over two batches so each fits 45 minutes:
+  - batch A (no collect: reuse the evidence if /tmp/fvtypes34/types.json is still there, else collect suites + 24
+    games): hand-widen the flagged ST_SKIP families FIRST (list in findings batch 34; `?T` / `T|null`), then
+    `ST_MAYNULL=1` strip + re-apply until `--check` is 0, flip the default in assign.php maybe()
+    (`getenv('ST_MAYNULL') !== '0'`, off switch ST_MAYNULL=0), README; gates without the smoke round.
+  - batch B: the held-out uninstrumented smoke round (300+48) and the touch accept work.
+- ST_MAYNULL_CALLS: decided OFF (batch 34 sample: the callers exclude null before the call; the rule has no narrowing).
+- 0a / 0b as below.
+
+## Next (after batch 33)
 Batch 33 measured the possible-null rule (assign.php, opt-in ST_MAYNULL=1: 716 params / 19 returns to widen; with
 ST_MAYNULL_CALLS=1 1,139 / 42), fixed the smoke lobby (human slots 50,000 points) and applied smoke games 24-47
 (+46 params, +18 returns). Counts in STRICT_TYPES_FINDINGS.md batch 33.

@@ -1027,3 +1027,34 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   rule 0) against /tmp/fvtypes33, touchcheck 0 over 1,808 of 1,856, comments.php unchanged from HEAD, wire no new
   groups (3 / 12), static ship generation (to /tmp) 92 files, no warnings, held-out smoke 0 typing errors.
 - Time: about 35 minutes (the 24-game collect ~13 min, the held-out round ~7 min).
+
+## Batch 34: the possible-null widening, measured on 48 games (not applied: time box)
+
+- Evidence: collect.sh with FV_COLLECT_SMOKE=48 FV_COLLECT_SMOKE_FIRST=0 into /tmp/fvtypes34: 29 minutes (the 48 games
+  alone ~22 min at 4 jobs, about twice batch 33's estimate), no game died, 10,129 functions with evidence (batch 33:
+  10,025). One runtime error in game 40 (TrekMediumDisabler at a fighter, KNOWN_BUGS item already listed).
+- `--check` with ST_MAYNULL on, against it (35 s a run): static rule 716 params / 20 returns, 704 evidence lines with a
+  joined null (the same widenings seen through the evidence join), 0 properties. As batch 33 measured.
+- Hand types on ST_SKIP that the rule flags (a strip would remove them and apply would not write them back, so they
+  must be widened by hand BEFORE the first strip): `*::rollPulses` p1 and `*::getPulses` p0 (weapon.php:2765 and the
+  pulse callers pass int|float|null), `*::doesProtectFromDamage` p0 / p3 (FighterFlight.php:890), `*::canInterceptAtAll`
+  p0 / p1 / p3 / p4 (firing.php:263 / 1800, specialWeapons.php:3720), `*::getInterceptionMod` p1 (InterceptModel.php:206)
+  and in the same family p0 (matter.php:603, customBSG.php:595, customNexus.php:1999), `*::applyCooldown` p0
+  (gravitic.php:136 / 305, particle.php:876 / 1012), BaseShip::doGetHitSectionPos p0 (fighter.php:358); families with an
+  ST_SKIP member: BoardingDecider::note p2 (BoardingDecider.php:397, ShipDecider.php:225), MovementOrder::__construct p1
+  (ShipPayload.php:61) / p11 (CombatPivotDecider.php:259).
+- ST_MAYNULL_CALLS: +449 params / +23 returns over ST_MAYNULL alone (1,142 / 43). Sample of 20 extra sites
+  (every 22nd): in most the caller has already excluded null before the call (Officers.php:4912 and baseSystems.php:1126
+  `if (!$ship ...) return;`, Officers.php:2371 `if ($reactor === null) return;`, baseSystems.php:10242 `if ($reason ===
+  null) return;`) or passes a value that cannot be null there (the attach code's `$target` / `$shooter`, the phase
+  loops' `$gd`, `$latestgameData`); the rule has no flow narrowing, so it reads the callee's ?T return as a null that
+  reaches the call. The methods do not really get null: decision KEEP IT OFF (widening them would only hide the types).
+- Not done (time box): the strip / re-apply loop, the default flip, the gates and the held-out smoke round; nothing in
+  source/server changed. /tmp/fvtypes34/types.json is kept (the instrumented copy and dumps removed) for the next
+  batch. The assign.php flip (`getenv('ST_MAYNULL') !== '0'`) was tried and reverted so `--check`
+  stays 0 at HEAD.
+- KNOWN_BUGS: nothing new.
+- Counts unchanged from batch 33.
+- Time: about 35 minutes (collect 29, check runs and the sample 4, notes 2); the rest of the box could not hold the loop,
+  the gates and a 7-minute smoke round. Next time: use the batch-33 evidence size
+  (24 games) or start the collect in the previous batch: 48 games and the loop do not fit in 45 minutes.
