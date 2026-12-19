@@ -468,6 +468,8 @@ return {
                 if (response && response.error) {
                     console.error("Submit failed:", response);
                     window.ajaxInterface.errorAjax(null, null, response.error);
+                    //nothing was saved: back to the orders, as they were (only game.php's gamedata has it)
+                    if (typeof window.gamedata.returnToOrders === 'function') window.gamedata.returnToOrders();
                 } else {
                     window.ajaxInterface.successSubmit(response);
                 }

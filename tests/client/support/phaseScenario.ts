@@ -90,7 +90,7 @@ export function world(log: unknown[], state: State, ships: Any[], ext_: Extensio
     });
 
     const gamedata = ext('gamedata', {
-        turn: 3, gamephase: 2, ships, selectedSystems: [] as Any[], rules: { friendlyFire: 0 }, showLoS: false, waiting: false, replay: false, thisplayer: 1,
+        turn: 3, gamephase: 2, ships, selectedSystems: [] as Any[], rules: { friendlyFire: 0 }, showLoS: false, waiting: false, replay: false, thisplayer: 1, lastTurnPowerCopied: false,
         edfHexes: { '1,1': 1 }, edfNetHexes: null as Any, edfNetPreview: null as Any, blockedHexes: [{ q: 1, r: 1 }, { q: 3, r: 2 }],
         getShip: (sid: unknown) => ships.find((s: Any) => s.id == sid),
         isMyShip: (s: Any) => !!s && s.userid === 1,

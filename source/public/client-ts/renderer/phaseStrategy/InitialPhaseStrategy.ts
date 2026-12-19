@@ -45,7 +45,12 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     };
 
     InitialPhaseStrategy.prototype.activate = function (this: InitialPhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
-        window.shipManager.power.repeatLastTurnPower();
+        //Once per set of ships from the server (setShipsFromJson clears the flag): after a refused commit the page comes back to
+        //Initial Orders on the SAME ships (gamedata.returnToOrders), and a second copy would add last turn's entries - boosts included - twice.
+        if (!gamedata.lastTurnPowerCopied) {
+            window.shipManager.power.repeatLastTurnPower();
+            gamedata.lastTurnPowerCopied = true;
+        }
         //WALKERS §3.18 (Stage 20): an abduction that took hold last turn is re-declared. After the power
         //copy on purpose - a drive left offline must read offline - and before the icons and windows draw.
         if (typeof window.JumpEngine !== 'undefined' && typeof window.JumpEngine.continueAbductions === 'function') window.JumpEngine.continueAbductions();

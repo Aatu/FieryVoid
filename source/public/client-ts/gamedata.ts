@@ -98,6 +98,7 @@ return {
        penalty, the drain, own-fleet immunity - reads edfHexes, which is the server's alone. */
     edfNetPreview: null,
     identityReloadPending: false, //Chameleon Sensor Suite (D14) - a reveal has forced a page reload
+    lastTurnPowerCopied: false, //InitialPhaseStrategy has copied last turn's power onto these ships (setShipsFromJson clears it)
 
     mouseOverShipId: -1,
 
@@ -2826,6 +2827,22 @@ getActiveShipName: function getActiveShipName() {
         }
     },
 
+    /* The server refused this commit (ajaxInterface.submitGamedata: a reply with an error), so nothing was saved and the
+       player still owes their orders: undo goToWaiting and bring the orders screen back. The ships on the page still
+       hold everything the player set, so the phase's screen re-opens on them as they are (PhaseDirector picks it from
+       gamedata.waiting) and the player fixes what the server named and commits again.
+       Movement reloads the page instead: MovementPhaseStrategy.activate applies forced moves, and rotates and auto-commits
+       bases, which must not happen twice in one phase. A reload is what the player had to do by hand before. */
+    returnToOrders: function returnToOrders() {
+        if (!window.gamedata.waiting || window.gamedata.replay) return;
+        if (window.gamedata.gamephase === 2) {
+            window.location.reload();
+            return;
+        }
+        window.gamedata.waiting = false;
+        window.webglScene.receiveGamedata(window.gamedata);
+    },
+
     parseServerData: function parseServerData(this: Any, serverdata?: ServerGameData | null) { // this: the gamedata object (GameData is built from this literal, so it cannot name itself here)
         if (serverdata == null) return;
         normaliseServerNumbers(serverdata); // ts-client-fixes: integer strings from the server become numbers, once (serverNumbers.ts)
@@ -3087,6 +3104,7 @@ getActiveShipName: function getActiveShipName() {
     },
 
     setShipsFromJson: function setShipsFromJson(jsonShips: ShipData[]) {
+        window.gamedata.lastTurnPowerCopied = false; //fresh ships from the server: Initial Orders copies last turn's power onto them again
         //gamedata.ships = Array();
 
         for (let i in jsonShips) {

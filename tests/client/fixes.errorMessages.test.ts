@@ -78,6 +78,12 @@ describe('confirm.exception', () => {
         expect(r.text).not.toContain('Orders refused');
         expect(r.text).toContain('Log id: 12');
     });
+    it('OK closes the box and its backdrop (the page behind it is usable again)', () => {
+        show({ error: REFUSAL });
+        expect(document.body.children.length).toBe(2); // the backdrop and the box
+        (document.querySelector('.confirm.error .confirmok') as HTMLElement).click();
+        expect(document.body.children.length).toBe(0);
+    });
     it('any other error keeps SERVER ERROR and its text', () => {
         const r = show({ error: 'Not logged in.' });
         expect(r.heading).toBe('SERVER ERROR');

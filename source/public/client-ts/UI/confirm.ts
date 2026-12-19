@@ -2488,6 +2488,15 @@ return {
         let h = window.innerHeight - 1;
         let backdrop = window.$('<div style="width:' + w + 'px;height:' + h + 'px;background-color:black;z-index:999998;position:absolute;top:0px;left:0px;opacity:0;"></div>');
 
+        /* OK closes the box and its backdrop. Before, nothing did: the page was stuck in "waiting" behind it anyway and only a
+           reload helped. Now a refused commit brings the orders back (gamedata.returnToOrders), so the player must be able
+           to reach them; after any other error, closing it leaves the page as it was and a reload still helps. */
+        let ok = window.$('<div class="ui" style="margin-top:20px;"><button type="button" class="confirmok">OK</button></div>').appendTo(e);
+        window.$(".confirmok", ok).on("click", function () {
+            e.remove();
+            backdrop.remove();
+        });
+
         let b = backdrop.appendTo("body");
         b.fadeTo(1000, 0.5);
         let a = e.appendTo("body");
