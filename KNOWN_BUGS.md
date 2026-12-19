@@ -6,7 +6,8 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 
 ## Gameplay (players could notice)
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
-  out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32)
+  out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32) Referred to Geoff
+  (Nexus author), 2026-12-19: the feature may still be under development; leave it to him.
 - **ShipSystem::checkShipCaptured** (ShipSystem.php:1106) counts every CaptureShip / CaptureShipElite critical on the
   C&C as an attacker aboard, also the ones doCaptureMission has just ended (turnend this turn). When the last defenders
   and the last attackers fall in the same round, the ship is captured anyway (scenarios suite: marines
