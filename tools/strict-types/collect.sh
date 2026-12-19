@@ -1,6 +1,6 @@
 #!/bin/sh
 # Records the types the snapshot suites see. Run INSIDE the PHP container from the repository root, e.g.
-#   docker exec -w /usr/src/current fieryvoid-php-1 sh tools/strict-types/collect.sh
+#   docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh
 # Writes /tmp/fvtypes/types.json (override: first argument). The four suites (run.php, classes.php, firing.php, gamedata.php) and
 # the static ship generation are the evidence, plus ai-driver.php (the CPU deciders, collect only); all must pass while instrumented. Needs base.sh and install.sh first.
 set -e

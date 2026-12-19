@@ -1,7 +1,7 @@
 <?php
 // Checks the typed tree's native types against tests/server/snapshot/touch/touched.json.gz (argument / return kinds of the
 // touch test's made-up calls): lists every kind a written type does not take. A CHECK only, never type evidence.
-//   docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/touchcheck.php
+//   docker exec -w /usr/src/current fvlab-php-1 php -d memory_limit=-1 tools/strict-types/touchcheck.php
 require_once __DIR__ . '/../../tests/server/snapshot/bootstrap.php';
 $t = json_decode(gzdecode(file_get_contents(__DIR__ . '/../../tests/server/snapshot/touch/touched.json.gz')), true);
 function ok(?ReflectionType $rt, string $k, bool $ret): bool {

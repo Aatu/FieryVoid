@@ -2,6 +2,13 @@
 
 Evidence-driven native types for source/server (Phase A: coercive mode, no `declare(strict_types=1)` added).
 
+## Where to run: the lab instance
+
+Run everything in the LAB instance's PHP container `fvlab-php-1` (see .claude/skills/lab-instance), never in the
+user's main `fieryvoid-php-1`. The lab serves the worktree AS `/usr/src/current`, so no worktree prefix is needed.
+smoke.sh takes `FV_PHP_CONTAINER` (default `fvlab-php-1`) and `FV_SMOKE_SUBDIR` (default empty: the tree's path
+under /usr/src/current, only for a container that mounts the whole repo there, e.g. `/.claude/worktrees/x`).
+
 ## Setup (once, on the host)
 
     sh tools/strict-types/install.sh      # nikic/php-parser into tools/strict-types/vendor (gitignored)
@@ -9,7 +16,7 @@ Evidence-driven native types for source/server (Phase A: coercive mode, no `decl
 
 ## Collect (in the container, ~30 s)
 
-    docker exec -w /usr/src/current fieryvoid-php-1 sh tools/strict-types/collect.sh [/tmp/fvtypes/types.json]
+    docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh [/tmp/fvtypes/types.json]
 
 `instrument.php` builds an instrumented copy of the server in /tmp/fvtypes/root (the real source is not touched):
 every function and method calls `TypeRec::a()` on entry with its parameters, and every `return expr;` goes through
@@ -26,7 +33,7 @@ bool, null, array, or a class name.
 
 ## Apply (in the container)
 
-    docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
+    docker exec -w /usr/src/current fvlab-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
         [--dry] [--report /tmp/fvtypes/report.txt] source/server/model/ships/ShipClasses.php ...
 
 Edits only the given files and directories, by text insertion at the type positions. The rules are in the header
@@ -48,7 +55,7 @@ with `0 not ok`. `reach.php <repo> <types.json> <paths>` lists the methods with 
 
 ## Check the types already written
 
-    docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
+    docker exec -w /usr/src/current fvlab-php-1 php -d memory_limit=-1 tools/strict-types/apply.php . /tmp/fvtypes/types.json \
         --check [--unevidenced] [--strip] source/server
 
 Lists every type the conversion wrote that fresh evidence contradicts (an observed kind not literally in the type).
@@ -124,7 +131,7 @@ TypeError there means the evidence missed a path: record a game that reaches it,
 
 ## Phase B: strict_types per file (strict.php, 2026-12-18)
 
-    docker exec -w /usr/src/current fieryvoid-php-1 php -d memory_limit=-1 tools/strict-types/strict.php . /tmp/fvtypes/types.json \
+    docker exec -w /usr/src/current fvlab-php-1 php -d memory_limit=-1 tools/strict-types/strict.php . /tmp/fvtypes/types.json \
         [--phpstan phpstan.json] [--list] [--add source/server/...]
 
 Per file: safe when no recorded call from it (types.json callerArgs), return in it or property write in it needs a

@@ -18,7 +18,7 @@ const update = process.argv.includes('--update');
 const report = process.argv.includes('--report');
 
 if (!existsSync(corpus)) {
-    console.error('No corpus: run  docker exec -w <repo> fieryvoid-php-1 php tests/wire/corpus.php  first');
+    console.error('No corpus: run  docker exec -w <repo> fvlab-php-1 php tests/wire/corpus.php  first');
     process.exit(2);
 }
 const schema = JSON.parse(readFileSync(path.join(root, 'tools/wire/wire.schema.json'), 'utf8'));

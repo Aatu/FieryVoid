@@ -1,11 +1,13 @@
 # Wire contract test
 
+Run it in the lab instance (`fvlab-php-1`, see .claude/skills/lab-instance), not the main `fieryvoid-php-1`.
+
 Checks that the JSON the PHP server sends matches the client's TS types (source/public/client-ts/types), with no
 browser and no client build. Mismatch list and classes: tools/wire/MISMATCHES.md.
 
 ## Run
 
-    docker exec -w /usr/src/current fieryvoid-php-1 php tests/wire/corpus.php   # the corpus, ~15 s
+    docker exec -w /usr/src/current fvlab-php-1 php tests/wire/corpus.php   # the corpus, ~15 s
     yarn test:wire                                                                # schema + check, ~5 s
 
 (In a worktree, `-w` is the worktree's path inside the container, e.g. /usr/src/current/.claude/worktrees/<name>.)
@@ -37,6 +39,6 @@ tests/server/snapshot/touch/accepted.json, the baseline is what we know and acce
 
 `WIRE_MUTATE=1` makes step-raw.php send every ship id as a string:
 
-    docker exec -e WIRE_MUTATE=1 -w /usr/src/current fieryvoid-php-1 php tests/wire/corpus.php games
+    docker exec -e WIRE_MUTATE=1 -w /usr/src/current fvlab-php-1 php tests/wire/corpus.php games
     yarn test:wire          # FAIL: NEW ship.id: got string
-    docker exec -w /usr/src/current fieryvoid-php-1 php tests/wire/corpus.php games   # restore
+    docker exec -w /usr/src/current fvlab-php-1 php tests/wire/corpus.php games   # restore
