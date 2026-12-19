@@ -196,3 +196,16 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
   `--check` like any written type.
 - touchcheck.php skips the targets in tests/server/snapshot/touch/accepted.json (their made-up arguments are known not
   to be what a real caller passes).
+
+## Batch 28: forwarded constructor params, mixed counted apart
+
+- `ctor-forward.php <repo> [--dry] [paths]` (in the container): a constructor param passed as the plain variable to a
+  top-level `parent::__construct(...)` (nothing that leaves the body before it), never written in the body, in a strict
+  file, with a default the type takes, gets the ancestor constructor's type at that position. Every value that got
+  through before already met that type at the parent call, so behaviour is kept (the same TypeError, a few lines
+  earlier). Repeats to a fixed point. apply.php still leaves constructors alone; `--check` judges these types like any
+  other: where the static rule saw a possible null at a `new X(...)` site (a `?int` ship / system id, a nullable turn)
+  the type was widened to nullable by hand (the parent still refuses the null: the call failed before too).
+- `scripts/untyped-count.php` counts written `mixed` / `?mixed` apart and prints the typed-not-mixed percentages
+  (returns of all functions, and of the functions that can take a return type: constructors, destructors and __clone
+  cannot).

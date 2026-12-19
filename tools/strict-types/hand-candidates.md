@@ -1,4 +1,18 @@
-# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22 - marked DONE)
+# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32 - marked DONE)
+
+## Next (after batch 28): start here
+- A. Constructors, 268 params left (was 890; batch 28's ctor-forward.php typed 622). 110 + 109 are positions 1 / 2 of
+  weapon constructors (`$maxhealth`, `$powerReq`): they are written before the parent call (`if ($maxhealth == 0)
+  $maxhealth = 6;`), so ctor-forward skips them. Extend ctor-forward: a param whose only writes are top-level
+  `if ($p == 0) $p = <int literal>;` before the call keeps the parent's type (the literal fits). By parent: Weapon 76,
+  Particle 51, Laser 19, Matter 16, Torpedo / Plasma 14, Pulse 9, Critical 7; 27 with no parent (rules, ChatMessage,
+  DBManager: read their `new` sites).
+- B. `canInterceptAtAll` positions 1-5 (35, 7 decls) and `canFreeInterceptShot` 2, 3, 5 (33, 11 decls): read the one
+  dispatch in Firing / Weapon and take the typed root's types (like getDefensive*).
+- C. `doProtect` 3, 5, 6, 7 (33) and `absorbDamage` (16), `doesProtectFromDamage` (15 + 4 r): shield families, item 31/14.
+- D. `onDamagedSystem` 2, 3 (22): Weapon::onDamagedSystem's `int|float $damage, int|float $armour` (item 29).
+- E. `ammoExplosion` (24, 7 decls), `calculateHitBase` (20, item 30), `getPrice` (16, item 24), `fire` (10).
+
 
 The 40 places where one hand decision would type the most of what the tooling cannot reach. Counts: declarations of the
 family left untyped (U) and of those, how many never ran (NR). "Family" = every override / redeclaration of the name.
@@ -10,16 +24,16 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
    sums, `floor()`s and literals; the never-ran ones block the family's return plan. Decide `int|float` for the family.
 2. DONE (batch 27) `stripForJson` return, U 27 / NR 22 - source/server/model/ships/ShipClasses.php:959 (BaseShip). Returns a stdClass
    built in place; overrides with no evidence. `stdClass` (or `object`) by hand.
-3. `rollPulses` return, U 13 / NR 12 - source/server/model/weapons/missile.php:1551 (AmmoMissileRackS). Dice results; never ran.
-4. `testCritical` return, U 10 / NR 7 - source/server/model/weapons/missile.php:131 (MissileLauncher). Returns `$crits`
+3. DONE (batch 28) `rollPulses` return, U 13 / NR 12 - source/server/model/weapons/missile.php:1551 (AmmoMissileRackS). Dice results; never ran.
+4. DONE (batch 28) `testCritical` return, U 10 / NR 7 - source/server/model/weapons/missile.php:131 (MissileLauncher). Returns `$crits`
    (an array of criticals) from parent; untyped call chain.
-5. `getDefensiveDamageMod` return, U 10 / NR 9 - source/server/model/weapons/defensive.php:728 (FtrShield). Shield
+5. DONE (batch 28) `getDefensiveDamageMod` return, U 10 / NR 9 - source/server/model/weapons/defensive.php:728 (FtrShield). Shield
    numbers (`$this->output`, untyped, 5 kinds) - int|float.
-6. `getDefensiveHitChangeMod` return, U 9 / NR 7 - source/server/model/weapons/defensive.php:50 (InterceptorMkI). As 5.
-7. `getInterceptionMod` return, U 9 / NR 7 - source/server/model/weapons/defensive.php:540 (Interdictor). int|float.
+6. DONE (batch 28) `getDefensiveHitChangeMod` return, U 9 / NR 7 - source/server/model/weapons/defensive.php:50 (InterceptorMkI). As 5.
+7. DONE (batch 28) `getInterceptionMod` return, U 9 / NR 7 - source/server/model/weapons/defensive.php:540 (Interdictor). int|float.
 8. `getSystemArmourBase` return, U 7 / NR 6 - source/server/model/weapons/gravitic.php:2758 (GraviticMine). Armour ints
    read through untyped receivers.
-9. `getPulses` / `calculateRangePenalty` returns, U 6+6 / NR 3+3 - source/server/model/weapons/missile.php:1522, 1683.
+9. DONE (batch 28) `getPulses` / `calculateRangePenalty` returns, U 6+6 / NR 3+3 - source/server/model/weapons/missile.php:1522, 1683.
 10. `getBoostLevel` return, U 5 / NR 5 - source/server/model/weapons/customSW.php:76 (SWRayShield). Counts boosts: int.
 11. `getSpecialAbilityValue` return, U 5 / NR 5 - source/server/model/systems/baseSystems.php:19 (Jammer). Mixed by design
     (bool / int / array per ability): leave, or `mixed`.
@@ -44,15 +58,15 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 22. DONE (batch 27) `getDefensiveDamageMod(...)` same five, U 23x5 / NR 17 - source/server/model/weapons/defensive.php:59. 115 params.
 23. `fireDefensively($gamedata, $interceptedWeapon)` `#1`, U 16 / NR 16 - source/server/model/weapons/gravitic.php:133. Weapon.
 24. `getPrice($unit)`, U 16 / NR 4 - source/server/model/weapons/ammoWeapons.php:437. BaseShip.
-25. `getExtraPulses($needed, $rolled)`, U 14+14 - source/server/model/weapons/missile.php:1537. int, int.
-26. `getPulses($turn)` / `rollPulses($turn, $needed, $rolled)`, U 12+36 - source/server/model/weapons/missile.php:1522, 1551. int.
+25. DONE (batch 28) `getExtraPulses($needed, $rolled)`, U 14+14 - source/server/model/weapons/missile.php:1537. int, int.
+26. DONE (batch 28) `getPulses($turn)` / `rollPulses($turn, $needed, $rolled)`, U 12+36 - source/server/model/weapons/missile.php:1522, 1551. int.
 27. `checkIsFighterUnderShield($target, $shooter, $weapon)`, U 11+11+10 - source/server/model/weapons/defensive.php:383.
 28. `canFreeInterceptShot(..., $shooter, $target, ..., $firingWeapon)`, U 11+11+10 - source/server/model/weapons/defensive.php:521.
 29. `onDamagedSystem(..., $damage, $armour)`, U 11+11 / NR 11 - source/server/model/weapons/customBSG.php:1410. Weapon::onDamagedSystem
     already says `int|float $damage, int|float $armour`; these overrides never ran.
 30. `calculateHitBase($gamedata, $fireOrder)`, U 10+10 - source/server/model/weapons/specialWeapons.php:11621. TacGamedata, FireOrder.
 31. `doProtect(...)` positions 3, 5, 6, 7, U 8 each - source/server/model/weapons/defensive.php:1019 (ThirdspaceShield).
-32. `testCritical($ship, ...)`, U 7 / NR 7 - source/server/model/weapons/missile.php:131. BaseShip.
+32. DONE (batch 28) `testCritical($ship, ...)`, U 7 / NR 7 - source/server/model/weapons/missile.php:131. BaseShip.
 
 ## Properties (by family)
 33. `ShipSystem::$firingMode`, 128 declarations - kinds int,null,string,bool,array: 5 kinds, over the union limit. Find

@@ -93,6 +93,13 @@ const ST_SKIP = [
     // hand batch 27: the 26 never-ran Weapon / AmmoMissileTemplate fire($gamedata, $fireOrder) overrides take TacGamedata, FireOrder
     // like the 96 typed ones (Weapon::fire is reached only from the firing phase with the game and the order)
     // hand batch 27: stripForJson / stripForJsonDisguised return stdClass on all 28 untyped (each builds a new stdClass or returns parent's)
+    // hand batch 28: the families' untyped params as their typed siblings' (callers already pass those to the typed ones);
+    // returns by hand (not on ST_SKIP: apply never rewrites a written return): getDefensive*Mod / getInterceptionMod /
+    // rollPulses / getExtraPulses / calculateRangePenalty int|float, getPulses int|float (Pulse tree int|float|null), testCritical array
+    '*::testcritical' => [0, 2, 3], // BaseShip, array, int|float (ShipSystem::testCritical's)
+    '*::getinterceptionmod' => [1], // FireOrder (Weapon's; Firing passes the intercepted order)
+    '*::rollpulses' => [0, 1, 2], '*::getextrapulses' => [0, 1], '*::getpulses' => [0], // int|float|null turn, int|float needed / rolled
+    '*::calculaterangepenalty' => [0], // int|float distance (Weapon's)
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float

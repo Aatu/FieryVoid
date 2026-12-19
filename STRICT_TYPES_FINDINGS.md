@@ -727,3 +727,48 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
 - Gates: five suites green, ai-driver 0 not ok, `php -l` clean, `--check` 0 (static rule 0), touchcheck 0, wire test no
   new groups, static ship generation (to /tmp) 92 files, no warnings. Smoke 998000+48: 0 errors (39 active, 1 finished,
   8 lobby).
+
+## Batch 28: returns past 95%, forwarded constructor params (measured)
+
+- `scripts/untyped-count.php` now counts written `mixed` / `?mixed` apart: 5 params, 19 returns, 0 properties (none
+  added in this batch). Percentages below are typed-not-mixed; returns of all 12,355 functions (the old measure) and,
+  in brackets, of the 8,647 that can take a return type (constructors / destructors / __clone cannot).
+- Evidence re-collected once (/tmp/fvtypes28; 9,714 functions, 11,763 properties, 64,885 write sites, as batch 27).
+  Hand types written by a small family script (every untyped declaration of the method, by name), apply runs to 0
+  for the knock-on (4 params), `--check` 0.
+
+  | # | decision | direct | min |
+  |---|----------|-------:|----:|
+  | 1 | untyped-count: mixed apart | tool | 4 |
+  | 2 | `getDefensiveHitChangeMod` / `getDefensiveDamageMod` returns `int|float` (shield output +/- outputMod, `max()`, `ceil()/2`, literals; the DefensiveSystem interface too) | 19 r | 5 |
+  | 3 | `testCritical` returns `array` (passes `$crits` on or returns the parent's); untyped override params BaseShip, array, int|float as ShipSystem's | 10 r, 21 p | 3 |
+  | 4 | `getInterceptionMod` returns `int|float` (`max(0, ..) * 5`, `/2`, `*2`, dice * intercept * 5); `$intercepted` FireOrder as Weapon's | 9 r, 8 p | 3 |
+  | 5 | `rollPulses` returns `int|float`, params int|float|null, int|float, int|float as the 19 typed siblings' (AIView and Weapon::fire pass the same to all) | 13 r, 36 p | 3 |
+  | 6 | `getPulses`: Pulse / GravitonPulsar / PulseAccelerator `int|float|null` (the two switches can fall off the end: explicit `return null;` on the closing brace's line, same value), the 3 ammo / test ones `int|float`; `$turn` int|float|null | 6 r, 12 p | 4 |
+  | 7 | `getExtraPulses` (2 r, 28 p) and `calculateRangePenalty` (6 r, 3 p) `int|float` | 8 r, 31 p | 3 |
+  | 8 | tools/strict-types/ctor-forward.php: constructor params forwarded verbatim to parent::__construct (README "Batch 28") | 622 p | 12 |
+  |   | total | 65 r, 730 p (+4 knock-on) | 37 |
+
+- 8: one round (no chains), 622 params: weapon / system constructors (`$armour` etc. take Weapon's / ShipSystem's
+  types, e.g. `int|float|array` for `$armour`), 236 on criticals (Critical's int / string / int|float), ship classes'
+  `$id, $userid, $name, $slot`. `--check` then failed 40 (static rule only, 0 by evidence): critical constructors called
+  with `$ship->id` / `$system->id` (?int properties) and nullable turns. Widened by hand to `?int` / `int|float|null`
+  (as DisengagedFighter already was): the parent still refuses null, so those calls failed before too; the wider
+  child type is what the static rule can prove, not a new path. `--check` 0 after.
+- Removed the stale SITE_HINT `BaseShip::stripForJsonDisguised|name#1` (batch 27's stdClass return of stripForJson
+  made `$disguised` a certain stdClass, so the write resolves without it; apply writes the same).
+- Counts: params 3,528 -> 2,794 untyped (87.4% -> 90.0%), returns 664 -> 599 (94.5% -> 95.0%; 92.1% -> 92.9% of
+  those that can take one), properties 667 -> 667 (95.3%). Mixed unchanged (5 / 19 / 0).
+- Likely bugs, not changed: InterceptorMkI and FlakArray2 `getDefensiveHitChangeMod` do `$output -= $this->outputMod`
+  where every shield does `+=` ("outputMod itself is negative"): an OutputReduced critical would raise their
+  defensive bonus. GravitonPulsar::getPulses gives no pulses (null) above boost level 2 and PulseAccelerator above 3
+  turns loaded (no default case).
+- Untypable by an honest union under 4 members (left untyped): `getSpecialAbilityValue` returns (5; bool / int / array /
+  null per ability), `ShipSystem::$firingMode` (128 declarations, 5 kinds), `$output` (20, 6 kinds), `$outputDisplay`
+  (6, 6 kinds). Constructors still untyped: 268 (positions 1 / 2 of weapon constructors, written before the parent
+  call: next batch's ctor-forward extension, hand-candidates "Next" A).
+- Gates: five suites green (touch 57 targets throw another error than recorded, the same 57 before this batch),
+  ai-driver 0 not ok, `php -l` clean, `--check` 0 (static rule 0), touchcheck 0 over 1,871 of 1,892, wire test no new
+  groups, static ship generation (to /tmp) 92 files, no warnings. Smoke 999000+48: 0 typing errors (41 active,
+  3 finished, 4 lobby).
+- Next: hand-candidates.md "Next" A-E (A, the ctor-forward extension for `if ($p == 0) $p = N;`, is ~200 params).
