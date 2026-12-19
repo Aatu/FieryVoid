@@ -1173,3 +1173,42 @@ exchange), limpet (5: doLimpetBore on the first, third and last turn, small syst
   hook-only systems from COVERAGE.md "Fielded but never used" (each needs one scenario calling the phase that runs its
   hook). A two-turn helper (resolve, then reload crits / damage as getTacShips would, advance) would serve most of them.
 - Time: about 40 minutes (reading 10, harness and scenarios 15, gates 5, coverage 5, notes 5).
+
+## Scenarios suite, batch 2: jumps, gates, vortices, docked units (lab instance, 2026-12-19)
+
+The scenarios suite now resolves a turn the whole way FireGamePhase::advance does (adds closeExpiredVortices,
+stampExitManifests, generateIndividualNotes, and onIndividualNotesLoaded before onConstructed), runs Initial Orders'
+jump sweeps on request, and has a two-turn helper (`scNextTurn`: the next turn rebuilt from the same units, every
+damage, critical and note of the resolved turn put back by id as the next load would; README "Scripted scenarios").
+Two groups added, 11 + 7 = 18 scenarios more: 47 scenarios, 300 runs, 0.2 s, 12 KB of fixtures.
+
+- jump (12): boost-to-hyperspace jump of a legacy drive (Cylon Basestar) with the drive intact / damaged / destroyed;
+  a ship's jump point with its 'Vortex' note loaded: opening turn, opening with a damaged drive (the d100 failure roll
+  destroys the ship on some seeds), not maintained, maintained (closes: systems left online), the four-turn cap, out
+  of range, holder destroyed, two turns; a gate's 'VortexHold' running out over three turns; gate claims (one, two
+  players at 3 / 5 hexes, a 4 / 4 tie the dice decide).
+- docked (6): a Gamma Starfury flight in an Omega's Hangar ('hangarUsage' note), missiles spent: reload after a full
+  turn with a HANG_ORD pool, none the turn it docked, none without a pool or with full racks, the reload on the second
+  of two turns, the carrier destroyed with the flight inside (escape roll, flight lost).
+- Harness gap found and closed: the snapshot read `$sys->individualNotes ?? []`, and the property is protected, so
+  batch 1's snapshots never had a note in them. Now `getIndividualNotes()`. With that and generateIndividualNotes in
+  the resolution, batch 1's 174 runs differed only by added notes (hangarUsage, Attached, ClawAttached), checked line
+  by line, and were re-recorded; typed and base tree identical after.
+- Typed tree and base tree identical, 0 errors, no TypeError: no typing bug on these paths. No source/server change.
+- Gameplay: nothing recorded in KNOWN_BUGS.md; every result read as the rules in the code's comments say.
+- Gates: six suites green (run, classes, firing, gamedata, touch, scenarios on both trees), `php -l` clean, `--check`
+  0 (0 static), touchcheck 0 over 1,808 of 1,856.
+- Coverage (`sh tools/coverage/run.sh suites`): suites 166,167 -> 166,589 lines, without model/ships 45.3% -> 46.0%.
+  On 25 targeted methods (633 executable lines) the suites went from 150 to 394: doHyperspaceJump 0 -> 49/65,
+  resolveGateClaims 0 -> 41/45, rollVortexJumpFailure 3 -> 35/35, openVortexAtGate 0 -> 14/14, pickGateClaimWinner
+  0 -> 20/20, getVortexClosureReason 12 -> 22/30, getGateVortexClosureReason 0 -> 6/6, getVortexPowerViolations
+  0 -> 10/10, getMaintainDeclaration 5 -> 9/9, openSignalledGates 7 -> 11/11, FighterMissileRack::whileDocked
+  0 -> 37/41, HangarOps::drawReload 0 -> 7/7, processCarrierDestructionEscapes 27 -> 30/32.
+- Left: openExitVortex and stampExitManifests' manifest half (reinforcement exits: need the reinforcements slots),
+  destroyGateOnReactorLoss (4/28: a gate with its reactor shot out), AmmoMagazine::whileDocked and Marines::whileDocked
+  (0: a docked flight with a magazine / marines), SelfRepair::gatherDockedUnitRepairs (5/65: a ship docked in a
+  docking bay, shipsDocked), Vorlon capacitor upkeep, Phasing Drive, flights jumping.
+- Next, most valuable first: (1) ramming edge cases; (2) the docked leftovers above (docking bay + SelfRepair,
+  magazine / marines reloads); (3) GravityNet / tractor; (4) reinforcement exits (openExitVortex); (5) hook-only
+  systems from COVERAGE.md.
+- Time: about 35 minutes (reading 10, harness 8, scenarios 10, gates and coverage 5, notes 3).

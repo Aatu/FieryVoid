@@ -13,13 +13,13 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | set | lines hit | of | % | model/ only % | without model/ships: hit | of | % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | smoke | 82025 | 204182 | 40.2 | 37.2 | 29072 | 63107 | 46.1 |
-| suites | 166167 | 204182 | 81.4 | 88.6 | 28618 | 63107 | 45.3 |
-| union | 178215 | 204182 | 87.3 | 89.9 | 39897 | 63107 | 63.2 |
+| suites | 166589 | 204182 | 81.6 | 88.8 | 29039 | 63107 | 46.0 |
+| union | 178531 | 204182 | 87.4 | 90.0 | 40212 | 63107 | 63.7 |
 | suite classes | 144739 | 204182 | 70.9 |  |  | | |
 | suite firing | 44449 | 204182 | 21.8 |  |  | | |
 | suite gamedata | 147695 | 204182 | 72.3 |  |  | | |
 | suite run | 22532 | 204182 | 11.0 |  |  | | |
-| suite scenarios | 3224 | 204182 | 1.6 |  |  | | |
+| suite scenarios | 5152 | 204182 | 2.5 |  |  | | |
 
 ### By directory
 
@@ -31,29 +31,29 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | ai/deciders | 6726 | 78.1 | 0.8 | 78.1 |
 | controller | 3908 | 36.7 | 30.6 | 37.5 |
 | handlers | 4251 | 52.9 | 41.6 | 54.9 |
-| lib | 839 | 37.5 | 34.6 | 42.1 |
+| lib | 839 | 37.5 | 37.3 | 42.1 |
 | lib/random_compat-2.0.2/lib | 61 | 4.9 | 4.9 | 4.9 |
 | model | 2110 | 61.9 | 60.4 | 68.9 |
 | model/ships | 141075 | 37.5 | 97.5 | 98.0 |
-| model/systems | 12208 | 37.2 | 45.4 | 50.1 |
-| model/weapons | 26871 | 33.7 | 63.8 | 66.6 |
+| model/systems | 12208 | 37.2 | 48.3 | 52.4 |
+| model/weapons | 26871 | 33.7 | 63.9 | 66.7 |
 
 ### Biggest files: lines only the suites hit, and lines nobody hit
 
 | file | exec | smoke % | suites % | union % | missed |
 |---|---:|---:|---:|---:|---:|
-| model/systems/baseSystems.php | 7661 | 40 | 52 | 55 | 3440 |
+| model/systems/baseSystems.php | 7661 | 40 | 55 | 58 | 3197 |
 | model/weapons/specialWeapons.php | 6292 | 29 | 66 | 69 | 1929 |
-| model/systems/HangarOps.php | 3541 | 27 | 21 | 30 | 2490 |
+| model/systems/HangarOps.php | 3541 | 27 | 23 | 31 | 2455 |
 | model/weapons/customNexus.php | 2997 | 21 | 48 | 50 | 1487 |
 | model/ships/Officers.php | 2731 | 50 | 38 | 54 | 1249 |
 | controller/DBManager.php | 2183 | 40 | 33 | 41 | 1282 |
 | model/weapons/customs.php | 1502 | 20 | 50 | 51 | 730 |
 | controller/Manager.php | 1405 | 20 | 15 | 21 | 1112 |
 | model/weapons/customTrek.php | 1926 | 45 | 63 | 71 | 556 |
-| model/ships/Enhancements.php | 2693 | 62 | 63 | 72 | 763 |
+| model/ships/Enhancements.php | 2693 | 62 | 63 | 72 | 762 |
 | model/weapons/gravitic.php | 1197 | 18 | 51 | 53 | 566 |
-| model/weapons/missile.php | 1358 | 39 | 63 | 63 | 502 |
+| model/weapons/missile.php | 1358 | 39 | 65 | 66 | 465 |
 | model/ships/ShipClasses.php | 2014 | 62 | 71 | 73 | 547 |
 | model/weapons/supportWeapons.php | 881 | 15 | 58 | 59 | 362 |
 | model/weapons/customBSG.php | 770 | 4 | 45 | 46 | 415 |
@@ -135,7 +135,7 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 
 | class | games | ship fired | weapon | verdict | own methods never run | suites reach | via | factions |
 |---|---:|---:|---|---|---|---|---|---|
-| TrekWarpDrive | 5 | 4 | yes | never used (never fired; markLegacy markAncient markWalker markExtraDimensional markCapacitorFed chargesVortexUpkeep payVortexUpkeep vortexRevealNotes applyCrewJumpDelayModifier applyJumpAccelerator applyJumpAcceleratorDelay applyJumpOfficer spawnDeclaredVortices openSignalledGates maskLosingGateClaims spawnExitVortices stampExitManifests placeArrivingReinforcements openVortex spawnVortexUnit writeVortexLogOrder closeExpiredVortices holdsGateEngine closeVortexIfDue recordVortexClosure restoreVortexState restoreVortexScatter rollAbductionJumpFailure rollVortexJumpFailure calculateHitBase ran) | isAncientJump isWalkerJump isExtraDimensional getAbductionHalves getAbductionNotes isContinuingAbduction forbidsFireWhileJumping getChargeSource ... | markGate getGateReactorDamage maskLosingClaimsOnGate collectGateExits holdsExitOpenOn holdsMaintainableExit | JumpEngine | StarTrek (early) Federation, StarTrek Klingon, StarTrek (TOS) Federation, StarTrek (early) Suliban, Trek Playtest Other Factions |
+| TrekWarpDrive | 5 | 4 | yes | never used (never fired; markLegacy markAncient markWalker markExtraDimensional markCapacitorFed chargesVortexUpkeep payVortexUpkeep vortexRevealNotes applyCrewJumpDelayModifier applyJumpAccelerator applyJumpAcceleratorDelay applyJumpOfficer spawnDeclaredVortices openSignalledGates maskLosingGateClaims spawnExitVortices stampExitManifests placeArrivingReinforcements openVortex spawnVortexUnit writeVortexLogOrder closeExpiredVortices holdsGateEngine closeVortexIfDue recordVortexClosure restoreVortexState restoreVortexScatter rollAbductionJumpFailure rollVortexJumpFailure calculateHitBase ran) | isAncientJump isWalkerJump isExtraDimensional getAbductionHalves getAbductionNotes isContinuingAbduction forbidsFireWhileJumping getChargeSource ... | forbidsFireWhileJumping markGate getGateReactorDamage getGateMaxHold destroyGateOnReactorLoss getNearestGateSignaller | JumpEngine | StarTrek (early) Federation, StarTrek Klingon, StarTrek (TOS) Federation, StarTrek (early) Suliban, Trek Playtest Other Factions |
 | ReloadRack | 4 | 4 | yes | never used (never fired) | getDamage ammoExplosion | getDamage |  | Great Crusade Orieni Imperium, Kor-Lyan Kingdoms, Orieni Imperium, 12 Colonies of Kobol |
 | GrapplingClaw | 4 | 2 | yes | never used (never fired; exchangeMarines sortNotes ran) | calculateHitBase fire checkAttachmentLimits getDeliveryRollMod onDamagedSystem getDamage | calculateHitBase fire checkAttachmentLimits getDeliveryRollMod onDamagedSystem getDamage |  | Drazi Freehold, Nexus Sal-bez Coalition (early), Trek Playtest Other Factions |
 | EMShield | 2 | 2 |  | never used (only housekeeping ran) | stormDefenceRank isStormDefenceActive |  |  | Star Wars Clone Wars, Vorlon Empire |
@@ -171,7 +171,7 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | MolecularFlayer | 1 | 1 | yes | never used (never fired) | getDamage doDamage | getDamage doDamage |  | Yolu Confederation (reevaluated) |
 | NexusAutogun | 1 | 1 | yes | never used (never fired; setAmmo ran) | fire getDamage | fire getDamage |  | Nexus Craytan Union (early) |
 | NexusDartInterceptor | 1 | 1 | yes | never used (never fired; setAmmo ran) | getDamage fire | getDamage fire |  | Nexus Velrax Republic (early) |
-| NexusFighterTorpedoLauncher | 1 | 1 | yes | never used (never fired; fire getDamage changeFiringMode ran) | setId whileDocked |  | FighterMissileRack | Nexus Craytan Union |
+| NexusFighterTorpedoLauncher | 1 | 1 | yes | never used (never fired; fire getDamage changeFiringMode ran) | setId whileDocked | whileDocked | FighterMissileRack | Nexus Craytan Union |
 | NexusHeavySentryGun | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Nexus Craytan Union (early) |
 | NexusIndustrialLaser | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Nexus Sal-bez Coalition (early) |
 | NexusLightSentryGun | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Nexus Craytan Union (early) |
@@ -466,7 +466,7 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | Marines::onDamagedSystem | 101 | 2 | yes | model/weapons/specialWeapons.php:9905 |
 | BaseShip::getHitSystemByDice | 101 | 12 | no | model/ships/ShipClasses.php:4427 |
 | GrapplingClaw::onDamagedSystem | 98 | 4 | yes | model/weapons/specialWeapons.php:10293 |
-| JumpEngine::doHyperspaceJump | 65 | 41 | no | model/systems/baseSystems.php:10630 |
+| JumpEngine::doHyperspaceJump | 65 | 41 | yes | model/systems/baseSystems.php:10630 |
 | SelfRepair::gatherDockedUnitRepairs | 65 | 8 | yes | model/systems/baseSystems.php:15167 |
 | ShipSystem::doWreakHavocMission | 60 | 48 | yes | model/systems/ShipSystem.php:808 |
 | ShipSystem::doCaptureMission | 53 | 48 | yes | model/systems/ShipSystem.php:1001 |
@@ -474,13 +474,13 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | RadCannon::onDamagedSystem | 51 | 1 | yes | model/weapons/specialWeapons.php:3937 |
 | Marines::calculateHitBase | 47 | 2 | yes | model/weapons/specialWeapons.php:9742 |
 | ShipSystem::checkShipCaptured | 46 | 48 | yes | model/systems/ShipSystem.php:1090 |
-| JumpEngine::resolveGateClaims | 45 | 41 | no | model/systems/baseSystems.php:9514 |
+| JumpEngine::resolveGateClaims | 45 | 41 | yes | model/systems/baseSystems.php:9514 |
 | BaseShip::stripForJsonDisguised | 45 | 12 | no | model/ships/ShipClasses.php:1106 |
 | GrapplingClaw::calculateHitBase | 44 | 4 | yes | model/weapons/specialWeapons.php:10153 |
 | MindriderHangar::dropoutFighters | 44 | 1 | no | model/systems/baseSystems.php:16876 |
 | RammingAttack::defendAgainstMeteor | 43 | 48 | no | model/weapons/specialWeapons.php:3667 |
 | ShipSystem::doLimpetBore | 43 | 48 | yes | model/systems/ShipSystem.php:585 |
-| FighterMissileRack::whileDocked | 41 | 3 | no | model/weapons/missile.php:495 |
+| FighterMissileRack::whileDocked | 41 | 3 | yes | model/weapons/missile.php:495 |
 | AoE::fire | 41 | 1 | yes | model/weapons/AoE.php:47 |
 | AmmoMagazine::whileDocked | 40 | 15 | no | model/systems/baseSystems.php:18224 |
 | Marines::whileDocked | 38 | 2 | no | model/weapons/specialWeapons.php:9285 |

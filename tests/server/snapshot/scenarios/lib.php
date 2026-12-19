@@ -52,6 +52,7 @@ function scGame(int $turn, array $units): TacGamedata
         $ships[] = $ship;
     }
     $gd->setShips($ships);
+    $GLOBALS['scenarioUnits'] = $units; //for scNextTurn's reload
     foreach ($ships as $ship) {
         $ship->enhancementOptions[] = array('NONE', '-', 0, 0, 0, 0);
         Enhancements::addEnhancementSystems($ship);
@@ -126,8 +127,90 @@ function scAllSystems(BaseShip $ship): array
     return $all;
 }
 
-/* Build, resolve, snapshot. */
-function scenarioRun(callable $build, string $seedKey): array
+/* An individual note as getSystemDataForShips loads it (a DB id: not written again). */
+function scNote(BaseShip $ship, ShipSystem $system, int $turn, int $phase, $key, string $human, $value): void
+{
+    $system->addIndividualNote(new IndividualNote(++$GLOBALS['scenarioIds'], 1, $turn, $phase, $ship->id, $system->id,
+        (string)$key, $human, (string)$value));
+}
+
+/* FireGamePhase::advance's resolution, in its order: fire, criticals, the end-of-turn jump sweeps, the notes. */
+function scResolve(TacGamedata $gd, DBManager $db): void
+{
+    Firing::prepareFiring($gd, $db);
+    Firing::automateIntercept($gd);
+    Firing::fireWeapons($gd, $db);
+    Criticals::setCriticals($gd);
+    JumpEngine::closeExpiredVortices($gd);
+    JumpEngine::stampExitManifests($gd, $db);
+    foreach ($gd->ships as $ship) $ship->generateIndividualNotes($gd, $db);
+}
+
+/* The end of Initial Orders' jump sweeps, as InitialOrdersGamePhase runs them (declared vortices, gate claims,
+   exits), for a scenario whose orders were given in Initial Orders. */
+function scInitialOrders(TacGamedata $gd, DBManager $db): void
+{
+    JumpEngine::spawnDeclaredVortices($gd, $db);
+    JumpEngine::openSignalledGates($gd, $db);
+    JumpEngine::spawnExitVortices($gd, $db);
+}
+
+/* A boost (power type 2) on $system this turn, as the power rows load it. */
+function scBoost(TacGamedata $gd, BaseShip $ship, ShipSystem $system, int $amount = 1): void
+{
+    $system->setPower(new PowerManagementEntry(++$GLOBALS['scenarioIds'], $ship->id, $system->id, 2, $gd->turn, $amount));
+}
+
+/* The next turn's game as the next load builds it: fresh ships from the same units (scGame), then every damage,
+   critical and note the resolved turn left (old and new, as saved: a DB id, no longer "updated") put back in by
+   ship and system id, as getTacShips / getSystemDataForShips load them ($notes: scNotes' store, the notes loaded
+   for the turn and the ones it made, which onIndividualNotesLoaded / saveIndividualNotes consume). Fire orders are not carried (a turn loads
+   its own). */
+function scNextTurn(TacGamedata $old, array $notes): TacGamedata
+{
+    $gd = scGame($old->turn + 1, $GLOBALS['scenarioUnits']);
+    foreach ($old->ships as $oldShip) {
+        $ship = $gd->getShipById($oldShip->id);
+        $byId = [];
+        foreach (scAllSystems($ship) as $s) $byId[$s->id] = $s;
+        foreach (scAllSystems($oldShip) as $oldSys) {
+            $sys = $byId[$oldSys->id] ?? null;
+            if ($sys === null) continue;
+            foreach ($oldSys->damage as $d) {
+                $d = clone $d;
+                if ($d->id < 0) $d->id = ++$GLOBALS['scenarioIds'];
+                $d->updated = false;
+                $sys->damage[] = $d;
+            }
+            foreach ($oldSys->criticals as $c) {
+                $c = clone $c;
+                if ($c->id < 0) $c->id = ++$GLOBALS['scenarioIds'];
+                $c->updated = false;
+                $c->newCrit = false;
+                $sys->setCritical($c, $gd->turn);
+            }
+            foreach ($notes[$oldShip->id][$oldSys->id] ?? [] as $n) $sys->addIndividualNote(clone $n);
+        }
+    }
+    return $gd;
+}
+
+/* The notes on the game's systems now (after a resolution: only the new ones, as saveIndividualNotes inserts only
+   those - some systems keep their loaded notes), by ship and system id, added to $store (a new one gets its DB id). */
+function scNotes(TacGamedata $gd, array $store, bool $onlyNew = false): array
+{
+    foreach ($gd->ships as $ship) foreach (scAllSystems($ship) as $sys) foreach ($sys->getIndividualNotes() as $n) {
+        if ($onlyNew && $n->id >= 0) continue;
+        if ($n->id < 0) { $n = clone $n; $n->id = ++$GLOBALS['scenarioIds']; }
+        $store[$ship->id][$sys->id][] = $n;
+    }
+    return $store;
+}
+
+/* Build, resolve, snapshot. A group's scenario is a callable returning the game ready to resolve, or
+   ['game' => callable, 'next' => [callable(TacGamedata) ...]]: then each 'next' gets the following turn's game
+   (scNextTurn) to add that turn's orders, and the snapshot is one entry per turn. */
+function scenarioRun($build, string $seedKey): array
 {
     Marines::$boardedThisTurn = [];
     $GLOBALS['scenarioIds'] = 500; //critical and damage ids as a DB would give them, the same whichever scenarios run
@@ -136,24 +219,42 @@ function scenarioRun(callable $build, string $seedKey): array
     $db = snapshotDBManager(new TapeConnection($tape));
     Manager::setDBManager($db);
     snapshotSeed(crc32($seedKey));
+    $initial = is_array($build) && !empty($build['initialOrders']);
+    $steps = is_array($build) ? ($build['next'] ?? []) : [];
+    $build = is_array($build) ? $build['game'] : $build;
     $error = null;
     $gd = null;
+    $turns = [];
     ob_start();
     try {
         $gd = $build();
-        $gd->onConstructed();
-        $tape->takeWrites(); //only the resolution's writes
-        Firing::prepareFiring($gd, $db);
-        Firing::automateIntercept($gd);
-        Firing::fireWeapons($gd, $db);
-        Criticals::setCriticals($gd);
+        for ($i = 0; ; $i++) {
+            $notes = scNotes($gd, []);
+            foreach ($gd->ships as $ship) $ship->onIndividualNotesLoaded($gd);
+            $gd->onConstructed();
+            $tape->takeWrites(); //only the resolution's writes
+            if ($initial && $i === 0) scInitialOrders($gd, $db);
+            scResolve($gd, $db);
+            if ($i >= count($steps)) break;
+            $turns[] = scSnapshot($gd, null, $tape);
+            $gd = scNextTurn($gd, scNotes($gd, $notes, true));
+            ($steps[$i])($gd);
+        }
     } catch (Throwable $e) {
         $error = get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine();
     } finally {
         ob_end_clean();
     }
     if ($gd === null) return ['error' => $error];
+    if (!$steps) return scSnapshot($gd, $error, $tape);
+    $turns[] = scSnapshot($gd, $error, $tape);
+    $out = [];
+    foreach ($turns as $i => $t) $out['turn' . ($i + 1)] = $t;
+    return $out;
+}
 
+function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): array
+{
     $nameOf = function ($shipid, $systemid) use ($gd) {
         $ship = $gd->getShipById((int)$shipid);
         $sys = $ship ? $ship->getSystemById((int)$systemid) : null;
@@ -199,7 +300,8 @@ function scenarioRun(callable $build, string $seedKey): array
                 $entry['criticals'] = array_map(fn($c) => [get_class($c), $c->turn, $c->turnend], array_values($sys->criticals));
             }
             if ($sys instanceof Marines || $sys instanceof GrapplingClaw) $entry['ammunition'] = $sys->ammunition;
-            $notes = array_map(fn($n) => [$n->shipid, $n->systemid, $n->notekey, $n->notevalue], $sys->individualNotes ?? []);
+            if ($sys instanceof FighterMissileRack) $entry['missiles'] = array_map(fn($a) => $a ? $a->amount : null, $sys->missileArray);
+            $notes = array_map(fn($n) => [$n->shipid, $n->systemid, $n->notekey, $n->notevalue], $sys->getIndividualNotes());
             if ($notes) $entry['notes'] = $notes;
             if ($entry) $systems[$nameOf($ship->id, $sys->id)] = $entry;
         }
