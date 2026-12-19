@@ -8,10 +8,6 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
   out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32) Referred to Geoff
   (Nexus author), 2026-12-19: the feature may still be under development; leave it to him.
-- **GravityNet::beforeDamage** (gravitic.php:1120) picks the "primary" net per target while the Pre-Firing shots are
-  still being rolled, so it only sees the nets that have hit so far: when two nets hit one target, each moves it in turn
-  (two "prefire" movement orders), not only the largest move or the Priority one, against the "only ONE Gravity Net may
-  affect a ship per turn" rule (scenarios suite: gravity gravnet-two-nets seed 1). (scenarios batch 3)
 - **ShipSystem::doRescueMission** (ShipSystem.php:1179): on a captured ship the party "automatically completes" its
   rescue but its RescueMission critical is never ended, so the same line comes back every turn. It also runs for a
   party checkShipCaptured has just sent back to its pod this phase (criticalPhaseEffects does not look at turnend).

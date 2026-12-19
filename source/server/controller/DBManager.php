@@ -2523,6 +2523,25 @@ class DBManager
 		}
     } //endof function isMovementAlreadySubmitted
 	
+	/* A Gravity Net's move that supersedes an earlier net's this turn ("Only ONE Gravity Net may affect a ship per turn"):
+	   the earlier net's 'prefire' row - its value is that net's gravitic fire order id - takes the new position and the
+	   new net's order id, so the ship has one Gravity Net move, not two. */
+	public function replacePrefireMovement(?int $gameid, ?int $shipid, int|float|null $turn, string $oldValue, MovementOrder $move): void
+	{
+		$stmt = $this->connection->prepare(
+			"UPDATE tac_shipmovement SET x = ?, y = ?, speed = ?, heading = ?, facing = ?, value = ?
+			WHERE gameid = ? AND shipid = ? AND turn = ? AND type = 'prefire' AND value = ?"
+		);
+		if ($stmt) {
+			$value = (string)$move->value;
+			$q = $move->position->q; $r = $move->position->r;
+			$speed = $move->speed; $heading = $move->heading; $facing = $move->facing; $t = (int)$turn;
+			$stmt->bind_param('iiiiisiiis', $q, $r, $speed, $heading, $facing, $value, $gameid, $shipid, $t, $oldValue);
+			$stmt->execute();
+			$stmt->close();
+		}
+	}
+
 	public function deleteMovement(?int $gameid, $shipid, int|float|null $turn): void
     {
         $sql = "DELETE FROM tac_shipmovement 

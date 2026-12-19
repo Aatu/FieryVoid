@@ -3103,6 +3103,10 @@ class Manager{
     public static function insertSingleMovement(?int $gameid, ?int $shipid, MovementOrder $movement): void{                
 		self::$dbManager->insertMovement($gameid, $shipid, $movement);
     }        
+
+    public static function replacePrefireMovement(?int $gameid, ?int $shipid, int|float|null $turn, string $oldValue, MovementOrder $movement): void{
+		self::$dbManager->replacePrefireMovement($gameid, $shipid, $turn, $oldValue, $movement);
+    }
     
     public static function insertSingleFiringOrder(TacGamedata $gamedata, FireOrder $fireOrder): int
     {

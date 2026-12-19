@@ -1843,3 +1843,18 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Test: scenarios marines/capture-two-parties seed 3 ("2 attackers eliminated 2 defender(s). 2 defenders eliminated
   2 attacker(s).") re-recorded on purpose: no ShipDisabled, no "Captured" order. The other capture runs still capture.
   Same fix on aava-php-base-casts (c2b90c15d).
+
+## Bug fix: two Gravity Nets both moved a ship (2026-12-19)
+- The rule is the weapon's own ("Only ONE Gravity Net may affect a ship per turn, though more may be fired at it";
+  Standard: the largest Move Distance wins, Priority beats Standard). The nets resolve one by one, and each net that
+  hit picked the winner among the nets that had hit SO FAR, then moved the ship: a weaker net resolving first moved it,
+  and a stronger one moved it again. The final hex was always the winner's; the ship just had two moves (and a
+  Pre-Firing shot between the two nets saw the in-between hex).
+- The user's choice (option A of two): a net that supersedes an earlier net's move REPLACES that move, in memory and in
+  the database (new DBManager::replacePrefireMovement, an UPDATE of the earlier 'prefire' row, found by its value - the
+  earlier net's gravitic fire order id), instead of adding a second; the earlier net's note now reads "Superseded by a
+  stronger Gravity Net". The ship still moves as soon as a net hits. (Option B, moving once after all nets have fired,
+  was declined: Pre-Firing shots fired with the nets would then see the ship where it started.)
+- Tests: scenarios gravity/gravnet-two-nets seed 1 re-recorded on purpose: one forced move, to the winning net's hex
+  (6,1), an INSERT then an UPDATE, and the superseded note. The UPDATE was run once on the lab MariaDB (0 rows on a
+  missing row, no error). Same fix on aava-php-base-casts (3107338f9).
