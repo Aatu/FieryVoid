@@ -10101,6 +10101,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	
 	public $loadingtime = 1;
 	public $rangePenalty = 0;
+	public $fireControl = array(null, 0, 0); // fighters, <mediums, <capitals - cannot target fighters, like Marines
 	
 	public $noOverkill = true;
 	public $priority = 2;
@@ -10161,6 +10162,13 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		//Needs it's own custom routine for hit chance.
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
+
+        if($target instanceof FighterFlight){ //attaches to ships only; the page offers no flight (fireControl), this refuses a posted one
+			$fireOrder->pubnotes .= "<br> Grappling Claws cannot attach to fighters.";
+			$fireOrder->needed = 0;
+			$fireOrder->updated = true;
+            return;
+		}
 
         if($target instanceof Mine || $target instanceof Terrain){
 			$fireOrder->pubnotes .= "<br> Grappling Claws cannot attach to this kind of target.";
