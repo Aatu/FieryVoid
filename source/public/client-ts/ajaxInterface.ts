@@ -17,6 +17,17 @@ type ErrorReply = { error?: string; code?: number; logid?: number };
 type ServerReply = ErrorReply & { chatIds?: unknown } & Record<string, unknown>;
 /** gamelobbyloader.php: the faction's blueprint file (static/json/<faction>.json), reshaped by gamedata.parseShips. */
 type FactionShipsReply = ErrorReply & Record<string, unknown>;
+/* errorAjax's text. With no xhr the caller had a reply and passes the server's own error message as errorThrown (gamedata.php's
+   {"error": ...} - an order refusal, say): that is what the player needs to read. With an xhr the request itself failed:
+   say so in plain words, as jQuery's textStatus (timeout / parsererror / abort / error) and the HTTP status tell it. */
+export function requestErrorText(xhr: { status?: number } | null, textStatus: string | null, errorThrown: unknown): string {
+    if (!xhr && typeof errorThrown === 'string' && errorThrown !== '') return errorThrown;
+    if (textStatus === 'timeout') return 'The server did not answer in time. Please try again.';
+    if (textStatus === 'parsererror') return 'The server\'s reply could not be read.';
+    if (textStatus === 'abort') return 'The request to the server was cancelled.';
+    if (xhr && xhr.status) return 'The server answered with an error (HTTP ' + xhr.status + ').';
+    return 'Could not reach the server.';
+}
 type AjaxErrorCallback = (xhr: JQuery.jqXHR | null, status: string | null, error: string) => void;
 type FactionCallback = (data: FactionShipsReply) => void;
 interface PendingFactionRequest { factionRequest: string; callback: FactionCallback; errorCallback: AjaxErrorCallback }
@@ -1640,7 +1651,7 @@ return {
         console.dir(jqXHR);
         console.dir(errorThrown);
         // @ts-expect-error -- legacy passes an extra argument
-        (window.confirm as typeof confirm).exception({ error: "AJAX error: " + textStatus }, function () { });
+        (window.confirm as typeof confirm).exception({ error: requestErrorText(jqXHR, textStatus, errorThrown) }, function () { });
     },
 
     startPollingGamedata: function startPollingGamedata() {

@@ -19,6 +19,17 @@ import type { HBlasterLockInfo, HBlasterPreselect, HBlasterTransferHop, HBlaster
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+/* A server reply refusing a player's orders (OrderGuard and EW.php: "Orders refused: <unit> - <reason>.", BuyingGamePhase:
+   "Fleet refused: ...", DeploymentGamePhase: "Deployment validation failed: ...", InitialOrdersGamePhase: "Failed to validate
+   ..."), as the text to show under its own heading; null for any other error. The refusal prefixes are dropped, the heading
+   says it; "Failed to validate ..." has nothing else to say, so it stays whole. */
+export function orderRefusal(error: unknown): string | null {
+    if (typeof error !== 'string') return null;
+    const m = /^(?:Orders refused|Fleet refused|Deployment validation failed):\s*(.*)$/s.exec(error);
+    if (m) return m[1]!;
+    return /^Failed to validate\b/.test(error) ? error : null;
+}
+
 // The dialog object itself, for its self-references through window.confirm (createConfirm() is what publish.ts assigns there).
 type ConfirmSelf = ReturnType<typeof createConfirm>;
 /** A dialog button's click handler (bound with jQuery .on("click")). */
@@ -2462,12 +2473,13 @@ return {
     exception: function exception(data: { error?: string; code?: number; logid?: number }) {
         let e = window.$('<div style="z-index:999999"class="confirm error"></div>');
         console.dir(data);
-        window.$('<h2>SERVER ERROR</h2>').appendTo(e);
+        const refused = orderRefusal(data.error);
+        window.$('<h2>' + (refused === null ? 'SERVER ERROR' : 'Server validation of orders failed') + '</h2>').appendTo(e);
         if (data.code) window.$('<div><span>Error code: ' + data.code + '</span></div>').appendTo(e);
 
         if (data.logid) window.$('<div><span>Log id: ' + data.logid + '</span></div>').appendTo(e);
 
-        window.$('<div style="margin-top:20px;"><span>' + data.error + '</span></div>').appendTo(e);
+        window.$('<div style="margin-top:20px;"><span>' + (refused === null ? data.error : refused) + '</span></div>').appendTo(e);
 
         //$('<span>ERROR</span></br>').prependTo(e);
         //$('<div class="message"><span>Name your new '+ship.shipClass+'</span></div>').prependTo(e);
