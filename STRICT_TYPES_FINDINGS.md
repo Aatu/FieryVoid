@@ -1688,3 +1688,63 @@ runs, 0.5 s, 69 KB of fixtures.
 - Time: 19:09 to 19:41 by the host clock, 32 min (reading 3, evidence collect 16 in the background, guard trial and
   judging 8, entry points 4, gates 6, notes 3).
 
+
+## Scenarios suite, batch 5: HangarOps and Officers (lab instance, 2026-12-19)
+
+The two largest files the suites barely ran. Two groups added, 24 + 24 = 48 scenarios more: 156 scenarios, 954 runs,
+0.7 s, 106 KB of fixtures. Both resolve through the real phase code (scResolve): HangarOps from Hangar::criticalPhaseEffects
+in Criticals' pass 2, the officers from rollKills / runRepairs (criticals.php), Firing (planLuckyRolls, rollRedlineLandings)
+and the load (pickPosts / apply in onConstructed).
+
+- Harness (lib.php): scGame takes a unit's flight size as a 7th field (`populate()`, as tac_flightsize does; before, every
+  scenario flight had one craft); the snapshot adds `removed` (docked / off the board) and `officers` (the ship's officer
+  list) only where present; a scenario's `orders` callable (TacGamedata, DBManager) runs after the load with its writes
+  kept, its return value snapshotted as `orderResult` (an order judged as it arrives: the gravRotate rotation). Existing
+  fixtures re-recorded for `removed` only (docked.json.gz; checked by diff with `removed` / `officers` stripped: all ten
+  files identical).
+- hangar (24): an Omega's Hangar (26 boxes) and a 6-craft Gamma Starfury flight, the orders as the 'hangarDockOrder' /
+  'hangarLaunchOrder' notes onIndividualNotesLoaded reads. Docks: whole, partial (the "- Split" fragment docks), refused
+  by heading / hex / speed gap, a full and a nearly full hangar (stash 24 / 21 boxes), an enemy flight, a damaged hangar
+  (not enough boxes), a destroyed hangar, the carrier destroyed this turn, an unknown flight id, dock on turn 2 then
+  launch on turn 3 ('next'). Launches: whole (resurrected), partial (spawnFragmentFlight / spawnLaunchedKFlight), with a
+  direction, an unknown docked flight, two flights in one turn, the default shuttles and an anonymous stash
+  (launchAnonymousStash), from a hangar damaged earlier / this turn (eviction, DisengagedFighter, "not enough stored
+  craft"), destroyed (the entry evicted: "no such docked flight") and from a destroyed carrier (escape spawn).
+- officers (24): officer rows on two Omegas 3 hexes apart: the Engineer's and the Scavenger's repairs (a critical, boxes,
+  nothing to repair, the post destroyed earlier: 'disabled'), posts shot at (kill rolls: Technician killed by an
+  OffKilled note, Engineer, Helmsman), the officer's ship destroyed, the shooter's Laser Technician / Anticipator /
+  four officers, over two turns; the Lucky Captain's four Firing feats armed as the load reads his OffLuck note
+  (reroll, sure shot, dodge, escape: planReroll / planSureShot / planDodge / luckyEscape); a Redline Pilot's flight docking
+  at a speed gap within, beyond (d20 against the excess: redlineCrash, a ram order) and far beyond its thrust, and the
+  same gap without him (refused); the Expert Graviton Controller's rotation (rotateGravitic: the d6, the OffUsed note,
+  the MoveLock write), asked twice (refused: already rotated) and without him.
+- Typed tree and base tree identical, 0 errors, no TypeError: the HangarOps params batch 40 typed from call sites only
+  (the launch / dock helpers) hold on these paths. No source/server change.
+- Gameplay, in KNOWN_BUGS.md: the whole-flight dock (processWholeFlightDocks HangarOps.php:6137 -> buildDockBays 6194 ->
+  canApproachCarrier 5504 / canShipReceive 5404) has no team check: an enemy flight in the carrier's hex docks
+  (hangar/dock-enemy-carrier); the bay-ship dock checks it (2087). Read as intended, not recorded: two 6-craft flights
+  launch from one Omega Hangar in one turn (no rate refusal seen); a launch-hangar damaged on an earlier turn still evicts
+  on this one (the scenario's stored note was older than the damage, an inconsistent start). Harness limit: an OffKilled
+  note is consumed by DBManager's note loop, which scNextTurn does not replay, so officers-next-turn shows the Engineer
+  'disabled' (his Engine destroyed) rather than 'killed' on turn 3.
+- Gates: six suites green (run, classes, firing, gamedata, touch; scenarios on both trees), endpoint suite ok (80
+  requests), `php -l` clean, `--check` 0 contradicted (0 static) against types42, touchcheck 0 over 1,771 of 1,856.
+- Coverage (suites, PCOV; per method by reflection over the merged suite dumps): HangarOps.php 960 -> 1,627 of 3,540
+  lines (27.1% -> 46.0%), Officers.php 1,037 -> 1,387 of 2,730 (38.0% -> 50.8%); suites without model/ships 54.5% ->
+  55.8%. HangarOps: performWholeFlightDock 0 -> 71/90, launchAnonymousStash 0 -> 51/58, spawnFragmentFlight 0 -> 47/47,
+  spawnEscapeForBucket 0 -> 46/53, buildDockBays 0 -> 39/41, copyFighterStateToTarget 0 -> 34/93, spawnLaunchedKFlight
+  0 -> 30/32, launchWholeFlight 36 -> 66/69, canShipReceive 0 -> 26/33, processWholeFlightDocks 11 -> 33/33,
+  canApproachCarrier 0 -> 19/23, chooseEscapees 0 -> 25/25. Officers: rotateGravitic 0 -> 26/34, rollRedlineLandings
+  7 -> 26/29, planReroll 0 -> 21/21, repairBoxes 0 -> 18/19, redlineCrash 0 -> 18/18, planDodge 0 -> 17/17, luckyDice
+  0 -> 16/17, planSureShot 0 -> 13/13, luckyEscape 4 -> 13/13, criticalQueue 0 -> 13/15, toHitRoll 1 -> 10/10.
+- Left, most valuable first: HangarOps' catapult path (processDockOrders / processLaunchOrders -> performLand 0/60,
+  performLaunch 0/73, consumeStashesForLaunch 0/62: a superheavy fighter and a catapult ship, CircasianRolassa or a
+  Thirdspace carrier), the deploy-start dock (performDeployStartDockFromOrders 0/88, processDeployStartTransfer: the
+  Deployment phase's generateIndividualNotes, not a resolution), escapeShedCraft 0/54 (rail / bay shedding), the
+  Kirishiac regeneration (applyDockedRegeneration 8/56), integrated / shadow hangars (syncIntegratedStructureCoupling
+  14/59, applyDiffuserReabsorption 0/45). Officers: the lobby / fleet-commit pickers (placePoliticalPicks,
+  placeQuartermasterPicks / Missiles, placeBallisticPicks, quartermasterRefit, blueprintAnnotations: not resolution;
+  a commit-phase harness), Initial Orders' resolveTransfers / saveTransfers and resolveLuckyDisengages (a scInitialOrders
+  hook), the Gunner's addPiercingMode / precisionShot (placed per-system rows).
+- Time: 20:41 to 20:53 by the host clock (reading 4, coverage baseline 2 (the lab PHP container was OOM-killed once during
+  the suites run and restarted by hand), hangar 3, officers 3, gates and coverage 2, notes 1).

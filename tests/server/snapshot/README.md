@@ -243,11 +243,21 @@ About 0.5 s, fixtures `scenarios/<group>.json.gz` about 69 KB.
   out), `terrain` (a drifting asteroid / meteor swarm overrunning an Omega, a standing one, a flight; the Dust Zone on a
   ship and a flight, a clump crossed and missed), `hooks` (one ship per hook-only system from COVERAGE.md, shot at by
   an Omega with called shots and a Gamma Starfury flight in its hex; criticalPhaseEffects systems pre-damaged; the
-  Triad's cooperative structure repair of its friends).
+  Triad's cooperative structure repair of its friends), `hangar` (an Omega's Hangar and a 6-craft Gamma Starfury
+  flight, orders as the 'hangarDockOrder' / 'hangarLaunchOrder' notes: a whole and a partial dock, the approach refused
+  by heading, hex and speed gap, a full and a nearly full hangar, an enemy flight, a damaged and a destroyed hangar, the
+  carrier destroyed, an unknown flight, dock then launch over two turns; a whole, partial, directed and unknown launch,
+  two flights, the default shuttles and an anonymous stash, launches from a damaged, just-hit and destroyed hangar and
+  from a destroyed carrier), `officers` (officer rows on two Omegas: the Engineer's and Scavenger's repairs, posts shot
+  at (kill rolls), a post or ship destroyed, the shooter's Laser Technician / Anticipator / several, over two turns;
+  the Lucky Captain's four Firing feats armed; a Redline Pilot's flight docking within, beyond and far beyond its
+  thrust; the Graviton Controller's rotation as the gravRotate order, twice, without him).
 - **Snapshot extras** only where present: a reinforcement's `arrival` ([arrivalTurn, arrivalVia]), an exit order's
-  `hex` (where it formed). The null connection answers `select LAST_INSERT_ID()` with the last INSERT's id (1000000
+  `hex` (where it formed), `removed` (a unit docked / off the board), `officers` (the ship's officer list: post, out,
+  how, abilities spent), `orderResult` (the answer of a scenario's 'orders' callable, an order judged as it comes).
+  A unit's seventh field in scGame is its flight size (populate(), as tac_flightsize does). The null connection answers `select LAST_INSERT_ID()` with the last INSERT's id (1000000
   up), so a unit spawned mid-resolution (a jump point) gets its own id.
-- **Next**: see STRICT_TYPES_FINDINGS.md, "Scenarios suite, batch 4".
+- **Next**: see STRICT_TYPES_FINDINGS.md, "Scenarios suite, batch 5".
 
 ## Gamedata snapshots (every ship class, as a client is sent it)
 

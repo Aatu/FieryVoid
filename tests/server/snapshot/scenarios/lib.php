@@ -30,7 +30,7 @@ function scMove($id, $type, $x, $y, $facing, $turn, $speed = 0)
     return $m;
 }
 
-/* A game at $turn, Firing phase. $units: list of [class, player (1 or 2, also the team), x, y, facing, speed].
+/* A game at $turn, Firing phase. $units: list of [class, player (1 or 2, also the team), x, y, facing, speed, flight size].
    Ship ids are 1, 2, ... in that order; initiative falls in that order (the first unit moves last, fires first). */
 function scGame(int $turn, array $units): TacGamedata
 {
@@ -46,6 +46,7 @@ function scGame(int $turn, array $units): TacGamedata
         $speed = $u[5] ?? 0;
         $id = $i + 1;
         $ship = new $class($id, $player, "unit$id", $player);
+        if (!empty($u[6])) { $ship->flightSize = $u[6]; $ship->populate(); } //a flight of $u[6] craft (tac_flightsize)
         $ship->team = $player;
         $ship->iniative = $ship->unmodifiedIniative = 10 * (count($units) - $i);
         $ship->setMovement(scMove($moveId++, 'start', $x, $y, $facing, 1, $speed));
@@ -236,7 +237,9 @@ function scNotes(TacGamedata $gd, array $store, bool $onlyNew = false): array
    ['game' => callable, 'next' => [callable(TacGamedata) ...]]: then each 'next' gets the following turn's game
    (scNextTurn) to add that turn's orders, and the snapshot is one entry per turn. Other keys: 'initialOrders' (run
    Initial Orders' jump sweeps first), 'preFiring' (run Pre-Firing first), 'loaded' (a callable(TacGamedata) run after
-   onConstructed, for state the load sets after the enhancements: spent magazine rounds). */
+   onConstructed, for state the load sets after the enhancements: spent magazine rounds), 'orders' (a callable(TacGamedata,
+   DBManager) run after that, its writes kept and its return value snapshotted as 'orderResult': an order the server
+   judges as it arrives, such as a Graviton Controller's rotation). */
 function scenarioRun($build, string $seedKey): array
 {
     Marines::$boardedThisTurn = [];
@@ -249,6 +252,8 @@ function scenarioRun($build, string $seedKey): array
     $initial = is_array($build) && !empty($build['initialOrders']);
     $preFiring = is_array($build) && !empty($build['preFiring']);
     $loaded = is_array($build) ? ($build['loaded'] ?? null) : null; //state the load itself would set (after onConstructed)
+    $orders = is_array($build) ? ($build['orders'] ?? null) : null;
+    $GLOBALS['scenarioOrderResult'] = null;
     $steps = is_array($build) ? ($build['next'] ?? []) : [];
     $build = is_array($build) ? $build['game'] : $build;
     $error = null;
@@ -263,6 +268,7 @@ function scenarioRun($build, string $seedKey): array
             $gd->onConstructed();
             if ($loaded && $i === 0) $loaded($gd);
             $tape->takeWrites(); //only the resolution's writes
+            if ($orders && $i === 0) $GLOBALS['scenarioOrderResult'] = $orders($gd, $db); //an order the server judges as it comes
             if ($initial && $i === 0) scInitialOrders($gd, $db);
             if ($preFiring && $i === 0) scPreFiring($gd);
             scResolve($gd, $db);
@@ -324,6 +330,8 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
         ];
         if ($ship->getSystemByName('CnC')) $s['marines'] = $ship->howManyMarines();
         if ($ship->skinDancing) $s['skinDancing'] = $ship->skinDancing;
+        if (!empty($ship->removed)) $s['removed'] = true; //docked in a hangar (or otherwise off the board)
+        if ($ship->getOfficers()) $s['officers'] = $ship->getOfficers(); //each officer's post and whether he is out
         if ($ship->reinforcement) $s['arrival'] = [$ship->arrivalTurn, $ship->arrivalVia]; //a reinforcement's manifest
         foreach ($ship->movement as $m) if ($m->type === 'prefire') //a Gravity Net's forced move
             $s['forcedMoves'][] = [$m->position->q, $m->position->r, $m->speed, $m->heading, $m->facing, $m->turn, $m->value];
@@ -349,7 +357,7 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
     return snapshotNormalise([
         'error' => $error, 'orders' => $orders, 'damages' => $damages, 'criticals' => $crits, 'ships' => $ships,
         'writes' => $tape->takeWrites(),
-    ]);
+    ] + ($GLOBALS['scenarioOrderResult'] !== null ? ['orderResult' => $GLOBALS['scenarioOrderResult']] : []));
 }
 
 function scenarioDiff($a, $b, $path = '')
