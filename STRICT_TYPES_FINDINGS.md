@@ -1101,3 +1101,41 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   `sh tools/strict-types/smoke.sh 300 48 8`), and the type recovery above.
 - KNOWN_BUGS: nothing new.
 - Time: about 45 minutes (hand widening 5, strip rounds 20, direct widening 3, safety union and gates 12, notes 5).
+
+## Batch 36: batch 35's lost types written back by widening in place (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`), evidence /tmp/fvtypes35/types.json reused (no re-collect).
+- New tool tools/strict-types/restore.php (AST, no strip). Restore mode: every param / return typed at 3dcee934e (the
+  tree before batch 35, exported with `git archive` into the container) and untyped now gets its 3dcee934e type, LSP-safe
+  over the own class / interface hierarchy, to a fixed point (see the README). Result: 1,032 params and 154 returns
+  restored; 0 dropped by the hierarchy rules, 0 skipped (traits, duplicated class names, renamed params, intersection
+  types): batch 35 had stripped whole families, so every family came back whole.
+- `--check` (ST_MAYNULL on) then said 293 evidence + 370 static contradictions, all a kind the restored type lacked
+  next to batch 35's nullable widenings (the null now reaching these: onDamagedSystem p0 / p1 / p4 in every weapon,
+  getDefensiveDamageMod / getDefensiveHitChangeMod p1, absorbDamage p0 / p1, doProtect, getExtraPulses p0 ...).
+  `--widen` mode, fed from the check lines: pass 1 378 widenings, pass 2 36 (one call level deeper), `--check` 0. All
+  414 were `+null` (411 params, 3 returns: EdfNetLinks::pickCorridor `?array`, ShipSystem / EnergyDiffuser
+  ::doesProtectFromDamage `int|float|null`). No type was narrowed and no type of HEAD was removed.
+- Counts (scripts/untyped-count.php, faction data excluded): untyped params 2,653 -> 1,621 (90.3% typed, not mixed),
+  missing returns 633 -> 479 (93.9% of those that can take one), properties 487 unchanged. The same counts as the
+  3dcee934e tree; every type batch 35 lost is back (batch 33/34 reported params 1,630, returns 479, properties 488 with
+  the earlier count).
+- Touch: the two accepted made-up `$target` arrays of TrekShieldFtr / TrekShieldProjectionKelly::doProtect now read
+  `?BaseShip` in the TypeError text: accepted.json updated (callers ShipSystem.php:1867 and particle.php pass the target
+  ship, as before).
+- Gates (lab): five suites green (run 17 ok, classes all match, firing all match, gamedata all match, touch all match),
+  ai-driver 182 decisions 0 not ok, `php -l` clean on the 26 changed files, `--check` 0 (0 static), touchcheck 0 over
+  1,808 of 1,856, comments.php output identical to HEAD's, wire no new groups (3 / 12), static ship generation (to
+  /tmp) 92 files, no warnings.
+- Held-out uninstrumented smoke round in the lab (`sh tools/strict-types/smoke.sh 300 48 8 /tmp/fvsmoke36`, ~5 min):
+  48 games, 44 factions, avg turn 5.7 (43 active, 5 finished); 1 game (317, Dilgar vs EA) with typing errors, both
+  types OLDER than this batch (3dcee934e had them narrower still):
+  - Debug::error p0 was `Exception`, its docblock and body say Throwable|Exception: AIDriver::run's `catch (Throwable)`
+    passed it a TypeError, so the real error was hidden. Widened to `Throwable`.
+  - the hidden one: TacticalAI::submit p4 / Manager::submitShipsForPlayer p4 `?int $activeship`, but
+    TacGamedata::$activeship is `int|array|null` (an array when ships move at once) and submitForPlayer already takes
+    `int|array|null`. Both widened to `int|array|null`. The evidence (smoke games 0-47 and the suites) never passed an
+    array there, so --check could not see it. Game 317 replayed after the fix: turn 7, 0 errors.
+  Gates re-run after the three widenings: suites, ai-driver, --check 0, touchcheck 0, wire: all as above.
+- KNOWN_BUGS: nothing new.
+- Time: about 25 minutes (tool 5, restore + check / widen 3, gates 4, smoke and its fix 10, notes 3).

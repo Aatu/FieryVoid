@@ -36,7 +36,7 @@ class Debug
      * Log an exception or error
      * @param Throwable|Exception $e
      */
-    public static function error(Exception $e): string
+    public static function error(Throwable $e): string
     {
         if (!$e instanceof Throwable && !$e instanceof Exception) {
             return self::log("Debug::error called with non-exception: " . var_export($e, true));

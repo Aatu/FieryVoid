@@ -364,7 +364,7 @@ class TacticalAI
        say) is not caught there and would leave the transaction open and the bot's submit lock
        held for 15 minutes, so it is closed down here - a bot's failure must never take the
        request it rides in down with it. */
-    private static function submit(int $gameid, int $botId, int|float|null $turn, ?int $phase, ?int $activeship, array $ships, string $status): ?string
+    private static function submit(int $gameid, int $botId, int|float|null $turn, ?int $phase, int|array|null $activeship, array $ships, string $status): ?string
     {
         try {
             $reply = Manager::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $ships, $status, 0);

@@ -297,3 +297,17 @@ then apply runs to 0.
   `ST_MAYNULL=0` turns it off (to measure it). `ST_MAYNULL_CALLS` stays off (batch 34: its callers exclude null first).
 - smoke.php: the human slots' limit is 50,000 (random catalogue fleets were refused as too expensive); the CPU slot
   keeps the drawn points.
+
+## Batch 36: restore lost types by widening in place (restore.php)
+
+    php tools/strict-types/restore.php <repo> <oldRepo> [--dry] [--list f]    # old tree: e.g. `git archive <commit> source/server`
+    php tools/strict-types/restore.php <repo> --widen <file> [--dry] [--list f]
+
+- Restore: every param / return typed in the old tree and untyped now (same file, class, method, position, param name)
+  gets the old type, kept LSP-safe over the own classes and interfaces (a param needs every ancestor declaration typed
+  and takes their union; a return needs every override below typed and inside it, and must fit every typed ancestor),
+  to a fixed point. Constructors are not checked against ancestors; trait methods and duplicated class names are left.
+- Widen: lines `Class::method#p<i> kinds` / `Class::method#r kinds` add kinds to that declaration and to every typed
+  override below (param) or typed ancestor above (return). Turn `--check` output into such lines and repeat
+  check / widen until `--check` is 0. Never strip and re-apply to repair a contradiction: the strip loses the types
+  nobody re-derives (batch 35).

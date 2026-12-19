@@ -2193,7 +2193,7 @@ class Manager{
        ShipPayload::buildShips returns. Everything after the decode is one body, shared with the
        human path line for line: lock, transaction, surrender, the checks, process(), cache touch,
        notifications. Returns the same JSON text - '{}' or '{"error": ...}'. */
-    public static function submitShipsForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, ?int $activeship, array $ships, string $status = '', int $slotid = 0): string{
+    public static function submitShipsForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, int|array|null $activeship, array $ships, string $status = '', int $slotid = 0): string{
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, true);
     }
 
