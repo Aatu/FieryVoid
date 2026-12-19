@@ -420,7 +420,7 @@
         public int|float $rangePenalty = 0.33;
         public array $fireControl = array(-4, 3, 3); // fighters, <mediums, <capitals 
     
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;

@@ -15,7 +15,7 @@ class CustomERLightPBeam extends Particle{
         public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -2051,7 +2051,7 @@ class GromeLgtRailgun extends Weapon{
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Flash', 3=>'Standard', 4=>'Pulse'); //indicates that this weapon does damage in Pulse mode
     	public array $weaponClassArray = array(1=>'Matter', 2=>'Plasma', 3=>'Matter', 4=>'Matter'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -2181,7 +2181,7 @@ class GromeMedRailgun extends Weapon{
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Flash', 3=>'Standard', 4=>'Pulse', 5=>'Standard'); //indicates that this weapon does damage in Pulse mode
     	public array $weaponClassArray = array(1=>'Matter', 2=>'Plasma', 3=>'Matter', 4=>'Matter', 5=>'Matter'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -2325,7 +2325,7 @@ class GromeHvyRailgun extends Weapon{
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Flash', 3=>'Standard', 4=>'Pulse', 5=>'Standard', 6=>'Standard'); //indicates that this weapon does damage in Pulse mode
     	public array $weaponClassArray = array(1=>'Matter', 2=>'Plasma', 3=>'Matter', 4=>'Matter', 5=>'Matter', 6=>'Matter'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -2718,7 +2718,7 @@ class GromeHvyRailgun extends Weapon{
 		public static $alreadyDazzled = array();
 		public static $alreadyRazzled = array();				
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -2751,7 +2751,7 @@ class GromeHvyRailgun extends Weapon{
 	}
 
 
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		switch($this->firingMode){
 			
@@ -2832,7 +2832,7 @@ class GromeHvyRailgun extends Weapon{
 		}	
 	}		
 
-	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, FireOrder $fireOrder): void{ 
+	public function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 
 		switch($this->firingMode){
 				
@@ -2976,7 +2976,7 @@ class GromeHvyRailgun extends Weapon{
 
 			public int $raking = 1;
     
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc) {
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc) {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3273,7 +3273,7 @@ class OrieniFlakArray extends Weapon{
 			}
 	} //endof function fire
 			
-	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
+	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -3397,7 +3397,7 @@ class HvyGraviticBolt extends Gravitic
 		public string $damageType = 'Standard'; 
     	public string $weaponClass = "Gravitic"; 
 	    
-		function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+		function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3537,7 +3537,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 2;
         public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
 
-		function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+		function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3564,7 +3564,7 @@ class HvyGraviticBolt extends Gravitic
 	    
         public array $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals
 
-		function __construct(int $armour, $maxhealth, $powerReq, int $startArc, int $endArc){
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 6;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3585,7 +3585,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 2;
         public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals
 
-		function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+		function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3606,7 +3606,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 2;
         public array $fireControl = array(3, 1, 1); // fighters, <mediums, <capitals
 
-		function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+		function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3630,7 +3630,7 @@ class HvyGraviticBolt extends Gravitic
             $this->data["Special"] .= "<br>Only one interdictor can be applied to any incoming shot, including ballistics.";
         }
                 
-        function __construct(int $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3675,7 +3675,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 1.5;
         public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int $armour, $maxhealth, $powerReq, int $startArc, int $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -3702,7 +3702,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 2;
         public array $fireControl = array(3, 1, 0); // fighters, <mediums, <capitals 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -3736,7 +3736,7 @@ class HvyGraviticBolt extends Gravitic
         public int|float $rangePenalty = 2;
         public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;

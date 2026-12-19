@@ -996,7 +996,7 @@ class PlasmaBlast extends Weapon{
     	public string $weaponClass = "Plasma"; //not important really
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1010,7 +1010,7 @@ class PlasmaBlast extends Weapon{
         }
         
 	//hit chance always 100 - so it always hits and is correctly animated
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$fireOrder->needed = 100; //auto hit!
 		$fireOrder->updated = true;

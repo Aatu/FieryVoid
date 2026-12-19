@@ -145,7 +145,7 @@ class MissileLauncher extends Weapon{
     } //endof function testCritical
 
 
-    public function ammoExplosion($ship, $gamedata, $damage): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
 		$fireOrder = new FireOrder(
 			-1, "normal", $ship->id, $ship->id,
 			$this->id, -1, $gamedata->turn, 1, 
@@ -411,7 +411,7 @@ class FighterMissileRack extends MissileLauncher
         if( $distRange > $this->missileArray[$this->firingMode]->range) $this->data["Range"] .= '/' . $this->missileArray[$this->firingMode]->distanceRange;
     }
     
-    public function setId($id): void{
+    public function setId(?int $id): void{
         parent::setId($id);
         $counter = 0;
         foreach ($this->missileArray as $missile){
@@ -664,7 +664,7 @@ class ReloadRack extends Weapon //ShipSystem
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion($ship, $gamedata, $damage, $roll): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -916,7 +916,7 @@ class MultiMissileLauncher extends Weapon{
     } //endof function testCritical
     
 
-    public function ammoExplosion($ship, $gamedata, $damage): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1093,7 +1093,7 @@ class MultiBombRack extends Weapon{
         return $crits;
     } //endof function testCritical
     
-    public function ammoExplosion($ship, $gamedata, $damage): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1494,7 +1494,7 @@ class AmmoMissileRackS extends Weapon{
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion($ship, $gamedata, $damage, $roll): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -2422,7 +2422,7 @@ class AmmoMissileRackG extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 75; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion   
 	
-	function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc, int|float|ShipSystem $magazine, int|float|bool $base=false)
+	function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, int|float|ShipSystem $magazine, int|float|bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					

@@ -130,5 +130,38 @@
    "e": "TypeError: TransverseDrive::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
   },
   "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customNexus.php AmmoMag::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMag::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMissileRackS::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/missile.php ReloadRack::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: ReloadRack::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target (an array); ShipSystem::assignDamageReturnOverkill passes its BaseShip $target (the parent TrekShieldProjection's type)"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::setHomingState": {
+  "entry": {
+   "r": null,
+   "p": {
+    "homingStates": "array:1:8c4fe1477e8cc727ba398f436377cd2d"
+   }
+  },
+  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour)"
  }
 }

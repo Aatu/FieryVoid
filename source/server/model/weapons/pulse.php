@@ -348,7 +348,7 @@ class QuadPulsar extends Pulse{
         }
 
         
-        public function setSystemData($data, $subsystem): void{
+        public function setSystemData(string $data, ?int $subsystem): void{
 			parent::setSystemData($data, $subsystem);
             if ($this->turnsloaded == 1)
             {
@@ -889,7 +889,7 @@ class PulseAccelerator extends Pulse{
 			}
 	return null; }
 	
-	public function setSystemData($data, $subsystem): void{
+	public function setSystemData(string $data, ?int $subsystem): void{
 		parent::setSystemData($data, $subsystem);
 		if ($this->turnsloaded == 1){
 			$this->maxpulses = 2;

@@ -229,7 +229,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 0;
@@ -570,7 +570,7 @@ class NexusLargeRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -636,7 +636,7 @@ class NexusStandardRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -702,7 +702,7 @@ class NexusMiniRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -767,7 +767,7 @@ class NexusPlasmaBombRack extends Plasma{
     	public string $weaponClass = "Plasma"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1172,7 +1172,7 @@ class NexusSmallEarlyRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1241,7 +1241,7 @@ class NexusEarlyRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -1309,7 +1309,7 @@ class NexusLargeEarlyRocket extends Weapon{
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 9;
@@ -1605,7 +1605,7 @@ class NexusPlasmaChargeThrust extends Weapon {
     	
     	protected bool $thrustBoosted = true;//Variable FRont End looks for to use thrust as boost. 
 	    
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
@@ -1786,7 +1786,7 @@ class NexusHeavyPlasmaCharge extends Torpedo{
 		$this->data["Special"] .= "<br>This weapon suffers range penalty (like direct fire weapons do), but only after first 12 hexes of distance.";
 	}	 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 5;
@@ -1796,7 +1796,7 @@ class NexusHeavyPlasmaCharge extends Torpedo{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -2145,7 +2145,7 @@ class NexusChaffLauncherOrig extends Weapon{
     	public string $weaponClass = "Particle"; //not important really
 	 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -2160,7 +2160,7 @@ class NexusChaffLauncherOrig extends Weapon{
         }
         
 	//hit chance always 100 - so it always hits and is correctly animated
-	public function calculateHitBase($gamedata, $fireOrder): void
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		$fireOrder->needed = 100; //auto hit!
 		$fireOrder->updated = true;
@@ -2250,7 +2250,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public int|float $rangePenalty = 2; //-2/hex
         public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -2285,7 +2285,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public int|float $rangePenalty = 0.5; //-1/2hexes
         public array $fireControl = array(0, 2, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -2353,7 +2353,7 @@ class NexusChaffLauncherOrig extends Weapon{
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
 	    
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -2389,7 +2389,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -2425,7 +2425,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public int|float $rangePenalty = 2; //-2/hex
         public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -2878,7 +2878,7 @@ class NexusShatterGunFtr extends Weapon{
         public int|float $rangePenalty = 3; //-3/hex
         public array $fireControl = array(3, 1, 1); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3489,7 +3489,7 @@ class NexusDualParticleBeam extends Particle{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3523,7 +3523,7 @@ class NexusTwinParticleBeam extends Particle{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3557,7 +3557,7 @@ class NexusLightParticleArray extends Particle{
         public int|float $rangePenalty = 2; //-1/hex
         public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3694,7 +3694,7 @@ class NexusParticleArray extends Particle{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3727,7 +3727,7 @@ class NexusHeavyParticleArray extends Particle{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3761,7 +3761,7 @@ class NexusGatlingParticleArray extends Particle{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -3795,7 +3795,7 @@ class NexusParticleBolt extends Particle{
         public int|float $rangePenalty = 2; //-1/hex
         public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -3829,7 +3829,7 @@ class NexusTwinBolt extends Particle{
         public int|float $rangePenalty = 2; //-1/hex
         public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -4140,7 +4140,7 @@ class NexusAutocannonDefender extends Particle{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Particle";
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -4189,7 +4189,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] .= "<br>Can intercept laser weapons.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4234,7 +4234,7 @@ class NexusAutocannonDefender extends Particle{
         public array $fireControl = array(4, 2, 0); // fighters, <mediums, <capitals
         public int $priority = 4; //light Standard 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -4245,7 +4245,7 @@ class NexusAutocannonDefender extends Particle{
 			$this->data["Special"] = "May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -4400,7 +4400,7 @@ class NexusSpiker extends Matter{
         public int|float $rangePenalty = 0.5; 
         public array $fireControl = array(-4, 3, 0); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -4590,7 +4590,7 @@ class NexusDualSlugCannon extends Matter{
         public int|float $rangePenalty = 2; //-2 /hexes
         public array $fireControl = array(2, 4, 0); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -4652,7 +4652,7 @@ class NexusMicroCannon extends Matter{
         public int|float $rangePenalty = 3; //-2 /hexes
         public array $fireControl = array(2, 4, 0); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 1;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -4717,7 +4717,7 @@ class NexusFletchletteGun extends Pulse{
         public string $damageType = "Matter"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Pulse";
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -4753,7 +4753,7 @@ class NexusHeavyFletchletteGun extends Pulse{
         public string $damageType = "Matter"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Pulse";
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -4817,7 +4817,7 @@ class NexusImpactor extends Matter{
         public int|float $rangePenalty = 1;
         public array $fireControl = array(-2, 2, 1); // fighters, <mediums, <capitals 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -4850,7 +4850,7 @@ class NexusLightMatterGun extends Matter{
         
         public string $damageType = "Matter"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -4882,7 +4882,7 @@ class NexusMatterGun extends Matter{
         
         public string $damageType = "Matter"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -5205,7 +5205,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
     	public array $weaponClassArray = array(1=>'Particle', 2=>'Plasma'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5490,7 +5490,7 @@ class NexusHeavyAssaultCannon extends Weapon{
     	public array $weaponClassArray = array(1=>'Projectile', 2=>'Plasma'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5578,7 +5578,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
     	public array $weaponClassArray = array(1=>'Projectile', 2=>'Plasma'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
 	
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc)
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc)
         {
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -5794,7 +5794,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             return $armour;
         }
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -5813,7 +5813,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
             parent::setSystemDataWindow($turn);
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=max(0, ($damage-$armour)); //+twice damage to all critical/dropout rolls on system hit this turn
@@ -5853,7 +5853,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 1;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -5893,7 +5893,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -5934,7 +5934,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6051,7 +6051,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6087,7 +6087,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public int|float $rangePenalty = 1;
         public array $fireControl = array(-2, 1, 1); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6204,7 +6204,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public int|float $rangePenalty = 0.50;
         public array $fireControl = array(-6, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6312,7 +6312,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6352,7 +6352,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6392,7 +6392,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
         public int $priority = 4; //light Standard 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -6403,7 +6403,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 			$this->data["Special"] = "Uninterceptable. May intercept for friendly units. Must have friendly and enemy unit in arc and have friendly unit within 3 hexes.";
 		}
 		
-		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, $shooter, $target, ?BaseShip $interceptingShip, $firingWeapon): bool{
+		public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			//target must be within 3 hexes
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 3) return false;
@@ -6647,7 +6647,7 @@ class NexusLightPlasmaGun extends Plasma{
         public array $fireControl = array(-3, 1, 2); // fighters, <=mediums, <=capitals 
 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 3;
@@ -6685,7 +6685,7 @@ class NexusMediumPlasmaGun extends Plasma{
         public array $fireControl = array(-4, 1, 2); // fighters, <=mediums, <=capitals 
 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -6724,7 +6724,7 @@ class NexusHeavyPlasmaGun extends Plasma{
         public array $fireControl = array(-5, 1, 2); // fighters, <=mediums, <=capitals 
 
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -6778,7 +6778,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		public string $damageType = "Flash"; 
 		public string $weaponClass = "Plasma"; 		
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -6846,7 +6846,7 @@ class NexusChargedPlasmaGun extends Plasma{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -6939,7 +6939,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		public string $damageType = "Flash"; 
 		public string $weaponClass = "Plasma"; 		
 
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -7007,7 +7007,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 // Variable damage reduction with range from the Descari Plasma Bolter
 
 	//skip first 10 hexes when calculating the damage modifier
-	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, $gamedata)
+	protected function getDamageMod($damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
 	{
 		parent::getDamageMod($damage, $shooter, $target, $pos, $gamedata);
 					if ($pos != null) {
@@ -7087,7 +7087,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -7142,7 +7142,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -7938,7 +7938,7 @@ class NexusLightBurstBeam extends Weapon{
         public array $firingModes = array( 1 => "Standard");
         
         
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -7967,7 +7967,7 @@ class NexusLightBurstBeam extends Weapon{
 			}
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=3; //+3 to all critical/dropout rolls on system hit this turn
@@ -8134,7 +8134,7 @@ class NexusHeavySwarmTorpedo extends Pulse{
         public string $damageType = "Pulse"; 
         public string $weaponClass = "Pulse"; 
         
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -8181,7 +8181,7 @@ class NexusDefensePulsar extends Pulse{
         public int|float $rangePenalty = 2;
         public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
         
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -9333,7 +9333,7 @@ class NexusSandCaster extends Weapon{
 			}
 	} //endof function fire
 /*			
-	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+	public function canFreeInterceptShot(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -9503,7 +9503,7 @@ class AmmoMag extends Weapon {
 		$this->maxDamage = 0; 
 	}	
 	
-	public function criticalPhaseEffects($ship, TacGamedata $gamedata): void{ //add testing for ammo explosion!
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{ //add testing for ammo explosion!
 	
 		parent::criticalPhaseEffects($ship, $gamedata);//Call parent to apply effects like Limpet Bore.
 	
@@ -9516,7 +9516,7 @@ class AmmoMag extends Weapon {
             $this->ammoExplosion($ship, $gamedata, $this->rackExplosionDamage, $roll);  
         }
     } //endof function testCritical
-    public function ammoExplosion($ship, $gamedata, $damage, $roll): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage, int|float $roll): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -9567,7 +9567,7 @@ class NexusTestBlaster extends Weapon{
         public int|float $rangePenalty = 2; //-1/hex
         public array $fireControl = array(3, 2, 1); // fighters, <mediums, <capitals
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -9645,7 +9645,7 @@ class Enveloper extends Weapon{
 	public string $damageType = "Standard"; //(first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
 	public string $weaponClass = "Electromagnetic"; //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 	
-	function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc, $aftFacing=false)
+	function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, $aftFacing=false)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -9769,7 +9769,7 @@ class MultiDefenseLauncher extends Weapon {
 		parent::__construct($armour, $maxhealth, 0, $startArc, $endArc);
         }
 
-	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, $damage, $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 //		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
 //		$allFire = $ship->getAllFireOrders($gamedata->turn);
@@ -9921,7 +9921,7 @@ class MultiDefenseLauncher extends Weapon {
         return $crits;
     } //endof function testCritical
 
-    public function ammoExplosion($ship, $gamedata, $damage): void{
+    public function ammoExplosion(BaseShip $ship, TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -9983,7 +9983,7 @@ class TestGun1 extends Weapon{
 	    public string $damageType = "Standard"; 
 	    public string $weaponClass = "Matter"; 
 
-        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;

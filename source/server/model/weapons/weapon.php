@@ -633,14 +633,14 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, $shooter, $target, ?BaseShip $interceptingShip, $firingweapon): bool
+	public function canFreeInterceptShot(?TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		return false;
 	}
 	
     //can intercept at all? true means standard rules apply, false blocks interception
 	//added for Vorlon weapons that need to check whether they have power available to continue firing, but interface is large to enable possible further needs
-	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon)
+	public function canInterceptAtAll(TacGamedata $gd, FireOrder $fire, ?BaseShip $shooter, BaseShip $target, BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		return true;
 	}
@@ -3588,7 +3588,7 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*weapons with special effects affecting system hit will redefine this*/
-    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder)
+    protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         if($system instanceof Fighter && $damage >= 2) $system->checkMissileLoss($ship, $gamedata); //Damage to fighters carrying missiles can 
         return;

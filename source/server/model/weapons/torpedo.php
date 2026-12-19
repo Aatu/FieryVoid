@@ -1096,7 +1096,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		private bool $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
         public int $priority = 6; //heavy Standard
         
-        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;

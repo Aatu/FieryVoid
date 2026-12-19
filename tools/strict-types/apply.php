@@ -100,6 +100,23 @@ const ST_SKIP = [
     '*::getinterceptionmod' => [1], // FireOrder (Weapon's; Firing passes the intercepted order)
     '*::rollpulses' => [0, 1, 2], '*::getextrapulses' => [0, 1], '*::getpulses' => [0], // int|float|null turn, int|float needed / rolled
     '*::calculaterangepenalty' => [0], // int|float distance (Weapon's)
+    // hand batch 29: the interception queries, the callers' declared types (Firing::isLegalIntercept: ?TacGamedata, FireOrder,
+    // getShipById ?BaseShip x3, getSystemById ?ShipSystem; the meteor defence passes a ?FireOrder; firing.php:263 a null
+    // shooter / weapon). The overrides' bodies use none of them. Returns bool (Weapon::canInterceptAtAll returned `true`).
+    '*::caninterceptatall' => 'all', '*::canfreeinterceptshot' => 'all',
+    // hand batch 29, shields: the untyped overrides as their typed root / siblings. doesProtectFromDamage: ShipSystem's params,
+    // returns int|float (0, capacity / shots + armour). absorbDamage: DiffuserTendril / ThirdspaceShield's (callers pass
+    // the BaseShip, a +/- int|float amount, ?int ids). doProtect: ?BaseShip shooter (Particle passes getUnit()), ?ShipSystem
+    // protected (Particle's getStructureSystem), int|float damage / armour; ShipSystem's return int|array (TrekShieldProjection
+    // returns 0 when cloaked)
+    '*::doesprotectfromdamage' => 'all', '*::absorbdamage' => 'all', '*::doprotect' => 'all',
+    // hand batch 29: onDamagedSystem's untyped overrides as Weapon's (each forwards to parent::onDamagedSystem or is reached
+    // only through Weapon::doDamage / the shield hooks with literal 0, 0); Weapon's returns void (`return;`)
+    '*::ondamagedsystem' => 'all',
+    // hand batch 29: ammoExplosion(BaseShip, TacGamedata, int damage (the int rackExplosionDamage), int roll (Dice::d(20)));
+    // getPrice(BaseShip $unit): int (callers pass the ship / flight; returns the int enhancementPrice); calculateHitBase's
+    // untyped overrides ?TacGamedata, FireOrder as the 60 typed siblings (AIView passes its ?TacGamedata)
+    '*::ammoexplosion' => 'all', '*::getprice' => 'all', '*::calculatehitbase' => [0, 1],
     'ammomagazine::$remainingammo' => true,
     'damageentry::$turn' => true, 'fireorder::$turn' => true, 'individualnote::$turn' => true, // batch 14: typed, ~200 int|string|null
                                                                                              // params reading ->turn read float

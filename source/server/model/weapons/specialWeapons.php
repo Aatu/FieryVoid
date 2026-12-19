@@ -208,7 +208,7 @@ class PlasmaStream extends Raking{
 	    $this->data["Special"] .= "<br>Does not ignore already pierced armor (eg. every rake needs to pierce armor anew, even to the same location).";
 	}
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (!$system->advancedArmor){//advanced armor prevents effect 
 			$crit = new ArmorReduced(-1, $ship->id, $system->id, "ArmorReduced", $gamedata->turn);
@@ -265,7 +265,7 @@ class DualPlasmaStream extends Raking{
 	    $this->data["Special"] .= "<br>Ignores half of armor.";
 	}
 		 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(BaseShip $ship, ShipSystem $system, int|float $damage, int|float $armour, TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (!$system->advancedArmor){//advanced armor prevents effect 
 			$crit = new ArmorReduced(-1, $ship->id, $system->id, "ArmorReduced", $gamedata->turn);
@@ -5402,7 +5402,7 @@ class VorlonDischargeGun extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -5579,7 +5579,7 @@ class VorlonDischargePulsar extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -5902,7 +5902,7 @@ class VorlonLightningCannon extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6181,7 +6181,7 @@ class VorlonLightningGun extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6519,7 +6519,7 @@ class VorlonLightningGun2 extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -6861,7 +6861,7 @@ class VorlonLightningGunSplit extends Weapon{
 	}
 
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -7167,7 +7167,7 @@ class VorlonDischargeCannon extends Weapon{
 	}
 	
 	/*can intercept anything only if Capacitor holds enough Power...*/
-	public function canInterceptAtAll(?TacGamedata $gd, $fire, $shooter, $target, $interceptingShip, $firingweapon): bool
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		$powerIsAvailable = false;
 		$capacitor = $this->unit->getSystemByName("PowerCapacitor");
@@ -8242,7 +8242,7 @@ class ProximityLaserLauncher extends Weapon{
 			$this->data["Special"] .= "<br>IMPORTANT - No effect unless Proximity Laser " . $this->pairing ." targeted at the same time as launcher is fired.";		 			
 		}	
 		
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder)
 		{
 			$fireOrder->needed = 100; //always true
 			$fireOrder->updated = true;
@@ -8361,7 +8361,7 @@ class ProximityLaserLauncher extends Weapon{
             $this->ammunition = $amount;
         }
 
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder)
 		{
 			$launcherFireOrder = $this->launcher->getFireOrders($gamedata->turn);
 						
@@ -11618,7 +11618,7 @@ public function getDamage(?FireOrder $fireOrder): int {
     return 0;
 }
 
-public function calculateHitBase($gamedata, $fireOrder): void {
+public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void {
     if ($fireOrder->damageclass === 'SingularityCollision') {
         $fireOrder->needed  = 100;
         $fireOrder->rolled  = 1;

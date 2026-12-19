@@ -434,7 +434,7 @@ class AmmoTemplateDirectWeapons{
         return 0;
     }		
 	
-	function getPrice($unit) //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	}
@@ -488,7 +488,7 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -523,7 +523,7 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -558,7 +558,7 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -593,7 +593,7 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -628,7 +628,7 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -663,7 +663,7 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -702,7 +702,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+7; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -760,7 +760,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -818,7 +818,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -873,7 +873,7 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 5)+ 22; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -908,7 +908,7 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+13; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -943,7 +943,7 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+10; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -978,7 +978,7 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 3)+3; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -1013,7 +1013,7 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
@@ -1048,7 +1048,7 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
         return Dice::d(10, 1)+5; 
     }		
 	
-	function getPrice($unit): int //some ammo might have different price depending on unit being fitted!
+	function getPrice(BaseShip $unit): int //some ammo might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	} 
