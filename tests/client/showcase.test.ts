@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { showcaseShips } from '../../source/public/client-ts/editor/showcase';
+import { shipIsCustom } from '../../source/public/client-ts/editor/shipEditor';
 
 const ship = (phpclass: string, shipClass: string, canvasSize?: number, flight?: boolean) => ({ phpclass, shipClass, canvasSize, flight });
 
@@ -40,5 +41,19 @@ describe('showcaseShips', () => {
         const before = all.map((s) => s.phpclass);
         showcaseShips(all, () => false);
         expect(all.map((s) => s.phpclass)).toEqual(before);
+    });
+});
+
+describe('shipIsCustom (the showcase tooltip\'s "(custom)", as the editor\'s ship list marks a ship)', () => {
+    it('an unofficial ship of an official faction is custom', () => {
+        expect(shipIsCustom({ unofficial: true }, 'Narn Regime')).toBe(true);
+    });
+    it('an official ship, or another unofficial flag (\'S\'), is not', () => {
+        expect(shipIsCustom({ unofficial: false }, 'Narn Regime')).toBe(false);
+        expect(shipIsCustom({}, 'Narn Regime')).toBe(false);
+        expect(shipIsCustom({ unofficial: 'S' }, 'Narn Regime')).toBe(false);
+    });
+    it('a custom faction\'s own ships are not marked', () => {
+        expect(shipIsCustom({ unofficial: true }, 'Custom Ships')).toBe(false);
     });
 });

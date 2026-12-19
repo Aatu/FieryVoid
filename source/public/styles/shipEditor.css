@@ -598,3 +598,19 @@ a.se-showcase-ship {
 a.se-showcase-ship--nomodel .lb-faction-name {
   opacity: 0.6;
 }
+/* The showcase's tooltip over a ship on the board: its class, "(custom)" for a custom ship. */
+.se-showcase-tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 3px 7px;
+  border: 1px solid var(--fv-line-scs);
+  border-radius: 3px;
+  background: rgba(8, 12, 18, 0.9);
+  color: var(--fv-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.se-showcase-tip[hidden] {
+  display: none;
+}

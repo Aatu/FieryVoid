@@ -215,8 +215,10 @@ export class ShipEditorView {
     private extras: ModelledIcon[] = [];
     /** Called each frame while it returns true (the test launch), before the models are synced. */
     private ticker: ((now: number) => boolean) | null = null;
-    /** A click (not a drag) on a ship's model: the showcase opens its ship in the editor. Set, the cursor shows a hand over a model. */
+    /** A click (not a drag) on a ship - its model, or its flat 2D image (FLAT_PICK) - the showcase opens it in the editor. Set, the cursor shows a hand over a ship. */
     onPick: ((icon: ModelledIcon) => void) | null = null;
+    /** The ship under the pointer as it moves (null: none, or a drag, or the pointer off the view): the showcase's tooltip. */
+    onHover: ((icon: ModelledIcon | null, event: MouseEvent) => void) | null = null;
     private pressedAt: { x: number; y: number } | null = null;
     /** The hex grid's rings at the next show() (the showcase's formation needs more). */
     gridRings = GRID_RINGS;
@@ -376,6 +378,23 @@ export class ShipEditorView {
         this.scene.matrixWorldAutoUpdate = autoUpdate;
     }
 
+    /** The ship under the pointer: its model (ShipModels3D.pick), else a flat 2D image marked FLAT_PICK, nearest first. */
+    private pickAt(event: MouseEvent): ModelledIcon | null {
+        const ndc = this.ndc(event);
+        const model = this.models?.pick(this.rig.camera, ndc);
+        if (model) return model;
+        const flats: { mesh: Object3D; icon: ModelledIcon }[] = [];
+        for (const icon of [...(this.icon ? [this.icon] : []), ...this.extras]) {
+            if (!icon.mesh.parent) continue;
+            icon.mesh.traverseVisible((o) => { if (o.userData[FLAT_PICK]) flats.push({ mesh: o, icon }); });
+        }
+        if (!flats.length) return null;
+        const ray = new Raycaster();
+        ray.setFromCamera(new Vector2(ndc.x, ndc.y), this.rig.camera);
+        const hit = ray.intersectObjects(flats.map((f) => f.mesh), false)[0];
+        return hit ? flats.find((f) => f.mesh === hit.object)!.icon : null;
+    }
+
     private ndc(event: MouseEvent): { x: number; y: number } {
         const box = this.renderer.domElement.getBoundingClientRect();
         return { x: ((event.clientX - box.left) / box.width) * 2 - 1, y: -((event.clientY - box.top) / box.height) * 2 + 1 };
@@ -404,15 +423,18 @@ export class ShipEditorView {
             this.pressedAt = null;
             // a click: pressed and let go in about the same place
             if (!pressed || !this.onPick || e.button !== 0 || Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 4) return;
-            const icon = this.models?.pick(this.rig.camera, this.ndc(e));
+            const icon = this.pickAt(e);
             if (icon) this.onPick(icon);
         });
         window.addEventListener('mousemove', (e) => {
             const drag = this.drag;
             if (!drag) {
-                if (this.onPick && e.target === canvas) canvas.style.cursor = this.models?.pick(this.rig.camera, this.ndc(e)) ? 'pointer' : '';
+                const over = (this.onPick || this.onHover) && e.target === canvas ? this.pickAt(e) : null;
+                if (this.onPick && e.target === canvas) canvas.style.cursor = over ? 'pointer' : '';
+                this.onHover?.(over, e);
                 return;
             }
+            this.onHover?.(null, e);
             if (drag.button === 2) {
                 // the game's right-drag: sideways turns, up/down tilts
                 dragTurn(this.rig, e.clientX - drag.x, e.clientY - drag.y);
@@ -454,6 +476,14 @@ function hexGrid(rings: number): LineSegments {
     const grid = new LineSegments(geometry, new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: GRID_OPACITY }));
     grid.name = 'hexGrid';
     return grid;
+}
+
+/** userData key of a flat 2D image the view's click and hover find (a ship without a model: ShipEditorView.pickAt). */
+export const FLAT_PICK = 'flatPick';
+
+/** A custom ship, as the editor's ship list marks it: isCustomShip, a custom faction's own ships not counted. */
+export function shipIsCustom(ship: { unofficial?: unknown }, faction: string): boolean {
+    return isCustomShip(ship, factionPickerEntry(faction, lobby.getPowerRating(faction)).isCustom);
 }
 
 /** The ship's image flat on the board, size game units square: what shows without a model, as in the game's 2D icon. */
@@ -674,7 +704,6 @@ export async function startShipEditor(): Promise<void> {
         const list = $('seShipList');
         list.textContent = '';
         const hasModel = (phpclass: string) => Boolean(shipModelCatalog.settingsFor(phpclass));
-        const customFaction = factionPickerEntry(faction, lobby.getPowerRating(faction)).isCustom;
         for (const ship of shipRows(ships, modelOnly.checked, hasModel)) {
             const button = row(ship.shipClass, hasModel(ship.phpclass) ? '3D' : '', false, () => {
                 list.querySelectorAll('.is-current').forEach((n) => n.classList.remove('is-current'));
@@ -682,7 +711,7 @@ export async function startShipEditor(): Promise<void> {
                 showShip(ship);
             });
             button.classList.toggle('is-current', ship === current);
-            button.classList.toggle('se-ship--custom', isCustomShip(ship, customFaction));
+            button.classList.toggle('se-ship--custom', shipIsCustom(ship, faction));
             list.append(button);
         }
         if (!list.childElementCount) list.append(element('p', 'lb-picker-empty', 'No ships with a 3D model.'));

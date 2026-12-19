@@ -10,7 +10,7 @@
 // - Laid out first by the ships' image sizes (canvasSize), then again by their models' real lengths
 //   once every model is in, and the camera fitted to it each time.
 import { Object3D } from 'three';
-import { ShipEditorView, flatImage, shipsFromReply, type EditorShip } from './shipEditor';
+import { FLAT_PICK, ShipEditorView, flatImage, shipIsCustom, shipsFromReply, type EditorShip } from './shipEditor';
 import { formationPoint } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import type { ModelledIcon } from '../renderer/shipModels3D';
@@ -109,6 +109,7 @@ function shipIcon(ship: EditorShip, faction: string, id: number, onLoad: () => v
     const size = ship.canvasSize ?? 200;
     const mesh = new Object3D();
     const sprite = flatImage(ship.imagePath, size / 2, onLoad);
+    sprite.userData[FLAT_PICK] = true; // clicked and hovered while there is no model over it
     mesh.add(sprite);
     return { ship: { ...ship, faction, id }, mesh, size, shipSprite: { mesh: sprite } };
 }
@@ -118,7 +119,9 @@ function shipIcon(ship: EditorShip, faction: string, id: number, onLoad: () => v
 function flightIcon(fighter: EditorShip, faction: string, id: number, onLoad: () => void): ModelledIcon {
     const mesh = new Object3D();
     if (!shipModelCatalog.settingsFor(fighter.phpclass)) {
-        mesh.add(flatImage(fighter.imagePath, FLIGHT_LENGTH, onLoad));
+        const flat = flatImage(fighter.imagePath, FLIGHT_LENGTH, onLoad);
+        flat.userData[FLAT_PICK] = true;
+        mesh.add(flat);
         return { ship: { id, phpclass: fighter.phpclass, faction, canvasSize: fighter.canvasSize }, mesh, size: FLIGHT_LENGTH, shipSprite: null };
     }
     const fighterSprites = Array.from({ length: SHOWCASE_FIGHTERS }, (_, location) => {
@@ -176,6 +179,21 @@ export async function startShowcase(faction: string): Promise<void> {
     view.onPick = (icon) => {
         if (icon.ship.phpclass) location.href = editorUrl(icon.ship.phpclass);
     };
+
+    // hovering a ship: a plain tooltip with its class, and "(custom)" as the editor's ship list marks one (user 2026-12-19)
+    const byClass = new Map([...ships, ...fighters].map((s) => [s.phpclass, s]));
+    const tip = Object.assign(document.createElement('div'), { className: 'se-showcase-tip' });
+    tip.hidden = true;
+    document.body.append(tip);
+    view.onHover = (icon, event) => {
+        const ship = icon?.ship.phpclass ? byClass.get(icon.ship.phpclass) : undefined;
+        if (!ship) return void (tip.hidden = true);
+        tip.textContent = ship.shipClass + (shipIsCustom(ship, faction) ? ' (custom)' : '');
+        tip.style.left = event.clientX + 14 + 'px';
+        tip.style.top = event.clientY + 16 + 'px';
+        tip.hidden = false;
+    };
+    $('seView').addEventListener('mouseleave', () => { tip.hidden = true; });
 
     let lengths = ships.map((s) => size(s) / 2); // the image's ship, roughly, until the models are in
     let laidOut = false;
