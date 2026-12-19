@@ -1213,7 +1213,7 @@ class NeutronBlaster extends Weapon{
 		3 => 1,
 	);
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1-Blaster",
 		2 => "2-Blasters",

@@ -2607,7 +2607,7 @@ class AIView
     }
 
     //Does the page price $weapon at $target in $mode at 0 for its sustained sequence (sustainedTargets): another unit, or another mode?
-    public function sustainRefuses(Weapon $weapon, BaseShip $target, ?int $mode): bool
+    public function sustainRefuses(Weapon $weapon, BaseShip $target, int|string|null $mode): bool
     {
         $kept = $this->sustainedTargets($weapon);
         if (count($kept) == 0) return false;

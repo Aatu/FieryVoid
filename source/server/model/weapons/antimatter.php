@@ -14,7 +14,7 @@
 		
 		public string $damageType = "Standard";
     	public string $weaponClass = "Antimatter"; 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
 		
 		public int $rngNoPenalty = 1; //maximum range at which weapon suffers no penalty
 		public array $rngNoPenaltyArray = array();
@@ -146,7 +146,7 @@
 
 	    public string $damageType = 'Flash'; 
     	public string $weaponClass = "Antimatter"; 
-    	public $firingMode = "Flash"; 	    
+    	public int|string|null $firingMode = "Flash"; 	    
 		public array $firingModes = array( 
 			1 => "Flash"
 		);	    
@@ -515,7 +515,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		public int|float $rangePenalty = 1; //-1/hex base penalty
         public int|float $intercept = 1;        
 		
-		public $firingMode = "Shredder";
+		public int|string|null $firingMode = "Shredder";
         public array $firingModes = array(
             1 => "Shredder",
 			2 => "Raking",

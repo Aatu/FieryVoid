@@ -63,6 +63,9 @@ function stAccepts(array $classes, string $type, string $kind): bool
    'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: renamed, or a write to the
    same property was added above it in the method). */
 const SITE_HINTS = [
+    'source/server/handlers/firing.php|Firing::getGateSignalBlock|firingMode#1' => ['line' => 742, 'recv' => 'FireOrder', 'kinds' => ['int'], 'why' => "batch 32: \$fire is a FireOrder (the caller's \$fireOrders loop); \$maxHold = JumpEngine::getGateMaxHold() = max(1, int - (int)floor(..)), an int"],
+    'source/server/model/ships/ShipClasses.php|BaseShip::remapChameleonFireOrders|firingMode#1' => ['line' => 1261, 'recv' => 'FireOrder', 'keep' => true, 'why' => "batch 32: clampChameleonFiringMode returns the order's own firingMode or 1"],
+    'source/server/model/TacGamedata.php|TacGamedata::hideSystemFireOrders|firingMode#1' => ['line' => 1980, 'kinds' => ['int'], 'why' => "batch 32: array_search's false is replaced in the if below it; firingModes' keys are ints, so the key found or min(keys) is an int"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|maxDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamageArray#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],

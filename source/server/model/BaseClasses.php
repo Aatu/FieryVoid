@@ -335,7 +335,7 @@ class FireOrder{
     public $calledid;
     public $weaponid;
     public int|float|string|null $turn = null;
-    public $firingMode;
+    public int|string|null $firingMode = null;
     public $needed;
     public int|float|null $rolled = null;
     public int|float|null $shots = null;
@@ -391,7 +391,7 @@ class FireOrder{
         ?int $weaponid, 
         ?int $calledid, 
         int|float|string|null $turn, 
-        $firingmode, 
+        int|string|null $firingmode, 
         int|float $needed = 0, 
         int|float $rolled = 0, 
         int|float|null $shots = 1, 

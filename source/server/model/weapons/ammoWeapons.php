@@ -11,7 +11,7 @@ class AmmoDirectWeapon extends Weapon{
     public array $animationExplosionScaleArray = array();    
     
     public array $animationColor = array(50, 50, 50);
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int $priority = 6;
     
     public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!

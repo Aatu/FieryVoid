@@ -1079,7 +1079,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		public int|float|null $normalload = 2;        
 		public bool $hidetarget = true;
 		
-		public $firingMode = 1;	
+		public int|string|null $firingMode = 1;	
 		public array $firingModes = array(
 			1 => "Torpedo"
 		);		

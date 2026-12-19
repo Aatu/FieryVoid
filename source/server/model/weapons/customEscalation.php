@@ -268,7 +268,7 @@ class EWGatlingLaser extends Pulse{
         public int|float $rangePenalty = 1;
         public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals
 
-		public $firingMode = "Pulse";
+		public int|string|null $firingMode = "Pulse";
         public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
@@ -310,7 +310,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $rangePenalty = 0.5;
         public array $fireControl = array(1, 1, 2); // fighters, <mediums, <capitals
 
-		public $firingMode = "Pulse";
+		public int|string|null $firingMode = "Pulse";
         public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
 
@@ -629,7 +629,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $rangePenalty = 1.0; //-1 / hex
         public array $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
     
@@ -674,7 +674,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $rangePenalty = 1.0; //-1 / hex
         public array $fireControl = array(3, 2, 0); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
     
@@ -1088,7 +1088,7 @@ class EWPlasmaMine extends Plasma{
 	    
 	public int $priority = 5; 
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Plasma"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Plasma"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1184,7 +1184,7 @@ class EWRocketLauncher extends Torpedo{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1231,7 +1231,7 @@ class EWRangedRocketLauncher extends Torpedo{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1277,7 +1277,7 @@ class EWDualRocketLauncher extends Torpedo{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1323,7 +1323,7 @@ class EWRangedDualRocketLauncher extends Torpedo{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1367,7 +1367,7 @@ class EWHeavyRocketLauncher extends Torpedo{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1424,7 +1424,7 @@ class EWRangedDualHeavyRocketLauncher extends Torpedo{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1457,7 +1457,7 @@ class EWFighterTorpedoLauncher extends FighterMissileRack
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Plasma";
@@ -1664,7 +1664,7 @@ class EWPulseTorpedo extends Pulse{
         public int|float $rangePenalty = 0;
         public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Ballistic";
+		public int|string|null $firingMode = "Ballistic";
         public string $damageType = "Pulse"; 
         public string $weaponClass = "Pulse"; 
         
@@ -2328,7 +2328,7 @@ class EWFlakBattery extends Weapon {
     public int|float $rangePenalty = 0;
 
 	public array $priorityArray = array(1 => 1);   
-	public $firingMode = 1;
+	public int|string|null $firingMode = 1;
 	
     public int|bool $boostable = false;
 

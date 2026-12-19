@@ -2366,7 +2366,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 		public int|float|null $shots = 2;
 		public int|float $defaultShots = 2;
 		public int|float $intercept = 2;
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
 		public array $firingModes = array(1 =>'Standard', 2=>'Charged');
 		
 		public array $priorityArray = array(1=>3, 2=>6); //standard shot is very light, but charged almost equals Gatling Pulse Cannon (and LPA is twin-linked...)
@@ -2563,7 +2563,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
     public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
     public int $priority = 5; 
 
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
     public array $firingModes = array( 1 => "RoF", 2 => "Damage", 3 => "Hitchance", 4 => "1Combo1",  5 => "2Combo2");
 
 	public int|float $bonusDamageShots = 0;//Effectively a counter for shots.

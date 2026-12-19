@@ -80,7 +80,7 @@ class NexusKineticBoxLauncher extends Weapon{
 	public bool $noOverkill = true; //Matter weapon
 	public int $priority = 9; //Matter weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -147,7 +147,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
 	public bool $noOverkill = true; //Matter weapon
 	public int $priority = 9; //Matter weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -215,7 +215,7 @@ class NexusAdvKineticBoxLauncher extends Weapon{
 	public bool $noOverkill = true; //Matter weapon
 	public int $priority = 9; //Matter weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -281,7 +281,7 @@ class NexusAntifighterLauncher extends Weapon{
 	    
 		public int $priority = 4; //Matter weapon
 	    
-		public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 
@@ -546,7 +546,7 @@ class NexusLargeRocket extends Weapon{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -609,7 +609,7 @@ class NexusStandardRocket extends Weapon{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -672,7 +672,7 @@ class NexusMiniRocket extends Weapon{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -734,7 +734,7 @@ class NexusPlasmaBombRack extends Plasma{
 	    
 	public int $priority = 6; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Plasma"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Plasma"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -783,7 +783,7 @@ class NexusFighterTorpedoLauncher extends FighterMissileRack
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Plasma";
@@ -865,7 +865,7 @@ class NexusDartInterceptor extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -930,7 +930,7 @@ class NexusStableDart extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -994,7 +994,7 @@ class NexusStreakInterceptor extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1059,7 +1059,7 @@ class NexusStableStreak extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1124,7 +1124,7 @@ class NexusSmallEarlyRocket extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1190,7 +1190,7 @@ class NexusEarlyRocket extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1255,7 +1255,7 @@ class NexusLargeEarlyRocket extends Weapon{
 	    
 	public int $priority = 7; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1817,7 +1817,7 @@ class NexusBoltTorpedo extends Weapon{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1864,7 +1864,7 @@ class NexusRangedBoltTorpedo extends Weapon{
 	    
 	public int $priority = 5; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1927,7 +1927,7 @@ class NexusChaffLauncher extends Weapon{
         public array $fireControl = array(100, 100, 100); // fighters, <mediums, <capitals; just so the weapon is targetable
 		public int|float $intercept = 2; //intercept rating -2	    
 	    
-	public $firingMode = 'Chaff Launcher'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Chaff Launcher'; //firing mode - just a name essentially
 	public array $firingModes = array(
 			1 => "Chaff Launcher",
 	);
@@ -2077,7 +2077,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public array $fireControl = array(100, 100, 100); // fighters, <mediums, <capitals; just so the weapon is targetable
 		public int|float $intercept = 2; //intercept rating -2	    
 	    
-		public $firingMode = 'Intercept'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Intercept'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
 	 
@@ -2274,7 +2274,7 @@ class NexusChaffLauncherOrig extends Weapon{
         public int|float $rangePenalty = 1; //-1/hex
         public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals
 
-		public $firingMode = 'Standard'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Standard'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
 	    
@@ -7714,7 +7714,7 @@ class NexusSwarmTorpedo extends Pulse{
         public int|float $rangePenalty = 0;
         public array $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Ballistic";
+		public int|string|null $firingMode = "Ballistic";
         public string $damageType = "Pulse"; 
         public string $weaponClass = "Pulse"; 
         
@@ -7766,7 +7766,7 @@ class NexusRangedSwarmTorpedo extends Pulse{
         public int|float $rangePenalty = 0;
         public array $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Ballistic";
+		public int|string|null $firingMode = "Ballistic";
         public string $damageType = "Pulse"; 
         public string $weaponClass = "Pulse"; 
         
@@ -7818,7 +7818,7 @@ class NexusHeavySwarmTorpedo extends Pulse{
         public int|float $rangePenalty = 0;
         public array $fireControl = array(0, 3, 3); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Ballistic";
+		public int|string|null $firingMode = "Ballistic";
         public string $damageType = "Pulse"; 
         public string $weaponClass = "Pulse"; 
         
@@ -7923,7 +7923,7 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
 ///		public $damageTypeArray = array(1=>'Standard', 2=>'Standard'); //indicates that this weapon does Plasma damage in Offensive mode    	
 		public string $weaponClass = "Standard";
 		public string $damageType = "Standard";     	
-    	public $firingMode = "Defensive";
+    	public int|string|null $firingMode = "Defensive";
 	public array $firingModes = array(
 			1 => "Water Caster",
 	);
@@ -9374,7 +9374,7 @@ class MultiDefenseLauncher extends Weapon {
 	*/
 //    public $range = 20;
 //    public $distanceRange = 60;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float $rangeMod = 0;
     public int $priority = 6;
 	public array $hits = array();

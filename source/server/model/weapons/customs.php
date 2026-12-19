@@ -386,7 +386,7 @@ class CustomGatlingMattergunLight extends Pulse{
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int|float $intercept = 2;
         
-		public $firingMode = 'Standard'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Standard'; //firing mode - just a name essentially
 		public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -440,7 +440,7 @@ class CustomGatlingMattergunMedium extends Pulse{
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int|float $intercept = 1;
         
-		public $firingMode = 'Standard'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Standard'; //firing mode - just a name essentially
 		public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -494,7 +494,7 @@ class CustomGatlingMattergunHeavy extends Pulse{
         public bool $ballisticIntercept = true; //can intercept ballistic weapons only
         public int|float $intercept = 1;
         
-		public $firingMode = 'Standard'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Standard'; //firing mode - just a name essentially
 		public string $damageType = "Pulse"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1945,7 +1945,7 @@ class CustomLightSMissileRack extends Weapon{
 		public bool $noOverkill = false; //Ballistic weapon
 		public int $priority = 6; //Ballistic weapon
 	    
-		public $firingMode = 'Standard'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Standard'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -3003,7 +3003,7 @@ class GromeHvyRailgun extends Weapon{
         public int|float $rangePenalty = 2; //irrelevant
         public array $fireControl = array(null, null, null); // fighters, <mediums, <capitals
 
-		public $firingMode = 'Intercept'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Intercept'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Particle"; //not important really
         

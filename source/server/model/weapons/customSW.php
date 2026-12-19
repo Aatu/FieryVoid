@@ -92,7 +92,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
 {
     public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     public int $priority = 5;
     public array $firingModes = array( 1 => "Spread");  
@@ -567,7 +567,7 @@ class SWFtrProtonTorpedoLauncher extends SWFtrBallisticLauncher //this is launch
 
     public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     public int $priority = 5;
     public array $fireControl = array(-4, -1, 0); // fighters, <mediums, <capitals 
@@ -621,7 +621,7 @@ class SWFtrConcMissileLauncher extends SWFtrBallisticLauncher //this is launcher
     public int|string|null $displayName = "Fighter Concussion Missile";
     public int|float|null $loadingtime = 1;
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     public int $priority = 3; //that's really light missile
     public array $fireControl = array(2, 1, 0); // fighters, <mediums, <capitals 

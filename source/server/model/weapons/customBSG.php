@@ -1000,7 +1000,7 @@ class FlakBlast extends Weapon{
         public array $animationColor = array(30, 140, 60);
         public int|float $animationExplosionScale = 1;
 
-		public $firingMode = 'AoE'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'AoE'; //firing mode - just a name essentially
 		public string $damageType = "Flash"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Plasma"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 

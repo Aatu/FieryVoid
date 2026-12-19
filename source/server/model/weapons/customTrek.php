@@ -582,7 +582,7 @@ class TrekPhaserLance extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $weaponClassArray = array(1=>'Particle', 2=>'Particle');
 		public array $firingModes = array( 1 => "Lance", 2=> "Dual Phasers");
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
 		
 		
 
@@ -663,7 +663,7 @@ class TrekLightPhaser extends TrekPhaserBase{
 
         public string $damageType = "Raking";
 		public string $weaponClass = "Particle";
-		public $firingMode = "Raking";
+		public int|string|null $firingMode = "Raking";
 
 		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 4;
@@ -705,7 +705,7 @@ class TrekLightPhaserLance extends TrekPhaserBase{
 		public string $weaponClass = "Particle";
 		public array $weaponClassArray = array(1=>'Particle', 2=>'Particle');
 		public array $firingModes = array( 1 => "Lance", 2=> "Dual Phasers");
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
 
 	 	public function getInterceptRating(int|float|null $turn): int{
 			return 2;
@@ -897,7 +897,7 @@ class TrekSpatialTorp extends Torpedo{
 	    
 	public int $priority = 4; //light Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -951,7 +951,7 @@ class TrekPhotonicTorp extends Torpedo{
 	    
 	public int $priority = 4; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1005,7 +1005,7 @@ class TrekPhotonTorp extends Torpedo{
 	    
 	public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -1734,7 +1734,7 @@ class TrekFtrPhotonTorpedo extends FighterMissileRack
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "TrekPhotonicTorpedo.png";
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
     public int $priority = 5; //priority: strong fighter weapon (similar damage output to basic fighter missiles)
@@ -2465,7 +2465,7 @@ class TrekLightDisruptorArray extends Weapon{
 		public string $weaponClass = "Molecular";
 		public array $weaponClassArray = array(1=>'Molecular', 2=>'Molecular');
 		public array $firingModes = array( 1 => "Multiple", 2=> "Combined");
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
 
 	 	public function getInterceptRating(int|float|null $turn): int{
 			return 2;
@@ -4432,7 +4432,7 @@ class TrekPhaserKellyType4 extends LinkedWeapon{
 		public int|float|null $shots = 2;
 		public int|float $defaultShots = 2;
 		public int|float $intercept = 2;
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
 		public array $firingModes = array(1 =>'Standard');
 		
 		public array $priorityArray = array(1=>4, 2=>4); //standard shot is very light, but charged almost equals Gatling Pulse Cannon (and LPA is twin-linked...)
@@ -4517,7 +4517,7 @@ class TrekPhotonTorpKelly extends TrekPhotonTorp{
 	    
 		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
-		public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -4558,7 +4558,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 	    
 		public int $priority = 5; //Standard Medium weapon; maybe even heavy...
 	    
-		public $firingMode = 'Torpedo'; //firing mode - just a name essentially        
+		public int|string|null $firingMode = 'Torpedo'; //firing mode - just a name essentially        
         public array $animationColor = array(51, 204, 255);       
         //public $trailColor = array(255, 188, 0);
         public string $animation = "torpedo";

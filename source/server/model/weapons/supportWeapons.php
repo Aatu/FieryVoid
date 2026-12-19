@@ -1796,7 +1796,7 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public ?int $startArc = 0;
     public ?int $endArc = 0;
 
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public array $firingModes = array(
         1 => "Offensive",
         2 => "Flare",

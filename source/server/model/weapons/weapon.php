@@ -165,7 +165,7 @@ class Weapon extends ShipSystem
     public int $parentId = -1;
 	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
 	public bool $revealAfterPreFire = false; //If true, hidetarget reveals fire-order target info to opponents in phases 3/4 (after PreFire resolution at end of phase 5).
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public array $firingModes = array(1 => "Standard"); //just a convenient name for firing mode
     public int $modeLetters = 1;//Default to show only first letter of alt firing modes.  Up to 3 letter looks ok.
 	public array $modeLettersArray = array();    
@@ -979,7 +979,7 @@ class Weapon extends ShipSystem
     }
 	
 	/*mode of fire used - needed to determine whether fire can be sustained*/
-    public function firedUsingMode(int|float $turn)
+    public function firedUsingMode(int|float $turn): int|string|bool|null
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {

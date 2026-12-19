@@ -19,7 +19,7 @@
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -64,7 +64,7 @@
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -109,7 +109,7 @@
         public int|float $rangePenalty = 0.5; //-1 / 2 hexes
         public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -154,7 +154,7 @@
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -200,7 +200,7 @@
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -247,7 +247,7 @@
         public int|float $rangePenalty = 0.66; //-2 / 3 hexes
         public array $fireControl = array(-2, 2, 3); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -293,7 +293,7 @@
         public int|float $rangePenalty = 1; //-1 / hex
         public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -339,7 +339,7 @@
         public int|float $rangePenalty = 1; //-1 / hex
         public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -386,7 +386,7 @@
         public int|float $rangePenalty = 1; //-1 / hex
         public array $fireControl = array(0, 2, 2); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -432,7 +432,7 @@
         public int|float $rangePenalty = 2; //-2 / hex
         public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
 
-		public $firingMode = "Standard";
+		public int|string|null $firingMode = "Standard";
         public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Laser";
         public bool $uninterceptable = true; // This is a laser
@@ -480,7 +480,7 @@ class CWConcussionMissile extends Torpedo{
 	    
 	public int $priority = 7; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -523,7 +523,7 @@ class CWProtonTorpedo extends Torpedo{
 	    
 	public int $priority = 7; //Standard weapon
 	    
-	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public int|string|null $firingMode = 'Ballistic'; //firing mode - just a name essentially
 	public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 	 
@@ -893,7 +893,7 @@ class CWFighterTorpedoLauncher extends FighterMissileRack
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Standard";
@@ -954,7 +954,7 @@ class CWFighterProtonLauncher extends FighterMissileRack
     public int|float|null $loadingtime = 1;
     public ?string $iconPath = "fighterTorpedo.png";
     public int|float $rangeMod = 0;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int|float|array $maxAmount = 0;
     protected int $distanceRangeMod = 0;
 	public string $weaponClass = "Standard";

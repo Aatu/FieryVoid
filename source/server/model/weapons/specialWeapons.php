@@ -1813,7 +1813,7 @@ class SurgeCannon extends Raking{
 	
         public int $priority = 8;
         public array $priorityArray = array(1=>9, 2=>8, 3=>8, 4=>7, 5=>7); //weakest mode should go late, more powerful modes early (for Raking weapon)
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
             public array $firingModes = array(
                 1 => "Single",
                 2 => "2combined",
@@ -2032,7 +2032,7 @@ class SurgeLaser extends Raking{
         
 	public int $priority = 3; //technically it's Raking weapon, but so light it's essentially light Standard
 	public array $priorityArray = array(1=>3, 2=>8); //...but Combined shot is much nastier, light Raking all right
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "Rapid",
 		2 => "Combined",
@@ -4956,7 +4956,7 @@ class ParticleConcentrator extends Raking{
 	
         public int $priority = 8;
         public array $priorityArray = array(1=>8, 2=>7, 3=>7, 4=>7, 5=>7); //weakest mode is light Raking weapon, heavier ones are heavy raking weapons
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
             public array $firingModes = array(
                 1 => "Single",
                 2 => "2combined",
@@ -5274,7 +5274,7 @@ class VorlonDischargeGun extends Weapon{
 	
 	public int $priority = 8; //light Raking weapon - even highest damaging mode falls into this category (borderline)
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "2 Power",
 		2 => "4 Power",
@@ -5469,7 +5469,7 @@ class VorlonDischargePulsar extends Weapon{
 	
 	public int $priority = 5; 
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1xPower",
 		2 => "2xPower",
@@ -5658,7 +5658,7 @@ class VorlonLightningCannon extends Weapon{
 		6 => 2
 	);
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1-Prong",
 		2 => "2-Prongs",
@@ -5944,7 +5944,7 @@ class VorlonLightningGun extends Weapon{
 	public bool $uninterceptable = true; //Lightning Cannon is uninterceptable
 	public int|float $intercept = 4; //intercept rating -4
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1Prong",
 		2 => "2Prongs",
@@ -6285,7 +6285,7 @@ class VorlonLightningGun2 extends Weapon{
 		private int|float|string|null $pairing = null;	//Which lightning gun is it paired with?	
 		private ?ShipSystem $mirror= null;
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1Prong",
 		2 => "2Prongs",
@@ -6575,7 +6575,7 @@ class VorlonLightningGunSplit extends Weapon{
 	//Protected on Weapon and not published by the base stripForJson - see stripForJson below.
 	protected bool $multiModeSplit = true;
 
-	public $firingMode = 1;
+	public int|string|null $firingMode = 1;
 	public array $firingModes = array(
 		1 => "1Prong",
 		2 => "2Prongs",
@@ -7038,7 +7038,7 @@ class VorlonDischargeCannon extends Weapon{
 	public int $priority = 8; //light Raking weapon in lightest mode - heavier modes are definitely heavy Raking
 	public array $priorityArray = array(1=>8, 2=>7, 3=>7);
 	
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
 	public array $firingModes = array(
 		1 => "1xPower",
 		2 => "2xPower",
@@ -7861,7 +7861,7 @@ class PsionicConcentrator extends Weapon{
     public int $priority = 4;
     public array $priorityArray = array(1=>4, 2=>5, 3=>7, 4=>4, 5=>5);
 
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
             public array $firingModes = array(
                 1 => "Quad",
                 2 => "Double",
@@ -8009,7 +8009,7 @@ class PsionicConcentratorLight extends Weapon{
     public int $priority = 4;
     public array $priorityArray = array(1=>4, 2=>5);
 
-	public $firingMode = 1;	
+	public int|string|null $firingMode = 1;	
             public array $firingModes = array(
                 1 => "Single",
                 2 => "Double"              
@@ -8961,7 +8961,7 @@ class PulsarMine extends Weapon{
     public ?string $iconPath = "PulsarMine.png";    
 	
     public int|float $range = 2;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int $priorityAF = 1;
     public int|float|null $loadingtime = 1;
 	public bool $autoFireOnly = true; //this weapon cannot be fired by player
@@ -10517,7 +10517,7 @@ class SecondSight extends Weapon{
     public ?string $iconPath = "SecondSight.png";    
 	
     public int|float $range = 100;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int $priorityAF = 1;
     public int|float|null $loadingtime = 2;
 	public bool $hextarget = true;
@@ -10692,7 +10692,7 @@ class ThoughtWave extends Plasma{
 
 	public bool $ballistic = true;	
     public int|float $range = 100;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int $priority = 7;
     public int|float|null $loadingtime = 3;
 	public bool $hextarget = true;
@@ -10920,7 +10920,7 @@ class PlanetCrackerBeam extends Weapon{
     public ?string $iconPath = "PlanetCrackerBeam.png";    
 	
     public int|float $range = 4;
-    public $firingMode = 1;
+    public int|string|null $firingMode = 1;
     public int $priorityAF = 1;
     public int|float|null $loadingtime = 1000;
 	//public $hextarget = true;
@@ -13195,7 +13195,7 @@ class LightningArray extends Weapon {
        so that the grouping question is asked by NAME everywhere - the wide beam is a separate,
        orthogonal choice, and the two were briefly modelled as four firing modes (2026-09-06) with
        exactly the confusion that invites. A future third grouping mode adds itself here. */
-    public static function isSingleShotMode($mode): bool{
+    public static function isSingleShotMode(int|string|null $mode): bool{
         return ((int)$mode) === self::MODE_SINGLE;
     }
 
@@ -14699,7 +14699,7 @@ class MedLightningArrayFtr extends Weapon {
     const MODE_THREE = 1;
     const MODE_SIX   = 2;
 
-    public $firingMode  = 1;
+    public int|string|null $firingMode  = 1;
     public array $firingModes = array(1 => "3-Probes", 2 => "6-Probes");
 
     /* Craft that must declare together, at the same target and in the same mode, to form one shot
@@ -14757,7 +14757,7 @@ class MedLightningArrayFtr extends Weapon {
 
     /* Craft needed to form one shot in $mode. Falls back to the 3-probe requirement rather than to 1,
        so an unknown mode can never be made to fire a group of one. */
-    public static function craftRequired($mode): int{
+    public static function craftRequired(int|string|null $mode): int{
         $mode = (int)$mode;
         $table = self::CRAFT_REQUIRED;
         return isset($table[$mode]) ? $table[$mode] : $table[self::MODE_THREE];
@@ -14773,7 +14773,7 @@ class MedLightningArrayFtr extends Weapon {
 
     /* ---------------------------------------------------------------- damage */
 
-    protected function getProfile($mode): array{
+    protected function getProfile(int|string|null $mode): array{
         $mode = (int)$mode;
         return isset($this->damageProfile[$mode])
              ? $this->damageProfile[$mode]

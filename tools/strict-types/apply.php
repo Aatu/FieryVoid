@@ -403,6 +403,7 @@ if (getenv('ST_MEM')) fwrite(STDERR, sprintf("pass %d: %d MB, %d sure ids, %d su
 if (getenv('ST_MEM') && $pass === 0) { $c = array_map('count', $static->sure); arsort($c); foreach (array_slice($c, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); $ws = []; foreach ($static->sure as $l) foreach ($l as [, $w]) $ws[$w] = ($ws[$w] ?? 0) + 1; arsort($ws); foreach (array_slice($ws, 0, 8, true) as $i => $n) fwrite(STDERR, "  $n $i\n"); }
 /* What the code shows for sure joins the evidence where there is evidence already (never creates it): a `return
    round(..)` or an argument `$x / 2` makes the member int|float; a property's assigned kinds likewise. */
+if ($why = getenv('ST_WHY')) { foreach ([$static->sure, $static->sureStar] as $tbl) foreach ($tbl as $id => $list) if (stripos($id, $why) !== false) foreach ($list as [$kinds, $w]) fwrite(STDERR, "why $id: " . implode(',', array_keys($kinds)) . " at $w\n"); } // ST_WHY=<id part>: the static sites joined into that evidence
 foreach ($static->sure as $id => $list) {
     preg_match('/^(.*)#(r|p(\d+))$/', $id, $mm);
     if (!isset($fev[$mm[1]])) continue;

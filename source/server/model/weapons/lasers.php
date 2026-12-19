@@ -1860,7 +1860,7 @@ class PhotonicPrismBeam extends Weapon {
 
 	public int|float|null $loadingtime = 2; //always 2 turns, all modes
 
-	public $firingMode = 1;
+	public int|string|null $firingMode = 1;
 	public array $firingModes = array(
 		1 => "Split",    //1 PPB, 3 independent shots
 		2 => "1 PPB",   //1 PPB, 1 combined shot

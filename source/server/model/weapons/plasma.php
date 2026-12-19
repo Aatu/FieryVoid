@@ -990,7 +990,7 @@ class PlasmaBlast extends Weapon{
         public array $fireControl = array(100, null, null); // fighters, <mediums, <capitals; just so the weapon is targetable
 //		public $intercept = 2; //intercept rating -2	    
 	    
-		public $firingMode = 'AoE'; //firing mode - just a name essentially
+		public int|string|null $firingMode = 'AoE'; //firing mode - just a name essentially
 		public string $damageType = "Flash"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
     	public string $weaponClass = "Plasma"; //not important really
 	 
@@ -1208,7 +1208,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 		
 	public array $weaponClassArray = array(1=>'Plasma', 2=>'Plasma');
 	public array $damageTypeArray = array(1=>'Plasma', 2=>'Plasma'); //indicates that this weapon does Plasma damage in Offensive mode    	
-    public $firingMode = "Defensive";
+    public int|string|null $firingMode = "Defensive";
         
     public array $firingModes = array(
             1 => "Defensive Plasma Web",
@@ -1821,7 +1821,7 @@ class HyperplasmaCutter extends Weapon{
 	public int|float $rangePenalty = 0.33;
 	public array $fireControl = array(6, 6, 6);
 
-	public $firingMode = 1;
+	public int|string|null $firingMode = 1;
 	public array $firingModes = array(
 		1 => "Normal",
 		2 => "Sustained",

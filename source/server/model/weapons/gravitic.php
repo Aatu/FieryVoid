@@ -2107,7 +2107,7 @@ class MedAntigravityBeam extends Gravitic{
 		public string $weaponClass = "Gravitic";
 		public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
 		public array $firingModes = array( 1 => "Single", 2=> "Dual Beams");
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
         public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
         public array $canSplitShotsArray = array(1=>false, 2=>true );          
 
@@ -2236,7 +2236,7 @@ class AntigravityBeam extends Gravitic{
 		public string $weaponClass = "Gravitic";
 		public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
 		public array $firingModes = array( 1 => "Single", 2=> "Triple Beams");
-		public $firingMode = 1;
+		public int|string|null $firingMode = 1;
         public bool $canSplitShots = false; //Allows Firing Mode 3 to split shots.
         public array $canSplitShotsArray = array(1=>false, 2=>true );          
 
