@@ -1146,10 +1146,24 @@ class GravityNet extends Weapon implements SpecialAbility{
                 //$id, $type, OffsetCoordinate $position, $xOffset, $yOffset, $speed, $heading, $facing, $pre, $turn, $value, $at_initiative)
                 $gravNetMove = new MovementOrder(null, "prefire", new OffsetCoordinate($xpos, $ypos), 0, 0, $lastMove->speed, $lastMove->heading, $lastMove->facing, false, $gamedata->turn, $graviticOrderID, 0);
 
-                //Add shifted movement order to database and in-memory movement array
-                //so subsequent prefire weapons see the updated position.
-                Manager::insertSingleMovement($gamedata->id, $target->id, $gravNetMove);
-                $target->setMovement($gravNetMove);				
+                //Only ONE Gravity Net may affect a ship per turn: a net that hit earlier and moved it was the best one SO FAR
+                //(the later shots were not rolled yet) - this one supersedes it, so its move REPLACES that one, not adds a second.
+                $earlierKey = GravityNetHandler::earlierNetMoveKey($target, $graviticOrderID, $gamedata);
+                if ($earlierKey !== null) {
+                    $earlierValue = (string)$target->movement[$earlierKey]->value;
+                    Manager::replacePrefireMovement($gamedata->id, $target->id, $gamedata->turn, $earlierValue, $gravNetMove);
+                    $target->movement[$earlierKey] = $gravNetMove;
+                    $earlierOrder = GravityNetHandler::netOrderById($earlierValue, $gamedata);
+                    if ($earlierOrder) {
+                        $earlierOrder->pubnotes = "<br>Superseded by a stronger Gravity Net: only one may move a ship per turn.";
+                        $earlierOrder->updated = true;
+                    }
+                } else {
+                    //Add shifted movement order to database and in-memory movement array
+                    //so subsequent prefire weapons see the updated position.
+                    Manager::insertSingleMovement($gamedata->id, $target->id, $gravNetMove);
+                    $target->setMovement($gravNetMove);
+                }
                 break;
             }
         }         
@@ -1222,6 +1236,31 @@ class GravityNetHandler{
 		}
 		return $nets;
 	}
+
+    /* The key in $target->movement of a move another Gravity Net made this turn (a 'prefire' order whose value is that net's
+       gravitic fire order id), or null. */
+    public static function earlierNetMoveKey(BaseShip $target, int $graviticOrderID, TacGamedata $gamedata): int|string|null{
+        $netOrderIds = array();
+        foreach(self::netsOf($gamedata) as $gravityNet){
+            foreach($gravityNet->fireOrders as $fireOrder){
+                if ($fireOrder->turn == $gamedata->turn && $fireOrder->damageclass == 'gravitic' && $fireOrder->id != $graviticOrderID) $netOrderIds[] = (string)$fireOrder->id;
+            }
+        }
+        foreach($target->movement as $key => $move){
+            if ($move->type == 'prefire' && $move->turn == $gamedata->turn && in_array((string)$move->value, $netOrderIds, true)) return $key;
+        }
+        return null;
+    }
+
+    /* A Gravity Net's fire order this game, by id (null: none). */
+    public static function netOrderById(string $id, TacGamedata $gamedata): ?FireOrder{
+        foreach(self::netsOf($gamedata) as $gravityNet){
+            foreach($gravityNet->fireOrders as $fireOrder){
+                if ((string)$fireOrder->id === $id) return $fireOrder;
+            }
+        }
+        return null;
+    }
 
     public static function getPrimaryGravNetPerTarget($target, $gamedata){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
         $hittingGravNetsOnTarget = self::getHittingGravNetsOnTarget($target, $gamedata); //get all hitting gravity nets on the same target.
