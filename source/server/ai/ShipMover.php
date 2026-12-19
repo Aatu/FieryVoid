@@ -888,9 +888,9 @@ class ShipMover
                 for ($id = 0; $id <= $top; $id++) $assigned[] = isset($row['assignedThrust'][$id]) ? (int)$row['assignedThrust'][$id] : null;
             }
             $entry['assignedThrust'] = $assigned;
-            if (!empty($row['osatTurn'])) { //G3: as the page posts an OSAT's turn (doNormalTurn)
-                $entry['requiredThrust'] = 0;
-                $entry['assignedThrust'] = array(null);
+            if (!empty($row['osatTurn'])) { //G3: as the TS page posts an OSAT's turn (doNormalTurn): no thrust required, none assigned
+                $entry['requiredThrust'] = array(); //the legacy page posted 0 (a number) and [null]; the TS client posts [] and [] (2026-12-19)
+                $entry['assignedThrust'] = array();
             }
             $out[] = $entry;
         }
@@ -1385,8 +1385,8 @@ class ShipMover
         if (!$this->canTurn()) return false;
 
         /* G3 - doNormalTurn of an OSAT (doTurn never asks canTurn for one: the arrows are its gate): facing AND heading one step,
-           requiredThrust 0 (the number - TYPE-ODDITY on the page), assignedThrust [undefined], committed, nothing paid. Held here as
-           an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
+           requiredThrust [] and assignedThrust [] (the TS page; the legacy one posted 0 and [undefined]), committed, nothing paid. Held
+           here as an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
         if ($this->static === 'osat') {
             $last = $this->rows[count($this->rows) - 1];
             $step = $right ? 1 : -1;

@@ -1904,3 +1904,15 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Test: tests/server/endpoints/activeship.php (run by the endpoint suite): 15 shapes, all answered without a TypeError;
   the old expression in its place throws on 9 of them. Same fix on aava-php-base-casts (33f18a14d); the endpoint suite
   passes on both trees.
+
+## Fix: the CPU's OSAT turn posted in the TS client's shape (2026-12-20)
+- ShipMover::rows() posted an OSAT's free turn as the legacy page did: requiredThrust 0 (a number) and assignedThrust
+  [null]. The TS client posts [] and [] (it dropped the 0 because thrust code over the row threw on .slice). The server
+  accepts both (movement validation skips a non-array requirement), and no human client runs thrust code on a CPU OSAT,
+  so nothing broke - but the 0 was stored and any later loop over a stored row's thrust would warn, which this server
+  turns into an exception. The CPU now posts [] and []. The legacy shape still has to be accepted: recorded game
+  game4548-turn5 holds a human's GOD Heavy Satellite turn in it.
+- "Fixing it changes the AI tapes" no longer held: no recorded game has a CPU OSAT turn; nothing was re-recorded.
+- Test: tests/server/endpoints/osatturn.php (run by the endpoint suite; self-contained, as base.sh runs the suite on the
+  pre-typing tree, which has no scenarios): a CPU mover turns a GOD Heavy Satellite (Alpha) right and left and the
+  posted row is checked; the old code posts 0 and [null] and fails it. Same fix on aava-php-base-casts (fe59eef4a).

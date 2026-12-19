@@ -201,6 +201,12 @@ $as = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/actives
 if (!is_array($as)) fail('activeship.php gave no JSON');
 else foreach ($as as $problem) fail($problem);
 
+/* The CPU's OSAT turn posted as the TS client posts it (osatturn.php): requiredThrust [] and assignedThrust []. */
+$count++;
+$ot = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/osatturn.php') . ' 2>&1'), true);
+if (!is_array($ot)) fail('osatturn.php gave no JSON');
+else foreach ($ot as $problem) fail($problem);
+
 /* Game B: player1 against a CPU slot - buy, auto-compose the CPU fleet, then whole turns through gamedata.php. */
 $gb = createGame($p1, 'EP cpu ' . date('His'), true);
 $turnsWanted = (int)(getenv('FV_EP_TURNS') ?: 2);

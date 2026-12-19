@@ -11,8 +11,6 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 
 
 ## Server robustness
-- **AI ShipMover** `rows()` posts `requiredThrust: 0` for OSAT turns, copied from the legacy page; the TS client posts
-  `[]`. Fixing it changes the AI tapes. (wire batch)
 - **Trek shields' `doProtect`** returns 0 when cloaked, and `ShipSystem::assignDamageReturnOverkill` then reads
   `['dmg']` / `['armor']` from that int. Probably unreachable: a cloaked shield's `doesProtectFromDamage` returns 0,
   so it is never chosen. (batch 29)
