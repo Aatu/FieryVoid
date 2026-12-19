@@ -1817,3 +1817,10 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - No saved game can hold these craft (they never serialized), so the renumbering breaks nothing.
 - Tests: the gamedata suite had stored the throw as the three classes' expected error; it now records their game JSON.
   The classes snapshots gain the ram's ID. Same fix on aava-php-base-casts (8f9be2a3e).
+
+## Not a bug: TrekShieldProjection `$toReplenish` (2026-12-19)
+- Batch 29 listed `$toReplenish` as possibly undefined in TrekShieldProjection::criticalPhaseEffects. It is set to 0
+  at the top of the method (since the class was written, 2021), in the Kelly variant too: the note misread it.
+- New scenario hooks/trek-shield-no-projectors (a Vulcan Shran with every projector destroyed, under fire) pins the
+  case down: no error, and the projections do not regenerate (18 regeneration rows over the 6 seeds of trek-shield,
+  0 here); the shield does not fall either (that branch is commented out on purpose).

@@ -51,6 +51,11 @@ return [
     'sub-reactor-destroyed' => scHook('CircasianTaryn', 'SubReactorUniversal', scHurt('SubReactorUniversal'), false),
     'thirdspace-shield' => scHook('ThirdspaceCarrier', 'ThirdspaceShieldGenerator'),
     'trek-shield' => scHook('VulcanShran', 'TrekShieldProjector'),
+    /* Every projector destroyed earlier: the projections take fire but none regenerates at the end of the turn
+       (TrekShieldProjection::criticalPhaseEffects with no active projector - the shield does not fall either). */
+    'trek-shield-no-projectors' => scHook('VulcanShran', 'TrekShieldProjection', function ($gd, $t) {
+        foreach (scAllSystems($t) as $s) if ($s instanceof TrekShieldProjector) scDamage($gd, $t, $s, 1, true);
+    }),
     'em-shield' => scHook('Pelta', 'EMShield'),
     'coop-structure-repair' => scHook('triadLesserTriumviron', null, fn($gd, $t) => scDamage($gd, $t, $t->getStructureSystem(0), 1, false, 6)),
     /* Cooperative repair: the Triad (unit1) undamaged, friends in range with damaged structure (an Omega, a flight

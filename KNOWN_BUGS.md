@@ -5,8 +5,6 @@ conversion, which keeps behaviour identical. Each line says where it is and how 
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
 ## Gameplay (players could notice)
-- **TrekShieldProjection::criticalPhaseEffects** uses `$toReplenish`, which is set only when a projector is active, so
-  it can be undefined. (batch 29)
 - **ShuttleIpsha** is missing from `HangarOps::$factionShuttleMap`. (classes suite)
 
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
