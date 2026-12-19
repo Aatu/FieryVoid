@@ -532,10 +532,21 @@ final class StAssign
         return null;
     }
 
+    /** Sure mode (batch 33): as mayFloat, and a part that may be null makes the result possibly null too (a ternary or
+        `??` with a null arm, a local with a null assignment or a nullable param; ST_MAYNULL_CALLS=1 adds an own call
+        returning ?T): a null is what breaks a non-nullable parameter. Opt-in (ST_MAYNULL=1) until the widening it asks
+        for is applied: 716 params / 19 returns (with calls 1,139 / 42) against /tmp/fvtypes33 (batch 33). */
+    private static function maybe(?array ...$parts): ?array
+    {
+        $out = self::mayFloat(...$parts) ?? [];
+        if (getenv('ST_MAYNULL')) foreach ($parts as $p) if ($p !== null && isset($p['null'])) $out['null'] = 1;
+        return $out ?: null;
+    }
+
     private function sureUnion(?array $a, ?array $b, bool $sure): ?array
     {
         $u = $this->union($a, $b);
-        return $u === null && $sure ? self::mayFloat($a, $b) : $u;
+        return $u === null && $sure ? self::maybe($a, $b) : $u;
     }
 
     /** Kinds of arithmetic on two kind sets ($sure: unknown operands give unknown, not int|float). */
@@ -623,7 +634,7 @@ final class StAssign
         if ($e instanceof Expr\Match_) {
             $out = []; $unknown = false;
             foreach ($e->arms as $arm) { $x = $k($arm->body); if ($x === null) { if (!$sure) return null; $unknown = true; continue; } $out += $x; }
-            if ($unknown) return self::mayFloat($out);
+            if ($unknown) return self::maybe($out);
             return $out;
         }
         if ($e instanceof Expr\Assign || $e instanceof Expr\AssignRef) return $k($e->expr);
@@ -678,6 +689,7 @@ final class StAssign
             if (!$targets) return null;
             $out = [];
             $mayFloat = false; // sure mode: some target may return a float
+            $mayNull = false; // sure mode: some target may return null
             foreach ($targets as $t) {
                 if ($t[0] === 'internal') {
                     $rt = $t[1]->getReturnType();
@@ -696,6 +708,7 @@ final class StAssign
                     elseif ($lc === null && $t[1]->returnType !== null) $x = $this->kindsOfType(self::typeText($t[1]->returnType));
                     else $x = $this->fev[$t[2]]['return'] ?? null;
                     if ($x !== null && isset($x['float'])) $mayFloat = true;
+                    if ($x !== null && isset($x['null']) && getenv('ST_MAYNULL_CALLS')) $mayNull = true; // batch 33: a ?T return (off: 1,139 params, mostly getShipById-style lookups the callers check; see findings)
                     continue;
                 } else {
                     $lc = $t[3] ?? null;
@@ -707,7 +720,7 @@ final class StAssign
                 if ($x === null) return null;
                 $out += $x;
             }
-            if ($mayFloat) return ['int' => 1, 'float' => 1];
+            if ($mayFloat || $mayNull) return ($mayFloat ? ['int' => 1, 'float' => 1] : []) + ($mayNull ? ['null' => 1] : []);
             if ($sure && !$out) return null;
             if ($e instanceof Expr\NullsafeMethodCall) $out['null'] = 1;
             return $out;
@@ -1262,7 +1275,7 @@ final class StAssign
         // a variable passed to a by-reference parameter of a built-in (preg_match's $m, ...) can take anything
         if ($ok) $ok = !$this->passedByRef($fn, $name, $sure);
         $res = $ok && !$unk && $out ? $out : null;
-        if ($res === null && $sure) $res = self::mayFloat($out); // some assignment may give a float, others unknown
+        if ($res === null && $sure) $res = self::maybe($out); // some assignment may give a float or null, others unknown
         $this->fnCtx[$id] = $res;
         return $res;
     }

@@ -319,5 +319,17 @@
    "r": null
   },
   "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the caller passes the officer id string from the offer list"
+ },
+ "ai/AIView.php AIView::boardWork": {
+  "entry": {
+   "e": "TypeError: AIView::boardWork(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 33 (smoke evidence): made-up array $target; the only caller (AIView, the shot loop) passes the target unit"
+ },
+ "handlers/EdfNetLinks.php EdfNetLinks::walk": {
+  "entry": {
+   "e": "TypeError: EdfNetLinks::walk(): Argument #1 ($current) must be of type OffsetCoordinate, float given"
+  },
+  "why": "batch 33 (smoke evidence): made-up float $current; corridorCandidates and walk itself pass hexes (OffsetCoordinate)"
  }
 }

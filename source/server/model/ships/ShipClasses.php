@@ -1902,7 +1902,7 @@ class BaseShip {
 	}
 
 	//one OffSaved note (Officers::scavengerSave), or the save just spent in this request: the earliest turn wins
-	public function recordOfficerSave($officerId, $turn): void{
+	public function recordOfficerSave(string $officerId, int $turn): void{
 		$officerId = (string)$officerId;
 		$turn = (int)$turn;
 		if (!isset($this->officerSaves[$officerId]) || $turn < $this->officerSaves[$officerId]){

@@ -1,6 +1,18 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 32): start here
+## Next (after batch 33): start here
+Batch 33 measured the possible-null rule (assign.php, opt-in ST_MAYNULL=1: 716 params / 19 returns to widen; with
+ST_MAYNULL_CALLS=1 1,139 / 42), fixed the smoke lobby (human slots 50,000 points) and applied smoke games 24-47
+(+46 params, +18 returns). Counts in STRICT_TYPES_FINDINGS.md batch 33.
+- 0. Apply the null widening: `ST_MAYNULL=1` on every --check / --strip / apply run of the loop (collect /tmp/fvtypes
+  first: suites + FV_COLLECT_SMOKE games 0-47 keep the smoke types), strip + re-apply until 0, the touch accept work,
+  then make ST_MAYNULL the default (flip the getenv in maybe()). Hand types on ST_SKIP that it flags: widen by hand.
+  Then decide ST_MAYNULL_CALLS (the extra ~420 params are lookups the callers check: probably on).
+- 0a. More smoke evidence (games 48+), each round with a held-out uninstrumented round on different numbers.
+- 0b. Retype ShipSystem::$individualNotesTransfer and HyachComputer::$allocatedBFCP (stripped: unknown write sites
+  ShipPayload.php:319, baseSystems.php:13291): SITE_HINTS.
+
+## Next (after batch 32)
 Batch 32 fixed the 8 --check contradictions (3 FireOrder::$firingMode SITE_HINTS; item 33 done: the $firingMode
 families int|string|null), added smoke games to collect.sh (FV_COLLECT_SMOKE) and typed ~350 params / 70 returns from
 24 games, the private getBoostLevel pairs (C, first part). Counts in STRICT_TYPES_FINDINGS.md batch 32.

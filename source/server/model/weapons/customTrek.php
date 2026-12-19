@@ -4622,7 +4622,7 @@ class TrekPhotonTorpMultiKelly extends Torpedo{
 		}
 
       
-        public function firedOnTurn(int|float|null $turn){  
+        public function firedOnTurn(int|float|null $turn): int|float{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){

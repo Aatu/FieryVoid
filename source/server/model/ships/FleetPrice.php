@@ -416,7 +416,7 @@ class FleetPrice
 
     /* A client's own string (a posted enhancement id) as a refusal quotes it: the text goes into the page and the error log, so letters,
        digits, _ and - only, 24 at most (OrderGuard's word() rule). */
-    private static function word($text): string
+    private static function word(string $text): string
     {
         $word = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string)$text), 0, 24);
         return ($word === '') ? '?' : $word;

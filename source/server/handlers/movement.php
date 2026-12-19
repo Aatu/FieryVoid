@@ -1309,7 +1309,7 @@
 
 		/* Did the flight order an Expert Evader's Evade this turn - the Firing phase's 'evade' row (client movement.js
 		   doEvade). Officers::applyEvader and evaderDamageReduction ask it. */
-		public static function hasEvaded($ship, $turn): bool{
+		public static function hasEvaded(BaseShip $ship, int|float|null $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->type == "evade" && $move->turn == $turn) return true;

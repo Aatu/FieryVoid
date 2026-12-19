@@ -1290,7 +1290,7 @@ class FireDecider
     /* A Shredder's attacks on $target as ONE volley entry (W8): its attack shot (AIView::shredderShot) with the die of how many the engine
        makes (AIView::shredderDie) - volleyValue rolls it. At a flight each attack is CALLED at a craft (prepareShredderOrders):
        'calledCraft' gives InterceptModel's orders a called id (getBestInterception weighs a called shot 1.1). Null for no chance. */
-    private static function shredEntry(AIView $view, array $gun, $target): ?array
+    private static function shredEntry(AIView $view, array $gun, BaseShip $target): ?array
     {
         $shot = $view->shredderShot($gun['unit'], $gun['weapon'], $target);
         if ($shot === null) return null;
@@ -1303,7 +1303,7 @@ class FireDecider
     }
 
     //What a Shredder's attacks add to $target's volley, interception counted, over their die (W8); null when none can hit.
-    private static function shredAdds(InterceptModel $model, AIView $view, array $volley, $target, array $gun)
+    private static function shredAdds(InterceptModel $model, AIView $view, array $volley, BaseShip $target, array $gun): int|float|null
     {
         $entry = self::shredEntry($view, $gun, $target);
         if ($entry === null) return null;

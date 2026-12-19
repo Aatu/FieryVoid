@@ -85,7 +85,7 @@ class BoardingRules
     /* The SERVER's refusal (Marines::isAttachBlocked - its occupancy counts hasAttached; approved orders of a resolution pass only exist
        during Firing), or null. $location null (a tie: the server rolls among the sections that contain the bearing): refused when ANY of
        them is - the bot never gambles a contingent on the roll. */
-    public static function blockedReason(BaseShip $target, TacGamedata $g, BaseShip $shooter, ?int $location)
+    public static function blockedReason(BaseShip $target, TacGamedata $g, BaseShip $shooter, ?int $location): ?string
     {
         if ($location !== null) {
             $reason = '';

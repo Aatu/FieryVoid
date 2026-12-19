@@ -186,7 +186,7 @@ class ShipSystem {
     protected ?BaseShip $unit = null; //unit on which system is mounted
 	
 	protected array $individualNotes = array();
-	public string|bool|array $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
+	public $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 

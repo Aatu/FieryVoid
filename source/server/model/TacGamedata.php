@@ -2821,7 +2821,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
       resulting Jump Point markers give opponents a turn of warning; see BaseShip::getTurnPlaced.
       Bases/OSATs/Terrain in the slot still force a turn-1 deployment, exactly as above - they
       have to be placed manually before anything else happens.*/
-    public function getMinTurnPlacedSlot($slotid, $depavailable): ?int {
+    public function getMinTurnPlacedSlot(?int $slotid, ?int $depavailable): ?int {
         $minTurnDeploy = $this->getMinTurnDeployedSlot($slotid, $depavailable);
         return ($minTurnDeploy > 1) ? ($minTurnDeploy - 1) : $minTurnDeploy;
     }

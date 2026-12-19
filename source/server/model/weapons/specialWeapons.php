@@ -14436,7 +14436,7 @@ class SensorChargeTransceiver extends Weapon {
      * per-class static bundle rather than the poll payload, so the client would go on reading 3 -
      * the Stage 7 trap. $turnsloaded IS published per instance by Weapon::stripForJson, so filling
      * it is visible for free. */
-    public function calculateLoading(TacGamedata $gamedata){
+    public function calculateLoading(TacGamedata $gamedata): WeaponLoading{
         /* ⚠️⚠️ ASKED BEFORE THE PARENT RUNS, and that ordering is load-bearing.
            parent::calculateLoading's phase -1 branch calls setLoading(), which writes
            $turnsloaded back to 0 for a weapon that fired - and isReadyToFire() inside

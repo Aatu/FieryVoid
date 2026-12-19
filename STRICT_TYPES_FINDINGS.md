@@ -992,3 +992,38 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   `php -l` clean, `--check` 0 (static rule 0) against /tmp/fvtypes32b, touchcheck 0 over 1,810 of 1,856,
   comments.php unchanged from HEAD (the 4 hand-edit entries), wire no new groups (3 / 12), static ship generation
   (to /tmp) 92 files, no warnings; smoke 0+48 after the BoardingDecider fix: games 12 and 26 replayed clean.
+
+## Batch 33: the possible-null rule (measured, opt-in), the smoke lobby fix, smoke games 24-47 as evidence
+
+- Possible null at a call site (batch 32's BoardingDecider gap): assign.php `maybe()` makes the narrow rule's sure kinds
+  carry a null that MAY come (a ternary / `??` / match with a null arm and an unknown arm, a local or param with a null
+  assignment or a nullable type next to unknown writes; `ST_MAYNULL_CALLS=1` adds an own call returning ?T), as batch
+  19's mayFloat does for floats. Measured `--check` against /tmp/fvtypes33: with it, 716 params and 19 returns would
+  widen to nullable (with the ?T calls: 1,139 params / 42 returns; those are mostly `getShipById`-style lookups whose
+  callers check, e.g. AIView::hasMoved / healthLeft p0). The widening is too large for one batch's strip / re-apply
+  loop in the time box, so the rule is OPT-IN (`ST_MAYNULL=1`) for now: `--check` stays 0 without it. Samples it
+  flags: Weapon::getSystemArmourAdaptive / getSystemArmourBase p2 TacGamedata (getSystemArmourComplete passes its
+  `?TacGamedata`), the asteroid / moon constructors' `$slot` p3 (BuyingGamePhase), Weapon::notActuallyHexTargeted p0,
+  the plasma bolters' getDamageMod return (int|float|null), AISeats::seat / AIConfig::seatLevel returns.
+- Smoke lobby fix (the user's idea): smoke.php's human slots get a 50,000-point limit (the largest refused random
+  fleet in the earlier rounds was 45,750: a single kirishiacCitadel at 30,000 or a 6-craft flight); the fleets are
+  still built for the drawn points (same composer / picker calls, same RNG draws), so fleet sizes are unchanged; the
+  CPU slot keeps the drawn points (autoComposeCpuSlot composes to the slot's limit).
+- Evidence: collect.sh with FV_COLLECT_SMOKE=24 FV_COLLECT_SMOKE_FIRST=24 into /tmp/fvtypes33 (the evidence games were
+  played with an interim fleet-trimming fix, since replaced by the slot limit): 24 games, all ACTIVE (none in the lobby),
+  10,025 functions with evidence. Apply runs to 0 + passthrough (2 params) + consensus / ctor-forward (0): +46
+  params, +18 returns. `--check` needed 2 strips (static rule, unknown write sites): ShipSystem::$individualNotesTransfer
+  (ShipPayload.php:319) and HyachComputer::$allocatedBFCP (baseSystems.php:13291): both now untyped (+2 properties).
+- Touch: 2 made-up arguments now TypeErrors, accepted ("batch 33"): AIView::boardWork p2 (array; boardShot passes the
+  unit), EdfNetLinks::walk p0 (float; corridorCandidates and walk pass hexes).
+- Held-out uninstrumented smoke round 200+48 (6 jobs): 48 games, 0 in the lobby (42 ACTIVE, 6 FINISHED; the batch-32
+  rounds had 8-12 of 48 stuck as too expensive), 0 typing errors; avg 3.63 units a fleet (batch 32's 0+48: 3.47, other
+  game numbers). Only the known intermittent validateExtendedTurn tripwire (game 200, KNOWN_BUGS batch 32).
+- KNOWN_BUGS: nothing new.
+- Counts (`scripts/untyped-count.php --all`): untyped params 1,676 -> 1,630 (94.0% -> 94.1%), missing returns 497 -> 479
+  (94.0% -> 94.2% of those that can take one), untyped properties 486 -> 488 (96.4%); mixed unchanged (11 / 19);
+  strict files 2,863 of 2,904.
+- Gates: five suites green (touch: 2 accepted, all match), ai-driver 0 not ok, `php -l` clean, `--check` 0 (static
+  rule 0) against /tmp/fvtypes33, touchcheck 0 over 1,808 of 1,856, comments.php unchanged from HEAD, wire no new
+  groups (3 / 12), static ship generation (to /tmp) 92 files, no warnings, held-out smoke 0 typing errors.
+- Time: about 35 minutes (the 24-game collect ~13 min, the held-out round ~7 min).

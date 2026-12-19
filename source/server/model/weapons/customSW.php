@@ -73,7 +73,7 @@ class SWRayShield extends Shield implements DefensiveSystem{
 		$this->data["Special"] .= "<br>Can be boosted.";
 	}
 	  
-        private function getBoostLevel(int|float|null $turn){
+        private function getBoostLevel(int|float|null $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn) continue;

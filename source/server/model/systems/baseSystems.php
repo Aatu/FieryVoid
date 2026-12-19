@@ -7930,7 +7930,7 @@ class JumpEngine extends Weapon{
      * 5 hexes away (not 4 hexes)" - $range + $range, after the Jump Accelerator's +2 if there is one (4 -> 5,
      * 6 -> 7). Like the Accelerator's, the extra hex also lengthens the hold distance getVortexClosureReason
      * measures. Once per load: a second call changes nothing. */
-    public function applyJumpOfficer($range): void
+    public function applyJumpOfficer(int $range): void
     {
         if ($this->jumpOfficer) return;
         $this->jumpOfficer = true;
@@ -13122,7 +13122,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	public int $BFCPpertype = 2;//No category can be more than 2!
 	public string $currClass = '';//for front end.
 	
-	public string|bool|array $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
+	public $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
     
 	/* OFFICERS_PLAN.md Stage 26 - the FIRING-PHASE allocation: one point an Expert Software Engineer lets the player hold back from
 	   Initial Orders, or every point while a Computer Specialist is used (its own rules: "+1 point ... reshuffled to any desired values
@@ -14861,7 +14861,7 @@ class SelfRepair extends ShipSystem{
 		(CnC + OSATCnC/ProtectedCnC/ThirdspaceCnC/PakmaraCnC/FlagBridge/ShadowPilot);
 		SecondaryCnC is a damage-soak proxy, not the command system, so it is excluded.
 		Mirrored client-side in SelfRepairList.getEffectiveCriticalRepairCost. */
-	public static function getEffectiveCriticalRepairCost($critDmg, $system){
+	public static function getEffectiveCriticalRepairCost(Critical $critDmg, ShipSystem $system): int{
 		if ($system instanceof CnC) return 4;
 		return $critDmg->repairCost;
 	}
@@ -17061,7 +17061,7 @@ class MindriderHangar extends ShipSystem{
 		}	
 		
 		//args for Jammer ability are array("shooter", "target")
-		public function getSpecialAbilityValue(?array $args)
+		public function getSpecialAbilityValue(?array $args): int
 		{
 			$ship = $this->getUnit();
 			if($ship instanceof FighterFlight){

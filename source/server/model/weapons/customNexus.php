@@ -1444,7 +1444,7 @@ class NexusPlasmaCharge extends Weapon {
 			return $this->loadingtime;
         }
 
-        public function getTurnsloaded(){
+        public function getTurnsloaded(): ?int{
 			return $this->turnsloaded;
         }        
 

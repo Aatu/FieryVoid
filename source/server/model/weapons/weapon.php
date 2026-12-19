@@ -1586,7 +1586,7 @@ public function getFullStartLoading(): WeaponLoading
 
     /* The two weapon classes the field is "especially disruptive" to, and only for young and
        middleborn races - an advanced race's plasma is not affected. */
-    protected function isEdfDisruptedClass($shooter): bool
+    protected function isEdfDisruptedClass(BaseShip $shooter): bool
     {
         if (!$shooter || !isset($shooter->factionAge) || $shooter->factionAge >= 3) return false;
         return ($this->weaponClass == 'Plasma' || $this->weaponClass == 'Antimatter');

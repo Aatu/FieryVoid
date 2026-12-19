@@ -2807,7 +2807,7 @@ class Officers{
 	   the flag this sets, which exists only while he serves on this load's turn. JumpEngine::stripForJson
 	   publishes the range and the tooltip to every viewer (a displayed stat is public, user ruling
 	   2026-10-10), and the cap goes out as vortexMaxTurns while a jump point stands. */
-	private static function applyJumpOfficer($ship, $entry, $turn): void{
+	private static function applyJumpOfficer(BaseShip $ship, array $entry, int $turn): void{
 		$engine = $ship->getSystemById($entry['post']);
 		if ($engine instanceof JumpEngine) $engine->applyJumpOfficer(self::JUMP_RANGE);
 	}
@@ -2840,7 +2840,7 @@ class Officers{
 	   (JS), which is keyed by each class's $name - officersHarness compares the two over every laser in the statics. */
 	private static $laserClassBonus = array('SpinalLaser' => 3, 'BlastLaser' => 2, 'ImprovedBlastLaser' => 2, 'LtBlastLaser' => 2);
 
-	public static function laserFlatBonus(ShipSystem $weapon){
+	public static function laserFlatBonus(ShipSystem $weapon): int{
 		foreach (self::$laserClassBonus as $class => $bonus){
 			if ($weapon instanceof $class) return $bonus;
 		}
@@ -3341,7 +3341,7 @@ class Officers{
 	   ballistic weapon and 3 against anything else, and against each the best ELINT covering the unit wins. Fractions are kept, as the
 	   quarter keeps them (user ruling 2026-10-20: 10 points give 3.33). Asked for a ballistic shot only, behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.ballisticBlanket (JS), which reads the `blanketBallistic` addForJson publishes. */
-	public static function ballisticBlanket(BaseShip $elint, $blanket){
+	public static function ballisticBlanket(BaseShip $elint, int|float $blanket): int|float{
 		if (!self::isActive($elint, 'OFF_ELINT')) return $blanket;
 		return $blanket * 4 / self::ELINT_BLANKET_BALLISTIC;
 	}
@@ -3747,7 +3747,7 @@ class Officers{
 	   (officers.pendingEvadeOb), and an enemy does not see it before the Firing phase resolves
 	   (hideEvadeOb). */
 	const EVADE_OB = 1;
-	private static function applyEvader($ship, $entry, $turn): void{
+	private static function applyEvader(BaseShip $ship, array $entry, int $turn): void{
 		if (Movement::hasEvaded($ship, $turn)) $ship->offensivebonus -= self::EVADE_OB;
 	}
 

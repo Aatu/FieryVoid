@@ -211,7 +211,7 @@ class Posture
        25% - and only at a target it can reach this turn" (the target is ShipDecider's and FireDecider's to find). The Desperate rule is
        honour-based - nothing in the engine stops a ram - so this is the bot keeping it. A SHIP only (a ship cannot ram a fighter, and a
        flight's ram is not built); not a base, OSAT, mine or terrain, whose ram is there "for technical purposes" (autoFireOnly). */
-    public static function rammer(AIView $view, BaseShip $unit)
+    public static function rammer(AIView $view, BaseShip $unit): ?ShipSystem
     {
         if ($unit instanceof FighterFlight || !empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) return null;
         if ($unit->isTerrain() || $unit->isDestroyed() || $unit->isDisabled()) return null;
@@ -255,7 +255,7 @@ class Posture
        worth, less what the ram does back to $unit (the target's ramming factor, on a hit) times $unit's own worth and the danger weight.
        0 when there is no ram to be had (a fighter, another hex, no chance). $worth: array(target health, target worth, own health,
        own worth, danger weight). */
-    public static function ramValue(AIView $view, $unit, RammingAttack $ram, $target, array $worth)
+    public static function ramValue(AIView $view, BaseShip $unit, RammingAttack $ram, BaseShip $target, array $worth): int|float
     {
         if ($target instanceof FighterFlight) return 0;
         if ($unit->getHexPos()->distanceTo($target->getHexPos()) != 0) return 0;

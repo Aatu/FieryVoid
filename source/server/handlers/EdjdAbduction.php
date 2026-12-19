@@ -443,7 +443,7 @@ class EdjdAbduction
        ⚠️ The Energy Draining Mine's orb gets no line of its own: it is unTargetable, and that is the
        test. Asked with no arguments, which is all $unTargetable amounts to today (ShipClasses.php), so
        the orb stays out of the published cost list as well as out of a declaration. */
-    public static function isAbductableTerrain($unit)
+    public static function isAbductableTerrain(BaseShip $unit): bool
     {
         if (!$unit) return false;
         if ($unit instanceof SpawnJumpPoint) return false;   //covers SpawnJumpPointExit and ...PhaseIn

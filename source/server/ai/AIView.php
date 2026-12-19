@@ -1033,7 +1033,7 @@ class AIView
        the page makes no order (why: boardWhy() - 'phase', 'unit: ...', stateBlock's reasons, 'out of ammunition', 'target', riderBlock's,
        'mode', 'call', 'fc', 'los', 'hex', 'arc', 'refused'); else array('mode', 'chance', 'orders' => 1, 'shots', 'damageclass',
        'calledSystem' => the system's id or null, 'section' => the page's section or null, 'damage' => 0). Remembered for the view. */
-    public function boardShot($unit, Weapon $weapon, $target, $mode, $system = null)
+    public function boardShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, ?ShipSystem $system = null)
     {
         $key = 'board:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . (int)$mode . ':' . ($system === null ? '-' : $system->id);
         if (!array_key_exists($key, $this->shots)) {
@@ -1046,7 +1046,7 @@ class AIView
 
     //Why boardShot() answered null for this click (see boardShot), or null.
 
-    private function boardWork($unit, Weapon $weapon, $target, int $mode, $system)
+    private function boardWork(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, ?ShipSystem $system): ?array
     {
         if ((int)$this->gamedata->phase !== 3 || $this->ballistics || !BoardingRules::isBoarder($weapon)) return $this->refuse('phase');
         if (($block = $this->unitBlock($unit)) !== null) return $this->refuse('unit: ' . $block);
@@ -3110,7 +3110,7 @@ class AIView
        shot costs nothing, calledShotMod 0, and an uncalled price spends no officer's bonus). Null for no chance. Remembered for the view's
        life (shot()'s cache - by unit, weapon and target, not by place: never ask it of a moved board - estimate() prices one there). The
        weapon is left in the mode it was in. */
-    public function shredderShot($unit, Weapon $weapon, BaseShip $target)
+    public function shredderShot(BaseShip $unit, Weapon $weapon, BaseShip $target): array
     {
         $key = 'shred:' . $unit->id . ':' . $weapon->id . ':' . $target->id . $this->jinkKey($target);
         if (!array_key_exists($key, $this->shots)) {

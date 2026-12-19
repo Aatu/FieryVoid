@@ -280,3 +280,13 @@ then apply runs to 0.
   kinds (`ST_WHY=changefiringmode`): how a `--check` "seen" kind that no run produced is traced to its writer.
 - `ST_TOUCH_VETO_LIST=<file>` (apply.php): appends each param the touch-test veto kept untyped (inferred kinds, the touch
   argument's kind).
+
+## Batch 33: the possible-null rule (opt-in)
+
+- `ST_MAYNULL=1` (assign.php `maybe()`): in the narrow rule a value that MAY be null widens a parameter / return to
+  nullable, as a possible float does (batch 19): a ternary / `??` / match with a null arm next to an unknown one, a
+  local or param with a null write or a nullable type next to unknown writes. `ST_MAYNULL_CALLS=1` also counts an
+  own call whose type or evidence returns null. Opt-in until the widening is applied: run `--check` with it, strip,
+  re-apply with it (every apply / check run of that loop needs the variable), then make it the default.
+- smoke.php: the human slots' limit is 50,000 (random catalogue fleets were refused as too expensive); the CPU slot
+  keeps the drawn points.

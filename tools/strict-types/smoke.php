@@ -86,7 +86,11 @@ try {
     $slot = fn($id, $x) => ['id' => $id, 'team' => $id, 'name' => "Team $id", 'points' => $points, 'depx' => $x, 'depy' => 0,
         'depwidth' => 5, 'depheight' => 10, 'depavailable' => 1];
     $slots = [$slot(1, -12), $slot(2, 12)];
-    if ($cpuSeat) { $slots[1]['cpu'] = true; $slots[1]['cpuLevel'] = $level; }
+    // batch 33: the human slots' limit covers the random catalogue picks (the first pick is taken at any price; the
+    // largest refused fleet was 45,750): 'Fleet too expensive' kept 8-12 of 48 games in the lobby. The fleets are still
+    // built for $points; the CPU slot keeps $points (autoComposeCpuSlot composes to the slot's limit).
+    foreach ($slots as &$sl) $sl['points'] = 50000; unset($sl);
+    if ($cpuSeat) { $slots[1]['cpu'] = true; $slots[1]['cpuLevel'] = $level; $slots[1]['points'] = $points; }
     $name = substr("smoke-$run-$n $fa vs $fb", 0, 100);
     $data = ['gamename' => $name, 'background' => 'bg1.jpg', 'gamespace' => '42x30', 'description' => 'strict-types smoke test',
         'slots' => $slots, 'rules' => $rules];

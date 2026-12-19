@@ -389,7 +389,7 @@ class ShipDecider
        claims standing), at the facing nearest its heading in that puts a claw on arc to the quarry (AIView::onArc). ShipMover::
        enumerateToward, BOARD_AIMED_PLANS a goal; a goal the search already reached (the hex, the way in and the facing) is not asked again.
        $until (CPU seconds, null = no budget): nothing more is asked once this turn's judging time is spent. */
-    private static function grappleSearch(AIView $view, ShipMover $mover, BaseShip $ship, array $context, array $plans, OffsetCoordinate $start, $until = null): array
+    private static function grappleSearch(AIView $view, ShipMover $mover, BaseShip $ship, array $context, array $plans, OffsetCoordinate $start, int|float|null $until = null): array
     {
         $reached = array(); //"q,r<q,r|facing": each plan's end, the hex it came in from and its facing
         foreach ($plans as $plan) {

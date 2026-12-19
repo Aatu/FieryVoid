@@ -971,7 +971,7 @@ class FighterFlight extends BaseShip
         return $orders;
     }
 	
-	public function getFighterFireOrders($craft, int|float|null $turn = -1): array
+	public function getFighterFireOrders(ShipSystem $craft, int|float|null $turn = -1): array
     {
         $orders = array();
 
