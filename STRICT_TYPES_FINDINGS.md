@@ -1833,3 +1833,13 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Tests: new scenario hangar/launch-default-shuttles-ipsha (an Ipsha Ring Base launches its default shuttles:
   ShuttleIpsha; the old code fails it); the ipsha gamedata snapshot re-recorded (the Ring Base's hangar contents now
   hold ShuttleIpsha). Same fix on aava-php-base-casts (a93e6cbb2).
+
+## Bug fix: marines captured a ship with no attackers left (2026-12-19)
+- doCaptureMission fights the round with the capture parties still aboard, ends the ones the defenders kill
+  (turnend = this turn), then calls checkShipCaptured, which counted every CaptureShip / CaptureShipElite critical ever
+  placed. When the last defenders and the last attackers fell in the same round, the ship was captured anyway.
+  checkShipCaptured now counts the parties still aboard, as doCaptureMission does: a mutual wipe-out leaves the ship
+  uncaptured. Parties lost in earlier turns never mattered (the check runs only with a party aboard).
+- Test: scenarios marines/capture-two-parties seed 3 ("2 attackers eliminated 2 defender(s). 2 defenders eliminated
+  2 attacker(s).") re-recorded on purpose: no ShipDisabled, no "Captured" order. The other capture runs still capture.
+  Same fix on aava-php-base-casts (c2b90c15d).

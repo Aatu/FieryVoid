@@ -1103,7 +1103,9 @@ public function setParentFighter(ShipSystem $fighter): void {
 		
 		$attackersOnboard = 0;//Initialise								
 		foreach($cnc->criticals as $critCapture){ 										
-			if($critCapture->phpclass == "CaptureShip" || $critCapture->phpclass == "CaptureShipElite")	$attackersOnboard += 1;		
+			if(($critCapture->phpclass == "CaptureShip" || $critCapture->phpclass == "CaptureShipElite")
+			   && $critCapture->turn <= $gamedata->turn && ($critCapture->turnend == 0 || $critCapture->turnend > $gamedata->turn))
+				$attackersOnboard += 1; //still aboard, as doCaptureMission counts them: not a party this round has just eliminated		
 		}
 			
 		//Check if Marine Defenders eliminated AND if attackers still onboard e.g. defenders weren't lost to structure damage being boarded in a previous turn.		
