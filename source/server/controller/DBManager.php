@@ -346,7 +346,7 @@ class DBManager
      *
      * 'i' with an explicit null: bind_param sends a PHP null as SQL NULL for an integer parameter,
      * which is what clears the column - do not "fix" it to 0, which is a real ship id. */
-    public function setShipArrivalVia($shipid, $openerid): void
+    public function setShipArrivalVia(?int $shipid, $openerid): void
     {
         $stmt = $this->connection->prepare("UPDATE `tac_ship` SET arrivalvia = ? WHERE id = ?");
         $via = ($openerid === null) ? null : (int)$openerid;
@@ -378,7 +378,7 @@ class DBManager
      *
      * mysqli binds a PHP null as SQL NULL whatever the type character says, which is the same thing
      * setShipArrivalVia above relies on - do not "fix" the 'i' to something else. */
-    public function setShipArrivalTurn($shipid, ?int $turn): void
+    public function setShipArrivalTurn(?int $shipid, ?int $turn): void
     {
         $stmt = $this->connection->prepare("UPDATE `tac_ship` SET arrivalturn = ? WHERE id = ?");
         $arrival = ($turn === null) ? null : (int)$turn;

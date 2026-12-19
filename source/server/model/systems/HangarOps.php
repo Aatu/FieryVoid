@@ -2003,7 +2003,7 @@ class HangarOps {
 	}
 
 	/* The bay of $carrier that is riding $riderId, or null. */
-	public static function attachingBayFor($carrier, ?int $riderId){
+	public static function attachingBayFor(BaseShip $carrier, ?int $riderId){
 		if (!$carrier || !is_array($carrier->systems)) return null;
 		foreach ($carrier->systems as $bay){
 			if (empty($bay->isDockingBay) || empty($bay->shipsAttaching)) continue;
@@ -2557,7 +2557,7 @@ class HangarOps {
 	 * ajaxInterface.isDepartedWithCarrier, and covers the same three homes: a Docking Bay's ships, a
 	 * rail's one LCV, and a hangar's stored FLIGHTS (linked by dockedFlightId, the same link
 	 * TacGamedata::markJumpedDockedFlights follows). */
-	public static function stowedInCarrier(BaseShip $ship, TacGamedata $gamedata){
+	public static function stowedInCarrier(BaseShip $ship, TacGamedata $gamedata): ?BaseShip{
 		if (!$ship || empty($ship->removed) || !$gamedata) return null;
 		$id = (int)$ship->id;   //ids are STRINGS on anything spawned mid-battle (LAST_INSERT_ID)
 		foreach ($gamedata->ships as $carrier){
@@ -4120,7 +4120,7 @@ class HangarOps {
 	 * if not enough headroom. The mutation persists via the primary hangar's
 	 * generateIndividualNotes which writes a hangarOrdReserve note when the
 	 * counter changes — same change-detection pattern hangarUsage uses. */
-	public static function drawReload(BaseShip $carrier, $cost): bool{
+	public static function drawReload(BaseShip $carrier, int $cost): bool{
 		$cost = (int)$cost;
 		if ($cost <= 0) return true;
 		if (self::reloadPoolRemaining($carrier) < $cost) return false;
@@ -7935,7 +7935,7 @@ class HangarOps {
 	 * performCarrierEscapeSpawns), so this guarantees the combat-value fold
 	 * still happens for the destroyed source flights.
 	 */
-	private static function markAllDockedFlightsDestroyed($hangars, TacGamedata $gamedata): void{
+	private static function markAllDockedFlightsDestroyed(array $hangars, TacGamedata $gamedata): void{
 		foreach ($hangars as $hangar) {
 			if (!is_array($hangar->hangarUsage)) continue;
 			foreach ($hangar->hangarUsage as $entry) {
@@ -8377,7 +8377,7 @@ class HangarOps {
 
 	/* "<flight> (n)" as the bay-loss log lists it: a bare shiplink, or the class name for an
 	 * anonymous entry (no ship of its own to name). */
-	private static function escapeLogPart($flight, string $phpclass, int $count, ?BaseShip $carrier): string{
+	private static function escapeLogPart(?BaseShip $flight, string $phpclass, int $count, ?BaseShip $carrier): string{
 		$label = ($flight instanceof FighterFlight)
 			? '<span class="shiplink" data-id="' . (int)$flight->id . '">' . $flight->name . '</span>'
 			: self::flightNameFor($phpclass, $carrier);

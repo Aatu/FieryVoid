@@ -331,5 +331,77 @@
    "e": "TypeError: EdfNetLinks::walk(): Argument #1 ($current) must be of type OffsetCoordinate, float given"
   },
   "why": "batch 33 (smoke evidence): made-up float $current; corridorCandidates and walk itself pass hexes (OffsetCoordinate)"
+ },
+ "handlers/movement.php Movement::getEntryDirection": {
+  "entry": {
+   "e": "TypeError: Movement::getEntryDirection(): Argument #1 ($movement) must be of type array, MovementOrder given"
+  },
+  "why": "made-up $movement (a MovementOrder); the only caller (getEnteredVortex, movement.php:610) passes the $path array it builds; batch 37 scenarios evidence typed it array"
+ },
+ "model/systems/ShipSystem.php ShipSystem::doCaptureMission": {
+  "entry": {
+   "e": "TypeError: ShipSystem::doCaptureMission(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the only caller (ShipSystem.php:573) passes the active CaptureShip critical; batch 37 scenarios evidence"
+ },
+ "model/systems/ShipSystem.php ShipSystem::initMarineMission": {
+  "entry": {
+   "e": "TypeError: ShipSystem::initMarineMission(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; every caller (ShipSystem.php:809/893/982/1025/1172) passes the marine mission's critical; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php CoopStructureSelfRepair::repairBlocks": {
+  "entry": {
+   "e": "TypeError: CoopStructureSelfRepair::repairBlocks(): Argument #2 ($availableRepairPoints) must be of type int|float, array given"
+  },
+  "why": "made-up array $availableRepairPoints; the only caller (baseSystems.php:20425) passes the running points total (compared < 1 just before); batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php JumpEngine::findLegalExitHex": {
+  "entry": {
+   "e": "ErrorException: Implicit conversion from float 1.5 to int loses precision"
+  },
+  "why": "made-up float 1.5; the only caller (openExitVortex) passes rollExitScatter's distance/direction, always Dice ints; batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNet::doGravityNetMove": {
+  "entry": {
+   "e": "TypeError: GravityNet::doGravityNetMove(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (gravitic.php:1123) passes the fire order's target ship; batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNetHandler::getHittingGravNetsOnTarget": {
+  "entry": {
+   "e": "TypeError: GravityNetHandler::getHittingGravNetsOnTarget(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (getPrimaryGravNetPerTarget) passes its own $target (a ship); batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNetHandler::getPrimaryGravNetPerTarget": {
+  "entry": {
+   "e": "TypeError: GravityNetHandler::getPrimaryGravNetPerTarget(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (gravitic.php:1120) passes the fire order's target ship; batch 37 scenarios evidence"
+ },
+ "model/weapons/specialWeapons.php RammingAttack::getSkinDancingResult": {
+  "entry": {
+   "e": "TypeError: RammingAttack::getSkinDancingResult(): Argument #2 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (specialWeapons.php:2708) passes a ship from the game's ship list; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php JumpEngine::getJumpFailureChance": {
+  "entry": {
+   "r": 0
+  },
+  "why": "made-up int 1 for $opening (coerced to true here); the three callers (baseSystems.php:9903/10665/11095) pass true / false / a comparison; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php KirishiacOrbital::orbitalStructureResult": {
+  "entry": {
+   "r": "@Structure#26"
+  },
+  "why": "made-up int 1 for $docked; the callers (baseSystems.php:11758-11787) pass true or the bool $docked; batch 37 scenarios evidence"
+ },
+ "model/ships/Officers.php Officers::anticipationShift": {
+  "entry": {
+   "r": 0
+  },
+  "why": "made-up int 1 for $serving; the two callers (Officers.php:4073/4085) pass true / false; batch 37 scenarios evidence"
  }
 }

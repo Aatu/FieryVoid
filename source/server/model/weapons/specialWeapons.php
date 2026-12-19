@@ -2762,7 +2762,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 		}
 	}	
 
-    public function getSkinDancingResult(?BaseShip $shooter, $target, TacGamedata $gamedata): string {
+    public function getSkinDancingResult(?BaseShip $shooter, BaseShip $target, TacGamedata $gamedata): string {
 		if($this->designedToRam) return 'Invalid'; //Do full automatic ramming for these units e.g. HKs		
 		if(!empty($shooter->skinDancing)) return 'Success'; //Already skindancing.
 		//if($target->hasSpecialAbility("Attaches") && !$shooter instanceof Terrain) return 'Aborted';; //Assume that attachable ships are trying to attach so treat as aborted skindance, but not to Terrain.		
@@ -10443,7 +10443,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 			
 	}		
 	
-	public function exchangeMarines($ship, TacGamedata $gamedata): void{	
+	public function exchangeMarines(BaseShip $ship, TacGamedata $gamedata): void{	
 		foreach ($this->damage as $damage ) {
 			if(($damage->turn == $gamedata->turn) && ($damage->destroyed)){ 
 				$currAmmo = $this->ammunition;//How many marines were left when weapon was destroyed.
@@ -13292,7 +13292,7 @@ class LightningArray extends Weapon {
      * per-class static bundle rather than the poll payload, so the client would have gone on
      * reading 1 and shown a loaded array - the Stage 7 trap. $turnsloaded IS published per
      * instance by Weapon::stripForJson, so this way the cooldown is visible for free. */
-    public function calculateLoading(TacGamedata $gamedata){
+    public function calculateLoading(TacGamedata $gamedata): WeaponLoading{
         $loading = parent::calculateLoading($gamedata);
         if (!$loading) return $loading;
         if ($gamedata->phase != -1) return $loading;                    //only the turn-advance write reloads

@@ -186,7 +186,7 @@ class ShipSystem {
     protected ?BaseShip $unit = null; //unit on which system is mounted
 	
 	protected array $individualNotes = array();
-	public $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
+	public string|bool|array $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 
@@ -465,7 +465,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	may redirect the hit elsewhere - roll its own sub-chart (Kirishiac Orbital) or divert to
 	Structure while stowed. Default: the hit stays where it landed.
 	Consumed at the end of BaseShip::getHitSystem.*/
-	public function resolveSubHitChart(){
+	public function resolveSubHitChart(): ?ShipSystem{
 		return $this;
 	}
 
@@ -582,7 +582,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	} //Endof criticalPhaseEffects - A hook for special effects that should happen in Critical phase/end of turn
 
 
-	public function doLimpetBore($critical, BaseShip $ship, TacGamedata $gamedata): void{
+	public function doLimpetBore(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{
 	    			
 		$explodeRoll = Dice::d(10);
 		$turnsAttached = $gamedata->turn - $critical->turn;
@@ -645,7 +645,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 			}		
 	}//endof doLimpetBore()	
 
-	public function getMarineRollMod($critical, BaseShip $ship, TacGamedata $gamedata){
+	public function getMarineRollMod(Critical $critical, BaseShip $ship, TacGamedata $gamedata): int|float{
 	
 		$rollMod = 0;//Modify based on different factors. 		
 
@@ -674,7 +674,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	
 	}//endof getMarineRollMod	
 
-	public function initMarineMission($critical, BaseShip $ship, TacGamedata $gamedata, string $name, bool $checkCaptured = true): ?FireOrder {
+	public function initMarineMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata, string $name, bool $checkCaptured = true): ?FireOrder {
 		if ($checkCaptured) {
 			$cnc = $ship->getSystemByName("CnC");
 			if ($cnc) {
@@ -702,7 +702,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return $newFireOrder;
 	}
 
-	public function endMarineMission($critical, TacGamedata $gamedata, ?FireOrder $fireOrder = null, string $note = ""): void {
+	public function endMarineMission(Critical $critical, TacGamedata $gamedata, ?FireOrder $fireOrder = null, string $note = ""): void {
 		$critical->turnend = $gamedata->turn;
 		$critical->forceModify = true;
 		$critical->updated = true;
@@ -711,7 +711,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		}
 	}
 
-	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, $targetSystem, $damageAmount, ?string $missionName, ?FireOrder $fireOrder): bool {
+	public function applyMarineDamage(BaseShip $ship, TacGamedata $gamedata, ShipSystem $targetSystem, int|float $damageAmount, ?string $missionName, ?FireOrder $fireOrder): bool {
 		$maxDamage = $targetSystem->getRemainingHealth();
 		$damageCaused = min($damageAmount, $maxDamage);
 		$systemDestroyed = ($damageAmount >= $maxDamage);
@@ -778,7 +778,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return false;
 	}
 
-	private function incrementMarineAmmo($pod, TacGamedata $gamedata): bool {
+	private function incrementMarineAmmo(BaseShip $pod, TacGamedata $gamedata): bool {
 		// If it is a fighter flight, the Marines system is on individual fighters
 		if ($pod instanceof FighterFlight) {
 			foreach ($pod->systems as $fighter) {
@@ -805,7 +805,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return false;
 	}
 
-	public function doWreakHavocMission($critical, BaseShip $ship, TacGamedata $gamedata): void{
+	public function doWreakHavocMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{
 		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'WreakHavoc');
 		if (!$newFireOrder) return;
 
@@ -889,7 +889,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
 
-	public function doSabotageMission($critical, BaseShip $ship, TacGamedata $gamedata): void{
+	public function doSabotageMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{
 		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Sabotage');
 		if (!$newFireOrder) return;
 
@@ -978,7 +978,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		}
 	}
 
-	public function sabotageTargetLost($critical, BaseShip $ship, TacGamedata $gamedata): void{
+	public function sabotageTargetLost(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{
 		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Sabotage');
 		if (!$newFireOrder) return; //the ship is captured already
 		$this->endMarineMission($critical, $gamedata);
@@ -998,7 +998,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}
 
 
-	public function doCaptureMission($critical, BaseShip $ship, TacGamedata $gamedata): void{ 
+	public function doCaptureMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{ 
 		$rammingSystem = $ship->getSystemByName("RammingAttack");
 		if ($rammingSystem) {
 			foreach ($rammingSystem->fireOrders as $fo) {
@@ -1087,7 +1087,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
 
-	public function checkShipCaptured($critical, BaseShip $ship, TacGamedata $gamedata): void{
+	public function checkShipCaptured(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{
 		$cnc = $ship->getSystemByName("CnC");//$this should be CnC, but just in case.
 		if($cnc){
 			foreach($cnc->criticals as $critDisabled){
@@ -1168,7 +1168,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	}//endof checkShipCaptured()
 
 
-	public function doRescueMission($critical, BaseShip $ship, TacGamedata $gamedata): void{ 
+	public function doRescueMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{ 
 		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Rescue', false); // false = don't auto-return if captured, we need custom note.
 		if (!$newFireOrder) return;
 

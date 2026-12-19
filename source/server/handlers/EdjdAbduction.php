@@ -203,7 +203,7 @@ class EdjdAbduction
        destroyed as a HyperspaceJump), which is the rule's "as if it had left the game of its own accord".
        Units stowed INSIDE it go with their carrier by the existing carrier-jump handling; attached ones
        have to be taken explicitly, exactly as Movement::resolveJumpOuts takes them. */
-    private static function abduct($target, $shooter, TacGamedata $gamedata): void
+    private static function abduct(BaseShip $target, $shooter, TacGamedata $gamedata): void
     {
         Movement::applyJumpOut($target, $gamedata,
             " is dragged into hyperspace by " . self::link($shooter) . "'s Extra-Dimensional Jump Drive.");
@@ -508,7 +508,7 @@ class EdjdAbduction
        legal, otherwise a reason for the log - the order is then rejected and the rest of the submission
        stands. The two CONDITIONS are deliberately not judged here: they are about where the target ENDS
        its movement and the EW standing then, neither of which exists yet. */
-    public static function getDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
+    public static function getDeclarationBlock(FireOrder $fire, ?ShipSystem $weapon, BaseShip $shooter, TacGamedata $gamedata, ?array $fireOrders): ?string
     {
         if (!$weapon->canJoinAbduction()) return "only a Walker ship's jump drive can take part in an abduction";
         if ($fire->type !== 'ballistic') return "an abduction is declared in Initial Orders";

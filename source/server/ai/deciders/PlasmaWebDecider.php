@@ -243,7 +243,7 @@ class PlasmaWebDecider
     /* What an Anti-Fighter web at $hex should do: d6+2 to every live craft of every ENEMY flight there not burnt by another web this turn,
        each to what its armour (Weapon::getSystemArmourComplete - plasma takes the better half off) and its flight's shields leave of it,
        no more than the craft has left - as value. 0 when a flight of the bot's side is in the hex (the web burns every flight there). */
-    public static function burns(AIView $view, $ship, Weapon $web, OffsetCoordinate $hex, array $burnt, array $enemies)
+    public static function burns(AIView $view, BaseShip $ship, Weapon $web, OffsetCoordinate $hex, array $burnt, array $enemies): int|float
     {
         foreach ($view->gamedata->ships as $unit) {
             if (!($unit instanceof FighterFlight) || $unit->isDestroyed() || $unit->team != $ship->team) continue;

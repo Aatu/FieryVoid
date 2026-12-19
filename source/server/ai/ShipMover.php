@@ -1720,7 +1720,7 @@ class ShipMover
     /* getEntryDirection: the direction of the step that last carried a path INTO the hex it ends in - walking back through every
        row, earlier turns included (a unit already sitting in the hex is judged on the step that put it there); null when there is
        none, or the hex before it is not a neighbour (it was put there). $rows: arrays with 'q' and 'r', oldest first. */
-    public static function entryDirectionOf(array $rows)
+    public static function entryDirectionOf(array $rows): ?int
     {
         $rows = array_values($rows);
         $count = count($rows);
@@ -2687,7 +2687,7 @@ class ShipMover
         return $verdict;
     }
 
-    private static function refusal(array $verdict, $index, string $why): array
+    private static function refusal(array $verdict, int $index, string $why): array
     {
         $verdict['refused'] = (int)$index;
         $verdict['reason'] = (string)$why;

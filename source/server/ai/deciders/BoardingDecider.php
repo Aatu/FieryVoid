@@ -335,7 +335,7 @@ class BoardingDecider
     }
 
     //The pod missions the bot has filed or planned at $target this turn, $skip's left out.
-    private static function missions(AIView $view, BaseShip $target, $skip)
+    private static function missions(AIView $view, BaseShip $target, ?int $skip): int
     {
         $n = 0;
         foreach (self::claims($view, $target) as $id => $claim) if ((int)$id !== (int)$skip) $n += $claim['missions'];

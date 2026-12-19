@@ -2455,12 +2455,12 @@ class Officers{
 
 	/* +1 on every non-null fire control of every mode, live and per mode (applyGunner's rule; the Expert Turret Officer's too, Stage 22) -
 	   never on a mode whose fire control is fixed (Weapon::hasFixedFireControl: the Antimatter Shredder's Shredder mode) */
-	private static function raiseEveryMode($weapon): void{
+	private static function raiseEveryMode(ShipSystem $weapon): void{
 		self::shiftEveryMode($weapon, 1);
 	}
 
 	//raiseEveryMode's rule by $step points, either way (Stage 33: an Expert Evangelist's morale is +1 or, once he is lost, -1)
-	private static function shiftEveryMode($weapon, $step): void{
+	private static function shiftEveryMode(ShipSystem $weapon, int $step): void{
 		if (!empty($weapon->fireControlArray) && is_array($weapon->fireControlArray)){
 			foreach ($weapon->fireControlArray as $mode => $fc){
 				if (is_array($fc) && !$weapon->hasFixedFireControl($mode)) $weapon->fireControlArray[$mode] = self::bumpFireControl($fc, $step);
@@ -2496,7 +2496,7 @@ class Officers{
 
 	/* Is this ability still his on $turn? Spent ON $turn still counts: that turn's shot is the one that spent it
 	   (so every order his gun fires that turn, and a replay of it, reads the same). */
-	private static function abilityOpen(array $entry, string $ability, $turn): bool{
+	private static function abilityOpen(array $entry, string $ability, int $turn): bool{
 		return !isset($entry['abilities'][$ability]) || (int)$entry['abilities'][$ability] >= (int)$turn;
 	}
 
@@ -3770,7 +3770,7 @@ class Officers{
 	}
 
 	//Expert Motivator: -2 on dropout rolls, Fighter::testCritical's flight critRollMod (as EXP_MOTIV always was)
-	private static function applyMotivator($ship, $entry, $turn): void{
+	private static function applyMotivator(BaseShip $ship, array $entry, int $turn): void{
 		$ship->critRollMod -= 2;
 	}
 
@@ -3873,12 +3873,12 @@ class Officers{
 	   at delivery and never written into Marines::$eliteMarines, whose "Elite" tooltip line is sent to every viewer - so it stays the
 	   hull's own, and only his team's client adds him to it (officers.marinesEliteLine). Marines Elite already (the Narn and Gaim pods,
 	   or Elite Marines bought) gain nothing more (user ruling) - the caller asks eliteMarines first. */
-	public static function eliteMarines(BaseShip $flight, $weapon, $turn): bool{
+	public static function eliteMarines(BaseShip $flight, ShipSystem $weapon, int|float|null $turn): bool{
 		return self::breachingExpertIndex($flight, $weapon, $turn) !== null;
 	}
 
 	//the index of the Breaching Expert serving on $turn in the craft that carries $weapon, or null
-	private static function breachingExpertIndex(?BaseShip $flight, $weapon, $turn){
+	private static function breachingExpertIndex(?BaseShip $flight, ShipSystem $weapon, int|float|null $turn){
 		if (!($flight instanceof FighterFlight)) return null;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if (!$craft) return null;
@@ -3891,7 +3891,7 @@ class Officers{
 	   note - and true, so the caller marks the party (BREACH_PARTY_KEY in its critical's param) and it rolls three on its first turn
 	   aboard (captureRolls), whatever becomes of him meanwhile. A delivery that fails spends nothing; nor does a Sabotage or a Rescue
 	   party. Behind $officersPresent. */
-	public static function spendCaptureAssault(?BaseShip $flight, $weapon, ?TacGamedata $gamedata): bool{
+	public static function spendCaptureAssault(?BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): bool{
 		$turn = (int)$gamedata->turn;
 		$i = self::breachingExpertIndex($flight, $weapon, $turn);
 		if ($i === null) return false;
@@ -3904,7 +3904,7 @@ class Officers{
 	/* How many attack rolls a capture party makes this turn (ShipSystem::doCaptureMission): BREACH_CAPTURE_ROLLS on its first turn
 	   aboard - the turn its critical starts - when his (spendCaptureAssault), else one. The attack only: to the defenders it is still
 	   one attacker, eliminated by a single hit. */
-	public static function captureRolls($critical, TacGamedata $gamedata): int{
+	public static function captureRolls(Critical $critical, TacGamedata $gamedata): int{
 		if (!is_array($critical->param) || empty($critical->param[self::BREACH_PARTY_KEY])) return 1;
 		return ((int)$critical->turn === (int)$gamedata->turn) ? self::BREACH_CAPTURE_ROLLS : 1;
 	}
@@ -3974,7 +3974,7 @@ class Officers{
 
 	/* ShipSystem::getMarineRollMod - a Sabotage, Wreak Havoc or Rescue roll and every capture attack - behind $officersPresent: a marked
 	   party's bonus on this turn, from the pod it left. A pod's officer is lost with his pod; the party still finds its flight. */
-	public static function troopPartyRollMod($critical, TacGamedata $gamedata): int{
+	public static function troopPartyRollMod(Critical $critical, TacGamedata $gamedata): int{
 		$party = self::troopParty($critical, $gamedata);
 		return ($party === null) ? 0 : self::troopBonus($party[0], $party[1], $gamedata, (int)$gamedata->turn);
 	}
@@ -4054,7 +4054,7 @@ class Officers{
 	/* ------------------------------------------------------------------ Expert Warrior (Stage 28) */
 
 	//the index of this ship's Expert Warrior if he serves on $turn, or null
-	private static function warriorIndex(BaseShip $ship, ?int $turn){
+	private static function warriorIndex(BaseShip $ship, ?int $turn): ?int{
 		foreach ($ship->getOfficers() as $i => $entry){
 			if ($entry['id'] === 'OFF_WARR' && self::serves($entry, $turn)) return $i;
 		}
@@ -4069,7 +4069,7 @@ class Officers{
 	   play test 4509). Not the ram - ramming is not one of the ship's weapons (the Religious Leader's exclusion) - nor a jump drive (JumpEngine
 	   extends Weapon), nor a serving Expert Gunner's weapon, whose +1 replaces his ("does not combine any to-hit or damage bonuses with those
 	   of other elite officers" - user ruling 2026-10-23). ⚠️ MIRROR PAIR with officers.fireControlRaise (JS). */
-	private static function applyWarrior($ship, $entry, $turn): void{
+	private static function applyWarrior(BaseShip $ship, array $entry, int $turn): void{
 		$ship->iniativebonus += self::WARRIOR_INI + self::anticipationShift($entry, $turn, true);
 		$ship->critRollMod += self::WARRIOR_CRIT_MOD;
 		foreach ($ship->systems as $system){
@@ -4081,12 +4081,12 @@ class Officers{
 	/* `lost`: once he is out of action in battle, only the -50 his anticipation still owes - "on the turn after that one, his ship suffers
 	   a -50 penalty" - whether or not he lived to give the +50 (which, like the Political Officer's +30, needs him serving: user ruling
 	   2026-10-21). */
-	private static function applyWarriorLost($ship, $entry, $turn): void{
+	private static function applyWarriorLost($ship, array $entry, int $turn): void{
 		$ship->iniativebonus += self::anticipationShift($entry, $turn, false);
 	}
 
 	//what his Supreme Anticipation, ordered in the Firing phase of turn N, does to the initiative of $turn: +50 on N+1 (while he serves), -50 on N+2
-	private static function anticipationShift($entry, $turn, $serving): int{
+	private static function anticipationShift(array $entry, int $turn, bool $serving): int{
 		if (!isset($entry['abilities']['anticipation'])) return 0;
 		$ordered = (int)$entry['abilities']['anticipation'];
 		if ($ordered === (int)$turn - 1) return $serving ? self::SUPREME_INITIATIVE : 0;
@@ -6311,7 +6311,7 @@ class Officers{
 	/* "The Redline Pilot must always be picked as the fighter destroyed (at which time the fight loses its benefits)": his craft, while he serves
 	   and it still flies - the one a failed skin dance crashes into the hull (RammingAttack::beforePreFiringOrderResolution) and a failed landing
 	   rams the carrier with (rollRedlineLandings). null otherwise. */
-	public static function redlineCrashCraft($flight, int|float|null $turn){
+	public static function redlineCrashCraft(BaseShip $flight, int|float|null $turn){
 		if (!TacGamedata::$officersPresent) return null;
 		$i = self::redlineIndex($flight, $turn);
 		if ($i === null) return null;
@@ -6458,7 +6458,7 @@ class Officers{
 	   the carrier, an automatic hit ('TerrainCrash', as the failed attachments' rams - Firing::createFailedAttachRamOrders) whose return damage
 	   lands on his craft, persisted before it resolves so its damage links to it, and resolved now. The rest of the flight breaks off: the dock
 	   then finds no landing (redlineLandingHolds). */
-	private static function redlineCrash($carrier, $flight, $roll, $excess, TacGamedata $gamedata, ?DBManager $dbManager): void{
+	private static function redlineCrash($carrier, BaseShip $flight, $roll, $excess, TacGamedata $gamedata, ?DBManager $dbManager): void{
 		$craft = self::redlineCrashCraft($flight, (int)$gamedata->turn);
 		if ($craft === null) return;
 		$ram = null;
@@ -6498,7 +6498,7 @@ class Officers{
 	/* A landing beyond the tolerance that holds: its roll in the combat log - a log line wearing a fire order's clothes ([[howto_create_fire_orders]]),
 	   HangarEscape's shape: on his craft's Ramming Attack, at its own flight, rolled = the d20, no shot, so no damage links to it. In
 	   weaponManager.doShortLogText, its sentence continues the "FIRE: <flight>" header with "'s"; in combatLog.STANDALONE_LOG_KINDS. */
-	private static function redlineLandingLog($carrier, $flight, $roll, $excess, TacGamedata $gamedata): void{
+	private static function redlineLandingLog($carrier, BaseShip $flight, $roll, $excess, TacGamedata $gamedata): void{
 		$craft = self::redlineCrashCraft($flight, (int)$gamedata->turn);
 		if ($craft === null) return;
 		$ram = null;

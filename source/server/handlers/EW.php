@@ -97,7 +97,7 @@
 			return $problems;
 		}
 		
-		public static function getScannerOutput($ship, $turn){
+		public static function getScannerOutput(BaseShip $ship, int|float|null $turn): int|float{
 		
             if ($ship->isDisabled())
                 return 0;

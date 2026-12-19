@@ -218,7 +218,7 @@
 			}
 		}
 		
-		public function getAdaptiveArmorController(){
+		public function getAdaptiveArmorController(): ?ShipSystem{
 			/*this doesn't work for some reason; need to look for AA controller among systems... OTOH a particular fighter doesn't have all that many systems!
 			return $this->adaptiveArmorController;*/
 			foreach ($this->systems as $fs) {
@@ -226,7 +226,7 @@
             }
 			return null;
 		}
-		public function createAdaptiveArmorController(int $AAtotal, int $AApertype, int $AApreallocated){ //$AAtotal, $AApertype, $AApreallocated
+		public function createAdaptiveArmorController(int $AAtotal, int $AApertype, int $AApreallocated): ?ShipSystem{ //$AAtotal, $AApertype, $AApreallocated
 			$this->adaptiveArmorController = new AdaptiveArmorController($AAtotal, $AApertype, $AApreallocated); 
 			return $this->getAdaptiveArmorController();
 		}

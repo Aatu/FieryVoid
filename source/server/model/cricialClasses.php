@@ -874,7 +874,7 @@ class SabotageElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are trying to sabotage a system / wreck havoc.
     public ?string $description = "Elite Marines are sabotaging this system"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 
@@ -900,7 +900,7 @@ class CaptureShipElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
     public ?string $description = "Elite marines attempting to capture this ship"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 
@@ -918,7 +918,7 @@ class RescueMissionElite extends Critical{
 	//Used by Breaching Pods to mark when Marines are conducting a Rescue mission for scenarios etc
     public ?string $description = "Marines are conducting a rescue mission"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 
@@ -927,7 +927,7 @@ class DefenderLost extends Critical{
 	//To record when defending marines are killed.
     public ?string $description = "Defender lost"; 
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, $forInfo = false, ?int $param = null){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0, bool $forInfo = false, ?int $param = null){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend, true, $param);
     }
 } 

@@ -276,7 +276,7 @@
          * ends. $anchor is the last move kept (its position/heading/facing/speed); $hexesUsed is
          * how many hexes the kept moves already covered. Returns $sanitised with the tail added.
          * Shared by validateThrustPayment and validateExtendedTurn (EXTENDED_TURNS_PLAN.md §2.4). */
-        private static function rebuildStraightTail($sanitised, $anchor, int $hexesUsed, int|float|null $turn){
+        private static function rebuildStraightTail(array $sanitised, ?MovementOrder $anchor, int $hexesUsed, int|float|null $turn): array{
             if ($anchor){
                 $speed   = (int)$anchor->speed;
                 $heading = (int)$anchor->heading;
@@ -494,7 +494,7 @@
          */
 
         /* This turn's jump-out order in $movement, or null. */
-        public static function getJumpOutOrder(array $movement, int|float|null $turn){
+        public static function getJumpOutOrder(array $movement, int|float|null $turn): ?MovementOrder{
             if (!is_array($movement)) return null;
 
             foreach ($movement as $move){
@@ -511,7 +511,7 @@
          * marker, not yet enterable) and removedTurn = close turn + 1, the first turn it is gone -
          * so it stays usable for the whole of the turn it closes on, which is why the closed test
          * is >= and not >. */
-        public static function getOpenVortexInHex(TacGamedata $gamedata, OffsetCoordinate $pos){
+        public static function getOpenVortexInHex(TacGamedata $gamedata, OffsetCoordinate $pos): ?BaseShip{
             foreach ($gamedata->ships as $unit){
                 if (!($unit instanceof SpawnJumpPoint)) continue;
                 /* REINFORCEMENTS_PLAN.md §2.6 - ONE-WAY. A blue exit can never be jumped out
@@ -555,7 +555,7 @@
          * unit's heading. It is also why an attached pod can never satisfy this on its own: its
          * rows are all type 'attached' and mirror its host's positions, so they always change hex
          * together and the pod is carried out by the host instead (see resolveJumpOuts). */
-        public static function getEntryDirection($movement){
+        public static function getEntryDirection(array $movement): ?int{
             if (!is_array($movement)) return null;
 
             $moves = array_values($movement);
@@ -731,7 +731,7 @@
          * function's exact contract - EdjdAbduction::abduct calls it rather than restating the three
          * records.
          */
-        public static function applyJumpOut($ship, TacGamedata $gamedata, string $pubNotes): void{
+        public static function applyJumpOut(BaseShip $ship, TacGamedata $gamedata, string $pubNotes): void{
             $rammingSystem = $ship->getSystemByName("RammingAttack");
 
             if ($rammingSystem){
@@ -940,7 +940,7 @@
 
         /* Keep $movement[0 .. $index-1] and rebuild the rest of the turn as straight moves, exactly
            as validateThrustPayment does for an underpaid manoeuvre. */
-        private static function truncateExtendedTurn(BaseShip $ship, $movement, $index, int|float|null $turn){
+        private static function truncateExtendedTurn(BaseShip $ship, array $movement, $index, int|float|null $turn): array{
             $kept = array_slice($movement, 0, $index);
             $hexesUsed = 0;
             foreach ($kept as $move){
@@ -1342,7 +1342,7 @@
 		const CHARGE_SNAP_TURN = 'chargesnap';
 
 		//this turn's charge row of the ship, or null
-		public static function getChargeRow($ship, $turn){
+		public static function getChargeRow(?BaseShip $ship, ?int $turn){
 			if (!$ship || !is_array($ship->movement)) return null;
 			foreach ($ship->movement as $move){
 				if ($move->type == self::CHARGE && $move->turn == $turn) return $move;

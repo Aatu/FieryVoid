@@ -27,7 +27,7 @@ class Debug
      */
     private static $loggedExceptions = null;
 
-    public static function log($msg)
+    public static function log(string $msg): string
     {
         return self::doLog($msg);
     }
@@ -137,7 +137,7 @@ class Debug
 
     /** The ONE wording a player sees for a server error that is not a game rule (ERROR_DISCLOSURE_PLAN.md):
         global.php's exception handler and clientMessage() both use it. */
-    public static function serverErrorText($logid): string
+    public static function serverErrorText(string $logid): string
     {
         return "A server error occurred (log id $logid).";
     }

@@ -1585,7 +1585,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	
 	//and now actual damage dealing for Offensive Mode - and we already know fighter is hit (fire()) doesn't pass anything else)
 	//source hex will be taken from firing unit, damage will be individually rolled for each fighter hit
-	public function AOEdamage($target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void{
+	public function AOEdamage(BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, TacGamedata $gamedata): void{
 
 		$coordinatesKey = $fireOrder->x . ',' . $fireOrder->y; // This will be the key for the array
 	

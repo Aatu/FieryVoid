@@ -9,7 +9,10 @@
  *  "callerArgs": {"Class::method": {"<caller file>": [i => {"int": 1, ...}]}}  (scalar argument kinds by the file the
  *  call was made from, '-' for a call from a built-in; for the strict_types decision, strict.php)
  * Type names: int, float, string (not numeric), numstr (numeric string), bool, null, array, other, or a class name. */
-[$self, $dir, $outFile] = $argv + [null, null, null];
+[$self, $dir, $outFile, $baseFile] = $argv + [null, null, null, null];
+// Optional 4th argument (batch 37): an earlier types.json folded in (e.g. the evidence of smoke games not replayed this
+// time). Its "properties" already hold its writes' kinds, so its writes join "writes" only. The source lines must not
+// have moved since it was collected (write sites are keyed by file:line).
 $f = []; $p = []; $w = []; $pe = []; $ca = [];
 foreach (glob("$dir/*.json") as $file) {
     $d = json_decode(file_get_contents($file), true);
@@ -33,6 +36,27 @@ foreach (glob("$dir/*.json") as $file) {
             $p[$k][$ty] = ($p[$k][$ty] ?? 0) + $n; // a value written is a value the property held
         }
     }
+}
+if ($baseFile !== null) {
+    $b = json_decode(file_get_contents($baseFile), true);
+    foreach ($b['functions'] as $k => $e) {
+        $t = &$f[$k];
+        $t ??= ['calls' => 0, 'params' => [], 'return' => []];
+        $t['calls'] += $e['calls'];
+        foreach ($e['params'] as $i => $types) foreach ($types as $ty => $n) $t['params'][$i][$ty] = ($t['params'][$i][$ty] ?? 0) + $n;
+        foreach ($e['return'] as $ty => $n) $t['return'][$ty] = ($t['return'][$ty] ?? 0) + $n;
+        foreach ($e['paramElems'] ?? [] as $i => $types) foreach ($types as $ty => $_) $t['paramElems'][$i][$ty] = 1;
+        foreach ($e['returnElems'] ?? [] as $ty => $_) $t['returnElems'][$ty] = 1;
+        unset($t);
+    }
+    foreach ($b['callerArgs'] ?? [] as $k => $cfs) foreach ($cfs as $cf => $ps) foreach ($ps as $i => $types) foreach ($types as $ty => $_) $ca[$k][$cf][$i][$ty] = 1;
+    foreach ($b['properties'] as $k => $types) foreach ($types as $ty => $n) $p[$k][$ty] = ($p[$k][$ty] ?? 0) + $n;
+    foreach ($b['propElems'] ?? [] as $k => $types) foreach ($types as $ty => $_) $pe[$k][$ty] = 1;
+    foreach ($b['writes'] ?? [] as $site => $props) {
+        $w[$site] ??= [];
+        foreach ($props as $k => $types) foreach ($types as $ty => $n) $w[$site][$k][$ty] = ($w[$site][$k][$ty] ?? 0) + $n;
+    }
+    echo "folded in $baseFile\n";
 }
 ksort($f); ksort($p); ksort($w); ksort($pe); ksort($ca);
 file_put_contents($outFile, json_encode(['functions' => $f, 'properties' => $p, 'writes' => $w, 'propElems' => $pe, 'callerArgs' => $ca], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

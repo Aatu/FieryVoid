@@ -89,7 +89,7 @@ class JumpDecider
     }
 
     //The declaration of one plan() entry, as weaponManager.createJumpPointOrder builds it (mode = facing + 1, the hex in x / y).
-    public static function declaration($ship, array $jump, int|float|null $turn): array
+    public static function declaration(BaseShip $ship, array $jump, int|float|null $turn): array
     {
         $engine = $jump['engine'];
         return AIOrderBuilder::jumpPoint($ship->id, $engine->id, $turn, $jump['facing'], $jump['hex'], (int)$engine->defaultShots, self::damageClass($engine));
@@ -153,7 +153,7 @@ class JumpDecider
        turn to the crippled ship - but not bring both broadsides at once), with a BALANCED split of EW both ways: half the enemy's points
        locked on it, half the ship's own as DEW (neither side's EW for the turn is known yet; a full lock and no DEW called a fresh
        Omega facing one other "doomed"). */
-    private static function fireAt(AIView $view, $enemy, BaseShip $ship)
+    private static function fireAt(AIView $view, BaseShip $enemy, BaseShip $ship)
     {
         $points = ($enemy instanceof FighterFlight) ? 0 : (int)ceil(EWDecider::points($enemy, $view->turn) / 2);
         $dew = ($ship instanceof FighterFlight) ? 0 : (int)floor(EWDecider::points($ship, $view->turn) / 2);
@@ -188,7 +188,7 @@ class JumpDecider
 
     /* What $ship's own loaded guns could remove this turn - value, from its best facing (it may turn), each target no further than
        the damage that finishes it (ShipDecider::removed). */
-    private static function offence(AIView $view, $ship, array $enemies)
+    private static function offence(AIView $view, BaseShip $ship, array $enemies): int|float
     {
         $spec = array();
         foreach ($enemies as $e => $enemy) {
@@ -211,7 +211,7 @@ class JumpDecider
 
     /* The most $measure gives with $unit turned to each of the six facings where it stands (a movement row on top of its list,
        taken off again) - "what could it bring to bear once it has turned". A flight's guns face its heading too. */
-    private static function bestFacing(AIView $view, $unit, callable $measure)
+    private static function bestFacing(AIView $view, BaseShip $unit, callable $measure): int|float
     {
         $last = $unit->getLastMovement();
         if (!$last || !$last->position) return $measure();
@@ -266,7 +266,7 @@ class JumpDecider
     /* May $ship declare a jump point on $hex with its mouth facing $facing now? The page's tests (weaponManager.targetHex: the drive's
        range, line of sight; getVortexHexBlock) and the server's own (Firing::getVortexDeclarationBlock - the authority: no terrain, no
        Enormous unit, the drive charged, holding nothing, one declaration a ship), asked on a throwaway order. */
-    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, int $facing): bool
+    public static function legalSite(AIView $view, BaseShip $ship, JumpEngine $engine, OffsetCoordinate $hex, int $facing): bool
     {
         $from = $ship->getHexPos();
         if ($from->distanceTo($hex) > (int)$engine->range) return false;
@@ -309,7 +309,7 @@ class JumpDecider
 
     /* The turn the jump point forms: the best plan that ends in its hex through its mouth (ShipDecider, filtered). Null when none does
        any more - the jump is off and the ship decides as usual. */
-    public static function approachRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards, array $jump)
+    public static function approachRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards, array $jump): array
     {
         $history = self::positions($ship->movement);
         ShipDecider::$planFilter = function (array $plan) use ($jump, $history) {

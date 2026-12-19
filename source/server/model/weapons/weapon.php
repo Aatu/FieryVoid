@@ -1006,7 +1006,7 @@ class Weapon extends ShipSystem
     /* This weapon's Meteor Defence declaration for $turn, or null (METEOR_DEFENCE_PLAN.md). A declared
        weapon is committed for the WHOLE turn, whether or not a meteor ever arrives (D1): it may not fire
        or intercept, and firedOnTurn() already counts the declaration, so it also loses its charge (D4). */
-    public function getMeteorDefenceOrder(int|float|null $turn)
+    public function getMeteorDefenceOrder(int|float|null $turn): ?FireOrder
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type === 'meteorDefence' && $fire->turn == $turn) return $fire;

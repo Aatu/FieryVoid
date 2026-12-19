@@ -4372,7 +4372,7 @@ class Enhancements{
 		return 8 * self::sysEnhGuns($system) * (self::sysEnhIntercept($system) + (int)$level);
 	}
 
-	private static function sysEnhApplyADT($ship, $system, $count): void{
+	private static function sysEnhApplyADT(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->intercept = (int)$system->intercept + (int)$count;
 		/* Mirror across firing modes, or the refit EVAPORATES on the first mode switch -
 		   changeFiringMode re-reads interceptArray[$mode] straight over ->intercept.

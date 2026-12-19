@@ -4484,7 +4484,7 @@ class Hangar extends ShipSystem{
 	//hangar on a ship carries the spent counter — HangarOps::drawReload writes
 	//here and the per-load note pipeline persists it via hangarOrdReserve. Pool
 	//capacity is re-derived from the carrier's HANG_ORD enhancement on every load.
-	public $reloadPoolSpent = 0;
+	public int $reloadPoolSpent = 0;
 	private ?string $lastSavedOrdReserve = null;  //serialized snapshot of last persisted reloadPoolSpent
 	//Stage 17 ext: per-carrier marine contingents pool. Same primary-hangar
 	//pattern as $reloadPoolSpent — HangarOps::drawMarineReload writes here,
@@ -5900,7 +5900,7 @@ class DockingBay extends Hangar{
     //and the fighter coalescer that runs after them must still find the bay closed.
     private bool $shipsClaimedBayThisTurn = false;
     private array $refusedShipOrders = array();   //ship ids whose orders the type lock refused at load
-    private $lastSavedShipsDocked = null;
+    private string|bool|null $lastSavedShipsDocked = null;
     private $lastSavedShipsAttaching = null;
     private ?array $pendingBayShipDockTransfer = null;
     private ?array $pendingBayShipLaunchTransfer = null;
@@ -7109,7 +7109,7 @@ class JumpEngine extends Weapon{
      * last turn it took part in an abduction of that same unit that HELD (since > 0 - see
      * getLatestAbductionHold for why not halves). A drive that stops, or turns to anything else, waits
      * out its recharge. */
-    public function isContinuingAbduction($turn, $targetId): bool
+    public function isContinuingAbduction(int|float|null $turn, $targetId): bool
     {
         $turn = (int)$turn;
         if (!isset($this->abductionNotes[$turn - 1])) return false;
@@ -7256,7 +7256,7 @@ class JumpEngine extends Weapon{
      * A ship's destroyed engine is skipped - the sweep's long-standing filter, no-argument
      * isDestroyed() and all. A craft's is not: a fighter's subsystem is never destroyed on its own,
      * and doHyperspaceJump asks whether the FLIGHT is still flying. */
-    public static function getUnitJumpingEngine(BaseShip $unit, int|float|null $turn)
+    public static function getUnitJumpingEngine(BaseShip $unit, int|float|null $turn): ?ShipSystem
     {
         if (!$unit || !is_array($unit->systems)) return null;
 
@@ -7296,7 +7296,7 @@ class JumpEngine extends Weapon{
      * none of the three sites here is ever reached on such a turn. The roll has a site of its own,
      * rollAbductionJumpFailure, which never asks this hook - so the same hull's ordinary jump-out keeps
      * its immunity and the abduction does not inherit it. */
-    protected function isJumpFailureImmune($ship, $gamedata): bool
+    protected function isJumpFailureImmune(BaseShip $ship, TacGamedata $gamedata): bool
     {
         return $this->walkerJump;
     }
@@ -7429,7 +7429,7 @@ class JumpEngine extends Weapon{
      * to it rather than rejecting (see Firing::getGateSignalBlock for why). */
     const GATE_HOLD_PER_DAMAGE = 15;
 
-    public static function getGateMaxHold(BaseShip $gate)
+    public static function getGateMaxHold(BaseShip $gate): int
     {
         $damage = self::getGateReactorDamage($gate);
 
@@ -7558,7 +7558,7 @@ class JumpEngine extends Weapon{
      * ⚠️ Called with a REAL gamedata load on both paths (Firing gets $gd, the resolution sweep
      * runs in advance()), which is what makes getHexPos() and getTurnDeployed() trustworthy - a
      * POST-side ship carries no movement history (plan trap 2). */
-    public function getNearestGateSignaller($gate, $gamedata, $playerId)
+    public function getNearestGateSignaller(BaseShip $gate, TacGamedata $gamedata, ?int $playerId): ?BaseShip
     {
         if (!$gate || !$gamedata) return null;
 
@@ -7963,7 +7963,7 @@ class JumpEngine extends Weapon{
      *   0 on a drive that cannot fail (isJumpFailureImmune - a Walker's).
      * doHyperspaceJump passes $opening false: a legacy drive can take no Accelerator and no officer, so both
      * terms are 0 there and its chance is what it always was. */
-    protected function getJumpFailureChance($ship, $gamedata, $opening)
+    protected function getJumpFailureChance(BaseShip $ship, TacGamedata $gamedata, bool $opening): int|float
     {
         $healthDiff = $this->maxhealth - $this->getRemainingHealth();
         $chance = round(($healthDiff / $this->maxhealth) * 100);
@@ -8569,7 +8569,7 @@ class JumpEngine extends Weapon{
      *   - an enemy ENTRANCE claim won the contest, so the gate opened yellow and there is no doorway in;
      *   - or the programmed hold ran out at the end of this turn.
      * Either way nothing about the unit is spent and it waits in hyperspace for another doorway. */
-    protected static function stampArrivingReinforcements(TacGamedata $gamedata, ?DBManager $dbManager, $opened): void
+    protected static function stampArrivingReinforcements(TacGamedata $gamedata, ?DBManager $dbManager, array $opened): void
     {
         $arrival = (int)$gamedata->turn + 1;
 
@@ -9088,7 +9088,7 @@ class JumpEngine extends Weapon{
      * ⚠️ A GATE ENGINE IS NOT EXCLUDED HERE, and does not need to be: gate-ness is asked of the SHIP
      * by the sweep (which skips terrain), and a gate is not a hyperspace reinforcement. When Stage 8
      * gives gates an exit, this reader is the one it will share. */
-    public function getExitDeclaration(int $turn)
+    public function getExitDeclaration(int $turn): ?FireOrder
     {
         /* ⭐ STAGE 9 - NO LEGACY REFUSAL HERE, and its ABSENCE is the rule. getVortexDeclaration
            (the ENTRANCE reader, a few methods down) still opens with one, because a legacy drive
@@ -9130,7 +9130,7 @@ class JumpEngine extends Weapon{
      * persist exactly the rows IT created. Collecting them here rather than re-scanning
      * getNewFireOrders() is what stops spawnDeclaredVortices' log lines - written a few lines
      * earlier in the same advance() and already inserted - being inserted a second time. */
-    protected function openExitVortex($opener, $fire, TacGamedata $gamedata, &$logOrders = null, &$moved = null): bool
+    protected function openExitVortex(BaseShip $opener, FireOrder $fire, TacGamedata $gamedata, &$logOrders = null, &$moved = null): bool
     {
         $declaredFacing = ((int)$fire->firingMode - 1) % 6; //modes 1-6 -> facings 0-5; range validated
         $declaredHex    = new OffsetCoordinate($fire->x, $fire->y);
@@ -9243,7 +9243,7 @@ class JumpEngine extends Weapon{
      *
      * $moved is an out-parameter and may be null - the harnesses call openExitVortex directly. The
      * in-memory order is updated either way, so the rest of THIS request agrees with the database. */
-    protected function rewriteDeclaration($fire, OffsetCoordinate $hex, int|float $facing, &$moved = null): void
+    protected function rewriteDeclaration(FireOrder $fire, OffsetCoordinate $hex, int|float $facing, &$moved = null): void
     {
         $fire->x          = (int)$hex->q;
         $fire->y          = (int)$hex->r;
@@ -9269,7 +9269,7 @@ class JumpEngine extends Weapon{
      * ⚠️ THE BAND ORDER IS THE TABLE'S, and the overlaps are deliberate. 1-3 is the 1d3 band even on
      * a ship with a huge sensor rating, and a roll of 4 on a ship with S=3 falls through to
      * "S < roll < 2S" rather than into the empty "4..S". */
-    public static function rollExitDeviation($opener, TacGamedata $gamedata): array
+    public static function rollExitDeviation(BaseShip $opener, TacGamedata $gamedata): array
     {
         $turn    = (int)$gamedata->turn;
         $sensors = (int)EW::getScannerOutput($opener, $turn);
@@ -9344,7 +9344,7 @@ class JumpEngine extends Weapon{
      * base still waiting on a late slot is not helping anybody navigate, and neither is the opener's
      * own sister ship still in hyperspace beside it (getTurnDeployed answers 999 for one, which is
      * the section 3.2 sentinel this leans on). */
-    public static function getExitDeviationModifier($opener, TacGamedata $gamedata): int
+    public static function getExitDeviationModifier(BaseShip $opener, TacGamedata $gamedata): int
     {
         $turn = (int)$gamedata->turn;
         $mod  = 0;
@@ -9393,7 +9393,7 @@ class JumpEngine extends Weapon{
      * vortex opened on it. Refusing to spawn would strand the whole wave in hyperspace with their
      * berths cleared, which is far worse than a doorway sharing a hex with something - so the search
      * always terminates in a jump point, never in nothing. */
-    protected static function findLegalExitHex(OffsetCoordinate $declared, $direction, $distance, TacGamedata $gamedata): array
+    protected static function findLegalExitHex(OffsetCoordinate $declared, int $direction, int $distance, TacGamedata $gamedata): array
     {
         for ($steps = (int)$distance; $steps > 0; $steps--){
             //0 first (the direction actually rolled), then +1/-1, +2/-2, +3/-3: the whole ring,
@@ -9427,7 +9427,7 @@ class JumpEngine extends Weapon{
      * design (section 2.4) - but not any part of a Terrain unit, which is what a jump gate and a
      * vortex of either kind also are, and not an Enormous unit. Terrain is tested across its WHOLE
      * footprint, because a hex with no unit CENTRE in it can still be solid rock. */
-    public static function getExitHexBlock($gamedata, OffsetCoordinate $target): ?string
+    public static function getExitHexBlock(TacGamedata $gamedata, OffsetCoordinate $target): ?string
     {
         $width = 60; $height = 40;
         sscanf((string)$gamedata->gamespace, "%dx%d", $w, $h);
@@ -9475,7 +9475,7 @@ class JumpEngine extends Weapon{
      *
      * ⚠️ notekey_human is varchar(40) and an overflow is a mysqli 1406 that aborts the whole
      * submission rather than truncating (trap 7). 'VortexScatter' is 13. */
-    protected function writeVortexScatterNote($opener, int|string|null $vortexId, $hexes, int $facingSteps, TacGamedata $gamedata): void
+    protected function writeVortexScatterNote(BaseShip $opener, int|string|null $vortexId, int $hexes, int $facingSteps, TacGamedata $gamedata): void
     {
         $note = new IndividualNote(
             -1,
@@ -9511,7 +9511,7 @@ class JumpEngine extends Weapon{
      * been destroyed since the claim was made, and - more to the point - this must be IDEMPOTENT,
      * because advance() can run twice. hasOpenVortex is what makes it so, exactly as it is for a
      * ship's declaration. */
-    protected function resolveGateClaims($gate, TacGamedata $gamedata, &$logOrders): void
+    protected function resolveGateClaims(BaseShip $gate, TacGamedata $gamedata, &$logOrders): void
     {
         $turn = (int)$gamedata->turn;
 
@@ -9626,7 +9626,7 @@ class JumpEngine extends Weapon{
      * THE ROLL-OFF IS BOUNDED so it can never hang: at most 10 rounds of d100, and if the dice are
      * somehow still tied after that the lowest player id takes it. That last line will effectively
      * never run - it is there so this function has no path that does not return. */
-    protected static function pickGateClaimWinner(array $distances, $gate, TacGamedata $gamedata)
+    protected static function pickGateClaimWinner(array $distances, BaseShip $gate, TacGamedata $gamedata): int
     {
         $best = min($distances);
 
@@ -9676,7 +9676,7 @@ class JumpEngine extends Weapon{
      * but values that have no meaning at all on a gate, and mode 7 in particular must be refused
      * outright - a tampered MAINTAIN order on a gate would otherwise walk into the ship closure
      * path and take the range and power tests with it (plan section 3.3). */
-    public function getVortexDeclaration(int|float|null $turn)
+    public function getVortexDeclaration(int|float|null $turn): ?FireOrder
     {
         if ($this->legacyJump) return null;   //section 9 - a legacy engine never opens a vortex
 
@@ -9719,7 +9719,7 @@ class JumpEngine extends Weapon{
      *
      * Read at the END of the turn, by closeVortexIfDue and by the jump-failure roll. Both run off
      * a real getTacGamedata load, so this turn's ballistic orders are on the weapon by then. */
-    public function getMaintainDeclaration(int|float|null $turn)
+    public function getMaintainDeclaration(int|float|null $turn): ?FireOrder
     {
         if ($this->legacyJump) return null;   //section 9 - and so never maintains one either
 
@@ -9889,7 +9889,7 @@ class JumpEngine extends Weapon{
      * rendering (ShipIcon rotates the ship sprite to movement.facing) and free replay. heading is
      * set to match so anything reading getLastMovement()->heading on an immobile unit agrees with
      * what is drawn. */
-    protected function openVortex($ship, $fire, TacGamedata $gamedata): void
+    protected function openVortex(BaseShip $ship, FireOrder $fire, TacGamedata $gamedata): void
     {
         $facing = ((int)$fire->firingMode - 1) % 6; //modes 1-6 -> facings 0-5; the range is already validated
         $hex    = new OffsetCoordinate($fire->x, $fire->y);
@@ -9925,8 +9925,8 @@ class JumpEngine extends Weapon{
      * the gate rather than to the player who claimed it. That is deliberate: WHO won the claim is
      * recorded in the 'VortexHold' note, and it governs nothing about using the vortex - any unit
      * of any side may fly into an open one (plan section 2.6). */
-    protected function spawnVortexUnit($holder, OffsetCoordinate $hex, int|float $facing, TacGamedata $gamedata,
-                                       string $class = 'SpawnJumpPoint')
+    protected function spawnVortexUnit(BaseShip $holder, OffsetCoordinate $hex, int|float $facing, TacGamedata $gamedata,
+                                       string $class = 'SpawnJumpPoint'): ?BaseShip
     {
         if ($this->hasOpenVortex($gamedata->turn)) return null;
 
@@ -10017,7 +10017,7 @@ class JumpEngine extends Weapon{
      * ⚠️ EVERY LOG LINE NAMES THE PLAYER, NEVER THE SIGNALLING UNIT (plan section 2.4 and 2.1).
      * Signalling a gate never reveals a hidden unit, and a combat-log line saying which ship sent
      * the signal would undo that on the very turn it mattered. */
-    protected function openVortexAtGate($gate, $hold, $winnerUserId, TacGamedata $gamedata, &$logOrders,
+    protected function openVortexAtGate(BaseShip $gate, int $hold, int $winnerUserId, TacGamedata $gamedata, &$logOrders,
                                         bool $exit = false): bool
     {
         $move   = $gate->getLastMovement();
@@ -10067,7 +10067,7 @@ class JumpEngine extends Weapon{
      * mattered. Every sentence openSignalledGates writes says who CLAIMED, and nothing about which
      * of their ships was in range. Falls back to the raw id rather than to nothing, so a log line is
      * never mysteriously anonymous if a slot lookup fails. */
-    protected static function playerLabel($userId, TacGamedata $gamedata)
+    protected static function playerLabel(int $userId, TacGamedata $gamedata): ?string
     {
         foreach ($gamedata->slots as $slot){
             if ($slot->playerid == $userId && !empty($slot->playername)) return $slot->playername;
@@ -10094,7 +10094,7 @@ class JumpEngine extends Weapon{
      *
      * ⚠️ notekey_human is varchar(40) and an overflow is a mysqli 1406 that aborts the whole player
      * submission, not a truncation (plan trap 7). "VortexHold" is 10. */
-    protected function writeVortexHoldNote($gate, int|string|null $vortexId, $hold, $winnerUserId, TacGamedata $gamedata): void
+    protected function writeVortexHoldNote(BaseShip $gate, int|string|null $vortexId, int $hold, int $winnerUserId, TacGamedata $gamedata): void
     {
         $note = new IndividualNote(
             -1,
@@ -10627,7 +10627,7 @@ class JumpEngine extends Weapon{
         return false;
     }
 
-	public function doHyperspaceJump($ship, $gamedata): void
+	public function doHyperspaceJump(BaseShip $ship, TacGamedata $gamedata): void
 	{
 		/* ⭐ A FIGHTER FLIGHT CAN JUMP THIS WAY NOW - the Mapmaker probes' Walker drive (user ruling
 		   2026-09-11) - and it has neither anchor below: no reactor, and no primary structure
@@ -10768,7 +10768,7 @@ class JumpEngine extends Weapon{
 	 * override the "(N% chance of failure)" sentence, which would otherwise report a percentage
 	 * that had nothing to do with the outcome. One return value carries both halves and there is
 	 * no way to supply one without the other. */
-	protected function getCertainJumpFailureNote($ship, $gamedata): ?string{
+	protected function getCertainJumpFailureNote(BaseShip $ship, TacGamedata $gamedata): ?string{
 		return null;
 	}
 
@@ -11752,7 +11752,7 @@ class KirishiacOrbital extends ShipSystem{
 	  self-repair bands strike those systems even while docked (their overkill then flows back
 	  into the ship normally); only orbital-structure results hit the combined Structure instead.
 	Consumed from BaseShip::getHitSystem.*/
-	public function resolveSubHitChart(){
+	public function resolveSubHitChart(): ?ShipSystem{
 		$docked = $this->activeEffective;
 		if ($docked && !$this->subChartWhileDocked){ //DOCKED standard orbital - treat any orbital hit as a Structure hit
 			return $this->orbitalStructureResult(true);
@@ -11789,7 +11789,7 @@ class KirishiacOrbital extends ShipSystem{
 
 	/*the 'orbital structure' chart result: the orbital itself while deployed, the combined
 	Structure block while docked (the orbital's boxes are merged into it)*/
-	private function orbitalStructureResult($docked): array|ShipSystem|null{
+	private function orbitalStructureResult(bool $docked): array|ShipSystem|null{
 		if (!$docked) return $this;
 		$block = $this->getStructureBlock();
 		return ($block !== null) ? $block : $this;
@@ -13122,7 +13122,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	public int $BFCPpertype = 2;//No category can be more than 2!
 	public string $currClass = '';//for front end.
 	
-	public $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
+	public string|bool|array $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
     
 	/* OFFICERS_PLAN.md Stage 26 - the FIRING-PHASE allocation: one point an Expert Software Engineer lets the player hold back from
 	   Initial Orders, or every point while a Computer Specialist is used (its own rules: "+1 point ... reshuffled to any desired values
@@ -15671,7 +15671,7 @@ class PhasingDrive extends JumpEngine{
 	 * $activeShips snapshot then excludes the ship this has just destroyed - which is what stops
 	 * criticalPhaseEffects below from writing a SECOND destruction for a hull that both half-phased
 	 * and jumped in the same turn. */
-	protected function getCertainJumpFailureNote($ship, $gamedata): ?string{
+	protected function getCertainJumpFailureNote(BaseShip $ship, TacGamedata $gamedata): ?string{
 		if (!$this->isDamagedOnTurn($gamedata->turn)) return null;
 
 		return " is torn apart as it phases out - damage to the Phasing Drive destroys the ship.";
@@ -18095,7 +18095,7 @@ class AmmoMagazine extends ShipSystem {
 		}
 		return $toReturn;
 	}
-	public function getAmmo($modeName){
+	public function getAmmo(string $modeName): ?AmmoMissileTemplate{
 		$toReturn = null;
 		foreach($this->ammoArray as $currAmmo){
 			if($currAmmo->modeName == $modeName){
@@ -20247,7 +20247,7 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
     }
 
     /* Returns true if a system is a functioning structure repair system (StructureSelfRepair or CoopStructureSelfRepair) */
-    private function hasWorkingStructureRepair($targetShip): bool
+    private function hasWorkingStructureRepair(BaseShip $targetShip): bool
     {
         foreach ($targetShip->systems as $sys) {
             if (($sys instanceof StructureSelfRepair) && !$sys->isDestroyed()) {
@@ -20258,7 +20258,7 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
     }
 
     /* Returns true if the target ship's primary structure is destroyed */
-	private function isPrimaryDestroyed($targetShip, TacGamedata $gamedata)
+	private function isPrimaryDestroyed(BaseShip $targetShip, TacGamedata $gamedata): bool
 	{
 		if ($targetShip instanceof FighterFlight) return false; // handled by isFlightViable
 		foreach ($targetShip->systems as $sys) {
@@ -20271,7 +20271,7 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
 	}
 
     /* Returns true if a fighter flight is still viable (has surviving fighters after dropout) */
-    private function isFlightViable($targetShip, TacGamedata $gamedata): bool
+    private function isFlightViable(BaseShip $targetShip, TacGamedata $gamedata): bool
     {
         if (!($targetShip instanceof FighterFlight)) return true; // Not a fighter — always viable
         // Check if flight has any surviving fighters
@@ -20282,7 +20282,7 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
     }
 
     /* Build a flat list of damaged structure blocks on a target ship, sorted destroyed first then highest damage */
-	private function getDamagedStructureBlocks($targetShip, TacGamedata $gamedata): array
+	private function getDamagedStructureBlocks(BaseShip $targetShip, TacGamedata $gamedata): array
 	{
 		$blocks = array();
 
@@ -20320,7 +20320,7 @@ class CoopStructureSelfRepair extends StructureSelfRepair {
 	}
 
     /* Apply repair points to a list of structure blocks. Returns points remaining. */
-    private function repairBlocks($blocks, $availableRepairPoints, $ship, TacGamedata $gamedata)
+    private function repairBlocks(array $blocks, int|float $availableRepairPoints, BaseShip $ship, TacGamedata $gamedata): int|float
     {
         foreach ($blocks as $job) {
             if ($availableRepairPoints < 1) break;

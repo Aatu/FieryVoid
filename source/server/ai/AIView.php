@@ -1033,7 +1033,7 @@ class AIView
        the page makes no order (why: boardWhy() - 'phase', 'unit: ...', stateBlock's reasons, 'out of ammunition', 'target', riderBlock's,
        'mode', 'call', 'fc', 'los', 'hex', 'arc', 'refused'); else array('mode', 'chance', 'orders' => 1, 'shots', 'damageclass',
        'calledSystem' => the system's id or null, 'section' => the page's section or null, 'damage' => 0). Remembered for the view. */
-    public function boardShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, ?ShipSystem $system = null)
+    public function boardShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode, ?ShipSystem $system = null): array
     {
         $key = 'board:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . (int)$mode . ':' . ($system === null ? '-' : $system->id);
         if (!array_key_exists($key, $this->shots)) {

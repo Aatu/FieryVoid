@@ -2,7 +2,7 @@
 # Records the types the snapshot suites see. Run INSIDE the PHP container from the repository root, e.g.
 #   docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh
 # Writes /tmp/fvtypes/types.json (override: first argument). The four suites (run.php, classes.php, firing.php, gamedata.php) and
-# the static ship generation are the evidence, plus ai-driver.php (the CPU deciders, collect only); all must pass while instrumented. Needs base.sh and install.sh first.
+# the static ship generation are the evidence, plus scenarios.php (batch 37), plus ai-driver.php (the CPU deciders, collect only); all must pass while instrumented. Needs base.sh and install.sh first.
 set -e
 REPO=$(pwd)
 OUT=${1:-/tmp/fvtypes/types.json}
@@ -16,6 +16,7 @@ php -d memory_limit=-1 tests/server/snapshot/run.php
 php -d memory_limit=-1 tests/server/snapshot/classes.php | grep -v 'no class'
 php -d memory_limit=-1 tests/server/snapshot/firing.php
 php -d memory_limit=-1 tests/server/snapshot/gamedata.php
+php -d memory_limit=-1 tests/server/snapshot/scenarios.php  # batch 37: the scripted scenarios (marines, jumps, ramming, hooks ...)
 php -d memory_limit=-1 generateStaticShipFile.php > /dev/null
 php -d memory_limit=-1 "$REPO/tools/strict-types/ai-driver.php"  # the CPU deciders over the recorded games (evidence only)
 # Optional (batch 32): FV_COLLECT_SMOKE=<n> smoke games (smoke.php game <first..first+n-1>, FV_COLLECT_SMOKE_FIRST, default 0) on the
@@ -31,4 +32,5 @@ if [ "${FV_COLLECT_SMOKE:-0}" -gt 0 ]; then
         xargs -P "$SM_JOBS" -I{} sh -c "php -d apc.enable_cli=1 -d memory_limit=-1 tools/strict-types/smoke.php game {} $WORK/smoke c$(date +%m%d%H%M) > /dev/null || echo 'smoke game {} died'"
     php "$REPO/tools/strict-types/smoke.php" report "$WORK/smoke" | tail -3
 fi
-php "$REPO/tools/strict-types/merge.php" "$WORK/out" "$OUT"
+# FV_COLLECT_BASE=<types.json> (batch 37): fold an earlier collect's evidence in (smoke games not replayed this time).
+php "$REPO/tools/strict-types/merge.php" "$WORK/out" "$OUT" ${FV_COLLECT_BASE:+"$FV_COLLECT_BASE"}

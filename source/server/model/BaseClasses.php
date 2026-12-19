@@ -314,9 +314,9 @@ class EWentry{
     public ?int $turn = null;
     public ?string $type = null;
     public $amount;
-    public $targetid;
+    public ?int $targetid = null;
     
-    function __construct(int $id, ?int $shipid, ?int $turn, string $type, int $amount, ?int $targetid){
+    function __construct(int $id, ?int $shipid, ?int $turn, string $type, int|float $amount, ?int $targetid){
          $this->id = $id;
          $this->shipid = $shipid;
          $this->turn = $turn;
@@ -456,7 +456,7 @@ class Ballistic{
     public ?int $id = null;
     public ?int $facing = null;
     public ?array $targetposition = null;
-    public $targetid;
+    public ?int $targetid = null;
     public ?int $shooterid = null;
     public ?int $weaponid = null;
     public int|float|null $shots = null;

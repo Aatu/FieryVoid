@@ -1128,7 +1128,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }  
 
-    private function doGravityNetMove($target, $graviticOrderID, TacGamedata $gamedata): void{
+    private function doGravityNetMove(?BaseShip $target, int $graviticOrderID, TacGamedata $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $gravNetMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         //$gravNetMovePos = null; //var to hold grav net move target hex.
@@ -1223,7 +1223,7 @@ class GravityNetHandler{
 		return $nets;
 	}
 
-    public static function getPrimaryGravNetPerTarget($target, TacGamedata $gamedata){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
+    public static function getPrimaryGravNetPerTarget(?BaseShip $target, TacGamedata $gamedata): ShipSystem{//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
         $hittingGravNetsOnTarget = self::getHittingGravNetsOnTarget($target, $gamedata); //get all hitting gravity nets on the same target.
         $priortyGravNets = self::getPriortyGravNets($hittingGravNetsOnTarget); //see if any priority mode grav nets exist
 
@@ -1235,7 +1235,7 @@ class GravityNetHandler{
         return $primaryGravityNet;
     }
 
-    private static function getHittingGravNetsOnTarget($target, TacGamedata $gamedata): array{//get all gravity nets that target same target and hit.
+    private static function getHittingGravNetsOnTarget(?BaseShip $target, TacGamedata $gamedata): array{//get all gravity nets that target same target and hit.
         $hittingGravNetsOnTarget = array();
         foreach(self::netsOf($gamedata) as $gravityNet){
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1264,7 +1264,7 @@ class GravityNetHandler{
         return $priortyGravNets; 
     }
 
-	private static function getLargestMovement(array $gravityNets){ //get Gravity Net with largest movement potential
+	private static function getLargestMovement(array $gravityNets): ?ShipSystem{ //get Gravity Net with largest movement potential
         $largestMovementValue = 0; //set inital movement range to 0;
         $largestGravityNet = null;        
         foreach($gravityNets as $gravityNet){ 

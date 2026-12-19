@@ -314,7 +314,7 @@ class Firing
      * detachFireOrder is deliberately not called here for the same reason - it matches by object
      * identity and the $gd ship holds different objects. ->rejected is what carries: submitFireorders
      * skips any order flagged with it, which is exactly the caller that matters. */
-    private static function validateVortexDeclaration($fire, $weapon, $shooter, TacGamedata $gamedata, ?array $fireOrders): void
+    private static function validateVortexDeclaration(FireOrder $fire, ?ShipSystem $weapon, BaseShip $shooter, TacGamedata $gamedata, ?array $fireOrders): void
     {
         if (!$shooter) return;
         if ($gamedata->phase != 1) return;      //see above - only judge fresh declarations
@@ -369,7 +369,7 @@ class Firing
     /* The rules themselves (plan section 2.1). Returns null when the declaration is legal, or a
      * short reason for the log when it is not. Split out from the caller so the rule list reads as
      * a list. */
-    private static function getVortexDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
+    private static function getVortexDeclarationBlock(FireOrder $fire, ?ShipSystem $weapon, BaseShip $shooter, TacGamedata $gamedata, ?array $fireOrders): ?string
     {
         /* ⭐ WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - AN ABDUCTION IS NOT A VORTEX DECLARATION EITHER,
            and it has to be taken FIRST: it lives on a Walker drive, which is a legacy engine, and the
@@ -615,7 +615,7 @@ class Firing
      * ⚠️ NO RANGE, NO LINE OF SIGHT, NO OFFLINE TEST, NO CHARGE TEST. See the branch that calls
      * this for why each one is the wrong question rather than a missing rule.
      */
-    private static function getExitDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders): ?string
+    private static function getExitDeclarationBlock(FireOrder $fire, ?ShipSystem $weapon, BaseShip $shooter, TacGamedata $gamedata, ?array $fireOrders): ?string
     {
         //1. YOUR OWN UNIT. A gate is the one thing in this game a player may order without owning
         //   it, and an exit is not that - the opener's own drive holds the doorway open.
@@ -703,7 +703,7 @@ class Firing
      *
      * ⚠️ NOTHING HERE REVEALS THE SIGNALLER. See JumpEngine::hasVortexDeclaration - a gate claim
      * sits on the GATE's engine, so a hidden unit that signals stays hidden. */
-    private static function getGateSignalBlock($fire, $weapon, $gate, $gamedata, $fireOrders): ?string
+    private static function getGateSignalBlock(FireOrder $fire, ?ShipSystem $weapon, BaseShip $gate, TacGamedata $gamedata, ?array $fireOrders): ?string
     {
         if ($gate->isDestroyed($gamedata->turn)) return "the jump gate is destroyed";
         if ($weapon->isDestroyed($gamedata->turn)) return "the gate's Jump Engine is destroyed";
@@ -1040,7 +1040,7 @@ class Firing
      * on $ship that currently holds it. Used by validateFireOrders to drop a
      * corrupt order before submit. Matches by object identity, not weaponid,
      * because the whole point is that the order's weaponid is untrustworthy. */
-    private static function detachFireOrder($ship, $badFire): void
+    private static function detachFireOrder(BaseShip $ship, FireOrder $badFire): void
     {
         foreach ($ship->systems as $system) {
             self::spliceFireOrder($system, $badFire);
@@ -1052,7 +1052,7 @@ class Firing
         }
     }
 
-    private static function spliceFireOrder($system, $badFire): void
+    private static function spliceFireOrder(ShipSystem $system, FireOrder $badFire): void
     {
         if (empty($system->fireOrders) || !is_array($system->fireOrders))
             return;

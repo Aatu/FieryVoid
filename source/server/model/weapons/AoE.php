@@ -1203,14 +1203,14 @@ class EnergyDrainingMine extends AoE {
      * `loadingtime <= turnsloaded || loadingtime <= overloadturns`, so a counter sitting at 1 would
      * make an EMPTY launcher read as loaded on the client. The turn number needs no storage, cannot
      * drift across the double gamedata load, and replays identically. */
-    public function reloadsOnTurn($turn): bool{
+    public function reloadsOnTurn(int $turn): bool{
         if ($turn <= 1) return false;
         $interval = $this->getReloadInterval();
         return ($interval <= 1) || (($turn % $interval) == 0);
     }
 
     //Mines LAUNCHED this turn (BallisticTorpedo's override: a count, not a boolean).
-    public function firedOnTurn(int|float|null $turn){
+    public function firedOnTurn(int|float|null $turn): int|float{
         $totalShots = 0;
         foreach ($this->fireOrders as $fire){
             if ($fire->weaponid == $this->id && $fire->turn == $turn){

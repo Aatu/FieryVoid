@@ -2385,7 +2385,7 @@ class BaseShip {
 	  Consequence worth knowing: disguising as a smaller-sensor hull genuinely costs defensive EW,
 	  and a larger-sensor hull genuinely gains it. That is the same bargain D4 already strikes on the
 	  defence profile - the enemy resolves against the ship they believe they are shooting at.*/
-	public function getDisguisedDEWFor(BaseShip $shooter, int|float|null $turn)
+	public function getDisguisedDEWFor(BaseShip $shooter, int|float|null $turn): int|float|null
 	{
 		if (!TacGamedata::$chameleonPresent) return null;
 		if ($shooter === null) return null;
@@ -3613,7 +3613,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
        (shipManager.isDestroyedByDamage) and has needed it twice more since - Stage 17's ship window
        and Stage 18's power menu - so this is the server twin, not a new idea.
        ⚠️ NOT a change to isDestroyed(), and it must never become one. */
-    public function isDestroyedByDamage($turn = false): bool{
+    public function isDestroyedByDamage(bool $turn = false): bool{
         foreach($this->systems as $system){
             if ($system instanceof Structure && $system->location == 0 && $system->isDestroyed($turn)){
                 return true;
