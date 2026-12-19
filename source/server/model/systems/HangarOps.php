@@ -5503,6 +5503,10 @@ class HangarOps {
 	 * of trusting the client's check when the order was made.
 	 */
 	private static function canApproachCarrier(BaseShip $carrier, $flight, bool $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
+		//Only a friendly carrier (same team, an ally's included) takes a flight in - as canBayShipDock does for bay ships.
+		//The page offers only own flights; this refuses a dock note naming an enemy one.
+		if ((int)$flight->team !== (int)$carrier->team) { $reason = 'not a friendly carrier'; return false; }
+
 		//Carrier may not land on a turn it pivoted or rolled
 		if (Movement::isPivoting($carrier, $gamedata->turn, $gamedata) || Movement::isRolling($carrier, $gamedata->turn, $gamedata)) {
 			$reason = 'carrier pivoting/rolling'; return false;

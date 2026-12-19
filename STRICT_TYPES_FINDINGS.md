@@ -1882,3 +1882,12 @@ the live server the exception stops the firing step, so the turn cannot resolve 
   the Omega's C&C down to 1 box): the full d6 lands (3-6 on four seeds; the old code dealt 1 on each); a hit on the C&C
   itself stays capped at its last box. No existing seed rolled 1, so nothing else changed. Same fix on
   aava-php-base-casts (57b579b75).
+
+## Bug fix: an enemy flight could dock in a carrier (2026-12-19)
+- The flight dock paths (whole-flight, processWholeFlightDocks -> buildDockBays, and the catapults', processDockOrders
+  -> canShipReceive) both run canApproachCarrier, which checked hex, heading, speed and the carrier's pivot/roll but
+  never the team; the bay-ship dock (canBayShipDock) already refused "not a friendly carrier". The page offers only own
+  flights, but the server trusted the dock note, so a crafted request docked an enemy flight. canApproachCarrier now
+  refuses a flight of another team with the same reason (an ally on the same team still docks, as with bay ships).
+- Test: scenarios hangar/dock-enemy-carrier re-recorded on purpose: the dock fails ("fail:2:6:not a friendly carrier")
+  and the flight stays on the board. Same fix on aava-php-base-casts (f8ed73cb1).
