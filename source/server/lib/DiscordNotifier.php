@@ -192,7 +192,7 @@ class DiscordNotifier
 
     // Profile-page test. Returns 'dm', 'channel', or false so the page can tell
     // the player whether DMs work or their privacy settings block them.
-    public static function sendTestPing($dbManager, $playerid, $row): string|bool
+    public static function sendTestPing($dbManager, int $playerid, $row): string|bool
     {
         $msg = "✅ Test ping from Fiery Void — you will be DM'd here when it's your turn.";
         if (self::sendDm($dbManager, $playerid, $row, $msg)) return 'dm';

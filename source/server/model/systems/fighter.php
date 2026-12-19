@@ -251,14 +251,14 @@
          * but distinct so the flight window can render DOCKED separately
          * from DISENGAGED, and the replay audit trail isn't ambiguous.
          */
-        public function isDocked(int|float|bool|null $turn){
+        public function isDocked(int|float|bool|null $turn): ?bool{
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
         return null; }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
-        public function isSplitLaunched(int|float|bool|null $turn){
+        public function isSplitLaunched(int|float|bool|null $turn): ?bool{
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
         return null; }

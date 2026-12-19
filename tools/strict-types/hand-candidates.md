@@ -1,5 +1,22 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
+## Next (after batch 42): start here
+Batch 42 rebuilt the evidence with 12 smoke games into tools/strict-types/.evidence/types42.json (durable, gitignored;
+collect.sh's default output now), judged the guard rule's contradictions and typed 15 more entry-point params by hand.
+Untyped now: params 1,198, returns 288, properties 456. `--check` 0 against types42.
+- Guard rule (ST_GUARD=1, still OFF): after batch 42's widenings / ST_SKIPs two groups remain (findings batch 42):
+  EnergyDrainingField getEdfRadius / getEdfBoostedRadius `int` returns (Enhancements.php:2729 `+= $enhCount`, an int
+  count the rule reads as int|float: teach certainKinds the count, or widen to int|float), and the getDefensiveHitChangeMod
+  `int|float` returns via ThoughtShield::$defenceMod (client notes: widen, or a SITE_HINT for SupportWeapons' writes).
+  Then turn it on (`getenv('ST_GUARD') !== '0'`), apply add-only, --check 0. Trial diff: .evidence/guard42-on.diff (~31
+  params, 12 returns).
+- Entry points: 30 "called outside" left (MoveLock save / get, DBManager::leaveSlot, HelpManager, ShipLoader::getAllShips,
+  getPlayerName (is_numeric body), getSystemCriticals (any JSON), submitFleetForCpuSlot p4); 138 "named in a string
+  literal", many false positives: the method name in an exception message or an array key ("playerSlots",
+  'submitSavedDamageRows' as a log tag): a rule that ignores strings that are array keys / message arguments would free them.
+- The endpoint suite does not reach profile.php, ladderstandings.php, saveShipCustomization.php or the password lobby:
+  add them before typing more there.
+
 ## Next (after batch 41): start here
 Batch 41 typed the AJAX entry points by hand (Manager / ChatManager, 86 params), made "called outside" class-aware for
 `Name::m(` calls (46 params flowed into DBManager), and the first LIVE check found and fixed pre-existing boundary

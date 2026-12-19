@@ -11072,7 +11072,7 @@ class PlanetCrackerBeam extends Weapon{
 	  targetid = target OR -1, shotshit > 0" and taking the FIRST row, with no ORDER BY. This weapon always has
 	  several hitting orders under one weapon id (the activation marker plus one per victim), so without a real id
 	  every one of them risks having its damage logged against a sibling.*/
-	private function prepareFiringOrder(BaseShip $shooter, BaseShip $target, int $calledId, TacGamedata $gamedata, ?FireOrder $originalFireOrder): void{
+	private function prepareFiringOrder(BaseShip $shooter, BaseShip $target, ?int $calledId, TacGamedata $gamedata, ?FireOrder $originalFireOrder): void{
 
 		$newFireOrder = new FireOrder(
 			-1, "normal", $shooter->id, $target->id,

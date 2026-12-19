@@ -67,6 +67,14 @@ for ($i = 0; $i < count($args); $i++) {
    the next --check contradicts them (the static rule reads another kind at a call site only while the family is untyped).
    "class::method" => list of 0-based parameter indexes, or 'all' (every parameter and the return); "class::$prop". Lower case. */
 const ST_SKIP = [
+    // batch 42, the guard rule's static misses (ST_GUARD on by default): left untyped so the newly certain receivers do not
+    // feed kinds no run can produce into older hand types
+    'phasedgravitictorpedo::getphasingshield' => 'all', // its ?ShipSystem return makes torpedo.php:460 a ShipSystem call site that passes applyPhasing's
+        // ?BaseShip $target to every getDefensiveDamageMod p0 (hand BaseShip); null cannot get there: getPhasingShield reads $target->factionAge first
+    'energydrainingfield::$radius' => 'all', 'energydrainingfield::$boostradiusbonus' => 'all', // Enhancements.php:2729 `+= $enhCount` (an int
+        // count the rule cannot see) made them int|float, contradicting the hand `int` getEdfRadius / getEdfBoostedRadius; evidence: int only
+    'thoughtshield::$defencemod' => 'all', // int|float|string|null from SupportWeapons' reinforceAmount (client notes, individualNotesTransfer[0]);
+        // typed, the hand int|float getDefensiveHitChangeMod return contradicts it; evidence int / float only (the TS client sends numbers)
     'aiorderbuilder::move' => 'all',
     'shipsystem::returnmarines' => [2], // batch 37: $critical->param (an untyped property, any kind); the body guards with is_array: left untyped
     'gravitywells::getpullpath' => 'all',

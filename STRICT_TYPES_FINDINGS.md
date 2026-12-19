@@ -1627,3 +1627,64 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 18:51 to 19:08 by the host clock, 17 min (reading 5, the suite and its first runs 4, base tree 4, the
   lost evidence and its rebuild 4, gates and notes 3).
+
+## Batch 42: durable evidence with smoke games, the guard rule judged, more entry points by hand (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`). No strip: hand types, add-only apply runs, widenings in place (restore.php --widen).
+- Evidence, now DURABLE: `tools/strict-types/.evidence/` (gitignored) in the worktree, which the lab sees as
+  /usr/src/current/tools/strict-types/.evidence, so a re-point no longer loses it. collect.sh's default output is
+  `.evidence/types.json`; merge.php creates a missing output folder (it used to print counts and write nothing).
+  Files: types41.json (batch 41's suites-only collect, copied out of the container), **types42.json** (this batch:
+  suites + ai-driver + 12 instrumented smoke games at 2 jobs + types41 folded in; 10,013 functions, 11,400 properties,
+  65,218 write sites; ~15 min, one OOM kill of a concurrent apply run at the start: do not run apply while classes.php
+  collects), check42.txt (the final --check), check42-guard-on.txt / guard42-on.diff (the guard rule's trial), the widen lists.
+- The 13 evidence-less properties: 11 resolved by the smoke games (PlayerSlot dep* / name / points / slot,
+  DustAndMeteorsRule dust / meteors, ShipSystem::$individualNotesTransfer); the endpoint suite as a collect source was
+  not needed. The other 2, MovementOrder::$requiredThrust / $assignedThrust at MovementGamePhase.php:405-406 (attached
+  units' moves, which no game reached), are same-named copies from another MovementOrder: SITE_HINTS `keep`.
+- The guard rule (ST_GUARD=1) judged with types42 (ST_WHY / the code); 26 params + 3-4 returns:
+  - getDefensiveDamageMod p0 (21 declarations, `BaseShip`) fed null at torpedo.php:460: STATIC MISS. applyPhasing's
+    `?BaseShip $target` goes through getPhasingShield first, which reads `$target->factionAge`, so null never gets to
+    460. Skipped: PhasedGraviticTorpedo::getPhasingShield on ST_SKIP (its `?ShipSystem` return made the receiver certain).
+  - DBManager::submitAmmo p3 (`int`) fed `$weapon->firingMode` (int|string|null by the property): REAL by the declared
+    property type (mode names exist); widened in place to `int|string|null`.
+  - Nebula::offensiveBonus p0, FighterMissions::adjustOffensiveBonus p4 fed FighterFlight::$offensivebonus
+    (int|float|null): real by the property type; widened in place, with the returns they pass the value through
+    (offensiveBonus / adjustOffensiveBonus / penalised `int|float|null`, penalised p0).
+  - PlanetCrackerBeam::prepareFiringOrder p2 (`int`) fed `$fighter->id` (ShipSystem::$id ?int): real by the property
+    type; widened to `?int`.
+  - EnergyDrainingField getEdfRadius / getEdfBoostedRadius returns (`int`) seeing float: STATIC MISS
+    (Enhancements.php:2729 `$system->radius += $enhCount`, an int count the rule reads as int|float). Not fixed: the
+    property skip (ST_SKIP $radius / $boostRadiusBonus) keeps them untyped but the guard-made site still joins the read.
+  - getDefensiveHitChangeMod returns (`int|float`) seeing string / null / numstr: from ThoughtShield::$defenceMod, written
+    from SupportWeapons' reinforceAmount = individualNotesTransfer[0] (client notes). Evidence: int / float only.
+    Latent: a string from the client would be a TypeError in strict defensive.php (the TS client sends numbers).
+    ThoughtShield::$defenceMod on ST_SKIP; the return check stays open.
+  - With the widenings and skips, ST_GUARD=1 still leaves the EDF and getDefensiveHitChangeMod contradictions, so the rule
+    STAYS OPT-IN (not turned on by default; the guard-on trial diff was reverted). Next: a property-copy / int-count
+    narrowing for `+=` of a foreach'd count, or widen those two hand families.
+- Entry points by hand (callers in source/public; the session holds the DB's int id, pages are coercive):
+  Manager getGameScenario (`?int`: gamelobby.php's decoded lobby id), markGameUnlocked (`string`: raw `$_GET`, body
+  casts), getPlayerDiscordRow / startDiscordVerification (int, string) / verifyDiscordCode (int, string) /
+  cancelDiscordVerification / unlinkDiscord / sendDiscordTestPing (profile.php, after its login check), getSavedFleets
+  (`?int`: `$_SESSION['user'] ?? null`), getShipOwnership (`int`: saveShipCustomization.php checks is_int),
+  submitShipCustomization (int shipid, `string|false|null` json: json_encode or null), the ladder four (`int`). Left:
+  getPlayerName (its body tests is_numeric; creategame.php's header() without exit lets a null through), getSystemCriticals
+  (any JSON). The apply runs flowed them into DBManager (Discord / ladder / saved fleet / ship ownership helpers) and
+  DiscordNotifier::sendTestPing. changeUser.php puts a POST string in the session: fine while pages stay coercive.
+- Counts (scripts/untyped-count.php --all): params 1,228 -> 1,198 (95.7% typed), missing returns 290 -> 288 (96.4%),
+  properties 456 (unchanged). Strict files 2,863.
+- Gates (lab): six suites green (run 17 ok; classes / firing / gamedata / touch / scenarios all match; scenarios on the
+  base tree too), endpoint suite green (2 CPU turns), ai-driver 182 decisions 0 not ok, `php -l` clean, `--check` 0
+  (0 static) against types42, touchcheck 0 over 1,771 of 1,856, comments.php output unchanged, wire no new groups
+  (3 / 12), static ship generation no warnings, restore.php against HEAD 0 lost.
+- Not covered by the endpoint suite: profile.php (Discord), ladderstandings.php, saveShipCustomization.php, the
+  password lobby (markGameUnlocked): this batch's hand types there are checked by their callers' code only.
+- Held-out uninstrumented smoke `smoke.sh 668 24 4` (24 games, 28 factions, avg turn 5.8, max 7, 2 finished): 0 errors,
+  0 typing errors, no game died. (A ~5 s `git stash` for the comments.php comparison ran during it: games starting then
+  saw the HEAD tree, which is the previous green state.)
+- Typing bugs found: none on HEAD; one latent path noted (ThoughtShield defenceMod from client notes as a string).
+- KNOWN_BUGS: nothing new.
+- Time: 19:09 to 19:41 by the host clock, 32 min (reading 3, evidence collect 16 in the background, guard trial and
+  judging 8, entry points 4, gates 6, notes 3).
+

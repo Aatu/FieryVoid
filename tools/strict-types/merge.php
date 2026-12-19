@@ -59,5 +59,6 @@ if ($baseFile !== null) {
     echo "folded in $baseFile\n";
 }
 ksort($f); ksort($p); ksort($w); ksort($pe); ksort($ca);
+if (!is_dir(dirname($outFile))) mkdir(dirname($outFile), 0777, true);  // batch 42: a new output folder wrote nothing
 file_put_contents($outFile, json_encode(['functions' => $f, 'properties' => $p, 'writes' => $w, 'propElems' => $pe, 'callerArgs' => $ca], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 echo count($f) . " functions and " . count($p) . " properties observed, " . count($w) . " property write sites ran\n";

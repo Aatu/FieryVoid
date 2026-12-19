@@ -1,11 +1,11 @@
 #!/bin/sh
 # Records the types the snapshot suites see. Run INSIDE the PHP container from the repository root, e.g.
 #   docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh
-# Writes /tmp/fvtypes/types.json (override: first argument). The four suites (run.php, classes.php, firing.php, gamedata.php) and
+# Writes tools/strict-types/.evidence/types.json (override: first argument). The four suites (run.php, classes.php, firing.php, gamedata.php) and
 # the static ship generation are the evidence, plus scenarios.php (batch 37), plus ai-driver.php (the CPU deciders, collect only); all must pass while instrumented. Needs base.sh and install.sh first.
 set -e
 REPO=$(pwd)
-OUT=${1:-/tmp/fvtypes/types.json}
+OUT=${1:-$REPO/tools/strict-types/.evidence/types.json}  # batch 42: durable (the lab's /tmp is wiped on a re-point); gitignored
 WORK=${FV_WORK:-/tmp/fvtypes}  # work dir (instrumented copy, dumps)
 [ -d "$REPO/tools/strict-types/vendor/php-parser" ] || { echo "run tools/strict-types/install.sh first (on the host)"; exit 2; }
 php -d memory_limit=-1 "$REPO/tools/strict-types/instrument.php" "$REPO" "$WORK/root"

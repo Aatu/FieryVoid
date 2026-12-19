@@ -84,7 +84,7 @@ class Nebula {
     }
 
     //"...offensive bonuses for shuttles/fighters are cut in half": rounding DOWN (D4, revised). ⚠️ MIRROR PAIR with nebula.offensiveBonus (JS).
-    public static function offensiveBonus(int|float $ob): int|float{
+    public static function offensiveBonus(int|float|null $ob): int|float|null{
         if ($ob <= 0) return $ob;
         return (int)floor($ob / 2);
     }

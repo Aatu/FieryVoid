@@ -16,7 +16,10 @@ under /usr/src/current, only for a container that mounts the whole repo there, e
 
 ## Collect (in the container, ~30 s)
 
-    docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh [/tmp/fvtypes/types.json]
+    docker exec -w /usr/src/current fvlab-php-1 sh tools/strict-types/collect.sh [tools/strict-types/.evidence/types.json]
+
+The default output is `tools/strict-types/.evidence/` (gitignored, batch 42): the lab's /tmp is wiped when it is re-pointed or
+recreated, the worktree is not. Keep every types.json there.
 
 `instrument.php` builds an instrumented copy of the server in /tmp/fvtypes/root (the real source is not touched):
 every function and method calls `TypeRec::a()` on entry with its parameters, and every `return expr;` goes through
@@ -387,3 +390,13 @@ It fails on HTTP >= 500, PHP error text in a reply, a JSON endpoint that does no
 Uncaught line the PHP error log got during the run. Game-rule `{"error": ..}` replies are printed as notes and pass.
 A failure that base.sh does not show is a typing bug: widen in place. base.sh keeps the lab's /tmp/fvtypes*/types.json
 across the re-point (recreated containers lose /tmp).
+
+## Batch 42: durable evidence, the guard rule judged
+
+- Evidence lives in `tools/strict-types/.evidence/` (gitignored; collect.sh's default, merge.php creates the folder).
+  Current: types42.json (suites + ai-driver + 12 smoke games + types41). Pass it to apply.php / --check as
+  `tools/strict-types/.evidence/types42.json` (relative to /usr/src/current).
+- ST_GUARD stays opt-in: two groups of contradictions remain (findings batch 42). New ST_SKIP entries:
+  PhasedGraviticTorpedo::getPhasingShield, EnergyDrainingField::$radius / $boostRadiusBonus, ThoughtShield::$defenceMod;
+  SITE_HINTS `keep` for MovementGamePhase::process's requiredThrust / assignedThrust copies.
+

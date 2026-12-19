@@ -388,7 +388,7 @@ class DBManager
         $stmt->close();
     }
 
-    public function submitAmmo(?int $shipid, ?int $systemid, ?int $gameid, int $firingMode, int|float $ammoAmount, int|float|null $turn): void
+    public function submitAmmo(?int $shipid, ?int $systemid, ?int $gameid, int|string|null $firingMode, int|float $ammoAmount, int|float|null $turn): void
     {
         $stmt = $this->connection->prepare("
             INSERT INTO 
@@ -548,7 +548,7 @@ class DBManager
 	}
 
 	/* A ship's owner, game and class (saveShipCustomization.php), or null. */
-	public function getShipOwnership($shipid): ?array
+	public function getShipOwnership(int $shipid): ?array
 	{
 		$stmt = $this->connection->prepare("SELECT playerid, tacgameid, phpclass FROM `tac_ship` WHERE id = ?");
 		if (!$stmt) return null;
@@ -643,7 +643,7 @@ class DBManager
     }
 
     //All rows from tac_saved_list for a given userid
-    public function getSavedFleets($userid): array {
+    public function getSavedFleets(?int $userid): array {
         $savedFleets = [];
         //hasDamage / hasCrits drive the two INDEPENDENT load checkboxes (each is hidden
         //when its flag is false) and the dropdown badge. Two EXISTS subqueries, so no
@@ -2093,7 +2093,7 @@ class DBManager
     // Returns discord_id (verified/bound), dm_channel_id, and the pending
     // verification fields. discord_verify_code is included — callers that hand
     // this to a page (Manager::getPlayerDiscordRow) must strip it first.
-    public function getPlayerDiscordRow($playerid): ?stdClass
+    public function getPlayerDiscordRow(int $playerid): ?stdClass
     {
         $row = null;
         if ($stmt = $this->connection->prepare(
@@ -2118,7 +2118,7 @@ class DBManager
 
     // Store a pending challenge (does NOT touch discord_id — binding only happens
     // on successful verify). Overwrites any prior pending challenge.
-    public function setPlayerDiscordVerification($playerid, $verifyId, string $code, int $expires): void
+    public function setPlayerDiscordVerification(int $playerid, $verifyId, string $code, int $expires): void
     {
         if ($stmt = $this->connection->prepare(
             "UPDATE player
@@ -2135,7 +2135,7 @@ class DBManager
     // the ID off any other account first (uniqueness recovery), then set it here
     // and clear the pending challenge. One transaction so the unique index never
     // transiently conflicts.
-    public function bindVerifiedDiscordId($playerid, $discordId): void
+    public function bindVerifiedDiscordId(int $playerid, $discordId): void
     {
         $this->startTransaction();
         try {
@@ -2165,7 +2165,7 @@ class DBManager
     }
 
     // Clear only the pending challenge (keeps any existing verified binding).
-    public function clearPlayerDiscordVerification($playerid): void
+    public function clearPlayerDiscordVerification(int $playerid): void
     {
         if ($stmt = $this->connection->prepare(
             "UPDATE player
@@ -2179,7 +2179,7 @@ class DBManager
     }
 
     // Full opt-out / reset: drop the binding, the DM cache and any pending challenge.
-    public function clearPlayerDiscord($playerid): void
+    public function clearPlayerDiscord(int $playerid): void
     {
         if ($stmt = $this->connection->prepare(
             "UPDATE player
@@ -5822,7 +5822,7 @@ public function setLastTimeChatChecked(int $userid, int $gameid): void
     //UTILS
 
 
-    public function registerLadderPlayer($playerid): void
+    public function registerLadderPlayer(int $playerid): void
     {
         // Check if already registered
         $sql = "SELECT playerid FROM tac_ladder_rankings WHERE playerid = $playerid";
@@ -5836,7 +5836,7 @@ public function setLastTimeChatChecked(int $userid, int $gameid): void
         $this->insert($sql);
     }
 
-    public function removeLadderPlayer($playerid): void
+    public function removeLadderPlayer(int $playerid): void
     {
         $playerid = (int)$playerid;
         // Delete from rankings
@@ -5848,7 +5848,7 @@ public function setLastTimeChatChecked(int $userid, int $gameid): void
         $this->update($sql);
     }
 
-    public function isLadderPlayer($playerid): bool
+    public function isLadderPlayer(int $playerid): bool
     {
         $playerid = (int)$playerid;
         $sql = "SELECT playerid FROM tac_ladder_rankings WHERE playerid = $playerid";
@@ -5874,7 +5874,7 @@ public function setLastTimeChatChecked(int $userid, int $gameid): void
         }
     }
 
-    public function getLadderHistory($playerid): array
+    public function getLadderHistory(int $playerid): array
     {
         // Ordered by when the match FINISHED, not when it was created. lg.recorded_at is
         // stamped as registerLadderResult() writes the result, whereas g.id is creation

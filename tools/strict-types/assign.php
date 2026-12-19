@@ -63,6 +63,8 @@ function stAccepts(array $classes, string $type, string $kind): bool
    'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: renamed, or a write to the
    same property was added above it in the method). */
 const SITE_HINTS = [
+    'source/server/Phase/MovementGamePhase.php|MovementGamePhase::process|requiredThrust#1' => ['line' => 405, 'recv' => 'MovementOrder', 'keep' => true, 'why' => "batch 42: same-named copy from \$move, an element of \$ship->movement (MovementOrders), into a new MovementOrder (attached units' moves)"],
+    'source/server/Phase/MovementGamePhase.php|MovementGamePhase::process|assignedThrust#1' => ['line' => 406, 'recv' => 'MovementOrder', 'keep' => true, 'why' => "batch 42: same-named copy from \$move, an element of \$ship->movement (MovementOrders), into a new MovementOrder (attached units' moves)"],
     'source/server/handlers/firing.php|Firing::getGateSignalBlock|firingMode#1' => ['line' => 742, 'recv' => 'FireOrder', 'kinds' => ['int'], 'why' => "batch 32: \$fire is a FireOrder (the caller's \$fireOrders loop); \$maxHold = JumpEngine::getGateMaxHold() = max(1, int - (int)floor(..)), an int"],
     'source/server/model/ships/ShipClasses.php|BaseShip::remapChameleonFireOrders|firingMode#1' => ['line' => 1261, 'recv' => 'FireOrder', 'keep' => true, 'why' => "batch 32: clampChameleonFiringMode returns the order's own firingMode or 1"],
     'source/server/model/TacGamedata.php|TacGamedata::hideSystemFireOrders|firingMode#1' => ['line' => 1980, 'kinds' => ['int'], 'why' => "batch 32: array_search's false is replaced in the if below it; firingModes' keys are ints, so the key found or min(keys) is an int"],
@@ -650,7 +652,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
-            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap)
+            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap; batch 42 judged it)
             $vk = $this->varKinds($e->name, $ctx, $sure, $depth);
             if ($vk === null && !$sure && !getenv('ST_NO_LOCALS') && !$this->isParam($fn, $e->name)) { // batch 26: a certain local
                 $vk = $this->certainLocal($e->name, $ctx, $depth);
@@ -874,7 +876,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
-            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap)
+            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap; batch 42 judged it)
             foreach ($fn->params as $p) {
                 if (!$p->var instanceof Expr\Variable || $p->var->name !== $e->name) continue;
                 if ($p->type === null || $p->byRef || $p->variadic || $this->writesVar($fn, $e->name)) return null;
@@ -987,7 +989,8 @@ final class StAssign
         return false;
     }
 
-    /** Batch 41, the instanceof-guard rule (OPT-IN: ST_GUARD=1; on, the apply runs wrote 31 params + 6 returns, and --check
+    /** Batch 41, the instanceof-guard rule (still OPT-IN after batch 42, which judged its contradictions: findings batch 42 and
+        hand-candidates "Next after batch 42". OPT-IN: ST_GUARD=1; on, the apply runs wrote 31 params + 6 returns, and --check
         then listed 26 contradictions on older hand / family types the newly certain receivers reach, e.g. every
         getDefensiveDamageMod p0 `BaseShip` fed a `?BaseShip` through torpedo.php's getPhasingShield; not widened in batch 41): a variable read inside `if ($x instanceof T [&& ...]) { here }`
         or after `if (!$x instanceof T [|| ...]) { ...; continue / break / return / throw; }` in the rest of that statement

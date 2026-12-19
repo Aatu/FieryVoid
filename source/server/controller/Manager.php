@@ -193,7 +193,7 @@ class Manager{
          for none - which the lobby's ISD ship filter is locked to (plan §4.4).
        Read on their own, not through TacGamedata: neither changes after creation, so the lobby needs
        them once per page load rather than on every poll, and game.php never needs them. */
-    public static function getGameScenario($gameid): ?array{
+    public static function getGameScenario(?int $gameid): ?array{
         $none = array('scenario' => null, 'inServiceDate' => null);
         try {
             self::initDBManager();
@@ -546,7 +546,7 @@ class Manager{
 
     /* Remember that this player entered the game's password. ⚠️ Writes $_SESSION: the caller must
        not have closed the session yet (gamelobby.php closes it early on purpose). */
-    public static function markGameUnlocked($gameid): void{
+    public static function markGameUnlocked(string $gameid): void{
         if (!isset($_SESSION['unlockedGames']) || !is_array($_SESSION['unlockedGames'])) {
             $_SESSION['unlockedGames'] = array();
         }
@@ -696,7 +696,7 @@ class Manager{
     private static $discordVerifyMaxAttempts = 5;
 
     // Page-safe row: never expose the pending verification CODE to the client.
-    public static function getPlayerDiscordRow($playerid) {
+    public static function getPlayerDiscordRow(int $playerid) {
         try {
             self::initDBManager();
             $row = self::$dbManager->getPlayerDiscordRow($playerid);
@@ -713,7 +713,7 @@ class Manager{
     // Binding only happens once that code is returned (verifyDiscordCode), so a
     // player can never claim a Discord ID they don't control.
     // Returns 'sent' | 'invalid' | 'cooldown' | 'dm_failed' | false.
-    public static function startDiscordVerification($playerid, $discordId): string|bool|null {
+    public static function startDiscordVerification(int $playerid, string $discordId): string|bool|null {
         try {
             if (!class_exists('DiscordNotifier')) return false;
             $discordId = trim($discordId);
@@ -745,7 +745,7 @@ class Manager{
     return null; }
 
     // Complete verification. Returns 'verified' | 'expired' | 'mismatch' | 'none' | false.
-    public static function verifyDiscordCode($playerid, $code): string|bool|null {
+    public static function verifyDiscordCode(int $playerid, string $code): string|bool|null {
         try {
             self::initDBManager();
             $code = trim($code);
@@ -788,7 +788,7 @@ class Manager{
     return null; }
 
     // Cancel a pending challenge (keeps any existing verified binding).
-    public static function cancelDiscordVerification($playerid): ?bool {
+    public static function cancelDiscordVerification(int $playerid): ?bool {
         try {
             self::initDBManager();
             self::$dbManager->clearPlayerDiscordVerification($playerid);
@@ -801,7 +801,7 @@ class Manager{
     return null; }
 
     // Full opt-out: unlink the Discord account entirely.
-    public static function unlinkDiscord($playerid): ?bool {
+    public static function unlinkDiscord(int $playerid): ?bool {
         try {
             self::initDBManager();
             self::$dbManager->clearPlayerDiscord($playerid);
@@ -814,7 +814,7 @@ class Manager{
     return null; }
 
     // Post-verification connectivity test. Returns 'dm', 'channel', or false.
-    public static function sendDiscordTestPing($playerid): string|bool|null {
+    public static function sendDiscordTestPing(int $playerid): string|bool|null {
         try {
             if (!class_exists('DiscordNotifier')) return false;   // autoload map not regenerated yet
             self::initDBManager();
@@ -1178,7 +1178,7 @@ class Manager{
     return null; }
 
 
-    public static function getSavedFleets($userid) {
+    public static function getSavedFleets(?int $userid) {
         try {
             self::initDBManager(); 
             self::$dbManager->startTransaction();
@@ -3111,12 +3111,12 @@ class Manager{
     }
     
     /* saveShipCustomization.php: a ship's owner, game and class (null: no such ship), and its customization stored. */
-    public static function getShipOwnership($shipid){
+    public static function getShipOwnership(int $shipid){
         self::initDBManager();
         return self::$dbManager->getShipOwnership($shipid);
     }
 
-    public static function submitShipCustomization(int $gameid, $shipid, $json): void{
+    public static function submitShipCustomization(int $gameid, int $shipid, string|false|null $json): void{
         self::initDBManager();
         self::$dbManager->submitShipCustomization($gameid, $shipid, $json);
         self::touchGame($gameid); //the game's cached JSON is stale now
@@ -3169,26 +3169,26 @@ class Manager{
         return self::$dbManager->getLadderStandings();
     }
 
-    public static function registerLadderPlayer($playerid)
+    public static function registerLadderPlayer(int $playerid)
     {
         self::initDBManager();
         return self::$dbManager->registerLadderPlayer($playerid);
     }
 
-    public static function removeLadderPlayer($playerid)
+    public static function removeLadderPlayer(int $playerid)
     {
         self::initDBManager();
         return self::$dbManager->removeLadderPlayer($playerid);
     }
 
-    public static function isLadderPlayer($playerid)
+    public static function isLadderPlayer(int $playerid)
     {
         self::initDBManager();
         return self::$dbManager->isLadderPlayer($playerid);
     }
 
 
-    public static function getLadderHistory($playerid)
+    public static function getLadderHistory(int $playerid)
     {
         self::initDBManager();
         return self::$dbManager->getLadderHistory($playerid);
