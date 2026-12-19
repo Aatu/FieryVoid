@@ -11,6 +11,22 @@
    <u> is the SUBMITTING player. */
 class OrderGuard
 {
+    /* The submit's active-ship check (Manager::submitForPlayer): true when a ship the game has active is missing from the
+       posted value. Either side may be a ship id, -1 (none) or a list of ids (ships that move at once): both become id
+       lists first. Until 2026-12-19 it was `$posted != $game && array_diff($game, $posted)`, which threw a TypeError
+       (a 500) whenever a side was not an array - a single ship id, or -1 against a list. */
+    public static function activeShipMismatch($game, $posted)
+    {
+        return count(array_diff(self::activeShipIds($game), self::activeShipIds($posted))) > 0;
+    }
+
+    private static function activeShipIds($v)
+    {
+        if (is_string($v)) { $d = json_decode($v, true); $v = ($d === null) ? (int)$v : $d; }
+        if (is_array($v)) return array_values(array_filter(array_map('intval', $v), fn($id) => $id > 0));
+        return ((int)$v > 0) ? array((int)$v) : array();
+    }
+
     /* STAGE 2 switch. true (the default, the user's ruling 2026-12-03: enforce, proven by the pre-deploy tests rather
        than by a live log-only cycle) = offending entries are logged as ENFORCED and removed before any phase writes
        them. false = LOG-ONLY: logged and left in place - the fallback if honest play ever trips it. */
