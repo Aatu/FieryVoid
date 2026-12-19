@@ -20,7 +20,7 @@ if [ "$MODE" != suites ] && [ "$MODE" != report ]; then
 fi
 if [ "$MODE" != report ]; then
   # touch.php is left out: it calls every method on purpose
-  for s in run classes firing gamedata; do
+  for s in run classes firing gamedata scenarios; do
     "$DOCKER" exec -w /usr/src/current -e $INI -e FV_COV_FILE=$COVDIR/suite-$s.cov "$PHPC" sh -c \
       "rm -f $COVDIR/suite-$s.cov; mkdir -p $COVDIR; php -d memory_limit=-1 tests/server/snapshot/$s.php > /tmp/fvcov-$s.txt 2>&1; echo suite $s: exit \$?; tail -1 /tmp/fvcov-$s.txt"
   done

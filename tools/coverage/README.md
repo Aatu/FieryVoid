@@ -8,7 +8,7 @@ uses (the deciders do not error on exotic systems, they just leave them alone).
 
 On the host, from the repository root, with the lab serving this tree:
 
-    sh tools/coverage/run.sh 400 48 8      # smoke games 400..447 (8 jobs) + the four suites + the report
+    sh tools/coverage/run.sh 400 48 8      # smoke games 400..447 (8 jobs) + the five suites + the report
     sh tools/coverage/run.sh suites        # only the suites, then the report
     sh tools/coverage/run.sh report        # only the report, from the dumps in the container's /tmp/fvcov
 
@@ -33,7 +33,7 @@ per class, per fielded system class, the gaps). PCOV overhead: play the same gam
   - another system is **used** when one of its own non-passive, non-getter, non-housekeeping methods ran; a
     data-only subclass is judged by the nearest ancestor with code ("via"). The method lists (`COV_PASSIVE`,
     `COV_HOUSEKEEPING`, the getter rule) are at the top of section 4 of report.php.
-- The suites: `run`, `classes`, `firing`, `gamedata` (`touch` is left out: it calls everything on purpose).
+- The suites: `run`, `classes`, `firing`, `gamedata`, `scenarios` (`touch` is left out: it calls everything on purpose).
 
 Limits: PCOV records whether a line ran, not for which class, so shared code inherited from a base (Weapon::fire)
 cannot be split by subclass; that is why weapons are judged by fire orders. Files no process loaded have no known

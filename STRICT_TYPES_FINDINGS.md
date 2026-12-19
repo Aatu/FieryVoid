@@ -1139,3 +1139,37 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   Gates re-run after the three widenings: suites, ai-driver, --check 0, touchcheck 0, wire: all as above.
 - KNOWN_BUGS: nothing new.
 - Time: about 25 minutes (tool 5, restore + check / widen 3, gates 4, smoke and its fix 10, notes 3).
+
+## Scenarios suite, batch 1: marines and boarding (lab instance, 2026-12-19)
+
+A new snapshot suite, `tests/server/snapshot/scenarios.php` (README: "Scripted scenarios"): hand-built in-memory games
+resolved by FireGamePhase::advance's own steps (prepareFiring, automateIntercept, fireWeapons, setCriticals), each with
+seeds 1-6. 29 scenarios, 174 runs, 0.1 s, 7 KB of fixtures. Groups: marines (20: delivery in the three modes, capture,
+wreak havoc, sabotage, rescue, edge cases: Narn defenders, no defenders left, target already captured, sabotage target
+already destroyed with and without a pod), claw (4: GrapplingClaw capture / sabotage / rescue, destroyed claw's marine
+exchange), limpet (5: doLimpetBore on the first, third and last turn, small system, not yet active).
+
+- Typed tree and base tree (FV_SNAPSHOT_ROOT=tools/strict-types/base) give identical snapshots, 0 errors: no typing bug
+  on these paths. No source/server change.
+- Gameplay bugs recorded, not fixed (KNOWN_BUGS.md): checkShipCaptured counts the attackers just killed (a ship whose
+  defenders and attackers all fall in one round is captured); doRescueMission on a captured ship never ends its
+  critical and also runs for a party sent back to its pod in the same phase; doWreakHavocMission roll 1 caps its damage
+  with the C&C's health.
+- Coverage (PCOV, `sh tools/coverage/run.sh suites`, scenarios added to run.sh): suites 165,741 -> 166,167 lines
+  (+426), union 177,814 -> 178,215; without model/ships suites 44.7% -> 45.3%. On the 26 targeted methods (the
+  marines missions in ShipSystem, Marines, GrapplingClaw, howManyMarines; 791 executable lines, smoke games 0) the
+  suites went from 230 to 623 lines: doLimpetBore 0 -> 43/43, checkShipCaptured 0 -> 46/46, doCaptureMission 0 -> 50/53,
+  doWreakHavocMission 0 -> 43/60, doSabotageMission 0 -> 41/52, doRescueMission 0 -> 26/34, sabotageTargetLost 0 -> 16/16,
+  returnMarines 0 -> 13/22, GrapplingClaw::onDamagedSystem 45 -> 71/98, exchangeMarines 0 -> 13/13.
+- Left in these methods: wreak havoc's gravitic / OSAT and profile branches, the Narn / enhancement / officer roll
+  mods, returnMarines' fallback to another attached pod (same player, same team), fighter-flight pods in
+  incrementMarineAmmo, Marines / GrapplingClaw attach refusals (advanced armour, Mine / Terrain, section full, speed
+  difference).
+- Next batches, most valuable first: (1) jumps, gates and vortices (JumpEngine::criticalPhaseEffects,
+  closeExpiredVortices, stampExitManifests: two-turn games with the jump order and the vortex notes loaded);
+  (2) docked units (HangarOps: a flight docked a full turn, whileDocked reloads, a carrier destroyed with flights
+  inside); (3) ramming edge cases (a ram at a destroyed or jumped target, flights ramming, the failed-attach auto-ram);
+  (4) GravityNet / EWGraviticTractingRod (Pre-Firing order, the target's forced move resolved in Movement); (5)
+  hook-only systems from COVERAGE.md "Fielded but never used" (each needs one scenario calling the phase that runs its
+  hook). A two-turn helper (resolve, then reload crits / damage as getTacShips would, advance) would serve most of them.
+- Time: about 40 minutes (reading 10, harness and scenarios 15, gates 5, coverage 5, notes 5).

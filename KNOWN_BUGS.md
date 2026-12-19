@@ -24,6 +24,16 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
   out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32)
+- **ShipSystem::checkShipCaptured** (ShipSystem.php:1106) counts every CaptureShip / CaptureShipElite critical on the
+  C&C as an attacker aboard, also the ones doCaptureMission has just ended (turnend this turn). When the last defenders
+  and the last attackers fall in the same round, the ship is captured anyway (scenarios suite: marines
+  capture-two-parties seed 3, "2 defenders eliminated 2 attacker(s)" then "Attacking Marines overcome defenders").
+- **ShipSystem::doRescueMission** (ShipSystem.php:1179): on a captured ship the party "automatically completes" its
+  rescue but its RescueMission critical is never ended, so the same line comes back every turn. It also runs for a
+  party checkShipCaptured has just sent back to its pod this phase (criticalPhaseEffects does not look at turnend).
+  (scenarios: rescue-captured, capture-no-defenders)
+- **ShipSystem::doWreakHavocMission** roll 1 (ShipSystem.php:823) caps the damage with `$this->getRemainingHealth()`,
+  the C&C's health, not the hit system's; the log line can then name more damage than applyMarineDamage deals. (scenarios)
 
 ## Server robustness
 - **Manager.php** `catch(Exception)` missed PHP Errors (TypeError etc.), skipping the rollback and the player-lock

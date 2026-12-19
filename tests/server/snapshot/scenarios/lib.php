@@ -1,0 +1,229 @@
+<?php
+/* Shared builders for scenarios.php: an in-memory game as getTacShips builds one, the orders and criticals a scenario
+   needs, the Firing phase resolution and the snapshot of what it did. A group file (scenarios/<group>.php) returns
+   [name => function (): TacGamedata], the game ready to resolve (onConstructed is called by scenarioRun). */
+
+const SCENARIO_SEEDS = [1, 2, 3, 4, 5, 6];
+
+/* Null database, as firing.php's: SELECTs answer nothing, writes are kept. */
+class ScenarioNullTape extends Tape
+{
+    private $nextId = 1000000;
+    public function __construct() { parent::__construct('replay'); }
+    public function next($kind, $sql, array $params, callable $live)
+    {
+        $sql = self::normaliseSql($sql);
+        $params = self::paramsAsStrings($params);
+        if ($kind === 'tx' || self::isWrite($sql)) $this->writes[] = ['sql' => $sql, 'params' => $params];
+        $insert = preg_match('/^\s*INSERT/i', $sql) ? $this->nextId++ : 0;
+        return ['ok' => true, 'insert_id' => $insert, 'affected_rows' => 0, 'rows' => []];
+    }
+}
+
+function scMove($id, $type, $x, $y, $facing, $turn, $speed = 0)
+{
+    $m = new MovementOrder($id, $type, new OffsetCoordinate($x, $y), 0, 0, $speed, $facing, $facing, 0, $turn, 0, 0);
+    $m->setReqThrustJSON('[0,0,0,0,0]');
+    $m->setAssThrustJSON('[]');
+    return $m;
+}
+
+/* A game at $turn, Firing phase. $units: list of [class, player (1 or 2, also the team), x, y, facing, speed].
+   Ship ids are 1, 2, ... in that order; initiative falls in that order (the first unit moves last, fires first). */
+function scGame(int $turn, array $units): TacGamedata
+{
+    $gd = new TacGamedata(1, $turn, 3, -1, 1, 'scenario', 'ACTIVE', 0, '', 1, '', '-1x-1', '{}');
+    $gd->slots = [
+        1 => new PlayerSlot(1, 1, 1, $turn, 3, 'one', 0, 0, 0, 'box', 0, 0, 0, 'one', 0, null),
+        2 => new PlayerSlot(2, 2, 2, $turn, 3, 'two', 0, 0, 0, 'box', 0, 0, 0, 'two', 0, null),
+    ];
+    $ships = [];
+    $moveId = 1;
+    foreach ($units as $i => $u) {
+        [$class, $player, $x, $y, $facing] = $u;
+        $speed = $u[5] ?? 0;
+        $id = $i + 1;
+        $ship = new $class($id, $player, "unit$id", $player);
+        $ship->team = $player;
+        $ship->iniative = $ship->unmodifiedIniative = 10 * (count($units) - $i);
+        $ship->setMovement(scMove($moveId++, 'start', $x, $y, $facing, 1, $speed));
+        $ship->setMovement(scMove($moveId++, 'deploy', $x, $y, $facing, 1, $speed));
+        if ($turn > 1) $ship->setMovement(scMove($moveId++, 'end', $x, $y, $facing, $turn, $speed));
+        $ships[] = $ship;
+    }
+    $gd->setShips($ships);
+    foreach ($ships as $ship) {
+        $ship->enhancementOptions[] = array('NONE', '-', 0, 0, 0, 0);
+        Enhancements::addEnhancementSystems($ship);
+    }
+    return $gd;
+}
+
+/* A critical as getCriticalsForShips loads it (a DB id, the param already json-decoded). */
+function scCrit(TacGamedata $gd, BaseShip $ship, ShipSystem $system, string $class, int $turn, int $turnend = 0, $param = null)
+{
+    $crit = new $class(++$GLOBALS['scenarioIds'], $ship->id, $system->id, $class, $turn, $turnend);
+    $crit->param = $param;
+    $system->setCritical($crit, $gd->turn);
+    return $crit;
+}
+
+/* A marine party's param: its pod, as Marines::onDamagedSystem writes it. */
+function scPod(BaseShip $pod): array
+{
+    return array('id' => $pod->id, 'userid' => $pod->userid, 'team' => $pod->team);
+}
+
+/* $unit attached to $target at section $loc, as the "Attached" notes give it on load. */
+function scAttach(BaseShip $unit, BaseShip $target, int $loc): void
+{
+    $target->hasAttached[$unit->id] = $loc;
+    $unit->attached[$target->id] = $loc;
+}
+
+/* An earlier turn's damage on a system (destroyed: all its health). */
+function scDamage(TacGamedata $gd, BaseShip $ship, ShipSystem $system, int $turn, bool $destroy, int $amount = 0): void
+{
+    $amount = $destroy ? $system->getRemainingHealth() : $amount;
+    $d = new DamageEntry(++$GLOBALS['scenarioIds'], $ship->id, 1, $turn, $system->id, $amount, 0, 0, -1, $destroy, false, '', 'Standard');
+    $system->damage[] = $d;
+}
+
+/* A fire order as the client declares it. */
+function scFire(TacGamedata $gd, BaseShip $shooter, Weapon $weapon, BaseShip $target, int $mode, int $calledid = -1): FireOrder
+{
+    $weapon->changeFiringMode($mode);
+    $o = new FireOrder(-1, 'normal', $shooter->id, $target->id, $weapon->id, $calledid, $gd->turn, $mode, 0, 0,
+        $weapon->defaultShots, 0, 0, 0, 0, null, -1);
+    $o->addToDB = true;
+    $weapon->setFireOrder($o);
+    return $o;
+}
+
+function scSystem(BaseShip $ship, string $name, int $nth = 0): ShipSystem
+{
+    $found = [];
+    foreach ($ship->systems as $s) if ($s->name === $name || get_class($s) === $name) $found[] = $s;
+    if (!isset($found[$nth])) throw new RuntimeException("no $name #$nth on " . get_class($ship));
+    return $found[$nth];
+}
+
+/* Every Marines weapon of a flight's fighters, in fighter order. */
+function scFlightMarines(BaseShip $flight): array
+{
+    $out = [];
+    foreach ($flight->systems as $f) if ($f instanceof Fighter) foreach ($f->systems as $s) if ($s instanceof Marines) $out[] = $s;
+    return $out;
+}
+
+function scAllSystems(BaseShip $ship): array
+{
+    $all = [];
+    foreach ($ship->systems as $s) {
+        $all[] = $s;
+        if ($s instanceof Fighter) foreach ($s->systems as $sub) $all[] = $sub;
+    }
+    return $all;
+}
+
+/* Build, resolve, snapshot. */
+function scenarioRun(callable $build, string $seedKey): array
+{
+    Marines::$boardedThisTurn = [];
+    $GLOBALS['scenarioIds'] = 500; //critical and damage ids as a DB would give them, the same whichever scenarios run
+    Marines::$clawBoardedThisTurn = [];
+    $tape = new ScenarioNullTape();
+    $db = snapshotDBManager(new TapeConnection($tape));
+    Manager::setDBManager($db);
+    snapshotSeed(crc32($seedKey));
+    $error = null;
+    $gd = null;
+    ob_start();
+    try {
+        $gd = $build();
+        $gd->onConstructed();
+        $tape->takeWrites(); //only the resolution's writes
+        Firing::prepareFiring($gd, $db);
+        Firing::automateIntercept($gd);
+        Firing::fireWeapons($gd, $db);
+        Criticals::setCriticals($gd);
+    } catch (Throwable $e) {
+        $error = get_class($e) . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine();
+    } finally {
+        ob_end_clean();
+    }
+    if ($gd === null) return ['error' => $error];
+
+    $nameOf = function ($shipid, $systemid) use ($gd) {
+        $ship = $gd->getShipById((int)$shipid);
+        $sys = $ship ? $ship->getSystemById((int)$systemid) : null;
+        return "unit$shipid:" . ($sys ? get_class($sys) : '?') . '#' . $systemid;
+    };
+    $orders = [];
+    foreach ($gd->ships as $ship) {
+        foreach ($ship->getAllFireOrders() as $o) {
+            $orders[] = [
+                'shooter' => $o->shooterid, 'weapon' => $nameOf($o->shooterid, $o->weaponid), 'target' => $o->targetid,
+                'called' => $o->calledid, 'type' => $o->type, 'mode' => $o->firingMode, 'needed' => $o->needed,
+                'rolled' => $o->rolled, 'shots' => $o->shots, 'shotshit' => $o->shotshit, 'notes' => $o->notes,
+                'pubnotes' => $o->pubnotes, 'damageclass' => $o->damageclass, 'chosenLocation' => $o->chosenLocation ?? null,
+            ];
+        }
+    }
+    $damages = [];
+    foreach ($gd->getNewDamages() as $d) {
+        $damages[] = [
+            'system' => $nameOf($d->shipid, $d->systemid), 'damage' => $d->damage, 'armour' => $d->armour,
+            'destroyed' => $d->destroyed, 'pubnotes' => $d->pubnotes, 'damageclass' => $d->damageclass,
+            'shooter' => $d->shooterid ?? null, 'weapon' => $d->weaponid ?? null,
+        ];
+    }
+    $crits = [];
+    foreach ($gd->getUpdatedCriticals() as $c) {
+        $crits[] = ['system' => $nameOf($c->shipid, $c->systemid), 'id' => $c->id, 'crit' => get_class($c),
+            'turn' => $c->turn, 'turnend' => $c->turnend, 'param' => $c->param];
+    }
+    $ships = [];
+    foreach ($gd->ships as $ship) {
+        $s = [
+            'class' => get_class($ship), 'destroyed' => $ship->isDestroyed(),
+            'attached' => $ship->attached ?? [], 'hasAttached' => $ship->hasAttached ?? [],
+        ];
+        if ($ship->getSystemByName('CnC')) $s['marines'] = $ship->howManyMarines();
+        $systems = [];
+        foreach (scAllSystems($ship) as $sys) {
+            $entry = [];
+            if (count($sys->damage) || count($sys->criticals)) {
+                $entry['remainingHealth'] = $sys->getRemainingHealth();
+                $entry['destroyed'] = $sys->isDestroyed();
+                $entry['criticals'] = array_map(fn($c) => [get_class($c), $c->turn, $c->turnend], array_values($sys->criticals));
+            }
+            if ($sys instanceof Marines || $sys instanceof GrapplingClaw) $entry['ammunition'] = $sys->ammunition;
+            $notes = array_map(fn($n) => [$n->shipid, $n->systemid, $n->notekey, $n->notevalue], $sys->individualNotes ?? []);
+            if ($notes) $entry['notes'] = $notes;
+            if ($entry) $systems[$nameOf($ship->id, $sys->id)] = $entry;
+        }
+        ksort($systems, SORT_STRING);
+        $s['systems'] = $systems;
+        $ships["unit{$ship->id}"] = $s;
+    }
+    return snapshotNormalise([
+        'error' => $error, 'orders' => $orders, 'damages' => $damages, 'criticals' => $crits, 'ships' => $ships,
+        'writes' => $tape->takeWrites(),
+    ]);
+}
+
+function scenarioDiff($a, $b, $path = '')
+{
+    if (is_array($a) && is_array($b)) {
+        foreach (array_unique(array_merge(array_keys($a), array_keys($b))) as $k) {
+            if (!array_key_exists($k, $b)) return "$path/$k: only in expected";
+            if (!array_key_exists($k, $a)) return "$path/$k: only in actual " . substr(json_encode($b[$k]), 0, 200);
+            $d = scenarioDiff($a[$k], $b[$k], "$path/$k");
+            if ($d !== null) return $d;
+        }
+        return null;
+    }
+    if ($a === $b) return null;
+    return "$path: expected " . substr(json_encode($a, JSON_PRESERVE_ZERO_FRACTION), 0, 200) . ', actual ' . substr(json_encode($b, JSON_PRESERVE_ZERO_FRACTION), 0, 200);
+}

@@ -173,6 +173,42 @@ reached by the in-memory firing test:
 
 `coverage.php` counts the weapon classes this test fires next to the games'.
 
+## Scripted scenarios (rules the games and the CPU never reach)
+
+`scenarios.php` builds small game states by hand and resolves them with the server's own end-of-turn code, also with no
+database. Started 2026-12-19 for marines and boarding (the coverage trial, tools/coverage/COVERAGE.md, showed the CPU
+never boards and no suite reached the missions):
+
+    docker exec -w /usr/src/current fvlab-php-1 php tests/server/snapshot/scenarios.php            compare
+    docker exec -w /usr/src/current fvlab-php-1 php tests/server/snapshot/scenarios.php --update   rewrite
+    docker exec -w /usr/src/current fvlab-php-1 php tests/server/snapshot/scenarios.php capture    names containing capture
+    docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fvlab-php-1 \
+        php tests/server/snapshot/scenarios.php                                                     against the base tree
+
+About 0.1 s, fixtures `scenarios/<group>.json.gz` about 7 KB.
+
+- **A group** is `scenarios/<group>.php`, returning `[name => function (): TacGamedata]`; the builders are in
+  `scenarios/lib.php`: `scGame` (real ship classes, positions, facing, speed, slots, teams, initiative, start / deploy /
+  end movement, enhancement rows), `scCrit` (a critical as getCriticalsForShips loads it, param json-decoded, a DB id),
+  `scAttach` (attachments as the "Attached" notes give them), `scDamage` (an earlier turn's damage), `scFire` (a fire
+  order as the client declares it, optional called shot).
+- **The resolution** is FireGamePhase::advance's: `onConstructed`, `Firing::prepareFiring`, `Firing::automateIntercept`,
+  `Firing::fireWeapons`, `Criticals::setCriticals` (whose second pass runs every system's criticalPhaseEffects: the
+  marines missions, Limpet Bore, Grappling Claw exchange). Manager's DBManager is a null connection (writes kept).
+- **Seeds**: each scenario runs with seeds 1-6 (`SCENARIO_SEEDS`), so the mission tables' branches come from the dice;
+  each seed is its own snapshot entry.
+- **Snapshot** per seed: every fire order (missions log theirs on the target's RammingAttack), new damage, new or
+  changed criticals (param, turn, turnend), every system with damage or criticals, attachments, marine counts, Marines /
+  GrapplingClaw ammunition, system notes made, database writes, or the error.
+- **Groups**: `marines` (delivery by a Hyach breaching pod in modes 1-3, at a Narn and at a captured ship; capture by
+  one or two parties, against a capital, with no defenders left, on a captured ship; wreak havoc, also elite and long
+  aboard, at a Narn; sabotage of a weapon, of a small system, of a destroyed one with and without a pod to go back to;
+  rescue, elite and late, on a captured ship), `claw` (Drazi Claweagle: capture, sabotage when attached, rescue at a
+  small ship, a destroyed claw handing its marines over), `limpet` (a Limpet Bore on its first, third and last turn,
+  on a small system, not active yet).
+- **Next**: jumps / gates / vortices, docked units, ramming edge cases, GravityNet, hook-only systems (see
+  STRICT_TYPES_FINDINGS.md, "Scenarios suite").
+
 ## Gamedata snapshots (every ship class, as a client is sent it)
 
 `gamedata.php` runs every ship and flight class through the path a poll takes from loaded ships to the JSON sent to
