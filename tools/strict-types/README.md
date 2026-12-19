@@ -209,3 +209,15 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
 - `scripts/untyped-count.php` counts written `mixed` / `?mixed` apart and prints the typed-not-mixed percentages
   (returns of all functions, and of the functions that can take a return type: constructors, destructors and __clone
   cannot).
+
+## Batch 29: guarded and method forwards
+
+- ctor-forward.php also accepts a param whose only writes are top-level `if ($p == 0) $p = <int/float literal>;` guards
+  (no else / elseif) before the parent call, when the literal fits the parent's type. The guard used to turn null /
+  false / "0" into the literal too: typed, those now throw; no call site passes one (check `new` sites when adding).
+- `--methods`: the same rule for any method whose param is passed verbatim to `parent::sameMethod(...)` (a top-level
+  statement, `return parent::m(...)` or `$x = parent::m(...)`), the type being the nearest ancestor declaration's.
+  Skipped when an interface the class or an ancestor implements declares the method (own interfaces read from the
+  source; of the built-ins only JsonSerializable is known, any other built-in interface skips), for magic methods, and
+  when a descendant override already has a typed param there that does not take every member of the new type (PHP checks
+  a signature against the nearest ancestor's, so an untyped middle class could have allowed a narrower one below it).

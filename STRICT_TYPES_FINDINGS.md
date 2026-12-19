@@ -772,3 +772,49 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   groups, static ship generation (to /tmp) 92 files, no warnings. Smoke 999000+48: 0 typing errors (41 active,
   3 finished, 4 lobby).
 - Next: hand-candidates.md "Next" A-E (A, the ctor-forward extension for `if ($p == 0) $p = N;`, is ~200 params).
+
+## Batch 29: guarded constructor forwards, method forwards, the interception / shield / damage-hook families (measured)
+
+- Evidence re-collected once (/tmp/fvtypes29; 9,714 functions, 11,763 properties, 64,885 write sites, as batch 28).
+  Hand types written by a small family script (each untyped param of every declaration of the method, by position;
+  line endings kept), families put on ST_SKIP, apply runs to 0 for the knock-on (2 params), `--check` 0.
+
+  | # | decision | direct | min |
+  |---|----------|-------:|----:|
+  | 1 | ctor-forward.php: a top-level `if ($p == 0) $p = <int/float literal>;` guard before the parent call is allowed (the literal must fit the parent's type) | 194 p | 7 |
+  | 2 | `canInterceptAtAll` / `canFreeInterceptShot`: the callers' declared types (Firing::isLegalIntercept: ?TacGamedata, FireOrder, getShipById ?BaseShip x3, getSystemById ?ShipSystem; the meteor defence passes a ?FireOrder, firing.php:263 a null shooter / weapon); returns bool (Weapon's returned `true`) | 74 p, 2 r | 6 |
+  | 3 | shields: `doesProtectFromDamage` (ShipSystem's params; returns int\|float), `absorbDamage` (DiffuserTendril / ThirdspaceShield's: BaseShip, int\|float, ?int ids), `doProtect` (?BaseShip shooter, ?ShipSystem protected, int\|float damage / armour; ShipSystem's return int\|array, TrekShieldProjection returns 0 when cloaked) | 64 p, 5 r | 7 |
+  | 4 | `onDamagedSystem`: the untyped overrides as Weapon's (BaseShip, ShipSystem, int\|float, int\|float, TacGamedata, FireOrder); Weapon's returns void | 41 p, 1 r | 3 |
+  | 5 | `ammoExplosion` (BaseShip, TacGamedata, int: the int rackExplosionDamage, int\|float roll: Dice::d), `getPrice(BaseShip $unit): int` (the int enhancementPrice), `calculateHitBase` overrides ?TacGamedata, FireOrder | 65 p, 1 r | 5 |
+  | 6 | ctor-forward.php `--methods`: a param passed verbatim to `parent::sameMethod(...)` (a top-level statement, `return parent::m(..)` or `$x = parent::m(..)`) takes the ancestor's type; skipped when an interface (own or built-in) declares the method, or a descendant override has a narrower typed param there | 17 p | 9 |
+  |   | total | 455 p written (24 of them in `/* */` blocks: 431 counted) + 2 knock-on, 9 r (1 in a comment) | 37 |
+
+- 1: the guard turns any `== 0` value (0, 0.0, null, false, "0") into the literal. A typed param now refuses null /
+  false / "0" where the guard used to replace them: no call site passes one (grep of every `new X(.., null|false|'0', ..)`
+  shape; evidence and the static rule agree, `--check` 0). The 8 int ones are where the parent is int (Torpedo family).
+- 6 is small (17): most overrides that forward to the parent were already typed by evidence or by hand.
+- The family script matched 6 declarations inside `/* */` blocks (commented-out PlasmaStream / DualPlasmaStream
+  onDamagedSystem, calculateHitBase x3, a canFreeInterceptShot): dead text, typed like the live ones, left as is. A
+  family tool should work on the AST (as ctor-forward does) to skip them. The LSP checks matter: PHP checks a signature against the nearest
+  ancestor's, so an untyped middle class could have allowed a narrower type below it.
+- Touch: 5 entries in accepted.json: the three ammoExplosion targets (made-up Closure `$roll`; they threw before too),
+  TrekShieldProjectionKelly::doProtect (made-up array `$target`; the parent's BaseShip), and
+  AmmoMissileRackS::setHomingState, whose snapshot holds an spl_object_id key: the ammoExplosion targets before it in the
+  same worker now throw at entry and allocate fewer objects, so the id shifts (no behaviour change). A touch harness that
+  normalises object ids would remove that brittleness.
+- Counts: params 2,794 -> 2,363 untyped (90.0% -> 91.6% typed), returns 599 -> 591 (95.0% -> 95.1% of all; 92.9% of
+  those that can take one), properties 667 -> 667 (95.3%). Mixed unchanged (5 / 19 / 0).
+- Likely bugs, not changed: TrekShieldProjection / TrekShieldProjectionKelly::doProtect return 0 when cloaked, and
+  ShipSystem::assignDamageReturnOverkill then reads `$effectOfProtection['dmg']` / `['armor']` of an int (null damage and
+  armour, with a warning); probably unreachable, since doesProtectFromDamage returns 0 when cloaked so the shield is not
+  picked. TrekShieldProjection::criticalPhaseEffects tests `$toReplenish != 0` where `$toReplenish` is only set when a
+  projector is active (undefined-variable warning otherwise; the "shield falls" branch is commented out).
+- Untypable / left: `getSpecialAbilityValue` (35 params, 5 returns; batch 27's --check problem), `ShipSystem::$firingMode`
+  (128, 5 kinds), `$output` (20, 6 kinds), `$outputDisplay` (6), Weapon::calculateHitBase's return (it returns
+  calculateHitBaseRam()'s value, so not void). Constructors still untyped: ~208 params in 63 declarations (writes other
+  than the guard, no parent call, parents untyped, 27 parentless: rules, ChatMessage, DBManager).
+- Gates: five suites green (touch: 65 targets throw another error than recorded, 57 before plus the 8 new made-up-argument
+  TypeErrors; 5 accepted as above), ai-driver 0 not ok, `php -l` clean, `--check` 0 (static rule 0 after the ammoExplosion
+  `$roll` became int|float: Dice::d returns int|float), touchcheck 0 over 1,869 of 1,892, wire test no new groups, static
+  ship generation (to /tmp) 92 files, no warnings. Smoke 999100+48: 0 typing errors (37 active, 3 finished, 8 lobby).
+- Next: hand-candidates.md "Next" A-E (batch 30).
