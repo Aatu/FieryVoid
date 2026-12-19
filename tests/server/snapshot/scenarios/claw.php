@@ -19,6 +19,9 @@ return [
     'claw-capture' => scClaw('Omega', 1),
     'claw-attached-sabotage' => scClaw('Omega', 2, true, 'heavyLaser'),
     'claw-rescue-small' => scClaw('Tethys', 3),
+    /* A posted order at a fighter flight: claws attach to ships only. The page offers no flight (fireControl[0] null);
+       the server refuses one (needed 0, a note) - before 2026-12-19 the delivery read a CnC the flight lacks and threw. */
+    'claw-at-flight-refused' => scClaw('GammaStarfury', 1),
     'claw-destroyed-exchange' => function () {
         $gd = scGame(2, [['Claweagle', 1, 0, 0, 0, 5], ['Omega', 2, 3, 0, 0, 5]]);
         [$eagle] = $gd->ships;

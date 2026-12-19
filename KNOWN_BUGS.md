@@ -5,8 +5,6 @@ conversion, which keeps behaviour identical. Each line says where it is and how 
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
 ## Gameplay (players could notice)
-- **GrapplingClaw, LightMolecularDisruptor, TrekFighterDisabler, TrekMediumDisabler** throw when fired at a fighter
-  flight. (firing suite)
 - **Nexus BrixadiiGunSat, DalithornMicrosat and DalithornMicrosat (Refit)**: the craft's RammingAttack is added after
   `addSystem($fighter)`, which numbers the systems, so it gets no id, and `RammingAttack::stripForJson` throws. Fix:
   move the line up, as Shuttle.php does, then re-record the snapshots. (wire batch)

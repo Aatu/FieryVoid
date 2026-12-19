@@ -1859,6 +1859,7 @@ class TrekIon extends Weapon{
 //		if ($system->hardAdvancedArmor) return;  // Hardened Advanced Armor - GTS
 		
 		$reactor = $ship->getSystemByName("Reactor");
+		if (!$reactor) return; //a fighter flight: no reactor, no power to drain
 		$crit = new OutputReduced1(-1, $ship->id, $reactor->id, "OutputReduced1", $currTurn, $currTurn+$turns);
 		$crit->updated = true;
 		$reactor->setCritical($crit); //$reactor->criticals[] =  $crit;

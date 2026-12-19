@@ -1793,3 +1793,18 @@ and the load (pickPosts / apply in onConstructed).
   Destroyer: full armour, e.g. BioThruster 5; at an Omega: HeavyLaser 4 treated as 3). On the old code the
   Shadow scenario throws "Undefined variable $armor" on every seed.
 - The same fix is on aava-php-base-casts (5fbaad2c7); base.sh REF points at it and every suite matches there.
+
+## Bug fix: weapons that threw when fired at a fighter flight (2026-12-19)
+Each can legally target a flight (no null fighter fire control), and each then read a system flights do not have; on
+the live server the exception stops the firing step, so the turn cannot resolve (a CPU smoke game hit the Trek one).
+- Trek ion disablers (TrekIon::causeTemporaryShortage: Fighter, Early Fighter, Light and Medium Disabler) drained the
+  target's Reactor: a flight has none, so the drain is skipped and the hit does its damage.
+- LightMolecularDisruptor (fighter weapon) cut the facing Structure's armour after 3+ hits: a flight has no Structure,
+  so the cut is skipped.
+- GrapplingClaw (18 ship files) delivered marines through the target's CnC. The user's ruling: claws attach to ships
+  only. Its fighter fire control is now null, like Marines, so the page offers no flight; the server refuses a posted
+  order ("Grappling Claws cannot attach to fighters", needed 0). The ship data window's fire control now reads
+  "-/0/0" (10 factions' classes and gamedata snapshots re-recorded for that line only).
+- Tests: the firing suite's vs-flight runs of the three weapons now record their damage instead of an error (the
+  claw's dropped out of that run, as it no longer allows fighters); new scenario claw-at-flight-refused. Same fixes on
+  aava-php-base-casts (c72f20762); every suite matches there.

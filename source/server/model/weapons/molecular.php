@@ -650,7 +650,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 					$sectionFacing = $target->getHitSection($shooter, $fireOrder->turn);
 					$struct = $target->getStructureSystem($sectionFacing); 
                     //$struct = $target->getStructureSystem($location);
-                    if ($struct->advancedArmor) return;
+                    if (!$struct || $struct->advancedArmor) return; //a fighter flight has no Structure to reduce
                     if(!$struct->isDestroyed($fireOrder->turn-1)){ //last turn Structure was still there...
                         $crit = new ArmorReduced(-1, $target->id, $struct->id, "ArmorReduced", $gamedata->turn);
                         $crit->updated = true;
