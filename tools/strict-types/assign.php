@@ -650,7 +650,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
-            if (!getenv('ST_NO_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41
+            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap)
             $vk = $this->varKinds($e->name, $ctx, $sure, $depth);
             if ($vk === null && !$sure && !getenv('ST_NO_LOCALS') && !$this->isParam($fn, $e->name)) { // batch 26: a certain local
                 $vk = $this->certainLocal($e->name, $ctx, $depth);
@@ -874,7 +874,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
-            if (!getenv('ST_NO_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41
+            if (getenv('ST_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41, opt-in (see guardMap)
             foreach ($fn->params as $p) {
                 if (!$p->var instanceof Expr\Variable || $p->var->name !== $e->name) continue;
                 if ($p->type === null || $p->byRef || $p->variadic || $this->writesVar($fn, $e->name)) return null;
@@ -987,7 +987,9 @@ final class StAssign
         return false;
     }
 
-    /** Batch 41, the instanceof-guard rule (ST_NO_GUARD=1 off): a variable read inside `if ($x instanceof T [&& ...]) { here }`
+    /** Batch 41, the instanceof-guard rule (OPT-IN: ST_GUARD=1; on, the apply runs wrote 31 params + 6 returns, and --check
+        then listed 26 contradictions on older hand / family types the newly certain receivers reach, e.g. every
+        getDefensiveDamageMod p0 `BaseShip` fed a `?BaseShip` through torpedo.php's getPhasingShield; not widened in batch 41): a variable read inside `if ($x instanceof T [&& ...]) { here }`
         or after `if (!$x instanceof T [|| ...]) { ...; continue / break / return / throw; }` in the rest of that statement
         list is certainly a T, when nothing in the guarded region can write $x (assignments, ++/--, foreach / list / catch
         targets, unset / global / static, by-reference arguments of own or built-in functions, an unknown callee, a

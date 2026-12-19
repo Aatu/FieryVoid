@@ -1503,3 +1503,71 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 17:52 to about 18:22, 30 min (reading 3, local measurement + arms / loop rules 6, apply / check / widening 3,
   property rule + the $dp bug 8, param buckets 3, gates and smoke 5, notes 2).
+
+## Batch 41: entry points by hand, outside calls by class, live check, the instanceof guard (opt-in) (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`; restart count 5, last restart 16:16, none during the batch). No strip: hand
+  types, add-only apply runs, widenings in place. Evidence: /tmp/fvtypes39/types.json (unchanged).
+- Step 1, entry points (hand, from the callers in source/public; the client sends JSON numbers, the session holds the
+  DB's int id, the pages cast `$_GET` / `$_POST` ids with (int)): Manager saveOrders / clearSavedOrders / sweepMines /
+  rotateGraviticDrive (`int` gameid / userid / shipid, `?int` turn / phase / known from `$input[..] ?? null`, `?string`
+  orders / moves: the JSON-string payloads), getSavedOrdersJSON / getMineSweepJSON / getMoveLocksJSON (game.php: the
+  decoded gamedata's ints), deleteSavedFleet / changeAvailabilityFleet / getAutoDeployPlan / composeRandomFleet,
+  getReplayGameData (`?int` user: replay.php allows no login), leaveLobbySlot, isGameLocked, getGameAccess,
+  getGameLobbyDataJSON (`int` gameid: a null already died at `$lobbymodel->stripForJson()`), getTacGames,
+  getRecentGames, getFirePhaseGames, canCreateGame, checkGamePassword (`string` gameid: `$_GET` raw; the body casts),
+  registerPlayer / changePassword / authenticatePlayer (`string`, `$_POST`), submitSavedFleet (`int|string` isPublic:
+  `$_POST` or 0), submitFleetForCpuSlot; ChatManager submitChatMessage / getChatMessages / get/setLastTimeChatChecked.
+  The bodies' is_numeric checks stay (now dead for the typed ids; behaviour for numeric input unchanged: the pages
+  are coercive, so a numeric string still arrives as an int; a non-numeric one is now a TypeError at the boundary).
+- Tool (assign.php inferParam, `ST_NO_EXT_CLASS=1` off): "called outside source/server" was by method NAME, so
+  `Manager::saveOrders(` in a page blocked DBManager::saveOrders too. A `Name::m(` call with a literal class now blocks
+  only m of Name's own lineage (Name, its ancestors and descendants); `->m(`, `self::` / `static::` / `$x::` and strings
+  still block every m. Apply runs: 15 + 28 + 3 params (DBManager's chat / password / saved fleet / saveOrders /
+  getRecentGames / getGameAccess helpers, AISeats::releaseAbandoned, Manager::getGameLobbyData ...). "called outside"
+  180 -> 48.
+- `--check` after the hand types: 1 static contradiction, Manager::addCpuSlots p1 `int` fed by getGameLobbyDataJSON's
+  first-draft `?int` gameid; the hand type became `int` (see above). `--check` 0.
+- Step 2, the instanceof-guard rule (assign.php guardMap / guardKind, OPT-IN `ST_GUARD=1`): a variable read inside
+  `if ($x instanceof T [&& ..]) {..}` or after `if (!$x instanceof T [|| ..]) {..; continue|break|return|throw;}` in the
+  rest of that list is certainly a T, when the region cannot write $x (assignments, ++/--, foreach / list / catch
+  targets, unset / global / static, by-ref args of own or built-in functions, unknown callees, `use (&$x)`); a function
+  with `$$` / extract / compact / get_defined_vars / parse_str gets none. On, the apply runs wrote 31 params + 6 returns
+  (HangarOps / Officers / VortexDisruptor / JumpEngine helpers, aoeDamage, torpedo getPhasingShield `?ShipSystem` ...),
+  but `--check` then listed 26 contradictions on OLDER types the newly certain receivers reach: every
+  getDefensiveDamageMod p0 `BaseShip` (torpedo.php:460 passes applyPhasing's `?BaseShip` $target through the new
+  `?ShipSystem` receiver), getDefensiveHitChangeMod returns seeing string / null, EDF radius returns int vs float,
+  DBManager::submitAmmo p3 seeing string, Nebula::offensiveBonus / adjustOffensiveBonus null, PlanetCrackerBeam
+  prepareFiringOrder p2 null. Mostly flow-insensitive nulls; widening ~20 hand families to nullable in the time box was
+  not worth it, so the applied types were reverted and the rule left off by default. Next: judge those 26 (ST_WHY) first.
+- Step 3, `$amount` SITE_HINTS (Manager::submitSavedFleet amount#1 keep, ElintModules::writeResult amount#1 `int`:
+  $effective sums maxFlow's int cells): they typed EWentry / PowerManagementEntry `$amount` `int|float|null` (the
+  family's evidence already has a float), and `--check` then found 8 contradictions on `int` returns summing it
+  (getDEW, getOEW, getEWbyType, getBlanketDEW, getAllEWExceptDEW, the two getBoostLevel). Reverted, hints removed.
+  ShipSystem::$amount (Ammo) is still blocked by ammo.php:70 (a local of unknown kind).
+- LIVE CHECK (new, lab site, curl + cookie jars): login, games / allgames / recent / fire-phase lists, chat post / poll /
+  batched poll / playerChatInfo, creategame page, create a game (creategame.php POST), take / leave / retake slot 2 as
+  player2, lobby page, randomFleet, buy one Hyperion each through gamedata.php POST (game went ACTIVE), gamedata poll,
+  game.php, replay, saveOrders save / clear, mineSweep, gravRotate, autoDeploy, saveFleet. The deployment submit got
+  the game-rule "Entry not found" (no deploy move sent), not a TypeError.
+  - TYPING BUGS FOUND (from earlier batches; the suites and smoke call Manager directly with arrays, the pages do not):
+    game.php / gamelobby.php / the gamedata.php poll were 500s on this branch:
+    `Manager::getTacGamedataJSON()` `int $turn` got game.php's null and `array $activeship` got game.php's -1 /
+    gamedata.php's `$_GET` string; `Manager::getTacGamedata` `int $turn` (its body tests `$turn === null`) and
+    `int|array $activeship`; `DBManager::isNewGamedata` `array $activeship` got the lobby's int -1. Widened in place
+    (restore.php --widen): turn `?int`, activeship `array|int|string` down the chain (isNewGamedata compares
+    `json_decode($db) !== $activeship` as before: a string still always reloads, as in the base tree). And the catch
+    blocks' `Debug::clientMessage(Exception)` got the TypeError (`catch (\Throwable)`): clientMessage / isInternalError /
+    isDatabaseError take `Throwable` (isInternalError tests `instanceof Error`). After: 0 TypeErrors in the log.
+- Counts (scripts/untyped-count.php --all): untyped params 1,360 -> 1,228 (95.6% typed, not mixed), missing returns 290
+  (unchanged), untyped properties 456 (unchanged). Strict files unchanged (2,863).
+- Gates (lab): six suites green (run 17 ok; classes / firing / gamedata / touch / scenarios all match; scenarios also on
+  the base tree), ai-driver 182 decisions 0 not ok, `php -l` clean on the changed files, `--check` 0 (0 static),
+  touchcheck 0 over 1,771 of 1,856 (touch.php's "another error than recorded" 128 -> 132: made-up touch arguments to the
+  entry points now TypeErrors), comments.php output unchanged, wire no new groups (3 / 12), static ship generation 92
+  files no warnings, restore.php against HEAD 0 lost.
+- Held-out uninstrumented smoke `smoke.sh 644 24 6` (24 games, 28 factions, avg turn 5.8, max 7, 2 finished): 0 errors,
+  0 typing errors (it ran while the live-check widenings landed; they only loosen types).
+- KNOWN_BUGS: nothing new.
+- Time: 18:22 to about 18:55, 33 min (reading 3, entry points 6, outside-call rule 3, guard rule + its check 7,
+  gates 4, live check + the getTacGamedataJSON fix 6, $amount hints 3, notes 2).

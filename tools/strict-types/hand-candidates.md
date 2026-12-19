@@ -1,5 +1,22 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
+## Next (after batch 41): start here
+Batch 41 typed the AJAX entry points by hand (Manager / ChatManager, 86 params), made "called outside" class-aware for
+`Name::m(` calls (46 params flowed into DBManager), and the first LIVE check found and fixed pre-existing boundary
+TypeErrors (getTacGamedataJSON / getTacGamedata / isNewGamedata turn + activeship, Debug::clientMessage Throwable).
+Untyped now: params 1,228, returns 290, properties 456.
+- Live checks catch what suites and smoke cannot (they call Manager directly): repeat the curl flow after any
+  entry-point or controller typing (batch 41 findings list the endpoints).
+- Guard rule (ST_GUARD=1, off): worth ~31 params + 6 returns, blocked by 26 contradictions on older families (all
+  getDefensiveDamageMod p0, getDefensiveHitChangeMod returns, EDF radius returns, submitAmmo p3, offensiveBonus nulls).
+  Judge each with ST_WHY; widen the real ones in place, find why the static rule sees string in getDefensiveHitChangeMod.
+- Remaining entry points: 48 "called outside" (MoveLock, ShipEditorSaving, ShipCustomization::validate, CpdScanRegistry,
+  AssetLoader, Discord / ladder Manager methods, getSystemCriticals, submitShipCustomization) and 138 "named in a string
+  literal" (dispatch tables / call_user_func): same method as batch 41.
+- `$amount`: EWentry / PowerManagementEntry evidence already has a float, so typing the family int|float breaks 8 int
+  returns that sum it (getDEW, getOEW, getEWbyType, ...): decide whether EW amounts can really be float first.
+- Estimate: entry points + guard rule ~150-200 params, 20-40 returns; ceiling as after batch 40.
+
 ## Next (after batch 40): start here
 Batch 40 added definite assignment in if/switch/try arms and loop-body locals to certainLocal (6+1 returns, 72 params,
 mostly HangarOps), evidence-free property inference from certain write sites (22 properties, 2 returns behind them) and

@@ -828,7 +828,7 @@ class Manager{
         }
     return null; }
     
-    public static function getTacGamedata(?int $gameid, ?int $userid, int $turn, int $phase, int|array $activeship): string|TacGamedata|null{
+    public static function getTacGamedata(?int $gameid, ?int $userid, ?int $turn, int $phase, int|array|string $activeship): string|TacGamedata|null{
     
 	    if (!is_numeric($gameid) || (!is_numeric($userid) &&  $userid !== null) || ($turn !== null && !is_numeric($turn)) || !is_numeric($phase) )
             return null;
@@ -889,7 +889,7 @@ class Manager{
         }
     }
 
-    public static function getTacGamedataJSON(int $gameid, int $userid, int $turn, int $phase, array $activeship, bool $force = false): ?string{
+    public static function getTacGamedataJSON(int $gameid, int $userid, ?int $turn, int $phase, array|int|string $activeship, bool $force = false): ?string{
         
         try{
             // APCu Optimization: Inject Timestamp & Check JSON Cache

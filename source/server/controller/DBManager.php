@@ -4395,7 +4395,7 @@ class DBManager
 	}
 
 
-    public function isNewGamedata(?int $gameid, int $turn, int $phase, array $activeship): ?bool
+    public function isNewGamedata(?int $gameid, ?int $turn, int $phase, array|int|string $activeship): ?bool
     {
         try {
             if ($stmt = $this->connection->prepare("
