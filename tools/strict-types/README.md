@@ -320,3 +320,12 @@ then apply runs to 0.
 - `ST_NO_TOUCH_VETO=1` (apply.php): types the call-site-inferred params the touch veto would keep untyped; then accept
   each touch / touchcheck regression in accepted.json with the callers as the reason.
 
+
+## Batch 38: typed overrides join retPlan, the return buckets
+
+- retPlan (apply.php) used to give up on a parent whose override below was already typed (typed in an earlier run while
+  the parent was not: an add-only apply never revisits). Now such an override joins by its declared type (it and every
+  override below it already return within it), so the parent takes the union of its own evidence and that type and is
+  never narrower. `ST_NO_TYPED_BELOW=1` turns it off.
+- `ST_RET_WHY=<file>` (apply.php): one line per untyped return in the targets with why retPlan left it (never ran with an
+  uncertain `return` by its shape, body may end without a value, override below, kinds not expressible, ...) or `planned`.

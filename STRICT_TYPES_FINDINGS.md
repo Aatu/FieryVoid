@@ -1355,3 +1355,52 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 16:22 to about 16:52 (reading 2, collect 5, apply / check 5, gates and smoke 8, veto params 6, notes 4).
 
+
+## Batch 38: the return buckets, typed overrides joining retPlan, hand constructors (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`). No strip: add-only apply runs, hand types, one widening in place.
+- Measurement (apply.php `ST_RET_WHY=<file>`, new): of the 439 untyped returns, 427 are method declarations the class
+  walk sees (the rest: traits / functions). Why retPlan left them:
+  - never ran and a `return` not statically certain: 211 (by shape: local / param 112, function call 19, ternary 17,
+    array read 15, `$x->m()` 12, `$this->p` 10, static call 7, `$x->p` 7, other 12);
+  - body may end without a value (bare `return;` or a reachable end next to value returns): 122;
+  - an override below blocks it: 55, of which 45 because the override was ALREADY TYPED (retPlan only planned untyped
+    overrides; an add-only run never revisits a parent once its children got types in an earlier run);
+  - ran, but the kinds have no type (more than 3 members or an `other` kind): 33; abstract 3; ST_SKIP 3.
+- Tool for the typable bucket: in retPlan an override already typed now joins by its declared type (`ST_NO_TYPED_BELOW=1`
+  off); the parent takes its own evidence plus that type, so it is never narrower than a child. One apply run wrote 31
+  returns (14 value, 17 void: ShipSystem / Weapon hooks such as fire, setAmmo, criticalPhaseEffects; BaseShip::isDisabled,
+  getLocations; Weapon::getAvgDamage, getNormalLoad, getOverkillSystem ...); the next run wrote 0. `--check` then found 1
+  static contradiction: AmmoMissileRackS::firedOnTurn `bool` returns `parent::firedOnTurn()`, now Weapon's
+  `int|float|bool` (Weapon's body returns only bools; the int|float comes from AoE / torpedo / Trek overrides). Widened
+  in place (restore.php --widen) to `int|float|bool`; `--check` 0. restore.php against HEAD: 0 types lost.
+- Constructors (hand, from the `new` sites and what the param feeds):
+  - LacannaReeva (OSAT -> MediumShip) and ValkyrieFtr (FighterFlight), the only coercive-file constructors ctor-why
+    still lists (8 params, not 27: the rest were done earlier): the parent's exact signature. The params are passed
+    unchanged as the first statement, so a coercive file coerces the same value the same way, only one call earlier.
+  - PlayerSlot `$surrendered` `int|float|null` (stored into the `int|float|null` property in a strict file; DB
+    bind_result int or null; the AI / effects-test sites pass null).
+  - MovementOrder `$heading` / `$facing` `int|float|null`, Ballistic `$facing` `?int` (kept on ST_SKIP, now as hand
+    types): ST_WHY lists every certain call site; their kinds are int, int|float (baseSystems.php:9953,
+    specialWeapons.php:11683) and int|null; evidence is int only; the body casts with (int) as before.
+  - OutputReducedOneTurn / ChargeHalve / DamageSystem `$turnend` `int|float|null = 0`, like every other Critical
+    constructor: the by-name factories (DBManager.php:3604 / 3755, PreBattleDamage) pass the DB's int or 0.
+    OutputReducedOneTurn's `if ($turnend == 0)` guard used to turn false / "0" into turn+1 too; no caller passes one.
+  - Left: the "not passed plainly" ones (MultiBombRack, MultiDefenseLauncher, Enveloper, AdvParticleBlastGun) and
+    CombatTransporter `$elite` (parent untyped).
+- Counts (scripts/untyped-count.php --all): untyped params 1,438 -> 1,423 (94.9% typed, not mixed), missing returns
+  439 -> 408 (95.0% of the 8,590 that can take one), untyped properties 480 (unchanged). Strict files unchanged (2,863).
+- Gates (lab): six suites green (run 17 ok; classes / firing / gamedata / touch / scenarios all match; scenarios also on
+  the base tree), ai-driver 182 decisions 0 not ok, `php -l` clean on the 9 changed files, `--check` 0 (0 static),
+  touchcheck 0 over 1,771 of 1,856, comments.php output unchanged (no comment line touched), wire no new groups
+  (3 / 12), static ship generation (to /tmp) 92 files, no warnings, restore.php against HEAD 0 lost.
+- Held-out uninstrumented smoke `smoke.sh 572 24 8` (24 games, 48 factions, avg turn 5.9, max 7): 0 typing errors.
+- More smoke evidence (step 3): `FV_COLLECT_SMOKE=24 FV_COLLECT_SMOKE_FIRST=48 FV_COLLECT_BASE=/tmp/fvtypes37/types.json`
+  ran the suites, scenarios and ai-driver, then died in the smoke games after ~13 min with exit 137 and the container
+  restarted (restart count 1; the new cgroup shows no oom_kill, so the VM most likely ran out of memory with 4
+  instrumented games). No types.json was written; not retried (time box). Next time: `FV_COLLECT_SMOKE_JOBS=2`.
+- Typing bugs: none found by the gates or the smoke. The one contradiction (AmmoMissileRackS::firedOnTurn) was the
+  static rule reading the newly typed parent, not a runtime failure.
+- KNOWN_BUGS: nothing new.
+- Time: 16:50 to about 17:25 (reading 3, measurement + tool 6, apply / check 2, constructors 6, gates and smoke 6,
+  smoke collect 18 (failed), notes 4).

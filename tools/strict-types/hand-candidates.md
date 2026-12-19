@@ -1,6 +1,27 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 37): start here
+## Next (after batch 38): start here
+Batch 38 measured why the untyped returns are left (apply.php `ST_RET_WHY=<file>`), typed the parents whose overrides were
+already typed (31), and the constructors ctor-why listed (15). Evidence: still /tmp/fvtypes37/types.json in the lab (suites +
+scenarios + smoke games 0-47): batch 38's smoke collect (games 48-71) died with the container (exit 137, the container
+restarted, so most likely the Docker VM ran out of memory) after the suites, so nothing was applied from it. The return buckets after batch 38 (408 untyped, 396 bucketed; the rest are traits /
+functions outside the class walk):
+- A. "Body may end without a value" (126, + 7 parents blocked by such an override): a bare `return;` or a fall-through
+  end next to value returns. Typable only with a code edit that keeps behaviour: `return;` -> `return null;` and an
+  explicit `return null;` at a reachable end, then `?T` from the evidence (+ null). A tool (AST: reachable end, bare
+  returns), with the same gates; check the evidence has the value kinds (TypeRec records only `return expr;`).
+- B. "Never ran" (about 200): every `return` must be certain. The biggest shape is a local / param (112): certainLocal
+  cannot place it (written in a loop / branch, or an untyped param). New evidence (scenario groups, smoke) moves these
+  to the evidence path; HangarOps (28), Officers (22), AutomatedMovement (13) are the largest files.
+- C. "Kinds not expressible" (33): more than 3 members or an `other` kind (Officers index helpers returning
+  int|false|..., getStructureSystem). mixed by hand where the value really is any kind, else leave.
+- Constructors: ctor-why's leftovers are only "not passed plainly" (MultiBombRack / MultiDefenseLauncher $launcherType /
+  $base, Enveloper $aftFacing, AdvParticleBlastGun $startArc2 / $endArc2) and CombatTransporter $elite (parent untyped).
+- More smoke evidence (open): `FV_COLLECT_SMOKE=24 FV_COLLECT_SMOKE_FIRST=48 FV_COLLECT_SMOKE_JOBS=2
+  FV_COLLECT_BASE=/tmp/fvtypes37/types.json` (2 jobs, not the default 4: see batch 38), nothing else heavy on either
+  instance meanwhile; held-out rounds on numbers >= 596 (572-595 were held-out in batch 38).
+
+## Next (after batch 37)
 Batch 37 added the scenarios suite to collect.sh, reused batch 35's smoke evidence through merge.php's base argument
 (`FV_COLLECT_BASE`), and typed the 32 touch-veto params (ST_NO_TOUCH_VETO=1). Evidence: /tmp/fvtypes37/types.json in the
 lab (suites + scenarios + smoke games 0-47). Counts in STRICT_TYPES_FINDINGS.md batch 37.
