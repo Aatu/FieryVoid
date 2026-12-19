@@ -1768,3 +1768,16 @@ and the load (pickPosts / apply in onConstructed).
     (OrderGuard::powerRights, enforced in InitialOrdersGamePhase: "boosted N times, 2 at most" refuses the orders).
   - PulseAccelerator's turnsloaded is capped at normalload 3 (Weapon::calculateLoading, "if ($newloading > $normalload)").
 - Removed from KNOWN_BUGS.md.
+
+## Bug fix: PsionicConcentrator split modes; MedGuidedMissileS EM is not a bug (2026-12-19)
+- PsionicConcentrator modes 4 (4Split) and 5 (2Split), added in a2da67f39 (2025-04-16) as Quad / Double with the
+  shots split between targets, had no case in getDamage / setMinDamage / setMaxDamage. They hit and drained power
+  but dealt 0 damage, and the weapon showed mode 3's 29-54 (avg 42) for them, left over from the previous setter
+  call. Now modes 4/5 share the cases of 1/2. Also canSplitShotsArray listed key 1 twice (now 3=>false; same effect).
+  Carried by ThirdspaceAttackCraft, ThirdspaceBattleScout, ThirdspaceBattleship and ThirdspaceCarrier.
+- Re-recorded: firing (specialWeapons, vsFlight/specialWeapons: PsionicConcentrator only), classes and gamedata
+  (thirdspace: mode 4/5 avgDamage 42 -> 13 / Double's). The same fix is on aava-php-base-casts (b76e1f7aa); base.sh
+  REF points at it and every suite matches on the base tree.
+- MedGuidedMissileS mode 3 (Electromagnetic) has no getDamage case either, but by design: its description lists
+  only effects, and the firing snapshot shows them applied (0 damage, +4 critical roll on a hangar). Only the
+  CylonPillager carries it. Removed from KNOWN_BUGS.md with the Psionic entry.

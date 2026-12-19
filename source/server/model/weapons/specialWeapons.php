@@ -7885,7 +7885,7 @@ class PsionicConcentrator extends Weapon{
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
-	public array $canSplitShotsArray = array(1=>false, 2=>false, 1=>false, 4=>true, 5=>true); 	
+	public array $canSplitShotsArray = array(1=>false, 2=>false, 3=>false, 4=>true, 5=>true); 	
 
     function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
@@ -7943,9 +7943,11 @@ class PsionicConcentrator extends Weapon{
 		switch($this->firingMode){
 			
 			case 1:
+			case 4: //4Split: Quad's shots, split between targets
 				return Dice::d(6, 2)+6;								
 							
 			case 2:
+			case 5: //2Split: Double's shots, split between targets
 				return Dice::d(6, 3)+15;								
 			
 			case 3:
@@ -7958,10 +7960,12 @@ class PsionicConcentrator extends Weapon{
 		switch($this->firingMode){
 			
 			case 1:
+			case 4: //4Split: Quad's shots, split between targets
 				$this->minDamage = 8;		
 			break;
 							
 			case 2:
+			case 5: //2Split: Double's shots, split between targets
 				$this->minDamage = 18;		
 			break;
 			
@@ -7976,10 +7980,12 @@ class PsionicConcentrator extends Weapon{
 		switch($this->firingMode){
 			
 			case 1:
+			case 4: //4Split: Quad's shots, split between targets
 				$this->maxDamage = 18;		
 			break;
 							
 			case 2:
+			case 5: //2Split: Double's shots, split between targets
 				$this->maxDamage = 33;		
 			break;
 			
