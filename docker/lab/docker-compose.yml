@@ -13,6 +13,7 @@ name: fvlab
 services:
   mariadb:
     image: fieryvoid-mariadb:latest
+    restart: unless-stopped
     ports:
       - "3307:3306"
     volumes:
@@ -24,6 +25,7 @@ services:
       context: .
       dockerfile: php.Dockerfile
     image: fvlab-php:latest
+    restart: unless-stopped
     volumes:
       - ${FV_LAB_SRC:-../..}:/usr/src/current
       - ../..:/usr/src/repo
@@ -33,6 +35,7 @@ services:
 
   nginx:
     image: fieryvoid-nginx:latest
+    restart: unless-stopped
     volumes:
       - ${FV_LAB_SRC:-../..}:/usr/src/fieryvoid
     ports:
