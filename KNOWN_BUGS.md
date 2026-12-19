@@ -5,8 +5,6 @@ conversion, which keeps behaviour identical. Each line says where it is and how 
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
 ## Gameplay (players could notice)
-- **NexusLightChargeCannon** `getSystemArmourBase` (customNexus.php:7894) returns the undefined `$armor` when the
-  target is EM-resistant. It stalled a smoke game. (batch 23)
 - **GrapplingClaw, LightMolecularDisruptor, TrekFighterDisabler, TrekMediumDisabler** throw when fired at a fighter
   flight. (firing suite)
 - **Nexus BrixadiiGunSat, DalithornMicrosat and DalithornMicrosat (Refit)**: the craft's RammingAttack is added after

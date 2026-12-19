@@ -7588,8 +7588,8 @@ class NexusLightBurstBeam extends Weapon{
 
 		//ignores 1 point of armor; advanced armor ignores this effect
         public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
-			if (WeaponEM::isTargetEMResistant($target,$system)){
-				return $armor;
+			if (WeaponEM::isTargetEMResistant($target,$system)){ //Advanced Armor or a mine: full armor
+				return parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			}else{
 				$armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 				$armour = $armour - 1;
@@ -7654,8 +7654,8 @@ class NexusLightBurstBeam extends Weapon{
 
 		//ignores 1 point of armor; advanced armor ignores this effect
         public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null){ //standard part of armor - reduce by 1!
-			if (WeaponEM::isTargetEMResistant($target,$system)){
-				return $armor;
+			if (WeaponEM::isTargetEMResistant($target,$system)){ //Advanced Armor or a mine: full armor
+				return parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			}else{
 				$armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 				$armour = $armour - 1;

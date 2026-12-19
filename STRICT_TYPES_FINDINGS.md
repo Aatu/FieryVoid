@@ -1781,3 +1781,15 @@ and the load (pickPosts / apply in onConstructed).
 - MedGuidedMissileS mode 3 (Electromagnetic) has no getDamage case either, but by design: its description lists
   only effects, and the firing snapshot shows them applied (0 damage, +4 critical roll on a hangar). Only the
   CylonPillager carries it. Removed from KNOWN_BUGS.md with the Psionic entry.
+
+## Bug fix: Nexus charge cannons against EM-resistant targets (2026-12-19)
+- NexusLightChargeCannon and NexusChargeCannon getSystemArmourBase returned the undefined `$armor` when the target
+  is EM-resistant (Advanced Armor, or a mine). Manager's error handler turns that warning into an exception, so on
+  the live server the firing could not resolve: any Qom Yomin or Makar ship firing a Light Charge Cannon at a
+  Shadow, Thirdspace or other Advanced Armor unit, or at a mine, stalled the game (it stalled a smoke game).
+- Now such a target keeps its full armour (the parent's value), and every other target is treated as 1 lower,
+  as the weapon's description says. NexusChargeCannon is on no ship.
+- Test: new scenarios group `emarmour` (a Makar Sraeloon Refit 2 Rail's two Light Charge Cannons at a Shadow
+  Destroyer: full armour, e.g. BioThruster 5; at an Omega: HeavyLaser 4 treated as 3). On the old code the
+  Shadow scenario throws "Undefined variable $armor" on every seed.
+- The same fix is on aava-php-base-casts (5fbaad2c7); base.sh REF points at it and every suite matches there.
