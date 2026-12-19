@@ -185,16 +185,18 @@ never boards and no suite reached the missions):
     docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fvlab-php-1 \
         php tests/server/snapshot/scenarios.php                                                     against the base tree
 
-About 0.2 s, fixtures `scenarios/<group>.json.gz` about 12 KB.
+About 0.3 s, fixtures `scenarios/<group>.json.gz` about 22 KB.
 
 - **A group** is `scenarios/<group>.php`, returning `[name => function (): TacGamedata]`, or for several turns
   `[name => ['game' => function (): TacGamedata, 'next' => [function (TacGamedata $nextTurn) ...], 'initialOrders' =>
-  bool]]`; the builders are in
+  bool, 'preFiring' => bool, 'loaded' => function (TacGamedata $gd)]]` ('loaded' runs after onConstructed: state the
+  load sets after the enhancements, such as spent magazine rounds or a Gravity Net's phase-5 move distance); the
+  builders are in
   `scenarios/lib.php`: `scGame` (real ship classes, positions, facing, speed, slots, teams, initiative, start / deploy /
   end movement, enhancement rows), `scCrit` (a critical as getCriticalsForShips loads it, param json-decoded, a DB id),
   `scAttach` (attachments as the "Attached" notes give them), `scDamage` (an earlier turn's damage), `scFire` (a fire
   order as the client declares it, optional called shot), `scNote` (an individual note as loaded, a DB id), `scBoost`
-  (a power boost row). `scNextTurn` is the two-turn helper: the next turn's game rebuilt from the same units, with
+  (a power boost row), `scPath` (this turn's movement replaced by moves through given hexes). `scNextTurn` is the two-turn helper: the next turn's game rebuilt from the same units, with
   every damage, critical and note the resolved turn left put back by ship and system id as the next load would (fire
   orders not carried; ammunition and enhancement rows are put back by the scenario's 'next' callable).
 - **The resolution** is FireGamePhase::advance's: `onConstructed`, `Firing::prepareFiring`, `Firing::automateIntercept`,
@@ -202,12 +204,15 @@ About 0.2 s, fixtures `scenarios/<group>.json.gz` about 12 KB.
   marines missions, Limpet Bore, Grappling Claw exchange, the jump-failure roll, docked servicing),
   `JumpEngine::closeExpiredVortices`, `JumpEngine::stampExitManifests`, every ship's `generateIndividualNotes`; each
   ship's `onIndividualNotesLoaded` before `onConstructed`. With 'initialOrders', Initial Orders' jump sweeps first
-  (spawnDeclaredVortices, openSignalledGates, spawnExitVortices). Manager's DBManager is a null connection (writes kept).
+  (spawnDeclaredVortices, openSignalledGates, spawnExitVortices). With 'preFiring', Pre-Firing first
+  (`scPreFiring`: Firing::preparePreFiring and firePreFiringWeapons, game phase 5; collisions, skin dancing, auto-rams,
+  meteors, Gravity Nets). Manager's DBManager is a null connection (writes kept).
 - **Seeds**: each scenario runs with seeds 1-6 (`SCENARIO_SEEDS`), so the mission tables' branches come from the dice;
   each seed is its own snapshot entry.
 - **Snapshot** per seed: every fire order (missions log theirs on the target's RammingAttack), new damage, new or
   changed criticals (param, turn, turnend), every system with damage or criticals, attachments, marine counts, Marines /
-  GrapplingClaw ammunition, Fighter Missile Rack missiles, system notes (getIndividualNotes: those made, and the
+  GrapplingClaw ammunition, Fighter Missile Rack missiles, AmmoMagazine rounds, skin-dance results, Gravity Net forced
+  moves, system notes (getIndividualNotes: those made, and the
   loaded ones a system keeps), database writes, or the error. A several-turn scenario has one such entry per turn
   (`turn1`, `turn2` ...).
 - **Groups**: `marines` (delivery by a Hyach breaching pod in modes 1-3, at a Narn and at a captured ship; capture by
@@ -220,8 +225,13 @@ About 0.2 s, fixtures `scenarios/<group>.json.gz` about 12 KB.
   the four-turn cap, out of range, holder destroyed, over two turns; a gate's programmed hold running out over three
   turns; gate claims: one, contested, tied), `docked` (a Gamma Starfury flight in an Omega's hangar: reload after a
   full turn, none the turn it docked, none without a reload pool or with full racks, over two turns, the carrier
-  destroyed with the flight inside).
-- **Next**: ramming edge cases, GravityNet, hook-only systems (see
+  destroyed with the flight inside; a breaching pod's marines and a High Templar's magazine reloaded, with and without a
+  pool; a Scribe in a Traveler's Docking Bay repaired by the Traveler's SelfRepair, docked earlier and this turn),
+  `ram` (a declared ram at an intact, destroyed and jumped-out ship, a shuttle flight ramming; auto-rams into an
+  Enormous starbase: a ship, shuttles skin-dancing at speed 5, 16 and 0, a breaching pod and a Claweagle that never
+  attached, a pod attaching to the base; a meteor swarm entered with and without meteor defence), `gravity` (a
+  Rogata's Gravity Nets: a move, a larger target, two nets, a Priority net).
+- **Next**: reinforcement exits (openExitVortex), hook-only systems (see
   STRICT_TYPES_FINDINGS.md, "Scenarios suite").
 
 ## Gamedata snapshots (every ship class, as a client is sent it)

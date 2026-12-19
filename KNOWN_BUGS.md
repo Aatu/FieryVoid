@@ -28,6 +28,10 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
   C&C as an attacker aboard, also the ones doCaptureMission has just ended (turnend this turn). When the last defenders
   and the last attackers fall in the same round, the ship is captured anyway (scenarios suite: marines
   capture-two-parties seed 3, "2 defenders eliminated 2 attacker(s)" then "Attacking Marines overcome defenders").
+- **GravityNet::beforeDamage** (gravitic.php:1120) picks the "primary" net per target while the Pre-Firing shots are
+  still being rolled, so it only sees the nets that have hit so far: when two nets hit one target, each moves it in turn
+  (two "prefire" movement orders), not only the largest move or the Priority one, against the "only ONE Gravity Net may
+  affect a ship per turn" rule (scenarios suite: gravity gravnet-two-nets seed 1). (scenarios batch 3)
 - **ShipSystem::doRescueMission** (ShipSystem.php:1179): on a captured ship the party "automatically completes" its
   rescue but its RescueMission critical is never ended, so the same line comes back every turn. It also runs for a
   party checkShipCaptured has just sent back to its pod this phase (criticalPhaseEffects does not look at turnend).

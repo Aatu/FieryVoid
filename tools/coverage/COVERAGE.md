@@ -13,13 +13,13 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | set | lines hit | of | % | model/ only % | without model/ships: hit | of | % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | smoke | 82025 | 204182 | 40.2 | 37.2 | 29072 | 63107 | 46.1 |
-| suites | 166589 | 204182 | 81.6 | 88.8 | 29039 | 63107 | 46.0 |
-| union | 178531 | 204182 | 87.4 | 90.0 | 40212 | 63107 | 63.7 |
+| suites | 167185 | 204182 | 81.9 | 89.1 | 29610 | 63107 | 46.9 |
+| union | 179027 | 204182 | 87.7 | 90.3 | 40684 | 63107 | 64.5 |
 | suite classes | 144739 | 204182 | 70.9 |  |  | | |
 | suite firing | 44449 | 204182 | 21.8 |  |  | | |
 | suite gamedata | 147695 | 204182 | 72.3 |  |  | | |
 | suite run | 22532 | 204182 | 11.0 |  |  | | |
-| suite scenarios | 5152 | 204182 | 2.5 |  |  | | |
+| suite scenarios | 7594 | 204182 | 3.7 |  |  | | |
 
 ### By directory
 
@@ -30,31 +30,31 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | ai | 4932 | 85.1 | 14.4 | 85.1 |
 | ai/deciders | 6726 | 78.1 | 0.8 | 78.1 |
 | controller | 3908 | 36.7 | 30.6 | 37.5 |
-| handlers | 4251 | 52.9 | 41.6 | 54.9 |
+| handlers | 4251 | 52.9 | 42.7 | 55.7 |
 | lib | 839 | 37.5 | 37.3 | 42.1 |
 | lib/random_compat-2.0.2/lib | 61 | 4.9 | 4.9 | 4.9 |
 | model | 2110 | 61.9 | 60.4 | 68.9 |
-| model/ships | 141075 | 37.5 | 97.5 | 98.0 |
-| model/systems | 12208 | 37.2 | 48.3 | 52.4 |
-| model/weapons | 26871 | 33.7 | 63.9 | 66.7 |
+| model/ships | 141075 | 37.5 | 97.5 | 98.1 |
+| model/systems | 12208 | 37.2 | 49.9 | 53.7 |
+| model/weapons | 26871 | 33.7 | 65.1 | 67.8 |
 
 ### Biggest files: lines only the suites hit, and lines nobody hit
 
 | file | exec | smoke % | suites % | union % | missed |
 |---|---:|---:|---:|---:|---:|
-| model/systems/baseSystems.php | 7661 | 40 | 55 | 58 | 3197 |
-| model/weapons/specialWeapons.php | 6292 | 29 | 66 | 69 | 1929 |
-| model/systems/HangarOps.php | 3541 | 27 | 23 | 31 | 2455 |
+| model/systems/baseSystems.php | 7661 | 40 | 57 | 60 | 3078 |
+| model/weapons/specialWeapons.php | 6292 | 29 | 70 | 73 | 1723 |
+| model/systems/HangarOps.php | 3541 | 27 | 25 | 32 | 2414 |
 | model/weapons/customNexus.php | 2997 | 21 | 48 | 50 | 1487 |
-| model/ships/Officers.php | 2731 | 50 | 38 | 54 | 1249 |
+| model/ships/Officers.php | 2731 | 50 | 38 | 54 | 1246 |
 | controller/DBManager.php | 2183 | 40 | 33 | 41 | 1282 |
 | model/weapons/customs.php | 1502 | 20 | 50 | 51 | 730 |
 | controller/Manager.php | 1405 | 20 | 15 | 21 | 1112 |
 | model/weapons/customTrek.php | 1926 | 45 | 63 | 71 | 556 |
-| model/ships/Enhancements.php | 2693 | 62 | 63 | 72 | 762 |
-| model/weapons/gravitic.php | 1197 | 18 | 51 | 53 | 566 |
+| model/ships/Enhancements.php | 2693 | 62 | 63 | 72 | 761 |
+| model/weapons/gravitic.php | 1197 | 18 | 57 | 58 | 501 |
 | model/weapons/missile.php | 1358 | 39 | 65 | 66 | 465 |
-| model/ships/ShipClasses.php | 2014 | 62 | 71 | 73 | 547 |
+| model/ships/ShipClasses.php | 2014 | 62 | 71 | 73 | 540 |
 | model/weapons/supportWeapons.php | 881 | 15 | 58 | 59 | 362 |
 | model/weapons/customBSG.php | 770 | 4 | 45 | 46 | 415 |
 | model/weapons/customEscalation.php | 773 | 14 | 72 | 72 | 214 |
@@ -63,14 +63,14 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | model/weapons/AoE.php | 586 | 10 | 74 | 77 | 136 |
 | model/weapons/lasers.php | 746 | 35 | 65 | 66 | 255 |
 | model/systems/ShipSystem.php | 844 | 43 | 86 | 86 | 116 |
-| handlers/firing.php | 1094 | 57 | 51 | 57 | 467 |
+| handlers/firing.php | 1094 | 57 | 55 | 60 | 434 |
 | model/weapons/particle.php | 976 | 59 | 77 | 83 | 165 |
 | model/TacGamedata.php | 952 | 64 | 72 | 73 | 253 |
 | handlers/AutomatedMovement.php | 327 | 3 | 2 | 3 | 316 |
 | handlers/movement.php | 834 | 62 | 54 | 64 | 300 |
 | model/weapons/torpedo.php | 458 | 33 | 70 | 71 | 135 |
 | model/weapons/molecular.php | 487 | 38 | 85 | 89 | 55 |
-| model/weapons/weapon.php | 1390 | 79 | 78 | 83 | 233 |
+| model/weapons/weapon.php | 1390 | 79 | 79 | 84 | 225 |
 | model/PreBattleDamage.php | 280 | 3 | 3 | 3 | 272 |
 
 ## Fielded but never used
@@ -142,8 +142,8 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | ElectroPulseGun | 2 | 2 | yes | never used (never fired) | onDamagedSystem getDamage | onDamagedSystem getDamage |  | Minbari Protectorate, Minbari Federation |
 | MassDriver | 2 | 2 | yes | never used (never fired; calculateHitBase ran) | damageOneSheet getDamage | damageOneSheet getDamage |  | Centauri Republic, Dilgar Imperium |
 | NexusWaterCaster | 2 | 2 | yes | never used (never fired) | calculateHitBase fire getDamage | calculateHitBase fire |  | Nexus Makar Federation (early), Nexus Makar Federation |
-| GravityNet | 2 | 1 | yes | never used (never fired; calculateHitBase ran) | fire beforeDamage doGravityNetMove getDamage | fire beforeDamage |  | Minbari Protectorate, Minbari Federation |
-| Marines | 2 | 1 | yes | never used (never fired; setAmmo resolveAttachSection addSectionOccupant ran) | whileDocked countAttachSections getMissionCap checkAttachedAmount getNewMissionsThisTurn checkMissionAmount calculateHitBase fire ... | countAttachSections getMissionCap checkAttachedAmount getNewMissionsThisTurn checkMissionAmount calculateHitBase |  | Nexus Sal-bez Coalition (early), Trek Playtest Other Factions |
+| GravityNet | 2 | 1 | yes | never used (never fired; calculateHitBase ran) | fire beforeDamage doGravityNetMove getDamage | fire beforeDamage doGravityNetMove |  | Minbari Protectorate, Minbari Federation |
+| Marines | 2 | 1 | yes | never used (never fired; setAmmo resolveAttachSection addSectionOccupant ran) | whileDocked countAttachSections getMissionCap checkAttachedAmount getNewMissionsThisTurn checkMissionAmount calculateHitBase fire ... | whileDocked countAttachSections getMissionCap checkAttachedAmount getNewMissionsThisTurn checkMissionAmount |  | Nexus Sal-bez Coalition (early), Trek Playtest Other Factions |
 | NexusCoilgun | 2 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Nexus Dalithorn Commonwealth (early), Nexus Dalithorn Commonwealth |
 | NexusGasGun | 2 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Nexus Dalithorn Commonwealth (early), Nexus Dalithorn Commonwealth |
 | AmmoLightRailGun | 1 | 1 | yes | never used (never fired; recompileFiringModes getDamage fire ran) | getPulses getExtraPulses rollPulses |  | AmmoDirectWeapon | Grome Autocracy |
@@ -478,17 +478,17 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | BaseShip::stripForJsonDisguised | 45 | 12 | no | model/ships/ShipClasses.php:1106 |
 | GrapplingClaw::calculateHitBase | 44 | 4 | yes | model/weapons/specialWeapons.php:10153 |
 | MindriderHangar::dropoutFighters | 44 | 1 | no | model/systems/baseSystems.php:16876 |
-| RammingAttack::defendAgainstMeteor | 43 | 48 | no | model/weapons/specialWeapons.php:3667 |
+| RammingAttack::defendAgainstMeteor | 43 | 48 | yes | model/weapons/specialWeapons.php:3667 |
 | ShipSystem::doLimpetBore | 43 | 48 | yes | model/systems/ShipSystem.php:585 |
 | FighterMissileRack::whileDocked | 41 | 3 | yes | model/weapons/missile.php:495 |
 | AoE::fire | 41 | 1 | yes | model/weapons/AoE.php:47 |
-| AmmoMagazine::whileDocked | 40 | 15 | no | model/systems/baseSystems.php:18224 |
-| Marines::whileDocked | 38 | 2 | no | model/weapons/specialWeapons.php:9285 |
+| AmmoMagazine::whileDocked | 40 | 15 | yes | model/systems/baseSystems.php:18224 |
+| Marines::whileDocked | 38 | 2 | yes | model/weapons/specialWeapons.php:9285 |
 | JumpEngine::openExitVortex | 37 | 41 | no | model/systems/baseSystems.php:9133 |
 | GraviticAugmenter::calculateHitBase | 35 | 1 | yes | model/weapons/supportWeapons.php:1622 |
 | HypergravitonBlaster::resolveRakingWithTransfer | 35 | 1 | no | model/weapons/gravitic.php:1538 |
 | BallisticTorpedo::beforeFiringOrderResolution | 35 | 1 | yes | model/weapons/torpedo.php:199 |
-| RammingAttack::getSkinDancingResult | 34 | 48 | no | model/weapons/specialWeapons.php:2765 |
+| RammingAttack::getSkinDancingResult | 34 | 48 | yes | model/weapons/specialWeapons.php:2765 |
 | ShipSystem::doRescueMission | 34 | 48 | yes | model/systems/ShipSystem.php:1171 |
 | StunBeam::onDamagedSystem | 33 | 1 | yes | model/weapons/specialWeapons.php:973 |
 | EnergyDrainingMine::fire | 31 | 1 | yes | model/weapons/AoE.php:1286 |

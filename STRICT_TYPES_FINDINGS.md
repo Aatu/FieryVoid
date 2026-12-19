@@ -1212,3 +1212,47 @@ Two groups added, 11 + 7 = 18 scenarios more: 47 scenarios, 300 runs, 0.2 s, 12 
   magazine / marines reloads); (3) GravityNet / tractor; (4) reinforcement exits (openExitVortex); (5) hook-only
   systems from COVERAGE.md.
 - Time: about 35 minutes (reading 10, harness 8, scenarios 10, gates and coverage 5, notes 3).
+
+## Scenarios suite, batch 3: ramming, docked leftovers, Gravity Net (lab instance, 2026-12-19)
+
+Harness: a scenario can ask for Pre-Firing first (`'preFiring'`: `scPreFiring`, Firing::preparePreFiring and
+firePreFiringWeapons with the game at phase 5, as PreFiringGamePhase::advance), and for a `'loaded'` callable run after
+onConstructed (state the load sets after the enhancements); `scPath` gives a ship this turn's moves through given hexes.
+The snapshot adds AmmoMagazine rounds, skin-dance results and Gravity Net forced moves (keys only where present, so
+batches 1-2 are unchanged). Two groups added and one extended, 14 + 4 + 6 = 24 scenarios more: 71 scenarios, 444
+runs, 0.3 s, 22 KB of fixtures.
+
+- ram (14): a declared ram (an order with its DB id, as declared ones load) at an intact Omega, at a destroyed one, at
+  one that jumped out (HyperspaceJump damage); a Shuttle flight ramming; Pre-Firing auto-rams into an Enormous starbase
+  (Circasian Taryn): an Omega (cannot skin-dance), Shuttles skin-dancing at speed 5 (success / aborted), 16 (failed:
+  the ram), 0 (invalid: the ram); Firing::createFailedAttachRamOrders for a breaching pod and a Claweagle in the base's
+  hex that never attached, and a pod whose marines attach (no ram); a MeteorSwarm entered by an Omega at speed 6
+  without and with meteor defence declared on every intercepting gun, and at speed 2.
+- docked (+6): Marines::whileDocked (a breaching pod's spent marines, MAR_CONT pool of 4 / none), AmmoMagazine::
+  whileDocked (a High Templar's spent AMMO_FB rounds, HANG_ORD pool / none), a Scribe in a Traveler's Docking Bay
+  ('bayShipsDocked' note) repaired by the Traveler's SelfRepair (gatherDockedUnitRepairs) after docking last turn and
+  this turn.
+- gravity (4): a Rogata's Gravity Net moving a Tethys, refused on a larger Omega, two nets on one target, a Priority
+  net against a larger move.
+- Typed tree and base tree identical, 0 errors, no TypeError: no typing bug on these paths. No source/server change.
+- Gameplay, in KNOWN_BUGS.md: GravityNet::beforeDamage (gravitic.php:1120) picks the primary net while the Pre-Firing
+  shots are still being rolled, so two nets that both hit move the target twice (gravnet-two-nets seed 1).
+  Read as intended or harmless, not recorded: a declared ram at a destroyed or jumped-out ship still rolls to hit (no
+  damage either way; the client does not offer it); a ship docked in a bay this turn is still on the Traveler's repair
+  queue (gatherDockedUnitRepairs has no dock-turn test; runDockedShipsSelfRepair's own does, for the docked ship's
+  own SelfRepair).
+- Gates: six suites green (run, classes, firing, gamedata, touch, scenarios on both trees), `php -l` clean, `--check`
+  0 contradicted (0 static), touchcheck 0 over 1,808 of 1,856.
+- Coverage (`sh tools/coverage/run.sh suites`): suites 166,589 -> 167,185 lines, without model/ships 46.0% -> 46.9%
+  (29,039 -> 29,610). On 29 targeted methods (819 executable lines) the suites went from 288 to 728:
+  beforePreFiringOrderResolution 34 -> 98/118, getSkinDancingResult 0 -> 28/34, resolveMeteors 0 -> 26/26,
+  defendAgainstMeteor 0 -> 38/43, getRamHitLocation 1 -> 12/16, createFailedAttachRamOrders 18 -> 40/41,
+  firePreFiringWeapons 44 -> 65/71, SelfRepair::gatherDockedUnitRepairs 5 -> 61/65, runDockedShipsSelfRepair 4 -> 14/14,
+  AmmoMagazine::whileDocked 0 -> 40/40, Marines::whileDocked 0 -> 35/38, drawMarineReload 0 -> 7/7,
+  GravityNet::beforeDamage 2 -> 15/16, doGravityNetMove 0 -> 14/14, GravityNetHandler (4 methods) 0 -> 30/30.
+- Left: the forced move's later use in Movement (the "prefire" order as the next phases read it), graviton tractor
+  (no such server class found: TractorBeam / SWTractorBeam are other systems), RammingAttack's Dust Zone and drift
+  overrun paths, reinforcement exits (openExitVortex), destroyGateOnReactorLoss, flights jumping.
+- Next, most valuable first: (1) reinforcement exits and the gate reactor loss; (2) Dust Zone / drifting terrain
+  overruns (createDustZoneOrders, getDriftOverruns); (3) hook-only systems from COVERAGE.md.
+- Time: about 30 minutes by the clock (reading 8, harness and scenarios 12, gates and coverage 6, notes 4).

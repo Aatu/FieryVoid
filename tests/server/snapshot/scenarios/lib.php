@@ -146,6 +146,29 @@ function scResolve(TacGamedata $gd, DBManager $db): void
     foreach ($gd->ships as $ship) $ship->generateIndividualNotes($gd, $db);
 }
 
+/* Pre-Firing's resolution, as PreFiringGamePhase::advance runs it (the ramming checks: collisions, skin dancing,
+   auto-rams into Enormous units, meteors), for a scenario that asks for it; the Firing phase follows. */
+function scPreFiring(TacGamedata $gd): void
+{
+    $gd->phase = 5;
+    Firing::preparePreFiring($gd);
+    Firing::firePreFiringWeapons($gd);
+    $gd->phase = 3;
+}
+
+/* $ship's movement this turn replaced by moves through $hexes ([x, y] each), ending in the last one. */
+function scPath(BaseShip $ship, int $turn, array $hexes): void
+{
+    $kept = array_values(array_filter($ship->movement, fn($m) => $m->turn != $turn || $m->type === 'start' || $m->type === 'deploy'));
+    $last = end($kept);
+    $speed = $last->speed;
+    $facing = $last->facing;
+    foreach ($hexes as $h) $kept[] = scMove(++$GLOBALS['scenarioIds'], 'move', $h[0], $h[1], $facing, $turn, $speed);
+    $h = end($hexes);
+    $kept[] = scMove(++$GLOBALS['scenarioIds'], 'end', $h[0], $h[1], $facing, $turn, $speed);
+    $ship->setMovements($kept);
+}
+
 /* The end of Initial Orders' jump sweeps, as InitialOrdersGamePhase runs them (declared vortices, gate claims,
    exits), for a scenario whose orders were given in Initial Orders. */
 function scInitialOrders(TacGamedata $gd, DBManager $db): void
@@ -209,7 +232,9 @@ function scNotes(TacGamedata $gd, array $store, bool $onlyNew = false): array
 
 /* Build, resolve, snapshot. A group's scenario is a callable returning the game ready to resolve, or
    ['game' => callable, 'next' => [callable(TacGamedata) ...]]: then each 'next' gets the following turn's game
-   (scNextTurn) to add that turn's orders, and the snapshot is one entry per turn. */
+   (scNextTurn) to add that turn's orders, and the snapshot is one entry per turn. Other keys: 'initialOrders' (run
+   Initial Orders' jump sweeps first), 'preFiring' (run Pre-Firing first), 'loaded' (a callable(TacGamedata) run after
+   onConstructed, for state the load sets after the enhancements: spent magazine rounds). */
 function scenarioRun($build, string $seedKey): array
 {
     Marines::$boardedThisTurn = [];
@@ -220,6 +245,8 @@ function scenarioRun($build, string $seedKey): array
     Manager::setDBManager($db);
     snapshotSeed(crc32($seedKey));
     $initial = is_array($build) && !empty($build['initialOrders']);
+    $preFiring = is_array($build) && !empty($build['preFiring']);
+    $loaded = is_array($build) ? ($build['loaded'] ?? null) : null; //state the load itself would set (after onConstructed)
     $steps = is_array($build) ? ($build['next'] ?? []) : [];
     $build = is_array($build) ? $build['game'] : $build;
     $error = null;
@@ -232,8 +259,10 @@ function scenarioRun($build, string $seedKey): array
             $notes = scNotes($gd, []);
             foreach ($gd->ships as $ship) $ship->onIndividualNotesLoaded($gd);
             $gd->onConstructed();
+            if ($loaded && $i === 0) $loaded($gd);
             $tape->takeWrites(); //only the resolution's writes
             if ($initial && $i === 0) scInitialOrders($gd, $db);
+            if ($preFiring && $i === 0) scPreFiring($gd);
             scResolve($gd, $db);
             if ($i >= count($steps)) break;
             $turns[] = scSnapshot($gd, null, $tape);
@@ -291,6 +320,9 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
             'attached' => $ship->attached ?? [], 'hasAttached' => $ship->hasAttached ?? [],
         ];
         if ($ship->getSystemByName('CnC')) $s['marines'] = $ship->howManyMarines();
+        if ($ship->skinDancing) $s['skinDancing'] = $ship->skinDancing;
+        foreach ($ship->movement as $m) if ($m->type === 'prefire') //a Gravity Net's forced move
+            $s['forcedMoves'][] = [$m->position->q, $m->position->r, $m->speed, $m->heading, $m->facing, $m->turn, $m->value];
         $systems = [];
         foreach (scAllSystems($ship) as $sys) {
             $entry = [];
@@ -300,6 +332,7 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
                 $entry['criticals'] = array_map(fn($c) => [get_class($c), $c->turn, $c->turnend], array_values($sys->criticals));
             }
             if ($sys instanceof Marines || $sys instanceof GrapplingClaw) $entry['ammunition'] = $sys->ammunition;
+            if ($sys instanceof AmmoMagazine) $entry['magazine'] = $sys->ammoCountArray;
             if ($sys instanceof FighterMissileRack) $entry['missiles'] = array_map(fn($a) => $a ? $a->amount : null, $sys->missileArray);
             $notes = array_map(fn($n) => [$n->shipid, $n->systemid, $n->notekey, $n->notevalue], $sys->getIndividualNotes());
             if ($notes) $entry['notes'] = $notes;
