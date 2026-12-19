@@ -701,11 +701,11 @@ export async function startShipEditor(): Promise<void> {
         }).then((r) => r.json());
         ships = shipsFromReply(reply, faction);
         await catalogLoad; // the 3D tags
-        showcase.disabled = !ships.some((s) => shipModelCatalog.settingsFor(s.phpclass));
-        showcase.title = showcase.disabled ? 'No ship of this faction has a 3D model' : 'All of this faction\'s ships with a 3D model, in formation';
+        showcase.disabled = !ships.length;
+        showcase.title = showcase.disabled ? 'This faction has no ships' : 'All of this faction\'s ships in formation - those without a 3D model as their 2D image';
         listShips();
     };
-    // the showcase: the faction's 3D ships together, on a page of its own with nothing to edit (showcase.ts)
+    // the showcase: the faction's ships together (3D models, or the 2D image where there is none), on a page of its own with nothing to edit (showcase.ts)
     const showcase = $('seShowcase') as HTMLButtonElement;
     showcase.addEventListener('click', () => { location.href = 'shipEditor.php?showcase=' + encodeURIComponent(faction); });
     $('seFactionBack').addEventListener('click', () => {

@@ -1,6 +1,7 @@
-// Ship editor's showcase (shipEditor.php?showcase=<faction>): every ship of one faction that has a 3D
-// model, together on the board in formation, in the editor's 3D view (ShipEditorView) - to look at,
-// nothing to edit.
+// Ship editor's showcase (shipEditor.php?showcase=<faction>): every ship of one faction together on the board
+// in formation, in the editor's 3D view (ShipEditorView) - to look at, nothing to edit. A ship with a 3D model
+// shows it; one without shows its flat 2D image and is tagged "No model" in the list (user 2026-12-19: to see
+// what still needs a model).
 //
 // - The formation: the ships (not fighters) in rows facing right, biggest first; the fighters, one flight
 //   of SHOWCASE_FIGHTERS per class in the game's flight formation, in a row under them. Each on a hex's
@@ -88,6 +89,21 @@ export function showcaseFormation(shipLengths: readonly number[], flightCount: n
     return { ships: places.slice(0, shipLengths.length), flights: places.slice(shipLengths.length) };
 }
 
+/**
+ * The showcase's ships (not fighters), biggest image first, and its fighters, by name; and how many of all of
+ * them have no 3D model (hasModel).
+ */
+export function showcaseShips<T extends { shipClass: string; canvasSize?: number; flight?: boolean; phpclass: string }>(
+    all: readonly T[], hasModel: (phpclass: string) => boolean
+): { ships: T[]; fighters: T[]; missing: number } {
+    const size = (s: T) => s.canvasSize ?? 200;
+    return {
+        ships: all.filter((s) => !s.flight).sort((a, b) => size(b) - size(a) || a.shipClass.localeCompare(b.shipClass)),
+        fighters: all.filter((s) => s.flight).sort((a, b) => a.shipClass.localeCompare(b.shipClass)),
+        missing: all.filter((s) => !hasModel(s.phpclass)).length
+    };
+}
+
 /** A ship's icon in the showcase (as ShipEditorView.show's): its image flat until its model is in. */
 function shipIcon(ship: EditorShip, faction: string, id: number, onLoad: () => void): ModelledIcon {
     const size = ship.canvasSize ?? 200;
@@ -97,9 +113,14 @@ function shipIcon(ship: EditorShip, faction: string, id: number, onLoad: () => v
     return { ship: { ...ship, faction, id }, mesh, size, shipSprite: { mesh: sprite } };
 }
 
-/** A flight's icon: SHOWCASE_FIGHTERS fighters in the game's formation (as the launch panel's test flight). */
-function flightIcon(fighter: EditorShip, faction: string, id: number): ModelledIcon {
+/** A flight's icon: SHOWCASE_FIGHTERS fighters in the game's formation (as the launch panel's test flight). A flight
+    without a model: its flat image instead, a flight's length across (its fighters' sprites would stay empty). */
+function flightIcon(fighter: EditorShip, faction: string, id: number, onLoad: () => void): ModelledIcon {
     const mesh = new Object3D();
+    if (!shipModelCatalog.settingsFor(fighter.phpclass)) {
+        mesh.add(flatImage(fighter.imagePath, FLIGHT_LENGTH, onLoad));
+        return { ship: { id, phpclass: fighter.phpclass, faction, canvasSize: fighter.canvasSize }, mesh, size: FLIGHT_LENGTH, shipSprite: null };
+    }
     const fighterSprites = Array.from({ length: SHOWCASE_FIGHTERS }, (_, location) => {
         const sprite = new Object3D();
         const at = formationPoint(location);
@@ -124,13 +145,17 @@ export async function startShowcase(faction: string): Promise<void> {
         fetch('gamelobbyloader.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ faction }) }).then((r) => r.json()),
         shipModelCatalog.load()
     ]);
-    const modelled = shipsFromReply(reply, faction).filter((s) => shipModelCatalog.settingsFor(s.phpclass));
+    const hasModel = (phpclass: string) => Boolean(shipModelCatalog.settingsFor(phpclass));
+    const all = shipsFromReply(reply, faction);
+    const { ships, fighters, missing } = showcaseShips(all, hasModel);
     const size = (s: EditorShip) => s.canvasSize ?? 200;
-    const ships = modelled.filter((s) => !s.flight).sort((a, b) => size(b) - size(a) || a.shipClass.localeCompare(b.shipClass));
-    const fighters = modelled.filter((s) => s.flight).sort((a, b) => a.shipClass.localeCompare(b.shipClass));
 
     info.textContent = '';
-    if (!modelled.length) info.append(Object.assign(document.createElement('p'), { className: 'lb-picker-empty', textContent: 'No ship of this faction has a 3D model.' }));
+    if (!all.length) info.append(Object.assign(document.createElement('p'), { className: 'lb-picker-empty', textContent: 'This faction has no ships.' }));
+    else info.append(Object.assign(document.createElement('p'), {
+        className: 'se-showcase-count',
+        textContent: missing ? `${all.length - missing} of ${all.length} have a 3D model` : `All ${all.length} have a 3D model`
+    }));
     // each ship opens in the editor: its row here, or its model on the board (onPick)
     const editorUrl = (phpclass: string) => `shipEditor.php?faction=${encodeURIComponent(faction)}&ship=${encodeURIComponent(phpclass)}`;
     for (const s of [...ships, ...fighters]) {
@@ -138,7 +163,8 @@ export async function startShowcase(faction: string): Promise<void> {
         link.className = 'lb-faction se-showcase-ship';
         link.href = editorUrl(s.phpclass);
         link.append(Object.assign(document.createElement('span'), { className: 'lb-faction-name', textContent: s.shipClass }),
-            Object.assign(document.createElement('span'), { className: 'lb-faction-tag', textContent: s.flight ? 'Fighters' : '' }));
+            Object.assign(document.createElement('span'), { className: 'lb-faction-tag', textContent: [s.flight ? 'Fighters' : '', hasModel(s.phpclass) ? '' : 'No model'].filter(Boolean).join(' · ') }));
+        link.classList.toggle('se-showcase-ship--nomodel', !hasModel(s.phpclass));
         info.append(link);
     }
     const palette = editPalette({
@@ -182,7 +208,7 @@ export async function startShowcase(faction: string): Promise<void> {
         models.stackPlace = null; // each in its own place: no stacking
         let id = 1;
         icons = ships.map((s) => shipIcon(s, faction, id++, () => view.requestRender()));
-        flights = fighters.map((s) => flightIcon(s, faction, id++));
+        flights = fighters.map((s) => flightIcon(s, faction, id++, () => view.requestRender()));
         palette.setModels(null);
         const fitted = place();
         for (const icon of [...icons, ...flights]) view.addIcon(icon);
@@ -191,7 +217,8 @@ export async function startShowcase(faction: string): Promise<void> {
         const started = performance.now();
         view.animate((now) => {
             if (laidOut) return false;
-            const real = icons.map((icon) => models.modelLength(icon));
+            // a ship without a model keeps its image's length
+            const real = icons.map((icon, i) => (hasModel(ships[i]!.phpclass) ? models.modelLength(icon) : lengths[i]!));
             // a model that never comes (a missing file, one that fails to load) keeps its first place; the faction
             // colours list the materials of those that came
             if (real.some((l) => l === null)) {

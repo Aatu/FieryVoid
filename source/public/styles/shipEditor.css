@@ -589,3 +589,12 @@ a.se-showcase-ship {
 .se-ship--custom .lb-faction-name {
     color: var(--fv-warn);
 }
+/* The showcase's list: how many have a 3D model, and the ships still without one dimmed (tagged "No model"). */
+.se-showcase-count {
+  margin: 4px 18px 6px;
+  font-size: 12px;
+  color: var(--fv-text-dim);
+}
+a.se-showcase-ship--nomodel .lb-faction-name {
+  opacity: 0.6;
+}
