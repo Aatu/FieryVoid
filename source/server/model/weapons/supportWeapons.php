@@ -848,7 +848,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1415,7 +1415,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
  		//$this->outputDisplay = $output;
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null{
+	public function getSpecialAbilityValue(?array $args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 

@@ -5215,7 +5215,7 @@ class ParticleConcentrator extends Raking{
 	}
 
 	//A range term in PERCENT points of need: this weapon's range penalty over $distance hexes (d20 points) times $multiplier, x5 (goalToPercent's scale, unrounded).
-	private function rangeTermPercent($distance, $multiplier): int|float{
+	private function rangeTermPercent(int|float $distance, $multiplier): int|float{
 		return round($this->calculateRangePenalty($distance) * $multiplier * 5, 6);
 	}
 
@@ -8795,7 +8795,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 			16=>array("OutputReduced3") //System only exists on Aegis Cruiser and always has Output of 3.  So this works to make it cease to function.
 	    );
 
-		public function getSpecialAbilityValue($args): int|bool|null
+		public function getSpecialAbilityValue(?array $args): int|bool|null
 	    {
 			return $this->specialAbilityValue;
 		}
@@ -9240,7 +9240,7 @@ class Marines extends Weapon implements SpecialAbility{
 		$this->eliteMarines = $elite;
 	}    
 	
-	public function getSpecialAbilityValue($args): int|bool|null{
+	public function getSpecialAbilityValue(?array $args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -10145,7 +10145,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		$this->eliteMarines = $elite;	       
 	}
 
-	public function getSpecialAbilityValue($args): int|bool|null{
+	public function getSpecialAbilityValue(?array $args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 

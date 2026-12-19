@@ -16,7 +16,7 @@ class Jammer extends ShipSystem implements SpecialAbility{
     }
     
     //args for Jammer ability are array("shooter", "target")
-    public function getSpecialAbilityValue($args)
+    public function getSpecialAbilityValue(?array $args)
     {
         if (!isset($args["shooter"]) || !isset($args["target"]))
             throw new InvalidArgumentException("Missing arguments for Jammer getSpecialAbilityValue");
@@ -86,7 +86,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 	}	
     
     //args for Jammer ability are array("shooter", "target")
-    public function getSpecialAbilityValue($args): int|float
+    public function getSpecialAbilityValue(?array $args): int|float
     {
         if (!isset($args["shooter"]) || !isset($args["target"]))
             throw new InvalidArgumentException("Missing arguments for Stealth getSpecialAbilityValue");
@@ -496,7 +496,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	}	
     
 
-    public function getSpecialAbilityValue($args): int|bool|null{
+    public function getSpecialAbilityValue(?array $args): int|bool|null{
         return $this->specialAbilityValue;        
     }
 
@@ -922,7 +922,7 @@ class Fighterimprsensors extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] = "Halves effectiveness of enemy Jammer (not that of advanced races)."; //not that of advanced races
 	}
     
-    public function getSpecialAbilityValue($args)
+    public function getSpecialAbilityValue(?array $args)
     {     
         return 1; //Improved Sensors just are       
     }     
@@ -946,14 +946,14 @@ class Fighteradvsensors extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] .= "<br>All of the above work as usual if operated by advanced races."; 
 	}
     
-    public function getSpecialAbilityValue($args)
+    public function getSpecialAbilityValue(?array $args)
     {     
         return 1; //Improved Sensors just are       
     }     
 } //endof Advanced Sensors
 
 interface SpecialAbility{
-    public function getSpecialAbilityValue($args);
+    public function getSpecialAbilityValue(?array $args);
 }
 
 interface DefensiveSystem{
@@ -1302,7 +1302,7 @@ class Reactor extends ShipSystem implements SpecialAbility {
         $this->data["Special"] .= '<br>Power fluctuations. Each turn, the reactor rolls for a critical, with a +5% penalty. Any effects last only 1 turn.';
     }
 
-    public function getSpecialAbilityValue($args): int|bool|null
+    public function getSpecialAbilityValue(?array $args): int|bool|null
     {
         return $this->specialAbilityValue;
     }
@@ -1836,7 +1836,7 @@ class Engine extends ShipSystem implements SpecialAbility {
         $this->data["Special"] .= 'Engine fluctuations. Each turn, the engine rolls for a critical, with a +5% penalty. Any effects last only 1 turn.';
     }
 
-    public function getSpecialAbilityValue($args): int|bool|null
+    public function getSpecialAbilityValue(?array $args): int|bool|null
     {
         return $this->specialAbilityValue;
     }
@@ -2003,7 +2003,7 @@ class MindriderEngine extends Engine implements SpecialAbility{
 	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!    		
 	// this method generates additional non-standard information in the form of individual system notes, in this case: - Initial phase: check setting changes made by user, convert to notes.	
 	
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -2340,7 +2340,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
         $this->data["Special"] .= 'Sensor fluctuations. Each turn, the sensor rolls for a critical, with a +5% penalty. Any effects last only 1 turn.';
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -2445,7 +2445,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
 		return $critsReturn; //return new set of critical damage
 	}
 
-    public function getSpecialAbilityValue($args): int|bool|null
+    public function getSpecialAbilityValue(?array $args): int|bool|null
     {
         return $this->specialAbilityValue;
     }
@@ -3366,7 +3366,7 @@ class AntiquatedScanner extends Scanner {
         $this->data["Special"] .= 'Sensor fluctuations. Each turn, the sensor rolls for a critical, with a +5% penalty. Any effects last only 1 turn.';
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -3453,7 +3453,7 @@ class CnC extends ShipSystem implements SpecialAbility {
         $this->data["Special"] .= '<br>Communications problems. Each turn, the C&C rolls for a critical, with a +5% penalty. Any effects last only 1 turn.';
     }
 
-    public function getSpecialAbilityValue($args): int|bool|null
+    public function getSpecialAbilityValue(?array $args): int|bool|null
     {
         return $this->specialAbilityValue;
     }
@@ -4052,7 +4052,7 @@ class FlagBridge extends CnC implements SpecialAbility {
         $this->worksOnAllFactions = $worksOnAllFactions;
     }
 
-    public function getSpecialAbilityValue($args): int|bool|null
+    public function getSpecialAbilityValue(?array $args): int|bool|null
     {
         return $this->specialAbilityValue;
     }	
@@ -8681,7 +8681,7 @@ class JumpEngine extends Weapon{
      * $arrivalTurn (plan trap 3 / Manager::getShipsFromJSON), so it answers null to everything and
      * the caller would silently fall through to the slot-box test. Every caller here resolves
      * through $gamedata->getShipById() first. */
-    public static function getArrivalVortex($unit, TacGamedata $gamedata)
+    public static function getArrivalVortex(BaseShip $unit, TacGamedata $gamedata)
     {
         if (!self::isArrivingReinforcement($unit, $gamedata)) return null;
 
@@ -12452,7 +12452,7 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 	//ship's first module) - for the EW panel. Non-public: a template of this class rides the lobby blueprint.
 	protected int $elintLostThisTurn = 0;
 
-	public function getSpecialAbilityValue($args): int|bool|null{
+	public function getSpecialAbilityValue(?array $args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -13154,7 +13154,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
         parent::__construct($armour, $maxhealth, $powerReq, $output ); //$armour, $maxhealth, $powerReq, $output    	
     }  
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -13445,7 +13445,7 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 		$this->specTotal = $specTotal;
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -16285,7 +16285,7 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 			$this->data["Special"] .= "<br>Whislt open Fighters gain +2 Thrust, however Defence Profiles are increase by 5% and their Side Armour is reduced by 2.";													
 		}	
 
-		public function getSpecialAbilityValue($args): int|bool|null{
+		public function getSpecialAbilityValue(?array $args): int|bool|null{
 			return $this->specialAbilityValue;
 		}
 
@@ -17078,7 +17078,7 @@ class MindriderHangar extends ShipSystem{
 		}	
 		
 		//args for Jammer ability are array("shooter", "target")
-		public function getSpecialAbilityValue($args)
+		public function getSpecialAbilityValue(?array $args)
 		{
 			$ship = $this->getUnit();
 			if($ship instanceof FighterFlight){
@@ -17341,7 +17341,7 @@ class AlphaShadingField extends EMShield implements SpecialAbility, DefensiveSys
     }
 
 	//args for Jammer ability are array("shooter", "target")
-    public function getSpecialAbilityValue($args): int
+    public function getSpecialAbilityValue(?array $args): int
     {
         if (!isset($args["shooter"]) || !isset($args["target"]))
             throw new InvalidArgumentException("Missing arguments for Jammer getSpecialAbilityValue");
@@ -20691,7 +20691,7 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
 
     /* SpecialAbility, so a ship can be asked "do you project a field" without walking systems.
        Returns radius + 1, so a crippled radius-0 field still reads as a truthy "yes". */
-    public function getSpecialAbilityValue($args): int{
+    public function getSpecialAbilityValue(?array $args): int{
         $turn = (is_array($args) && isset($args["turn"]) && $args["turn"] !== null)
               ? $args["turn"] : TacGamedata::$currentTurn;
         if (!$this->isEdfActive($turn)) return 0;
@@ -20881,7 +20881,7 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
 
     /* SpecialAbility, so "does this unit carry a Net" is one question rather than a system walk.
        Answers 1 when the Net is up and 0 when it is not - there is no radius to report. */
-    public function getSpecialAbilityValue($args): int{
+    public function getSpecialAbilityValue(?array $args): int{
         $turn = (is_array($args) && isset($args["turn"]) && $args["turn"] !== null)
               ? $args["turn"] : TacGamedata::$currentTurn;
         return $this->isEdfActive($turn) ? 1 : 0;
@@ -21004,7 +21004,7 @@ class EWDetector extends ShipSystem implements SpecialAbility {
        convention EnergyDrainingField uses.
        ⚠️ hasSpecialAbility maps an ability to ONE system id, so it can never count the detectors on
        a hull that mounts several. Every sweep in EW::* walks ->systems for that reason. */
-    public function getSpecialAbilityValue($args): int{
+    public function getSpecialAbilityValue(?array $args): int{
         $turn = (is_array($args) && isset($args["turn"]) && $args["turn"] !== null)
               ? $args["turn"] : TacGamedata::$currentTurn;
         if (!$this->isEwDetectorActive($turn)) return 0;

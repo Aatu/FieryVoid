@@ -130,7 +130,7 @@ class ShipCustomization
     }
 
     /** The class's faction, as the game names it (a throwaway instance's). */
-    public static function factionOf($phpclass)
+    public static function factionOf(string $phpclass)
     {
         if (!ShipPayload::isShipClass($phpclass)) return null;
         $ship = new $phpclass(-1, -1, '', 0);

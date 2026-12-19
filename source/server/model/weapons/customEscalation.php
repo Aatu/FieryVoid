@@ -1802,7 +1802,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 
     protected array $possibleCriticals = array(14 => "ReducedRange");
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}

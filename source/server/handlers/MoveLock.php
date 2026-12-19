@@ -90,7 +90,7 @@ class MoveLock
         return true;
     }
 
-    private static function sameOrder($a, $b): bool{
+    private static function sameOrder(MovementOrder|array $a, MovementOrder|array $b): bool{
         if ((string)Movement::rowField($a, 'type') !== (string)Movement::rowField($b, 'type')) return false;
         $p = Movement::toOffset(Movement::rowField($a, 'position'));
         $q = Movement::toOffset(Movement::rowField($b, 'position'));

@@ -1225,7 +1225,7 @@ class Officers{
 	   or his bought per-system rows' totals ([4]) - since only the lobby knows the slot's points and the fleet (officers.repriceFleet
 	   writes both). The server keeps it, as it keeps every ship-level row's points (pointCostEnh); 0 for a row not bought (a static offer).
 	   Asked by rowPrice (a saved fleet's enhvalue), legacyPrice and the per-system sanitiser (fleetRowPrice through sysEnhPrice...EVANP). */
-	public static function fleetRowPrice($ship, $id){
+	public static function fleetRowPrice($ship, string $id){
 		$total = 0;
 		if (self::isPlacedOfficer($id)){
 			foreach (self::placedRows($ship) as $row) if ($row[0] === $id) $total += max(0, (float)($row[4] ?? 0));
@@ -2820,7 +2820,7 @@ class Officers{
 
 	/* "A -1 shift to the vortex scatter chart (as listed in the modifiers) if his ship is the one opening the
 	   vortex" - JumpEngine::getExitDeviationModifier, behind $officersPresent. */
-	public static function exitScatterShift($opener, int $turn): int{
+	public static function exitScatterShift(BaseShip $opener, int $turn): int{
 		return self::isActive($opener, 'OFF_JUMP', $turn) ? self::JUMP_SCATTER_SHIFT : 0;
 	}
 
@@ -3347,7 +3347,7 @@ class Officers{
 	   ballistic weapon and 3 against anything else, and against each the best ELINT covering the unit wins. Fractions are kept, as the
 	   quarter keeps them (user ruling 2026-10-20: 10 points give 3.33). Asked for a ballistic shot only, behind $officersPresent.
 	   ⚠️ MIRROR PAIR with officers.ballisticBlanket (JS), which reads the `blanketBallistic` addForJson publishes. */
-	public static function ballisticBlanket($elint, $blanket){
+	public static function ballisticBlanket(BaseShip $elint, $blanket){
 		if (!self::isActive($elint, 'OFF_ELINT')) return $blanket;
 		return $blanket * 4 / self::ELINT_BLANKET_BALLISTIC;
 	}
@@ -3766,7 +3766,7 @@ class Officers{
 	/* Expert Evader, damage: 1 point off every hit on the flight on a turn it evades -
 	   FighterFlight::getDamageMod, the flight's defensive choke point (Weapon::getFinalDamage subtracts
 	   it), behind $officersPresent. No client mirror: no client damage preview exists. */
-	public static function evaderDamageReduction($flight, int|float|null $turn): int{
+	public static function evaderDamageReduction(BaseShip $flight, int|float|null $turn): int{
 		return (self::isActive($flight, 'OFF_EVAD', $turn) && Movement::hasEvaded($flight, $turn)) ? 1 : 0;
 	}
 
@@ -3945,13 +3945,13 @@ class Officers{
 	/* What his officers give a party from this pod's $craft on its d10s (lower is better for a boarder): -3 while an Expert Troop Leader
 	   serves in that very pod (his ship's 1 among it - user ruling 2026-10-23), else -1 while a Troop Leader aboard a ship counts the craft
 	   among his ship's pods (troopAidedCraft), else 0. */
-	private static function troopBonus($flight, $craft, ?TacGamedata $gamedata, int $turn): int{
+	private static function troopBonus(BaseShip $flight, ShipSystem $craft, ?TacGamedata $gamedata, int $turn): int{
 		if (self::servingIndex($flight, 'OFF_TRPOD', $craft, $turn) !== null) return -self::TROOP_POD_BONUS;
 		return self::troopAidedCraft($flight, $craft, $gamedata, $turn) ? -self::TROOP_SHIP_POD_BONUS : 0;
 	}
 
 	//Marines::getDeliveryRollMod, behind $officersPresent: the delivery roll of a party from the pod carrying $weapon
-	public static function troopDeliveryMod($flight, ShipSystem $weapon, ?TacGamedata $gamedata): int{
+	public static function troopDeliveryMod(BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): int{
 		if (!self::isBreachingPod($flight)) return 0;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		return $craft ? self::troopBonus($flight, $craft, $gamedata, (int)$gamedata->turn) : 0;
@@ -4032,7 +4032,7 @@ class Officers{
 	   bought in and the lobby lists it - craft by craft, on the map, in a hangar or lost: FIXED, so a lost pod's share passes to nobody
 	   (user rulings 2026-10-23). Several Troop Leader ships of one player add their allowances; one out of action takes his away.
 	   ⚠️ MIRROR PAIR with officers.troopAidedCraft (JS). */
-	public static function troopAidedCraft($flight, $craft, ?TacGamedata $gamedata, int $turn): bool{
+	public static function troopAidedCraft(BaseShip $flight, ShipSystem $craft, ?TacGamedata $gamedata, int $turn): bool{
 		$allowance = 0;
 		foreach ($gamedata->ships as $ship){
 			if ($ship->userid != $flight->userid || $ship instanceof FighterFlight) continue;
@@ -4612,7 +4612,7 @@ class Officers{
 		return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
 	}
 
-	private static function warLeaderSentence($ship, $entry, $ability, TacGamedata $gamedata): string{
+	private static function warLeaderSentence(BaseShip $ship, $entry, $ability, TacGamedata $gamedata): string{
 		$leader = 'The War Leader aboard ' . self::shipLink($ship);
 		if ($ability === 'taunt') return $leader . ' taunts the enemy, drawing their fire to his own ship.';
 		if ($ability === 'anticipate') return $leader . ' anticipates the enemy\'s every move.';

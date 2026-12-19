@@ -226,7 +226,7 @@
             }
 			return null;
 		}
-		public function createAdaptiveArmorController($AAtotal, $AApertype, $AApreallocated){ //$AAtotal, $AApertype, $AApreallocated
+		public function createAdaptiveArmorController(int $AAtotal, int $AApertype, int $AApreallocated){ //$AAtotal, $AApertype, $AApreallocated
 			$this->adaptiveArmorController = new AdaptiveArmorController($AAtotal, $AApertype, $AApreallocated); 
 			return $this->getAdaptiveArmorController();
 		}

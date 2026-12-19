@@ -416,7 +416,7 @@ class HangarOps {
 	 * size each earlier carrier's pool when apportioning the armed-shuttle debt.
 	 * (getDefaultShuttles() is similar but omits the HANG_BP subtraction, so it
 	 * can't be reused for an exact match here.) */
-	public static function defaultShuttleLeftoverBoxes($carrier): int|float{
+	public static function defaultShuttleLeftoverBoxes(BaseShip $carrier): int|float{
 		//POOR CREW berths no armed shuttles - this method exists ONLY to apportion the fleet's
 		//armed-shuttle debt across carriers in ship order, so such a hull must contribute 0 or a
 		//LATER carrier would be charged for a debt this one never absorbed. See
@@ -1418,7 +1418,7 @@ class HangarOps {
 	/* True if $ship mounts any FighterRail. Mirror of the client systems.js
 	 * shipHasRail() so the shuttle-pool math stays in lockstep across the
 	 * server/client divide. */
-	public static function shipHasRail($ship): bool{
+	public static function shipHasRail(BaseShip $ship): bool{
 		foreach (self::collectRails($ship) as $r) return true;
 		return false;
 	}
@@ -1462,7 +1462,7 @@ class HangarOps {
 	}
 
 	/* True if $ship mounts any LCV rail. */
-	public static function shipHasLCVRail($ship): bool{
+	public static function shipHasLCVRail(BaseShip $ship): bool{
 		foreach (self::collectLCVRails($ship) as $r) return true;
 		return false;
 	}
@@ -2056,7 +2056,7 @@ class HangarOps {
 
 	/* Free boxes a SHIP could use: remaining health, less the ships already aboard and every
 	 * fighter box (occupiedBoxes, which also counts sibling bays' occupancy placed here). */
-	public static function bayFreeBoxesForShips($bay, $carrier){
+	public static function bayFreeBoxesForShips(ShipSystem $bay, $carrier){
 		return max(0, (int)$bay->getRemainingHealth() - self::dockedShipBoxes($bay) - self::occupiedBoxes($bay, $carrier));
 	}
 
@@ -4832,7 +4832,7 @@ class HangarOps {
 	/* Find the first ANONYMOUS (no dockedFlightId) launchable stash entry of
 	 * $phpclass across $carrier's bays — auto-filled shuttles / orphans that
 	 * fresh-spawn on launch. Returns {hangar, entry, idx} or null. */
-	public static function findAnonymousStash($carrier, $phpclass): ?array{
+	public static function findAnonymousStash(BaseShip $carrier, $phpclass): ?array{
 		foreach (self::collectHangars($carrier) as $h){
 			if (!is_array($h->hangarUsage)) continue;
 			foreach ($h->hangarUsage as $idx => $entry){
@@ -5524,7 +5524,7 @@ class HangarOps {
 	 * it too, so the end-of-turn whole-flight dock re-checks the approach instead
 	 * of trusting the client's check when the order was made.
 	 */
-	private static function canApproachCarrier($carrier, $flight, $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
+	private static function canApproachCarrier(BaseShip $carrier, $flight, $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
 		//Carrier may not land on a turn it pivoted or rolled
 		if (Movement::isPivoting($carrier, $gamedata->turn, $gamedata) || Movement::isRolling($carrier, $gamedata->turn, $gamedata)) {
 			$reason = 'carrier pivoting/rolling'; return false;

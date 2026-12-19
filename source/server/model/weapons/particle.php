@@ -1057,7 +1057,7 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn): int|float{
+        protected function getMaxShots(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
         public function getInterceptRating(int|float|null $turn): int|float{

@@ -922,7 +922,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     }
 	
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1060,7 +1060,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		//(no longer registered with GravityNetHandler: it finds the nets of the game being resolved - see GravityNetHandler::netsOf)
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -1764,7 +1764,7 @@ class HypergravitonBlaster extends Weapon {
 
         /* A transfer hop is legal only if the candidate is within 1 hex of the previous
          * recipient AND in the weapon's firing arc (relative to the shooter). */
-        protected function isLegalTransferTarget($shooter, $fromVictim, $candidate): bool
+        protected function isLegalTransferTarget($shooter, BaseShip|OffsetCoordinate|null $fromVictim, $candidate): bool
         {
             //Within one hex of the previous recipient.
             if (mathlib::getDistanceHex($fromVictim, $candidate) > 1) {
@@ -2725,7 +2725,7 @@ class GraviticMine extends Weapon{
         GraviticMineHandler::$alreadyShearedTargetIds[$unit->id] = true;
     }
 
-    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, $unit, $facing): int|float{
+    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, BaseShip $unit, $facing): int|float{
         $oPos = Mathlib::hexCoToPixel($unitPos);
         $tPos = Mathlib::hexCoToPixel($sourceHex);
         $compassHeading = Mathlib::getCompassHeadingOfPoint($oPos, $tPos);

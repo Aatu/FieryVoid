@@ -2143,7 +2143,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] .= "<br>All other units use their sensor rating. Fighters get half their offensive bonus.";
 	}
 			
-	public function getSpecialAbilityValue($args): int|bool|null{
+	public function getSpecialAbilityValue(?array $args): int|bool|null{
 		return $this->specialAbilityValue;
 	}
 
@@ -3462,7 +3462,7 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -4946,7 +4946,7 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
         $this->firingMode = $loading->firingmode;
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}

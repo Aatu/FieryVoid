@@ -6,8 +6,9 @@ declare(strict_types=1);
    Off switch: ST_NO_PASSTHROUGH=1 (prints nothing, writes nothing).
 
    The general form of ctor-forward.php. An untyped param P of a function or method in a strict file gets type T when
-   - a top-level statement of the body, with nothing before it that can leave the body (return / throw / exit / yield),
-     is `callee(...)`, `$x = callee(...)` or `return callee(...)` and passes P as the plain variable at a non-variadic
+   - a call that always runs when the body gets that far (ptCalls: inside a top-level statement, with nothing before it
+     that can leave the body (return / throw / exit; no generators), in an unconditional part of it: not behind
+     && / || / ?? / ?:, a match arm, a closure or a nullsafe chain) passes P as the plain variable at a non-variadic
      position k whose declared type is T, where the callee is certain: an own function, `new X`, `X::m()`,
      `parent::m()` (the nearest ancestor's declaration), or `$this->m()` / `self::m()` / `static::m()` (the
      implementation found upwards AND every override below the class must have the same type there);
@@ -181,10 +182,7 @@ do {
             // the certain calls: top-level statements before anything that can leave the body
             $found = []; // name => type
             foreach ($fn->stmts as $st) {
-                $e = null;
-                if ($st instanceof Node\Stmt\Expression) $e = $st->expr instanceof Node\Expr\Assign && $st->expr->var instanceof Node\Expr\Variable ? $st->expr->expr : $st->expr;
-                elseif ($st instanceof Node\Stmt\Return_) $e = $st->expr;
-                if ($e instanceof Node\Expr\FuncCall || $e instanceof Node\Expr\New_ || $e instanceof Node\Expr\MethodCall || $e instanceof Node\Expr\StaticCall) {
+                foreach (ptCalls($st) as $e) {
                     $ok = true;
                     foreach ($e->args as $a) if (!$a instanceof Node\Arg || $a->unpack || $a->name !== null) $ok = false;
                     if ($ok) foreach ($e->args as $k => $a) {
@@ -236,3 +234,41 @@ do {
 } while ($n > 0 && !$dry);
 fwrite(STDERR, "total: $total params\n");
 if ($listFile !== null) file_put_contents($listFile, implode("\n", $listed) . "\n");
+
+/** the calls that always run when statement $st runs (its unconditional parts), outermost first */
+function ptCalls(Node $n): array
+{
+    $out = [];
+    $walk = function (?Node $e) use (&$walk, &$out): void {
+        if ($e === null) return;
+        if ($e instanceof Node\Stmt\Expression || $e instanceof Node\Stmt\Return_) { $walk($e->expr); return; }
+        if ($e instanceof Node\Stmt\If_ || $e instanceof Node\Stmt\Switch_ || $e instanceof Node\Stmt\While_) { $walk($e->cond); return; }
+        if ($e instanceof Node\Stmt\Foreach_) { $walk($e->expr); return; }
+        if ($e instanceof Node\Stmt\Echo_) { foreach ($e->exprs as $x) $walk($x); return; }
+        if ($e instanceof Node\Stmt\For_) { foreach ($e->init as $x) $walk($x); return; }
+        if (!$e instanceof Node\Expr) return;
+        $nullsafe = fn($x) => (new NodeFinder)->findFirst([$x], fn($y) => $y instanceof Node\Expr\NullsafeMethodCall || $y instanceof Node\Expr\NullsafePropertyFetch) !== null;
+        if ($e instanceof Node\Expr\FuncCall || $e instanceof Node\Expr\New_ || $e instanceof Node\Expr\MethodCall || $e instanceof Node\Expr\StaticCall) {
+            if ($e instanceof Node\Expr\MethodCall && $nullsafe($e->var)) return;
+            $out[] = $e;
+            if ($e instanceof Node\Expr\MethodCall) $walk($e->var);
+            if ($e instanceof Node\Expr\FuncCall && $e->name instanceof Node\Expr) $walk($e->name);
+            foreach ($e->args as $a) if ($a instanceof Node\Arg) $walk($a->value);
+            return;
+        }
+        if ($e instanceof Node\Expr\BinaryOp) {
+            $walk($e->left);
+            if (!$e instanceof Node\Expr\BinaryOp\BooleanAnd && !$e instanceof Node\Expr\BinaryOp\BooleanOr && !$e instanceof Node\Expr\BinaryOp\LogicalAnd
+                && !$e instanceof Node\Expr\BinaryOp\LogicalOr && !$e instanceof Node\Expr\BinaryOp\Coalesce) $walk($e->right);
+            return;
+        }
+        if ($e instanceof Node\Expr\Assign || $e instanceof Node\Expr\AssignOp) { if (!$e instanceof Node\Expr\AssignOp\Coalesce) $walk($e->expr); return; }
+        if ($e instanceof Node\Expr\Ternary || $e instanceof Node\Expr\Match_) { $walk($e->cond); return; }
+        if ($e instanceof Node\Expr\UnaryMinus || $e instanceof Node\Expr\UnaryPlus || $e instanceof Node\Expr\BooleanNot
+            || $e instanceof Node\Expr\BitwiseNot || $e instanceof Node\Expr\Cast || $e instanceof Node\Expr\Print_) { $walk($e->expr); return; }
+        if ($e instanceof Node\Expr\Array_) { foreach ($e->items as $it) if ($it !== null && !$it->unpack) { $walk($it->key); $walk($it->value); } return; }
+        if ($e instanceof Node\Expr\ArrayDimFetch || $e instanceof Node\Expr\PropertyFetch) { if (!$nullsafe($e)) $walk($e->var); return; }
+    };
+    $walk($n);
+    return $out;
+}

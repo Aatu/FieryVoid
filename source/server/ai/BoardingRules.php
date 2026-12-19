@@ -339,7 +339,7 @@ class BoardingRules
         return $odds;
     }
 
-    private static function enhancement($unit, $id): int
+    private static function enhancement(BaseShip $unit, $id): int
     {
         $count = 0;
         if (empty($unit->enhancementOptions)) return 0;
@@ -350,7 +350,7 @@ class BoardingRules
     }
 
     //the target's defending crew, as every boarding roll counts it: Elite Crew and Markab Fervor +, Poor Crew -, an Expert Security Officer
-    private static function crewMod($target): int|float
+    private static function crewMod(BaseShip $target): int|float
     {
         return self::enhancement($target, 'ELITE_CREW') - self::enhancement($target, 'POOR_CREW') + self::enhancement($target, 'MARK_FERV')
             + Officers::boardingShift($target);
@@ -359,7 +359,7 @@ class BoardingRules
     /* The delivery roll's modifier (Marines / GrapplingClaw::getDeliveryRollMod) for a delivery to raw location $location: elite marines -1,
        a Narn / Gaim / Sshel'ath target +1 (pods), a Llort / Sshel'ath pod -1, a Yolu pod -2, Primary (not an OSAT) -1, the target's crew; and
        with $g, the pod's officers (read only - never a call that spends). */
-    public static function deliveryMod($shooter, Weapon $weapon, $target, int $location, ?TacGamedata $g = null): int|float
+    public static function deliveryMod($shooter, Weapon $weapon, BaseShip $target, int $location, ?TacGamedata $g = null): int|float
     {
         $mod = 0;
         if ($weapon instanceof Marines) {
@@ -379,7 +379,7 @@ class BoardingRules
     }
 
     //a capture party's attack roll modifier (ShipSystem::getMarineRollMod, Capture: no turns-aboard increase)
-    public static function attackMod($target, bool $elite): int|float
+    public static function attackMod(BaseShip $target, bool $elite): int|float
     {
         $mod = $elite ? -1 : 0;
         if (in_array($target->faction, array('Narn Regime', 'Gaim Intelligence'), true)) $mod += 1;
@@ -387,14 +387,14 @@ class BoardingRules
     }
 
     //a defender's roll modifier (doCaptureMission: lower is better for them)
-    public static function defendMod($target): int|float
+    public static function defendMod(BaseShip $target): int|float
     {
         $mod = in_array($target->faction, array('Narn Regime', 'Gaim Intelligence'), true) ? -1 : 0;
         return $mod - self::crewMod($target);
     }
 
     //a Sabotage party's roll modifier on its first turn aboard (getMarineRollMod without the +1 every two turns, which sabotageKill adds)
-    public static function sabotageMod($target, bool $elite): int|float
+    public static function sabotageMod(BaseShip $target, bool $elite): int|float
     {
         return self::attackMod($target, $elite);
     }

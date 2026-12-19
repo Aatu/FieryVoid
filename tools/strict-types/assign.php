@@ -493,7 +493,12 @@ final class StAssign
         $out = [];
         foreach ($cls as $lc) {
             if ($lc === '*') {
-                foreach ($this->byName[$mlc] ?? [] as $o) $out[] = $this->own($o, $mlc) + [4 => true];
+                foreach ($this->byName[$mlc] ?? [] as $o) {
+                    // batch 30: a private method is callable only inside its own class (ProximityMine::getHitSection is not
+                    // BaseShip::getHitSection on an unknown `$target`). ST_NO_PRIV=1 turns this off.
+                    if ($o !== $class && $this->classes[$o]['methods'][$mlc][0]->isPrivate() && !getenv('ST_NO_PRIV')) continue;
+                    $out[] = $this->own($o, $mlc) + [4 => true];
+                }
                 continue;
             }
             if (!isset($this->classes[$lc])) continue;
@@ -1298,7 +1303,7 @@ final class StAssign
 
     /** Kind groups for the unknown-receiver rule (batch 22): scalars (int, float, numeric string, string), bool, array,
         object; null is left out (any property can hold one). */
-    private static function kindGroups(array $kinds): array
+    public static function kindGroups(array $kinds): array
     {
         $g = [];
         foreach (array_keys($kinds) as $k) {
@@ -1373,11 +1378,20 @@ final class StAssign
         return $out;
     }
 
+    /** "Class::method#..." names a private method (batch 30) */
+    public function isPrivate(string $id): bool
+    {
+        if (!preg_match('/^([^:]+)::([^:#]+)#/', $id, $mm)) return false;
+        $m = $this->classes[strtolower($mm[1])]['methods'][strtolower($mm[2])][0] ?? null;
+        return $m instanceof Node\Stmt\ClassMethod && $m->isPrivate();
+    }
+
     /** Problems of a written parameter or return type under the narrow rule ("Key#r", "Key#p0"). */
     public function sureProblems(string $id, string $type): array
     {
         $out = [];
         $star = preg_match('/::([^:#]+)#(p\d+)$/', $id, $mm) ? ($this->sureStar[strtolower($mm[1]) . '#' . $mm[2]] ?? []) : [];
+        if ($star && !getenv('ST_NO_PRIV') && $this->isPrivate($id)) $star = []; // batch 30: unknown receivers never reach a private method
         foreach (array_merge($this->sure[$id] ?? [], $star) as [$kinds, $w]) {
             foreach (array_keys($kinds) as $kk) {
                 if ($kk !== 'float' && $kk !== 'null') continue; // the narrow rule: a float or a null the type does not take

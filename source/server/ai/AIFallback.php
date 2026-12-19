@@ -265,7 +265,7 @@ class AIFallback
        unit, detected or not: the fallback may be reading an UNMASKED load (a retry runs before any mask), where an undetected one
        still stands at its real hex - and masking here a second time is not safe (the Chameleon disguise is applied per mask).
        The nearest ship, ties by id; a flight only when no ship may take it (EWDecider's LCV rule). */
-    private static function lcvTarget(AIView $view, $ship)
+    private static function lcvTarget(AIView $view, BaseShip $ship)
     {
         if (HangarOps::bayCarrierAttachedTo($ship, $view->gamedata) !== null) return null;
         $from = $ship->getHexPos();

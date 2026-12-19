@@ -97,6 +97,8 @@ const ST_SKIP = [
     // returns by hand (not on ST_SKIP: apply never rewrites a written return): getDefensive*Mod / getInterceptionMod /
     // rollPulses / getExtraPulses / calculateRangePenalty int|float, getPulses int|float (Pulse tree int|float|null), testCritical array
     '*::testcritical' => [0, 2, 3], // BaseShip, array, int|float (ShipSystem::testCritical's)
+    '*::getspecialabilityvalue' => [0], // hand batch 30: ?array on the SpecialAbility family's $args (BaseShip::getSpecialAbilityValue passes
+        // its ?array $args = null, the only caller; the bodies read ['shooter'] / ['target'] or ignore it); BaseShip's own #0 is the string ability
     '*::getinterceptionmod' => [1], // FireOrder (Weapon's; Firing passes the intercepted order)
     '*::rollpulses' => [0, 1, 2], '*::getextrapulses' => [0, 1], '*::getpulses' => [0], // int|float|null turn, int|float needed / rolled
     '*::calculaterangepenalty' => [0], // int|float distance (Weapon's)
@@ -411,7 +413,17 @@ if ($static->sureStar) { // call sites on an unknown receiver: every method of t
         [$mlc, $pi] = explode('#p', $sid);
         foreach ($keysByName[$mlc] ?? [] as $fk) {
             if (empty($fev[$fk]['params'][(int)$pi])) continue;
-            foreach ($list as [$kinds]) foreach ($kinds as $k => $_) $fev[$fk]['params'][(int)$pi][$k] ??= 0;
+            if (!getenv('ST_NO_PRIV') && $static->isPrivate("$fk#p$pi")) continue; // batch 30: unknown receivers never reach a private method
+            // batch 30, the unknown-receiver rule for call sites (as batch 22's for writes): a site whose sure kinds share no
+            // kind group (scalar / bool / array / object; null aside) with what this method was seen to receive there is
+            // taken to call another family of the same name (BaseShip::getSpecialAbilityValue's string ability name is not
+            // the SpecialAbility systems' array $args). ST_NO_UR_CALL=1 turns it off.
+            $evg = StAssign::kindGroups(array_filter($fev[$fk]['params'][(int)$pi], fn($c) => $c > 0));
+            foreach ($list as [$kinds]) {
+                $sg = StAssign::kindGroups($kinds);
+                if (!getenv('ST_NO_UR_CALL') && $sg && $evg && !array_intersect_key($sg, $evg)) continue;
+                foreach ($kinds as $k => $_) $fev[$fk]['params'][(int)$pi][$k] ??= 0;
+            }
         }
     }
 }

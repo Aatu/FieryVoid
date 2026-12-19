@@ -637,7 +637,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
     }
 
-	public function getSpecialAbilityValue($args): int|bool|null
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
@@ -904,7 +904,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		return round($relativeBearing);//Round and return!
 	}
 
-	private function getHitSection(int|float $relativeBearing, $target) {
+	private function getHitSection(int|float $relativeBearing, BaseShip $target) {
         if (!method_exists($target, 'getLocations')) return 0; // Target has no locations (e.g. FighterFlight sometimes)
 
 		foreach ($target->getLocations() as $location) {

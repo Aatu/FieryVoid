@@ -778,7 +778,7 @@ class AIView
        for that size of unit), 'los', 'arc', 'range', 'chance', or 'edge' (a launch from exactly between
        two of the target's sections on a table the bot cannot price without a die - hitBase). Null when
        there is a shot, or it was never asked. */
-    public function why($unit, Weapon $weapon, $target, $mode)
+    public function why(BaseShip $unit, Weapon $weapon, BaseShip $target, $mode)
     {
         $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         return isset($this->why[$key]) ? $this->why[$key] : null;
@@ -1174,7 +1174,7 @@ class AIView
        order), within the net's range (0 = any) - then GravityNet.validateTargetMoveHex: no further from the target than the net's Move
        Distance (netReach), the line from the target to it clear, and not itself a blocked hex. The page asks nothing of the map's edge
        or of other units there; the decider keeps to the map itself. */
-    public function netHex($unit, Weapon $net, $target, OffsetCoordinate $hex): bool
+    public function netHex(BaseShip $unit, Weapon $net, $target, OffsetCoordinate $hex): bool
     {
         if (!$this->onArcHex($unit, $net, $hex)) return false;
         $from = $unit->getHexPos();
@@ -3143,7 +3143,7 @@ class AIView
        shot costs nothing, calledShotMod 0, and an uncalled price spends no officer's bonus). Null for no chance. Remembered for the view's
        life (shot()'s cache - by unit, weapon and target, not by place: never ask it of a moved board - estimate() prices one there). The
        weapon is left in the mode it was in. */
-    public function shredderShot($unit, Weapon $weapon, $target)
+    public function shredderShot($unit, Weapon $weapon, BaseShip $target)
     {
         $key = 'shred:' . $unit->id . ':' . $weapon->id . ':' . $target->id . $this->jinkKey($target);
         if (!array_key_exists($key, $this->shots)) {

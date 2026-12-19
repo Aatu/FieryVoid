@@ -384,7 +384,7 @@ class HangarDecider
        whileDocked)? A gun that reloads by itself (Weapon::$reloadable - the gatlings) below that cap plus the flight's EXT_AMMO; an old
        missile rack (FighterMissileRack) below its maxAmount, or a magazine below a load the flight bought (AmmoMagazine), while the
        carrier's Ordnance Reserve (HANG_ORD) pays for the round. Every live craft. */
-    public static function reloadDue($flight, $carrier): bool
+    public static function reloadDue(BaseShip $flight, BaseShip $carrier): bool
     {
         return count(self::stillReloading($flight, $carrier)) > 0;
     }
