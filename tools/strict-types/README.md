@@ -126,7 +126,8 @@ by reference; `new`, `parent::`, `self::` and `X::` calls resolve without the ov
 reads take the sampled element kinds (types.json propElems / returnElems / paramElems). `ST_MEM=1` prints the static
 pass's memory and call-site counts.
 
-Then: `php -l` the files, run the four suites, the static ship generation, and commit only when all are green. A
+Then: `php -l` the files, run the four suites, the static ship generation, and the ENDPOINT SUITE
+(`sh tests/server/endpoints/run.sh`, REQUIRED for every typing batch, see below), and commit only when all are green. A
 TypeError there means the evidence missed a path: record a game that reaches it, or leave the member untyped.
 
 ## Phase B: strict_types per file (strict.php, 2026-12-18)
@@ -368,5 +369,21 @@ then apply runs to 0.
 - `ST_GUARD=1` (opt-in, assign.php guardMap): certainKinds takes a variable inside `if ($x instanceof T [&& ..])` or after
   `if (!$x instanceof T [|| ..]) { ..; continue|break|return|throw; }` as a T when the guarded region cannot write it.
   Off by default: on, `--check` lists 26 contradictions on older families (findings, batch 41).
-- Entry points are typed by hand from source/public's callers; after typing them, do the LIVE check (curl against the
-  lab site): the suites and smoke call Manager directly and never pass what the pages pass.
+- Entry points are typed by hand from source/public's callers; the live check is now the endpoint suite below.
+
+## The endpoint suite (REQUIRED gate for every typing batch, 2026-12-19)
+
+    sh tests/server/endpoints/run.sh       # the lab (fvlab-php-1, http://nginx inside it), ~15 s, exit 0 = green
+    sh tests/server/endpoints/base.sh      # the same against the base tree (REF of base.sh), ~70 s; re-points the lab
+
+The snapshot suites and smoke games call Manager directly with arrays; the pages pass `$_GET` strings, null turns,
+activeship -1 / "-1" and JSON bodies. tests/server/endpoints/endpoints.php drives the REAL source/public/*.php over HTTP
+(curl, cookie jars) as the TS client calls them: logins, the game lists, create game, take / leave / retake a slot, the
+lobby and game pages (with and without turn / activeship), the gamedata.php poll (activeship -1, a string, an empty
+turn), randomFleet, chat, saved fleets, the buy (Ready), the CPU fleet's autoCompose, and two whole turns against the
+CPU (Deployment, Initial Orders, Movement, Firing; the player's orders from the CPU deciders, tests/server/endpoints/
+orders.php, POSTed as the client posts them), with saveOrders save / clear, mineSweep, gravRotate, autoDeploy, replay.
+It fails on HTTP >= 500, PHP error text in a reply, a JSON endpoint that does not parse, and any TypeError / fatal /
+Uncaught line the PHP error log got during the run. Game-rule `{"error": ..}` replies are printed as notes and pass.
+A failure that base.sh does not show is a typing bug: widen in place. base.sh keeps the lab's /tmp/fvtypes*/types.json
+across the re-point (recreated containers lose /tmp).

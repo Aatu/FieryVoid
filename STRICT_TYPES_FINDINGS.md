@@ -1571,3 +1571,59 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 18:22 to about 18:55, 33 min (reading 3, entry points 6, outside-call rule 3, guard rule + its check 7,
   gates 4, live check + the getTacGamedataJSON fix 6, $amount hints 3, notes 2).
+
+## Endpoint suite (lab instance, 2026-12-19)
+
+- Why: batch 41's live check found game.php, gamelobby.php and the gamedata.php poll returning 500 on this branch for
+  several batches (null `$turn`, activeship -1 / a `$_GET` string, Debug methods typed Exception); the snapshot suites
+  call Manager directly with arrays and never pass what the pages pass. Now a REQUIRED gate for every typing batch.
+- `sh tests/server/endpoints/run.sh` (host; runs tests/server/endpoints/endpoints.php in fvlab-php-1 against
+  http://nginx, curl with a cookie jar per player), ~15 s, 80 requests: player1 / player2 log in; games.php, allgames,
+  recent, fire-phase lists, creategame page, getFactions; game A (two humans): creategame.php POST, the lobby poll,
+  slot.php take / leave / retake (form and JSON body), game.php / gamelobby.php in a LOBBY game with and without
+  turn / activeship, polls with activeship "-1" and an empty turn, the APCu fast poll, randomFleet, gamelobbyloader,
+  gamelobby leave by GET; chatdata post / poll / batched poll, playerChatInfo POST / GET; saveFleet (isPublic a JSON
+  bool, as the TS sends), getSavedFleets, loadSavedFleet, changeAvailabilityFleet, deleteSavedFleet; game B (player1
+  against a CPU slot): the buy (Ready, gamedata.php POST as submitGamedata sends it), the CPU fleet's autoCompose, then
+  TWO whole turns through gamedata.php (turn 1 Deployment, Initial Orders, Movement, Firing, turn 2 the same without
+  Deployment, ends at turn 3 Initial Orders; the CPU moves on the polls): player1's orders come from the CPU deciders
+  (tests/server/endpoints/orders.php, the record.php recipe) and are POSTed as the client posts them; saveOrders save
+  (a TS-shaped draft) / clear, game.php with a draft, mineSweep and gravRotate for the moving unit, autoDeploy, game.php
+  and polls with the live activeship as a string, replay for a player and a spectator, logout.
+- Checks: HTTP < 500, no PHP error text (Fatal / Uncaught / TypeError / must be of type) in a reply, the JSON
+  endpoints parse, and no TypeError / fatal / Uncaught line in /usr/local/var/log/php-errors.log written during the
+  run (Debug::error logs there, so a TypeError a page catches and turns into `{"error": ..}` still fails). Game-rule
+  error replies are notes (today: gravRotate "no Expert Graviton Controller"). Structure, not numbers: no exact
+  values are compared. Response shapes against tests/wire's schemas: not done (the wire corpus already checks the
+  same replies from the recorded games).
+- Mutation check: `getTacGamedataJSON(.., array $activeship)` (the batch 41 bug) put back -> 31 failures (every lobby
+  poll, slot.php, game.php, the turn loop), the TypeErrors listed from the log; restored -> green.
+- Base tree: `sh tests/server/endpoints/base.sh` checks base.sh's REF (cda3e6302) out as a worktree, re-points the lab
+  at it, generates its static ship files, runs the same suite, re-points back and removes the worktree (~70 s). Green
+  on the base tree with the same notes, so the suite's payloads are valid on the original code.
+  - COST FOUND THE HARD WAY: re-pointing RECREATES the lab containers, and their /tmp went with them: the evidence
+    /tmp/fvtypes39/types.json (and fvtypes37) are gone. base.sh now copies /tmp/fvtypes*/types.json out before the
+    re-point and back after. Suites-only evidence regenerated into /tmp/fvtypes41/types.json (collect.sh, no smoke
+    games): see the gates line below.
+- Typing bugs found: none new on HEAD (batch 41's widenings already in). The first run's mineSweep 500
+  (`sweepMines(): Argument #5 ($known) must be of type ?int, string given`) was the suite's own wrong payload (the TS
+  sends `known` as a number); the base tree would have taken it (`is_numeric` else 0). Not widened: the client never
+  sends a string.
+- Not covered: password-protected lobbies (gamelobby.php POST gamePassword), reg.php / chpass.php / changeUser.php /
+  profile.php, ladder pages, shipEditor / shipEditorSave / saveShipCustomization, declarations.php, combatLog.php,
+  systemCriticals.php, adaptiveArmour / ammo-options pages, fleetchecker.php, pollStats.php, helper pages; the
+  Pre-Firing phase (no unit needed it: skipped by the server), a gravRotate / mineSweep that succeeds (needs a
+  Graviton Controller / mines), jumps and hangars, two humans submitting in an active game, a game to its end.
+- Tool note: merge.php does not create the output directory; collect.sh into a new /tmp/fvtypesNN dir printed its
+  counts and wrote nothing (re-run merge.php after `mkdir -p`).
+- Gates (lab): endpoint suite green (80 requests, 2 turns, ~18 s) on HEAD and on the base tree; six suites green
+  (run, classes, firing, gamedata, touch, scenarios all match); `php -l` clean on the new files; touchcheck 0 over 1,771
+  of 1,856. `--check` against the REGENERATED suites-only evidence /tmp/fvtypes41/types.json (9,829 functions;
+  fvtypes39 had 10,204 with its smoke games): 0 of 37,674 written types contradicted; the static rule lists 13
+  properties "unknown" (PlayerSlot dep* / name / points / slot, DustAndMeteorsRule dust / meteors, MovementOrder
+  assigned / requiredThrust, ShipSystem::$individualNotesTransfer): write sites only the lost smoke evidence resolved
+  (createGame's slots, map rules). No source changed in this batch, so they are not new; the next batch should rebuild
+  smoke evidence (collect.sh with FV_COLLECT_SMOKE, FV_COLLECT_BASE=/tmp/fvtypes41/types.json) before relying on it.
+- KNOWN_BUGS: nothing new.
+- Time: 18:51 to 19:08 by the host clock, 17 min (reading 5, the suite and its first runs 4, base tree 4, the
+  lost evidence and its rebuild 4, gates and notes 3).

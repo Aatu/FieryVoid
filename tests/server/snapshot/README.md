@@ -35,6 +35,13 @@ the recorded one (the SQL and its values, side by side), or a path in the reply 
   `mt_srand(seed * 1000 + step)` and sets `Dice::$seeded`, so random_int, mt_rand, rand, array_rand and shuffle all
   come from the one seeded generator, when recording and when replaying.
 
+## The endpoint suite (required with these suites)
+
+The suites call Manager directly and never pass what the pages pass. `sh tests/server/endpoints/run.sh` (host, lab
+instance) drives the real source/public/*.php over HTTP as the TS client does, through two whole turns against the CPU;
+`sh tests/server/endpoints/base.sh` runs it against the base tree. It is a REQUIRED gate for every typing batch next to
+the six suites (run, classes, firing, gamedata, touch, scenarios); details in tools/strict-types/README.md.
+
 ## Coverage
 
     docker exec -w /usr/src/current fieryvoid-php-1 php tests/server/snapshot/coverage.php [--json]
