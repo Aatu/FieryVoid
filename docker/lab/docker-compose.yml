@@ -1,0 +1,45 @@
+# FieryVoid LAB instance: a second, separate local game server, for agent worktrees and tests.
+# The main instance (project "fieryvoid", ports 80 / 3306) stays free for your own work.
+# How to use it: .claude/skills/lab-instance/SKILL.md
+#
+#   FV_LAB_SRC=/abs/path/to/a/worktree docker compose -f docker/lab/docker-compose.yml up -d
+#
+# FV_LAB_SRC is the tree it serves (default: the repo root). Give it as an ABSOLUTE path: a relative
+# one is read from this file's folder (docker/lab). Site http://localhost:8080, MariaDB on port 3307,
+# its own data volume. Containers fvlab-php-1, fvlab-mariadb-1, fvlab-nginx-1. Inside fvlab-php-1 the
+# served tree is /usr/src/current, and the whole repo is at /usr/src/repo.
+name: fvlab
+
+services:
+  mariadb:
+    image: fieryvoid-mariadb:latest
+    ports:
+      - "3307:3306"
+    volumes:
+      - ${FV_LAB_SRC:-../..}:/usr/src/fieryvoid
+      - mariadb_data:/var/lib/mysql
+
+  php:
+    build:
+      context: .
+      dockerfile: php.Dockerfile
+    image: fvlab-php:latest
+    volumes:
+      - ${FV_LAB_SRC:-../..}:/usr/src/current
+      - ../..:/usr/src/repo
+      - composer:/usr/src/fieryvoid/vendor
+      - composercache:/root/.composer
+      - bashhistory:/root/.bash_history_volume
+
+  nginx:
+    image: fieryvoid-nginx:latest
+    volumes:
+      - ${FV_LAB_SRC:-../..}:/usr/src/fieryvoid
+    ports:
+      - "8080:80"
+
+volumes:
+  composer:
+  composercache:
+  mariadb_data:
+  bashhistory:
