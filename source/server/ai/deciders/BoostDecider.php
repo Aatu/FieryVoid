@@ -421,7 +421,7 @@ class BoostDecider
     }
 
     //The radius $field reaches at $level (SparkField::getAoE).
-    public static function sparkRadius(SparkField $field, $level): int
+    public static function sparkRadius(SparkField $field, int $level): int
     {
         return (int)$field->baseOutput + 2 * (int)$level;
     }

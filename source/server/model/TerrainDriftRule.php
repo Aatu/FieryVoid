@@ -14,7 +14,7 @@ class TerrainDriftRule implements JsonSerializable {
 
     const KINDS = array('asteroids', 'meteors');
 
-    private $kinds = array();
+    private array $kinds = array();
 
     function __construct(mixed $data) {
         if (is_object($data)) $data = (array)$data;
@@ -29,7 +29,7 @@ class TerrainDriftRule implements JsonSerializable {
     }
 
     //Do units of this kind ('asteroids' / 'meteors') drift in this game?
-    public function drifts($kind): bool {
+    public function drifts(string $kind): bool {
         return isset($this->kinds[$kind]);
     }
 

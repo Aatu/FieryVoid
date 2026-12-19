@@ -148,7 +148,7 @@ class GraviticShifterDecider
 
     /* Unit id => shifter id => its system row: the one order the page's click makes (weaponManager.targetShip's plain loop - the
        weapon's one gun): 'prefiring', at the unit, in the turn's mode, the weapon's shots, damage class 'gravitic', no called shot. */
-    public static function systems(array $plan, $turn): array
+    public static function systems(array $plan, ?int $turn): array
     {
         $out = array();
         foreach ($plan as $row) {

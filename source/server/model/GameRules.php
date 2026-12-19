@@ -255,7 +255,7 @@ private function getMoonsRules(string|array $rules): ?MoonsRule {
        A map template's dust hexes stop being Dust Field units and join the Dust Zone (user, 2026-11-05),
        so a game has one kind of dust and the client draws it as one mesh - and the 50% / 25% clump is
        grown on this map. Whatever hexes the client posted are replaced. */
-    public function finaliseDustZone($gamespace): void {
+    public function finaliseDustZone(string $gamespace): void {
         $space = DustZoneRule::parseDustGamespace($gamespace);
 
         $layoutHexes = array();

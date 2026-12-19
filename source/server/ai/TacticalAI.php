@@ -31,7 +31,7 @@ class TacticalAI
          'surrendered'  the stall guard gave the seat up
          'pending'      stage T8: a Movement submission not finished by $deadline (a microtime(), null = none) - the units decided
                         so far are kept in tac_ai_state and the next play() of the same activation decides the rest and submits */
-    public static function play($gameid, array $seat, int|float|null $deadline = null): array
+    public static function play(int $gameid, array $seat, int|float|null $deadline = null): array
     {
         $gameid = (int)$gameid;
         $botId = (int)$seat['playerid'];
@@ -364,7 +364,7 @@ class TacticalAI
        say) is not caught there and would leave the transaction open and the bot's submit lock
        held for 15 minutes, so it is closed down here - a bot's failure must never take the
        request it rides in down with it. */
-    private static function submit($gameid, int $botId, $turn, $phase, $activeship, array $ships, string $status): ?string
+    private static function submit(int $gameid, int $botId, int|float $turn, int $phase, int $activeship, array $ships, string $status): ?string
     {
         try {
             $reply = Manager::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $ships, $status, 0);

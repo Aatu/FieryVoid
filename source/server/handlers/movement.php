@@ -913,7 +913,7 @@
         /* Did anything happen to the ship's thrust between the begin and now that could make
            completion physically impossible? A thruster or engine destroyed, or any critical on
            one, from the begin turn onwards. Feeds the cancellation tripwire only. */
-        private static function hasThrustChangedSince(BaseShip $ship, $beginTurn): bool{
+        private static function hasThrustChangedSince(BaseShip $ship, ?int $beginTurn): bool{
             foreach ($ship->systems as $system){
                 if (!($system instanceof Thruster) && !($system instanceof Engine)) continue;
 
@@ -928,7 +928,7 @@
         }
 
         /* Engine Shorted this turn: doStuckEngine writes a PRETURN speedchange (D9). */
-        private static function hasEngineShortedThisTurn($movement, int|float|null $turn): bool{
+        private static function hasEngineShortedThisTurn(array $movement, int|float|null $turn): bool{
             if (!is_array($movement)) return false;
 
             foreach ($movement as $move){
@@ -1326,7 +1326,7 @@
 		}
 
 		//Did the ship make an Expert Anticipator's turn this turn - validateMovement's once-a-turn
-		public static function hasAnticipated($ship, int|float|null $turn): bool{
+		public static function hasAnticipated(BaseShip $ship, int|float|null $turn): bool{
 			if (!$ship || !is_array($ship->movement)) return false;
 			foreach ($ship->movement as $move){
 				if ($move->turn == $turn && self::isAnticipatedTurn($move)) return true;

@@ -889,7 +889,7 @@ class AbsorbtionShield extends Shield implements DefensiveSystem{
 		$this->data["Special"] .= "<br>Can be boosted."; 
     }
 	  
-	private function getBoostLevel(int|float|null $turn){
+	private function getBoostLevel(int|float|null $turn): int{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn) continue;
@@ -3428,7 +3428,7 @@ class HvyGraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel($turn){
+        private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -3442,7 +3442,7 @@ class HvyGraviticBolt extends Gravitic
             return $boostLevel;
         }
         
-        private function getCurDamage($turn): int{
+        private function getCurDamage(int|float|string|null $turn): int{
             $dam = 12;
             
             switch($this->getBoostLevel($turn)){
@@ -3459,7 +3459,7 @@ class HvyGraviticBolt extends Gravitic
             return $dam;
         }
 
-        public function getInterceptRating(int|float|null $turn){
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         

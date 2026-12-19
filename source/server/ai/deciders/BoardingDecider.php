@@ -56,7 +56,7 @@ class BoardingDecider
     }
 
     //A ship its crew has lost (ShipDisabled on the C&C, in force this turn): nothing left to board.
-    public static function captured($unit, $turn): bool
+    public static function captured(BaseShip $unit, ?int $turn): bool
     {
         $cnc = $unit->getSystemByName('CnC');
         if (!$cnc) return false;
@@ -70,7 +70,7 @@ class BoardingDecider
     /* The enemy ships $unit may board: no flight, mine or terrain (BoardingRules::boardable), none destroyed or captured; pods: no Advanced
        Armour; claws: no factionAge > 2, and only a ship that has moved this turn with initiative strictly below the claw ship's (the ruling -
        the server refuses a higher one). (Enormous targets: the place decides - fireRows / the movement's checks.) */
-    public static function quarries(AIView $view, $unit): array
+    public static function quarries(AIView $view, BaseShip $unit): array
     {
         $claw = !($unit instanceof FighterFlight);
         $list = array();
@@ -100,7 +100,7 @@ class BoardingDecider
     /* The team's marines on and bound for $target, $skip's left out: array('aboard' => capture parties fighting (CaptureShip /
        CaptureShipElite on its C&C, not ended), 'pending' => marines left in the team's units attached to it and in the ledger's claims on
        it (a claim noted as Sabotage left out), 'perTurn' => their deliveries a turn - a boarder with marines each). */
-    public static function committed(AIView $view, $target, $skip = null): array
+    public static function committed(AIView $view, BaseShip $target, ?int $skip = null): array
     {
         $aboard = 0;
         $cnc = $target->getSystemByName('CnC');
@@ -137,7 +137,7 @@ class BoardingDecider
     }
 
     //The fire each gun of $target takes away (LimpetBoreDecider::fires), by system id - every gun of it, asked once a view.
-    private static function fires(AIView $view, $target)
+    private static function fires(AIView $view, BaseShip $target): array
     {
         if (self::$fireCache === null) self::$fireCache = new WeakMap();
         $cache = isset(self::$fireCache[$view]) ? self::$fireCache[$view] : array();
@@ -156,7 +156,7 @@ class BoardingDecider
 
     /* The mission $unit's boarders should fly at $target, boarding at raw location $section (null: a tie, the server rolls):
        array('mode' => 1 Capture | 2 Sabotage, 'system' => the gun called (Sabotage) or null, 'value' => what it is worth). */
-    public static function mission(AIView $view, $unit, $target, $section, $boarders = null): ?array
+    public static function mission(AIView $view, BaseShip $unit, BaseShip $target, ?int $section, ?array $boarders = null): ?array
     {
         if ($boarders === null) $boarders = self::boarders($view, $unit);
         $none = array('mode' => 1, 'system' => null, 'value' => 0.0);
@@ -292,7 +292,7 @@ class BoardingDecider
 
     // ------------------------------------------------------------------ the ledger
 
-    private static function book(AIView $view)
+    private static function book(AIView $view): array
     {
         if (self::$ledger === null) self::$ledger = new WeakMap();
         $g = $view->gamedata;
@@ -314,7 +314,7 @@ class BoardingDecider
     }
 
     //The claims on $target, by unit id.
-    private static function claims(AIView $view, $target)
+    private static function claims(AIView $view, BaseShip $target): array
     {
         $book = self::book($view);
         return isset($book['targets'][(int)$target->id]) ? $book['targets'][(int)$target->id] : array();
@@ -323,7 +323,7 @@ class BoardingDecider
     /* $unit claims $target this turn: boarding at raw location $section (null: attached already, or a tie), $contingents marines,
        $perTurn deliveries a turn, mission $mode (null: not chosen yet - counted as Capture), $missions pod orders filed. A unit holds one
        claim: a new one replaces it, wherever it was. */
-    public static function note(AIView $view, $unit, $target, $section, $contingents, $perTurn = 1, $mode = null, $missions = 0): void
+    public static function note(AIView $view, BaseShip $unit, BaseShip $target, ?int $section, int $contingents, int $perTurn = 1, ?int $mode = null, int $missions = 0): void
     {
         self::book($view);
         $g = $view->gamedata;
@@ -335,7 +335,7 @@ class BoardingDecider
     }
 
     //The pod missions the bot has filed or planned at $target this turn, $skip's left out.
-    private static function missions(AIView $view, $target, $skip)
+    private static function missions(AIView $view, BaseShip $target, $skip)
     {
         $n = 0;
         foreach (self::claims($view, $target) as $id => $claim) if ((int)$id !== (int)$skip) $n += $claim['missions'];
@@ -344,7 +344,7 @@ class BoardingDecider
 
     /* Why $unit may not attach to $target at raw location $location once this turn's claims are counted (the server's limits -
        BoardingRules::blockedReason - with the other claimants standing where they claim), or null. */
-    public static function blocked(AIView $view, $unit, $target, $location)
+    public static function blocked(AIView $view, BaseShip $unit, BaseShip $target, ?int $location)
     {
         $saved = $target->hasAttached;
         try {

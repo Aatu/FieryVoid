@@ -15,7 +15,7 @@
 class AISeats
 {
     //May $playerid create or change CPU seats on this server?
-    public static function allowedFor($playerid): bool
+    public static function allowedFor(int $playerid): bool
     {
         return Features::enabledFor(AIConfig::FLAG, $playerid);
     }
@@ -23,7 +23,7 @@ class AISeats
     /* Seat a free bot in slot $slot of lobby game $gameid. Returns the bot's player id.
        Throws when it cannot: feature off, game not in its lobby, a ladder game (ruling A1: never),
        slot taken, or no bot left that is not already in this game. */
-    public static function seat($gameid, int $slot, $level = null, $personality = null, $seed = null)
+    public static function seat(int $gameid, int $slot, ?string $level = null, $personality = null, $seed = null): int
     {
         if (!Features::reachable(AIConfig::FLAG)) throw new Exception("CPU opponents are not available.");
 
@@ -88,7 +88,7 @@ class AISeats
     /* Create Game (plan section 8.1): seat a bot in every slot of the posted list marked `cpu`.
        Slot 1 is the creator's own and is never one. A slot that cannot be seated - a ladder game,
        no bot left - is logged and simply stays open for a human: a game is never refused over it. */
-    public static function seatMarkedSlots($creatorId, $gameid, $slots): void
+    public static function seatMarkedSlots(int $creatorId, int $gameid, array $slots): void
     {
         if (!self::allowedFor($creatorId) || !is_array($slots)) return;
 
@@ -129,7 +129,7 @@ class AISeats
 
     /* Does this game have a CPU seat at all? Asked on every full gamedata request of every game
        while the feature is on, so the answer is kept in APCu; without APCu it is one indexed query. */
-    public static function gameHasCpu($gameid): bool
+    public static function gameHasCpu(int $gameid): bool
     {
         $gameid = (int)$gameid;
         $key = self::cacheKey($gameid);
@@ -146,12 +146,12 @@ class AISeats
         return $has;
     }
 
-    private static function forget($gameid): void
+    private static function forget(int $gameid): void
     {
         if (function_exists('apcu_delete')) apcu_delete(self::cacheKey($gameid));
     }
 
-    private static function cacheKey($gameid): string
+    private static function cacheKey(int $gameid): string
     {
         return Manager::getCachePrefix() . 'game_' . (int)$gameid . '_hascpu';
     }

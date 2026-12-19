@@ -22,6 +22,9 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
   it can be undefined. (batch 29)
 - **ShuttleIpsha** is missing from `HangarOps::$factionShuttleMap`. (classes suite)
 
+- **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
+  out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32)
+
 ## Server robustness
 - **Manager.php** `catch(Exception)` missed PHP Errors (TypeError etc.), skipping the rollback and the player-lock
   release, so the player's later submits failed with "Failed to get player lock". FIXED in batch 19 for the 9
@@ -33,6 +36,10 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 - **Trek shields' `doProtect`** returns 0 when cloaked, and `ShipSystem::assignDamageReturnOverkill` then reads
   `['dmg']` / `['armor']` from that int. Probably unreachable: a cloaked shield's `doesProtectFromDamage` returns 0,
   so it is never chosen. (batch 29)
+
+- **validateExtendedTurn tripwire** (handlers/movement.php): in one smoke run (game 26, a Makar CPU seat boarding) a ship
+  "cancelled an extended turn ('thrusters') with nothing changed since the begin"; a rerun of the same game, typed or
+  base tree, did not log it. A CPU-mover / movement-validation quirk that depends on the dice, not on types. (batch 32)
 
 ## Logic that does nothing
 - **CubeCoordinate::round()** always returns `$this` unrounded (`$this->x % 1 === 0` is always true), so the rounding

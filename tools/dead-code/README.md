@@ -13,6 +13,8 @@ dead-code.json (same data, for tooling).
     FV_SNAPSHOT_ROOT=/tmp/fvdead/root FV_TYPEREC_OUT=/tmp/fvdead/smokeout FV_TYPEREC_HOLD=20000 \
         sh -c 'seq 0 17 | xargs -P 6 -I{} php -d apc.enable_cli=1 -d memory_limit=-1 tools/strict-types/smoke.php game {} /tmp/fvdead/smoke dead'
     php tools/strict-types/merge.php /tmp/fvdead/smokeout /tmp/fvdead/smoke-types.json
+    # (batch 32) or steps 1-2 in one: FV_WORK=/tmp/fvdead FV_COLLECT_SMOKE=24 sh tools/strict-types/collect.sh /tmp/fvdead/types.json
+    # (the smoke dumps are merged into types.json; pass only that file to scan.php)
     # 3. the scan (~45 s)
     php -d memory_limit=-1 tools/dead-code/scan.php /tmp/fvdead/types.json /tmp/fvdead/smoke-types.json --out tools/dead-code
 

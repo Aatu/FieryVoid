@@ -71,7 +71,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* Creation only (GameRules::finaliseDustZone). Grows the 50% / 25% clump on this map and adds the
        map template's dust hexes ($extraHexes, [[q, r], ...]) to it. Full coverage needs no hexes. */
-    public function generateDustHexes($gamespace, $extraHexes = array()): void {
+    public function generateDustHexes(array $gamespace, array $extraHexes = array()): void {
         $this->hexSet = null;
         $this->spans = array();
         if ($this->coverage === 100) return;
@@ -87,7 +87,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* "100x40" (or "-1x-1", an open map) -> ['width', 'height'], as BuyingGamePhase::getGamespace reads
        it: an open map counts as 60 x 40, where the random terrain is placed too. */
-    public static function parseDustGamespace($gamespace): array {
+    public static function parseDustGamespace(string $gamespace): array {
         $width = -1;
         $height = -1;
         sscanf((string)$gamespace, "%dx%d", $width, $height);
@@ -106,7 +106,7 @@ class DustZoneRule implements JsonSerializable {
        Hexes are taken only where the game draws the map box (webglHexGridRenderer): width hex-widths
        by height rows, centred on hex (0, 0) - and half a hex left of it on an even width. Odd rows sit
        half a hex left of even ones (Mathlib::hexCoToPixel). */
-    private static function growDustClump($gamespace, int|float $fraction): array {
+    private static function growDustClump(array $gamespace, int|float $fraction): array {
         $width = $gamespace['width'];
         $height = $gamespace['height'];
         $target = (int)round($width * $height * $fraction);
@@ -164,7 +164,7 @@ class DustZoneRule implements JsonSerializable {
     }
 
     //The six hexes round (q, r): an odd row sits half a hex left of an even one (Mathlib::getNeighbouringHexes).
-    private static function getDustNeighbours($q, $r): array {
+    private static function getDustNeighbours(int $q, int $r): array {
         $side = ($r & 1) ? $q - 1 : $q; //the left one of the two neighbours above, and of the two below
         return array(
             array($q + 1, $r), array($q - 1, $r),

@@ -298,7 +298,7 @@ class BuyingGamePhase implements Phase
 
     /* Every hex a terrain unit centred on $center with facing $h occupies: the centre, plus either
        its irregular hexOffsets turned to $h, or the full disc of radius Huge. */
-    private function getTerrainHexes($ship, $center, $h): array
+    private function getTerrainHexes(BaseShip $ship, OffsetCoordinate $center, int $h): array
     {
         $hexes = [$center];
 
@@ -325,7 +325,7 @@ class BuyingGamePhase implements Phase
     /* The random Gravity Well's hex (GRAVITY_WELL_PLAN.md R4): inside the central ellipse the 25% Dust clump grows in -
        semi-axes a quarter of the map's width and height, so a quarter of its area - and at least 3 hexes from any
        terrain a map template has already placed. Failing that, the most open hex it tried. */
-    private function getGravityWellHex(array $space, array $occupiedHexes)
+    private function getGravityWellHex(array $space, array $occupiedHexes): OffsetCoordinate
     {
         $semiX = max(1, $space['width'] / 4);
         $semiY = max(1, $space['height'] / 4);
@@ -405,7 +405,7 @@ class BuyingGamePhase implements Phase
         return $counts;
     }
 
-    public function addAsteroids(TacGamedata $gameData, DBManager $dbManager, $numberOfAsteroids, $slot, $nameOffset = 0): void
+    public function addAsteroids(TacGamedata $gameData, DBManager $dbManager, int $numberOfAsteroids, ?int $slot, int $nameOffset = 0): void
     {
         $counter = $numberOfAsteroids;
         $irregulars = floor($numberOfAsteroids/6); //one sixth of random asteroid are irregular 2 or 3 hex asteroids.
@@ -446,7 +446,7 @@ class BuyingGamePhase implements Phase
         }
     }        
 
-public function addMoons(TacGamedata $gameData, DBManager $dbManager, $smallCount, $mediumCount, $largeCount, $slot, $nameOffset = 0): void
+public function addMoons(TacGamedata $gameData, DBManager $dbManager, int $smallCount, int $mediumCount, int $largeCount, ?int $slot, int $nameOffset = 0): void
 {
     $moonIndex = 1 + $nameOffset;
 
@@ -481,7 +481,7 @@ public function addMoons(TacGamedata $gameData, DBManager $dbManager, $smallCoun
        see isDustOrMeteors().
        One Dust unit in six is a multi-hex Dust Cloud of 3, 5 or 7 hexes (a die picks), as one
        random asteroid in six is a 2- or 3-hex one in addAsteroids; the rest are single Dust Fields. */
-    public function addDustAndMeteors(TacGamedata $gameData, DBManager $dbManager, int $dustCount, int $meteorCount, $slot, $dustOffset = 0, $meteorOffset = 0): void
+    public function addDustAndMeteors(TacGamedata $gameData, DBManager $dbManager, int $dustCount, int $meteorCount, ?int $slot, int $dustOffset = 0, int $meteorOffset = 0): void
     {
         $clouds = floor($dustCount / 6);
         for ($i = 1; $i <= $dustCount; $i++) {
@@ -504,7 +504,7 @@ public function addMoons(TacGamedata $gameData, DBManager $dbManager, $smallCoun
         }
     }
 
-    private function isDustOrMeteors($ship): bool
+    private function isDustOrMeteors(BaseShip $ship): bool
     {
         return ($ship instanceof DustField) || ($ship instanceof MeteorSwarm);
     }

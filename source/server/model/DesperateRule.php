@@ -2,7 +2,7 @@
 
 class DesperateRule implements JsonSerializable {
 
-    private $appliesToTeams = -1;    
+    private int $appliesToTeams = -1;    
 
     function __construct(int $appliesToTeams) {
         $this->appliesToTeams = $appliesToTeams;        

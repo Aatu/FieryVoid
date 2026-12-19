@@ -390,7 +390,7 @@ class Manager{
     }
     
     
-    public static function createGame($userid, $data){
+    public static function createGame(int $userid, string $data){
         $data = json_decode($data, true);
 
         //var_export($data);
@@ -581,7 +581,7 @@ class Manager{
 
     //True, or false when the slot cannot be taken (DBManager::takeSlot: no such slot, the game has
     //left its lobby, or another player holds it).
-    public static function takeSlot($userid, $gameid, $slot){
+    public static function takeSlot(int $userid, int $gameid, int $slot){
 
         try {
             self::initDBManager();
@@ -2193,7 +2193,7 @@ class Manager{
        ShipPayload::buildShips returns. Everything after the decode is one body, shared with the
        human path line for line: lock, transaction, surrender, the checks, process(), cache touch,
        notifications. Returns the same JSON text - '{}' or '{"error": ...}'. */
-    public static function submitShipsForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, array $ships, string $status = '', int $slotid = 0){
+    public static function submitShipsForPlayer(int $gameid, int $userid, int|float $turn, int $phase, int $activeship, array $ships, string $status = '', int $slotid = 0): string{
         return self::submitForPlayer($gameid, $userid, $turn, $phase, $activeship, $ships, $status, $slotid, true);
     }
 
@@ -2202,7 +2202,7 @@ class Manager{
        and committed AS the bot, through the same body as every other submission.
        Refused unless: the feature is on for this player, the game is in its lobby, the requester
        created it, and the slot is a CPU seat. No other player's slot can be bought for this way. */
-    public static function submitFleetForCpuSlot($gameid, $creatorId, $turn, $phase, $activeship, $ships, $slotid){
+    public static function submitFleetForCpuSlot($gameid, $creatorId, $turn, $phase, $activeship, $ships, $slotid): string|bool{
         try {
             if (!Features::reachable(AIConfig::FLAG) || !AISeats::allowedFor($creatorId))
                 throw new Exception("CPU opponents are not available.");
@@ -2249,7 +2249,7 @@ class Manager{
        faction (the one the creator has open in the Store), else of one drawn from the game and slot - and when that one cannot make
        a clean fleet, of the other ready factions in turn. Refused, naming why, when none can: a game too small or too early for a
        Fleet Checker clean fleet (the creator then buys one by hand). Plain units only: no enhancements, refits or officers. */
-    public static function autoComposeCpuSlot($gameid, $creatorId, $turn, $phase, $activeship, $slotid, $faction = null){
+    public static function autoComposeCpuSlot(int $gameid, int $creatorId, int $turn, int $phase, int $activeship, int $slotid, ?string $faction = null): string{
         try {
             if (!Features::reachable(AIConfig::FLAG) || !AISeats::allowedFor($creatorId))
                 throw new Exception("CPU opponents are not available.");
@@ -2452,7 +2452,7 @@ class Manager{
         }
     }
 
-    private static function submitForPlayer(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, array|string $ships, string $status, int $slotid, bool $shipsAreBuilt){
+    private static function submitForPlayer(int $gameid, int $userid, int|float $turn, int $phase, int|array $activeship, string|array $ships, string $status, int $slotid, bool $shipsAreBuilt){
         try {
 
             //    file_put_contents('/tmp/fierylog', "Gameid: $gameid submitTacGamedata ships:". var_export($ships, true) ."\n\n", FILE_APPEND);

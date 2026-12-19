@@ -3664,7 +3664,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 	   A gun spent pays as an interception does - fireDefensively() draws an Interceptor round (only for a
 	   gun actually used, D8) and applies any backlash critical; Pre-Firing saves both. Returns the damage
 	   the defenders could block, which may exceed the meteor's. */
-	private function defendAgainstMeteor($target, ?FireOrder $meteorOrder, $meteorDamage, ?TacGamedata $gamedata){
+	private function defendAgainstMeteor(BaseShip $target, ?FireOrder $meteorOrder, int|float $meteorDamage, ?TacGamedata $gamedata): int{
 		if ($meteorDamage <= 0) return 0;
 		if (!preg_match('/brg:(\d+)/', $meteorOrder->notes, $m)) return 0; //no direction of motion recorded - nothing can be judged to cover it
 		$bearing = (int)$m[1];

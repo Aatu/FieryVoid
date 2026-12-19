@@ -36,7 +36,7 @@ class Features
         return isset($feature_flags) && is_array($feature_flags) && !empty($feature_flags[$name]);
     }
 
-    public static function enabledFor(string $name, $playerid): bool
+    public static function enabledFor(string $name, int $playerid): bool
     {
         if (self::enabled($name)) return true;
         if (array_key_exists($name, self::$overrides)) return false; //an override of false means off, beta list or not

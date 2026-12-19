@@ -1,26 +1,25 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 31): start here
-Batch 31 typed the parentless constructors by hand (DBManager, ChatMessage, AIView, the rules), the `$nrOfShots`
-constructors, `changeFiringMode` (int|string|null), and made customEscalation.php strict (its json_encode fix, then
-ctor-forward 15). Counts in STRICT_TYPES_FINDINGS.md batch 31. Item 23 (fireDefensively) was already typed.
-- A. Still open: the return pass-through tool and the property tool (no time in batch 31). apply's static return
-  inference (batch 23) already covers never-ran methods whose returns are typed calls: first measure which of the 587
-  untyped returns HAVE evidence and why retPlan leaves them, then write the tool for the largest reason.
-- B. Constructors left (ctor-why): PlayerSlot `$surrendered`, MovementOrder `$heading` / `$facing`, FireOrder
-  `$firingmode`, Ballistic `$facing` (wide kinds: read the new sites); cricialClasses `$forInfo` / `$turnend`; the 27
-  in coercive files (the `_old` / misnamed ship files). The dead ones (MultiBombRack, MultiDefenseLauncher, Enveloper,
-  AdvParticleBlastGun's unused arcs: KNOWN_BUGS) only by a guess: leave.
-- C. The five private untyped `getBoostLevel($turn)` (customs.php:3431 HvyGraviticBolt, customNexus.php:1651, 6833,
-  6994, 8407): callers pass int|float|null turns, some through an untyped `getCurDamage($turn)`; type the pair per
-  class. Then `getDamageMod` #0, `createLoiteringMine`, `checkStealthNextPhase`, `removePowerEntriesForTurn`, the
-  DBManager / Manager handler pairs (`saveOrders`, `submitChatMessage`, `changePassword`, ...).
+## Next (after batch 32): start here
+Batch 32 fixed the 8 --check contradictions (3 FireOrder::$firingMode SITE_HINTS; item 33 done: the $firingMode
+families int|string|null), added smoke games to collect.sh (FV_COLLECT_SMOKE) and typed ~350 params / 70 returns from
+24 games, the private getBoostLevel pairs (C, first part). Counts in STRICT_TYPES_FINDINGS.md batch 32.
+- 0. More smoke evidence: collect with FV_COLLECT_SMOKE=24 FV_COLLECT_SMOKE_FIRST=24 (then 48, ...): each 24 games
+  ~13 min. Every round: strip / re-apply loop, then the touch accept work, then an uninstrumented smoke round over
+  DIFFERENT game numbers than the evidence (the evidence games pass by construction).
+- 0b. Tool gap found by the smoke round: the static rule counts only a certain null at a call site; a ternary / `??`
+  with a null arm should widen a param to nullable (BoardingDecider's section). Make the call-site rule join a
+  POSSIBLE null (as batch 19 did for floats), then strip + re-apply and see what widens.
+- A. Still open: the return pass-through tool and the property tool. Measure which of the 497 untyped returns have
+  evidence and why retPlan leaves them; write the tool for the largest reason.
+- B. Constructors left (ctor-why): PlayerSlot `$surrendered`, MovementOrder `$heading` / `$facing`, Ballistic `$facing`,
+  cricialClasses `$forInfo` / `$turnend`; the coercive files' 27.
+- C. Then `getDamageMod` #0, `createLoiteringMine`, `checkStealthNextPhase`, `removePowerEntriesForTurn`, the DBManager /
+  Manager handler pairs (`saveOrders`, `submitChatMessage`, `changePassword`, ...).
 - D. The never-ran handlers (`checkForCollisions`, `getTempBearing`, `getOverkillSystem`, `createGame`).
-- E. Properties (648): items 33-37 below. `$firingMode`: batch 31 found string writers (declared defaults 'AoE',
-  'Intercept', 'Ballistic', 'Defensive' in plasma.php, defensive.php, customNexus.php) and --check's static rule sees
-  int/null/string; find the bool / array writers, then `int|string|null` by hand.
-- The 46 touch-veto params (apply's skip reason "touch test passed another kind"): not reached in batch 31. Check each
-  veto is a made-up argument, type them, accept the made-up case in accepted.json with a reason.
+- E. Properties (486): item 34 (`$boostEfficiency`), 35-37.
+- The 46 touch-veto params: `ST_TOUCH_VETO_LIST=/tmp/veto.txt` on an apply run lists them; check each veto is a
+  made-up argument, type them, accept the made-up case in accepted.json with a reason.
 
 The 40 places where one hand decision would type the most of what the tooling cannot reach. Counts: declarations of the
 family left untyped (U) and of those, how many never ran (NR). "Family" = every override / redeclaration of the name.
@@ -42,7 +41,7 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 8. `getSystemArmourBase` return, U 7 / NR 6 - source/server/model/weapons/gravitic.php:2758 (GraviticMine). Armour ints
    read through untyped receivers.
 9. DONE (batch 28) `getPulses` / `calculateRangePenalty` returns, U 6+6 / NR 3+3 - source/server/model/weapons/missile.php:1522, 1683.
-10. `getBoostLevel` return, U 5 / NR 5 - source/server/model/weapons/customSW.php:76 (SWRayShield). Counts boosts: int.
+10. (batch 32: the private pairs done) `getBoostLevel` return, U 5 / NR 5 - source/server/model/weapons/customSW.php:76 (SWRayShield). Counts boosts: int.
 11. `getSpecialAbilityValue` return, U 5 / NR 5 - source/server/model/systems/baseSystems.php:19 (Jammer). Mixed by design
     (bool / int / array per ability): leave, or `mixed`.
 12. `calculateLoading` return, U 4 / NR 3 - source/server/model/weapons/specialWeapons.php:13318 (LightningArray). WeaponLoading|null.
@@ -77,7 +76,7 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 32. DONE (batch 28) `testCritical($ship, ...)`, U 7 / NR 7 - source/server/model/weapons/missile.php:131. BaseShip.
 
 ## Properties (by family)
-33. `ShipSystem::$firingMode`, 128 declarations - kinds int,null,string,bool,array: 5 kinds, over the union limit. Find
+33. DONE (batch 32: int|string|null, 3 SITE_HINTS) `ShipSystem::$firingMode`, 128 declarations - kinds int,null,string,bool,array: 5 kinds, over the union limit. Find
     who stores the string / bool / array (FighterFlight mode lists?) and decide int|string|null, or retype the odd writers.
 34. `ShipSystem::$boostEfficiency`, 39 - a non-literal default (a constant expression); type by hand.
 35. `ShipSystem::$output`, 20 - kinds null,int,numstr,float,string,array (6). A numstr / string writer is the outlier.

@@ -454,7 +454,7 @@ class BallisticDecider
     /* The firing link a launcher shares with its twins, or null: the craft (a flight's - each fighter's group is its own) or
        the ship, and the group's name - weaponManager.getLinkedFiringBlock's scope. Only the same-target kind gets this far
        (AIView::rackBlock): every launch of one link goes at one unit. */
-    private static function linkKey(BaseShip $unit, Weapon $weapon, $fighter): ?string
+    private static function linkKey(BaseShip $unit, Weapon $weapon, ?ShipSystem $fighter): ?string
     {
         if ($weapon->linkedFiringGroup === null) return null;
         return ($fighter !== null ? 'craft ' . spl_object_id($fighter) : 'unit ' . (int)$unit->id) . ':' . $weapon->linkedFiringGroup;

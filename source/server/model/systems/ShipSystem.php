@@ -186,7 +186,7 @@ class ShipSystem {
     protected ?BaseShip $unit = null; //unit on which system is mounted
 	
 	protected array $individualNotes = array();
-	public $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
+	public string|bool|array $individualNotesTransfer = "";//variable for transferring individual notes from interface to server layer
 	
 	public int|float $repairPriority = 4;//priority at which system is repaired (by self repair system); higher = sooner; 0 indicates that system cannot be repaired
 
@@ -1523,7 +1523,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 // add GTS
 	//Standard procedure for repairing a critical, called from selfRepair system.
-    public function repairCritical($critDmg, int|float|null $turn){
+    public function repairCritical(Critical $critDmg, int|float|null $turn){
         $critDmg->turnend = $turn;//actual repair 😉
         $critDmg->forceModify = true; //actually save the repair...
         $critDmg->updated = true; //actually save the repair cd!...

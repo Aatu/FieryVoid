@@ -55,18 +55,18 @@ class PlayerSlot{
 */
 
 class PlayerSlot {
-    public $slot;
+    public ?int $slot = null;
     public $team;
     public ?int $lastturn = null;
     public ?int $lastphase = null;
-    public $name;
-    public $points;
-    public $depx;
-    public $depy;
+    public ?string $name = null;
+    public ?int $points = null;
+    public int|string|null $depx = null;
+    public int|string|null $depy = null;
     public ?string $deptype = null;
-    public $depwidth;
-    public $depheight;
-    public $depavailable;
+    public ?int $depwidth = null;
+    public ?int $depheight = null;
+    public ?int $depavailable = null;
     public ?int $playerid = null;
     public ?string $playername = null;
     public int|bool|null $waiting = null;
@@ -157,7 +157,7 @@ class PlayerSlot {
 
 class PlayerSlotFromJSON extends PlayerSlot{
     
-    public function __construct($json){
+    public function __construct(array $json){
         $this->slot = $json["id"];
         $this->team = $json["team"];
         $this->lastturn = 0;

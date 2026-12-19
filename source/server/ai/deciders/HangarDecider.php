@@ -329,7 +329,7 @@ class HangarDecider
     /* The bays of the bot's carriers $flight could go home to: list of array('carrier', 'hangar', 'fit') - ONE bay holding the whole
        flight (one dock order; a catapult - a rear approach, one craft - is left out), whose landing rate takes it in one turn, in a
        carrier that would reload it. $reserved: hangar id => boxes promised to flights docking before it this turn. */
-    private static function homeBays(AIView $view, $flight, array $reserved = array()): array
+    private static function homeBays(AIView $view, BaseShip $flight, array $reserved = array()): array
     {
         $turn = (int)$view->turn;
         $n = $flight->countActiveCraft($turn);

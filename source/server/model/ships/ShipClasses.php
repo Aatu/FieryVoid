@@ -25,11 +25,11 @@ class BaseShip {
     public string $variantOf = ''; //variant of what? - MUST be the same as $shipClass of base unit, or this unit will not be displayed on fleet selection screen!
     public int $limited = 0;
     public bool $agile = false;
-    public $turncost;
+    public int|float|null $turncost = null;
     public int|float|null $turndelaycost = null;
-    public $accelcost;
-    public $rollcost;
-    public $pivotcost;
+    public int|float|null $accelcost = null;
+    public int|float|null $rollcost = null;
+    public int|float|null $pivotcost = null;
     public int|float $currentturndelay = 0;
     public $iniative = "N/A";
     public $unmodifiedIniative = null;
@@ -327,7 +327,7 @@ class BaseShip {
 	public bool $ignoreManoeuvreMods = false;//New marker for factions like Mindriders that don't take penalties for pivoting etc
     public bool $trueStealth = false; //For ships that can actually be hidden, not just jammer from range.  Important for Front End.	
     public array $skinDancing = array();	//Holds target ids when there's a successful skin dance.
-    public $hasAttached = array(); // Holds shooterid => location for attached boarding pods on this ship.
+    public array $hasAttached = array(); // Holds shooterid => location for attached boarding pods on this ship.
     public array $attached = array(); // Holds targetid => location if this unit is attached to another unit.
     public array $hasAttachedFacing = array(); // shooterid => entry-side hex offset 0-5 (facing offset relative to host's facing direction)
     public array $attachedFacing = array(); // targetid  => entry-side hex offset 0-5 (facing offset relative to host's facing direction)
@@ -1838,7 +1838,7 @@ class BaseShip {
 
 	//Enhancements::setEnhancementsShip only. ADDITIVE, because the two enhancements are separate
 	//switch cases and a hull that somehow carried both would otherwise have one silently win.
-	public function addCrewQuality($levels): void{
+	public function addCrewQuality(int $levels): void{
 		$this->crewQuality = (int)$this->crewQuality + (int)$levels;
 	}
 
@@ -2644,7 +2644,7 @@ class BaseShip {
 
 		  Safe only because addSystem() APPENDS - ids are array indices, so every system already on
 		  the hull keeps the id its stored damage, power and fire orders refer to.*/
-		public function addEnhancementSystem($system, $loc): void{
+		public function addEnhancementSystem(ShipSystem $system, $loc): void{
 			$this->addSystem($system, $loc);
 		}
 
@@ -3627,7 +3627,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
      * $removed check (Stage 7), so this is just `!isDestroyed($turn)` — kept as a positive
      * predicate for readability where "is this ship on the board?" is the question being asked.
      */
-    public function isOnBoard($turn = false): bool{
+    public function isOnBoard(int|float|bool|null $turn = false): bool{
         return !$this->isDestroyed($turn);
     }
 
@@ -4769,16 +4769,16 @@ class HeavyCombatVessel extends BaseShip{
         parent::__construct($id, $userid, $name,$slot);
     }
 
-    protected function addLeftFrontSystem($system): void{
+    protected function addLeftFrontSystem(ShipSystem $system): void{
         $this->addSystem($system, 31);
     }
-    protected function addLeftAftSystem($system): void{
+    protected function addLeftAftSystem(ShipSystem $system): void{
         $this->addSystem($system, 32);
     }
-    protected function addRightFrontSystem($system): void{
+    protected function addRightFrontSystem(ShipSystem $system): void{
         $this->addSystem($system, 41);
     }
-    protected function addRightAftSystem($system): void{
+    protected function addRightAftSystem(ShipSystem $system): void{
         $this->addSystem($system, 42);
     }
 

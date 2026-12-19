@@ -44,7 +44,7 @@ class MeteorSwarm extends Terrain {
         );
     }
 
-    public static function rollMeteorChart($shipSizeClass, $isFlight, $modifier = 0) {
+    public static function rollMeteorChart(int $shipSizeClass, bool $isFlight, int $modifier = 0): int {
         $roll = Dice::d(20) + $modifier;
         $roll = max(1, min(20, $roll));
         $chart = array(
@@ -74,7 +74,7 @@ class MeteorSwarm extends Terrain {
         return $hits;
     }
         
-    public static function getMeteorDamage($speed) {
+    public static function getMeteorDamage(int $speed): int|float {
         return Dice::d(10) + $speed;
     }
 }    

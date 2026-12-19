@@ -1583,7 +1583,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }
 
 
-        private function getExtraDicebyBoostlevel($turn): int{
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -1599,7 +1599,7 @@ class NexusPlasmaChargeThrust extends Weapon {
         }
 
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -6527,7 +6527,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel($turn): int{
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -6554,7 +6554,7 @@ class NexusChargedPlasmaGun extends Plasma{
 		} 
 	}
 
-         private function getBoostLevel($turn): int{
+         private function getBoostLevel(int|float|string|null $turn): int{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -6685,7 +6685,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		parent::setSystemDataWindow($turn);		
 	}
 
-        private function getExtraDicebyBoostlevel($turn): int{
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -6712,7 +6712,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
 		} 
 	}
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){

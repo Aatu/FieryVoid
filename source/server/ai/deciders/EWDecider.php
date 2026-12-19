@@ -1134,7 +1134,7 @@ class EWDecider
     }
 
     //G2: a friend's loaded guns, each at the enemy it does most to, arcs not asked (as score() counts the ship's own)
-    private static function friendFire(array &$state, $friend)
+    private static function friendFire(array &$state, BaseShip $friend): int|float
     {
         $view = $state['view'];
         $e = &$state['elint'];

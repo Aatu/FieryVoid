@@ -2797,7 +2797,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
     
            
 
-    public function getMinTurnDeployedSlot(?int $slotid, int $depavailable): int {
+    public function getMinTurnDeployedSlot(?int $slotid, ?int $depavailable): ?int {
         //Check for any bases/OSATs/Terrain, these will mean players still needs to Deploy even if slot->depavailable is set for a higher turn.        
         foreach ($this->ships as $ship) {
             if ($ship->slot != $slotid) {
@@ -2821,7 +2821,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
       resulting Jump Point markers give opponents a turn of warning; see BaseShip::getTurnPlaced.
       Bases/OSATs/Terrain in the slot still force a turn-1 deployment, exactly as above - they
       have to be placed manually before anything else happens.*/
-    public function getMinTurnPlacedSlot(?int $slotid, int $depavailable): int {
+    public function getMinTurnPlacedSlot($slotid, $depavailable): ?int {
         $minTurnDeploy = $this->getMinTurnDeployedSlot($slotid, $depavailable);
         return ($minTurnDeploy > 1) ? ($minTurnDeploy - 1) : $minTurnDeploy;
     }

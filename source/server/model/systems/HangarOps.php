@@ -695,7 +695,7 @@ class HangarOps {
 	 * class_exists() guards the fallback the same way factionMinesweepingShuttleClass does, so a
 	 * map entry that loses its autoload key degrades to the Civilian shuttle instead of writing
 	 * an unloadable phpclass into a hangarUsage record that has to survive a deserialize. */
-	public static function factionArmedShuttleClass(BaseShip $ship){
+	public static function factionArmedShuttleClass(BaseShip $ship): string{
 		$faction = ($ship && isset($ship->faction)) ? $ship->faction : '';
 		return self::armedShuttleClassForFactionName($faction);
 	}
@@ -703,7 +703,7 @@ class HangarOps {
 	/* By-faction-name variant, for game.php's blueprint preload pass. Unlike
 	 * shuttleClassForFactionName this never returns null: the Civilian fallback is a real class
 	 * the client must be able to resolve, and it is NOT one of Hangar's preload defaults. */
-	public static function armedShuttleClassForFactionName($faction){
+	public static function armedShuttleClassForFactionName(string $faction): string{
 		$candidate = 'genericArmedShuttle';
 		if (is_string($faction) && isset(self::$factionArmedShuttleMap[$faction])){
 			$candidate = self::$factionArmedShuttleMap[$faction];
@@ -1530,7 +1530,7 @@ class HangarOps {
 	 * LCV (per design); we also compute a server backstop and require BOTH to be
 	 * >=1 so a stale/forged "plenty of thrust" client value can't override a
 	 * server reading of zero. */
-	public static function canLCVDock($rail, BaseShip $carrier, $lcv, $clientThrustLeft, TacGamedata $gamedata, &$reason = null): bool{
+	public static function canLCVDock(ShipSystem $rail, BaseShip $carrier, $lcv, $clientThrustLeft, TacGamedata $gamedata, &$reason = null): bool{
 		if (empty($rail->isLCVRail)) { $reason = 'not an LCV rail'; return false; }
 		if ($rail->isDestroyed())    { $reason = 'rail destroyed';  return false; }
 		if (self::lcvDockedOn($rail) !== null) { $reason = 'rail already occupied'; return false; }
@@ -1571,7 +1571,7 @@ class HangarOps {
 	 * re-derived from the lcvDocked note on reload), records the rail→LCV link,
 	 * applies landing-on-a-damaged-rail Structure damage, and charges the rail's
 	 * land budget + the carrier's hangar-op crit. Returns true on success. */
-	public static function performLCVDock($rail, BaseShip $carrier, $lcv, TacGamedata $gamedata): bool{
+	public static function performLCVDock(ShipSystem $rail, BaseShip $carrier, $lcv, TacGamedata $gamedata): bool{
 		$railDmg = max(0, (int)$rail->maxhealth - (int)$rail->getRemainingHealth());
 
 		$lcv->removed = true;
@@ -1601,7 +1601,7 @@ class HangarOps {
 	}
 
 	/* Can the LCV docked on $rail launch RIGHT NOW? */
-	public static function canLCVLaunch($rail, BaseShip $carrier, TacGamedata $gamedata, &$reason = null): bool{
+	public static function canLCVLaunch(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata, &$reason = null): bool{
 		if (empty($rail->isLCVRail)) { $reason = 'not an LCV rail'; return false; }
 		if ($rail->isDestroyed())    { $reason = 'rail destroyed';  return false; }
 		if (self::lcvDockedOn($rail) === null) { $reason = 'rail empty'; return false; }
@@ -1615,7 +1615,7 @@ class HangarOps {
 	 * inherits the carrier's facing and starting speed), re-inits its weapon data,
 	 * clears the rail link, charges the launch budget, and applies the -10
 	 * launch-initiative penalty. Returns the launched LCV id, or null. */
-	public static function performLCVLaunch($rail, BaseShip $carrier, TacGamedata $gamedata){
+	public static function performLCVLaunch(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata){
 		$lcvId = self::lcvDockedOn($rail);
 		if ($lcvId === null) return null;
 		$lcv = $gamedata->getShipById($lcvId);
@@ -1655,7 +1655,7 @@ class HangarOps {
 
 	/* End-of-turn: resolve the queued LCV dock order for $rail (if any). Validates
 	 * via canLCVDock; a failed order is dropped with an audit note. */
-	public static function processLCVDockOrders($rail, BaseShip $carrier, TacGamedata $gamedata): void{
+	public static function processLCVDockOrders(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata): void{
 		if (empty($rail->pendingLcvDockOrder)) return;
 		if (!self::isFlowEnabled($gamedata->id)) { $rail->pendingLcvDockOrder = null; return; }
 
@@ -1737,7 +1737,7 @@ class HangarOps {
 	}
 
 	/* End-of-turn: resolve the queued LCV launch order for $rail (if any). */
-	public static function processLCVLaunchOrders($rail, BaseShip $carrier, TacGamedata $gamedata): void{
+	public static function processLCVLaunchOrders(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata): void{
 		if (empty($rail->pendingLcvLaunchOrder)) return;
 		if (!self::isFlowEnabled($gamedata->id)) { $rail->pendingLcvLaunchOrder = null; return; }
 
@@ -1822,7 +1822,7 @@ class HangarOps {
 	 * Replay-safe via the cleared-lcvDocked idempotency (see loadOrRollLCVFrag):
 	 * once the rail link is cleared + persisted, a scrub re-loads an empty rail
 	 * and never re-enters, so the 2d10 is never re-rolled. */
-	public static function onLCVRailDestroyed($rail, BaseShip $carrier, TacGamedata $gamedata): bool{
+	public static function onLCVRailDestroyed(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata): bool{
 		if (empty($rail->isLCVRail)) return false;
 		if (!$rail->isDestroyed()) return false;
 		$lcvId = self::lcvDockedOn($rail);
@@ -3000,7 +3000,7 @@ class HangarOps {
 	 * bay that only sheds shuttles writes nothing. Once per loss: the evicted craft
 	 * leave the stash, so the next turn's check finds it within capacity.
 	 */
-	public static function evictCraftFromHangar(ShipSystem $hangar, $boxesToFree, TacGamedata $gamedata){
+	public static function evictCraftFromHangar(ShipSystem $hangar, int $boxesToFree, TacGamedata $gamedata): int{
 		if ($boxesToFree <= 0 || empty($hangar->hangarUsage)) return 0;
 		$carrier = $hangar->getUnit();
 		$lostParts = array();
@@ -3069,7 +3069,7 @@ class HangarOps {
 	 * MinesweepingShuttle (20), fighters at 1000 + pointCost so cheapest
 	 * fighters evict before expensive ones.
 	 */
-	public static function evictionPriorityFor($entry): int{
+	public static function evictionPriorityFor(array $entry): int{
 		$phpclass = $entry['phpclass'] ?? '';
 		if ($phpclass === '') return 0;
 		//if ($phpclass === 'MinesweepingShuttle') return 20;
@@ -3519,7 +3519,7 @@ class HangarOps {
 	 *      remaining-boxes rail (smallest sacrifice — e.g. a StrikeCarrier loses a
 	 *      3-box rail before a 6-box one).
 	 * Ties broken by encounter (collectRails) order for replay determinism. */
-	public static function pickRailToDestroy(array|ShipSystem|null $structure, BaseShip $ship){
+	public static function pickRailToDestroy(array|ShipSystem|null $structure, BaseShip $ship): ?ShipSystem{
 		$emptyTarget = null;  $emptyBoxes = PHP_INT_MAX;
 		$anyTarget   = null;  $anyBoxes   = PHP_INT_MAX;
 		foreach (self::collectRails($ship) as $rail){
@@ -3551,7 +3551,7 @@ class HangarOps {
 	 * and trims the host entry's occupancy, leaving survivors on intact bays as ONE
 	 * ship. Any own-entry stash that survives the shed is then cleared (its boxes are
 	 * gone); foreign-occupancy entries were trimmed in place on their host bay. */
-	public static function destroyEntireRail($rail, BaseShip $ship, TacGamedata $gamedata): void{
+	public static function destroyEntireRail(ShipSystem $rail, BaseShip $ship, TacGamedata $gamedata): void{
 		$remaining = (int)$rail->getRemainingHealth();
 		if ($remaining > 0){
 			$entry = new DamageEntry(-1, $ship->id, -1, $gamedata->turn, $rail->id, $remaining, 0, 0, -1, true, false, "Rail destroyed", "RailCrit");
@@ -3583,7 +3583,7 @@ class HangarOps {
 	 * rail's own hangarUsage of anything fully shed, so a replay scrub re-enters
 	 * with the boxes already gone → zero candidates → no double spawn (same
 	 * idempotency the old whole-rail clear relied on). */
-	public static function shedBoxesFromBay($rail, BaseShip $carrier, TacGamedata $gamedata): void{
+	public static function shedBoxesFromBay(ShipSystem $rail, BaseShip $carrier, TacGamedata $gamedata): void{
 		$railId = (int)$rail->id;
 		//PASS 1 — identify every entry holding boxes on this rail, keyed by a STABLE
 		//identity (host hangar id + dockedFlightId|phpclass|index) so the later trim
@@ -3654,7 +3654,7 @@ class HangarOps {
 	 *
 	 * Told in the combat log (bayLossLog), one entry per shed entry - each rolls its
 	 * own d20. */
-	private static function escapeShedCraft(BaseShip $carrier, $rail, $entry, $k, TacGamedata $gamedata): void{
+	private static function escapeShedCraft(BaseShip $carrier, ShipSystem $rail, $entry, $k, TacGamedata $gamedata): void{
 		$dockedId = isset($entry['dockedFlightId']) ? (int)$entry['dockedFlightId'] : 0;
 		$flight   = $dockedId > 0 ? $gamedata->getShipById($dockedId) : null;
 		$bayName  = (string)$rail->displayName;
@@ -3821,7 +3821,7 @@ class HangarOps {
 	 * -50 LaunchedThisTurn penalty (rule 3: a forced rail evac IS penalised next
 	 * turn, unlike a clean rail launch). Mirrors spawnLaunchedKFlight + the partial
 	 * launch state-copy, but applies escape (penalised) crits. Returns the new id. */
-	private static function spawnRailEscapeFlight(BaseShip $carrier, $rail, $entry, $sourceFlight, array $escapees, TacGamedata $gamedata){
+	private static function spawnRailEscapeFlight(BaseShip $carrier, ShipSystem $rail, $entry, $sourceFlight, array $escapees, TacGamedata $gamedata){
 		$phpclass = (string)($entry['phpclass'] ?? '');
 		$count = count($escapees);
 		if ($phpclass === '' || !class_exists($phpclass) || $count <= 0) return null;
@@ -3899,7 +3899,7 @@ class HangarOps {
 	 * Written ONLY from setCriticals (the live Fire Phase advance), never from a
 	 * player submission, so the Stage-15 POST-side-reconstruction clobber trap
 	 * doesn't apply. notekey_human kept <= 40 chars (tac_individual_notes column). */
-	private static function recordRailCritRoll(ShipSystem $rail, $roll, TacGamedata $gamedata): void{
+	private static function recordRailCritRoll(ShipSystem $rail, int|float $roll, TacGamedata $gamedata): void{
 		$ship = $rail->getUnit();
 		$shipId = $ship ? $ship->id : 0;
 		$payload = json_encode(array('roll' => (int)$roll, 'turn' => (int)$gamedata->turn));
@@ -4711,7 +4711,7 @@ class HangarOps {
 	/* Generates a name for a launched flight, e.g. "Aurora Flight 1".
 	 * Counts existing same-phpclass ships from the same slot to pick the suffix.
 	 */
-	public static function flightNameFor($phpclass, $carrier){
+	public static function flightNameFor(string $phpclass, BaseShip $carrier): string{
 		$base = $phpclass;
 		//Try to use the static blueprint's shipClass for a friendlier name
 		if (class_exists($phpclass)) {
@@ -8039,7 +8039,7 @@ class HangarOps {
 	 * ranking — the absolute number doesn't matter, just that a 60-PV
 	 * Thunderbolt ranks above a 0-PV auto-shuttle. We use the raw class
 	 * pointCost directly. */
-	private static function entryPointCostPerCraft($entry){
+	private static function entryPointCostPerCraft(array $entry){
 		$phpclass = (string)($entry['phpclass'] ?? '');
 		if ($phpclass === '' || !class_exists($phpclass)) return 0;
 		try {
@@ -8308,7 +8308,7 @@ class HangarOps {
 
 	/* Which docked craft a candidate is, for counting them in and out of the escape log: its
 	 * docked flight, or its class for an anonymous entry (no ship of its own to name). */
-	private static function escapeGroupKey($virtual): string{
+	private static function escapeGroupKey(array $virtual): string{
 		return ((int)$virtual['flightId'] > 0) ? 'f' . (int)$virtual['flightId'] : 'c' . $virtual['phpclass'];
 	}
 
@@ -8361,7 +8361,7 @@ class HangarOps {
 	 * carrier in one turn print as two entries. Every unit is a bare shiplink, coloured per reader by
 	 * the client. Written only from the live Fire Phase advance (setCriticals), whose
 	 * submitFireorders persists it. */
-	private static function bayLossLog(?BaseShip $carrier, string $opening, array $escapedParts, $lostParts, string $lostWith, int $roll, TacGamedata $gamedata): void{
+	private static function bayLossLog(?BaseShip $carrier, string $opening, array $escapedParts, array $lostParts, string $lostWith, int $roll, TacGamedata $gamedata): void{
 		$ram = $carrier->getSystemByName('RammingAttack');
 		if (!$ram) return;
 
@@ -8377,7 +8377,7 @@ class HangarOps {
 
 	/* "<flight> (n)" as the bay-loss log lists it: a bare shiplink, or the class name for an
 	 * anonymous entry (no ship of its own to name). */
-	private static function escapeLogPart($flight, $phpclass, $count, ?BaseShip $carrier): string{
+	private static function escapeLogPart($flight, string $phpclass, int $count, ?BaseShip $carrier): string{
 		$label = ($flight instanceof FighterFlight)
 			? '<span class="shiplink" data-id="' . (int)$flight->id . '">' . $flight->name . '</span>'
 			: self::flightNameFor($phpclass, $carrier);

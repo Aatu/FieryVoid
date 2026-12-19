@@ -154,7 +154,7 @@ class Hazards
 
     /* A drifting field: where it stands, the hexes its drift at the start of next turn would newly cover (each
        direction 25%), and every hex it may stand in next turn with the chance of it. */
-    private function addField($unit, $kind, OffsetCoordinate $hex, int $heading, int $facing, array $footprint): void
+    private function addField(BaseShip $unit, string $kind, OffsetCoordinate $hex, int $heading, int $facing, array $footprint): void
     {
         $now = array();
         foreach ($footprint as $h) $now[$h->q . ',' . $h->r] = true;
@@ -180,7 +180,7 @@ class Hazards
     /* The damage expected from drifting fields moving onto $unit where it ends: per field the chance it drifts into
        that hex, times what it does to a unit there - an asteroid d10 x speed (an Ancient's speed counts 2 less), a
        swarm its meteors - on the side facing where it comes from. */
-    private function overrun($unit, OffsetCoordinate $end, $speed)
+    private function overrun(BaseShip $unit, OffsetCoordinate $end, int $speed): int|float
     {
         $key = $end->q . ',' . $end->r;
         $damage = 0;

@@ -99,6 +99,8 @@ const ST_SKIP = [
     '*::testcritical' => [0, 2, 3], // BaseShip, array, int|float (ShipSystem::testCritical's)
     '*::applycooldown' => [0], // hand batch 30: TacGamedata as the typed siblings (called from fire(TacGamedata)); HvyGraviticBolt's ?TacGamedata (its fireDefensively(?TacGamedata) calls it)
     '*::whiledocked' => [0], // hand batch 30: BaseShip (HangarOps::serviceDockedFlights passes a FighterFlight, the only caller)
+    'hvygraviticbolt::getboostlevel' => [0], 'hvygraviticbolt::getcurdamage' => [0], 'nexusplasmachargethrust::getboostlevel' => [0], 'nexusplasmachargethrust::getextradicebyboostlevel' => [0], 'nexuschargedplasmagun::getboostlevel' => [0], 'nexuschargedplasmagun::getextradicebyboostlevel' => [0], 'nexusheavychargedplasmagun::getboostlevel' => [0], 'nexusheavychargedplasmagun::getextradicebyboostlevel' => [0], // hand batch 32: the private boost pairs (never ran): int|float|string|null turn as NexusPlasmaCharge's (callers pass setSystemDataWindow's int|float|null, TacGamedata::\$currentTurn (untyped), \$gamedata->turn, FireOrder::\$turn int|float|string|null); returns int|float (+= PowerManagementEntry::\$amount)
+    'boardingdecider::note' => [3], 'boardingdecider::blocked' => [3], 'boardingdecider::mission' => [3], 'boardingrules::blockedreason' => [3], // hand batch 32: ?int section / location (smoke evidence typed int; BoardingRules::attachSection returns ?int, note() is called with `(\$hostId !== null) ? null : ..`, and blockedReason / note handle null: smoke 0+48 TypeErrors in games 12, 26)
     '*::changefiringmode' => [0], // hand batch 31: int|string|null (evidence int only; --check's static rule sees int, null, string at weapon.php:838, where $this->changeFiringMode($this->firingMode) passes the property, whose declared defaults include mode names 'AoE' / 'Intercept' / 'Ballistic')
     'aiview::__construct' => [2], 'dbmanager::__construct' => 'all', 'chatmessage::__construct' => 'all', // hand batch 31: constructors from their new sites (README Batch 31)
     '*::getsystemarmourstandard' => 'all', // hand batch 30: dead (no caller, no base declaration); getSystemArmourBase's types, returns int (0)
@@ -585,6 +587,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$para
         if ($tk !== null && !isset($kinds[$tk]) && !($tk === 'int' && isset($kinds['float'])) && !($tk === 'numstr' && isset($kinds['string']))
             && !(isset($classes[strtolower($tk)]) && array_filter(array_keys($kinds), fn($k) => isset($classes[strtolower($k)]) && ($k === $tk || in_array(strtolower($k), ancestors($classes, strtolower($tk)), true))))) {
             $paramSkip['touch test passed another kind'] = ($paramSkip['touch test passed another kind'] ?? 0) + 1;
+            if ($vl = getenv('ST_TOUCH_VETO_LIST')) file_put_contents($vl, $classes[$lc]['name'] . '::' . $d['node']->name->toString() . "#p$i " . $d['file'] . ':' . $d['node']->getStartLine() . ' inferred ' . implode('|', array_keys($kinds)) . " touch $tk\n", FILE_APPEND); // batch 32: list the vetoes
             return false;
         }
     } else foreach ($d['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;

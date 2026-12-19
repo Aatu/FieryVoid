@@ -16,7 +16,7 @@ class Jammer extends ShipSystem implements SpecialAbility{
     }
     
     //args for Jammer ability are array("shooter", "target")
-    public function getSpecialAbilityValue(?array $args)
+    public function getSpecialAbilityValue(?array $args): int|float
     {
         if (!isset($args["shooter"]) || !isset($args["target"]))
             throw new InvalidArgumentException("Missing arguments for Jammer getSpecialAbilityValue");
@@ -1753,7 +1753,7 @@ class Engine extends ShipSystem implements SpecialAbility {
        from N+1 - the turn-N load is the one that resolved turn N, with the module working).
        forInfo criticals are display markers (Walker scans, EDF exposure counters, boarding status),
        not hits, so they do not count; every real critical does, one-turn ones included (D2). */
-    public function hasLostAdvEng($turn): bool{
+    public function hasLostAdvEng(int $turn): bool{
         if ($this->advEngLostNote) return true;
         foreach ($this->criticals as $crit){
             if (!$crit->forInfo && (int)$crit->turn < (int)$turn) return true;
@@ -4380,7 +4380,7 @@ class MagGraviticThruster extends Thruster{
 	protected array $possibleCriticals = array(20=>"HalfEfficiency");
 	
 	//Mag-Grav Thrusters are considerd Gravitic, complete with first crit ignored effect:
-	public function addCritical(?int $shipid, string $phpclass, TacGamedata $gamedata)
+	public function addCritical(?int $shipid, string $phpclass, TacGamedata $gamedata): Critical
     {
 	    //does GravThrusterCritIgnored exist? if yes, go ahead. If not, ignore critical and add GravThrusterCritIgnored instead.
 	    //should affect only HalfEfficiency crit!
@@ -13122,7 +13122,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	public int $BFCPpertype = 2;//No category can be more than 2!
 	public string $currClass = '';//for front end.
 	
-	public $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
+	public string|bool|array $allocatedBFCP = array('Fighter' => 0, 'MCV' => 0, 'Capital' => 0); //BFCP points allocated for given FC type
     
 	/* OFFICERS_PLAN.md Stage 26 - the FIRING-PHASE allocation: one point an Expert Software Engineer lets the player hold back from
 	   Initial Orders, or every point while a Computer Specialist is used (its own rules: "+1 point ... reshuffled to any desired values
@@ -13133,7 +13133,7 @@ class HyachComputer extends ShipSystem implements SpecialAbility{
 	protected bool $reshuffleBFCP = false;   //a Computer Specialist used this turn (HyachSpecialists) - every point may move in the Firing phase
 	protected ?array $firingBFCP = null;       //this turn's Firing-phase allocation as written, one FC type per point - or null, none written
 	protected ?array $firingRequested = null;  //POST-side: the Firing-phase allocation the client sent, for saveFirePhaseDeclaration
-	protected ?array $ioBFCP = null;           //Initial Orders' allocation, kept once a Firing-phase one has replaced it
+	protected string|bool|array|null $ioBFCP = null;           //Initial Orders' allocation, kept once a Firing-phase one has replaced it
 	protected bool $firingSettled = false;
 
     protected array $possibleCriticals = array(); //no available criticals - however damage to the computer will reduce BFCP available.
@@ -13354,7 +13354,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void
 
 	/* Stage 26 - what a viewer is shown: the allocation the shots use, or, to an opponent while the Firing phase it was made in is still open,
 	   Initial Orders' - fire orders stay hidden until they resolve, and where the points went would point at the targets. */
-	private function shownBFCP(): ?array{
+	private function shownBFCP(): string|bool|array|null{
 		if ($this->ioBFCP !== null && (int)TacGamedata::$currentPhase === 3 && !TacGamedata::$currentGameFinished && !$this->isRevealedToCurrentViewer()) {
 			return $this->ioBFCP;
 		}
@@ -14058,7 +14058,7 @@ class AdaptiveArmorController extends ShipSystem{
 	
 	public array $allocatedAA = array(); //AA points allocated for given damage type
 	public array $availableAA = array(); //AA points available for allocation for given damage type
-	public $currchangedAA = array(); //AA points allocated in front end
+	public string|bool|array $currchangedAA = array(); //AA points allocated in front end
 
 	public bool $pressignedReset = false; //New variable for Front End to reset pre-assigned to 0, so that they can be set on deployment turn - DK - May 2025
 	

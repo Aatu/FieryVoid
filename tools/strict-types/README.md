@@ -267,3 +267,16 @@ then apply runs to 0.
   (customEscalation.php: 15 params).
 - A made-up touch argument that a coercive file now converts (LadderRule's int 1 -> true) shows as a changed return,
   not a TypeError: accept it in accepted.json with the real caller's cast as the reason.
+
+## Batch 32: smoke games as evidence, ST_WHY, the touch-veto list
+
+- `FV_COLLECT_SMOKE=<n>` (collect.sh, optional): after the suites and ai-driver, plays smoke games
+  `FV_COLLECT_SMOKE_FIRST` (default 0) .. +n-1 on the instrumented copy (FV_SNAPSHOT_ROOT = the copy), at most 4 parallel
+  jobs (`FV_COLLECT_SMOKE_JOBS`), each with `FV_TYPEREC_HOLD` (default 20000); their dumps go to the same out dir, so
+  merge.php sums them with the suites'. Smoke games reach code the suites do not (every faction catalogue, map rules, the
+  CPU seat). They are real runtime evidence: they create types as well as check them. A game that dies loses only its
+  own dump; collect.sh prints the smoke report's last lines. The games stay in the local DB.
+- `ST_WHY=<id part>` (apply.php): prints every static call site / return joined into a member's evidence, with its
+  kinds (`ST_WHY=changefiringmode`): how a `--check` "seen" kind that no run produced is traced to its writer.
+- `ST_TOUCH_VETO_LIST=<file>` (apply.php): appends each param the touch-test veto kept untyped (inferred kinds, the touch
+  argument's kind).

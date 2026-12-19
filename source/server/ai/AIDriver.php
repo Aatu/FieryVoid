@@ -16,7 +16,7 @@ class AIDriver
     /* Let the bots of game $gameid play until none owes anything, the budget runs out, or the
        game stops. Returns the number of submissions accepted. Never throws: a bot's failure is
        logged and the request that carried it goes on. */
-    public static function run($gameid, $budgetSeconds = null): int
+    public static function run(int $gameid, ?int $budgetSeconds = null): int
     {
         if (!Features::reachable(AIConfig::FLAG)) return 0;
 
@@ -114,7 +114,7 @@ class AIDriver
         return apcu_fetch(self::pendingKey($gameid)) !== false;
     }
 
-    private static function setPending($gameid, bool $pending): void
+    private static function setPending(int $gameid, bool $pending): void
     {
         if (!function_exists('apcu_store')) return;
 
@@ -122,7 +122,7 @@ class AIDriver
         else apcu_delete(self::pendingKey($gameid));
     }
 
-    private static function pendingKey($gameid): string
+    private static function pendingKey(int $gameid): string
     {
         return Manager::getCachePrefix() . 'game_' . (int)$gameid . '_ai_pending';
     }
@@ -137,7 +137,7 @@ class AIDriver
        row and the slot rows alone - no ships loaded. TacticalAI::owes() is the authority, on the
        loaded game; a seat it turns away lands in $idle and is not offered again until the game
        moves. The tests are the ones TacGamedata::hasAlreadySubmitted and getMyActiveShips make. */
-    private static function nextOwing($db, array $game, array $seats, array $idle)
+    private static function nextOwing(DBManager $db, array $game, array $seats, array $idle): ?array
     {
         $phase = $game['phase'];
         $owners = ($phase == 2) ? array_flip($db->getShipOwners($game['activeship'])) : array();
@@ -164,7 +164,7 @@ class AIDriver
     /* Manager::advanceGameState, as the human path calls it after a submit. It catches an
        Exception itself and rethrows; an Error would leave its transaction open and the game's
        submit lock held, so both are closed here before the failure is passed up. */
-    private static function advance($db, $playerid, $gameid): void
+    private static function advance(DBManager $db, int $playerid, int $gameid): void
     {
         try {
             Manager::advanceGameState($playerid, $gameid);

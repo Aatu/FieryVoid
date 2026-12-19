@@ -99,7 +99,7 @@ class FleetPrice
     /* The whole slot's fleet -> its total, every unit's price (fleet-priced officers included) and every reason to refuse: each unit's
        problems, and "Fleet too expensive" when a capped slot ($slotPoints > 0; -1 or 0 = Unlimited) is exceeded. $preBattle: the units'
        sanitised pre-battle damage, by the same keys (unit() computes any missing). $desperate: unit()'s - the slot's team is covered. */
-    public static function fleet(array $ships, int $slotPoints, array $preBattle = array(), bool $desperate = false): array
+    public static function fleet(array $ships, ?int $slotPoints, array $preBattle = array(), bool $desperate = false): array
     {
         //an officer of the fleet's bought IN A SYSTEM (the Evangelist's placed twin, OFF_EVANP): the refit sanitiser keeps his row's [4]
         //as posted - only the fleet knows his price - so it is 0 while the fleet is priced (his price never feeds the Unlimited 5%) and
@@ -318,13 +318,13 @@ class FleetPrice
     }
 
     //officers.isQuartermasterPick: an AMMO_ row with a price on this hull, never Basic - any size
-    private static function isQuartermasterPick($id, $price): bool
+    private static function isQuartermasterPick(string $id, int|float $price): bool
     {
         return strpos($id, 'AMMO_') === 0 && $id !== 'AMMO_B' && $price > 0;
     }
 
     //lobbyEnhancements.isOrdnance: a flight's ballistic ordnance rows
-    private static function isOrdnance($id): bool
+    private static function isOrdnance(string $id): bool
     {
         return strpos($id, 'AMMO_') === 0 || strpos($id, 'MINE_') === 0;
     }
@@ -422,7 +422,7 @@ class FleetPrice
         return ($word === '') ? '?' : $word;
     }
 
-    private static function points($n): string
+    private static function points(int|float $n): string
     {
         return (floor($n) == $n) ? number_format($n) : number_format($n, 1);
     }

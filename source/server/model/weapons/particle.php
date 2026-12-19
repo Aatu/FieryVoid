@@ -2575,7 +2575,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         parent::__construct(0, 1, 0, $startArc, $endArc);
     }
 
-	private function getSpareThrust(BaseShip $ship, TacGamedata $gamedata): int{
+	private function getSpareThrust(BaseShip $ship, TacGamedata $gamedata): int|float{
 		$thrustUsed = 0;
 		
 		foreach($ship->movement as $shipMove){ //Update position and facing. Assume handled in order.			

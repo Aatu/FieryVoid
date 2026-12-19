@@ -42,7 +42,7 @@ class Mathlib{
         return $start->distanceTo($end);
     }
     
-    public static function getDistanceOfShipInHex(BaseShip $ship1, BaseShip $ship2){
+    public static function getDistanceOfShipInHex(BaseShip $ship1, BaseShip $ship2): int|float{
         $start = $ship1->getCoPos();
         $end = $ship2->getCoPos();
         
@@ -118,7 +118,7 @@ class Mathlib{
             return $angle * (180.0 / pi());
     }
     
-    public static function addToDirection(int|float $current, int|float $add): int|float{
+    public static function addToDirection(int|float|null $current, int|float $add): int|float{
         $ret = 0;
         if ($current + $add > 360){
             $ret =  0+($add-(360-$current));

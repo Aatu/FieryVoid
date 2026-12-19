@@ -9,12 +9,12 @@ class FighterFlight extends BaseShip
     public ?string $shipClass = null;
     public array $systems = array();
     public bool $agile = true;
-    public $turncost;
+    public int|float|null $turncost = null;
     public ?int $turndelay = null; 
     public int|float|null $turndelaycost = 0;
-    public $accelcost = 1;
-    public $rollcost = 1;
-    public $pivotcost = 1;
+    public int|float|null $accelcost = 1;
+    public int|float|null $rollcost = 1;
+    public int|float|null $pivotcost = 1;
     public int|float $currentturndelay = 0;
     public $iniative = "N/A";
     public int|float $iniativebonus = 0;
@@ -1021,7 +1021,7 @@ class SuperHeavyFighter extends FighterFlight
 
 class MicroSAT extends SuperHeavyFighter{
 	public bool $osat = true;
-	public $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
+	public int|float|null $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
     public int $jinkinglimit = 4; //they are actually allowed to jink!!! Can't imagine how (without being able to seriously accelerate away), but sure useful in game
 	
 	function __construct(int $id, int $userid, string $name, int $slot)
@@ -1034,7 +1034,7 @@ class MicroSAT extends SuperHeavyFighter{
 class MineClass extends SuperHeavyFighter{
 //    public $shipSizeClass = 1; //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
 	public bool $mine = true;
-	public $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
+	public int|float|null $accelcost = 100; //not supposed to actually move anywhere, may move/pivot normally
     public int $jinkinglimit = 0; //they cannot jink
 
     public function getFireControlIndex(): int

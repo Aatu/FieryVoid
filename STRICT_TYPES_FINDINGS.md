@@ -945,3 +945,50 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   contradictions: the 7 `changeFiringMode` declarations (`int|string|null`, seen also bool / array) and
   AIView::sustainRefuses p2 (`?int`, seen string). Not from this deletion: HEAD 1d57b5195 without it gives the same 8
   with the same evidence. Open for batch 32.
+
+## Batch 32: the --check contradictions, smoke games as evidence, the dead-code rescan
+
+- The 8 open `--check` contradictions (7 `changeFiringMode`, `AIView::sustainRefuses` p2). The evidence was int only; the
+  bool / array came from the static rule (new `ST_WHY=<id part>` lists the joined sites): three `FireOrder::$firingMode`
+  write sites it could not judge, joined through `$weapon->changeFiringMode($fire->firingMode)`. Three SITE_HINTS
+  (assign.php): TacGamedata::hideSystemFireOrders (`array_search`'s false is replaced in the `if` below it;
+  firingModes' keys are ints), Firing::getGateSignalBlock (`getGateMaxHold()` = `max(1, int)`), BaseShip::
+  remapChameleonFireOrders (`clampChameleonFiringMode` returns the order's own mode or 1: keep). With them the
+  `FireOrder` and weapon `$firingMode` families type `int|string|null` (129 properties: hand-candidates item 33, the
+  128-declaration family). Strip + re-apply widened sustainRefuses p2, LightningArray::isSingleShotMode,
+  MedLightningArrayFtr::craftRequired / getProfile p0 to `int|string|null` and Weapon::firedUsingMode's return.
+- Smoke games as type evidence: collect.sh `FV_COLLECT_SMOKE=<n>` (README batch 32). Collect with 24 games (0-23, 4
+  jobs, hold 20000): 13 min in all, no game died, container memory never under 4 GB free; 9,714 -> 10,005 functions
+  with evidence (+291), 65,093 write sites. The apply / strip loop then typed (net, by the counts): about 349 params,
+  68 returns, 26 properties. --check needed 4 strip rounds (static-rule widenings: getMinTurnDeployedSlot /
+  getMinTurnPlacedSlot nullable, FleetComposer::spent / Officers::rowPrice / the Enhancements officer prices
+  int|float, HyachComputer::$ioBFCP ...).
+- What the smoke types broke and the gates caught:
+  - touch: 9 made-up arguments now TypeErrors and 6 coerced (touchcheck): all checked against the real callers and
+    accepted in accepted.json ("batch 32 (smoke evidence)"); HangarOps::pickRailToDestroy's `ShipSystem` return was
+    wrong (it returns null when no rail is left; the caller checks): `?ShipSystem` by hand.
+  - the uninstrumented smoke round (0+48): 3 TypeErrors in games 12 and 26: BoardingDecider::note / blocked / mission
+    and BoardingRules::blockedReason took `int` section / location from smoke evidence, but attachSection returns ?int,
+    note() is called with `($hostId !== null) ? null : ..` and every body handles null: `?int` by hand (ST_SKIP). Tool
+    gap: the static rule counts only a CERTAIN null at a call site, so a ternary with a null arm does not widen a
+    parameter; evidence from a few games can then miss the null. Re-run 12 and 26: no TypeError.
+- Hand: the private boost pairs (hand-candidates C): HvyGraviticBolt, NexusPlasmaChargeThrust, NexusChargedPlasmaGun,
+  NexusHeavyChargedPlasmaGun `getBoostLevel` / `getExtraDicebyBoostlevel` / `getCurDamage` take `int|float|string|null
+  $turn` (as NexusPlasmaCharge's; FireOrder::$turn and TacGamedata::$currentTurn reach them), getBoostLevel returns
+  `int|float` (`+=` PowerManagementEntry::$amount): 8 params, 3 returns. The customNexus.php:8090 declaration is
+  inside a comment: left.
+- apply.php: `ST_TOUCH_VETO_LIST=<file>` lists the touch-vetoed params (the 46 not yet worked).
+- Dead-code rescan (tools/dead-code/scan.php on this tree, old evidence vs new): old = the first scan's (suites + 6 of
+  18 smoke games, 9,846 functions), new = /tmp/fvtypes32b (suites + 24 smoke games, 10,005). Tier 1 unchanged (2,022
+  items, 8,240 lines: commented-out code, kept by decision), tier 2 unchanged (2: DBManager::shouldBeInGameLobby,
+  Ammo::setAmount), tier 3 12 -> 11 (BoardingRules::callable ran in a smoke game). The smoke games confirm the list
+  rather than shrink it. Nothing deleted.
+- KNOWN_BUGS: NexusChargedPlasmaGun::getBoostLevel always 0 (its boost sum is commented out, the gun is boostable); the
+  intermittent validateExtendedTurn tripwire seen once in game 26.
+- Counts (`scripts/untyped-count.php --all`): untyped params 2,037 -> 1,676 (92.7% -> 94.0% typed, not mixed), missing
+  returns 569 -> 497 (93.2% -> 94.0% of those that can take one), untyped properties 641 -> 486 (95.2% -> 96.4%);
+  mixed unchanged (11 params, 19 returns); strict files 2,863 of 2,904 (unchanged).
+- Gates: five suites green (touch 2,252 targets, 104 with another error than recorded, all match), ai-driver 0 not ok,
+  `php -l` clean, `--check` 0 (static rule 0) against /tmp/fvtypes32b, touchcheck 0 over 1,810 of 1,856,
+  comments.php unchanged from HEAD (the 4 hand-edit entries), wire no new groups (3 / 12), static ship generation
+  (to /tmp) 92 files, no warnings; smoke 0+48 after the BoardingDecider fix: games 12 and 26 replayed clean.

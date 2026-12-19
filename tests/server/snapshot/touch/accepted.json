@@ -229,5 +229,95 @@
    "r": null
   },
   "why": "made-up int 1, coerced to bool; the only caller passes (bool); hand batch 31"
+ },
+ "ai/AIDriver.php AIDriver::advance": {
+  "entry": {
+   "e": "TypeError: AIDriver::advance(): Argument #1 ($db) must be of type DBManager, int given"
+  },
+  "why": "batch 32 (smoke evidence): made-up int $db; both callers (AIDriver::run) pass the DBManager"
+ },
+ "ai/AIView.php AIView::netShot": {
+  "entry": {
+   "e": "TypeError: AIView::netShot(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $target; the only caller (GravityNetDecider) passes a unit"
+ },
+ "ai/BoardingRules.php BoardingRules::captureChance": {
+  "entry": {
+   "e": "TypeError: BoardingRules::captureChance(): Argument #4 ($defenders) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $defenders; BoardingDecider passes the defender count"
+ },
+ "ai/BoardingRules.php BoardingRules::captureStep": {
+  "entry": {
+   "e": "TypeError: BoardingRules::captureStep(): Argument #6 ($defenders) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $defenders; the callers pass max(0, (int)..) or a computed int"
+ },
+ "ai/BoardingRules.php BoardingRules::pageOccupancy": {
+  "entry": {
+   "e": "TypeError: BoardingRules::pageOccupancy(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $target; the only caller passes the target unit"
+ },
+ "ai/FleetComposer.php FleetComposer::draw": {
+  "entry": {
+   "e": "TypeError: FleetComposer::draw(): Return value must be of type array, false returned"
+  },
+  "why": "batch 32 (smoke evidence): made-up empty $options (end([]) is false); every caller checks count(\\$options) first (the comment: not empty)"
+ },
+ "handlers/movement.php Movement::hasEngineShortedThisTurn": {
+  "entry": {
+   "e": "TypeError: Movement::hasEngineShortedThisTurn(): Argument #1 ($movement) must be of type array, MovementOrder given"
+  },
+  "why": "batch 32 (smoke evidence): made-up MovementOrder; the callers pass the movement / history arrays (as getJumpOutVortex)"
+ },
+ "model/DustZoneRule.php DustZoneRule::generateDustHexes": {
+  "entry": {
+   "e": "TypeError: DustZoneRule::generateDustHexes(): Argument #1 ($gamespace) must be of type array, string given"
+  },
+  "why": "batch 32 (smoke evidence): made-up string; the only caller passes parseDustGamespace()'s array"
+ },
+ "model/ships/terrain/MeteorSwarm.php MeteorSwarm::rollMeteorChart": {
+  "entry": {
+   "e": "TypeError: MeteorSwarm::rollMeteorChart(): Argument #1 ($shipSizeClass) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array; the caller passes the target's shipSizeClass"
+ },
+ "ai/AIView.php AIView::noise": {
+  "entry": {
+   "r": 0.15024362967610724
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $key, converted to a string by the coercive touch caller; the deciders pass 'flight|..' / 'move|..' strings"
+ },
+ "ai/BoardingRules.php BoardingRules::enhancement": {
+  "entry": {
+   "r": 0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the callers pass enhancement names ('ELITE_CREW', ...)"
+ },
+ "ai/BoardingRules.php BoardingRules::sabotageDamage": {
+  "entry": {
+   "r": 0.0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $ctx / $goesOn; the callers pass the context key string and true / false"
+ },
+ "ai/BoardingRules.php BoardingRules::sabotageStep": {
+  "entry": {
+   "r": 0.0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $ctx; the callers pass the context key string"
+ },
+ "model/ships/Officers.php Officers::quartermasterOfferPrice": {
+  "entry": {
+   "r": 0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the caller passes the officer id string from the offer list"
+ },
+ "model/ships/Officers.php Officers::quartermasterPair": {
+  "entry": {
+   "r": null
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the caller passes the officer id string from the offer list"
  }
 }

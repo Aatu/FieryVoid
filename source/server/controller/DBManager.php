@@ -273,7 +273,7 @@ class DBManager
 	   $enhvalue is the price the SERVER derived (D4) - the client's claim is discarded
 	   before this is ever called - and it is stored so a refund can be exact.
 	   $sysname is the D13 integrity check, verified against the rebuilt ship on load. */
-	public function submitSystemEnhancement(?int $gameid, $shipid, $systemid, $sysname, $enhid, $numbertaken, $enhname, $enhvalue): void
+	public function submitSystemEnhancement(?int $gameid, int $shipid, int $systemid, string $sysname, string $enhid, int $numbertaken, string $enhname, int $enhvalue): void
 	{
 		try{
 			$stmt = $this->connection->prepare(
@@ -1268,7 +1268,7 @@ class DBManager
        Order matters: the slot is CLAIMED first, by an UPDATE that only matches while it is still free,
        so of two players taking it at once exactly one wins - and only then are this player's slots on
        the other team given up, so a refused take never costs them the slot they had. */
-    public function takeSlot($userid, $gameid, $slotid)
+    public function takeSlot(int $userid, int $gameid, int $slotid)
     {
         $userid = (int)$userid;
         $gameid = (int)$gameid;
@@ -1370,7 +1370,7 @@ class DBManager
         }
     }
 
-    public function createSlots(?int $gameid, $input): void
+    public function createSlots(?int $gameid, array $input): void
     {
         $slots = array();
         if (is_array($input))
@@ -1519,7 +1519,7 @@ class DBManager
        public game. Written here and read back ONLY by getGameAccess - never by getTacGame.
        ⚠️ Needs db/createGameRedesign.sql applied first: naming a column that does not exist
        fails the whole INSERT, and with it every game creation. */
-    public function createGame($gamename, $background, $slots, $userid, $gamespace, $description, $rules = '{}', $scenario = null, $inServiceDate = null, $passwordHash = null): ?int
+    public function createGame(string $gamename, string $background, array $slots, int $userid, string $gamespace, string $description, string $rules = '{}', $scenario = null, $inServiceDate = null, $passwordHash = null): ?int
     {
         //Name the columns explicitly: a column-less INSERT ... VALUES breaks at
         //prepare() time with "Column count doesn't match value count" the moment
@@ -2994,7 +2994,7 @@ class DBManager
     */        
     /* tac_game.scenario as stored (JSON text) and tac_game.in_service_date, each null when unset,
        as array('scenario' => ..., 'inServiceDate' => ...). See Manager::getGameScenario. */
-    public function getGameScenario($gameid): array
+    public function getGameScenario(int $gameid): array
     {
         $scenario = null;
         $inServiceDate = null;
@@ -3144,7 +3144,7 @@ class DBManager
     }
 
 
-    public function getSlotById($slotid, $gameid): ?PlayerSlot
+    public function getSlotById(int $slotid, int $gameid): ?PlayerSlot
     {
         $slot = null;
 
@@ -5918,7 +5918,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
 
     /* The CPU seats of a game, keyed by slot: playerid, slot, team, lastturn, lastphase,
        surrendered, and `cpu` decoded to an array (level, personality, seed). */
-    public function getCpuSeats($gameid): array
+    public function getCpuSeats(int $gameid): array
     {
         $seats = array();
         $stmt = $this->connection->prepare(
@@ -5949,7 +5949,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //Mark slot $slot as a CPU seat ($cpuJson = its settings) or as a human one again (null).
-    public function setSlotCpu($gameid, $slot, string|bool|null $cpuJson): void
+    public function setSlotCpu(int $gameid, int $slot, string|bool|null $cpuJson): void
     {
         $stmt = $this->connection->prepare("UPDATE tac_playeringame SET cpu = ? WHERE gameid = ? AND slot = ?");
         if (!$stmt) throw new Exception("Prepare failed: " . $this->connection->error);
@@ -5976,7 +5976,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //The game's own row, light: no ships, no slots. Null when there is no such game.
-    public function getGameRowLight($gameid): ?array
+    public function getGameRowLight(int $gameid): ?array
     {
         $rows = $this->query("SELECT id, turn, phase, activeship, status, creator, rules FROM tac_game WHERE id = " . (int)$gameid);
         if (!$rows || count($rows) == 0) return null;
@@ -6014,19 +6014,19 @@ public function setLastTimeChatChecked($userid, $gameid): void
        A named lock rather than a row: it belongs to this CONNECTION, so a request that dies
        mid-run releases it by dying. The database name is part of the lock's name because named
        locks are server-wide and the live and test databases share one server. */
-    public function aiTryLock($gameid): bool
+    public function aiTryLock(int $gameid): bool
     {
         $rows = $this->query("SELECT GET_LOCK(CONCAT('fv_ai_', DATABASE(), '_', " . (int)$gameid . "), 0) AS got");
         return ($rows && count($rows) > 0 && (int)$rows[0]->got === 1);
     }
 
-    public function aiUnlock($gameid): void
+    public function aiUnlock(int $gameid): void
     {
         $this->query("SELECT RELEASE_LOCK(CONCAT('fv_ai_', DATABASE(), '_', " . (int)$gameid . ")) AS released");
     }
 
     //A bot's stored plan for this game (decoded), or an empty array.
-    public function getAiState($gameid, int $playerid)
+    public function getAiState(int $gameid, int $playerid): array
     {
         $stmt = $this->connection->prepare("SELECT turn, data FROM tac_ai_state WHERE gameid = ? AND playerid = ?");
         if (!$stmt) return array();
@@ -6044,7 +6044,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
         return $state;
     }
 
-    public function setAiState($gameid, int $playerid, $turn, array $state): void
+    public function setAiState(int $gameid, int $playerid, int|float $turn, array $state): void
     {
         $json = json_encode($state);
         $stmt = $this->connection->prepare(
@@ -6061,7 +6061,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
        that is an AI bug), 'fallback', 'decision', 'info'. Capped per game at $cap rows so a long
        game cannot grow the table without bound; a defect is still written past the cap, up to
        twice it, because it is the one kind somebody will come looking for. */
-    public function aiLog($gameid, int $playerid, $turn, $phase, string $kind, $message, int $cap = 2000): void
+    public function aiLog(int $gameid, int $playerid, int|float $turn, int $phase, string $kind, string $message, int $cap = 2000): void
     {
         $rows = $this->query("SELECT COUNT(*) AS n FROM tac_ai_log WHERE gameid = " . (int)$gameid);
         $count = ($rows && count($rows) > 0) ? (int)$rows[0]->n : 0;

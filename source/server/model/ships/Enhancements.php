@@ -2585,7 +2585,7 @@ class Enhancements{
 	          to-hit          +1 / -1        biggest Reactor    +2 / -2
 	          every Thruster  +1 / -1
 	      ⚠️ MIRROR PAIR with lobbyEnhancements.applyCrewStats (JS). */
-	   private static function applyCrewStats(BaseShip $ship, $step, $critMod): void{
+	   private static function applyCrewStats(BaseShip $ship, int $step, int $critMod): void{
 		   $ship->forwardDefense -= $step;
 		   $ship->sideDefense -= $step;
 		   $ship->iniativebonus += $step*5;
@@ -3355,7 +3355,7 @@ class Enhancements{
 		/*modifies data for stripForJSON method of fighter flight
 	     - for modifications that do require such additional modification (most do not! Essentially ship attributes do, system modifications do not or are handled separately)
 	   */
-	   private static function addFighterEnhancementsForJSON(BaseShip $ship, $strippedShip){
+	   private static function addFighterEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		   	foreach($ship->enhancementOptions as $entry){ //ID,readableName,numberTaken,limit,price,priceStep
 				$enhID = $entry[0];
 				$enhCount = $entry[2];
@@ -4071,7 +4071,7 @@ class Enhancements{
 
 	/* The server-side label table. enhname NEVER comes from the client tuple's index 1 - it is
 	   interpolated into SQL by the writers and shown in tooltips. */
-	public static function systemEnhancementLabel($enhID){
+	public static function systemEnhancementLabel(string $enhID): string{
 		return isset(self::$systemEnhancementRegistry[$enhID]['label'])
 			? self::$systemEnhancementRegistry[$enhID]['label']
 			: '';
@@ -4436,7 +4436,7 @@ class Enhancements{
 		return (int)max(4, ceil(self::sysEnhMaxDamage($system) * 0.25)) * self::sysEnhGuns($system);
 	}
 
-	private static function sysEnhApplyGSGT($ship, $system, $count): void{
+	private static function sysEnhApplyGSGT(BaseShip $ship, ShipSystem $system, int $count): void{
 		//never a mode whose fire control is fixed (Weapon::hasFixedFireControl: the Antimatter Shredder's Shredder mode keeps its 0/0/0)
 		if(!self::sysEnhFixedFireControl($system, $system->firingMode)) self::sysEnhBumpFireControl($system->fireControl, $count);
 		/* ⚠️ THE single most important trap in this feature (§2.2). Weapon::changeFiringMode
@@ -4456,7 +4456,7 @@ class Enhancements{
 	}
 
 	//a stored row is applied without re-checking eligibility (setSystemEnhancements), so a non-weapon is possible here
-	private static function sysEnhFixedFireControl($system, $mode): bool{
+	private static function sysEnhFixedFireControl(ShipSystem $system, int|string|null $mode): bool{
 		return ($system instanceof Weapon) && $system->hasFixedFireControl($mode);
 	}
 
@@ -4464,7 +4464,7 @@ class Enhancements{
 	   ⚠️ null means "cannot target this size class" and MUST stay null: `null + 1` is 1 in PHP,
 	   which would silently give a Piercing missile (fireControl [null,3,3]) a fighter-targeting
 	   capability it does not have. Guard with !== null, never with truthiness. */
-	private static function sysEnhBumpFireControl(&$fireControl, $count): void{
+	private static function sysEnhBumpFireControl(&$fireControl, int $count): void{
 		if(!is_array($fireControl)) return;
 		foreach($fireControl as $i => $fc){
 			if($fc === null) continue;
@@ -4536,7 +4536,7 @@ class Enhancements{
 
 	/* ShipSystem::getArmourBase returns $this->armour verbatim, so a += 1 works generically for
 	   every system including Structure blocks (IPSH_ESSAN already does exactly this). */
-	private static function sysEnhApplyHARM($ship, $system, $count): void{
+	private static function sysEnhApplyHARM(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->armour = (int)$system->armour + (int)$count;
 	}
 
@@ -4770,11 +4770,11 @@ class Enhancements{
 	}
 
 	//an officer's price is a share of the HULL (Officers::rowPrice), whichever weapon he sits in
-	private static function sysEnhPriceOfficerGUN(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerGUN(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_GUN');
 	}
 
-	private static function sysEnhPriceOfficerMWEW(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerMWEW(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_MWEW');
 	}
 
@@ -4783,7 +4783,7 @@ class Enhancements{
 		return Officers::mayHost($ship, $system, 'OFF_RELIP');
 	}
 
-	private static function sysEnhPriceOfficerRELIP(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerRELIP(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_RELIP');
 	}
 
@@ -4792,7 +4792,7 @@ class Enhancements{
 		return Officers::mayHost($ship, $system, 'OFF_TARG');
 	}
 
-	private static function sysEnhPriceOfficerTARG(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerTARG(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TARG');
 	}
 
@@ -4800,7 +4800,7 @@ class Enhancements{
 		return Officers::mayHost($ship, $system, 'OFF_TARG2');
 	}
 
-	private static function sysEnhPriceOfficerTARG2(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerTARG2(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TARG2');
 	}
 
@@ -4809,7 +4809,7 @@ class Enhancements{
 		return Officers::mayHost($ship, $system, 'OFF_TURR');
 	}
 
-	private static function sysEnhPriceOfficerTURR(BaseShip $ship, ShipSystem $system, int $level): int{
+	private static function sysEnhPriceOfficerTURR(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TURR');
 	}
 
@@ -4829,7 +4829,7 @@ class Enhancements{
 	   BaseShip::onConstructed BEFORE the per-system onConstructed loop. If it ran later the shield
 	   would absorb the bonus damage but not confer the bonus to-hit penalty - a half-working
 	   shield, which is worse than a broken one because nobody notices. */
-	private static function sysEnhApplyOutput($ship, $system, $count): void{
+	private static function sysEnhApplyOutput(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->output = (int)$system->output + (int)$count;
 	}
 
@@ -5087,7 +5087,7 @@ class Enhancements{
 	}
 
 	/* Points for buying $count levels: the sum of the per-level prices, NOT count x price. */
-	public static function systemEnhancementTotalPrice(BaseShip $ship, $system, $enhID, $count): int{
+	public static function systemEnhancementTotalPrice(BaseShip $ship, ShipSystem $system, string $enhID, int $count): int{
 		$total = 0;
 		for($i = 0; $i < (int)$count; $i++){
 			$total += self::systemEnhancementPrice($ship, $system, $enhID, $i);

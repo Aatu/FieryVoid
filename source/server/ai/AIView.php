@@ -103,7 +103,7 @@ class AIView
 
     /* A draw from the standard normal distribution, fixed by the seat's seed, the turn and $key - the same question gets
        the same answer, so a game replays exactly (plan 5.8). The global generators are left alone. */
-    public function noise($key): int|float
+    public function noise(string $key): int|float
     {
         $words = unpack('N2', hash('sha256', $this->seed . '|' . $this->turn . '|' . $key, true));
         $u1 = ($words[1] + 1) / 4294967297;
@@ -816,7 +816,7 @@ class AIView
        one click makes on the page (the Twin Array family's doMultipleFireOrders: one order, one shot, damage class 'Sweeping'), priced
        as shot() prices a volley: 'orders' 1, 'damage' one gun's share. Null where the page would make no such order, or for a weapon
        whose page split the bot has not ported (SPLIT_FAMILIES). The weapon is LEFT IN $mode; answers are remembered as shot()'s. */
-    public function splitShot($unit, Weapon $weapon, $target, $mode)
+    public function splitShot(BaseShip $unit, Weapon $weapon, BaseShip $target, int $mode): array
     {
         $key = 'split:' . $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id;
         if (!array_key_exists($key, $this->shots)) {
@@ -1115,7 +1115,7 @@ class AIView
        page would make no order; else array('chance' => percent, 'distance' => hexes). The chance is the engine's own (GravityNet::
        calculateHitBase: -15 at a gravitic or Ancient unit, a friend too; at a friend the bot holds no lock on, the no-lock penalty). Why
        it is null: why() is not kept for it - $this->refusal holds the last reason (netWhy()). */
-    public function netShot($unit, Weapon $net, $target, bool $allies = false)
+    public function netShot(BaseShip $unit, Weapon $net, BaseShip $target, bool $allies = false): ?array
     {
         $this->refusal = null;
         if ((int)$this->gamedata->phase !== 5 || !($net instanceof GravityNet) || $net->ballistic) return $this->refuse('mode');
@@ -1178,7 +1178,7 @@ class AIView
 
     /* How far this turn's roll lets the net move a unit: its Move Distance (the d6 the server rolls for each net in the Movement phase -
        GravityNet::generateIndividualNotes - and shows from Pre-Firing on: onIndividualNotesLoaded). 0 when there is none this turn. */
-    public function netReach(Weapon $net)
+    public function netReach(Weapon $net): int
     {
         return is_numeric($net->moveDistance) ? max(0, (int)$net->moveDistance) : 0;
     }
@@ -2639,7 +2639,7 @@ class AIView
        still whole) x, for each gun and shot: the first's chance p of a hit, then a second that hits by itself and meets no armour on the
        structure the first pierced and no shield (damagePerHit's $follow), plus 1 - p of a miss, then the same shot again (its chance,
        its hit). The first shot's interception is FireDecider's to take off (it scales this as it scales the shot). */
-    private function followUp(Weapon $weapon, BaseShip $unit, BaseShip $target, array $shot, int|float $distance)
+    private function followUp(Weapon $weapon, BaseShip $unit, BaseShip $target, array $shot, int|float $distance): int|float
     {
         $p = max(0, min(100, (int)$shot['chance'])) / 100;
         $auto = $this->damagePerHit($weapon, $unit, $target, $shot['hitLoc'], $distance, null, true);

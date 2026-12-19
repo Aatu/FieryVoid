@@ -36,7 +36,7 @@ class Debug
      * Log an exception or error
      * @param Throwable|Exception $e
      */
-    public static function error($e)
+    public static function error(Exception $e): string
     {
         if (!$e instanceof Throwable && !$e instanceof Exception) {
             return self::log("Debug::error called with non-exception: " . var_export($e, true));
@@ -111,7 +111,7 @@ class Debug
      * rule. A game rule is a plain `throw new Exception('...')`, and that text still reaches
      * the player verbatim.
      */
-    public static function clientMessage($e)
+    public static function clientMessage(Exception $e): string
     {
         // Both branches memoise in error(): this is the id the catch site already logged under, if it did.
         if (self::isDatabaseError($e)) {
@@ -130,7 +130,7 @@ class Debug
         set_error_handler in global.php / Manager.php / ChatManager.php / HelpManager.php turned into an
         exception - nothing else in the codebase makes one) or an Error (TypeError, ArgumentCountError,
         DivisionByZeroError, ...). Asked AFTER isDatabaseError, so a mysqli warning keeps its own wording. */
-    public static function isInternalError($e): bool
+    public static function isInternalError(Exception $e): bool
     {
         return $e instanceof ErrorException || $e instanceof Error;
     }
@@ -159,7 +159,7 @@ class Debug
     }
 
     /** See clientMessage(). */
-    public static function isDatabaseError($e): bool
+    public static function isDatabaseError(Exception $e): bool
     {
         if ($e instanceof mysqli_sql_exception) {
             return true;
@@ -170,7 +170,7 @@ class Debug
         return stripos($msg, 'mysqli') === 0 || strpos($msg, 'DBManager:') === 0;
     }
 
-    private static function doLog($msg)
+    private static function doLog(string $msg)
     {
         try {
             $date = date('Y-m-d H:i:s');

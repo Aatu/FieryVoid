@@ -170,7 +170,7 @@ class GravityNetDecider
 
     /* The units a net might move: the enemies - and with $allies (Hard's 'netAllies') the friendly ones (friends()) - not mines, not
        Enormous; nearest to the nets first (a budget cut leaves the farthest unpriced). */
-    private static function targets(AIView $view, array $nets, $allies = false): array
+    private static function targets(AIView $view, array $nets, bool $allies = false): array
     {
         $list = array();
         foreach (array_merge($view->enemies(), $allies ? self::friends($view) : array()) as $unit) {
@@ -197,7 +197,7 @@ class GravityNetDecider
     }
 
     //GravityNet::beforeDamage's size rule: the net's ship Enormous, or the unit no bigger than it (a flight always).
-    private static function moves($shooter, $target): bool
+    private static function moves(BaseShip $shooter, BaseShip $target): bool
     {
         if (!empty($shooter->Enormous)) return true;
         if (!empty($target->Enormous)) return false;
@@ -225,7 +225,7 @@ class GravityNetDecider
        enemy index => expected damage; a line of fire blocked = 0). With $allies also every enemy gun at every friendly unit ('incoming':
        enemy index => gun index => own index) and each friendly unit's health from each enemy's side ('health': enemy index => own index) -
        what netting a friend changes. (W10: GraviticShifterDecider prices on the same board.) */
-    public static function board(AIView $view, $allies = false): array
+    public static function board(AIView $view, bool $allies = false): array
     {
         $own = array();
         foreach ($allies ? self::friends($view) : $view->myUnits() as $unit) {
@@ -280,7 +280,7 @@ class GravityNetDecider
     }
 
     //What guns of a kind should do to $target where both stand now: the arc, the line of fire, the engine's hit formula (estimate).
-    private static function fire(AIView $view, $shooter, array $gun, $target)
+    private static function fire(AIView $view, BaseShip $shooter, array $gun, BaseShip $target): int|float
     {
         if (!$gun['weapon']->ignoresLoS && !$view->clearLine($shooter, $target)) return 0.0;
         return (float)$view->estimate($shooter, $gun['weapon'], $target, true) * $gun['count'];
@@ -401,7 +401,7 @@ class GravityNetDecider
     /* Unit id => net id => its system row: the two orders the page's two clicks make - GravityNet.doMultipleFireOrders (at the unit, one
        shot, 'gravitic', the note 'Split') and doMultipleHexFireOrders (at no unit, the hex in x / y, the net's shots, 'gravNetMoveHex', the
        note 'split'), both 'prefiring', in the net's S mode (1). */
-    public static function systems(array $plan, $turn): array
+    public static function systems(array $plan, ?int $turn): array
     {
         $out = array();
         foreach ($plan as $row) {
