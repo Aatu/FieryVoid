@@ -1,24 +1,26 @@
-# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31 - marked DONE)
+# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19 - marked DONE)
 
-## Next (after batch 29): start here
-Batch 29 did the old A-E (guarded constructor forwards, interception, shields, onDamagedSystem, ammoExplosion /
-getPrice / calculateHitBase) and `ctor-forward.php --methods`. Params left 2,363 (91.6%), returns 591, properties 667.
-The rest is a long tail: no family above ~35 params. Write family types with an AST tool, not a regex (batch 29's regex
-script also typed 6 signatures inside `/* */` blocks).
-- A. Constructors, ~208 params in 63 declarations: sort by why ctor-forward skips them (print a reason per param: other
-  writes, no top-level parent call, untyped parent position, a parentless class). The 27 parentless (rules,
-  ChatMessage, DBManager): read their `new` sites.
-- B. `getSpecialAbilityValue($args)` (35 params, 35 decls): batch 27 reverted (--check joins string ability names from
-  unresolved receivers). Needs certain receivers at the ~12 `$ship->getSpecialAbilityValue('Jammer', ...)` sites or a
-  check exemption for this family.
-- C. `getSystemArmourStandard` (4 decls, 20 p; matter.php 403 / 483 / 802, customNexus 4955: find the caller, likely
-  Weapon::getSystemArmourBase's types), `setSystemDataWindow` (18 decls), `setCritical` / `AOEdamage` (6 each),
-  `onConstructed` (3), `createLoiteringMine` (3).
-- D. The never-ran handlers with 2-4 declarations: `checkForCollisions` / `getTempBearing` (4), `getOverkillSystem`,
-  `createGame`, `saveOrders`, `submitChatMessage`, `changePassword`, `removePowerEntriesForTurn` (2-3 each): read the
-  one caller each.
-- E. `fireDefensively($gamedata, $interceptedWeapon)` #1 (16, item 23). Properties (667): hand-candidates 33-37 below (`$firingMode`, `$boostEfficiency`, `$output`, `$amount`,
-  `$overloadturns` / `$overloadshots`).
+## Next (after batch 30): start here
+Batch 30 put back 29 commented-out signatures (comments.php), added the AST family tools (consensus.php,
+passthrough.php, familytype.php, ctor-why.php, landscape.php) and the call-site unknown-receiver / private rules, and
+did B (getSpecialAbilityValue ?array), C's getSystemArmourStandard (dead), applyCooldown, whileDocked. Counts in
+STRICT_TYPES_FINDINGS.md batch 30. Untyped params are a long tail of singletons now (landscape.php: no name/position
+above 15); the tools are what scales.
+- A. Return pass-through tool (`return $this->x(..)` / `return f(..)` of a certain typed callee, the returns analogue
+  of passthrough.php; check the override rule as retPlan does) and a property tool (a property written only from typed
+  params / certain values: what the static rule already knows, but for families with no evidence).
+- B. Constructors (ctor-why.php): 27 parentless (DBManager 6, ChatMessage 6: `new` sites DBManager.php:5793 and the
+  connection setup; the rules' `new X(...)` sites), 27 in coercive files (customEscalation.php: fix its
+  `json_encode("..", true)` call first, KNOWN_BUGS; the `_old` / misnamed ship files), 16 not forwarded plainly
+  (MultiBombRack / MultiDefenseLauncher `$launcherType, $base`, `$nrOfShots` of BSGHypergun / NexusMauler, ...: read
+  each body).
+- C. `changeFiringMode($newMode)` (7, all untyped: AIView passes `(int)`, the client's posted mode elsewhere; read
+  Weapon::changeFiringMode and DBManager / Manager callers), `getBoostLevel` / `getExtraDiceByBoostLevel` `$turn`,
+  `getDamageMod` #0, `createLoiteringMine`, `checkStealthNextPhase`, `removePowerEntriesForTurn`, the DBManager /
+  Manager handler pairs (`saveOrders`, `submitChatMessage`, `changePassword`, ...: read the one caller each).
+- D. `fireDefensively($gamedata, $interceptedWeapon)` (16, item 23), the never-ran handlers (`checkForCollisions`,
+  `getTempBearing`, `getOverkillSystem`, `createGame`).
+- E. Properties (648): items 33-37 below (`$firingMode`, `$boostEfficiency`, `$output`, `$amount`, overload turns/shots).
 
 The 40 places where one hand decision would type the most of what the tooling cannot reach. Counts: declarations of the
 family left untyped (U) and of those, how many never ran (NR). "Family" = every override / redeclaration of the name.
@@ -47,7 +49,7 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 13. `getTurnsloaded` / `getDamageMod` returns, U 4+4 - source/server/model/weapons/weapon.php:931, 3358 (Weapon).
 14. DONE (batch 29) `doesProtectFromDamage` return, U 4 / NR 3 - source/server/model/weapons/customTrek.php:1228 (TrekShieldProjection);
     batch 26 stripped its `$p3` int (FighterFlight.php:893 / ShipClasses.php:3151 may pass a float).
-15. `getSystemArmourStandard` return, U 3 / NR 3 - source/server/model/weapons/matter.php:403 (PairedGatlingGun) - `return 0` with
+15. DONE (batch 30: dead, getSystemArmourBase's types, int) `getSystemArmourStandard` return, U 3 / NR 3 - source/server/model/weapons/matter.php:403 (PairedGatlingGun) - `return 0` with
     untyped siblings.
 16. `getOutputOnTurn` return, U 3 / NR 3 - source/server/model/systems/baseSystems.php:12568 (NexusLCVController).
 
@@ -56,7 +58,7 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
     callers pass null in previews?): `?FireOrder` would type 721 params in one decision - the single largest win.
 18. DONE (batch 27) `setAmmo($firingMode, $amount)`, U 42+42 / NR 38 - source/server/model/weapons/missile.php:120. Both int (DB int
     columns, JSON ints; batch 26 SITE_HINTS already rely on `$amount` int).
-19. TRIED, reverted (batch 27: --check joins string ability names from unresolved receivers) `getSpecialAbilityValue($args)`, U 35 / NR 34 - source/server/model/weapons/gravitic.php:925. Always an array: `array`.
+19. DONE (batch 30: ?array; the call-site unknown-receiver rule keeps BaseShip's string ability names out) `getSpecialAbilityValue($args)`, U 35 / NR 34 - source/server/model/weapons/gravitic.php:925. Always an array: `array`.
 20. DONE (batch 27) `fire($gamedata, $fireOrder)`, U 26+26 / NR 26 - source/server/model/weapons/customEscalation.php:845 (EWHETLaser).
     The other `fire` overrides are `TacGamedata $gamedata, FireOrder $fireOrder` already; these 26 just never ran.
 21. DONE (batch 27) `getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon)`, U 23x5 / NR 16 - source/server/model/weapons/defensive.php:50.

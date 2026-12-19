@@ -97,6 +97,9 @@ const ST_SKIP = [
     // returns by hand (not on ST_SKIP: apply never rewrites a written return): getDefensive*Mod / getInterceptionMod /
     // rollPulses / getExtraPulses / calculateRangePenalty int|float, getPulses int|float (Pulse tree int|float|null), testCritical array
     '*::testcritical' => [0, 2, 3], // BaseShip, array, int|float (ShipSystem::testCritical's)
+    '*::applycooldown' => [0], // hand batch 30: TacGamedata as the typed siblings (called from fire(TacGamedata)); HvyGraviticBolt's ?TacGamedata (its fireDefensively(?TacGamedata) calls it)
+    '*::whiledocked' => [0], // hand batch 30: BaseShip (HangarOps::serviceDockedFlights passes a FighterFlight, the only caller)
+    '*::getsystemarmourstandard' => 'all', // hand batch 30: dead (no caller, no base declaration); getSystemArmourBase's types, returns int (0)
     '*::getspecialabilityvalue' => [0], // hand batch 30: ?array on the SpecialAbility family's $args (BaseShip::getSpecialAbilityValue passes
         // its ?array $args = null, the only caller; the bodies read ['shooter'] / ['target'] or ignore it); BaseShip's own #0 is the string ability
     '*::getinterceptionmod' => [1], // FireOrder (Weapon's; Firing passes the intercepted order)

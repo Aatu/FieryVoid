@@ -818,3 +818,50 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   `$roll` became int|float: Dice::d returns int|float), touchcheck 0 over 1,869 of 1,892, wire test no new groups, static
   ship generation (to /tmp) 92 files, no warnings. Smoke 999100+48: 0 typing errors (37 active, 3 finished, 8 lobby).
 - Next: hand-candidates.md "Next" A-E (batch 30).
+
+## Batch 30: AST family tools, commented-out signatures put back, getSpecialAbilityValue (measured)
+
+- Evidence re-collected once (/tmp/fvtypes30; 9,714 functions, 11,763 properties, 64,885 write sites, as batch 29).
+  Fresh evidence contradicted two older types (not this batch's): `HangarOps::boxesPerCraftForClass` gets a null class
+  name (HangarOps.php:6299; its `!is_string` guard returns 1) and `KirishiacOrbital::getOrbitalWeapon` returns null:
+  stripped and re-applied as `?string` / `?ShipSystem`.
+- Batch 29's regex family script typed 6 signatures in `/* */` blocks, and batch 27's `getDamage` script 23 more in
+  comments (`?FireOrder` in commented-out getDamage lines). tools/strict-types/comments.php compares every comment
+  token with tools/strict-types/base and put the 29 back (`--fix`); 0 INS left. Comments are not counted by
+  untyped-count, so no count changed. All family tools are AST-based now (README "Batch 30").
+
+  | # | decision / tool | direct | min |
+  |---|-----------------|-------:|----:|
+  | 1 | comments.php: the comment guard; 29 commented-out signatures put back | 0 | 6 |
+  | 2 | consensus.php: untyped override params whose whole family agrees (every ancestor declaration typed, one type on every typed declaration, never written, no type-sensitive scalar use) | 34 p | 7 |
+  | 3 | passthrough.php: params passed to a certain typed callee in a call that always runs (strict files; never written; LSP checks); round 2 follows calls in unconditional parts of the statements (ptCalls) | 117 p | 9 |
+  | 4 | `getSpecialAbilityValue` (SpecialAbility family): `?array $args` (BaseShip::getSpecialAbilityValue passes its `?array $args = null`, the only caller). --check had joined BaseShip's string ability names into the family from unknown receivers: new call-site unknown-receiver rule (a site's sure kinds join a same-named method only when they share a kind group with its evidence; ST_NO_UR_CALL) | 35 p | 6 |
+  | 5 | private methods are not reached through unknown receivers (ST_NO_PRIV): `$target->getHitSection(..)` had blocked ProximityMine's private getHitSection, typed by passthrough | 0 (gate) | 3 |
+  | 6 | familytype.php (hand family typing on the AST): `applyCooldown` TacGamedata (HvyGraviticBolt ?TacGamedata: its fireDefensively(?TacGamedata) calls it), `whileDocked` BaseShip (HangarOps passes a FighterFlight), `getSystemArmourStandard` dead (no caller): getSystemArmourBase's types, `: int` | 24 p, 3 r | 6 |
+  | 7 | ctor-why.php (diagnostic), landscape.php (untyped params by name / position) | tool | 3 |
+  |   | apply knock-on | 4 p, 1 r, 19 props | |
+  |   | total | 214 p, 4 r, 19 props | 40 |
+
+- 3: the argument is behaviour: in a strict file, a value that got past that call already met the callee's type, so
+  typing the param moves the same TypeError a few lines earlier; a coercive outer caller's convertible scalar is now
+  converted at the boundary instead of failing at the callee. `float` without `int` is skipped (an int would be
+  converted earlier). 79 + 38 (ptCalls) params; AI helpers, Officers, HangarOps, Manager::submitShipsForPlayer.
+- Touch: 6 accepted (TrekShieldProjection(Kelly)::setCritical made-up null Critical; the three dead
+  getSystemArmourStandard made-up array; Movement::getJumpOutVortex's same TypeError now at entry).
+- Counts: params 2,363 -> 2,149 untyped (91.6% -> 92.3% typed), returns 591 -> 587 (95.1% of all; 92.9% -> 93.0% of
+  those that can take one), properties 667 -> 648 (95.3% -> 95.4%). Mixed unchanged (5 / 19 / 0).
+- Bugs added to KNOWN_BUGS.md: the dead getSystemArmourStandard overrides (matter.php:403, 483, customNexus.php:4955),
+  boxesPerCraftForClass's null class name / getOrbitalWeapon's null.
+- What is left (apply's skip reasons for the params with no evidence): uncertain argument 1,340, named in a string
+  literal 226, called outside source/server 211, no call site 94, constructors / magic 65, touch veto 46, unresolved
+  site 25. Constructors (ctor-why): 27 parentless, 27 in coercive files, 16 not forwarded plainly, 4 other.
+- Untypable by an honest union under 4 members (left): `getSpecialAbilityValue` returns (5), `ShipSystem::$firingMode`
+  (128), `$output` (20), `$outputDisplay` (6), Weapon::calculateHitBase's return.
+- Gates: five suites green (touch: 79 targets throw another error than recorded, 73 before plus the 6 accepted
+  made-up-argument TypeErrors; all match), ai-driver 0 not ok, `php -l` clean, `--check` 0 (static rule 0), touchcheck
+  0 over 1,864 of 1,892, comments.php 0 INS, wire test no new groups, static ship generation (to /tmp) 92 files, no
+  warnings. Smoke 999200+48: 0 typing errors (42 active, 6 lobby).
+- Ceiling: honest unions can reach roughly 96-97% of params without `mixed`; the rest is code with no caller or no
+  certain caller (never-run handlers, dead overrides, request data, callbacks named in strings) where a type is a guess,
+  plus the few genuinely mixed members (ability values, firingMode / output). 100% only counting `mixed` there.
+- Next: hand-candidates.md "Next" A-E (batch 31): a return pass-through tool and a property tool first.

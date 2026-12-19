@@ -3609,7 +3609,7 @@ full Advanced Armor effects (by rules) for reference:
 	 * value EXCLUDES the EXT_AMMO bonus because setEnhancementsShip re-adds it
 	 * on every load, exactly as fire() persists it. No carrier ammo cost in
 	 * this first pass (matter-weapon rounds are free to replace). */
-	public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){
+	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){
 		if ((int)$this->reloadable <= 0) return;
 		if (!isset($this->ammunition)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;

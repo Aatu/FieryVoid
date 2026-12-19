@@ -539,7 +539,7 @@ public function setParentFighter(ShipSystem $fighter): void {
      * (gated on $reloadable). $carrier/$hangar give the rearm context for
      * future rules (e.g. carrier-owned replacement ammo).
      */
-    public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){ }
+    public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){ }
 	
 	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata){
 	    	    

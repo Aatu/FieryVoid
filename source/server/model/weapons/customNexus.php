@@ -1673,7 +1673,7 @@ class NexusPlasmaChargeThrust extends Weapon {
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown($gamedata): void{
+	protected function applyCooldown(TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){
@@ -4952,7 +4952,7 @@ class NexusMatterGun extends Matter{
         }
 
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
+        public function getSystemArmourStandard(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{
             return 0; //Matter ignores armor!
         }
 
@@ -6818,7 +6818,7 @@ class NexusChargedPlasmaGun extends Plasma{
             return $add;
         }
 
-	protected function applyCooldown($gamedata): void{
+	protected function applyCooldown(TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){
@@ -6979,7 +6979,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
             return $add;
         }
 
-	protected function applyCooldown($gamedata): void{
+	protected function applyCooldown(TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){

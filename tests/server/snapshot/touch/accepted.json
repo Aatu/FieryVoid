@@ -175,5 +175,23 @@
    "e": "TypeError: TrekShieldProjectionKelly::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
   },
   "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/matter.php PairedGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: PairedGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/matter.php LtGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LtGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/customNexus.php LightGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LightGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
  }
 }

@@ -18238,7 +18238,7 @@ public function onIndividualNotesLoaded(TacGamedata $gamedata): void {
 	 * persisted by the standard Hangar::generateIndividualNotes change-detection.
 	 * The launch-replay timeline shows neither (the rearm is silent on the carrier
 	 * side); the next turn-load reconstructs the magazine's state from the notes. */
-	public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
+	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		if (!isset($flight->enhancementOptions) || !is_array($flight->enhancementOptions)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;

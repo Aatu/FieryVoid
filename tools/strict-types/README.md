@@ -221,3 +221,33 @@ files (line numbers kept). Strict files that the evidence now contradicts are li
   source; of the built-ins only JsonSerializable is known, any other built-in interface skips), for magic methods, and
   when a descendant override already has a typed param there that does not take every member of the new type (PHP checks
   a signature against the nearest ancestor's, so an untyped middle class could have allowed a narrower one below it).
+
+## Batch 30: AST family tools, the comment guard, call-site unknown receivers
+
+All family tools work on the parsed AST (nikic/php-parser), never a regex: commented-out code is never typed. Each
+prints what it typed (`--list <file>` writes it), takes `--dry`, has an off switch, and must leave `--check` 0 and
+touchcheck 0. Run them in the re-apply loop (after a strip): passthrough, consensus, ctor-forward (`--methods`),
+then apply runs to 0.
+- `comments.php [--fix]`: the conversion must never edit a comment. Aligns each file's comment tokens with
+  tools/strict-types/base by index; INS = a type written into commented-out code (`--fix` puts the base text back),
+  OTHER / COUNT = hand edits to read. Batches 27 and 29 had typed 29 commented-out signatures; put back.
+- `consensus.php` (ST_NO_CONSENSUS=1 off): an untyped override param whose family (the subtree of the topmost declaring
+  ancestor) has exactly one type T on every typed declaration at that position, every ancestor declaration typed, no
+  interface declaring the method, no duplicated class name, the param never written, a fitting default, and for a T with
+  a scalar member no type-sensitive use in the body (`===`, concatenation / interpolation / echo, is_*(), json_encode,
+  match, instanceof ...). The batch-28 rollPulses rule, general.
+- `passthrough.php` (ST_NO_PASSTHROUGH=1 off): ctor-forward generalised. In a strict file, a param passed as the plain
+  variable to a certain callee (own function, `new X`, `X::m()`, `parent::m()`, `$this->m()` / `self::` / `static::`
+  when every override below has the same type there) in a call that always runs when the body gets that far (ptCalls:
+  unconditional parts of the top-level statements before anything that can leave the body; not behind && / || / ?? /
+  ?:, match arms, closures, nullsafe chains) takes that position's type. Never written; no bare float; method LSP checks
+  as ctor-forward's. A value that got past that call before already met the type in a strict call.
+- `familytype.php <repo> <method> <pos|r> <type> [--only A,B] [--except A,B] [--dry]`: hand family typing, every
+  untyped declaration of the method (classes, interfaces, traits). Put the decision on ST_SKIP with its reason.
+- `ctor-why.php [--list]`: why each untyped constructor param is left (parentless, coercive file, no parent call, not
+  forwarded, written, parent untyped). `landscape.php [N]`: untyped params by method name / position with the typed
+  declarations of the same name.
+- apply.php / assign.php: a call site on an unknown receiver (`$x->m(..)` fanned out by name) joins a same-named
+  method's evidence only when its sure kinds share a kind group with what that method was seen to receive there
+  (ST_NO_UR_CALL=1 off; batch 22's rule for writes, now for calls), and never reaches a private method of another
+  class (ST_NO_PRIV=1 off).

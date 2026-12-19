@@ -49,6 +49,13 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 - **86 `getDamage` switches** fell off the end for unhandled modes (an implicit null, read as no damage); now an
   explicit `return null;`, same value. The gameplay items above are the ones seen in play. (batch 27)
 
+- **PairedGatlingGun / LtGatlingGun** (matter.php:403, 483) and **LightGatlingGun** (customNexus.php:4955) define `getSystemArmourStandard()`
+  (`return 0`, "Matter ignores armor"), which nothing calls: Weapon has no such hook. Harmless: Matter armour is
+  ignored through `weaponClass = 'Matter'` (weapon.php:3524), as matter.php:18 says. Dead code. (batch 30)
+- **HangarOps::boxesPerCraftForClass** (HangarOps.php:2697) is called with a null class name (HangarOps.php:6299); its
+  `!is_string` guard returns 1 box. **KirishiacOrbital::getOrbitalWeapon** (baseSystems.php:11726) returns null when
+  no weapon is paired: callers must check. Both are handled or harmless today; seen in fresh evidence. (batch 30)
+
 ## Misnamed or leftover files
 - sabreFtr.php declares ValkyrieFtr, layoutTest.php declares VelraxSivrinGunship, lacannaReev.php declares
   LacannaReeva, plus 7 `_old` copies. (batch 9)

@@ -500,7 +500,7 @@ class FighterMissileRack extends MissileLauncher
      * path fire() uses). The pool-spend side rides on Stage 15's hangarOrdReserve
      * note via drawReload's mutation on the primary hangar's $reloadPoolSpent.
      */
-    public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
+    public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
         if (!($flight instanceof FighterFlight)) return;
         if ($this->isDestroyed($gamedata->turn)) return;
         //$this->getUnit() returns the FighterFlight, not the parent Fighter

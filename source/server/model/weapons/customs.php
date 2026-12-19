@@ -3475,7 +3475,7 @@ class HvyGraviticBolt extends Gravitic
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown($gamedata): void{
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){

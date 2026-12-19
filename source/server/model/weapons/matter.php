@@ -400,7 +400,7 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
+        public function getSystemArmourStandard(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{
             return 0; //Matter ignores armor!
         }
 
@@ -480,7 +480,7 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
+        public function getSystemArmourStandard(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{
             return 0; //Matter ignores armor!
         }
 

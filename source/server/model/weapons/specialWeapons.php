@@ -9285,7 +9285,7 @@ class Marines extends Weapon implements SpecialAbility{
 	 * re-added on load via setEnhancementsFlight's EXT_MAR processing — matches
 	 * fire()'s saving convention.
 	 */
-	public function whileDocked($flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
+	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;
 		//getUnit() returns the FighterFlight on a Marines weapon (per
