@@ -34,30 +34,57 @@ class FlightWing
        stood where it is judged; $absorb the side's absorption, e => k => sum of one x worth over the other units. Per enemy, the sum of each
        kind's share x one x count, times $unmovedDanger for an enemy yet to move; then ShipDecider::lost over the enemies in order, capped at
        $health - judge()'s danger summed as judge() sums it. array('shared' => that, 'alone' => the same with every share 1). $locks (plan 10.19,
-       the skill 'readEW'): e => the enemy's lock weight on the unit (ReadEW::weights) - its a is one x worth x that; a missing one is 1. */
-    public static function danger(array $incoming, array $absorb, $worth, $health, $unmovedDanger, array $locks = array())
+       the skill 'readEW'): e => the enemy's lock weight on the unit (ReadEW::weights) - its a is one x worth x that; a missing one is 1.
+       $weights (plan 10.22, the skill 'flightDangerMoved'): array('moved', 'unmoved') - what the unit's losses to an enemy that has moved,
+       and to one yet to move, count for (weights()); given, 'risk' too: the shared loss with each enemy's share weighed by its weight - the
+       weight rides in ShipDecider::lost's exposure slot, so the health cap by the raw damage is unchanged. With one weight in play (the two
+       equal, or every enemy firing on one side of the initiative) it is that weight x 'shared', today's product to the bit. Plan 10.23 (the
+       firing order, FlightAmbush::fireOrder): 'rawAll' - the damage itself, shared, each enemy yet to move x $unmovedDanger, no weight and
+       no cap - and 'rawShips', the same from the enemies that are not fighter flights. */
+    public static function danger(array $incoming, array $absorb, $worth, $health, $unmovedDanger, array $locks = array(), ?array $weights = null)
     {
         $shared = array();
         $alone = array();
         $moved = array();
+        $flights = array(); //plan 10.23: which enemies are fighter flights (an entry without 'flight' counts as a ship)
         foreach ($incoming as $in) {
             $e = $in['e'];
             if (!isset($shared[$e])) {
                 $shared[$e] = 0;
                 $alone[$e] = 0;
                 $moved[$e] = $in['moved'];
+                $flights[$e] = !empty($in['flight']);
             }
             $a = $in['one'] * $worth * (isset($locks[$e]) ? $locks[$e] : 1.0);
             $shared[$e] += self::share($a, isset($absorb[$e][$in['k']]) ? $absorb[$e][$in['k']] : 0) * $in['one'] * $in['count'];
             $alone[$e] += $in['one'] * $in['count'];
         }
-        $lists = array('shared' => array(), 'alone' => array());
+        $lists = array('shared' => array(), 'alone' => array(), 'risk' => array());
+        $sides = array(); //plan 10.22: which sides of the initiative fire ('moved' / 'unmoved' => true)
+        $rawAll = 0.0;
+        $rawShips = 0.0;
         foreach ($shared as $e => $d) {
             $factor = $moved[$e] ? 1 : $unmovedDanger;
-            if ($d > 0) $lists['shared'][] = array($d * $factor, 1.0);
+            $rawAll += $d * $factor;
+            if (!$flights[$e]) $rawShips += $d * $factor;
+            if ($d > 0) {
+                $lists['shared'][] = array($d * $factor, 1.0);
+                $side = $moved[$e] ? 'moved' : 'unmoved';
+                $sides[$side] = true;
+                if ($weights !== null) $lists['risk'][] = array($d * $factor, $weights[$side]);
+            }
             if ($alone[$e] > 0) $lists['alone'][] = array($alone[$e] * $factor, 1.0);
         }
-        return array('shared' => ShipDecider::lost($lists['shared'], $health, $worth), 'alone' => ShipDecider::lost($lists['alone'], $health, $worth));
+        $out = array('shared' => ShipDecider::lost($lists['shared'], $health, $worth), 'alone' => ShipDecider::lost($lists['alone'], $health, $worth),
+            'rawAll' => $rawAll, 'rawShips' => $rawShips); //plan 10.23
+        if ($weights !== null) {
+            if ($weights['moved'] == $weights['unmoved'] || count($sides) < 2) {
+                $out['risk'] = $weights[isset($sides['moved']) ? 'moved' : 'unmoved'] * $out['shared'];
+            } else {
+                $out['risk'] = ShipDecider::lost($lists['risk'], $health, $worth);
+            }
+        }
+        return $out;
     }
 
     /* THE BOT'S SIDE for $flight's decision (design 2): its own units on the board and its teammates' (GravityNetDecider::friends - same team,
@@ -101,11 +128,13 @@ class FlightWing
         return array('absorb' => $absorb, 'units' => $count);
     }
 
-    /* A member's danger weight in the wing (design 3): what its own losses count for - the level's caution for its fighters, times the
-       pressure of its idle turns (design 4, Posture::pressure) - as FlightDecider::context()'s 'dangerWeight'. */
-    public static function weight(AIView $view, $member)
+    /* A flight's danger weights (design 3; plan 10.22): what its own losses count for - to fire from an enemy that has moved this turn (the
+       skill 'flightDangerMoved') and from one yet to move ('flightDanger') - each times the pressure of its idle turns (design 4,
+       Posture::pressure), as FlightDecider::context()'s 'movedWeight' and 'dangerWeight'. array('moved', 'unmoved'). */
+    public static function weights(AIView $view, $member)
     {
-        return (float)$view->skill('flightDanger') * Posture::pressure($view, $member);
+        $pressure = Posture::pressure($view, $member);
+        return array('moved' => (float)$view->skill('flightDangerMoved') * $pressure, 'unmoved' => (float)$view->skill('flightDanger') * $pressure);
     }
 
     /* How far from an enemy a flight's guns count for the wing: its longest usable gun's range, at most FLIGHT_COVERAGE_RANGE - a gun of
@@ -213,11 +242,14 @@ class FlightWing
        (ties: nearer an enemy) and only those given the enemy's fire (FlightDecider::incoming) - every member priced against $context's
        enemies, as the deciding flight sees them. A member's offence is what it ADDS to the group's fire (ShipDecider::removed over every
        member's guns, with it and without it - no target counted past the damage that finishes it); its danger the enemy's fire at it shared
-       with the side ($fixed - absorbed()'s) and the other members where they stand; its score offence - weight() x danger. All start at
+       with the side ($fixed - absorbed()'s) and the other members where they stand; its score offence - risk (danger()'s, each enemy's
+       share weighed by weights() - plan 10.22). Plan 10.23 ($context['fireOrder']): each member's fire in the group's cut by the firing
+       order (FlightAmbush::fireOrder), the fire at it shared with the side and the members in with it, as judge() shares the deciding
+       flight's. All start at
        their best place by their own offence; FLIGHT_WING_ROUNDS best-response rounds; then while a score is 0 or below the lowest drops out,
        one more round after each drop. No member is sampled once CPU seconds pass $until (null: no limit) - the deciding flight always is.
        A wing of one changes nothing (no stand-in): with no member, nothing is sampled.
-       array('in' => id => array('place', 'score', 'offence', 'danger', 'incoming' and 'locks' - its sampled row's), 'standIns' => id => a
+       array('in' => id => array('place', 'score', 'offence', 'danger', 'risk', 'incoming' and 'locks' - its sampled row's), 'standIns' => id => a
        'move' row at its place - the members in other than $flight, never put on a unit, 'absorb' => e => k => the stand-ins' one x worth x
        the enemy's lock weight on each (plan 10.19, ReadEW::weights - 1 without the skill 'readEW') summed, as absorbed() gives it). */
     public static function plan(AIView $view, $flight, array $context, array $fixed, $until, ?array $members = null)
@@ -231,7 +263,7 @@ class FlightWing
         foreach ($joins ? array_merge(array($flight), $members) : $members as $unit) {
             $health = $view->healthLeft($unit);
             $info[(int)$unit->id] = array('unit' => $unit, 'places' => self::places($view, $unit, $enemies), 'guns' => FlightDecider::gunGroups($view, $unit),
-                'health' => $health, 'worth' => $view->value($unit) / max(1, $health), 'weight' => self::weight($view, $unit));
+                'health' => $health, 'worth' => $view->value($unit) / max(1, $health), 'weights' => self::weights($view, $unit));
         }
 
         $sampled = $view->atFireTime(function () use ($view, $flight, $info, $enemies, $until) {
@@ -290,21 +322,40 @@ class FlightWing
             }
             return $absorb;
         };
-        //the group's fire (keys "id|g"), less member $skip's
-        $group = function (array $in, $skip = null) use ($sampled, $enemies) {
+        /* plan 10.23 (the skill 'fireOrder'): member $n's fire at its place in $in only for the craft that live to fire it - the fire at it
+           shared with the side and with the members $in has with it, as judge() shares the deciding flight's (FlightAmbush::fireOrder);
+           remembered by member, place and who is in. Without the skill its sampled damage as it is. */
+        $fireOrder = !empty($context['fireOrder']);
+        $cut = array();
+        $damageOf = function ($n, array $in) use ($fireOrder, &$cut, $sampled, $info, $unmoved, $absorbFor, $enemies) {
+            $i = $in[$n];
+            if (!$fireOrder) return $sampled[$n][$i]['damage'];
+            $sorted = $in;
+            ksort($sorted);
+            $key = $n . '|' . json_encode($sorted);
+            if (!isset($cut[$key])) {
+                $raw = self::danger($sampled[$n][$i]['incoming'], $absorbFor($n, $in), $info[$n]['worth'], $info[$n]['health'], $unmoved, $sampled[$n][$i]['locks']);
+                $cut[$key] = FlightAmbush::fireOrder($sampled[$n][$i]['damage'], $enemies, $raw, $info[$n]['health']);
+            }
+            return $cut[$key];
+        };
+        //the group's fire (keys "id|g"), less member $skip's - the others' cut as with $skip in (a member's offence is its own fire, not
+        //the fire its being there spares the others: their danger already counts it)
+        $group = function (array $in, $skip = null) use ($damageOf, $enemies) {
             $damage = array();
             foreach ($in as $n => $i) {
                 if ($n === $skip) continue;
-                foreach ($sampled[$n][$i]['damage'] as $g => $row) $damage[$n . '|' . $g] = $row;
+                foreach ($damageOf($n, $in) as $g => $row) $damage[$n . '|' . $g] = $row;
             }
             return (count($damage) > 0) ? ShipDecider::removed($damage, $enemies) : 0.0;
         };
-        //member $id at its sampled place $i, the others where $in has them: array(score, offence, danger)
+        //member $id at its sampled place $i, the others where $in has them: array(score, offence, danger, risk - plan 10.22: the danger
+        //weighed by its weights, each enemy by whether it has moved)
         $terms = function ($id, $i, array $in) use ($sampled, $info, $unmoved, $absorbFor, $group) {
             $in[$id] = $i;
             $offence = $group($in) - $group($in, $id);
-            $danger = self::danger($sampled[$id][$i]['incoming'], $absorbFor($id, $in), $info[$id]['worth'], $info[$id]['health'], $unmoved, $sampled[$id][$i]['locks']);
-            return array($offence - $info[$id]['weight'] * $danger['shared'], $offence, $danger['shared']);
+            $danger = self::danger($sampled[$id][$i]['incoming'], $absorbFor($id, $in), $info[$id]['worth'], $info[$id]['health'], $unmoved, $sampled[$id][$i]['locks'], $info[$id]['weights']);
+            return array($offence - $danger['risk'], $offence, $danger['shared'], $danger['risk']);
         };
         //one best-response round: each member in turn (the deciding flight first) takes its best place, the others standing
         $round = function (array $in) use ($sampled, $terms) {
@@ -342,10 +393,10 @@ class FlightWing
         }
 
         foreach ($in as $id => $i) {
-            list($score, $offence, $danger) = $terms($id, $i, $in);
+            list($score, $offence, $danger, $risk) = $terms($id, $i, $in);
             $place = $sampled[$id][$i]['place'];
             $locks = $sampled[$id][$i]['locks']; //plan 10.19
-            $out['in'][$id] = array('place' => $place, 'score' => $score, 'offence' => $offence, 'danger' => $danger,
+            $out['in'][$id] = array('place' => $place, 'score' => $score, 'offence' => $offence, 'danger' => $danger, 'risk' => $risk, //plan 10.22
                 'incoming' => $sampled[$id][$i]['incoming'], 'locks' => $locks); //(its sampled row's: the readEW harness recomputes the danger)
             if ($id === (int)$flight->id) continue;
             $out['standIns'][$id] = new MovementOrder(-1, 'move', $place['position'], 0, 0, $place['speed'], $place['heading'], $place['facing'], false, $view->turn, 0, 0);

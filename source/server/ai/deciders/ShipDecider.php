@@ -44,7 +44,8 @@
  *              the speed at which a whole turn's thrust no longer pays for a turn (ShipMover::fastestTurnable).
  *              Since 2026-11-29 (plan 10.14, the skill 'engageSpeed') that great deal starts lower near the enemy: within
  *              MOVE_ENGAGE_RANGE at the ENGAGEMENT speed (engagementSpeed - the speed the ship manoeuvres well at), further
- *              off at what it can still brake down to that by the time it gets inside (engageCeiling);
+ *              off at what it can still brake down to that by the time it gets inside (engageCeiling); since 2026-12-18 (plan
+ *              10.21, the skill 'closeIn') that zone is nearer for a ship out of its own range (closeZone);
  *   plainness  a little for each manoeuvre, so the plainest plan wins among equals;
  * and the BOARD (Hazards, stage T5c): a blocked hex entered, ending off the map or heading off it, which
  * outweigh everything; and, priced in value, a drifting field's overrun at the end hex, meteor swarms
@@ -88,10 +89,13 @@ class ShipDecider
 {
     //One line per ship moved by the last orders(), for tac_ai_log.
     public static $last = array();
+    //(plan 10.21) the engagement-speed zone of the last rows() (closeZone) - for the harness
+    public static $lastZone = null;
 
     public static function reset()
     {
         self::$last = array();
+        self::$lastZone = null;
     }
 
     /* Stage T5f-8 (brought forward from T8 - the user, 2026-11-20: "move forward the decision time-improvements currently in Stage
@@ -158,6 +162,7 @@ class ShipDecider
         }
 
         $context = self::context($view, $ship, $mover);
+        self::$lastZone = $context['zone']; //plan 10.21
         $start = $ship->getHexPos();
 
         //M1/M14: a claw ship also asks for plans into a quarry's hex with the quarry on a claw's arc and a section free (grappleSearch)
@@ -261,6 +266,8 @@ class ShipDecider
                 //plan 10.19: the quarry readEW chose, when it is not the nearest enemy ship
                 (!empty($context['approach']['byQuarry']) && $context['approach']['quarry'] !== $context['approach']['nearestId']) ? ', quarry ' . $context['approach']['quarryUnit']->name : '',
                 ($context['approach']['line'] === null) ? 'no line' : 'line ' . $context['approach']['line']) : '')
+            //plan 10.21: the engagement-speed zone, when the ship was let run nearer than MOVE_ENGAGE_RANGE (closeZone)
+            . ($context['zone'] < AIConfig::MOVE_ENGAGE_RANGE ? sprintf('; zone %d', $context['zone']) : '')
             //G3: the base defence - the ship's role, how far from the nearest base it ends, its leash
             . ($context['leash'] !== null ? sprintf('; %s (base %d hexes, leash %d)', $context['leash']['role'], BaseDefence::distance($context['leash'], $plan['position']),
                 $context['leash']['radius']) : '');
@@ -850,6 +857,9 @@ class ShipDecider
 
         $now = $mover->state(); //before any order: a pivot or roll carried over from last turn (stage T5e)
 
+        //Plan 10.21 (the skill 'closeIn'): the zone the engagement-speed ceiling holds in (closeZone) - judgeNow's
+        $zone = self::closeZone($view, $approach, $engage, $nonCombat);
+
         /* Plan 10.19 (the skill 'readEW'): the enemy's fire this turn shared between the ship and the rest of its side by what each shot
            would do, a unit the enemy has locked weighted EW_LOCK_WEIGHT (ReadEW::prepareShip) - fireTerms' danger. Null without the skill. */
         $share = ReadEW::prepareShip($view, $ship, $enemies);
@@ -873,6 +883,7 @@ class ShipDecider
             //judged without this turn's engine boost (Hard's power, stage T5f-4): next turn may not have it
             'turnable' => $mover->fastestTurnable(false), 'safe' => $mover->safeSpeed(AIConfig::MOVE_SAFE_TURN_SHARE, false), 'engage' => $engage,
             'approach' => $approach,
+            'zone' => $zone, //plan 10.21
             'leash' => BaseDefence::leash($view, $ship), //G3: the base defence's leash on the ship (null: none)
             'hexValue' => max(1, $view->value($ship)) * AIConfig::MOVE_HEX_VALUE, 'value' => max(1, $view->value($ship)),
             'fullValue' => max(1, (int)$ship->pointCost + (int)$ship->pointCostEnh), //AIView::value with all its combat value left
@@ -1021,13 +1032,22 @@ class ShipDecider
            below its engagement speed */
         $floor = AIConfig::MOVE_MIN_SPEED;
         $ceiling = $context['safe'];
+        $overFrom = $ceiling; //where the overspeed cost starts
         if ($context['engage'] !== null) {
             $floor = min($floor, $context['engage']['speed']);
-            $ceiling = self::engageCeiling($context['engage']['speed'], $context['safe'], $context['engage']['brake'], $terms['nearest'], $context['engage']['closing']);
+            $ceiling = self::engageCeiling($context['engage']['speed'], $context['safe'], $context['engage']['brake'], $terms['nearest'], $context['engage']['closing'],
+                $context['zone']); //plan 10.21: nearer for a ship out of its own range (closeZone)
+            $overFrom = $ceiling;
+            /* Plan 10.21 (the final review, 2026-12-19 - the user: "Go with staying within the safe speed"): the zone lifts the ceiling
+               towards the safe speed only. A plan ABOVE the safe speed is charged from the ceiling it had without the zone, as it was
+               without the skill - else the lifted ceiling made every point past the safe speed cheaper too (a Kolosk, safe 7, ended at 8
+               for a launch). */
+            if ($context['zone'] < AIConfig::MOVE_ENGAGE_RANGE && $speed > $context['safe'])
+                $overFrom = self::engageCeiling($context['engage']['speed'], $context['safe'], $context['engage']['brake'], $terms['nearest'], $context['engage']['closing']);
         }
         if ($speed < $floor) $shaping += AIConfig::MOVE_COST_SLOW * ($floor - $speed);
         if ($speed > $context['comfort']) $shaping += AIConfig::MOVE_COST_FAST * ($speed - $context['comfort']);
-        if ($speed > $ceiling) $shaping += $context['overspeed'] * ($speed - $ceiling);
+        if ($speed > $overFrom) $shaping += $context['overspeed'] * ($speed - $overFrom);
         if ($speed > $context['turnable']) $shaping += AIConfig::MOVE_COST_UNTURNABLE * ($speed - $context['turnable']);
         foreach ($plan['actions'] as $action) {
             if ($action === ShipMover::ACCEL || $action === ShipMover::DECEL) $shaping += AIConfig::MOVE_COST_SPEED_CHANGE;
@@ -1373,16 +1393,17 @@ class ShipDecider
     }
 
     /* The speed a unit may END this turn at before every point more costs as overspeed (plan 10.14): its engagement speed $engage within
-       MOVE_ENGAGE_RANGE of the enemy ($distance, from where it ends); further off whatever $brake points a turn bring down to $engage in
-       the turns before it gets inside - the enemy closing at $closing as well - and never above $top (a ship's safe speed). */
-    public static function engageCeiling($engage, $top, $brake, $distance, $closing)
+       $zone of the enemy ($distance, from where it ends); further off whatever $brake points a turn bring down to $engage in the turns
+       before it gets inside - the enemy closing at $closing as well - and never above $top (a ship's safe speed). $zone: MOVE_ENGAGE_RANGE,
+       or nearer for a ship out of its own range (plan 10.21 - closeZone; flights always the default). */
+    public static function engageCeiling($engage, $top, $brake, $distance, $closing, $zone = AIConfig::MOVE_ENGAGE_RANGE)
     {
         $speed = min($engage, $top);
-        if ($distance <= AIConfig::MOVE_ENGAGE_RANGE) return $speed;
+        if ($distance <= $zone) return $speed;
         //each speed more closes faster and so leaves fewer turns to brake in: once one is too fast, every faster one is
         while ($speed < $top) {
             $next = $speed + 1;
-            $turns = (int)ceil(($distance - AIConfig::MOVE_ENGAGE_RANGE) / max(1, $next + $closing));
+            $turns = (int)ceil(($distance - $zone) / max(1, $next + $closing));
             if ($next > $engage + $brake * $turns) break;
             $speed = $next;
         }
@@ -1430,8 +1451,10 @@ class ShipDecider
             foreach (array_slice($others, 0, max(0, AIConfig::EW_QUARRY_CANDIDATES - 1)) as $row) $candidates[] = $row[2];
         }
         $pick = null;
+        $nearestRange = null; //plan 10.21: the fighting range against the nearest enemy ship - the one the speed ceiling measures from
         foreach ($candidates as $unit) {
             $terms = self::quarryTerms($view, $ship, $unit, $readEW);
+            if ($unit === $nearest && $terms !== null) $nearestRange = $terms['range'];
             if ($terms === null) continue;
             if (!$readEW) {
                 $pick = $terms;
@@ -1446,7 +1469,22 @@ class ShipDecider
         return array('ships' => $ships, 'quarry' => (int)$pick['unit']->id, 'range' => $pick['range'], 'lock' => $pick['lock'], 'held' => $pick['held'],
             'worth' => $pick['worth'], 'speed' => $speed, 'pull' => AIConfig::MOVE_APPROACH_WEIGHT * $pick['worth'] / $speed, 'line' => $line, 'hold' => $hold,
             'target' => ($hold === null) ? $pick['range'] : max($pick['range'], $hold),
-            'byQuarry' => $readEW, 'quarryUnit' => $pick['unit'], 'nearestId' => (int)$nearest->id); //plan 10.19
+            'byQuarry' => $readEW, 'quarryUnit' => $pick['unit'], 'nearestId' => (int)$nearest->id, //plan 10.19
+            'nearestRange' => $nearestRange); //plan 10.21 (closeZone) - null when no gun of the ship would hurt the nearest ship
+    }
+
+    /* PLAN 10.21 - SHIPS CLOSE FAST WHEN OUT OF RANGE (the skill 'closeIn'; plans/SHIP_CLOSING_DESIGN.md). The distance from the nearest
+       enemy ship within which the engagement-speed ceiling holds (engageCeiling's $zone): the ship's fighting range against that ship
+       ($approach['nearestRange'] - approach()) plus MOVE_CLOSE_LEAD turns at its approach speed, when nearer than MOVE_ENGAGE_RANGE - so a
+       ship out of its own range may end faster, braking down in time, never above its safe speed (the user: "Go with staying within the
+       safe speed"). MOVE_ENGAGE_RANGE (today's zone) without the skill, an approach, a fighting range against the nearest ship, or an
+       engagement speed; for a NON-COMBATANT ($nonCombat: context()'s - whether it is cornered is decided only after the speed is priced,
+       so none runs); and for a ship damage holds under MOVE_MIN_SPEED (it is no part of the fleet line either, plan 10.16). */
+    public static function closeZone(AIView $view, $approach, $engage, $nonCombat)
+    {
+        if (!$view->skill('closeIn') || $approach === null || !isset($approach['nearestRange']) || $nonCombat !== null) return AIConfig::MOVE_ENGAGE_RANGE;
+        if ($engage === null || $engage['speed'] < AIConfig::MOVE_MIN_SPEED) return AIConfig::MOVE_ENGAGE_RANGE;
+        return (int)min(AIConfig::MOVE_ENGAGE_RANGE, ceil($approach['nearestRange'] + AIConfig::MOVE_CLOSE_LEAD * $approach['speed']));
     }
 
     /* approach()'s terms for closing on $target: array('unit', 'range' - the fighting range, 'lock' / 'held' - rangeProfile's, 'worth' - a

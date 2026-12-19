@@ -38,7 +38,10 @@
  * LEVELS (stage T5f; the user's notes on game 4774): what the flight's own losses count for against the damage it deals
  * (the skill 'flightDanger' - Easy bold, Normal warier, Hard warier still), Hard pricing every jinking level on its best
  * places ('jink' = 'any': jinking takes the same 5% off both sides, so the trade turns where one side's chances run out
- * first), Easy's score noise, and each target's health from the flight's side (ShipDecider::targetsFrom).
+ * first), Easy's score noise, and each target's health from the flight's side (ShipDecider::targetsFrom). Plan 10.22 (the skill
+ * 'flightDangerMoved' - the user, 2026-12-19: "Go with the even trade only against moved enemies"): fire from an enemy that has MOVED
+ * counts that weight instead (Normal and Hard 1.0) - a flight moving after the enemy sees its coverage and takes an even trade into a
+ * gap; fire from one yet to move keeps flightDanger. judge()'s 'risk' is the danger so weighed; every score but a rammer's subtracts it.
  *
  * G4c (plan 10.10, the skill 'jumpFlights' - Normal and Hard): the places that JUMP a moved enemy flight - its hex entered from astern
  * or a rear quarter, outside its forward guns' arcs - are asked of an aimed search (jumpSearch) and judged as any other place; in an
@@ -64,11 +67,13 @@ class FlightDecider
     //that end in a quarry's hex to board it. Plan 10.18: 'wing' - decisions whose wing holds the flight and another, 'sharers' - the most
     //units such a decision shared the enemy's fire with; 'pressed' - flights whose danger weight their idle turns lowered, 'pressLow' /
     //'pressHigh' - the lowest and highest such weight. Plan 10.19: 'covered' - decisions closing where a target less covered by CCEW than the
-    //nearest is in the closing term)
+    //nearest is in the closing term). Plan 10.23: 'setup' - decisions setting up next turn's attack, no attack paying now (FlightAmbush::beyondNext); 'ambush' - decisions
+    //priced against an enemy flight yet to move that could reach them (FlightAmbush::prepare); 'cut' / 'cutN' - the share of the chosen place's
+    //fire the firing order cut, summed, and how many such places)
     public static $last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
         'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
             'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0,
-            'covered' => 0);
+            'covered' => 0, 'setup' => 0, 'ambush' => 0, 'cut' => 0, 'cutN' => 0);
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
@@ -80,7 +85,7 @@ class FlightDecider
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
             'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
             'threatened' => 0, 'reserving' => 0, 'kept' => 0, 'held' => 0, 'leashed' => 0, 'board' => 0, 'boardIn' => 0, 'wing' => 0, 'sharers' => 0, 'pressed' => 0, 'pressLow' => 0, 'pressHigh' => 0,
-            'covered' => 0);
+            'covered' => 0, 'setup' => 0, 'ambush' => 0, 'cut' => 0, 'cutN' => 0);
     }
 
     //For the harness and scratch checks only: set to an array and rows() appends its six best places, terms and all.
@@ -97,6 +102,7 @@ class FlightDecider
     //Stage T8: this flight's share of its submission's CPU time (set by MoveDecider around each unit, then cleared); null = no budget.
     public static $share = null;
     public static $lastShare = null; //...the share the last rows() had (for the harnesses)
+    public static $lastPick = null; //plan 10.23: the terms of the place the last rows() chose - judge()'s (for the harnesses)
 
     /* The rows for one flight: a ShipMover plan, with jinking levels after it. $view is the bot's
        masked view of the Movement phase; $hazards the board, built once for the decision. */
@@ -104,6 +110,8 @@ class FlightDecider
     {
         self::$arcFree = array();
         self::$reserveFire = array();
+        FlightAmbush::reset(); //plan 10.23: its per-decision estimates and the side's ships
+        self::$lastPick = null;
         /* Stage T8: the flight's share of its submission's CPU time, when MoveDecider gives one (AIConfig::MOVE_SUBMISSION_SECONDS) -
            the search stops at MOVE_SEARCH_SHARE of it (plainest plans first), the coverage search is not begun past MOVE_JUDGE_SHARE's
            start, and the judging stops at the end with at least one place judged. No share: as before, unbounded. */
@@ -124,6 +132,7 @@ class FlightDecider
         }
         //plan 10.18 (the skill 'wing'): the enemy's fire shared with the rest of the bot's side - before the searches, which judge with it
         FlightWing::prepare($view, $flight, $context);
+        if ($context['ambushFlights'] > 0) self::$last['ambush']++; //plan 10.23
         if ($context['wing'] !== null && isset($context['wing']['in'][(int)$flight->id]) && count($context['wing']['in']) > 1) {
             self::$last['wing']++;
             self::$last['sharers'] = max(self::$last['sharers'], $context['sharers']);
@@ -267,12 +276,25 @@ class FlightDecider
                 foreach ($variants as $j) if ($boards($j)) $boarding = true;
             }
         }
-        $score = function (array $j) use ($context, $inReach, $farOff, $must, $tier, $leashed, $ramming, $boarding, $boards) {
+        /* plan 10.23 (the skill 'flightSetup') - WHEN NO ATTACK PAYS, SET UP NEXT TURN'S: a striking flight with a target in reach but no
+           judged place whose offence beats its risk scores each place also by the hexes it would still lack next turn (beyondNext) and
+           its distance beyond the fleet - everything else in the strike score stays, so a waiting place out of ambush reach wins. Not
+           going home, ramming, boarding, or down to its fighters. (Hard's extra jinking levels are judged below: one that pays turns it off.) */
+        $paying = function (array $judged) {
+            foreach ($judged as $variants) {
+                foreach ($variants as $j) if ($j['offence'] - $j['risk'] > 0) return true;
+            }
+            return false;
+        };
+        $setup = !empty($context['setupOn']) && $inReach && $context['home'] === null && $context['ram'] === null && $context['board'] === null
+            && !$context['lastStand'] && !$must && !$paying($judged);
+        $score = function (array $j) use ($context, $inReach, $farOff, $must, $tier, $leashed, $ramming, $boarding, $boards, &$setup) {
             //stage T9, M11: going home to reload - each hex from where the carrier will be, as a flight's closing, and the fire it takes there
-            if ($context['home'] !== null) return -$context['dangerWeight'] * $j['danger'] - $j['hazard'] - AIConfig::FLIGHT_CLOSING_PER_HEX * $j['home'];
+            //(plan 10.22: every score but a rammer's subtracts judge()'s 'risk' - the danger at the flight's caution, by who has moved)
+            if ($context['home'] !== null) return -$j['risk'] - $j['hazard'] - AIConfig::FLIGHT_CLOSING_PER_HEX * $j['home'];
             if ($context['board'] !== null) {
-                if ($boarding) return $boards($j) ? $j['board'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] : -self::MUST;
-                return -$context['dangerWeight'] * $j['danger'] - $j['hazard']
+                if ($boarding) return $boards($j) ? $j['board'] - $j['risk'] - $j['hazard'] : -self::MUST;
+                return -$j['risk'] - $j['hazard']
                     - AIConfig::FLIGHT_CLOSING_PER_HEX * (AIConfig::BOARD_PURSUIT * $j['beyondBoard'] + $j['boardNear'] + $j['fast'])
                     - AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'];
             }
@@ -287,7 +309,7 @@ class FlightDecider
                     - AIConfig::FLIGHT_CLOSING_PER_HEX * (AIConfig::RAM_PURSUIT * $j['beyondRam'] + $j['fast'])
                     - AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'];
             }
-            $s = $j['offence'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] - $context['support'] * $j['apart']
+            $s = $j['offence'] - $j['risk'] - $j['hazard'] - $context['support'] * $j['apart']
                 - AIConfig::FLIGHT_COST_SLOW * $j['slow'] //(2026-11-26) under speed 5 a flight loses initiative
                 + $j['reserve'] //G4d: the return fire its kept pivots buy against enemy flights yet to move
                 - $context['holdCost'] * $j['held'] //plan 10.16: moving first, held by the fleet line
@@ -298,6 +320,7 @@ class FlightDecider
             if ($context['lastStand']) $s -= $leashed ? (($j['leash'] > 0) ? self::MUST : 0) : self::MUST * $j['leash'];
             if ($context['lastStand']) $s -= AIConfig::FLIGHT_CLOSING_PER_HEX * ($j['short'] + $j['fast']);
             else if (!$inReach) $s -= $farOff ? AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet'] : AIConfig::FLIGHT_CLOSING_PER_HEX * $j['shortEW']; //plan 10.19: cover in
+            else if ($setup) $s -= AIConfig::FLIGHT_CLOSING_PER_HEX * $j['beyondNext'] + AIConfig::FLIGHT_TETHER_PER_HEX * $j['beyondFleet']; //plan 10.23
             if ($must && $tier == 2) $s -= ($j['shoots'] >= AIConfig::FLIGHT_MUST_CHANCE) ? 0 : self::MUST;
             else if ($must && $tier == 1) $s -= ($j['shoots'] > 0) ? 0 : self::MUST;
             else if ($must) $s -= self::MUST * ($j['short'] + $j['fast']); //as near as it can get - without outrunning the chase
@@ -319,6 +342,7 @@ class FlightDecider
                     for ($level = 1; $level < $jinkable[$key][1]; $level++) $judged[$key][$level] = self::judge($view, $flight, $plans[$jinkable[$key][0]], $level, $context, $hazards, $start, self::kept($jinkable[$key], $level));
                 }
             }, array((int)$flight->id));
+            if ($setup && $paying($judged)) $setup = false; //plan 10.23: a jinking level that pays - an attack after all
         }
 
         /* Easy's score noise (stage T5f, plan 5.8): each place judged a little better or worse than it is, a draw fixed by the
@@ -356,6 +380,12 @@ class FlightDecider
         $plotted = self::replay($mover, $plans[$pick]);
         if ($plotted === null) return MoveDecider::choose($mover, $hazards->blocked, $hazards->bounds); //cannot happen: the plan was found this way
         if ($jink && $plotted->jinkLevels($levels) > 0) self::$last['jinking']++;
+        if ($setup) self::$last['setup']++; //plan 10.23
+        self::$lastPick = $judged[$key][$levels];
+        if ($context['fireOrder'] && $judged[$key][$levels]['offenceRaw'] > 0) { //plan 10.23: the share of its fire the firing order cut there
+            self::$last['cut'] += 1 - $judged[$key][$levels]['offence'] / $judged[$key][$levels]['offenceRaw'];
+            self::$last['cutN']++;
+        }
         if (self::jumps($plans[$pick], $jumped, $start)) self::$last['jumping']++;
         //M1/M14: going in to board - the claim on the quarry's section, for the flights decided after it (BoardingDecider's ledger)
         if ($context['board'] !== null && $judged[$key][$levels]['board'] > 0) {
@@ -424,7 +454,7 @@ class FlightDecider
             $out = array();
             foreach ($candidates as $key => $place) {
                 $j = self::judge($view, $flight, $place, 0, $context, $hazards, $start);
-                $out[$key] = $j['offence'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'];
+                $out[$key] = $j['offence'] - $j['risk'] - $j['hazard']; //(plan 10.22: so a gap that pays at the even trade is searched at all)
             }
             return $out;
         }, array((int)$flight->id));
@@ -736,10 +766,20 @@ class FlightDecider
             $chase = $targetSpeed + AIConfig::FLIGHT_CHASE_MARGIN;
         }
 
+        //plan 10.23 (the skill 'flightSetup'): each closing target's fighting range (FlightAmbush::fightingRange - judge()'s beyondNext and,
+        //below, the hex the cover is measured at), asked here, outside atFireTime, once a decision; none without the skill
+        $setupOn = (bool)$view->skill('flightSetup');
+        $fightRange = array();
+        if ($setupOn) {
+            foreach ($closing as $target) $fightRange[(int)$target->id] = FlightAmbush::fightingRange($view, $flight, $guns, $target);
+        }
+
         /* Plan 10.19 (the skill 'readEW'): each closing target's CCEW cover in hexes (ReadEW::cover - judge()'s 'shortEW'), and whether the
            target least in (hexes from the flight now + its cover) is another than the nearest ('coverDiffers'). Null / false without it.
            The cover is the CCEW reaching the hex the flight would attack from - its reach in judge()'s closing term (its longest gun's range,
-           0 with none) from the target, towards where the flight is now (ReadEW::attackHex). */
+           0 with none) from the target, towards where the flight is now (ReadEW::attackHex). Plan 10.23 follow-up (2026-12-20, the user: "fix
+           ReadEW cover to use the fighting range too"): with 'flightSetup', that target's fighting range instead - fighter guns have no hard
+           range, so the longest gun's range put the attack hex on the target's own. */
         $cover = null;
         $coverDiffers = false;
         if (ReadEW::on($view) && count($closing) > 0) {
@@ -751,7 +791,7 @@ class FlightDecider
             $reach = 0;
             foreach ($guns as $gun) $reach = max($reach, (float)$gun['weapon']->range);
             foreach ($closing as $target) {
-                $cover[(int)$target->id] = ReadEW::cover($view, $target, $flight, $reach);
+                $cover[(int)$target->id] = ReadEW::cover($view, $target, $flight, $setupOn ? $fightRange[(int)$target->id] : $reach);
                 $d = $flight->getHexPos()->distanceTo($target->getHexPos());
                 if ($d < $nearestD) {
                     $nearestD = $d;
@@ -849,6 +889,10 @@ class FlightDecider
         $home = (!$hunting && $board === null) ? HangarDecider::home($view, $flight) : null;
         //plan 10.18 (the skill 'pressure'): bolder for each turn it could have attacked and did not (Posture::pressure - 1 without the skill)
         $pressure = Posture::pressure($view, $flight);
+        //plan 10.22 (the skill 'flightDangerMoved'): its losses to fire from an enemy that has moved, and to fire from one yet to move
+        $weights = FlightWing::weights($view, $flight);
+        //plan 10.23 (the skills 'flightReach' and 'fireOrder'): the enemy entries' reach and first-fire marks - here, outside atFireTime
+        $ambushFlights = FlightAmbush::prepare($view, $flight, $enemies);
         return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase, 'engage' => $engage,
             'cover' => $cover, 'coverDiffers' => $coverDiffers, //plan 10.19
             'lastStand' => $lastStand, 'mustShoot' => $lastStand && isset(Posture::$mustShoot[(int)$flight->id]),
@@ -860,8 +904,15 @@ class FlightDecider
             //M1/M14: boarding - array('quarry' => the quarries' ids, 'count' => its boarders, 'boarders' => their mounts) or null
             'board' => $board,
             'mission' => ($home !== null) ? 'home' : ($hunting ? 'hunt' : (($board !== null) ? 'board' : (count($raiders) > 0 ? 'intercept' : 'strike'))), 'health' => $health, 'worth' => $view->value($flight) / $health,
-            //the level's skills (stage T5f): what the flight's own losses count for, an enemy yet to move, staying together
-            'dangerWeight' => (float)$view->skill('flightDanger') * $pressure, 'pressure' => $pressure, 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
+            //the level's skills (stage T5f): what the flight's own losses count for (plan 10.22: 'dangerWeight' to fire from an enemy yet to
+            //move, 'movedWeight' to fire from one that has moved - judge()'s 'risk'), an enemy yet to move, staying together
+            'dangerWeight' => $weights['unmoved'], 'movedWeight' => $weights['moved'], 'pressure' => $pressure, 'unmovedDanger' => (float)$view->skill('unmovedDanger'), 'support' => $support,
+            //plan 10.23 (the skill 'fireOrder'): its fire counted only for the craft that live to fire it (judge(), FlightWing::plan)
+            'fireOrder' => (bool)$view->skill('fireOrder'),
+            //plan 10.23 (the skill 'flightReach'): the enemy flights yet to move priced from where they could reach (FlightAmbush::prepare)
+            'ambushFlights' => $ambushFlights,
+            //plan 10.23 (the skill 'flightSetup'): when no attack pays, set up next turn's (rows(), judge()'s 'beyondNext')
+            'setupOn' => $setupOn, 'fightRange' => $fightRange,
             //G4d: the enemy flights yet to move that could jump it, its guns' gain per pivot kept, a combat pivot's cost
             'threats' => $threats, 'gains' => $gains, 'pivotCost' => $pivotCost, 'fullPivots' => $fullPivots,
             //plan 10.16: the nearest an enemy ship may be where it ends (null: free), the enemy ships, and what a hex nearer costs
@@ -1012,12 +1063,21 @@ class FlightDecider
        enemy's 'arced' list (moved: a flight moving after it knows which guns bear) or 'any' list (yet to move: every gun), 'one' => one gun's
        expected damage, 'count' => its guns, 'moved'). An enemy flight with combat pivots in hand (G4b, 'pivots') is one entry, 'k' 'pivots':
        its best facing's fire (CombatPivotDecider::danger), count 1. $inward: enemy index => clearLine from the enemy to $unit (a gun that
-       ignores it fires anyway). Entries with no damage are left out. */
+       ignores it fires anyway). Entries with no damage are left out. Plan 10.23: each entry's 'flight' - the enemy is a fighter flight (the
+       firing order: FlightWing::danger's 'rawShips' sums the rest); an enemy marked 'ambushReach' (FlightAmbush::prepare - the skill
+       'flightReach') priced by FlightAmbush::entries, one marked 'ambushFirst' (a moved enemy flight - 'fireOrder') x FlightAmbush::movedSurvival.
+       Only the flight decider's context() marks them: ShipDecider's enemy lists (ReadEW) are priced as before. */
     public static function incoming(AIView $view, $unit, array $enemies, array $inward)
     {
         $out = array();
         foreach ($enemies as $e => $enemy) {
+            //plan 10.23 (the skill 'flightReach' - FlightAmbush::prepare): an enemy yet to move priced from where it could reach
+            if (isset($enemy['ambushReach'])) {
+                foreach (FlightAmbush::entries($view, $unit, $e, $enemies) as $in) $out[] = $in;
+                continue;
+            }
             $list = $enemy['moved'] ? $enemy['arced'] : $enemy['any'];
+            $flightE = ($enemy['unit'] instanceof FighterFlight); //plan 10.23 (the skill 'fireOrder' - FlightWing::danger's 'rawShips')
             if (!empty($enemy['pivots'])) {
                 $kinds = array();
                 foreach ($list as $kind) {
@@ -1025,13 +1085,15 @@ class FlightDecider
                     $kinds[] = $kind;
                 }
                 $one = CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $unit, $enemy['pivots']);
-                if ($one > 0) $out[] = array('e' => $e, 'k' => 'pivots', 'one' => $one, 'count' => 1, 'moved' => $enemy['moved']);
+                if (!empty($enemy['ambushFirst'])) $one *= FlightAmbush::movedSurvival($view, $e, $enemies); //plan 10.23 (the skill 'fireOrder')
+                if ($one > 0) $out[] = array('e' => $e, 'k' => 'pivots', 'one' => $one, 'count' => 1, 'moved' => $enemy['moved'], 'flight' => $flightE);
                 continue;
             }
             foreach ($list as $k => $kind) {
                 if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
                 $one = $view->estimate($enemy['unit'], $kind['weapon'], $unit, $enemy['moved']);
-                if ($one > 0) $out[] = array('e' => $e, 'k' => $k, 'one' => $one, 'count' => $kind['count'], 'moved' => $enemy['moved']);
+                if (!empty($enemy['ambushFirst'])) $one *= FlightAmbush::movedSurvival($view, $e, $enemies); //plan 10.23 (the skill 'fireOrder')
+                if ($one > 0) $out[] = array('e' => $e, 'k' => $k, 'one' => $one, 'count' => $kind['count'], 'moved' => $enemy['moved'], 'flight' => $flightE);
             }
         }
         return $out;
@@ -1096,6 +1158,11 @@ class FlightDecider
                 foreach ($context['closing'] as $target) $beyondRam = min($beyondRam, max(0, $flight->getHexPos()->distanceTo($target->getHexPos()) - $nextReach));
                 if ($beyondRam === PHP_INT_MAX) $beyondRam = 0;
             }
+            //plan 10.23 (the skill 'flightSetup'): the hexes it would still lack NEXT turn to bring a gun to bear on a target (FlightAmbush::beyondNext)
+            $beyondNext = 0;
+            if (!empty($context['setupOn'])) {
+                $beyondNext = FlightAmbush::beyondNext($flight, $context['closing'], $cover, isset($context['fightRange']) ? $context['fightRange'] : array());
+            }
             /* M1/M14: a pod flight with no boarding place this turn - the same, of the nearest quarry it may board; and (2026-12-12, the user's
                game 7035) the hexes to that quarry itself ($boardNear): within the reach every place scored alike, so a pod pointed away flew on
                and circled at the reach's edge all game - that reach is speed and every point of thrust straight at it, while a boarding needs
@@ -1157,7 +1224,9 @@ class FlightDecider
             $incoming = self::incoming($view, $flight, $context['enemies'], $inward);
             //plan 10.19 (the skill 'readEW'): each enemy's lock on the flight here - its CCEW reaches 10 hexes - weighs its share (ReadEW::weights)
             $locks = ReadEW::weights($view, $context['enemies'], $flight);
-            $danger = FlightWing::danger($incoming, isset($context['absorb']) ? $context['absorb'] : array(), $context['worth'], $context['health'], $context['unmovedDanger'], $locks);
+            //plan 10.22: and weighed by the flight's caution - each enemy's share by whether it has moved (context()'s two weights)
+            $danger = FlightWing::danger($incoming, isset($context['absorb']) ? $context['absorb'] : array(), $context['worth'], $context['health'], $context['unmovedDanger'], $locks,
+                array('moved' => $context['movedWeight'], 'unmoved' => $context['dangerWeight']));
 
             //escort: how far beyond the fleet; mutual support (Hard): how far from the nearest other flight of the bot
             $fleet = PHP_INT_MAX;
@@ -1236,14 +1305,28 @@ class FlightDecider
             if ($before !== null) array_pop($flight->movement);
         }
 
-        return array('offence' => ShipDecider::removed($damage, $targets), 'danger' => $danger['shared'], 'dangerAlone' => $danger['alone'], //plan 10.18
+        /* plan 10.23 (the skill 'fireOrder'): a craft destroyed before its step does not fire (Firing::fireWeapons - ships, then fighters at
+           fighters, then fighters at ships): its fire at a ship counted for the share the enemy's whole fire leaves, at a fighter for the
+           share its ships' leave (FlightAmbush::fireOrder). The danger is unchanged - a lost craft costs its value AND its fire. */
+        $offenceRaw = ShipDecider::removed($damage, $targets);
+        $offence = $offenceRaw;
+        $survive = array('ship' => 1.0, 'fighter' => 1.0);
+        if (!empty($context['fireOrder'])) {
+            $survive = array('ship' => FlightAmbush::survives($danger['rawAll'], $context['health']), 'fighter' => FlightAmbush::survives($danger['rawShips'], $context['health']));
+            $offence = ShipDecider::removed(FlightAmbush::fireOrder($damage, $context['enemies'], $danger, $context['health']), $targets);
+        }
+
+        return array('offence' => $offence, 'offenceRaw' => $offenceRaw, 'survive' => $survive, //plan 10.23
+            'danger' => $danger['shared'], 'dangerAlone' => $danger['alone'], //plan 10.18
+            'risk' => $danger['risk'], //plan 10.22: the danger as the flight's caution counts it - what every score but a rammer's subtracts
             'short' => ($short === PHP_INT_MAX) ? 0 : $short,
             'shortEW' => ($cover === null) ? (($short === PHP_INT_MAX) ? 0 : $short) : (($shortEW === PHP_INT_MAX) ? 0 : $shortEW), //plan 10.19
             'beyondFleet' => ($fleet === PHP_INT_MAX) ? 0 : max(0, $fleet - AIConfig::FLIGHT_ESCORT_RANGE),
             'apart' => ($wing === PHP_INT_MAX) ? 0 : max(0, $wing - AIConfig::FLIGHT_SUPPORT_RANGE),
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
             'slow' => max(0, AIConfig::MOVE_MIN_SPEED - (int)$plan['speed']), 'leash' => $leash, //(2026-11-26: 'slow' - points under speed 5)
-            'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam, 'overThree' => $overThree, 'overTwo' => $overTwo,
+            'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam, 'beyondNext' => $beyondNext, //plan 10.23
+            'overThree' => $overThree, 'overTwo' => $overTwo,
             //M1/M14: the boarding's worth here, the quarry and the raw section it boards (null: a tie), hexes beyond next turn's reach of one,
             //hexes to the nearest (2026-12-12)
             'board' => $boardValue, 'boardTarget' => $boardTarget, 'boardSection' => $boardSection, 'beyondBoard' => $beyondBoard, 'boardNear' => $boardNear,

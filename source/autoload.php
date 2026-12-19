@@ -1348,6 +1348,7 @@ spl_autoload_register(
                 'fleetprice' => '/server/model/ships/FleetPrice.php',
                 'fleettestrule' => '/server/model/FleetTestRule.php',
                 'flexpackettorpedo' => '/server/model/weapons/torpedo.php',
+                'flightambush' => '/server/ai/FlightAmbush.php',
                 'flightdecider' => '/server/ai/deciders/FlightDecider.php',
                 'flightwing' => '/server/ai/FlightWing.php',
                 'flyer' => '/server/model/ships/Shuttle.php',

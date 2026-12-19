@@ -120,11 +120,21 @@ class AIConfig
        MOVE_ENGAGE_RANGE of the nearest enemy ship, where the plan ENDS, each point above it costs as a point above the safe speed
        (MOVE_COST_OVERSPEED x the skill 'overspeed'); further off the ceiling rises by what MOVE_ENGAGE_BRAKE_SHARE of the ship's thrust
        brakes in each turn before it gets inside (ShipMover::brakePerTurn; the enemy closing at its own speed too), never above the safe
-       speed (ShipDecider::engageCeiling). The skill 'engageSpeed' (legacy off). */
+       speed (ShipDecider::engageCeiling). The skill 'engageSpeed' (legacy off). With the skill 'closeIn' (plan 10.21) the zone is nearer
+       for a ship out of its own range: its fighting range plus MOVE_CLOSE_LEAD turns of travel (ShipDecider::closeZone). */
     const MOVE_ENGAGE_TURN_SHARE = 0.4;
     const MOVE_ENGAGE_MAX_SPEED = 9;
     const MOVE_ENGAGE_RANGE = 20;
     const MOVE_ENGAGE_BRAKE_SHARE = 0.5;
+    /* SHIPS CLOSE FAST WHEN OUT OF RANGE (plan 10.21, plans/SHIP_CLOSING_DESIGN.md; the skill 'closeIn'). The user, 2026-12-18: "if current
+       hit chances are below a certain (probably negative) percentage for most of the CPU ships weapons, then favour closing rapidly" (on
+       Minbari: "close the distance fast ... and try to out brawl them"); asked whether a ship may dash above its safe speed: "Go with staying
+       within the safe speed". The zone where the engagement-speed ceiling holds (MOVE_ENGAGE_RANGE) is, for a ship with an approach (plan
+       10.16), min(MOVE_ENGAGE_RANGE, its fighting range against the nearest enemy ship + MOVE_CLOSE_LEAD x its approach speed): a turn's
+       travel to swing the guns into line. Outside it the braking ramp already lets it run faster, never above the safe speed. Kept games
+       7276 / 7331: EA closed from 32 hexes at 5 and took 3-4 turns of Minbari fire before its first reply. A scratch probe: a G'Quan
+       against a Tinashi holding still is in range a turn sooner; with both fleets closing, nothing changes. */
+    const MOVE_CLOSE_LEAD = 1.0;
     /* ...and a FLIGHT (the user: fighters "can frequently move faster than speed 9, but should aim to keep enough thrust to make 2 or ideally
        three turns after they are within range of the enemy fleet"): within MOVE_ENGAGE_RANGE of what it closes on, each point above the
        speed at which THREE turns cost no more than its thrust costs FLIGHT_COST_THREE_TURNS of its score, each above the TWO-turn speed what
@@ -615,8 +625,17 @@ class AIConfig
          engageSpeed    the engagement speed (2026-11-29, plan 10.14 - see MOVE_ENGAGE_TURN_SHARE): near the enemy a ship's ceiling is the
                         speed it manoeuvres well at, a flight's the speed that keeps three turns' thrust (two at most); legacy off
          ballisticFloor launches held to BALLISTIC_MIN_CHANCE(_FLIGHT); without it any chance an order is worth (5.8, Easy)
-         flightDanger   what a flight's own expected losses count against the damage it deals (4774 - see the rulings)
-         jink           'max': a place is priced with no jinking and with all the thrust allows; 'any': every level between
+         flightDanger   what a flight's own expected losses count against the damage it deals (4774 - see the rulings); Normal
+                        1.5 -> 2.0 on 2026-12-18 by self-play (2.0 beat 1.5 58-38; 0.75 and 1.0 lost; 2.5 level with 2.0; Hard 3.0
+                        level with 2.0 at Hard - kept). Since plan 10.22 it prices only fire from enemies YET TO MOVE. Plan 10.23:
+                        Normal and Hard 1.0 - with 'flightReach' that fire is priced at its worst case (from where the enemy could
+                        reach), already the cautious number; the probe (plans/FIGHTER_AMBUSH_LEDGER.md) held the ambush boards back at
+                        1.0 as at 2.0 / 3.0 and attacked where the fleet covers the flight
+         flightDangerMoved  the same, for fire from enemies that HAVE MOVED this turn (plan 10.22, plans/FIGHTER_SEEN_TRADE_DESIGN.md - the
+                        user, 2026-12-19: "Go with the even trade only against moved enemies"): a flight moving after the enemy sees its
+                        coverage and takes an even trade into a gap; moving first it keeps flightDanger's caution. Normal and Hard 1.0;
+                        Easy and legacy equal to their flightDanger (unchanged). FlightWing::danger weighs each enemy's share by it
+         jink          'max': a place is priced with no jinking and with all the thrust allows; 'any': every level between
          manoeuvres     pivots and rolls it may START (T5e): 'none', 'swap' (only the roll that frees next turn's turn), 'all'
          noise          score noise for movement, the standard deviation in hexes of the unit's own value (5.8: Easy "score
                         noise high"), drawn from the seat's seed - a game stays reproducible
@@ -776,28 +795,47 @@ class AIConfig
          readEW         the enemy's EW read in Movement (plan 10.19 - ReadEW): the enemy's fire shared between the side's units by what
                         each shot would do, a unit it locked weighted EW_LOCK_WEIGHT (ships too - FlightWing's share for flights); a ship
                         closes on its best target (its lock and the target's DEW in), a flight on the one least covered by CCEW. Normal and
-                        Hard (the user, 2026-12-18: "skip this behaviour for Easy CPU players"); Easy and legacy off */
+                        Hard (the user, 2026-12-18: "skip this behaviour for Easy CPU players"); Easy and legacy off
+         closeIn        a ship out of its own range closes faster, within its safe speed (plan 10.21 - ShipDecider::closeZone): the
+                        engagement-speed zone is its fighting range against the nearest enemy ship plus MOVE_CLOSE_LEAD turns of travel,
+                        when nearer than MOVE_ENGAGE_RANGE. Normal and Hard (the user, 2026-12-18: "Go with staying within the safe
+                        speed"); Easy (no approach) and legacy off
+         flightReach    an enemy yet to move priced from where it could reach, not one guessed spot (plan 10.23 - FlightAmbush,
+                        plans/FIGHTER_AMBUSH_DESIGN.md): an enemy FLIGHT's fire comes from the hex it could reach nearest each place (in the
+                        place's own hex from astern when in reach, so the unit's jinking is ignored as the game does), cut by the share of it
+                        the bot's ships' fighter guns would leave and by what coming there pays it; an enemy SHIP's, the plain worst case.
+                        The user, 2026-12-19: "price an enemy yet to move by where it could get to, not one guessed spot". Normal and Hard;
+                        Easy and legacy off
+         fireOrder      the firing order counted (plan 10.23 - FlightAmbush::fireOrder): a flight's expected damage at a ship is cut by the
+                        share of its craft the enemy's whole fire would destroy first, at a fighter by the share the enemy's SHIPS would
+                        (Firing::fireWeapons: ships, then fighters at fighters, then fighters at ships). The user, 2026-12-19: "getting
+                        ambushed is doubly costly for fighters targeting a ship". Normal and Hard; Easy and legacy off
+         flightSetup    when no attack pays, set up next turn's (plan 10.23 - FlightAmbush::beyondNext): a flight with targets in reach but
+                        no place whose offence beats its risk scores the hexes it would still lack next turn (FLIGHT_CLOSING_PER_HEX) and
+                        its distance beyond the fleet (FLIGHT_TETHER_PER_HEX), so it waits out of ambush reach within a turn of a shot. The
+                        user, 2026-12-19: "add a term that sets up next turn's attack when no attack pays now". Normal and Hard; Easy and
+                        legacy off */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
             'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
-            'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
+            'flightDanger' => 0.75, 'flightDangerMoved' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => true, 'wing' => false, 'pressure' => true, 'readEW' => false),
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => true, 'wing' => false, 'pressure' => true, 'readEW' => false, 'closeIn' => false, 'flightReach' => false, 'fireOrder' => false, 'flightSetup' => false),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
-            'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
+            'flightDanger' => 1.0, 'flightDangerMoved' => 1.0, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
-            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true, 'wing' => true, 'pressure' => true, 'readEW' => true),
+            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true, 'wing' => true, 'pressure' => true, 'readEW' => true, 'closeIn' => true, 'flightReach' => true, 'fireOrder' => true, 'flightSetup' => true),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
-            'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
+            'flightDanger' => 1.0, 'flightDangerMoved' => 1.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
-            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true, 'wing' => true, 'pressure' => true, 'readEW' => true),
+            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near', 'combatPivots' => true, 'enemyPivots' => true, 'jumpFlights' => true, 'thrustReserve' => true, 'pacing' => true, 'approach' => true, 'shipsFirst' => true, 'baseDefence' => true, 'nonCombat' => true, 'wing' => true, 'pressure' => true, 'readEW' => true, 'closeIn' => true, 'flightReach' => true, 'fireOrder' => true, 'flightSetup' => true),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
             'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
-            'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
+            'flightDanger' => 0.75, 'flightDangerMoved' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => false, 'wing' => false, 'pressure' => false, 'readEW' => false)
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none', 'combatPivots' => false, 'enemyPivots' => false, 'jumpFlights' => false, 'thrustReserve' => false, 'pacing' => false, 'approach' => false, 'shipsFirst' => false, 'baseDefence' => false, 'nonCombat' => false, 'wing' => false, 'pressure' => false, 'readEW' => false, 'closeIn' => false, 'flightReach' => false, 'fireOrder' => false, 'flightSetup' => false)
     );
 
     /* POWER MANAGEMENT (skill 'powerBoost', stage T5f-4). A gun "reaches" an enemy when, with the units as close as both could

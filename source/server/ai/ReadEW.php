@@ -46,7 +46,9 @@ class ReadEW
        $target from (attackHex - $range hexes from it, on the line to the flight) - a ship's CCEW counts against a flight within 10 hexes of
        THAT SHIP (ShipClasses::getOEW), not of the target - $target itself included when it reaches, all where they stand now; no flight's
        (a flight has none), no mine's. In hexes: a flight closing counts it as that many hexes more to go (FlightDecider::judge 'shortEW').
-       $range: the flight's reach in judge()'s closing term - its longest gun's range, 0 with no gun. (2026-12-18, the user: the deferred
+       $range: the flight's reach in judge()'s closing term - its longest gun's range, 0 with no gun; with the skill 'flightSetup' that
+       target's fighting range (FlightDecider::context()'s 'fightRange' - plan 10.23 follow-up, 2026-12-20: fighter guns have no hard range,
+       so the longest gun's range put the attack hex on the target's own). (2026-12-18, the user: the deferred
        minor remedied - as first built it counted the ships within 10 hexes of the target, so a CCEW ship beyond the target counted and
        one between it and the flight, further than 10 from the target, did not.) */
     public static function cover(AIView $view, $target, $flight, $range)
