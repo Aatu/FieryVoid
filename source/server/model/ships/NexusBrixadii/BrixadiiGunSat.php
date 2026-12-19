@@ -47,9 +47,9 @@ class BrixadiiGunSat extends MicroSAT{
 			$rightgun = new ScatterPulsarFtr(270, 90, 1);
 			$fighter->addFrontSystem($rightgun);
 			
+        	$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
         	$this->addSystem($fighter);
 
-			$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
 
        }
     }

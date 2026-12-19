@@ -52,9 +52,9 @@ class DalithornMicrosat extends MicroSAT{
 			$rightgun = new NexusShatterGunFtr(0, 180, 1);
 			$fighter->addFrontSystem($rightgun);
 			
+        	$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
         	$this->addSystem($fighter);
 
-			$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
 
        }
     }
