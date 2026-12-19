@@ -7208,7 +7208,7 @@ class JumpEngine extends Weapon{
     }
 
     //The charge a boost on $turn bought, in extra turns (0 when none). See $chargeBoostNotes.
-    public function getRechargeBoostLevel($turn): int
+    public function getRechargeBoostLevel(int $turn): int
     {
         $turn = (int)$turn;
         return isset($this->chargeBoostNotes[$turn]) ? (int)$this->chargeBoostNotes[$turn] : 0;

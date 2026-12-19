@@ -983,6 +983,13 @@ final class StAssign
         foreach ($stmts as $s) {
             if (!$mentions($s)) continue;
             if ($s instanceof Node\Stmt\Expression && $s->expr instanceof Expr\Assign && $isVar($s->expr->var) && !$mentions($s->expr->expr)) $first = $s;
+            // batch 39: a top-level `for` whose init assigns it first (the init always runs, before the condition)
+            elseif ($s instanceof Node\Stmt\For_ && !getenv('ST_NO_FOR_INIT')) {
+                foreach ($s->init as $ie) {
+                    if ($ie instanceof Expr\Assign && $isVar($ie->var) && !$mentions($ie->expr)) { $first = $s; break; }
+                    if ($mentions($ie)) break;
+                }
+            }
             break;
         }
         if ($first === null) return null;

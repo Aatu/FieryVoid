@@ -191,8 +191,8 @@ class MovementOrder{
     public bool $animated = true;
     public int $animationtics = 0;
     public int|bool|null $preturn = null;
-    public $requiredThrust = array(0, 0, 0, 0, 0); //0:any, 1:front, 2:rear, 3:left, 4:right;
-    public $assignedThrust = array();
+    public int|array $requiredThrust = array(0, 0, 0, 0, 0); //0:any, 1:front, 2:rear, 3:left, 4:right;
+    public array $assignedThrust = array();
     public bool $commit = true;
     public ?int $turn = null;
     public bool $forced = false;

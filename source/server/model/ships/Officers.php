@@ -3084,7 +3084,7 @@ class Officers{
 	/* ------------------------------------------------------------------ Expert Religious Leader (Stage 14) */
 
 	//+10 initiative while he serves - published to every viewer (`publish`), as the Helmsman's is
-	private static function applyReligiousLeader($ship, $entry, $turn): void{
+	private static function applyReligiousLeader(BaseShip $ship, array $entry, int $turn): void{
 		$ship->iniativebonus += self::RELIGIOUS_INI;
 	}
 

@@ -441,7 +441,7 @@ class AutomatedMovement
      * turn). Without this bearing bias the old code took the first qualifying direction by
      * index (0..5), which on a hex grid is often a diagonal that slides the unit sideways
      * past the target at constant range — the lateral "fly-by" that made HKs look erratic. */
-    private static function bestProgressingDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0)
+    private static function bestProgressingDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0): ?int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -471,7 +471,7 @@ class AutomatedMovement
      * to break out of a terrain pocket where every strictly-closer hex is blocked. Same
      * bearing/heading tie-break. Returns null if even an equal-distance clear step doesn't
      * exist (truly walled in). */
-    private static function bestLateralDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0)
+    private static function bestLateralDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0): ?int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -497,7 +497,7 @@ class AutomatedMovement
     }
 
     /* Smallest number of hex-sides between two facings (0..3). */
-    private static function facingGap($a, $b)
+    private static function facingGap(int $a, $b)
     {
         $diff = abs($a - $b) % 6;
         return min($diff, 6 - $diff);
@@ -506,7 +506,7 @@ class AutomatedMovement
     /* The hex-direction (0-5) toward the target IGNORING terrain — the true bearing. Used
      * when the HK is committed to ploughing through (no clear progressing route). Always
      * returns a direction (never null). */
-    private static function bestRawDir($pos, $target)
+    private static function bestRawDir($pos, $target): int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -579,7 +579,7 @@ class AutomatedMovement
      * post-jink thrust for turning and pick the highest speed (within [MANEUVER_FLOOR, cap])
      * whose single-turn cost fits that reserve, so the unit can correct its heading at least
      * once en route. The other half of the thrust funds the accel itself. */
-    private static function maneuverSpeedCap($thrustAfterJink, $turncost)
+    private static function maneuverSpeedCap($thrustAfterJink, $turncost): int
     {
         if ($turncost <= 0) return self::SPEED_CAP; // no turn cost — never speed-limited
         $turnReserve = intdiv($thrustAfterJink, 2);

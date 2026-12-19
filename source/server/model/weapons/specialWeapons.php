@@ -11923,7 +11923,7 @@ $rammingSystem->fireOrders[] = $fireOrder;
 		$ship->setMovement($pullMove);
 	}
 
-    private function getHexDirection($fromHex, $toHex) {
+    private function getHexDirection($fromHex, $toHex): int {
         $bestDir  = 0;
         $bestDist = PHP_INT_MAX;
         for ($dir = 0; $dir < 6; $dir++) {

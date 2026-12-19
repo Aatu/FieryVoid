@@ -2237,7 +2237,7 @@ class Enhancements{
 	   the key: reword one and that result's existing rows stop resolving (no penalty; the stored
 	   label still shows). Result 5's number depends on the hull's size, which cannot change between
 	   the roll and a load. Keep labels within 50 characters (enhname is text(50)). */
-	public static function lowCrewTrainingLabel($ship, $roll): string{
+	public static function lowCrewTrainingLabel($ship, int|float $roll): string{
 		switch($roll){
 			case 1: return 'Low Training: -1 Sensors';
 			case 2: return 'Low Training: -1 Thrust';
@@ -2262,7 +2262,7 @@ class Enhancements{
 	/* A LOW_TRAIN row back to its roll (1-6), or 0 when its enhname names no result - the lobby's
 	   plain 'Low Crew Training' label, or a row never rolled. 0 means NO penalty. Never roll here:
 	   this runs on every load and must give the same answer every time. */
-	private static function lowCrewTrainingRoll(BaseShip $ship, $entry){
+	private static function lowCrewTrainingRoll(BaseShip $ship, $entry): int{
 		$stored = isset($entry[1]) ? (string)$entry[1] : '';
 		for($roll = 1; $roll <= 6; $roll++){
 			if(self::lowCrewTrainingLabel($ship, $roll) === $stored) return $roll;

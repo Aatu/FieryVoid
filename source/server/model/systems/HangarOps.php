@@ -1988,7 +1988,7 @@ class HangarOps {
 	 * ⭐ IT TELLS A DOCKING RIDE FROM A BOARDING ACTION, which `attached` alone cannot: a breaching
 	 * pod and a docking Waymarker are the same state to the movement mirror, the tooltip and
 	 * mathlib. The bay's own shipsAttaching list is the discriminator. */
-	public static function attachedBayShipFor($carrier, ?TacGamedata $gamedata){
+	public static function attachedBayShipFor(?BaseShip $carrier, ?TacGamedata $gamedata){
 		if (!$carrier || empty($carrier->hasAttached) || !is_array($carrier->systems)) return null;
 		foreach ($carrier->systems as $bay){
 			if (empty($bay->isDockingBay) || empty($bay->shipsAttaching)) continue;
