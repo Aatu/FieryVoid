@@ -65,9 +65,6 @@ class NexusKineticBoxLauncher extends Weapon{
         public $trailColor = array(141, 240, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 10;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = false; //missile
         public $ballistic = true; //missile
@@ -136,9 +133,6 @@ class NexusRangedKineticBoxLauncher extends Weapon{
         public $trailColor = array(141, 240, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 10;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = false; //missile
         public $ballistic = true; //missile
@@ -206,9 +200,6 @@ class NexusAdvKineticBoxLauncher extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = false; //missile
         public $ballistic = true; //missile
@@ -277,9 +268,6 @@ class NexusAntifighterLauncher extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //missile
         public $ballistic = true; //missile
@@ -345,9 +333,7 @@ class NexusLaserMissile extends Laser{
         public $trailColor = array(141, 240, 255);
         public $animationColorArray = array(1=>array(220, 60, 120), array(220, 60, 120));
 //        public $animationExplosionScale = 0.5;
-        public $projectilespeed = 10;
 //        public $animationWidth = 5;
-        public $trailLength = 100;    
         public $uninterceptableArray = array(1=>false, 2=>false); 
 		
 		public $doInterceptDegradation = true; //Will be intercepted with normal degradation even though a ballistic
@@ -448,9 +434,7 @@ class NexusHeavyLaserMissile extends Laser{
         public $trailColor = array(141, 240, 255);
         public $animationColorArray = array(1=>array(220, 60, 120), array(220, 60, 120));
 //        public $animationExplosionScale = 0.5;
-        public $projectilespeed = 10;
 //        public $animationWidth = 5;
-        public $trailLength = 100;    
         public $uninterceptableArray = array(1=>false, 2=>false); 
 		
 		public $doInterceptDegradation = true; //Will be intercepted with normal degradation even though a ballistic
@@ -549,9 +533,6 @@ class NexusLargeRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -615,9 +596,6 @@ class NexusStandardRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -681,9 +659,6 @@ class NexusMiniRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -747,9 +722,6 @@ class NexusPlasmaBombRack extends Plasma{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $ballistic = true; //missile
         public $range = 15;
@@ -879,9 +851,6 @@ class NexusDartInterceptor extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 //		public $guns = 2;
 
         public $useOEW = true; //torpedo
@@ -947,9 +916,6 @@ class NexusStableDart extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 //		public $guns = 2;
 
         public $useOEW = true; //torpedo
@@ -1014,9 +980,6 @@ class NexusStreakInterceptor extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 //		public $guns = 2;
 
         public $useOEW = true; //torpedo
@@ -1082,9 +1045,6 @@ class NexusStableStreak extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 //		public $guns = 2;
 
         public $useOEW = true; //torpedo
@@ -1151,9 +1111,6 @@ class NexusSmallEarlyRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1220,9 +1177,6 @@ class NexusEarlyRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1288,9 +1242,6 @@ class NexusLargeEarlyRocket extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1761,10 +1712,7 @@ class NexusHeavyPlasmaCharge extends Torpedo{
         public $animation = "trail";
         public $trailColor = array(40, 199, 251);
         public $animationColor = array(52, 249, 11);
-		public $animationWidth = 0.5;
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $trailLength = 12;    
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
         public $range = 0; //unlimited range, but suffers range penalty
@@ -1858,9 +1806,6 @@ class NexusBoltTorpedo extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1908,9 +1853,6 @@ class NexusRangedBoltTorpedo extends Weapon{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -2118,11 +2060,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "ball";
         public $animationColor = array(192,192,192);
         public $animationExplosionScale = 0.5;
-        public $animationExplosionType = "AoE";
-        public $explosionColor = array(235,235,235);
-        public $projectilespeed = 12;
-        public $animationWidth = 10;
-        public $trailLength = 10;
 
         public $ballistic = false;
         public $hextarget = false; //for technical reasons this proved hard to do
@@ -2239,9 +2176,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "beam";
         public $animationColor = array(205, 200, 200);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 10;
-        public $animationWidth = 3;
-        public $trailLength = 10;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -2274,9 +2208,6 @@ class NexusChaffLauncherOrig extends Weapon{
 		public $animation = "beam";
         public $animationColor = array(205, 200, 200);
         public $animationExplosionScale = 0.35;
-        public $projectilespeed = 17;
-        public $animationWidth = 5;
-        public $trailLength = 30;
 
         public $intercept = 1;
         public $loadingtime = 3;
@@ -2306,9 +2237,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "beam";
         public $animationColor = array(205, 200, 200);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 20;
 		public $iconPath = "particleProjector.png";
 
         public $intercept = 2;
@@ -2338,9 +2266,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 10;
 
         public $intercept = 1;
         public $loadingtime = 2;
@@ -2378,9 +2303,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "beam";
         public $animationColor = array(205, 200, 200);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 20;
 
         public $intercept = 1;
         public $loadingtime = 1;
@@ -2413,9 +2335,6 @@ class NexusChaffLauncherOrig extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 3;
-        public $trailLength = 3;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -2446,9 +2365,6 @@ class NexusShatterGun extends Weapon{
 		
         public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(245, 245, 44), 2=>array(245, 245, 44));
-        public $trailLength = 5;
-        public $animationWidth = 4;
-        public $projectilespeed = 18;
         public $animationExplosionScale = 0.10;
 
 	protected $useDie = 2; //die used for base number of hits
@@ -2557,9 +2473,6 @@ class NexusShatterGunFtr extends Weapon{
 		
         public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(245, 245, 44), 2=>array(245, 245, 44));
-        public $trailLength = 5;
-        public $animationWidth = 4;
-        public $projectilespeed = 18;
         public $animationExplosionScale = 0.10;
         public $ammunition = 12;
 
@@ -2694,9 +2607,6 @@ class NexusShatterGunFtr extends Weapon{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.30;
-        public $projectilespeed = 18;
-        public $animationWidth = 2;
-        public $trailLength = 35;
 
         public $loadingtime = 1;
 		public $guns = 1;
@@ -2728,9 +2638,6 @@ class NexusShatterGunFtr extends Weapon{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.30;
-        public $projectilespeed = 18;
-        public $animationWidth = 2;
-        public $trailLength = 35;
 
         public $loadingtime = 2;
         public $priority = 8;
@@ -2796,9 +2703,6 @@ class NexusShatterGunFtr extends Weapon{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.30;
-        public $projectilespeed = 18;
-        public $animationWidth = 5;
-        public $trailLength = 20;
 
         public $loadingtime = 2;
 		public $guns = 1;
@@ -2866,9 +2770,6 @@ class NexusShatterGunFtr extends Weapon{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $intercept = 1;		
         public $ballisticIntercept = true;
         public $loadingtime = 1;
@@ -2942,9 +2843,6 @@ class NexusShatterGunFtr extends Weapon{
         public $displayName = "Close-In Defense System";
         public $iconPath = "NexusRCIDS.png";
         public $animation = "trail";
-        public $trailLength = 35;
-        public $animationWidth = 2;
-        public $projectilespeed = 10;
         public $animationExplosionScale = 0.10;
         public $animationColor =  array(245, 245, 44);
         public $trailColor = array(206, 206, 83);
@@ -3060,9 +2958,6 @@ class NexusShatterGunFtr extends Weapon{
         public $displayName = "Advanced Close-In Defense System";
         public $iconPath = "NexusACIDS.png";
         public $animation = "trail";
-        public $trailLength = 35;
-        public $animationWidth = 2;
-        public $projectilespeed = 10;
         public $animationExplosionScale = 0.10;
         public $animationColor =  array(245, 245, 44);
         public $trailColor = array(206, 206, 83);
@@ -3200,9 +3095,6 @@ class NexusAutocannon extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 1;
 		public $guns = 1;
         public $priority = 5;
@@ -3235,9 +3127,6 @@ class NexusAutocannonFtr extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 2;
 		public $guns = 1;
         public $priority = 8;
@@ -3305,9 +3194,6 @@ class NexusAutogun extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 1;
 		public $guns = 1;
         public $priority = 5;
@@ -3378,9 +3264,6 @@ class NexusHeavySentryGun extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 3;
         public $priority = 8;
 
@@ -3411,9 +3294,6 @@ class NexusMedSentryGun extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 3;
         public $priority = 8;
 
@@ -3445,9 +3325,6 @@ class NexusLightSentryGun extends Matter{
         public $animation = "trail";
         public $animationColor = array(245, 245, 44);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 10;
-        public $animationWidth = 2;
-        public $trailLength = 35;
         public $loadingtime = 2;
         public $priority = 8;
 
@@ -3478,9 +3355,6 @@ class NexusDualParticleBeam extends Particle{
         public $animation = "trail";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
 		public $guns = 2;
         public $priority = 5;
@@ -3512,9 +3386,6 @@ class NexusTwinParticleBeam extends Particle{
         public $animation = "trail";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
 		public $guns = 2;
         public $priority = 5;
@@ -3546,9 +3417,6 @@ class NexusLightParticleArray extends Particle{
         public $animation = "trail";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 4;
         public $intercept = 2;
@@ -3584,9 +3452,6 @@ class NexusLightParticleArray extends Particle{
         public $animation = "trail";
         public $animationColor = array(30, 170, 255);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 10;
 
         public $intercept = 2;
 
@@ -3683,9 +3548,6 @@ class NexusParticleArray extends Particle{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 4;
         public $intercept = 2;
@@ -3717,9 +3579,6 @@ class NexusHeavyParticleArray extends Particle{
         public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 5;
         public $intercept = 1;
@@ -3750,9 +3609,6 @@ class NexusGatlingParticleArray extends Particle{
         public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 5;
         public $intercept = 3;
@@ -3785,9 +3641,6 @@ class NexusParticleBolt extends Particle{
         public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 5;
         public $intercept = 2;
@@ -3818,9 +3671,6 @@ class NexusTwinBolt extends Particle{
         public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 5;
         public $intercept = 2;
@@ -3852,9 +3702,6 @@ class NexusImprovedParticleBeam extends Particle{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 4;
         public $intercept = 2;
@@ -3883,9 +3730,6 @@ class NexusMinigun extends Weapon{
 		
         public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(245, 245, 44), 2=>array(245, 245, 44));
-        public $trailLength = 5;
-        public $animationWidth = 4;
-        public $projectilespeed = 18;
         public $animationExplosionScale = 0.10;
 
 	protected $useDie = 4; //die used for base number of hits
@@ -3993,9 +3837,6 @@ class NexusMinigunFtr extends Weapon{
 		
         public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(245, 245, 44), 2=>array(245, 245, 44));
-        public $trailLength = 5;
-        public $animationWidth = 4;
-        public $projectilespeed = 18;
         public $animationExplosionScale = 0.10;
         public $ammunition = 12;
 
@@ -4126,9 +3967,6 @@ class NexusAutocannonDefender extends Particle{
         public $displayName = "Autocannon Defender";
         public $iconPath = "NexusAutocannonDefender.png"; 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
         
         public $loadingtime = 1;
@@ -4161,9 +3999,6 @@ class NexusAutocannonDefender extends Particle{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.1;
-        public $projectilespeed = 10;
-        public $animationWidth = 3;
-        public $trailLength = 8;
 	    public $iconPath = "NexusProtector.png";
 		public $canInterceptUninterceptable = true; //able to intercept shots that are normally uninterceptable, eg. Lasers
 
@@ -4219,9 +4054,6 @@ class NexusAutocannonDefender extends Particle{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.1;
-        public $projectilespeed = 10;
-        public $animationWidth = 3;
-        public $trailLength = 8;
 	    public  $iconPath = "NexusInterceptorArray.png";
 
         public $intercept = 3;
@@ -4278,9 +4110,6 @@ class NexusMauler extends Particle{
         public $animation = "trail";
         public $animationColor = array(139, 239, 250);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 9;
-        public $animationWidth = 6;
-        public $trailLength = 10;
 
         public $loadingtime = 2;
         public $exclusive = true;
@@ -4316,9 +4145,6 @@ class NexusMauler extends Particle{
         public $animation = "beam";
         public $animationColor = array(205, 200, 200);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 10;
-        public $animationWidth = 3;
-        public $trailLength = 10;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -4389,9 +4215,6 @@ class NexusSpiker extends Matter{
         public $animation = "trail";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 2;
         public $priority = 8;
 		
@@ -4441,8 +4264,6 @@ class NexusSpiker extends Matter{
         public $animation = "trail";
         public $iconPath = "NexusUltralightRailgun.png";
         public $animationColor = array(250, 250, 190);
-        public $projectilespeed = 30;
-        public $animationWidth = 4;
         public $animationExplosionScale = 0.20;
         public $priority = 6;
         
@@ -4474,9 +4295,6 @@ class NexusHeavyCoilgun extends Matter{
         public $animation = "trail";
         public $animationColor = array(250, 191, 190);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 30;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 3;
 		public $guns = 1;
         public $priority = 9;
@@ -4510,9 +4328,6 @@ class NexusCoilgun extends Matter{
         public $animation = "trail";
         public $animationColor = array(250, 191, 190);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 20;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 3;
 		public $guns = 1;
         public $priority = 9;
@@ -4543,9 +4358,6 @@ class NexusLightCoilgun extends Matter{
         public $animation = "trail";
         public $animationColor = array(250, 191, 190);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 20;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 2;
 		public $guns = 1;
         public $priority = 9;
@@ -4578,9 +4390,6 @@ class NexusDualSlugCannon extends Matter{
         public $animation = "trail";
         public $animationColor = array(189, 250, 251);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 25;
-        public $animationWidth = 2;
-        public $trailLength = 5;
         public $loadingtime = 1;
 		public $guns = 2;
         public $priority = 6;
@@ -4640,9 +4449,6 @@ class NexusMicroCannon extends Matter{
         public $animation = "trail";
         public $animationColor = array(189, 250, 251);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 25;
-        public $animationWidth = 2;
-        public $trailLength = 5;
         public $loadingtime = 1;
 		public $guns = 2;
         public $priority = 6;
@@ -4699,9 +4505,6 @@ class NexusFletchletteGun extends Pulse{
         public $displayName = "Fletchlette Gun";
         public $iconPath = "NexusFletchletteGun.png"; 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
         public $rof = 2;
         public $grouping = 25;
@@ -4736,9 +4539,6 @@ class NexusHeavyFletchletteGun extends Pulse{
         public $displayName = "Heavy Fletchlette Gun";
         public $iconPath = "NexusHeavyFletchletteGun.png"; 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
         public $rof = 3;
         public $grouping = 25;
@@ -4776,9 +4576,6 @@ class NexusImpactor extends Matter{
         public $animation = "trail";
         public $animationColor = array(250, 191, 190);
         public $animationExplosionScale = 0.25;
-        public $projectilespeed = 20;
-        public $animationWidth = 4;
-        public $trailLength = 10;
  
 		public $loadingtime = 1;
         public $priority = 9;
@@ -4807,10 +4604,7 @@ class NexusImpactor extends Matter{
 		public $iconPath = "NexusLightGaussCannon.png";
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
-        public $projectilespeed = 28;
-        public $animationWidth = 4;
         public $animationExplosionScale = 0.20;
-        public $trailLength = 8;
         
         public $loadingtime = 1;
         
@@ -4837,9 +4631,6 @@ class NexusLightMatterGun extends Matter{
         public $displayName = "Light Matter Gun";
         public $iconPath = "NexusLightMatterGun.png"; 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
 
         public $loadingtime = 1;
@@ -4869,9 +4660,6 @@ class NexusMatterGun extends Matter{
         public $displayName = "Matter Gun";
         public $iconPath = "NexusMatterGun.png"; 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
 
         public $loadingtime = 2;
@@ -4904,9 +4692,6 @@ class NexusMatterGun extends Matter{
 	    public $iconPath = 'pairedGatlingGun.png';
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
-        public $projectilespeed = 24;
-        public $animationWidth = 2;
-        public $trailLength = 12;
         public $animationExplosionScale = 0.15;
         public $shots = 2;
         public $defaultShots = 2;
@@ -4952,9 +4737,6 @@ class NexusMatterGun extends Matter{
         }
 
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
-            return 0; //Matter ignores armor!
-        }
 
 
 
@@ -5003,9 +4785,6 @@ class NexusMatterGun extends Matter{
         public $animation = "trail";
         public $animationColor = array(255, 11, 11);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 10;
 
         public $loadingtime = 2;
         public $priority = 5;
@@ -5054,9 +4833,6 @@ class NexusMatterGun extends Matter{
         public $animation = "trail";
         public $animationColor = array(255, 11, 11);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 10;
 
         public $loadingtime = 1;
         public $priority = 4;
@@ -5184,10 +4960,7 @@ class NexusLightAssaultCannonBattery extends Weapon{
 	//different modes to give visual distinction.
 	public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(255, 11, 11), 2=>array(124, 219, 226));
-        public $animationWidthArray = array(1=>2, 2=>2);
 	public $trailColor = array(190, 75, 20); //not used for Laser animation?...
-        public $trailLength = 10;//not used for Laser animation?...
-        public $projectilespeed = 12;//not used for Laser animation?...
         public $animationExplosionScaleArray = array(1=>0.3, 2=>2);//not used for Laser animation?...
 	
 	
@@ -5271,9 +5044,6 @@ class NexusLightAssaultCannonBattery extends Weapon{
         public $animation = "trail";
         public $animationColor = array(255, 11, 11);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 10;
 
         public $loadingtime = 4;
         public $priority = 2;  //Piercing shots go early
@@ -5421,9 +5191,6 @@ class NexusLightAssaultCannonBattery extends Weapon{
         public $animation = "trail";
         public $animationColor = array(255, 11, 11);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 8;
 
         public $loadingtime = 3;
         public $priority = 2;  //Piercing shots go early
@@ -5469,10 +5236,7 @@ class NexusHeavyAssaultCannon extends Weapon{
 	//different modes to give visual distinction.
 	public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(255, 11, 11), 2=>array(124, 219, 226));
-        public $animationWidthArray = array(1=>3, 2=>3);
 	public $trailColor = array(190, 75, 20); //not used for Laser animation?...
-        public $trailLength = 15;//not used for Laser animation?...
-        public $projectilespeed = 12;//not used for Laser animation?...
         public $animationExplosionScaleArray = array(1=>0.3, 2=>2);//not used for Laser animation?...
 	
 	
@@ -5557,10 +5321,7 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
 	//different modes to give visual distinction.
 	public $animationArray = array(1=>'trail', 2=>'trail');
         public $animationColorArray = array(1=>array(255, 11, 11), 2=>array(124, 219, 226));
-        public $animationWidthArray = array(1=>3, 2=>3);
 	public $trailColor = array(190, 75, 20); //not used for Laser animation?...
-        public $trailLength = 15;//not used for Laser animation?...
-        public $projectilespeed = 12;//not used for Laser animation?...
         public $animationExplosionScaleArray = array(1=>0.3, 2=>2);//not used for Laser animation?...
 	
 	
@@ -5837,9 +5598,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(255, 30, 30);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 3; //light Standard weapons
         public $uninterceptable = true; // This is a laser
 
@@ -5878,9 +5636,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(0, 150, 255);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 5; //light Standard weapons
 		public $guns = 2;
 		public $uninterceptable = true; // This is a laser
@@ -5918,9 +5673,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(0, 150, 255);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 4; //light Standard weapons
 		public $guns = 2;
         public $uninterceptable = true; // This is a laser
@@ -5959,9 +5711,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(0, 150, 255);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 4; 
         public $uninterceptable = true; // This is a laser
 
@@ -5998,9 +5747,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(0, 150, 255);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 5; 
         public $uninterceptable = true; // This is a laser
 
@@ -6037,9 +5783,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(0, 150, 255);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 6;
         public $uninterceptable = true; // This is a laser
 
@@ -6298,9 +6041,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(255, 30, 30);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 3; //light Standard weapons
         public $intercept = 2; 
         public $loadingtime = 1;
@@ -6337,9 +6077,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animationColor = array(255, 30, 30);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.45;
-        public $projectilespeed = 17;
-        public $animationWidth = 25;
-        public $trailLength = 25;
         public $priority = 3; //light Standard weapons
         public $intercept = 2; 
         public $loadingtime = 1;
@@ -6376,7 +6113,6 @@ class NexusHeavyAssaultCannonBattery extends Weapon{
         public $animation = "laser";
         public $animationExplosionScale = 0.1;
         public $animationColor = array(255, 58, 31);
-        public $animationWidth = 3;
         public $animationWidth2 = 0.2;
 	    public $iconPath = "NexusLargeDefenseLaser.png";
 
@@ -6635,10 +6371,7 @@ class NexusLightPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 15;
-        public $animationWidth = 5;
     	public $animationExplosionScale = 0.30;
-    	public $trailLength = 20;
     	public $rangeDamagePenalty = 0.5;
     		        
         public $loadingtime = 1;
@@ -6673,10 +6406,7 @@ class NexusMediumPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 15;
-        public $animationWidth = 5;
     	public $animationExplosionScale = 0.30;
-    	public $trailLength = 20;
     	public $rangeDamagePenalty = 0.5;
     		        
         public $loadingtime = 2;
@@ -6712,10 +6442,7 @@ class NexusHeavyPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 15;
-        public $animationWidth = 5;
     	public $animationExplosionScale = 0.30;
-    	public $trailLength = 20;
     	public $rangeDamagePenalty = 0.5;
     		        
         public $loadingtime = 3;
@@ -6753,10 +6480,7 @@ class NexusChargedPlasmaGun extends Plasma{
     	public $trailColor = array(75, 250, 90);
         public $animation = "ball";
         public $animationColor = array(75, 250, 90);
-    	public $projectilespeed = 10;
-        public $animationWidth = 4;
     	public $animationExplosionScale = 0.9;
-    	public $trailLength = 8;
     	public $rangeDamagePenalty = 0.33;
 		public $intercept = 0;
 
@@ -6914,10 +6638,7 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
     	public $trailColor = array(75, 250, 90);
         public $animation = "ball";
         public $animationColor = array(75, 250, 90);
-    	public $projectilespeed = 10;
-        public $animationWidth = 5;
     	public $animationExplosionScale = 1;
-    	public $trailLength = 10;
     	public $rangeDamagePenalty = 0.5;
 		public $intercept = 0;
 
@@ -7082,9 +6803,6 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         public $animation = "torpedo";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -7137,9 +6855,6 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         public $animation = "torpedo";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -7190,9 +6905,6 @@ class NexusHeavyChargedPlasmaGun extends Plasma{
         public $animation = "torpedo";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -7480,7 +7192,6 @@ class NexusIonBeam extends Raking{
 //    public $animationExplosionScale = 0.25;
 //    public $animationWidth = 3;//4;
 //    public $animationWidth2 = 0.3;
-    public $trailLength = 24;
     public $priority = 8;
     
     public $loadingtime = 2;
@@ -7517,9 +7228,6 @@ class NexusIonBeam extends Raking{
         public $animation = "trail";
         public $animationColor = array(127, 0, 255);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 16;
-        public $animationWidth = 3;
-        public $trailLength = 3;
         
         public $priority = 3; //damage output 8 is very light
         public $loadingtime = 1;
@@ -7552,9 +7260,6 @@ class NexusIonBeam extends Raking{
         public $animation = "trail";
         public $animationColor = array(127, 0, 255);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 16;
-        public $animationWidth = 3;
-        public $trailLength = 3;
         
         public $priority = 3; //damage output 8 is very light
         public $loadingtime = 1;
@@ -7636,9 +7341,6 @@ class NexusLightIonGun extends LinkedWeapon {
         public $animation = "trail";
         public $animationColor = array(127, 0, 255);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 16;
-        public $animationWidth = 3;
-        public $trailLength = 3;
         
         public $priority = 3; //damage output 8 is very light
         public $loadingtime = 1;
@@ -7730,11 +7432,8 @@ class NexusLightBurstBeam extends Weapon{
 	public $animation = "laser";
 	public $animationColor = array(158, 240, 255);
 	public $trailColor = array(158, 240, 255);
-	public $projectilespeed = 15;
-	public $animationWidth = 2;
 	public $animationWidth2 = 0.2;
 	public $animationExplosionScale = 0.10;
-	public $trailLength = 30;
 	public $noOverkill = true;
 		        
 	public $loadingtime = 1;
@@ -7856,7 +7555,6 @@ class NexusLightBurstBeam extends Weapon{
 		public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $animationWidth = 2;
         public $animationWidth2 = 0.2;
 
         public $intercept = 1;
@@ -7923,7 +7621,6 @@ class NexusLightBurstBeam extends Weapon{
 		public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $animationWidth = 2;
         public $animationWidth2 = 0.2;
 
         public $intercept = 2;
@@ -8005,9 +7702,6 @@ class NexusSwarmTorpedo extends Pulse{
         public $animation = "trail";
         public $animationColor = array(192, 192, 192);
     	public $trailColor = array(215, 126, 111);
-        public $trailLength = 45;
-        public $animationWidth = 2;
-        public $projectilespeed = 5;
         public $animationExplosionScale = 0.15;
         public $rof = 2;
         public $grouping = 25;
@@ -8060,9 +7754,6 @@ class NexusRangedSwarmTorpedo extends Pulse{
         public $animation = "trail";
         public $animationColor = array(192, 192, 192);
     	public $trailColor = array(215, 126, 111);
-        public $trailLength = 45;
-        public $animationWidth = 2;
-        public $projectilespeed = 5;
         public $animationExplosionScale = 0.15;
         public $rof = 2;
         public $grouping = 25;
@@ -8115,9 +7806,6 @@ class NexusHeavySwarmTorpedo extends Pulse{
         public $animation = "trail";
         public $animationColor = array(192, 192, 192);
     	public $trailColor = array(215, 126, 111);
-        public $trailLength = 45;
-        public $animationWidth = 2;
-        public $projectilespeed = 5;
         public $animationExplosionScale = 0.15;
         public $rof = 2;
         public $grouping = 25;
@@ -8164,9 +7852,6 @@ class NexusDefensePulsar extends Pulse{
 		public $iconPath = "NexusDefensePulsar.png";
 		
         public $animation = "trail";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
 		
 		protected $useDie = 2; //die used for the number of hits
@@ -8206,8 +7891,6 @@ class NexusWaterCaster extends Weapon implements DefensiveSystem{
  	    public $animation = "ball";
         public $animationExplosionScale = 0.5;
         public $animationColor = array(0, 0, 0);   //Don't really want to see a projectile, so let's make it have no colour.
-        public $animationExplosionType = "AoE";        
-        public $explosionColor = array(75, 250, 90);   //Tried to make explosion green, but I don't think this variable actually works...                         
 		
         public $ballistic = false;
         public $hextarget = true;
@@ -8664,9 +8347,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.12;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 8;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -8698,9 +8378,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.12;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 8;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -8733,9 +8410,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.12;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 8;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -8767,9 +8441,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "bolt";
         public $animationColor = array(255, 102, 0);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 10;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -8801,9 +8472,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "bolt";
         public $animationColor = array(255, 163, 26);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 10;
 
         public $intercept = 2;
         public $loadingtime = 1;
@@ -8846,9 +8514,6 @@ class NexusLightRadCannon extends Weapon{
         public $animation = "trail";
         public $animationColor = array(255, 11, 11);
         public $animationExplosionScale = 0.12;
-        public $projectilespeed = 12;
-        public $animationWidth = 3;
-        public $trailLength = 8;
         public $ammunition = 6;
 
         public $intercept = 1;
@@ -9069,9 +8734,6 @@ class BattleLaserFtr extends BattleLaser {
         public $animation = "trail";
         public $animationColor = array(30, 170, 255);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 12;
-        public $animationWidth = 2;
-        public $trailLength = 10;
         public $intercept = 2;
         public $ballisticIntercept = true;
         public $ammunition = 6;
@@ -9557,9 +9219,6 @@ class NexusTestBlaster extends Weapon{
         public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 5;
         public $intercept = 2;
@@ -9970,9 +9629,6 @@ class TestGun1 extends Weapon{
         public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 15;
-        public $animationWidth = 4;
-        public $trailLength = 10;
         public $loadingtime = 1;
         public $priority = 4;
         public $intercept = 2;

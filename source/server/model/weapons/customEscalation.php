@@ -87,7 +87,6 @@ class EWParticleLance extends Raking{
 		public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.15;
-        public $animationWidth = 2;
         public $animationWidth2 = 0.2;
 
         public $intercept = 1;
@@ -128,7 +127,6 @@ class EWParticleLance extends Raking{
 		public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.10;
-        public $animationWidth = 1.5;
         public $animationWidth2 = 0.2;
 
         public $intercept = 1;
@@ -170,7 +168,6 @@ class EWParticleLance extends Raking{
 		public $animation = "bolt";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.10;
-        public $animationWidth = 1.5;
         public $animationWidth2 = 0.2;
 
         public $loadingtime = 3;
@@ -211,7 +208,6 @@ class EWParticleLance extends Raking{
 		public $animation = "beam";
         public $animationColor = array(255, 250, 230);
         public $animationExplosionScale = 0.10;
-        public $animationWidth = 1.5;
         public $animationWidth2 = 0.2;
 		public $guns = 3;
 
@@ -258,9 +254,6 @@ class EWGatlingLaser extends Pulse{
         public $displayName = "Gatling Laser";
 		public $iconPath = "EWGatlingLaser.png"; 
         public $animation = "bolt";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
         public $rof = 2;
         public $grouping = 20;
@@ -303,9 +296,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public $displayName = "Heavy Gatling Laser";
 		public $iconPath = "EWHeavyGatlingLaser.png"; 
         public $animation = "bolt";
-        public $trailLength = 12;
-        public $animationWidth = 4;
-        public $projectilespeed = 9;
         public $animationExplosionScale = 0.10;
         public $rof = 2;
         public $grouping = 20;
@@ -413,9 +403,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animationColor = array(220, 60, 120);
 		public $trailColor = array(220, 60, 120);
         public $animationExplosionScale = 0.1;
-        public $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 10;
         public $uninterceptable = true; // This is a laser        
         public $intercept = 2;
 		public $ballisticIntercept = true;
@@ -633,9 +621,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animationColor = array(220, 60, 120);
 		public $trailColor = array(220, 60, 120);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 10;
         public $priority = 4;
         public $loadingtime = 1;
         public $uninterceptable = true; //just so nothing tries to actually intercept this weapon
@@ -679,9 +665,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animationColor = array(220, 60, 120);
 		public $trailColor = array(220, 60, 120);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 10;
         public $priority = 4;
         public $loadingtime = 1;
         public $guns = 2;
@@ -723,9 +707,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animationColor = array(255, 30, 30);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 25;
-        public $animationWidth = 10;
-        public $trailLength = 5;
         public $priority = 3; //very light Standard weapons
         public $uninterceptable = true; // This is a laser
 
@@ -764,9 +745,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animationColor = array(255, 30, 30);
         public $animation = "bolt"; //a bolt, not beam
         public $animationExplosionScale = 0.15;
-        public $projectilespeed = 25;
-        public $animationWidth = 10;
-        public $trailLength = 5;
         public $priority = 3; //very light Standard weapons
         public $uninterceptable = true; // This is a laser
 
@@ -871,9 +849,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 15;
-        public $animationWidth = 1;
-        public $trailLength = 5;
         public $priority = 3;
     	public $rangeDamagePenalty = 1;
 
@@ -931,9 +906,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
         public $animationExplosionScale = 0.10;
-        public $projectilespeed = 15;
-        public $animationWidth = 1;
-        public $trailLength = 5;
         public $priority = 3;
     	public $rangeDamagePenalty = 1;
 
@@ -986,10 +958,7 @@ class EWPointPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 15;
-        public $animationWidth = 1;
     	public $animationExplosionScale = 0.10;
-    	public $trailLength = 10;
         public $priority = 4;
     	public $rangeDamagePenalty = 1;
         public $guns = 2;
@@ -1028,10 +997,7 @@ class EWHeavyPointPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 15;
-        public $animationWidth = 5;
     	public $animationExplosionScale = 0.30;
-    	public $trailLength = 20;
         public $priority = 5;		
     	public $rangeDamagePenalty = 1;
         public $guns = 2;
@@ -1071,10 +1037,7 @@ class EWHeavyPlasmaGun extends Plasma{
         public $animation = "trail";
         public $animationColor = array(75, 250, 90);
     	public $trailColor = array(75, 250, 90);
-    	public $projectilespeed = 10;
-        public $animationWidth = 3;
     	public $animationExplosionScale = 0.20;
-    	public $trailLength = 15;
         public $priority = 5;		
     	public $rangeDamagePenalty = 1;
         public $guns = 1;
@@ -1113,9 +1076,6 @@ class EWPlasmaMine extends Plasma{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
         public $useOEW = false;
 
         public $ballistic = true; //missile
@@ -1212,9 +1172,6 @@ class EWRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1262,9 +1219,6 @@ class EWRangedRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 16;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1311,9 +1265,6 @@ class EWDualRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1360,9 +1311,6 @@ class EWRangedDualRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 16;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1408,9 +1356,6 @@ class EWHeavyRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.4;
-        public $projectilespeed = 12;
-        public $animationWidth = 6;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1468,9 +1413,6 @@ class EWRangedDualHeavyRocketLauncher extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.4;
-        public $projectilespeed = 16;
-        public $animationWidth = 6;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -1589,9 +1531,6 @@ class EWLightPlasmaMine extends MissileFB
         public $animation = "trail";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.6;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1642,9 +1581,6 @@ class EWLightPlasmaMine extends MissileFB
         public $animation = "trail";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.6;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1716,9 +1652,6 @@ class EWPulseTorpedo extends Pulse{
         public $animation = "trail";
         public $animationColor = array(192, 192, 192);
     	public $trailColor = array(215, 126, 111);
-        public $trailLength = 45;
-        public $animationWidth = 2;
-        public $projectilespeed = 5;
         public $animationExplosionScale = 0.15;
         public $rof = 2;
         public $grouping = 20;
@@ -2052,9 +1985,6 @@ class TractingRodHandler {
         public $animation = "torpedo";
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
-        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -2143,8 +2073,6 @@ class TractingRodHandler {
         public $animationColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
 //        public $projectilespeed = 11;
-        public $animationWidth = 10;
-        public $trailLength = 10;
         public $priority = 1; //Flash! should strike first (?)
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -2195,10 +2123,7 @@ class TractingRodHandler {
         public $iconPath = "EWLightGaussCannon.png"; 		
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
-        public $projectilespeed = 28;
-        public $animationWidth = 3;
         public $animationExplosionScale = 0.15;
-        public $trailLength = 6;
         
         public $loadingtime = 1;
         public $priority = 9; // Matter weapon	
@@ -2227,10 +2152,7 @@ class TractingRodHandler {
         public $iconPath = "EWEarlyRailgun.png"; 		
         public $animation = "trail";
         public $animationColor = array(250, 250, 190);
-        public $projectilespeed = 28;
-        public $animationWidth = 3;
         public $animationExplosionScale = 0.15;
-        public $trailLength = 6;
         
         public $loadingtime = 3;
         public $priority = 9; // Matter weapon	

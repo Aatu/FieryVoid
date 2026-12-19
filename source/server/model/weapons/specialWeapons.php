@@ -4254,7 +4254,6 @@ class VortexDisruptor extends Weapon{
 	public $animation = "ball";
 	public $animationColor = array(245, 90, 90);
 	public $animationExplosionScale = 0.5; //single hex explosion
-	public $animationExplosionType = "AoE";
 	/*useless
 	public $trailColor = array(245, 90, 90);
 	public $explosionColor = array(255, 0, 0);
@@ -4821,7 +4820,6 @@ class ShadowFighterBomb extends Weapon{
 	public $animation = "ball";
 	public $animationColor = array(160, 60, 200);
 	public $animationExplosionScale = 0.5;
-	public $animationExplosionType = "AoE";
     public $fireControl = array(null, null, null); // fighters, <mediums, <capitals 	
 
 	public $firingModes = array(
@@ -9199,7 +9197,6 @@ class Marines extends Weapon implements SpecialAbility{
 	public $iconPath = "Marines.png";
 	public $animation = "trail";
 	public $animationColor = array(50, 50, 50);
-	public $animationWidth = 0.2;
   	public $specialAbilities = array("Attaches");
 	public $useOEW = false; 
 	public $range = 0.1;
@@ -9718,21 +9715,6 @@ class Marines extends Weapon implements SpecialAbility{
 		return true;
 	}//endof checkAttachedAmount()
 
-	public static function getAttachedPodCount($target, $gamedata, $skipId = -1){
-		$noOfPods = 0;//Initialise	
-
-		foreach ($target->hasAttached as $podID => $location){
-            if ($podID == $skipId) continue;
-			$podUnit = $gamedata->getShipById($podID);
-			if($podUnit instanceof FighterFlight){ //Breaching Pods, not Grappling Ship
-				foreach($podUnit->systems as $pod){
-					if(!$pod->isDestroyed()) $noOfPods++; //Attached to target ship and not destroyed.
-				}
-			}	
-		}
-
-		return $noOfPods;
-	}
 
 	public static function getNewMissionsThisTurn($target){
 		$noOfMissions = 0;//Initialise
@@ -10103,7 +10085,6 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 	public $iconPath = "grapplingClaw.png";
 	public $animation = "trail";
 	public $animationColor = array(50, 50, 50);
-	public $animationWidth = 0.2;
   	public $specialAbilities = array("Attaches");  
 	public $useOEW = false; 
 	public $range = 0.1;
@@ -11385,8 +11366,6 @@ class SingularityMine extends AoE {
     public $animation              = "ball";
     public $animationColor         = array(120, 0, 180);
     public $animationExplosionScale = 2;
-    public $animationExplosionType  = "AoE";
-    public $explosionColor          = array(120, 0, 180);
 
     public $weaponClass = "Gravitic";
     public $damageType  = "Flash";
@@ -12456,8 +12435,6 @@ class AsteroidSalvo extends AoE {
     public $animation = "ball";
     public $animationColor = array(150, 100, 50);
     public $animationExplosionScale = 2;
-    public $animationExplosionType = "AoE";
-    public $explosionColor = array(150, 100, 50);
 
     //Classes that will be spawned on successful hit.
     public $spawnableClasses = array(

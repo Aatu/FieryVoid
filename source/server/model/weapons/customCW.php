@@ -11,9 +11,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 2;
         public $intercept = 1;
@@ -58,10 +56,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-        public $projectilespeed = 20;
-		public $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 1;
         public $intercept = 1;
@@ -106,9 +101,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 7;
         public $loadingtime = 1;
 		public $guns = 2;
@@ -153,9 +146,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 2;
         public $intercept = 1;
@@ -201,9 +192,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
@@ -249,9 +238,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
@@ -298,9 +285,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 5;
         public $loadingtime = 2;
         public $intercept = 1;
@@ -346,9 +331,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 5;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 6;
         public $loadingtime = 1;
         public $intercept = 1;
@@ -394,9 +377,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 5;
         public $loadingtime = 1;
         public $intercept = 1;
@@ -443,9 +424,7 @@
         public $animationColor = array(245, 0, 0);
 		public $trailColor = array(245, 0, 0);
         public $animationExplosionScale = 0.16;
-        public $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 18;
         public $priority = 4;
         public $loadingtime = 1;
         public $intercept = 2;
@@ -489,9 +468,6 @@ class CWConcussionMissile extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = false; //torpedo
         public $ballistic = true; //missile
@@ -535,9 +511,6 @@ class CWProtonTorpedo extends Torpedo{
         public $trailColor = array(11, 224, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 12;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; //torpedo
         public $ballistic = true; //missile
@@ -861,9 +834,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public $animationColor = array(220, 60, 120);
 		public $trailColor = array(220, 60, 120);
         public $animationExplosionScale = 0.1;
-        public $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public $trailLength = 10;
         public $uninterceptable = true; // This is a laser        
         public $intercept = 2;
 		public $ballisticIntercept = true;

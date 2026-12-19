@@ -1315,9 +1315,6 @@ public function setParentFighter($fighter) {
         $this->damage[] = $damage;
     }
     
-    public function setDamages($damages){
-        $this->damage = $damages;
-    }
     
 //    public function setPowers($power){
 //        $this->power = $power;

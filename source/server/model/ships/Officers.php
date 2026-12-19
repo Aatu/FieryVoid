@@ -954,9 +954,6 @@ class Officers{
 		return isset(self::$registry[$id]['sameAs']) ? self::$registry[$id]['sameAs'] : $id;
 	}
 
-	public static function getRegistry(){
-		return self::$registry;
-	}
 
 	public static function getLabel($id){
 		return isset(self::$registry[$id]) ? self::$registry[$id]['label'] : (string)$id;
@@ -971,9 +968,6 @@ class Officers{
 		return isset(self::$factionRules[$rules]['label'][$faction]) ? self::$factionRules[$rules]['label'][$faction] : self::getLabel($id);
 	}
 
-	public static function getFactionRules(){
-		return self::$factionRules;
-	}
 
 	//Stage 38: an Ancient or Primordial hull (factionAge 3+) - offered only the officers whose `ancients` rule names its faction (D9)
 	private static function isAncient($ship){

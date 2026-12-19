@@ -800,20 +800,6 @@ class TacGamedata {
         return null;
     }
     
-    public function othersDone($userid){
-    
-        foreach ($this->slots as $player){
-            if ($player->id == $userid)
-                continue;
-                
-            if ($player->lastturn != $this->turn || $player->lastphase != $this->phase)
-                return false;
-        
-        }
-        
-        return true;
-    
-    }
     
     
     
@@ -2384,12 +2370,6 @@ private function setWaiting() {
         });
     }
 
-    public function getOpponentActiveShips() {
-        $forPlayer = $this->forPlayer;
-        return array_filter($this->getActiveships(), function($ship) use ($forPlayer) {
-            return $ship->userid != $forPlayer;
-        });
-    }
 
     /*
     private function isActiveShipMine() {
@@ -2805,22 +2785,6 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
 
 
     
-    public function getEnormousHexes() {
-        $enormousHexes = [];
-        
-        foreach ($this->ships as $ship) {
-            if($ship->isDestroyed()) continue;
-
-            if ($ship->Enormous && $ship->Huge == 0) { // Only enormous units, nothing larger.
-                if (property_exists($ship, 'hexOffsets') && !empty($ship->hexOffsets)) {  //Remove odd-shaped terrain as well.              
-                    $position = $ship->getHexPos(); 
-                    $enormousHexes[] = $position;
-                }    
-            }    
-        }
-      
-        return $enormousHexes;
-    } //endof function enormousHexes    
            
 
     public function getMinTurnDeployedSlot($slotid, $depavailable) {
@@ -2892,19 +2856,6 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
 
        isDestroyed() is asked because pre-battle damage can in principle kill a unit before it ever
        leaves hyperspace, and a phase granted for a wreck is a phase the player cannot finish. */
-    public function hasReinforcementsArriving($playerid, $turn) {
-        foreach ($this->ships as $ship) {
-            if ($ship->userid != $playerid) continue;
-            if (!$ship->reinforcement) continue;
-            if ($ship->arrivalTurn === null) continue;
-            if ((int)$ship->arrivalTurn !== (int)$turn) continue;
-            if ($ship->isDestroyed()) continue;
-
-            return true;
-        }
-
-        return false;
-    }
 
 
     /* ⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md H6 follow-up (user ruling 2026-09-19) - does this SLOT have a unit

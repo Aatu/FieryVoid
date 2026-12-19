@@ -963,7 +963,6 @@
         public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         
         private $hitChanceMod = 0;
-        private $previousHit = true;
         
         
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){

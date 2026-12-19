@@ -400,9 +400,6 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
-            return 0; //Matter ignores armor!
-        }
 
         public function setAmmo($firingMode, $amount){
             $this->ammunition = $amount;
@@ -480,9 +477,6 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard($target, $system, $gamedata, $fireOrder, $pos=null){
-            return 0; //Matter ignores armor!
-        }
 
         public function setAmmo($firingMode, $amount){
             $this->ammunition = $amount;
@@ -1015,9 +1009,6 @@ class UltraMatterCannon extends Matter{
 
 
 
-private function findThisFighter() {
-    return $this->getParentFighter();
-}
 
 
 public function setSystemDataWindow($turn){

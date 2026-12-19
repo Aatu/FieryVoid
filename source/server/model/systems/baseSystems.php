@@ -4288,10 +4288,6 @@ class InvulnerableThruster extends Thruster{
 		}
     }
 	
-    public function getArmourInvulnerable($target, $shooter, $dmgClass, $pos=null){ //this thruster should be invulnerable to anything...
-		$activeAA = 99;
-		return $activeAA;
-    }
     
     public function testCritical($ship, $gamedata, $crits, $add = 0){ //this thruster won't suffer criticals ;)
 	    return $crits;
@@ -7941,10 +7937,6 @@ class JumpEngine extends Weapon{
         $this->range += (int)$range;
     }
 
-    public function hasJumpOfficer()
-    {
-        return $this->jumpOfficer;
-    }
 
     /* HOW MANY TURNS A JUMP POINT THIS DRIVE OPENS MAY STAND - MAX_VORTEX_TURNS, and one more while an Expert
      * Jump Officer serves in it ("can hold it open for one turn longer than normal"). Asked at the END of each
@@ -10625,10 +10617,6 @@ class JumpEngine extends Weapon{
     /* The programmed open duration of the jump point this engine is holding, or null when it holds
      * none - or when the one it holds is a SHIP'S, which runs on the four-turn cap and the Maintain
      * declaration instead. See $vortexHoldTurns. */
-    public function getVortexHoldTurns()
-    {
-        return $this->vortexHoldTurns;
-    }
 
     public function isOverloading($turn){
         foreach ($this->power as $power){
@@ -16264,7 +16252,6 @@ class FtrPetals extends ShipSystem implements SpecialAbility{
 		//defensive system
 		public $rangePenalty = 0;
 		protected $active = false; //To track in Front End whether system was ever activate this turn during Deployment, since boost can be toggled during Firing Phase.
-		public static $petalsDone = array();	
 		protected $initializeOnLoad	= true; //Runs initialisationUpdate() immediately on page loading, useful for updating tooltips immediately.  Needs passed in strpForJson().
 		
 		function __construct($armour, $maxhealth, $powerReq, $output){
@@ -16351,10 +16338,6 @@ class StructureTechnical extends ShipSystem{
 	//Cannot be repaired
 	public $repairPriority = 0;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
  
-     public function getArmourInvulnerable($target, $shooter, $dmgClass, $pos=null){ //this thruster should be invulnerable to anything...
-		$activeAA = 99;
-		return $activeAA;
-    }
     
     public function setSystemDataWindow($turn){
 	parent::setSystemDataWindow($turn);     
@@ -18317,7 +18300,6 @@ class AmmoMissileTemplate{
 	public $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
 	public $modeName = 'Template';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_TTTT'; //enhancement name to be enabled
 	public $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
 	public $enhancementPrice = 1;//price per missile
 	
@@ -18427,7 +18409,6 @@ class AmmoMissileB extends AmmoMissileTemplate{
 	public $displayName = 'Basic Missile';
 	public $modeName = 'Basic';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_B'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Basic Missile'; //enhancement description
 	public $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
@@ -18460,7 +18441,6 @@ class AmmoMissileL extends AmmoMissileTemplate{
 	public $displayName = 'Long Range Missile';
 	public $modeName = 'LongRange';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_L'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Long Range Missile'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -18492,7 +18472,6 @@ class AmmoMissileH extends AmmoMissileTemplate{
 	public $displayName = 'Heavy Missile';
 	public $modeName = 'Heavy';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_H'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Heavy Missile'; //enhancement description
 	public $enhancementPrice = 4;
 	
@@ -18523,7 +18502,6 @@ class AmmoMissileF extends AmmoMissileTemplate{
 	public $displayName = 'Flash Missile';
 	public $modeName = 'Flash';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_F'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Flash Missile'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -18555,7 +18533,6 @@ class AmmoMissileA extends AmmoMissileTemplate{
 	public $displayName = 'Antifighter Missile';
 	public $modeName = 'Antifighter';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_A'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Antifighter Missile'; //enhancement description
 	public $enhancementPrice = 4;
 	
@@ -18586,7 +18563,6 @@ class AmmoMissileP extends AmmoMissileTemplate{
 	public $displayName = 'Piercing Missile';
 	public $modeName = 'Piercing';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_P'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Piercing Missile'; //enhancement description
 	public $enhancementPrice = 16;
 	
@@ -18618,7 +18594,6 @@ class AmmoMissileD extends AmmoMissileTemplate{
 	public $displayName = 'Light Missile';
 	public $modeName = 'D-Light';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_D'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Light Missile'; //enhancement description
 	public $enhancementPrice = 1; //nominally 0 - included in ship price
 	
@@ -18647,7 +18622,6 @@ class AmmoMissileC extends AmmoMissileTemplate{
 	public $displayName = 'Chaff Missile';
 	public $modeName = 'Chaff';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_C'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Chaff Missile'; //enhancement description
 	public $enhancementPrice = 4;
 	
@@ -18723,7 +18697,6 @@ class AmmoMissileS extends AmmoMissileTemplate{
 	public $displayName = 'Stealth Missile';
 	public $modeName = 'Stealth';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_S'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Stealth Missile'; //enhancement description
 	public $enhancementPrice = 5;
 	
@@ -18765,7 +18738,6 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 	public $displayName = 'Homing Missile';
 	public $modeName = 'Homing';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_HM'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Homing Missile'; //enhancement description
 	public $enhancementPrice = 12; //PV per missile; book value
 
@@ -19013,7 +18985,6 @@ class AmmoMissileI extends AmmoMissileTemplate{
 	public $displayName = 'Interceptor Missile';
 	public $modeName = 'Interceptor';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_I'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Interceptor Missile'; //enhancement description
 	public $enhancementPrice = 2; //PV per missile; originally it's 0 for Kor-Lyan and 2 for everyone else
 	
@@ -19049,7 +19020,6 @@ class AmmoMissileJ extends AmmoMissileTemplate{
 	public $displayName = 'Jammer Missile';
 	public $modeName = 'Jammer';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_J'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Jammer Missile';
 	public $enhancementPrice = 8; //PV per missile;
 	
@@ -19130,7 +19100,6 @@ class AmmoMissileK extends AmmoMissileTemplate{
 	public $displayName = 'Starburst Missile';
 	public $modeName = 'K - Starburst';
 	public $size = 2; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_K'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Starburst Missile'; //2260 for Kor-Lyan, 2264 for everyone else 
 	public $enhancementPrice = 30; //PV per missile; originally it's 20 for Kor-Lyan and 30 for everyone else
 	
@@ -19187,7 +19156,6 @@ class AmmoMissileM extends AmmoMissileTemplate{
 	public $displayName = 'Multiwarhead Missile';
 	public $modeName = 'Multiwarhead';
 	public $size = 2; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_M'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Multiwarhead Missile';
 	public $enhancementPrice = 24; //PV per missile;
 	
@@ -19305,7 +19273,6 @@ class AmmoMissileKK extends AmmoMissileTemplate{
 	public $displayName = 'Kinetic Missile';
 	public $modeName = 'Kinetic'; //Technically means both Starburst and Kinetic will show as 'K' in mode selection, but Orieni don't have access to Starburst missiles.
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_KK'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Kinetic Missile'; //enhancement description
 	public $enhancementPrice = 8; //PV per missile;
 	
@@ -19345,7 +19312,6 @@ class AmmoMissileX extends AmmoMissileTemplate{
 	public $displayName = 'HARM Missile';
 	public $modeName = 'X - HARM'; //Use X in modeName so that it's not confused with Heavy.
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_X'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) HARM Missile'; //enhancement description
 	public $enhancementPrice = 10; //PV per missile;
 	
@@ -19416,7 +19382,6 @@ class AmmoMissileZ extends AmmoMissileTemplate{
 	public $displayName = 'Antimine Missile';
 	public $modeName = 'Z - Antimine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_Z'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Antimine Missile';
 	public $enhancementPrice = 8; //PV per missile;
 	
@@ -19545,7 +19510,6 @@ class AmmoMissileFB extends AmmoMissileTemplate{
 	public $displayName = 'Basic Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public $modeName = 'Basic';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FB'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Fighter Basic Missile'; //enhancement description
 	public $enhancementPrice = 8; //PV per missile
 	
@@ -19573,7 +19537,6 @@ class AmmoMissileFL extends AmmoMissileTemplate{
 	public $displayName = 'Long Range Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public $modeName = 'LongRange';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FL'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Fighter Long Range Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
 	public $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
 	
@@ -19609,7 +19572,6 @@ class AmmoMissileFH extends AmmoMissileTemplate{
 	public $displayName = 'Heavy Missile'; //as we're in fighter context, adding 'Fighter' to name is unnecessary clutter
 	public $modeName = 'Heavy';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FH'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Fighter Heavy Missile'; //2226 for Kor-Lyan, 2245 for everyone else 
 	public $enhancementPrice = 12; //PV per missile; originally it's 10 for Kor-Lyan and 12 for everyone else
 	
@@ -19644,7 +19606,6 @@ class AmmoMissileFY extends AmmoMissileTemplate{
 	public $displayName = 'Dogfight Missile';
 	public $modeName = 'Dogfight';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FY'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Dogfight Missile'; 
 	public $enhancementPrice = 2; //PV per missile
 	
@@ -19672,7 +19633,6 @@ class AmmoMissileFD extends AmmoMissileTemplate{
 	public $displayName = 'Dropout Missile';
 	public $modeName = 'RDropout'; //R to differentiate from D - on mode change first letter is displayed!
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_FD'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Dropout Missile'; 
 	public $enhancementPrice = 10; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
 	
@@ -19715,7 +19675,6 @@ class AmmoMissileFDum extends AmmoMissileTemplate{
 	public $displayName = 'Dummy Missile';
 	public $modeName = 'XDummy'; //R to differentiate from D - on mode change first letter is displayed!
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'AMMO_DUM'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Dummy Missile'; 
 	public $enhancementPrice = 1; //PV per missile; originally it's 8 for Kor-Lyan and 10 for everyone else
 	
@@ -19746,7 +19705,6 @@ class AmmoBLMineB extends AmmoMissileTemplate{
 	public $displayName = 'Basic Mine';
 	public $modeName = 'Basic Mine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLB'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -19777,7 +19735,6 @@ class AmmoBLMineH extends AmmoMissileTemplate{
 	public $displayName = 'Heavy Mine';
 	public $modeName = 'Heavy Mine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLH'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Heavy Mine'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -19807,7 +19764,6 @@ class AmmoBLMineW extends AmmoMissileTemplate{
 	public $displayName = 'Wide-Range Mine';
 	public $modeName = 'Wide Mine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BLW'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -19837,7 +19793,6 @@ class AmmoBistifA extends AmmoMissileTemplate{
 	public $displayName = 'Basic Mine';
 	public $modeName = 'Basic Mine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_MLB'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Basic Mine'; //enhancement description
 	public $enhancementPrice = 8;
 	
@@ -19866,7 +19821,6 @@ class AmmoBistifB extends AmmoMissileTemplate{
 	public $displayName = 'Wide-Ranged Mine';
 	public $modeName = 'Wide Mine';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_MLW'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Wide-Range Mine'; //enhancement description
 	public $enhancementPrice = 12;
 	
@@ -19898,7 +19852,6 @@ class AmmoVedasA extends AmmoMissileTemplate{
 	public $displayName = 'Vedas-A';
 	public $modeName = 'A-Vedas';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_AML'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Vedas-A'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -19927,7 +19880,6 @@ class AmmoVedasB extends AmmoMissileTemplate{
 	public $displayName = 'Vedas-B';
 	public $modeName = 'B-Vedas';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_BML'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Vedas-B'; //enhancement description
 	public $enhancementPrice = 6;
 	
@@ -19956,7 +19908,6 @@ class AmmoVedasC extends AmmoMissileTemplate{
 	public $displayName = 'Vedas-C';
 	public $modeName = 'C-Vedas';
 	public $size = 1; //how many store slots are required for a single round
-	public $enhancementName = 'MINE_CML'; //enhancement name to be enabled
 	public $enhancementDescription = '(AMMO) Vedas-C'; //enhancement description
 	public $enhancementPrice = 6;
 	

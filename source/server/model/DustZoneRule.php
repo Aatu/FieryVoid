@@ -55,13 +55,7 @@ class DustZoneRule implements JsonSerializable {
         return $this->coverage === 0 && count($this->spans) === 0;
     }
 
-    public function getDustCoverage() {
-        return $this->coverage;
-    }
 
-    public function isDustEverywhere() {
-        return $this->coverage === 100;
-    }
 
     public function isDustHex($q, $r) {
         if ($this->coverage === 100) return true;

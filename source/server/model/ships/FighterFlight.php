@@ -296,9 +296,6 @@ class FighterFlight extends BaseShip
         if (!isset($this->missileSightings[$kind][$team]) || (int)$turn < $this->missileSightings[$kind][$team]) $this->missileSightings[$kind][$team] = (int)$turn;
     }
 
-    public function getMissileSightings(){
-        return $this->missileSightings;
-    }
 
     /* What the CURRENT VIEWER may learn of this flight's missiles: 'all' - its own team, anyone once the game is over (and no viewer context
        at all), or a team whose Expert Analyst scanned it for its fighters or its ammunition; 'count' - a team that has detected them; null -

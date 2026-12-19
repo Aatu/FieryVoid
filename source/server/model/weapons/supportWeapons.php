@@ -782,7 +782,6 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	public $animation = "blink";
 	public $animationColor = array(255, 255, 0);
 	public $animationExplosionScale = 0.3; //single hex explosion
-	public $animationExplosionType = "AoE";
 	
 	public $firingModes = array(
 		1 => "Transverse Jump"
@@ -1788,8 +1787,6 @@ class FlareGenerator extends Weapon implements DefensiveSystem {
     public $animationColor = array(255, 255, 255);
     public $animationExplosionScale = 2;
     public $animationExplosionScaleArray = array(1 => 0.4, 2 => 2);
-    public $animationExplosionType = "AoE";
-    public $explosionColor = array(255, 255, 255);
     public $noProjectile = false;
     public $noProjectileArray = array(1 => false, 2 => true);
 

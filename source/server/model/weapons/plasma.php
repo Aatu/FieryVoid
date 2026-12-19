@@ -973,7 +973,6 @@ class PlasmaBlast extends Weapon{
         //public $animationColor = array(192,192,192);
         //public $trailColor = array(192,192,192);
         public $animationExplosionScale = 0.5;
-        public $animationExplosionType = "AoE";
 
         public $ballistic = false;
         public $hextarget = false; //for technical reasons this proved hard to do

@@ -311,11 +311,6 @@ class PreBattleDamage
         return is_string($type) && in_array($type, self::$paramCriticals, true);
     }
 
-    /** {critClass => true} for the param-carrying classes, for the client's editor. */
-    public static function paramCriticalTypes()
-    {
-        return array_fill_keys(self::$paramCriticals, true);
-    }
 
     /**
      * How many of this critical one damage target may carry. See $critLimits.
@@ -330,11 +325,6 @@ class PreBattleDamage
         return self::MAX_CRIT_COUNT;
     }
 
-    /** The whole table, for the client's editor. */
-    public static function criticalLimits()
-    {
-        return self::$critLimits;
-    }
 
     /** A stored param: a positive integer within MAX_CRIT_PARAM, or null. */
     private static function sanitiseParam($value)

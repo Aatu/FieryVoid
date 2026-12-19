@@ -3279,11 +3279,6 @@ public function getFullStartLoading()
     }//endof function damage
 
 
-    public function isInLaunchRange($shooter, $target, $fireOrder)
-    {
-        // gameData and fireOrder is needed to check if target has jammers
-        return true;
-    }
 
 	
     /* returns armor protection of system 

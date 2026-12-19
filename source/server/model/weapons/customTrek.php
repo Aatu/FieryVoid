@@ -2991,7 +2991,6 @@ class CombatTransporter extends Weapon{
 	public $iconPath = "TrekCombatTransporter.png";
 	public $animation = "trail";
 	public $animationColor = array(50, 50, 50);
-	public $animationWidth = 0.2;
 
 //	public $useOEW = false; 
         public $rangePenalty = 0.66;
@@ -3374,7 +3373,6 @@ class MicroJumpSystem extends Weapon implements SpecialAbility{
 	public $animation = "blink";
 	public $animationColor = array(255, 255, 0);
 	public $animationExplosionScale = 0.3; //single hex explosion
-	public $animationExplosionType = "AoE";
 	
 	public $firingModes = array(
 		1 => "Warp Jump"
@@ -4858,7 +4856,6 @@ class MicroJumpSystemKelly extends Weapon implements SpecialAbility{
 	public $animation = "blink";
 	public $animationColor = array(255, 255, 0);
 	public $animationExplosionScale = 0.3; //single hex explosion
-	public $animationExplosionType = "AoE";
 	
 	public $firingModes = array(
 		1 => "Warp Jump"

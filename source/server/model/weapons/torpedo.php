@@ -869,9 +869,6 @@ class LimpetBoreTorpedo extends Torpedo{
         public $trailColor = array(141, 240, 255);
         public $animationColor = array(50, 50, 50);
         public $animationExplosionScale = 0.2;
-        public $projectilespeed = 10;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
 
         public $useOEW = true; 
         public $ballistic = true;

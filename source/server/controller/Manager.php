@@ -389,18 +389,6 @@ class Manager{
         }
     }
     
-    public static function shouldBeInGame($userid){
-		if (!is_numeric($userid))
-			return null;
-			
-        try {
-            self::initDBManager();
-            return self::$dbManager->shouldBeInGameLobby($userid);
-        }
-        catch(exception $e) {
-            throw $e;
-        }
-    }
     
     public static function createGame($userid, $data){
         $data = json_decode($data, true);

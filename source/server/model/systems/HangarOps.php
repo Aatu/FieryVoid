@@ -1135,13 +1135,6 @@ class HangarOps {
 	/* True if a flight has ANY cut-off fighter. Used by the landing gate to reject a
 	 * flight that still holds a cut-off craft (its landable craft are handled per the
 	 * dialog; the conservative server gate blocks the whole order if any are cut off). */
-	public static function isCutOffIntegratedFlight($flight){
-		if (!($flight instanceof FighterFlight)) return false;
-		foreach ($flight->systems as $f){
-			if (self::isFighterCutOff($f)) return true;
-		}
-		return false;
-	}
 
 	/* Count cut-off fighters in a flight (living or not — a cut-off marker persists). */
 	public static function countCutOffFighters($flight){
@@ -1462,10 +1455,6 @@ class HangarOps {
 	}
 
 	/* True if $ship mounts any LCV rail. */
-	public static function shipHasLCVRail($ship){
-		foreach (self::collectLCVRails($ship) as $r) return true;
-		return false;
-	}
 
 	/* The LCV ship id docked on $rail, or null if the rail is empty. Reads the
 	 * rail's persistent $lcvDocked link (set by onIndividualNotesLoaded). The
@@ -4832,18 +4821,6 @@ class HangarOps {
 	/* Find the first ANONYMOUS (no dockedFlightId) launchable stash entry of
 	 * $phpclass across $carrier's bays — auto-filled shuttles / orphans that
 	 * fresh-spawn on launch. Returns {hangar, entry, idx} or null. */
-	public static function findAnonymousStash($carrier, $phpclass){
-		foreach (self::collectHangars($carrier) as $h){
-			if (!is_array($h->hangarUsage)) continue;
-			foreach ($h->hangarUsage as $idx => $entry){
-				if (($entry['phpclass'] ?? '') !== $phpclass) continue;
-				if (!empty($entry['cannotLaunch'])) continue;
-				if ((int)($entry['dockedFlightId'] ?? 0) > 0) continue;   //skip docked flights
-				return array('hangar' => $h, 'entry' => $entry, 'idx' => $idx);
-			}
-		}
-		return null;
-	}
 
 	/* Launch $size craft of an ANONYMOUS $phpclass stash (auto-shuttles/orphans)
 	 * as a fresh flight. Decrements ONLY anonymous entries (never a docked one),
@@ -5887,84 +5864,6 @@ class HangarOps {
 	 * search prefers exact-category matches first, then universal hangars.
 	 * Returns a list of [hangar, freeBoxes] pairs.
 	 */
-	public static function eligibleHangarsForLanding($carrier, $flight, $gamedata){
-		$out = array();
-		$hangars = self::collectHangars($carrier);
-		if (empty($hangars)) return $out;
-		//Match against the flight's TRUE size so size hierarchy is honoured
-		//regardless of how the carrier's $fighters declaration looks.
-		$category = self::trueSizeOf($flight);
-		//Returned capacity is in CRAFT, so convert free boxes via the flight's
-		//per-craft box cost (unitSize<1 craft fit fewer per box).
-		$bpc = self::boxesPerCraftForClass($flight->phpclass);
-
-		//Exact match first. Catapults (hangarType 'superheavy') land here for a
-		//superheavy flight; they ignore their own damage and have no output budget.
-		foreach ($hangars as $h){
-			if (!empty($h->isLCVRail)) continue;   //LCV rails dock whole LCVs, never FighterFlights
-			if ($h->hangarType !== $category) continue;
-			if (!self::hangarAcceptsFighterClass($h, $flight)) continue;   //per-bay class allow-list
-			$isCat = !empty($h->isCatapult);
-			if (!$isCat && $h->isDestroyed()) continue;
-			$free = self::freeBoxesByCategory($h, $category, $carrier);
-			if ($isCat) {
-				$capacity = $free;   //catapult counts craft 1:1; no launch+land budget
-			} else {
-				$budget = max(0, (int)$h->output - ((int)$h->launchedThisTurn + (int)$h->landedThisTurn));
-				$capacity = min((int)floor($free / $bpc), $budget);
-			}
-			if ($capacity > 0) $out[] = array('hangar' => $h, 'capacity' => $capacity);
-		}
-		//Then any hangar that accepts the category via the size hierarchy
-		//(larger fighter slots, universal slots, shuttle-compatible slots).
-		foreach ($hangars as $h){
-			if (!empty($h->isLCVRail)) continue;                   //LCV rails dock whole LCVs, never FighterFlights
-			if ($h->hangarType === $category) continue;            //already considered above
-			if (!self::hangarAcceptsCategory($h, $category, $carrier)) continue;
-			if (!self::hangarAcceptsFighterClass($h, $flight)) continue;   //per-bay class allow-list
-			if ($h->isDestroyed()) continue;
-			$free = self::freeBoxesByCategory($h, $category, $carrier);
-			$budget = max(0, (int)$h->output - ((int)$h->launchedThisTurn + (int)$h->landedThisTurn));
-			$capacity = min((int)floor($free / $bpc), $budget);
-			if ($capacity > 0) $out[] = array('hangar' => $h, 'capacity' => $capacity);
-		}
-
-		//Prioritise bays SPECIFICALLY reserved for this flight — by phpclass allow-list
-		//OR exact hangarType match (bayReservesFlight) — ahead of universal bays that
-		//merely accept it: a Reska auto-lands in the Suom's Reska-only bay, and an
-		//ultralight flight auto-lands in the Qoricc's dedicated 'ultralight' bay, before
-		//consuming the universal primary. Stable partition preserves the exact-match-
-		//then-hierarchy ordering within each group.
-		//...and a Docking Bay LAST (bayFillRank): its boxes are the only ones a ship can use.
-		if (count($out) > 1){
-			$ranked = array(array(), array(), array());
-			foreach ($out as $entry) $ranked[self::bayFillRank($entry['hangar'], $flight)][] = $entry;
-			$out = array_merge($ranked[0], $ranked[1], $ranked[2]);
-		}
-
-		//Stage 10.6.2: clamp aggregate capacity to the carrier's remaining
-		//customFighter cap for this flight's name. The cap is shared across
-		//hangars, so walk in fill order and truncate each entry's capacity
-		//until the running total hits the cap; drop entries beyond it.
-		$customName = isset($flight->customFtrName) ? (string)$flight->customFtrName : '';
-		if ($customName !== '') {
-			$cap = self::customFighterRemaining($carrier, $customName);
-			if ($cap <= 0) return array();
-			$running = 0;
-			$clamped = array();
-			foreach ($out as $entry) {
-				if ($running >= $cap) break;
-				$take = min((int)$entry['capacity'], $cap - $running);
-				if ($take <= 0) continue;
-				$entry['capacity'] = $take;
-				$clamped[] = $entry;
-				$running += $take;
-			}
-			return $clamped;
-		}
-
-		return $out;
-	}
 
 	/* === Stage 21: no-split whole-flight dock ============================ */
 
