@@ -1761,3 +1761,10 @@ and the load (pickPosts / apply in onConstructed).
 - Not changed: an unboosted Particleimpeder with an output critical would return a negative mod (a small bonus to
   the attacker). Unreachable today; clamp at 0 if impeders ever get output criticals.
 - FlakArray2 is on no ship.
+
+## Not a bug: GravitonPulsar / PulseAccelerator getPulses (2026-12-19)
+- The getPulses switches have no default, but the values they switch on cannot go past the cases:
+  - GravitonPulsar's boost level is capped at maxBoostLevel 2 by the client (power.ts:1317) AND the server
+    (OrderGuard::powerRights, enforced in InitialOrdersGamePhase: "boosted N times, 2 at most" refuses the orders).
+  - PulseAccelerator's turnsloaded is capped at normalload 3 (Weapon::calculateLoading, "if ($newloading > $normalload)").
+- Removed from KNOWN_BUGS.md.

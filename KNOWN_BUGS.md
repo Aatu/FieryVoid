@@ -5,8 +5,6 @@ conversion, which keeps behaviour identical. Each line says where it is and how 
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
 ## Gameplay (players could notice)
-- **GravitonPulsar** `getPulses` returns null (no pulses) above boost level 2; **PulseAccelerator** the same above 3
-  turns loaded. The switches have no default. (batch 28)
 - **PsionicConcentrator** split modes 4/5 ("4Split"/"2Split") and **MedGuidedMissileS** mode 3 (Electromagnetic):
   `getDamage` has no case for them, so they deal no damage. (batch 27)
 - **NexusLightChargeCannon** `getSystemArmourBase` (customNexus.php:7894) returns the undefined `$armor` when the
