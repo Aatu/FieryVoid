@@ -557,7 +557,8 @@ public function setParentFighter(ShipSystem $fighter): void {
 			
 		//Marine Mission-related Criticals:		
 			//Sabotage/Wreak Havoc criticals  	    	
-			if (($critical->phpclass == "Sabotage" || $critical->phpclass == "SabotageElite") && $critical->turn <= $gamedata->turn){//Sabotage crit AND active	
+			$missionEnded = ($critical->turnend != 0 && $critical->turnend <= $gamedata->turn); //ended earlier in this phase (e.g. back to its pod at a capture): no more action
+			if (($critical->phpclass == "Sabotage" || $critical->phpclass == "SabotageElite") && $critical->turn <= $gamedata->turn && !$missionEnded){//Sabotage crit AND active	
 				if($this instanceof CnC){//Sabotage crit has been placed on CnC, therefore they are trying to sabotage the ship generally via Wreak Havoc.
 					$this->doWreakHavocMission($critical, $ship, $gamedata);
 				}else{//Not CnC, so marines have been targeted by Called Shot at a specific system.
@@ -569,11 +570,11 @@ public function setParentFighter(ShipSystem $fighter): void {
 				}
 			}				
 			//Capture Ship criticals  	    	
-			if (($critical->phpclass == "CaptureShip" || $critical->phpclass == "CaptureShipElite") && $critical->turn <= $gamedata->turn){//CaptureShip crit AND active
+			if (($critical->phpclass == "CaptureShip" || $critical->phpclass == "CaptureShipElite") && $critical->turn <= $gamedata->turn && !$missionEnded){//CaptureShip crit AND active
 				$this->doCaptureMission($critical, $ship, $gamedata);
 			}				
 			//Rescue Mission criticals  	    	
-			if (($critical->phpclass == "RescueMission" || $critical->phpclass == "RescueMissionElite") && $critical->turn <= $gamedata->turn){//RescueMission crit AND active
+			if (($critical->phpclass == "RescueMission" || $critical->phpclass == "RescueMissionElite") && $critical->turn <= $gamedata->turn && !$missionEnded){//RescueMission crit AND active
 				$this->doRescueMission($critical, $ship, $gamedata);	
 			}//endof Marine Mission criticals
 																
@@ -1171,18 +1172,28 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
 	public function doRescueMission(Critical $critical, BaseShip $ship, TacGamedata $gamedata): void{ 
-		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Rescue', false); // false = don't auto-return if captured, we need custom note.
-		if (!$newFireOrder) return;
-
+		$capturedTurn = null; //the turn the ship was captured, if it was
 		$cnc = $ship->getSystemByName("CnC");
 		if ($cnc) {
 			foreach ($cnc->criticals as $critDisabled) {
-				if ($critDisabled->phpclass == "ShipDisabled" && $critDisabled->turn <= $gamedata->turn) {
-					$newFireOrder->pubnotes .= "<br>RESCUE - Enemy ship captured, marines automatically complete rescue mission!";					
-					return;
-				}
+				if ($critDisabled->phpclass == "ShipDisabled" && $critDisabled->turn <= $gamedata->turn) $capturedTurn = $critDisabled->turn;
 			}
 		}
+		if ($capturedTurn !== null) { //ship captured: the rescue is complete
+			if ($this->returnMarines($gamedata, $ship, $critical->param)) {
+				$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Rescue', false);
+				if (!$newFireOrder) return;
+				$this->endMarineMission($critical, $gamedata, $newFireOrder, "<br>RESCUE - Enemy ship captured, marines automatically complete rescue mission! Marines return to pod.");
+			} else if ($capturedTurn == $gamedata->turn) { //no pod free: they stay aboard (as the capture's other leftover parties do) - said once
+				$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Rescue', false);
+				if (!$newFireOrder) return;
+				$newFireOrder->pubnotes .= "<br>RESCUE - Enemy ship captured, marines automatically complete rescue mission! No pod free: they stay aboard.";
+			}
+			return;
+		}
+
+		$newFireOrder = $this->initMarineMission($critical, $ship, $gamedata, 'Rescue', false);
+		if (!$newFireOrder) return;
 
 		$rollMod = $this->getMarineRollMod($critical, $ship, $gamedata);										    			
 		$rescueRoll = max(0, Dice::d(10) + $rollMod);

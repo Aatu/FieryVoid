@@ -1858,3 +1858,17 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Tests: scenarios gravity/gravnet-two-nets seed 1 re-recorded on purpose: one forced move, to the winning net's hex
   (6,1), an INSERT then an UPDATE, and the superseded note. The UPDATE was run once on the lab MariaDB (0 rows on a
   missing row, no error). Same fix on aava-php-base-casts (3107338f9).
+
+## Bug fix: marines rescue on a captured ship (2026-12-19)
+- doRescueMission on a captured ship wrote "marines automatically complete rescue mission!" but never ended the
+  mission, so the line came back every turn and the party never went back to its pod. Now the rescue is complete: the
+  mission ends and the party returns to a pod; with no pod free it stays aboard (as checkShipCaptured's other leftover
+  parties do), and the note comes once, on the capture turn.
+- criticalPhaseEffects ran a marine mission that had ended earlier in the same phase: checkShipCaptured sends all but
+  one party back to its pods (turnend = this turn), then a rescue party further down the critical list still acted.
+  The mission loop now skips ended missions (turnend set and not after this turn). Missions ended in earlier turns
+  were never loaded (DBManager's critical query), so only same-phase endings were affected.
+- Tests: scenarios marines/capture-no-defenders (the extra rescue note gone) and rescue-captured (mission ended,
+  "Marines return to pod") re-recorded on purpose; new rescue-captured-no-pod (captured an earlier turn, no pod: no note)
+  and rescue-captured-this-turn-no-pod (the note once, "No pod free: they stay aboard"). Same fix on
+  aava-php-base-casts (b32ee0289).

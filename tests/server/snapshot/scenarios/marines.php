@@ -32,6 +32,11 @@ function scMarinesAboard(string $target, array $parties, int $turn = 2, int $sin
 }
 
 $captured = function ($gd, $pod, $ship) { scCrit($gd, $ship, scSystem($ship, 'CnC'), 'ShipDisabled', 1); };
+/* The pod gone from the hull (no pod free to take a party back), and the ship captured on turn $when. */
+$capturedNoPod = fn(int $when) => function ($gd, $pod, $ship) use ($when) {
+    scCrit($gd, $ship, scSystem($ship, 'CnC'), 'ShipDisabled', $when);
+    $pod->attached = []; $ship->hasAttached = [];
+};
 $noDefenders = function ($gd, $pod, $ship) {
     $cnc = scSystem($ship, 'CnC');
     for ($i = $ship->howManyMarines(); $i > 0; $i--) scCrit($gd, $ship, $cnc, 'DefenderLost', 1);
@@ -67,4 +72,7 @@ return [
     'rescue' => scMarinesAboard('Omega', [['RescueMission', 'CnC']]),
     'rescue-elite-late' => scMarinesAboard('Tethys', [['RescueMissionElite', 'CnC']], 5, 2),
     'rescue-captured' => scMarinesAboard('Tethys', [['RescueMission', 'CnC']], 2, 2, $captured),
+    /* No pod free: the party stays aboard; the note comes once, on the capture turn (until 2026-12-19 it came every turn). */
+    'rescue-captured-no-pod' => scMarinesAboard('Tethys', [['RescueMission', 'CnC']], 2, 2, $capturedNoPod(1)),
+    'rescue-captured-this-turn-no-pod' => scMarinesAboard('Tethys', [['RescueMission', 'CnC']], 2, 2, $capturedNoPod(2)),
 ];
