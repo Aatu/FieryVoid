@@ -41,7 +41,7 @@ class TerrainLayoutRule implements JsonSerializable {
     private $name;
     private $units = array();
 
-    function __construct($name, $units) {
+    function __construct(mixed $name, mixed $units) {
         $this->name = substr(trim((string)$name), 0, 60);
 
         if (!is_array($units)) return;

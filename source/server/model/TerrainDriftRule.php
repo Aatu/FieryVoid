@@ -16,7 +16,7 @@ class TerrainDriftRule implements JsonSerializable {
 
     private $kinds = array();
 
-    function __construct($data) {
+    function __construct(mixed $data) {
         if (is_object($data)) $data = (array)$data;
         if (!is_array($data)) return;
         foreach (self::KINDS as $kind) {

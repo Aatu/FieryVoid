@@ -33,12 +33,14 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 - **Trek shields' `doProtect`** returns 0 when cloaked, and `ShipSystem::assignDamageReturnOverkill` then reads
   `['dmg']` / `['armor']` from that int. Probably unreachable: a cloaked shield's `doesProtectFromDamage` returns 0,
   so it is never chosen. (batch 29)
-- **customEscalation.php:2001/2009** `json_encode("before loop", true)`: a bool where PHP expects an int flag. It
-  keeps that file out of strict mode. (batch 17)
 
 ## Logic that does nothing
 - **CubeCoordinate::round()** always returns `$this` unrounded (`$this->x % 1 === 0` is always true), so the rounding
   is dead code. **CubeCoordinate::scale()** builds from x three times; it has no callers. (batch 1)
+- **Unused constructor params**: `AdvParticleBlastGun::__construct` `$startArc2, $endArc2` (particle.php:2885) and
+  `Enveloper::__construct` `$aftFacing` (customNexus.php:9648) are never read; `MultiBombRack` (missile.php:986),
+  `MultiDefenseLauncher` (customNexus.php:9749) and `Enveloper` are built by no ship file, and the only
+  `new BSGHypergun(340, 20, 0, 4)` (ColonialMamba.php:46) is commented out and passes one argument too many. (batch 31)
 - **SystemData::addDataForSystem()** looks up a string key that is never written, so every call creates a new entry;
   the else branch is dead. (batch 1)
 - **dualWeapon / duoWeapon::setDamages** pass the undefined `$damage` instead of `$damages`; nothing calls them.

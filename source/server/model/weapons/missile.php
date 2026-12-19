@@ -466,7 +466,7 @@ class FighterMissileRack extends MissileLauncher
     }    
     
     /*here: copy missile data to launcher itself!*/
-    public function changeFiringMode($newMode): void{ //change parameters with mode change
+    public function changeFiringMode(int|string|null $newMode): void{ //change parameters with mode change
         parent::changeFiringMode($newMode);
         if(isset($this->missileArray[$newMode])){  //it might not be set in the beginning!
             $ammo = $this->missileArray[$newMode];
@@ -2505,7 +2505,7 @@ class AmmoMissileRackTriad extends AmmoMissileRackS {
         $this->powerReqArray[$nextMode]                   = 6; // for display purposes only
     }
 
-    public function changeFiringMode($newMode): void {
+    public function changeFiringMode(int|string|null $newMode): void {
         parent::changeFiringMode($newMode);
         if ($this->boostModeIndex !== null && $newMode == $this->boostModeIndex) {
             $this->powerReq = 6;

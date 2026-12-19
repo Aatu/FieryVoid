@@ -68,7 +68,7 @@
 		}		
 		
 		//changing of Antimatter-specific attributes
-		public function changeFiringMode($newMode): void
+		public function changeFiringMode(int|string|null $newMode): void
 		{ //change parameters with mode change
 			parent::changeFiringMode($newMode);
 			$i = $this->firingMode;

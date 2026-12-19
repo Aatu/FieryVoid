@@ -4,7 +4,7 @@ class LadderRule implements JsonSerializable {
 
     private $isEnabled = false;    
 
-    function __construct($isEnabled) {
+    function __construct(bool $isEnabled) {
         $this->isEnabled = $isEnabled;        
     }
 

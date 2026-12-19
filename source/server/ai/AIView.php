@@ -78,7 +78,7 @@ class AIView
     //Plan 10.16: the bot's ships that move with the fleet, worked out once for this view (ShipDecider::fleetTable) - null until asked.
     public ?array $fleet = null;
 
-    public function __construct(TacGamedata $gamedata, int $botId, $level = AIConfig::DEFAULT_LEVEL, int $seed = 0)
+    public function __construct(TacGamedata $gamedata, int $botId, string $level = AIConfig::DEFAULT_LEVEL, int $seed = 0)
     {
         $this->gamedata = $gamedata;
         $this->botId = (int)$botId;

@@ -35,7 +35,7 @@ class BSGHypergun extends Pulse{
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
 
-	function __construct(int|float $startArc, int|float $endArc, $nrOfShots = 1){
+	function __construct(int|float $startArc, int|float $endArc, int|float $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);

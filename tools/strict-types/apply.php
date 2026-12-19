@@ -99,6 +99,8 @@ const ST_SKIP = [
     '*::testcritical' => [0, 2, 3], // BaseShip, array, int|float (ShipSystem::testCritical's)
     '*::applycooldown' => [0], // hand batch 30: TacGamedata as the typed siblings (called from fire(TacGamedata)); HvyGraviticBolt's ?TacGamedata (its fireDefensively(?TacGamedata) calls it)
     '*::whiledocked' => [0], // hand batch 30: BaseShip (HangarOps::serviceDockedFlights passes a FighterFlight, the only caller)
+    '*::changefiringmode' => [0], // hand batch 31: int|string|null (evidence int only; --check's static rule sees int, null, string at weapon.php:838, where $this->changeFiringMode($this->firingMode) passes the property, whose declared defaults include mode names 'AoE' / 'Intercept' / 'Ballistic')
+    'aiview::__construct' => [2], 'dbmanager::__construct' => 'all', 'chatmessage::__construct' => 'all', // hand batch 31: constructors from their new sites (README Batch 31)
     '*::getsystemarmourstandard' => 'all', // hand batch 30: dead (no caller, no base declaration); getSystemArmourBase's types, returns int (0)
     '*::getspecialabilityvalue' => [0], // hand batch 30: ?array on the SpecialAbility family's $args (BaseShip::getSpecialAbilityValue passes
         // its ?array $args = null, the only caller; the bodies read ['shooter'] / ['target'] or ignore it); BaseShip's own #0 is the string ability

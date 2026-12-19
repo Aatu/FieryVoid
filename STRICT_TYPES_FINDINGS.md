@@ -865,3 +865,35 @@ Where the value comes from, as far as the callers show; not fixed. The int|strin
   certain caller (never-run handlers, dead overrides, request data, callbacks named in strings) where a type is a guess,
   plus the few genuinely mixed members (ability values, firingMode / output). 100% only counting `mixed` there.
 - Next: hand-candidates.md "Next" A-E (batch 31): a return pass-through tool and a property tool first.
+
+## Batch 31: hand constructors, changeFiringMode, customEscalation.php strict (measured)
+
+- Evidence re-collected once (/tmp/fvtypes31; 9,714 functions, 11,763 properties, 64,885 write sites, as batch 30).
+  The apply loop typed 0 on its own (no knock-on from fresh evidence).
+
+  | # | decision / tool | direct | min |
+  |---|-----------------|-------:|----:|
+  | 1 | customEscalation.php: `json_encode("before loop", true)` / `("after loop", true)` -> no flag (the `true` was JSON_HEX_TAG; output byte-identical, checked for both strings), then strict.php `--add` | 1 file | 4 |
+  | 2 | ctor-forward.php on the now strict customEscalation.php | 15 p | 2 |
+  | 3 | parentless constructors from their `new` sites: DBManager `?string $host, int $port, string $database, ?string $username, ?string $password, bool $testMode` (strict file: mysqli_connect takes ?string / ?int, mysqli_select_db a string; the three Manager connects and replayHarness); ChatMessage `int, int, string, int, string, string` (chat table bind_result: int columns, varchar / text / datetime strings); AIView `string $level` (AIConfig::seatLevel, DEFAULT_LEVEL); DesperateRule int, FleetTestRule int, LadderRule bool (GameRules' casts) | 16 p | 10 |
+  | 4 | the rules built from decoded JSON: TerrainDriftRule `$data`, DustAndMeteorsRule `$dust, $meteors`, TerrainLayoutRule `$name, $units`, DustZoneRule `$spans`: `mixed` (any JSON kind; the bodies cast or check is_array) | 6 mixed | 2 |
+  | 5 | `$nrOfShots` (NexusFighterArray, NexusMauler, BSGHypergun) and NexusFighterArray `$damagebonus`: the first statement stores it in a typed property of a strict file (defaultShots / damagebonus `int|float`) | 4 p | 3 |
+  | 6 | `changeFiringMode` (7 declarations, familytype.php): `int|string|null`. Evidence int only (2.97 M calls), but --check's static rule sees int/null/string at weapon.php:838 (`$this->changeFiringMode($this->firingMode)`; some weapons declare `$firingMode = 'AoE'` / 'Intercept' / 'Ballistic'). ST_SKIP `*::changefiringmode` | 7 p | 5 |
+  | 7 | touch: 6 accepted (DesperateRule ctor made-up array, its jsonSerialize; LadderRule ctor / jsonSerialize / ladder: made-up int 1 now converted to true in the coercive file; ChatMessage ctor made-up ints for the strings) | gate | 5 |
+  |   | total | 42 p + 6 mixed, 1 strict file | 31 |
+
+- Not done (time): A's return pass-through and property tools, C's getBoostLevel pairs, the 46 touch-veto params
+  (hand-candidates.md "Next").
+- Counts: params 2,149 -> 2,101 untyped (92.3% -> 92.5% typed, not mixed), mixed params 5 -> 11; returns 587 (93.0% of
+  those that can take one), mixed 19; properties 648 (95.4%), mixed 0. Strict files 2,871 -> 2,872 of 2,914.
+- KNOWN_BUGS: the customEscalation json_encode entry removed (fixed); added the unused / dead constructor params
+  (AdvParticleBlastGun's second arc, Enveloper's `$aftFacing`, the never-built MultiBombRack / MultiDefenseLauncher /
+  Enveloper, the commented-out 4-argument `new BSGHypergun`).
+- Untypable by an honest union under 4 members (unchanged): `getSpecialAbilityValue` returns, `ShipSystem::$firingMode`,
+  `$output`, `$outputDisplay`, Weapon::calculateHitBase's return; plus the JSON-fed rule constructors, now `mixed`.
+- Gates: five suites green (touch: 79 with another error than recorded, all match), ai-driver 0 not ok, `php -l`
+  clean, `--check` 0 (static rule 0), touchcheck 0 over 1,858 of 1,892, comments.php unchanged from HEAD (the Manager.php
+  / AIView hand-edit notes, no INS), wire test no new groups, static ship generation (to /tmp) 92 files, smoke
+  999300+48: 0 typing errors (36 active, 2 finished, 10 lobby).
+- Ceiling: unchanged, roughly 96-97% of params without `mixed`. The remaining parentless / dead constructors and the
+  never-run handlers are guesses; the tools (return pass-through, property) are still the next lever.

@@ -20,7 +20,7 @@ class DustAndMeteorsRule implements JsonSerializable {
     private $dust;
     private $meteors;
 
-    function __construct($dust, $meteors) {
+    function __construct(mixed $dust, mixed $meteors) {
         $this->dust = max(0, min(self::$maxDust, (int)$dust));
         $this->meteors = max(0, min(self::$maxMeteors, (int)$meteors));
     }

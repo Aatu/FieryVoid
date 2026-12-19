@@ -30,7 +30,7 @@ class DustZoneRule implements JsonSerializable {
     private array $spans = array();
     private ?array $hexSet = null; //"q,r" => true, built from $spans on first ask
 
-    function __construct(int $coverage, $spans = null) {
+    function __construct(int $coverage, mixed $spans = null) {
         $coverage = (int)$coverage;
         $this->coverage = in_array($coverage, self::$coverages, true) ? $coverage : 0;
         if ($this->coverage === 100 || !is_array($spans)) return;

@@ -251,3 +251,17 @@ then apply runs to 0.
   method's evidence only when its sure kinds share a kind group with what that method was seen to receive there
   (ST_NO_UR_CALL=1 off; batch 22's rule for writes, now for calls), and never reaches a private method of another
   class (ST_NO_PRIV=1 off).
+
+## Batch 31: hand constructors from their `new` sites
+
+- apply.php leaves constructors alone; ctor-why.php lists why each is left. Parentless constructors were typed by hand
+  from their `new` sites and the property / built-in they feed (DBManager: mysqli_connect / mysqli_select_db in a strict
+  file; ChatMessage: the chat table's bind_result columns; the rules: GameRules' casts; AIView: AIConfig::seatLevel).
+  Rules built from decoded JSON (TerrainDrift, DustAndMeteors, TerrainLayout, DustZone's spans) take `mixed`: the body
+  checks is_array / casts and the value really can be any JSON kind.
+- A "not forwarded" constructor param whose first statement stores it into a typed property of a strict file takes
+  that property's type (NexusFighterArray / NexusMauler / BSGHypergun `$nrOfShots` -> defaultShots `int|float`).
+- Making a coercive file strict lets ctor-forward.php reach its constructors: run it after strict.php `--add`
+  (customEscalation.php: 15 params).
+- A made-up touch argument that a coercive file now converts (LadderRule's int 1 -> true) shows as a changed return,
+  not a TypeError: accept it in accepted.json with the real caller's cast as the reason.

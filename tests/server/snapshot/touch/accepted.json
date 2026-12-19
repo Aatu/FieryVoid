@@ -11,6 +11,30 @@
   },
   "why": "made-up $movement (a MovementOrder by name evidence); the callers pass the ship's movement array; batch 30 passthrough.php: the same TypeError now at entry (it passes $movement straight to getJumpOutOrder(array))"
  },
+ "model/DesperateRule.php DesperateRule::__construct": {
+  "entry": {
+   "e": "TypeError: DesperateRule::__construct(): Argument #1 ($appliesToTeams) must be of type int, array given"
+  },
+  "why": "made-up array; the only caller (GameRules::getDesperateRules) passes (int)$rules[\"desperate\"]; hand batch 31"
+ },
+ "model/DesperateRule.php DesperateRule::jsonSerialize": {
+  "entry": {
+   "r": -1
+  },
+  "why": "the receiver is built with a made-up value; the only caller passes an int (hand batch 31)"
+ },
+ "model/LadderRule.php LadderRule::jsonSerialize": {
+  "entry": {
+   "r": true
+  },
+  "why": "made-up int 1 now coerced to bool (coercive file); the only caller (GameRules::getLadderRules) passes (bool)$rules[\"ladder\"]; hand batch 31"
+ },
+ "model/LadderRule.php LadderRule::ladder": {
+  "entry": {
+   "r": true
+  },
+  "why": "as LadderRule::jsonSerialize (hand batch 31)"
+ },
  "model/ships/FleetPrice.php FleetPrice::isBallisticPick": {
   "entry": {
    "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
@@ -53,18 +77,6 @@
   },
   "why": "made-up $noteValue 1; note values are strings (strict file: strpos(int) throws)"
  },
- "model/weapons/ammo.php LightBallisticTorpedo::getDamage": {
-  "entry": {
-   "game": "TypeError: LightBallisticTorpedo::__construct(): Argument #3 ($fireControl) must be of type array, int given"
-  },
-  "why": "made-up receiver: the test builds the torpedo with fireControl 1; the only real caller (missile.php:599) passes the launcher's fireControl array"
- },
- "model/weapons/customTrek.php TrekShieldFtr::doProtect": {
-  "entry": {
-   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
-  },
-  "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
- },
  "model/systems/baseSystems.php ShadingField::getDefensiveDamageMod": {
   "entry": {
    "e": "TypeError: ShadingField::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
@@ -77,6 +89,24 @@
   },
   "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
  },
+ "model/weapons/ammo.php LightBallisticTorpedo::getDamage": {
+  "entry": {
+   "game": "TypeError: LightBallisticTorpedo::__construct(): Argument #3 ($fireControl) must be of type array, int given"
+  },
+  "why": "made-up receiver: the test builds the torpedo with fireControl 1; the only real caller (missile.php:599) passes the launcher's fireControl array"
+ },
+ "model/weapons/customNexus.php AmmoMag::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMag::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/customNexus.php LightGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LightGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
  "model/weapons/customNexus.php NexusWaterCaster::getDefensiveDamageMod": {
   "entry": {
    "e": "TypeError: NexusWaterCaster::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
@@ -88,6 +118,63 @@
    "e": "TypeError: NexusWaterCaster::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
   },
   "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customTrek.php TrekShieldFtr::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
+ },
+ "model/weapons/customTrek.php TrekShieldProjection::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjection::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target (an array); ShipSystem::assignDamageReturnOverkill passes its BaseShip $target (the parent TrekShieldProjection's type)"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/matter.php LtGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LtGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/matter.php PairedGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: PairedGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMissileRackS::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::setHomingState": {
+  "entry": {
+   "r": null,
+   "p": {
+    "homingStates": "array:1:8c4fe1477e8cc727ba398f436377cd2d"
+   }
+  },
+  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour)"
+ },
+ "model/weapons/missile.php ReloadRack::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: ReloadRack::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
  },
  "model/weapons/specialWeapons.php SparkField::getDefensiveDamageMod": {
   "entry": {
@@ -131,67 +218,16 @@
   },
   "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
  },
- "model/weapons/customNexus.php AmmoMag::ammoExplosion": {
+ "model/ChatMessage.php ChatMessage::__construct": {
   "entry": {
-   "e": "TypeError: AmmoMag::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+   "r": null
   },
-  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+  "why": "made-up ints for the strings (coercive file, now cast to string); the only caller (DBManager::getChatMessages) passes bind_result values of the chat table: id, userid, gameid int; username, message, time (datetime) string; hand batch 31"
  },
- "model/weapons/missile.php AmmoMissileRackS::ammoExplosion": {
+ "model/LadderRule.php LadderRule::__construct": {
   "entry": {
-   "e": "TypeError: AmmoMissileRackS::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+   "r": null
   },
-  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
- },
- "model/weapons/missile.php ReloadRack::ammoExplosion": {
-  "entry": {
-   "e": "TypeError: ReloadRack::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
-  },
-  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
- },
- "model/weapons/customTrek.php TrekShieldProjectionKelly::doProtect": {
-  "entry": {
-   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
-  },
-  "why": "made-up $target (an array); ShipSystem::assignDamageReturnOverkill passes its BaseShip $target (the parent TrekShieldProjection's type)"
- },
- "model/weapons/missile.php AmmoMissileRackS::setHomingState": {
-  "entry": {
-   "r": null,
-   "p": {
-    "homingStates": "array:1:8c4fe1477e8cc727ba398f436377cd2d"
-   }
-  },
-  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour)"
- },
- "model/weapons/customTrek.php TrekShieldProjection::setCritical": {
-  "entry": {
-   "e": "TypeError: TrekShieldProjection::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
-  },
-  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
- },
- "model/weapons/customTrek.php TrekShieldProjectionKelly::setCritical": {
-  "entry": {
-   "e": "TypeError: TrekShieldProjectionKelly::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
-  },
-  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
- },
- "model/weapons/matter.php PairedGatlingGun::getSystemArmourStandard": {
-  "entry": {
-   "e": "TypeError: PairedGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
-  },
-  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
- },
- "model/weapons/matter.php LtGatlingGun::getSystemArmourStandard": {
-  "entry": {
-   "e": "TypeError: LtGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
-  },
-  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
- },
- "model/weapons/customNexus.php LightGatlingGun::getSystemArmourStandard": {
-  "entry": {
-   "e": "TypeError: LightGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
-  },
-  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+  "why": "made-up int 1, coerced to bool; the only caller passes (bool); hand batch 31"
  }
 }

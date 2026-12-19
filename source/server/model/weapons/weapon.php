@@ -3656,7 +3656,7 @@ full Advanced Armor effects (by rules) for reference:
     /*allow changing of basic parameters for different firing modes...
         called in method fire()
     */
-    public function changeFiringMode($newMode): void
+    public function changeFiringMode(int|string|null $newMode): void
     { //change parameters with mode change
         //to display correctly in GUI, shipSystem.js changeFiringMode function also needs to be redefined
         $this->firingMode = $newMode;

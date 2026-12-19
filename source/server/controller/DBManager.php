@@ -7,7 +7,7 @@ class DBManager
     private $testMode = false;
     private $id; // 👈 Add this line
 
-    function __construct($host, $port, $database, $username, $password, $testMode = false)
+    function __construct(?string $host, int $port, string $database, ?string $username, ?string $password, bool $testMode = false)
     {
         $this->id = uniqid(); // This is now OK
         $this->testMode = $testMode;

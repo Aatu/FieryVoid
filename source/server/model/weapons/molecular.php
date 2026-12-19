@@ -1356,7 +1356,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 		
 		//if charged for 3 turns and mode is Piercing - set doOverkill; otherwise unset it
-		public function changeFiringMode($newMode): void{
+		public function changeFiringMode(int|string|null $newMode): void{
 			parent::changeFiringMode($newMode); 
 			if (($this->turnsloaded >=3) && $this->firingMode ==1){                
 				$this->doOverkill=true;

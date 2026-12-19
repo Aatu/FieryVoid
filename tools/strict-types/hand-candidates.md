@@ -1,26 +1,26 @@
-# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19 - marked DONE)
+# Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 30): start here
-Batch 30 put back 29 commented-out signatures (comments.php), added the AST family tools (consensus.php,
-passthrough.php, familytype.php, ctor-why.php, landscape.php) and the call-site unknown-receiver / private rules, and
-did B (getSpecialAbilityValue ?array), C's getSystemArmourStandard (dead), applyCooldown, whileDocked. Counts in
-STRICT_TYPES_FINDINGS.md batch 30. Untyped params are a long tail of singletons now (landscape.php: no name/position
-above 15); the tools are what scales.
-- A. Return pass-through tool (`return $this->x(..)` / `return f(..)` of a certain typed callee, the returns analogue
-  of passthrough.php; check the override rule as retPlan does) and a property tool (a property written only from typed
-  params / certain values: what the static rule already knows, but for families with no evidence).
-- B. Constructors (ctor-why.php): 27 parentless (DBManager 6, ChatMessage 6: `new` sites DBManager.php:5793 and the
-  connection setup; the rules' `new X(...)` sites), 27 in coercive files (customEscalation.php: fix its
-  `json_encode("..", true)` call first, KNOWN_BUGS; the `_old` / misnamed ship files), 16 not forwarded plainly
-  (MultiBombRack / MultiDefenseLauncher `$launcherType, $base`, `$nrOfShots` of BSGHypergun / NexusMauler, ...: read
-  each body).
-- C. `changeFiringMode($newMode)` (7, all untyped: AIView passes `(int)`, the client's posted mode elsewhere; read
-  Weapon::changeFiringMode and DBManager / Manager callers), `getBoostLevel` / `getExtraDiceByBoostLevel` `$turn`,
-  `getDamageMod` #0, `createLoiteringMine`, `checkStealthNextPhase`, `removePowerEntriesForTurn`, the DBManager /
-  Manager handler pairs (`saveOrders`, `submitChatMessage`, `changePassword`, ...: read the one caller each).
-- D. `fireDefensively($gamedata, $interceptedWeapon)` (16, item 23), the never-ran handlers (`checkForCollisions`,
-  `getTempBearing`, `getOverkillSystem`, `createGame`).
-- E. Properties (648): items 33-37 below (`$firingMode`, `$boostEfficiency`, `$output`, `$amount`, overload turns/shots).
+## Next (after batch 31): start here
+Batch 31 typed the parentless constructors by hand (DBManager, ChatMessage, AIView, the rules), the `$nrOfShots`
+constructors, `changeFiringMode` (int|string|null), and made customEscalation.php strict (its json_encode fix, then
+ctor-forward 15). Counts in STRICT_TYPES_FINDINGS.md batch 31. Item 23 (fireDefensively) was already typed.
+- A. Still open: the return pass-through tool and the property tool (no time in batch 31). apply's static return
+  inference (batch 23) already covers never-ran methods whose returns are typed calls: first measure which of the 587
+  untyped returns HAVE evidence and why retPlan leaves them, then write the tool for the largest reason.
+- B. Constructors left (ctor-why): PlayerSlot `$surrendered`, MovementOrder `$heading` / `$facing`, FireOrder
+  `$firingmode`, Ballistic `$facing` (wide kinds: read the new sites); cricialClasses `$forInfo` / `$turnend`; the 27
+  in coercive files (the `_old` / misnamed ship files). The dead ones (MultiBombRack, MultiDefenseLauncher, Enveloper,
+  AdvParticleBlastGun's unused arcs: KNOWN_BUGS) only by a guess: leave.
+- C. The five private untyped `getBoostLevel($turn)` (customs.php:3431 HvyGraviticBolt, customNexus.php:1651, 6833,
+  6994, 8407): callers pass int|float|null turns, some through an untyped `getCurDamage($turn)`; type the pair per
+  class. Then `getDamageMod` #0, `createLoiteringMine`, `checkStealthNextPhase`, `removePowerEntriesForTurn`, the
+  DBManager / Manager handler pairs (`saveOrders`, `submitChatMessage`, `changePassword`, ...).
+- D. The never-ran handlers (`checkForCollisions`, `getTempBearing`, `getOverkillSystem`, `createGame`).
+- E. Properties (648): items 33-37 below. `$firingMode`: batch 31 found string writers (declared defaults 'AoE',
+  'Intercept', 'Ballistic', 'Defensive' in plasma.php, defensive.php, customNexus.php) and --check's static rule sees
+  int/null/string; find the bool / array writers, then `int|string|null` by hand.
+- The 46 touch-veto params (apply's skip reason "touch test passed another kind"): not reached in batch 31. Check each
+  veto is a made-up argument, type them, accept the made-up case in accepted.json with a reason.
 
 The 40 places where one hand decision would type the most of what the tooling cannot reach. Counts: declarations of the
 family left untyped (U) and of those, how many never ran (NR). "Family" = every override / redeclaration of the name.
@@ -64,7 +64,7 @@ root declaration by hand, put the method on ST_SKIP (apply.php) and let the appl
 21. DONE (batch 27) `getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon)`, U 23x5 / NR 16 - source/server/model/weapons/defensive.php:50.
     BaseShip, BaseShip, OffsetCoordinate|null, int, Weapon: 115 params.
 22. DONE (batch 27) `getDefensiveDamageMod(...)` same five, U 23x5 / NR 17 - source/server/model/weapons/defensive.php:59. 115 params.
-23. `fireDefensively($gamedata, $interceptedWeapon)` `#1`, U 16 / NR 16 - source/server/model/weapons/gravitic.php:133. Weapon.
+23. DONE (already typed, found batch 31) `fireDefensively($gamedata, $interceptedWeapon)` `#1`, U 16 / NR 16 - source/server/model/weapons/gravitic.php:133. Weapon.
 24. DONE (batch 29) `getPrice($unit)`, U 16 / NR 4 - source/server/model/weapons/ammoWeapons.php:437. BaseShip.
 25. DONE (batch 28) `getExtraPulses($needed, $rolled)`, U 14+14 - source/server/model/weapons/missile.php:1537. int, int.
 26. DONE (batch 28) `getPulses($turn)` / `rollPulses($turn, $needed, $rolled)`, U 12+36 - source/server/model/weapons/missile.php:1522, 1551. int.

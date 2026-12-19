@@ -296,7 +296,7 @@ class SWDirectWeapon extends Pulse{
 	//public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
 	//public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
 	
-	public function changeFiringMode($newMode): void{ //do modify elements not present in usual weapons
+	public function changeFiringMode(int|string|null $newMode): void{ //do modify elements not present in usual weapons
 		parent::changeFiringMode($newMode);
 		if(isset($this->damagebonusArray[$newMode])) $this->damagebonus = $this->damagebonusArray[$newMode];
 	}

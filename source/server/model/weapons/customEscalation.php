@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*file for Escalation Wars universe weapons*/
 
 // PARTICLE WEAPONS
@@ -102,7 +102,7 @@ class EWParticleLance extends Raking{
         public array $firingModes = array( 1 => "Standard");
         
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -143,7 +143,7 @@ class EWParticleLance extends Raking{
         public array $firingModes = array( 1 => "Standard");
         
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 2;
@@ -816,7 +816,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|float $rangePenalty = 0.33; //-1 / 3 hexes
         public array $fireControl = array(-4, 1, 2); // fighters, <mediums, <capitals 
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 10;
@@ -1998,7 +1998,7 @@ class TractingRodHandler {
 
     private static function getPriorityTractingRods(array $tractingRods): array{//find all grav nets firing in Priority mode
         $priorityTractingRods = array();
-		Debug::log(json_encode("before loop", true));
+		Debug::log(json_encode("before loop"));
         foreach($tractingRods as $tractingRod){ 
             foreach($tractingRod->fireOrders as $fireOrder){                
                 if($fireOrder->firingMode == 2){ //find priorty grav nets
@@ -2006,7 +2006,7 @@ class TractingRodHandler {
                 }                
             }
         }   
-		Debug::log(json_encode("after loop", true));
+		Debug::log(json_encode("after loop"));
         return $priorityTractingRods; 
     }
 
