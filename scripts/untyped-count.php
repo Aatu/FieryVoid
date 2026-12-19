@@ -32,7 +32,10 @@ $modifiers = [T_PUBLIC, T_PRIVATE, T_PROTECTED, T_VAR, T_STATIC, T_READONLY];
 $noReturn = ['__construct', '__destruct', '__clone'];
 
 $tot = ['files' => 0, 'strict' => 0, 'params' => 0, 'untypedParams' => 0, 'functions' => 0,
-        'noReturn' => 0, 'props' => 0, 'untypedProps' => 0];
+        'noReturn' => 0, 'props' => 0, 'untypedProps' => 0,
+        'mixedParams' => 0, 'mixedReturns' => 0, 'mixedProps' => 0];
+// `mixed` / `?mixed` is written, but says nothing: counted apart from the real types.
+$isMixed = fn(string $type) => in_array(strtolower(str_replace(' ', '', $type)), ['mixed', '?mixed'], true);
 $rows = [];
 foreach ($files as $file) {
     $src = file_get_contents($file);
@@ -63,6 +66,8 @@ foreach ($files as $file) {
             $j = $i; while ($j < $n && in_array($t[$j]->id, $modifiers, true)) $j++;
             if ($t[$j]->id === T_FUNCTION || $t[$j]->id === T_CONST) { $i = $j - 1; continue; }
             $typed = $t[$j]->id !== T_VARIABLE;
+            $ptype = ''; for ($k = $j; $k < $n && $t[$k]->id !== T_VARIABLE; $k++) $ptype .= $t[$k]->text;
+            $propMixed = $typed && $isMixed($ptype);
             $pd = 0;
             for (; $j < $n && !($pd === 0 && $t[$j]->text === ';'); $j++) {
                 if (in_array($t[$j]->text, ['(', '['], true)) $pd++;
@@ -70,6 +75,7 @@ foreach ($files as $file) {
                 if ($pd === 0 && $t[$j]->id === T_VARIABLE) {
                     $tot['props']++;
                     if (!$typed) { $tot['untypedProps']++; $r['untypedProps']++; }
+                    elseif ($propMixed) $tot['mixedProps']++;
                 }
             }
             $i = $j; continue;
@@ -81,27 +87,32 @@ foreach ($files as $file) {
         $name = $t[$j]->text;
         $tot['functions']++;
         $j++; // at '('
-        $pd = 0; $paramStart = true; $paramTyped = false;
+        $pd = 0; $paramStart = true; $paramTyped = false; $paramType = '';
         for (; $j < $n; $j++) {
             $x = $t[$j];
-            if (in_array($x->text, ['(', '['], true)) { $pd++; if ($pd === 1) { $paramStart = true; $paramTyped = false; } continue; }
+            if (in_array($x->text, ['(', '['], true)) { $pd++; if ($pd === 1) { $paramStart = true; $paramTyped = false; $paramType = ''; } continue; }
             if (in_array($x->text, [')', ']'], true)) { $pd--; if ($pd === 0) break; continue; }
             if ($pd !== 1) continue;
-            if ($x->text === ',') { $paramStart = true; $paramTyped = false; continue; }
+            if ($x->text === ',') { $paramStart = true; $paramTyped = false; $paramType = ''; continue; }
             if ($x->text === '=') { $paramStart = false; continue; }
             if (!$paramStart) continue;
             if ($x->id === T_VARIABLE) {
                 $tot['params']++;
                 if (!$paramTyped) { $tot['untypedParams']++; $r['untypedParams']++; }
+                elseif ($isMixed($paramType)) $tot['mixedParams']++;
                 $paramStart = false; continue;
             }
             if (in_array($x->id, $modifiers, true) || $x->id === T_ELLIPSIS || $x->text === '&'
                 || $x->id === T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG || $x->id === T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG
                 || $x->id === T_ATTRIBUTE) continue;
-            $paramTyped = true;
+            $paramTyped = true; $paramType .= $x->text;
         }
+        if (!in_array(strtolower($name), $noReturn, true)) $tot['needReturn'] = ($tot['needReturn'] ?? 0) + 1;
         if (($t[$j + 1]->text ?? '') !== ':' && !in_array(strtolower($name), $noReturn, true)) {
             $tot['noReturn']++; $r['noReturn']++;
+        } elseif (($t[$j + 1]->text ?? '') === ':') {
+            $rtype = ''; for ($k = $j + 2; $k < $n && !in_array($t[$k]->text, ['{', ';'], true); $k++) $rtype .= $t[$k]->text;
+            if ($isMixed($rtype)) $tot['mixedReturns']++;
         }
         $i = $j;
     }
@@ -111,6 +122,15 @@ foreach ($files as $file) {
 printf("files %d (strict_types %d) | untyped params %d of %d | missing return types %d of %d functions | untyped properties %d of %d\n",
     $tot['files'], $tot['strict'], $tot['untypedParams'], $tot['params'], $tot['noReturn'], $tot['functions'],
     $tot['untypedProps'], $tot['props']);
+$pct = fn($a, $b) => $b ? sprintf('%.1f%%', 100 * $a / $b) : '-';
+$retTotal = $tot['needReturn'] ?? 0; // constructors / destructors / __clone take no return type
+printf("mixed (written, counted apart): params %d | returns %d | properties %d\n",
+    $tot['mixedParams'], $tot['mixedReturns'], $tot['mixedProps']);
+printf("typed, not mixed: params %s | returns %s of all functions (%s of the %d that can take one) | properties %s\n",
+    $pct($tot['params'] - $tot['untypedParams'] - $tot['mixedParams'], $tot['params']),
+    $pct($tot['functions'] - $tot['noReturn'] - $tot['mixedReturns'], $tot['functions']),
+    $pct($retTotal - $tot['noReturn'] - $tot['mixedReturns'], $retTotal), $retTotal,
+    $pct($tot['props'] - $tot['untypedProps'] - $tot['mixedProps'], $tot['props']));
 if ($perFile) {
     uasort($rows, fn($a, $b) => ($b['untypedParams'] + $b['noReturn'] + $b['untypedProps']) <=> ($a['untypedParams'] + $a['noReturn'] + $a['untypedProps']));
     foreach ($rows as $f => $r) printf("%5d params %5d returns %5d props %s %s\n", $r['untypedParams'], $r['noReturn'], $r['untypedProps'], $r['strict'] ? 'strict' : '      ', $f);
