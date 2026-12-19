@@ -2360,7 +2360,6 @@ class GraviticMine extends Weapon{
 		1 => "Gravitic Mine"
 	);
 		
-	protected static $alreadyGravMined = array(); //list of IDs of units already affected in this firing phase - to avoid multiplying effects on overlap
 	
 		
 	public function setSystemDataWindow(int|float|null $turn): void{

@@ -94,9 +94,6 @@ class TestGun extends Weapon{
         public string $animation = "trail";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.15;
-        public int $projectilespeed = 15;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 10;
         public int|float|null $loadingtime = 1;
         public int $priority = 5;
         public int|float $intercept = 2;
@@ -135,9 +132,6 @@ class TestGun2 extends Weapon{
         public string $animation = "trail";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.15;
-        public int $projectilespeed = 15;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 10;
         public int|float|null $loadingtime = 1;
         public int $priority = 5;
         public int|float $intercept = 2;
@@ -1672,10 +1666,7 @@ class PlasmaArray extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
     	public array $trailColor = array(75, 250, 90);
-    	public int $projectilespeed = 15;
-        public int|float $animationWidth = 5;
     	public int|float $animationExplosionScale = 0.30;
-    	public int $trailLength = 20;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 0.5;
         public int|float $guns = 2;
@@ -1727,9 +1718,6 @@ class PlasmaArray extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(206, 32, 41);
         public int|float $animationExplosionScale = 0.7;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1782,9 +1770,6 @@ class PlasmaArray extends Plasma{
         public string $animation = "ball";
         public array $animationColor = array(98, 127, 82);
         public int|float $animationExplosionScale = 0.7;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 4; 
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1833,9 +1818,6 @@ class PlasmaArray extends Plasma{
         public string $animation = "ball";
         public array $animationColor = array(98, 127, 82);
         public int|float $animationExplosionScale = 0.7;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 4; 
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1874,10 +1856,7 @@ class PlasmaBolt extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
     	public array $trailColor = array(75, 250, 90);
-    	public int $projectilespeed = 15;
-        public int|float $animationWidth = 5;
     	public int|float $animationExplosionScale = 0.30;
-    	public int $trailLength = 20;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
 

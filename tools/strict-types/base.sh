@@ -5,7 +5,8 @@
 # and apply.php --check can tell the conversion's types from the ones that were always there.
 set -e
 cd "$(dirname "$0")"
-REF=${1:-c2eec12eb}   # aava-php-base-casts: 8d3960b09 (the commit before b117b2fca, the first one that wrote native types) plus only the integer DB column casts (Phase B) and the Ammo $damage -> $warheadDamage rename (c2eec12eb)
+REF=${1:-cda3e6302}   # aava-php-base-casts: 8d3960b09 (the commit before b117b2fca, the first one that wrote native types) plus only the integer DB column casts (Phase B), the Ammo $damage -> $warheadDamage rename (c2eec12eb) and dead code deletion 1 (cda3e6302)
 rm -rf base && mkdir base
 git -C ../.. archive "$REF" source/server | tar x -C base
+git -C ../.. archive "$REF" source/autoload.php | tar x -C base   # the suites load the classmap from FV_SNAPSHOT_ROOT
 echo "$REF" > base/REF

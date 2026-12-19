@@ -55,7 +55,7 @@
  },
  "model/ships/Officers.php Officers::firingSpentAbility": {
   "entry": {
-   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type int, array given, called in source/server/model/ships/Officers.php on line 4235"
+   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type int, array given, called in source/server/model/ships/Officers.php on line 4229"
   },
   "why": "made-up array arguments reach $turn"
  },
@@ -165,10 +165,10 @@
   "entry": {
    "r": null,
    "p": {
-    "homingStates": "array:1:8c4fe1477e8cc727ba398f436377cd2d"
+    "homingStates": "array:1:1d9753d628ccfad5e8c5b89f916cc209"
    }
   },
-  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour)"
+  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour); hash re-taken after dead code deletion 1 (targets re-made, the base snapshot re-recorded)"
  },
  "model/weapons/missile.php ReloadRack::ammoExplosion": {
   "entry": {

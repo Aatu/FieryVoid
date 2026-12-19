@@ -14,9 +14,6 @@ class BSGHypergun extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 
 	protected int $useDie = 1; //die used for base number of hits
@@ -62,9 +59,6 @@ class BSGLtKineticEnergyWeapon extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 
 	protected int $useDie = 2; //die used for base number of hits
@@ -104,9 +98,6 @@ class BSGKineticEnergyWeapon extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 
 	protected int $useDie = 2; //die used for base number of hits
@@ -145,9 +136,6 @@ class BSGHvyKineticEnergyWeapon extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 6;
-        public int|float $animationWidth = 5;
-        public int $projectilespeed = 15;
         public int|float $animationExplosionScale = 0.20;
 
 	protected int $useDie = 1; //die used for base number of hits
@@ -185,9 +173,6 @@ class BSGMarineAssault extends Weapon{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 		public bool $noOverkill = true; //this will let simplify entire Matter line enormously!
         public bool $uninterceptable = true;
@@ -233,9 +218,6 @@ class BSGCenturions extends Weapon{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 		public bool $noOverkill = true; //this will let simplify entire Matter line enormously!
         public bool $uninterceptable = true;
@@ -284,8 +266,6 @@ class BSGCenturions extends Weapon{
         public string $animation = "ball";
 //        public $animationColor = array(245, 245, 44);
 //        public $animationExplosionScale = 1; //covers 1/2 hex away from explosion center
-        public string $animationExplosionType = "AoE";
-        public array $explosionColor = array(141, 240, 255);
 //        public $projectilespeed = 12;
 //        public $animationWidth = 10;
 //        public $trailLength = 10;
@@ -352,9 +332,6 @@ class BSGCenturions extends Weapon{
 	    public ?string $iconPath = 'NexusHeavyAssaultCannon.png';
 		public string $animation = "trail";
 		public array $animationColor = array(245, 245, 44);
-        public int $trailLength = 20;
-        public int|float $animationWidth = 5;
-        public int $projectilespeed = 12;
         public int|float $animationExplosionScale = 0.15;
 		public int $rof = 3;
 
@@ -405,9 +382,6 @@ class BSGCenturions extends Weapon{
 	    public ?string $iconPath = 'NexusAssaultCannon.png';
 		public string $animation = "trail";
 		public array $animationColor = array(245, 245, 44);
-        public int $trailLength = 15;
-        public int|float $animationWidth = 3;
-        public int $projectilespeed = 12;
         public int|float $animationExplosionScale = 0.10;
 		public int $rof = 3;
 
@@ -458,9 +432,6 @@ class BSGCenturions extends Weapon{
         public string $animation = "trail";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.1;
-        public int $projectilespeed = 10;
-        public int|float $animationWidth = 2;
-        public int $trailLength = 8;
 	    public  ?string $iconPath = "FlakArray.png";
 
 		public int|float $guns = 2;
@@ -559,10 +530,7 @@ mode and can still intercept for friendly units.*/
 
 		public array $animationArray = array(1=>'trail', 2=>'trail');
         public array $animationColorArray = array(1=>array(255, 250, 230), 2=>array(255, 250, 230));
-        public $animationWidthArray = array(1=>2, 2=>2);
 		public array $trailColor = array(30, 170, 255);
-        public int $trailLength = 5;
-        public int $projectilespeed = 10;
         public array $animationExplosionScaleArray = array(1=>0.6, 2=>0.6);//not used for Laser animation?...
 
 	//actual weapons data
@@ -745,9 +713,7 @@ class SensorSpearFtr extends Weapon{
 	//let's animate this as a very wide beam...
 	public string $animation = "laser";
         public array $animationColor = array(150, 150, 220);
-        public array $animationColor2 = array(160, 160, 240);
         public int|float $animationExplosionScale = 0.25;
-        public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
 		private int|float $damagebonus = 0; 
 
@@ -823,9 +789,7 @@ class SensorSpikeFtr extends Weapon{
 	//let's animate this as a very wide beam...
 	public string $animation = "laser";
         public array $animationColor = array(150, 150, 220);
-        public array $animationColor2 = array(160, 160, 240);
         public int|float $animationExplosionScale = 0.25;
-        public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
 		private int|float $damagebonus = 0; 
 
@@ -904,9 +868,7 @@ class CommJammerFtr extends Weapon{
 	//let's animate this as a very wide beam...
 	public string $animation = "laser";
         public array $animationColor = array(150, 150, 220);
-        public array $animationColor2 = array(160, 160, 240);
         public int|float $animationExplosionScale = 0.25;
-        public int|float $animationWidth = 10;
         public int|float $animationWidth2 = 0.5;
 
         function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 1){
@@ -984,9 +946,6 @@ class BSGMedScattergun extends Pulse{
 	public string $animation = "trail";
 	public array $animationColor = array(30, 170, 255);
 	public int|float $animationExplosionScale = 0.10;
-	public int $projectilespeed = 12;
-	public int|float $animationWidth = 2;
-	public int $trailLength = 10;
 	
 	public int|float $intercept = 2;
 	
@@ -1040,10 +999,6 @@ class FlakBlast extends Weapon{
         public array $trailColor = array(30, 140, 60);
         public array $animationColor = array(30, 140, 60);
         public int|float $animationExplosionScale = 1;
-		public string $animationExplosionType = "AoE";
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;    
 
 		public $firingMode = 'AoE'; //firing mode - just a name essentially
 		public string $damageType = "Flash"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
@@ -1129,9 +1084,6 @@ class BSGLtKineticEnergyWeaponVA extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
            public int|float $defaultShots = 1;
            public int|float|null $shots = 1;
@@ -1208,9 +1160,6 @@ class BSGHypergunVA extends Pulse{
 		
         public string $animation = "trail";
         public array $animationColor = array(217, 11, 41);
-        public int $trailLength = 5;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 18;
         public int|float $animationExplosionScale = 0.10;
 //           public $defaultShots = 1;
 //           public $shots = 1;
@@ -1871,9 +1820,6 @@ class BSGHypergunVA extends Pulse{
 
 		public array $animationArray = array(1=>'trail', 2=>'trail');
 		public array $animationColorArray = array(1=>array(75, 230, 90), 2=>array(75,230, 90));
-		public int $trailLength = 5;
-		public int|float $animationWidth = 4;
-		public int $projectilespeed = 18;
 		public int|float $animationExplosionScale = 0.1;
 
         public int $priority = 10; //No damage, have it hit last

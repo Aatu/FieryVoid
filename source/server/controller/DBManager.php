@@ -199,23 +199,6 @@ class DBManager
         $this->connection = null;
     }
 
-    public function getActiveGames(): array {
-        $games = [];
-        $sql = "select distinct(gameid), g.name from tac_playeringame p join tac_game g on p.gameid = g.id where lastActivity > now() - interval 1 week";
-
-        $stmt = $this->connection->prepare($sql);
-
-        if ($stmt) {
-            $stmt->bind_result($id, $name);
-            $stmt->execute();
-            while ($stmt->fetch()) {
-                $games[] = ["id" => $id, "name" => $name];
-            }
-            $stmt->close();
-        }
-
-        return $games;
-    }
 
     public function submitShip(?int $gameid, BaseShip $ship, ?int $userid): ?int
     {
@@ -3200,37 +3183,6 @@ class DBManager
         return $slot;
     }
 
-    public function getShipByIdFromDB($id)
-    {
-        $ship = null;
-
-        $stmt = $this->connection->prepare(
-            "SELECT
-                id, playerid, name, phpclass, slot, enhvalue, reinforcement, arrivalturn, arrivalvia
-            FROM
-                tac_ship
-            WHERE
-                id = ?
-            "
-        );
-
-        if ($stmt) {
-            $stmt->bind_param('i', $id);
-            $stmt->bind_result($id, $playerid, $name, $phpclass, $slot, $enhvalue, $reinforcement, $arrivalturn, $arrivalvia);
-            $stmt->execute();
-            while ($stmt->fetch()) {
-                $ship = new $phpclass($id, $playerid, $name, $slot);
-				//(float): mysqli hands a DECIMAL back as a STRING, and this value is
-				//json_encoded to the client, where `pointCost + pointCostEnh` would then
-				//CONCATENATE instead of adding. See db/fractionalEnhancementValue.sql.
-				$ship->pointCostEnh = (float)$enhvalue;
-				$this->applyReinforcementFields($ship, $reinforcement, $arrivalturn, $arrivalvia);
-            }
-            $stmt->close();
-        }
-
-        return $ship;
-    }
 
 	/* REINFORCEMENTS_PLAN.md §3.1 — the three tac_ship reinforcement columns, cast once for both
 	   ship readers. Casting matters on all three: mysqli hands back STRINGS, and getTurnDeployed
@@ -3536,30 +3488,6 @@ class DBManager
     } //endof function getEnhancementsForShips
 
 
-    private function getEnhencementsForShip($shipID): array{
-	$toReturn = array();
-	$stmt = $this->connection->prepare( //enhname will be used for info tooltip!
-            "SELECT 
-                enhid, numbertaken, enhname
-            FROM 
-                tac_enhancements 
-            WHERE 
-                shipid = ?
-            "
-        );
-        if ($stmt)
-        {
-            $stmt->bind_param('i', $shipID);
-            $stmt->bind_result($enhID, $numbertaken, $description);
-            $stmt->execute();
-            while ($stmt->fetch())
-            {
-		    $toReturn[] = array($enhID,$numbertaken,$description);
-            }
-        }
-	return $toReturn;
-    } //endof function getEnhencementsForShip
-	
 	
     private function getEWForShips(TacGamedata $gamedata, int|float $fetchTurn): void
     {
@@ -5893,41 +5821,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
 
     //UTILS
 
-    public function chekcIfTableExists($name, $close = true): bool
-    {
-        $sql = "show tables like '$name'";
 
-        try {
-            $result = $this->query($sql);
-
-            if ($result == null || sizeof($result) == 0)
-                return false;
-
-
-        } catch (Exception $e) {
-            throw $e;
-        }
-
-        return true;
-
-    }
-
-    public function createDatabase($sql): void
-    {
-        $a = explode(";", $sql);
-        try {
-            foreach ($a as $line) {
-                $line = trim($line);
-                if (empty($line))
-                    continue;
-
-                $this->update(trim($line));
-            }
-
-        } catch (Exception $e) {
-            throw $e;
-        }
-    }
     public function registerLadderPlayer($playerid): void
     {
         // Check if already registered
@@ -6186,12 +6080,5 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 
     //The log lines of a game, oldest first, optionally of one kind only.
-    public function getAiLog($gameid, $kind = null): array
-    {
-        $sql = "SELECT playerid, turn, phase, kind, message FROM tac_ai_log WHERE gameid = " . (int)$gameid;
-        if ($kind !== null) $sql .= " AND kind = '" . $this->DBEscape($kind) . "'";
-
-        return $this->query($sql . " ORDER BY id");
-    }
 }
 

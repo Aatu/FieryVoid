@@ -419,11 +419,6 @@ class ShipMover
 
     /* Let a thruster carry up to $points over its rating from now on (0 = never, the default), within
        the page's own ceiling of twice the rating. Returns the mover. */
-    public function allowOverthrust($points): ShipMover
-    {
-        $this->overthrust = max(0, (int)$points);
-        return $this;
-    }
 
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players to increase their ability to
        manoeuvre"). From now on enumerate() also tries every turn of a SHIP with all the extra thrust it can take
@@ -626,38 +621,6 @@ class ShipMover
     /* What the PAGE would offer at this point, whatever this class can pay for: the answers of
        canChangeSpeed (one answer, it does not look at the direction), canTurn, canSlip and
        canMove. The harness compares these with the real client. */
-    public function clientOffers(): array
-    {
-        if ($this->static !== null) { //G3: a base offers nothing; an OSAT its turns (canTurn's OSAT branch)
-            $turn = ($this->static === 'osat') && $this->canTurn();
-            return array(self::ACCEL => false, self::DECEL => false, self::TURN_LEFT => $turn, self::TURN_RIGHT => $turn, self::SLIP_LEFT => false,
-                self::SLIP_RIGHT => false, self::MOVE => false, self::PIVOT_LEFT => false, self::PIVOT_RIGHT => false, self::ROLL => false,
-                self::EXTEND_LEFT => false, self::EXTEND_RIGHT => false, self::COMPLETE_EXTENDED => false, self::JUMP_OUT => false);
-        }
-        $speed = $this->canChangeSpeed();
-        $offers = array(
-            self::ACCEL => $speed,
-            self::DECEL => $speed,
-            self::TURN_LEFT => $this->canTurn(),
-            self::TURN_RIGHT => $this->canTurn(),
-            self::SLIP_LEFT => $this->canSlip(false),
-            self::SLIP_RIGHT => $this->canSlip(true),
-            self::MOVE => $this->canMove()
-        );
-        if ($this->flight) $offers[self::JINK] = $this->canJink(); //a ship's jinking is not plotted, so not compared
-        if (!$this->flight) { //stage T5e: a flight's pivots are the Fire phase's (combat pivots) - not plotted, not compared
-            $offers[self::PIVOT_LEFT] = $this->canPivot(false);
-            $offers[self::PIVOT_RIGHT] = $this->canPivot(true);
-            $offers[self::ROLL] = $this->canRoll();
-            //stage T5f-5: qualifiesForExtendedTurn (the map icon, or the box on a turn's panel) and canCompleteExtendedTurn
-            $offers[self::EXTEND_LEFT] = $this->qualifiesExtended(false);
-            $offers[self::EXTEND_RIGHT] = $this->qualifiesExtended(true);
-            $offers[self::COMPLETE_EXTENDED] = $this->canCompleteExtended();
-        }
-        //stage T6c: canJumpOut - for the vortex this mover was given (the harness gives the page the same board)
-        $offers[self::JUMP_OUT] = $this->canJumpOut();
-        return $offers;
-    }
 
     /* Give one order. $extraThrust (turns only): thrust paid over the turn's cost to shorten its
        turn delay, one hex per point, never below a delay of 1; a point that cannot be placed is

@@ -11,9 +11,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 7;
         public int|float|null $loadingtime = 2;
         public int|float $intercept = 1;
@@ -58,10 +56,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-        public int $projectilespeed = 20;
-		public int $trailLength = 18;
         public int $priority = 7;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
@@ -106,9 +101,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 7;
         public int|float|null $loadingtime = 1;
 		public int|float $guns = 2;
@@ -153,9 +146,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 6;
         public int|float|null $loadingtime = 2;
         public int|float $intercept = 1;
@@ -201,9 +192,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 6;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
@@ -249,9 +238,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 6;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
@@ -298,9 +285,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 5;
         public int|float|null $loadingtime = 2;
         public int|float $intercept = 1;
@@ -346,9 +331,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 5;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 6;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
@@ -394,9 +377,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 5;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 1;
@@ -443,9 +424,7 @@
         public array $animationColor = array(245, 0, 0);
 		public array $trailColor = array(245, 0, 0);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 6;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 18;
         public int $priority = 4;
         public int|float|null $loadingtime = 1;
         public int|float $intercept = 2;
@@ -489,9 +468,6 @@ class CWConcussionMissile extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = false; //torpedo
         public bool $ballistic = true; //missile
@@ -535,9 +511,6 @@ class CWProtonTorpedo extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -861,9 +834,7 @@ class CWShield extends Shield implements DefensiveSystem{
         public array $animationColor = array(220, 60, 120);
 		public array $trailColor = array(220, 60, 120);
         public int|float $animationExplosionScale = 0.1;
-        public int|float $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 10;
         public bool $uninterceptable = true; // This is a laser        
         public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;

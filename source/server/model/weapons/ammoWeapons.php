@@ -407,7 +407,6 @@ class AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'SOMEONE DID NOT OVERLOAD TEMPLATE FULLY!'; //should never be shown ;)
 	public string $modeName = 'Template';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'AMMO_DDDD'; //enhancement name to be enabled
 	public string $enhancementDescription = '(ammo) TEMPLATE'; //enhancement description
 	public int $enhancementPrice = 1;//price per missile
 	
@@ -466,7 +465,6 @@ class AmmoHShellBasic extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Basic Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HBSC'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Basic Shell'; //enhancement description
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
@@ -501,7 +499,6 @@ class AmmoMShellBasic extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Basic Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_MBSC'; //enhancement name to be enabled
 	public string $enhancementDescription = '(MEDIUM AMMO) Basic Shell'; //enhancement description
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
@@ -536,7 +533,6 @@ class AmmoLShellBasic extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Basic Light Shell'; //should never be shown ;)
 	public string $modeName = 'Basic Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_LBSC'; //enhancement name to be enabled
 	public string $enhancementDescription = '(LIGHT AMMO) Basic Shell'; //enhancement description
 	public int $enhancementPrice = 1;//officially 0, but if it was 0 then there would be no reason not to load it
 	
@@ -571,7 +567,6 @@ class AmmoHShellFlash extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Flash Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Heavy Flash Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HFLH'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Flash Shell'; //enhancement description
 	public int $enhancementPrice = 10;
 	
@@ -606,7 +601,6 @@ class AmmoMShellFlash extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Flash Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_MFLH'; //enhancement name to be enabled
 	public string $enhancementDescription = '(MEDIUM AMMO) Flash Shell'; //enhancement description
 	public int $enhancementPrice = 6;
 	
@@ -641,7 +635,6 @@ class AmmoLShellFlash extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Flash Light Shell'; //should never be shown ;)
 	public string $modeName = 'Flash Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_LFLH'; //enhancement name to be enabled
 	public string $enhancementDescription = '(LIGHT AMMO) Flash Shell'; //enhancement description
 	public int $enhancementPrice = 3;
 	
@@ -676,7 +669,6 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Scatter Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HSCT'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Scatter Shell'; //enhancement description
 	public int $enhancementPrice = 10;
 	
@@ -734,7 +726,6 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Scatter Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_MSCT'; //enhancement name to be enabled
 	public string $enhancementDescription = '(MEDIUM AMMO) Scatter Shell'; //enhancement description
 	public int $enhancementPrice = 5;
 	
@@ -792,7 +783,6 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Scatter Light Shell'; //should never be shown ;)
 	public string $modeName = 'Scatter Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_LSCT'; //enhancement name to be enabled
 	public string $enhancementDescription = '(LIGHT AMMO) Scatter Shell'; //enhancement description
 	public int $enhancementPrice = 2;
 	
@@ -851,7 +841,6 @@ class AmmoHShellHeavy extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Heavy Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HHVY'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Heavy Shell'; //enhancement description
 	public int $enhancementPrice = 18;
 	
@@ -886,7 +875,6 @@ class AmmoMShellHeavy extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Heavy Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_MHVY'; //enhancement name to be enabled
 	public string $enhancementDescription = '(MEDIUM AMMO) Heavy Shell'; //enhancement description
 	public int $enhancementPrice = 12;
 	
@@ -921,7 +909,6 @@ class AmmoLShellHeavy extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Heavy Light Shell'; //should never be shown ;)
 	public string $modeName = 'Heavy Light Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_LHVY'; //enhancement name to be enabled
 	public string $enhancementDescription = '(LIGHT AMMO) Heavy Shell'; //enhancement description
 	public int $enhancementPrice = 6;
 	
@@ -956,7 +943,6 @@ class AmmoHShellLRange extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Long Range Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Long Range Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HLR'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Long Range Shell'; //enhancement description
 	public int $enhancementPrice = 4;
 	
@@ -991,7 +977,6 @@ class AmmoMShellLRange extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Long Range Medium Shell'; //should never be shown ;)
 	public string $modeName = 'Long Range Medium Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_MLR'; //enhancement name to be enabled
 	public string $enhancementDescription = '(MEDIUM AMMO) Long Range Shell'; //enhancement description
 	public int $enhancementPrice = 2;
 	
@@ -1026,7 +1011,6 @@ class AmmoHShellULRange extends AmmoTemplateDirectWeapons{
 	public ?string $displayName = 'Ultra Long Range Heavy Shell'; //should never be shown ;)
 	public string $modeName = 'Ultra Long Range Heavy Shell';
 	public int $size = 1; //how many store slots are required for a single round
-	public string $enhancementName = 'SHELL_HULR'; //enhancement name to be enabled
 	public string $enhancementDescription = '(HEAVY AMMO) Ultra Long Range Shell'; //enhancement description
 	public int $enhancementPrice = 6;
 	

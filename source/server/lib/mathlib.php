@@ -2,7 +2,6 @@
 class Mathlib{
     
     public static $hexWidth = 86.60254;
-    public static $hexSideLenght = 50;
     public static $hexHeight = 75;
     
     public static function addToHexFacing($facing, $add){
@@ -208,15 +207,6 @@ class Mathlib{
         return array("x"=>$x, "y"=>$y);
     }
     
-    public static function getHexToDirection($d, $x, $y): array{
-
-        throw new Exception("Update to offset cordinates");
-        $pos = self::hexCoToPixel($x, $y);
-        $pos2 = self::getPointInDirection(self::$hexHeight, $d, $pos["x"], $pos["y"]);
-        return self::pixelCoToHex($pos2["x"], $pos2["y"]);
-        
-        
-    }
     
     
     public static function hexCoToPixel(OffsetCoordinate $position): array{
@@ -276,16 +266,6 @@ class Mathlib{
     }
     
     //Just a function for testing is pixelCoToHex is working correctly, or could be adjusted for vice versa - DK 03.25
-    public static  function testHexConversion($q, $r): void{         
-        $pixel = self::hexCoToPixel(new OffsetCoordinate($q, $r));       
-        $hex = self::pixelCoToHex($pixel["x"], $pixel["y"]);        
-            
-        if ($hex["x"] == $q && $hex["y"] == $r) { 
-            echo "PASS: ($q, $r) -> ({$pixel["x"]}, {$pixel["y"]}) -> ({$hex["x"]}, {$hex["y"]})\n"; 
-        }else { 
-            echo "FAIL: ($q, $r) -> ({$pixel["x"]}, {$pixel["y"]}) -> ({$hex["x"]}, {$hex["y"]})\n"; 
-        } 
-    } 
  
 
     private static function crossProduct(array $a, array $b): int|float {

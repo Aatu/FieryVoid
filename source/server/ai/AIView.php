@@ -1021,11 +1021,6 @@ class AIView
     }
 
     //Why limpetShot() answered null: limpetBlock's reasons, 'call' (the page takes no call at that system), or work()'s.
-    public function limpetWhy($unit, Weapon $weapon, $target, $system)
-    {
-        $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
-        return isset($this->why[$key]) ? $this->why[$key] : null;
-    }
 
     /* M1/M14 (plans/M1_M14_BOARDING_IMPL.md Task 3) - a BOARDING click. A player selects a boarder (a pod's Marines, a Grappling Claw) in its
        mode and clicks a ship in its hex: Capture (mode 1) the ship itself, Sabotage (mode 2) a SYSTEM in its window - the page takes the
@@ -1050,11 +1045,6 @@ class AIView
     }
 
     //Why boardShot() answered null for this click (see boardShot), or null.
-    public function boardWhy($unit, Weapon $weapon, $target, $mode, $system = null)
-    {
-        $key = 'board:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . (int)$mode . ':' . ($system === null ? '-' : $system->id);
-        return isset($this->why[$key]) ? $this->why[$key] : null;
-    }
 
     private function boardWork($unit, Weapon $weapon, $target, int $mode, $system)
     {
@@ -1164,10 +1154,6 @@ class AIView
     }
 
     //Why the last netShot() answered null: 'mode', 'unit', 'unloaded', 'ordered', 'target', 'fc', 'los', 'arc', 'range', 'edge' or 'chance'.
-    public function netWhy(): ?string
-    {
-        return $this->refusal;
-    }
 
     /* The second click: may the net, its first order at $target, move it to $hex? weaponManager.targetHex's tests - the hex inside the
        net's arc from the shooter (isPosOnWeaponArc), the line from the shooter to it clear (a blocked one ENDS the page's click: no
@@ -2090,10 +2076,6 @@ class AIView
     }
 
     //For the harnesses (G1): the pulses one shot of $weapon in its present state should land at $chance percent (expectedPulses).
-    public function pulsesAt(Weapon $weapon, int|float|null $chance): int|float
-    {
-        return $this->expectedPulses($weapon, $chance);
-    }
 
     // ------------------------------------------------------------------ worth and danger
 
@@ -2840,21 +2822,6 @@ class AIView
     }
 
     /* combineRate with every mode priced - no ceiling asked (fireHarness holds combineRate to it; nothing in a decision calls it). */
-    public function combineRateFull($shooter, Weapon $weapon, $target, $needArc = true)
-    {
-        $kept = (int)$weapon->firingMode;
-        $best = 0;
-        try {
-            for ($n = 1; $n <= $this->combineMax($shooter, $weapon); $n++) {
-                if (!isset($weapon->firingModes[$n])) continue;
-                if ((int)$weapon->firingMode !== $n) $weapon->changeFiringMode($n);
-                $best = max($best, $this->plainEstimate($shooter, $weapon, $target, $needArc) / self::combineCost($weapon, $n));
-            }
-        } finally {
-            if ((int)$weapon->firingMode !== $kept) $weapon->changeFiringMode($kept);
-        }
-        return $best;
-    }
 
     /* The most a shot of $weapon in mode $n could be worth to combineRate: every shot of every gun hitting for the mode's average damage
        (minDamageArray / maxDamageArray - a damage critical's cut included), over combineCost. No hit is priced higher (damagePerHit: the

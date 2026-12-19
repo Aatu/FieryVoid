@@ -87,7 +87,6 @@ class EWParticleLance extends Raking{
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.15;
-        public int|float $animationWidth = 2;
         public int|float $animationWidth2 = 0.2;
 
         public int|float $intercept = 1;
@@ -128,7 +127,6 @@ class EWParticleLance extends Raking{
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.10;
-        public int|float $animationWidth = 1.5;
         public int|float $animationWidth2 = 0.2;
 
         public int|float $intercept = 1;
@@ -170,7 +168,6 @@ class EWParticleLance extends Raking{
 		public string $animation = "bolt";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.10;
-        public int|float $animationWidth = 1.5;
         public int|float $animationWidth2 = 0.2;
 
         public int|float|null $loadingtime = 3;
@@ -211,7 +208,6 @@ class EWParticleLance extends Raking{
 		public string $animation = "beam";
         public array $animationColor = array(255, 250, 230);
         public int|float $animationExplosionScale = 0.10;
-        public int|float $animationWidth = 1.5;
         public int|float $animationWidth2 = 0.2;
 		public int|float $guns = 3;
 
@@ -258,9 +254,6 @@ class EWGatlingLaser extends Pulse{
         public int|string|null $displayName = "Gatling Laser";
 		public ?string $iconPath = "EWGatlingLaser.png"; 
         public string $animation = "bolt";
-        public int $trailLength = 12;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 9;
         public int|float $animationExplosionScale = 0.10;
         public int $rof = 2;
         public int|float $grouping = 20;
@@ -303,9 +296,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public int|string|null $displayName = "Heavy Gatling Laser";
 		public ?string $iconPath = "EWHeavyGatlingLaser.png"; 
         public string $animation = "bolt";
-        public int $trailLength = 12;
-        public int|float $animationWidth = 4;
-        public int $projectilespeed = 9;
         public int|float $animationExplosionScale = 0.10;
         public int $rof = 2;
         public int|float $grouping = 20;
@@ -413,9 +403,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public array $animationColor = array(220, 60, 120);
 		public array $trailColor = array(220, 60, 120);
         public int|float $animationExplosionScale = 0.1;
-        public int|float $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 10;
         public bool $uninterceptable = true; // This is a laser        
         public int|float $intercept = 2;
 		public bool $ballisticIntercept = true;
@@ -633,9 +621,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public array $animationColor = array(220, 60, 120);
 		public array $trailColor = array(220, 60, 120);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 10;
         public int $priority = 4;
         public int|float|null $loadingtime = 1;
         public bool $uninterceptable = true; //just so nothing tries to actually intercept this weapon
@@ -679,9 +665,7 @@ class EWHeavyGatlingLaser extends Pulse{
         public array $animationColor = array(220, 60, 120);
 		public array $trailColor = array(220, 60, 120);
         public int|float $animationExplosionScale = 0.16;
-        public int|float $animationWidth = 3;
 //        public $animationWidth2 = 0.3;
-		public int $trailLength = 10;
         public int $priority = 4;
         public int|float|null $loadingtime = 1;
         public int|float $guns = 2;
@@ -723,9 +707,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
         public int|float $animationExplosionScale = 0.15;
-        public int $projectilespeed = 25;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 5;
         public int $priority = 3; //very light Standard weapons
         public bool $uninterceptable = true; // This is a laser
 
@@ -764,9 +745,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public array $animationColor = array(255, 30, 30);
         public string $animation = "bolt"; //a bolt, not beam
         public int|float $animationExplosionScale = 0.15;
-        public int $projectilespeed = 25;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 5;
         public int $priority = 3; //very light Standard weapons
         public bool $uninterceptable = true; // This is a laser
 
@@ -871,9 +849,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
         public int|float $animationExplosionScale = 0.10;
-        public int $projectilespeed = 15;
-        public int|float $animationWidth = 1;
-        public int $trailLength = 5;
         public int $priority = 3;
     	public int|float $rangeDamagePenalty = 1;
 
@@ -931,9 +906,6 @@ class EWHeavyGatlingLaser extends Pulse{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
         public int|float $animationExplosionScale = 0.10;
-        public int $projectilespeed = 15;
-        public int|float $animationWidth = 1;
-        public int $trailLength = 5;
         public int $priority = 3;
     	public int|float $rangeDamagePenalty = 1;
 
@@ -986,10 +958,7 @@ class EWPointPlasmaGun extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
     	public array $trailColor = array(75, 250, 90);
-    	public int $projectilespeed = 15;
-        public int|float $animationWidth = 1;
     	public int|float $animationExplosionScale = 0.10;
-    	public int $trailLength = 10;
         public int $priority = 4;
     	public int|float $rangeDamagePenalty = 1;
         public int|float $guns = 2;
@@ -1028,10 +997,7 @@ class EWHeavyPointPlasmaGun extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
     	public array $trailColor = array(75, 250, 90);
-    	public int $projectilespeed = 15;
-        public int|float $animationWidth = 5;
     	public int|float $animationExplosionScale = 0.30;
-    	public int $trailLength = 20;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
         public int|float $guns = 2;
@@ -1071,10 +1037,7 @@ class EWHeavyPlasmaGun extends Plasma{
         public string $animation = "trail";
         public array $animationColor = array(75, 250, 90);
     	public array $trailColor = array(75, 250, 90);
-    	public int $projectilespeed = 10;
-        public int|float $animationWidth = 3;
     	public int|float $animationExplosionScale = 0.20;
-    	public int $trailLength = 15;
         public int $priority = 5;		
     	public int|float $rangeDamagePenalty = 1;
         public int|float $guns = 1;
@@ -1113,9 +1076,6 @@ class EWPlasmaMine extends Plasma{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
         public bool $useOEW = false;
 
         public bool $ballistic = true; //missile
@@ -1212,9 +1172,6 @@ class EWRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1262,9 +1219,6 @@ class EWRangedRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 16;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1311,9 +1265,6 @@ class EWDualRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1360,9 +1311,6 @@ class EWRangedDualRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.2;
-        public int $projectilespeed = 16;
-        public int|float $animationWidth = 4;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1408,9 +1356,6 @@ class EWHeavyRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.4;
-        public int $projectilespeed = 12;
-        public int|float $animationWidth = 6;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1468,9 +1413,6 @@ class EWRangedDualHeavyRocketLauncher extends Torpedo{
         public array $trailColor = array(11, 224, 255);
         public array $animationColor = array(50, 50, 50);
         public int|float $animationExplosionScale = 0.4;
-        public int $projectilespeed = 16;
-        public int|float $animationWidth = 6;
-        public int $trailLength = 100;    
 
         public bool $useOEW = true; //torpedo
         public bool $ballistic = true; //missile
@@ -1589,9 +1531,6 @@ class EWLightPlasmaMine extends MissileFB
         public string $animation = "trail";
         public array $animationColor = array(75, 230, 90);
         public int|float $animationExplosionScale = 0.6;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1642,9 +1581,6 @@ class EWLightPlasmaMine extends MissileFB
         public string $animation = "trail";
         public array $animationColor = array(75, 230, 90);
         public int|float $animationExplosionScale = 0.6;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -1716,9 +1652,6 @@ class EWPulseTorpedo extends Pulse{
         public string $animation = "trail";
         public array $animationColor = array(192, 192, 192);
     	public array $trailColor = array(215, 126, 111);
-        public int $trailLength = 45;
-        public int|float $animationWidth = 2;
-        public int $projectilespeed = 5;
         public int|float $animationExplosionScale = 0.15;
         public int $rof = 2;
         public int|float $grouping = 20;
@@ -2052,9 +1985,6 @@ class TractingRodHandler {
         public string $animation = "torpedo";
         public array $animationColor = array(75, 230, 90);
         public int|float $animationExplosionScale = 0.3;
-        public int $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -2143,8 +2073,6 @@ class TractingRodHandler {
         public array $animationColor = array(75, 230, 90);
         public int|float $animationExplosionScale = 0.3;
 //        public $projectilespeed = 11;
-        public int|float $animationWidth = 10;
-        public int $trailLength = 10;
         public int $priority = 1; //Flash! should strike first (?)
         
         function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
@@ -2195,10 +2123,7 @@ class TractingRodHandler {
         public ?string $iconPath = "EWLightGaussCannon.png"; 		
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
-        public int $projectilespeed = 28;
-        public int|float $animationWidth = 3;
         public int|float $animationExplosionScale = 0.15;
-        public int $trailLength = 6;
         
         public int|float|null $loadingtime = 1;
         public int $priority = 9; // Matter weapon	
@@ -2227,10 +2152,7 @@ class TractingRodHandler {
         public ?string $iconPath = "EWEarlyRailgun.png"; 		
         public string $animation = "trail";
         public array $animationColor = array(250, 250, 190);
-        public int $projectilespeed = 28;
-        public int|float $animationWidth = 3;
         public int|float $animationExplosionScale = 0.15;
-        public int $trailLength = 6;
         
         public int|float|null $loadingtime = 3;
         public int $priority = 9; // Matter weapon	

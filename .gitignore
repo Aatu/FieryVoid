@@ -44,3 +44,8 @@ docker/php/varconfig.local.php
 # The TS client's source maps are built locally only (vite.client-ts.config.mjs): they were most of the
 # built client's size in git history, and the live site doesn't need them.
 /source/public/client-ts/dist/**/*.map
+
+# Dead-code scan outputs (tools/dead-code/README.md: regenerate) and snapdiff.php scratch copies
+/tools/dead-code/DEAD_CODE.md
+/tools/dead-code/dead-code.json
+/tools/dead-code/old/

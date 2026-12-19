@@ -421,14 +421,6 @@ class FighterMissileRack extends MissileLauncher
     }
 
     
-    public function addAmmo($missileClass, $amount): void{
-        foreach($this->missileArray as $missile){
-            if(strcmp($missile->missileClass, $missileClass) == 0){
-                $missile->setAmount($amount);
-                break;
-            }
-        }
-    }
     
     
     public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //just decrease ammo and move to standard
@@ -2907,7 +2899,6 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	public array $animationColor = array(245, 90, 90);
     public int|float $animationExplosionScale = 0.25; //0 means it will be set automatically by standard constructor, based on average damage yield
     public array $animationExplosionScaleArray = array();
-	public string $animationExplosionType = "AoE";
 	protected bool $alwaysHideFireOrders = true;
 
     protected int $rackExplosionDamage = 0; //how much damage will this weapon do in case of catastrophic explosion

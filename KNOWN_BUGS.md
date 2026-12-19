@@ -43,21 +43,15 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
   `new BSGHypergun(340, 20, 0, 4)` (ColonialMamba.php:46) is commented out and passes one argument too many. (batch 31)
 - **SystemData::addDataForSystem()** looks up a string key that is never written, so every call creates a new entry;
   the else branch is dead. (batch 1)
-- **dualWeapon / duoWeapon::setDamages** pass the undefined `$damage` instead of `$damages`; nothing calls them.
-  (batch 21)
 - **ShipClasses::getSystemProtectingFromDamage()** returns a ShipSystem or null, or a number from `array_sum` on some
   paths. (batch 1)
 - **ShipClasses::isDisabled()** returns 1 / -1 where a bool is meant. (batch 1)
 - **86 `getDamage` switches** fell off the end for unhandled modes (an implicit null, read as no damage); now an
   explicit `return null;`, same value. The gameplay items above are the ones seen in play. (batch 27)
 
-- **PairedGatlingGun / LtGatlingGun** (matter.php:403, 483) and **LightGatlingGun** (customNexus.php:4955) define `getSystemArmourStandard()`
-  (`return 0`, "Matter ignores armor"), which nothing calls: Weapon has no such hook. Harmless: Matter armour is
-  ignored through `weaponClass = 'Matter'` (weapon.php:3524), as matter.php:18 says. Dead code. (batch 30)
 - **HangarOps::boxesPerCraftForClass** (HangarOps.php:2697) is called with a null class name (HangarOps.php:6299); its
   `!is_string` guard returns 1 box. **KirishiacOrbital::getOrbitalWeapon** (baseSystems.php:11726) returns null when
   no weapon is paired: callers must check. Both are handled or harmless today; seen in fresh evidence. (batch 30)
 
 ## Misnamed or leftover files
-- sabreFtr.php declares ValkyrieFtr, layoutTest.php declares VelraxSivrinGunship, lacannaReev.php declares
-  LacannaReeva, plus 7 `_old` copies. (batch 9)
+- sabreFtr.php declares ValkyrieFtr, lacannaReev.php declares LacannaReeva. (batch 9)

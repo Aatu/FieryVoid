@@ -400,9 +400,6 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{
-            return 0; //Matter ignores armor!
-        }
 
         public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
@@ -480,9 +477,6 @@
             $this->data["Ammunition"] = $this->ammunition;
         }
 
-        public function getSystemArmourStandard(BaseShip $target, ShipSystem $system, TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int{
-            return 0; //Matter ignores armor!
-        }
 
         public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
@@ -1014,10 +1008,6 @@ class UltraMatterCannon extends Matter{
 		public string $weaponClass = "Matter"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!
 
 
-
-private function findThisFighter(): ?ShipSystem {
-    return $this->getParentFighter();
-}
 
 
 public function setSystemDataWindow(int|float|null $turn): void{

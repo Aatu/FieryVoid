@@ -4038,9 +4038,6 @@ class Enhancements{
 
 	/* The registry, for anything that needs to read it (the JSON fixups, the client label map
 	   emitter, the tests). Returned by value - callers must not mutate it. */
-	public static function getSystemEnhancementRegistry(){
-		return self::$systemEnhancementRegistry;
-	}
 
 	/* ⭐ THE one line this feature adds to a ship's Enhancements box, and - below - the one
 	   function that takes it back out again. Both live here so the string exists ONCE: the line is

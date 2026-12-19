@@ -12,7 +12,6 @@
         //public $animationExplosionScale = 0.15;
         public int $priority = 4;
 
-        public int|float $animationWidth = 1;
             
         public int|float $intercept = 3;
              
@@ -407,7 +406,6 @@
         public string $animation = "laser";
         public array $animationColor = array(30, 170, 255);
         public int|float $animationExplosionScale = 0.15;
-        public int|float $animationWidth = 1;
         public int|float $animationWidth2 = 0;
         public int|bool $boostable = true; //no limit to number of boosts; +1 shot ber boost. Originally can combine 2 shots for -6 interception (and no further than that), in FV there are no special rules regarding this (eg. may use as many as desired but is affected by degradation as normal)
         public $boostEfficiency = 4;            
@@ -472,9 +470,6 @@
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 	}		
 
-        public function getBonusCharges(int|float $turn): int|float{
-            return $this->getBoostLevel($turn);
-        }
     } //endof class EMWaveDisruptor
 
 
