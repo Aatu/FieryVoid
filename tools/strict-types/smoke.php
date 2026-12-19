@@ -28,6 +28,7 @@ $mode = $argv[1] ?? '';
 if ($mode === 'report') { smokeReport($argv[2]); exit(0); }
 if ($mode !== 'game' || !isset($argv[3])) { fwrite(STDERR, "usage: smoke.php game <n> <outdir> [run] | report <outdir>\n"); exit(2); }
 $n = (int)$argv[2];
+$smokeT0 = microtime(true);
 $outdir = $argv[3];
 $run = $argv[4] ?? date('md');
 if (!is_dir($outdir)) { try { mkdir($outdir, 0777, true); } catch (Throwable $e) {} }
@@ -156,6 +157,25 @@ try {
 } catch (Throwable $e) {
     smokeErr('top', $e);
 }
+
+//coverage runs (tools/coverage): the fleets as the game holds them, per player: ship class, faction and its system classes
+if (getenv('FV_COV_DIR') && isset($gameid)) {
+    foreach ([$P1, $P2] as $p) {
+        try {
+            $gd = $db->getTacGamedata($p, $gameid);
+            foreach ($gd->ships as $ship) {
+                $sys = [];
+                foreach ($ship->systems as $s) {
+                    $sys[] = get_class($s);
+                    if (!empty($s->systems)) foreach ($s->systems as $sub) $sys[] = get_class($sub);
+                }
+                $result['fleet'][] = ['player' => (int)$ship->userid, 'faction' => $ship->faction, 'phpclass' => $ship->phpclass, 'systems' => $sys];
+            }
+            break; //one player's view holds both fleets
+        } catch (Throwable $e) { smokeErr('fleet', $e); }
+    }
+}
+$result['seconds'] = round(microtime(true) - $smokeT0, 1);
 
 //Debug::error lines (FV_DEBUG ... EXCEPTION ... TRACE ...)
 if (is_file($errlog)) {

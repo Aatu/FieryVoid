@@ -49,3 +49,6 @@ docker/php/varconfig.local.php
 /tools/dead-code/DEAD_CODE.md
 /tools/dead-code/dead-code.json
 /tools/dead-code/old/
+
+# Line coverage outputs (tools/coverage/run.sh regenerates them)
+tools/coverage/out/
