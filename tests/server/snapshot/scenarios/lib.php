@@ -16,6 +16,8 @@ class ScenarioNullTape extends Tape
         $params = self::paramsAsStrings($params);
         if ($kind === 'tx' || self::isWrite($sql)) $this->writes[] = ['sql' => $sql, 'params' => $params];
         $insert = preg_match('/^\s*INSERT/i', $sql) ? $this->nextId++ : 0;
+        //DBManager::insert asks for the id it made (a spawned unit's, a jump point's): the last INSERT's
+        if (preg_match('/^\s*select LAST_INSERT_ID\(\)/i', $sql)) return ['ok' => true, 'insert_id' => 0, 'affected_rows' => 0, 'rows' => [['id' => (string)($this->nextId - 1)]]];
         return ['ok' => true, 'insert_id' => $insert, 'affected_rows' => 0, 'rows' => []];
     }
 }
@@ -298,6 +300,7 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
                 'rolled' => $o->rolled, 'shots' => $o->shots, 'shotshit' => $o->shotshit, 'notes' => $o->notes,
                 'pubnotes' => $o->pubnotes, 'damageclass' => $o->damageclass, 'chosenLocation' => $o->chosenLocation ?? null,
             ];
+            if ($o->damageclass === 'jumpexit') $orders[count($orders) - 1]['hex'] = [$o->x, $o->y]; //where the exit formed
         }
     }
     $damages = [];
@@ -321,6 +324,7 @@ function scSnapshot(TacGamedata $gd, ?string $error, ScenarioNullTape $tape): ar
         ];
         if ($ship->getSystemByName('CnC')) $s['marines'] = $ship->howManyMarines();
         if ($ship->skinDancing) $s['skinDancing'] = $ship->skinDancing;
+        if ($ship->reinforcement) $s['arrival'] = [$ship->arrivalTurn, $ship->arrivalVia]; //a reinforcement's manifest
         foreach ($ship->movement as $m) if ($m->type === 'prefire') //a Gravity Net's forced move
             $s['forcedMoves'][] = [$m->position->q, $m->position->r, $m->speed, $m->heading, $m->facing, $m->turn, $m->value];
         $systems = [];

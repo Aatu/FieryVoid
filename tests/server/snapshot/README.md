@@ -185,7 +185,7 @@ never boards and no suite reached the missions):
     docker exec -e FV_SNAPSHOT_ROOT=/usr/src/current/tools/strict-types/base -w /usr/src/current fvlab-php-1 \
         php tests/server/snapshot/scenarios.php                                                     against the base tree
 
-About 0.3 s, fixtures `scenarios/<group>.json.gz` about 22 KB.
+About 0.5 s, fixtures `scenarios/<group>.json.gz` about 69 KB.
 
 - **A group** is `scenarios/<group>.php`, returning `[name => function (): TacGamedata]`, or for several turns
   `[name => ['game' => function (): TacGamedata, 'next' => [function (TacGamedata $nextTurn) ...], 'initialOrders' =>
@@ -230,9 +230,17 @@ About 0.3 s, fixtures `scenarios/<group>.json.gz` about 22 KB.
   `ram` (a declared ram at an intact, destroyed and jumped-out ship, a shuttle flight ramming; auto-rams into an
   Enormous starbase: a ship, shuttles skin-dancing at speed 5, 16 and 0, a breaching pod and a Claweagle that never
   attached, a pod attaching to the base; a meteor swarm entered with and without meteor defence), `gravity` (a
-  Rogata's Gravity Nets: a move, a larger target, two nets, a Priority net).
-- **Next**: reinforcement exits (openExitVortex), hook-only systems (see
-  STRICT_TYPES_FINDINGS.md, "Scenarios suite").
+  Rogata's Gravity Nets: a move, a larger target, two nets, a Priority net), `exit` (allowReinforcements: a
+  reinforcement's jump point exit opened in Initial Orders and its manifest stamped in Firing, a berth on an opener
+  that declared nothing refunded, a Shadow's phase-in, a gate's exit held and on its last turn, a gate's reactor shot
+  out), `terrain` (a drifting asteroid / meteor swarm overrunning an Omega, a standing one, a flight; the Dust Zone on a
+  ship and a flight, a clump crossed and missed), `hooks` (one ship per hook-only system from COVERAGE.md, shot at by
+  an Omega with called shots and a Gamma Starfury flight in its hex; criticalPhaseEffects systems pre-damaged; the
+  Triad's cooperative structure repair of its friends).
+- **Snapshot extras** only where present: a reinforcement's `arrival` ([arrivalTurn, arrivalVia]), an exit order's
+  `hex` (where it formed). The null connection answers `select LAST_INSERT_ID()` with the last INSERT's id (1000000
+  up), so a unit spawned mid-resolution (a jump point) gets its own id.
+- **Next**: see STRICT_TYPES_FINDINGS.md, "Scenarios suite, batch 4".
 
 ## Gamedata snapshots (every ship class, as a client is sent it)
 

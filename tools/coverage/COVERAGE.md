@@ -13,13 +13,13 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | set | lines hit | of | % | model/ only % | without model/ships: hit | of | % |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | smoke | 82025 | 204182 | 40.2 | 37.2 | 29072 | 63107 | 46.1 |
-| suites | 167185 | 204182 | 81.9 | 89.1 | 29610 | 63107 | 46.9 |
-| union | 179027 | 204182 | 87.7 | 90.3 | 40684 | 63107 | 64.5 |
+| suites | 167767 | 204182 | 82.2 | 89.4 | 30192 | 63107 | 47.8 |
+| union | 179426 | 204182 | 87.9 | 90.5 | 41083 | 63107 | 65.1 |
 | suite classes | 144739 | 204182 | 70.9 |  |  | | |
 | suite firing | 44449 | 204182 | 21.8 |  |  | | |
 | suite gamedata | 147695 | 204182 | 72.3 |  |  | | |
 | suite run | 22532 | 204182 | 11.0 |  |  | | |
-| suite scenarios | 7594 | 204182 | 3.7 |  |  | | |
+| suite scenarios | 11513 | 204182 | 5.6 |  |  | | |
 
 ### By directory
 
@@ -29,28 +29,28 @@ model/ships/ (ship constructors: 70% of the lines, which classes.php and gamedat
 | Phase | 1184 | 59.6 | 53.5 | 68.1 |
 | ai | 4932 | 85.1 | 14.4 | 85.1 |
 | ai/deciders | 6726 | 78.1 | 0.8 | 78.1 |
-| controller | 3908 | 36.7 | 30.6 | 37.5 |
-| handlers | 4251 | 52.9 | 42.7 | 55.7 |
-| lib | 839 | 37.5 | 37.3 | 42.1 |
+| controller | 3908 | 36.7 | 31.0 | 37.8 |
+| handlers | 4251 | 52.9 | 43.0 | 56.0 |
+| lib | 839 | 37.5 | 37.9 | 42.1 |
 | lib/random_compat-2.0.2/lib | 61 | 4.9 | 4.9 | 4.9 |
-| model | 2110 | 61.9 | 60.4 | 68.9 |
+| model | 2110 | 61.9 | 61.2 | 68.9 |
 | model/ships | 141075 | 37.5 | 97.5 | 98.1 |
-| model/systems | 12208 | 37.2 | 49.9 | 53.7 |
-| model/weapons | 26871 | 33.7 | 65.1 | 67.8 |
+| model/systems | 12208 | 37.2 | 53.2 | 56.4 |
+| model/weapons | 26871 | 33.7 | 65.6 | 67.9 |
 
 ### Biggest files: lines only the suites hit, and lines nobody hit
 
 | file | exec | smoke % | suites % | union % | missed |
 |---|---:|---:|---:|---:|---:|
-| model/systems/baseSystems.php | 7661 | 40 | 57 | 60 | 3078 |
-| model/weapons/specialWeapons.php | 6292 | 29 | 70 | 73 | 1723 |
-| model/systems/HangarOps.php | 3541 | 27 | 25 | 32 | 2414 |
-| model/weapons/customNexus.php | 2997 | 21 | 48 | 50 | 1487 |
+| model/systems/baseSystems.php | 7661 | 40 | 61 | 64 | 2787 |
+| model/weapons/specialWeapons.php | 6292 | 29 | 71 | 73 | 1682 |
+| model/systems/HangarOps.php | 3541 | 27 | 27 | 33 | 2375 |
+| model/weapons/customNexus.php | 2997 | 21 | 49 | 50 | 1487 |
 | model/ships/Officers.php | 2731 | 50 | 38 | 54 | 1246 |
-| controller/DBManager.php | 2183 | 40 | 33 | 41 | 1282 |
-| model/weapons/customs.php | 1502 | 20 | 50 | 51 | 730 |
+| controller/DBManager.php | 2183 | 40 | 33 | 42 | 1268 |
+| model/weapons/customs.php | 1502 | 20 | 51 | 51 | 730 |
 | controller/Manager.php | 1405 | 20 | 15 | 21 | 1112 |
-| model/weapons/customTrek.php | 1926 | 45 | 63 | 71 | 556 |
+| model/weapons/customTrek.php | 1926 | 45 | 64 | 71 | 556 |
 | model/ships/Enhancements.php | 2693 | 62 | 63 | 72 | 761 |
 | model/weapons/gravitic.php | 1197 | 18 | 57 | 58 | 501 |
 | model/weapons/missile.php | 1358 | 39 | 65 | 66 | 465 |
@@ -149,7 +149,7 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | AmmoLightRailGun | 1 | 1 | yes | never used (never fired; recompileFiringModes getDamage fire ran) | getPulses getExtraPulses rollPulses |  | AmmoDirectWeapon | Grome Autocracy |
 | AmmoMissileRackD | 1 | 1 | yes | never used (never fired; recompileFiringModes getDamage beforeFiringOrderResolution switchModeForIntercept fire calculateHitBase persistHomingOrders ran) | ammoExplosion getPulses getExtraPulses rollPulses fireDefensively getCalledShotMod setHomingState getHomingState ... | fireDefensively getCalledShotMod | AmmoMissileRackS | Kor-Lyan Kingdoms |
 | AntiquatedScanner | 1 | 1 |  | never used (only housekeeping ran) | markAntSensorFlux | markAntSensorFlux |  | Grome Autocracy |
-| CoopStructureSelfRepair | 1 | 1 |  | never used (only housekeeping ran) | hasWorkingStructureRepair isPrimaryDestroyed isFlightViable getDamagedStructureBlocks repairBlocks |  |  | The Triad |
+| CoopStructureSelfRepair | 1 | 1 |  | never used (only housekeeping ran) | hasWorkingStructureRepair isPrimaryDestroyed isFlightViable getDamagedStructureBlocks repairBlocks | hasWorkingStructureRepair isPrimaryDestroyed isFlightViable getDamagedStructureBlocks repairBlocks |  | The Triad |
 | CustomGatlingMattergunLight | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Ch'Lonas Cooperative |
 | CustomGatlingMattergunMedium | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | Ch'Lonas Cooperative |
 | CustomIndustrialGrappler | 1 | 1 | yes | never used (never fired) | getDamage | getDamage |  | StarTrek (early) Federation |
@@ -484,7 +484,7 @@ An ElintScanner is used when its ship allotted ELINT EW (SOEW, SDEW, DIST, BDEW:
 | AoE::fire | 41 | 1 | yes | model/weapons/AoE.php:47 |
 | AmmoMagazine::whileDocked | 40 | 15 | yes | model/systems/baseSystems.php:18224 |
 | Marines::whileDocked | 38 | 2 | yes | model/weapons/specialWeapons.php:9285 |
-| JumpEngine::openExitVortex | 37 | 41 | no | model/systems/baseSystems.php:9133 |
+| JumpEngine::openExitVortex | 37 | 41 | yes | model/systems/baseSystems.php:9133 |
 | GraviticAugmenter::calculateHitBase | 35 | 1 | yes | model/weapons/supportWeapons.php:1622 |
 | HypergravitonBlaster::resolveRakingWithTransfer | 35 | 1 | no | model/weapons/gravitic.php:1538 |
 | BallisticTorpedo::beforeFiringOrderResolution | 35 | 1 | yes | model/weapons/torpedo.php:199 |

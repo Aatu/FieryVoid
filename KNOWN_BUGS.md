@@ -56,6 +56,12 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
   base tree, did not log it. A CPU-mover / movement-validation quirk that depends on the dice, not on types. (batch 32)
 
 ## Logic that does nothing
+- **JumpEngine::destroyGateOnReactorLoss** (baseSystems.php:7496) never gets past its "already gone" guard: Criticals'
+  pass 2 runs the gate's Reactor (added first, JumpgateCapital.php:71) before its JumpEngine (line 83), and
+  Reactor::destroyShipOnDestruction (baseSystems.php:1414) has already immolated the gate with an ordinary 'Reactor'
+  order and damage. The gate dies either way, but never through the intended 'JumpFailure' entry (" loses its reactor
+  entirely - the jump gate collapses"), which HangarOps reads as "everything aboard dies with it" (scenarios suite:
+  exit gate-reactor-lost*). (scenarios batch 4)
 - **CubeCoordinate::round()** always returns `$this` unrounded (`$this->x % 1 === 0` is always true), so the rounding
   is dead code. **CubeCoordinate::scale()** builds from x three times; it has no callers. (batch 1)
 - **Unused constructor params**: `AdvParticleBlastGun::__construct` `$startArc2, $endArc2` (particle.php:2885) and

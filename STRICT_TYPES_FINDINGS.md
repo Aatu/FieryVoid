@@ -1256,3 +1256,65 @@ runs, 0.3 s, 22 KB of fixtures.
 - Next, most valuable first: (1) reinforcement exits and the gate reactor loss; (2) Dust Zone / drifting terrain
   overruns (createDustZoneOrders, getDriftOverruns); (3) hook-only systems from COVERAGE.md.
 - Time: about 30 minutes by the clock (reading 8, harness and scenarios 12, gates and coverage 6, notes 4).
+
+## Scenarios suite, batch 4: reinforcement exits, drifting terrain, hook-only systems (lab instance, 2026-12-19)
+
+Harness: the null connection now answers `select LAST_INSERT_ID()` with the last INSERT's id (1000000 up). Before, a
+unit spawned mid-resolution (Manager::insertSingleShip: a jump point) got id 0 and was stored at `$gamedata->ships[0]`,
+over the first ship in the list, so batch 2's three gate-claim scenarios (jump.json.gz) had lost a ship from their
+snapshots; re-recorded, checked by diff: only the vortex's id (0 -> 1000000) and the ship that was missing (unit3, an
+Omega with its hangarUsage note) changed. The snapshot adds a reinforcement's `arrival` ([arrivalTurn, arrivalVia]) and
+an exit order's `hex`, only where present. Three groups added, 8 + 8 + 21 = 37 scenarios more: 108 scenarios, 666
+runs, 0.5 s, 69 KB of fixtures.
+
+- exit (8, allowReinforcements): an Omega in hyperspace declaring an exit in Initial Orders (spawnExitVortices /
+  openExitVortex: the deviation roll, the SpawnJumpPointExit, the scatter note, the declaration moved and written), its
+  rider stamped with next turn's arrival and a berth on an opener that declared nothing refunded (stampExitManifests /
+  stampArrivingReinforcements); the same with nothing declared; a ShadowDestroyer's PhasingDrive (SpawnJumpPointPhaseIn,
+  "phases in"); a gate holding an exit for a rider (collectGateExits), held and on its last turn (refund); a gate whose
+  Reactor is destroyed this turn, earlier, and while holding a jump point.
+- terrain (8): an asteroid (asteroidSNew) and a meteor swarm drifting onto an Omega that then moves away
+  (getDriftOverruns and the overrun branch of beforePreFiringOrderResolution), an Omega standing still under the drift
+  (no order), a Shuttle flight overrun; the Dust Zone on an Omega and a Shuttle flight (speed 14) at full coverage, a 50%
+  clump crossed and missed.
+- hooks (21): one ship per hook-only class, shot at by an Omega (every weapon bearing, called at the system) and a
+  Gamma Starfury flight in its hex: AbsorbtionShield and GraviticThruster (Drakh), InvulnerableThruster
+  (DrakhMobileDefensePlatform), ConnectionStrut (GromeTelgarAM), FighterRail (StrikeCarrier), FlagBridge (Nitratha),
+  GraviticShield (Lyata), MagGraviticThruster (ShipBattlehex), MindriderThruster / ThoughtShieldGenerator /
+  SecondaryCnC (Consortium, CnC destroyed), SWRayShield, ShadowPilot (damaged), SubReactorUniversal (CircasianTaryn,
+  damaged and destroyed), ThirdspaceShieldGenerator, TrekShieldProjector, EMShield (Pelta),
+  CoopStructureSelfRepair (Triad shot at, and repairing its friends: an Omega, a damaged fighter, a Hyperion with its
+  primary structure gone, one out of range), HkControlNode (damaged).
+- Typed tree and base tree identical, 0 errors, no TypeError: no typing bug on these paths. No source/server change.
+- Gameplay, in KNOWN_BUGS.md: JumpEngine::destroyGateOnReactorLoss (baseSystems.php:7496) never passes its "already
+  gone" guard: the gate's Reactor runs first in Criticals' pass 2 and Reactor::destroyShipOnDestruction has already
+  immolated it, so the gate never dies through the intended 'JumpFailure' entry (exit gate-reactor-lost*). Read as
+  intended, not recorded: a gate's programmed hold of H turns opened on turn T closes at the end of turn T+H (open
+  T..T+H), so a rider on its last-but-one turn is still stamped.
+- Gates: six suites green (run, classes, firing, gamedata, touch, scenarios on both trees), `php -l` clean, `--check`
+  0 contradicted (0 static), touchcheck 0 over 1,808 of 1,856.
+- Coverage (`sh tools/coverage/run.sh suites`): suites 167,185 -> 167,767 lines, without model/ships 46.9% -> 47.8%
+  (29,610 -> 30,192); suite scenarios 7,594 -> 11,513. On the targeted methods (the exit / manifest / drift methods and
+  every own method of the 19 hook classes, 952 executable lines) the suites went from 548 to 815: openExitVortex
+  0 -> 34/37, stampArrivingReinforcements 0 -> 17/17, stampExitManifests 10 -> 14/14, collectGateExits 5 -> 9/9,
+  getExitDeclaration 2 -> 9/9, writeVortexScatterNote 0 -> 11/11, rollExitDeviation 0 -> 4/4, findLegalExitHex
+  0 -> 5/6, getDriftOverruns 3 -> 21/21, SubReactorUniversal::criticalPhaseEffects 3 -> 25/38, CoopStructureSelfRepair
+  (6 methods) 15 -> 92/98, ConnectionStrut::testCritical 17 -> 25/28, MagGraviticThruster::addCritical 0 -> 8/14, the
+  Absorbtion / SWRay / Trek shields' defensive mods 0 -> 17/17. destroyGateOnReactorLoss 4 -> 6/28 (the dead branch
+  above). chooseDustZoneSide 20 -> 30/31 (the flight's armour side); createDustZoneOrders /
+  getDustZoneBearings were already covered by another suite.
+- Left (not reachable from a resolution, or not cheap): EMShield's stormDefenceRank / isStormDefenceActive
+  (stripForJson and the POST path only, no resolution hook), checkIsFighterUnderShield on the three shields (no fighter
+  shot reached it), InvulnerableThruster::testCritical (the platform took no hit in 6 seeds), ShadowPilot 13/22,
+  SecondaryCnC 5/13, HkControlNode::getUncontrolledMod 14/19, FighterRail::onIndividualNotesLoaded 3/8, flights
+  jumping, the exit's two-turn life (scNextTurn does not carry spawned units or the reinforcement columns).
+- Next, most valuable first: the scenario work has reached the rules the COVERAGE.md lists name; what is left there is
+  smoke-side (the "never used" table is judged by smoke games and stays at 69 by design; 60 of its 69 rows now show
+  their methods reached by the suites) and four big never-hit methods no suite reaches (BaseShip::getHitSystemByDice,
+  stripForJsonDisguised, MindriderHangar::dropoutFighters, HypergravitonBlaster::resolveRakingWithTransfer). Candidates:
+  (1) a disguise / hidden-unit gamedata case (stripForJsonDisguised), (2) Mindrider hangar dropout and the Hypergraviton
+  raking transfer as two more hooks, (3) scNextTurn carrying spawned units and the reinforcement columns, for the
+  exit's arrival turn and closure. Beyond that, returns diminish: HangarOps (27% suites) and Officers are the big files
+  left, and both want their own harness rather than more scenarios.
+- Time: 15:44 to about 15:56 by the container's clock (reading 3, exit 4, terrain 2, hooks 3, gates and coverage 2,
+  notes 2), well inside the 45-minute box.
