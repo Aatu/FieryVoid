@@ -51,7 +51,7 @@
                 return 0;
 
             $output = $this->output;
-            $output -= $this->outputMod;
+            $output += $this->outputMod; //outputMod is negative itself
             return $output;
         }
 
@@ -342,7 +342,7 @@
             //now it affects everything, as per rules :)
             //if (!($shooter instanceof FighterFlight)) return 0;//affects fighters only!
             $output = $this->getBoostLevel($turn);
-            $output -= $this->outputMod;
+            $output += $this->outputMod; //outputMod is negative itself
             return $output;
         }
         public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){

@@ -462,7 +462,7 @@ class BSGCenturions extends Weapon{
                 return 0;
 
             $output = $this->output;
-            $output -= $this->outputMod;
+            $output += $this->outputMod; //outputMod is negative itself
             return $output;
         }
 
