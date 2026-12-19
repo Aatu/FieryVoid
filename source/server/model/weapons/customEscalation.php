@@ -2035,7 +2035,7 @@ class TractingRodHandler {
 		}
 	}
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	        
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		if ($ship instanceof FighterFlight) {
@@ -2091,7 +2091,7 @@ class TractingRodHandler {
 			$this->data["Special"] = "+3 to criticals and +2 to dropout rolls";
 		}
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return;
 		if ($ship instanceof FighterFlight) 2;
@@ -2464,7 +2464,7 @@ class EWFlakBattery extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 			$system->critRollMod += 3;
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem
@@ -2511,7 +2511,7 @@ class EWFlakBattery extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 			$system->critRollMod += 4;
 		    parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);	            
 		} //endof function onDamagedSystem

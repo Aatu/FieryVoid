@@ -140,7 +140,7 @@
 		}
 
 		//every $grouping (=3) points the shot beats its needed number lands an extra torpedo
-		protected function getExtraPulses($needed, $rolled): int|float{
+		protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
@@ -721,7 +721,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }
 	}    	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		//Weapon has hit, so apply+1 to crit roll, +1 to dropout roll to the damge elements
 		$mod = 2;
@@ -925,7 +925,7 @@ class LimpetBoreTorpedo extends Torpedo{
         }
 
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		
 		if ($system->advancedArmor) {//no effect on Advanced Armor	
 			$fireOrder->pubnotes .= "<br> Limpet Bore cannot attach to advanced armor.";				

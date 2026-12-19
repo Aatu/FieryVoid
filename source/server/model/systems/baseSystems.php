@@ -958,8 +958,8 @@ interface SpecialAbility{
 
 interface DefensiveSystem{
     public function getDefensiveType();
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon);
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon);
+    public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float;
+    public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float;
 }
 
 class Shield extends ShipSystem implements DefensiveSystem{
@@ -1039,7 +1039,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return CpdScanRegistry::applyToCapacity($capacity, $this->getUnit(), $shooter);
     }
     
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
+    public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
             return 0;
         
@@ -1051,7 +1051,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return $output;
     }
     
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn())
             return 0;
         
@@ -2302,7 +2302,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
         $this->data["Special"] .= 'Damage sustained by Hyach sensors is halved for purposes of critical rolls.';
     }
 
-	public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add=0){ 
+	public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add=0): array{ 
 		$hasHyachSensors = $ship->hasSpecialAbility("HyachSensors");
 		$damageBonus = 0;
 		if( $hasHyachSensors){
@@ -2433,7 +2433,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
         $this->data["Special"] .= 'Damage sustained by Hyach sensors is halved for purposes of critical rolls.';
     }
 
-	public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add=0){ 
+	public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add=0): array{ 
 		$hasHyachELINTSensors = $ship->getSpecialAbilityValue("HyachELINTSensors");
 		$damageBonus = 0;
 		if( $hasHyachELINTSensors){
@@ -4289,7 +4289,7 @@ class InvulnerableThruster extends Thruster{
     }
 	
     
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //this thruster won't suffer criticals ;)
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //this thruster won't suffer criticals ;)
 	    return $crits;
     }
 	
@@ -5748,7 +5748,7 @@ class ShadowHangar extends Hangar{
 
     //Crit-immunity: an integrated fighter hangar never suffers critical hits.
     //Return the incoming crit list untouched — no d20 roll, no addCritical.
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{
         return $crits;
     }
 
@@ -13994,7 +13994,7 @@ class ConnectionStrut extends ShipSystem{
 	}		
 
 
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //reflect any damage taken this turn on appropriate Structure!
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //reflect any damage taken this turn on appropriate Structure!
         foreach ($this->damage as $damage){
             if ($damage->turn == $gamedata->turn || $damage->turn == -1){
                 if ($damage->damage > $damage->armour){
@@ -14405,7 +14405,7 @@ class DiffuserTendril extends ShipSystem{
 		return $this->getTotalDamage();
 	}
 	
-	public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
+	public function absorbDamage(?BaseShip $ship,?TacGamedata $gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		//$fireOrderid ties what the tendril soaked to the shot that caused it. The combat log finds a
 		//shot's damage by matching entries on fireorderid (weaponManager.getDamagesCausedBy), so
 		//without it a fully absorbed shot read as "damaged for 0" and looked like nothing happened.
@@ -14470,7 +14470,7 @@ class DiffuserTendrilFtr extends DiffuserTendril{
 		return $this->usedCapacityTotal;
 	}
 	
-	public function absorbDamage($ship,$gamedata,int|float|null $value, ?int $fireOrderid = -1, $shooterid = null, ?int $weaponid = null){ //or dissipate, with negative value
+	public function absorbDamage(?BaseShip $ship,?TacGamedata $gamedata,int|float|null $value, ?int $fireOrderid = -1, ?int $shooterid = null, ?int $weaponid = null): void{ //or dissipate, with negative value
 		$this->usedCapacityTotal += $value; //running count
 		$this->thisTurnEntries[] = $value; //mark for database
 
@@ -14666,7 +14666,7 @@ by 4.
 	//function estimating how good this Diffuser is at stopping damage;
 	//in case of diffuser, its effectiveness equals largest shot it can stop, with tiebreaker equal to remaining total capacity
 	//this is for recognizing it as system capable of affecting damage resolution and choosing best one if multiple Diffusers can protect
-	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
+	public function doesProtectFromDamage(int|float|null $expectedDmg, ?ShipSystem $systemProtected = null, int|bool|null $damageWasDealt = false, int|float|null $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float|null {
 		$remainingCapacity = 0;
 		$totalCapacity = 0;
 		$largestCapacity = 0;
@@ -14716,7 +14716,7 @@ by 4.
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float|null $effectiveDamage,int|float $effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		$damageToAbsorb=$effectiveDamage-$effectiveArmor;
 		$damageAbsorbed=0;
@@ -15811,7 +15811,7 @@ class Bulkhead extends ShipSystem{
 	
 	
 	//function estimating how good this Bulkhead is at stopping damage;
-	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null) {
+	public function doesProtectFromDamage(int|float|null $expectedDmg, ?ShipSystem $systemProtected = null, int|bool|null $damageWasDealt = false, int|float|null $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float {
 		//first do check whether this system can be protected! (same location or appropriate structure location)
 		if ($systemProtected) {
 			//is it on the same section?
@@ -15842,7 +15842,7 @@ class Bulkhead extends ShipSystem{
 		return $protectionValue;
 	}
 	//actual protection
-	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float|null $effectiveDamage,int|float $effectiveArmor): array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		$damageToAbsorb=$effectiveDamage-$effectiveArmor;
 		$damageAbsorbed=0;
@@ -17013,7 +17013,7 @@ class MindriderHangar extends ShipSystem{
 			return $this->active;			
 		}
 		
-		public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon){
+		public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
 				return 0;
 			$output = $this->output;			 
@@ -17031,7 +17031,7 @@ class MindriderHangar extends ShipSystem{
 			}       
 		}
 		
-		public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
+		public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $target instanceof FighterFlight)
 				return 0;		
 			
@@ -18348,13 +18348,13 @@ class AmmoMissileTemplate{
         return 0;
     }		
 	
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	}
 	
 	/*missiles with special effects affecting system hit will redefine this*/
-    public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         return;
     }//endof function onDamagedSystem
@@ -18646,7 +18646,7 @@ class AmmoMissileC extends AmmoMissileTemplate{
         return 0;
     }		
     
- 	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+ 	public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 //		if($ship->hasSpecialAbility("AdvancedSensors")) return;		 
 		if (isset(AmmoMissileC::$alreadyEngaged[$ship->id])) return; //target already engaged by a previous Chaff Missile
 			$effectHit = 3; 
@@ -19006,7 +19006,7 @@ class AmmoMissileI extends AmmoMissileTemplate{
         return 0;
     }		
     
-    function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+    function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
     {
         //if($unit->faction == 'Kor-Lyan') return 0;		
 		if (stristr($unit->faction,'Kor-Lyan')) return 0;
@@ -19141,7 +19141,7 @@ class AmmoMissileK extends AmmoMissileTemplate{
         return 10;
     }		
 
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		//if($unit->faction == 'Kor-Lyan') return 20;
 		if (stristr($unit->faction,'Kor-Lyan')) return 20;
@@ -19350,7 +19350,7 @@ class AmmoMissileX extends AmmoMissileTemplate{
 	}// end of function calculateHitBase  
 
 
- 	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //Reduces Sensors by 1D6 next turn.
+ 	public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //Reduces Sensors by 1D6 next turn.
 			if ($system->advancedArmor){
 				$fireOrder->pubnotes .= "<br> No effect on ships with Advanced Armor.";				
 				return; //no effect on Advanced Armor
@@ -19491,7 +19491,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
 
 	}//end of function fire
             
-    public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
 		$mineStealthSystem = $ship->getSystemByName("MineStealth");		
 		$mineStealthSystem->markRevealed($gamedata, $ship); //Mine was hit, so reveal its info too.
@@ -19555,7 +19555,7 @@ class AmmoMissileFL extends AmmoMissileTemplate{
         return 8;
     }		
 	
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		//if($unit->faction == 'Kor-Lyan') return 10;
 		if (stristr($unit->faction,'Kor-Lyan')) return 10;
@@ -19590,7 +19590,7 @@ class AmmoMissileFH extends AmmoMissileTemplate{
         return 15;
     }		
 	
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		//if($unit->faction == 'Kor-Lyan') return 10;
 		if (stristr($unit->faction,'Kor-Lyan')) return 10;
@@ -19649,7 +19649,7 @@ class AmmoMissileFD extends AmmoMissileTemplate{
         return 6;
     }
 	
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		//if($unit->faction == 'Kor-Lyan') return 8;
 		if (stristr($unit->faction,'Kor-Lyan')) return 8;
@@ -19657,7 +19657,7 @@ class AmmoMissileFD extends AmmoMissileTemplate{
 	}	
 	
 	/*dropout missile effect on hit: +3 dropout penalty for SHFs, +6 for other small craft*/
-    public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
     {	
 		if(!($ship instanceOf FighterFlight)) return;
 		if($system->advancedArmor) return;
@@ -19691,7 +19691,7 @@ class AmmoMissileFDum extends AmmoMissileTemplate{
         return 0;
     }
 	
-	function getPrice($unit) //some missiles might have different price depending on unit being fitted!
+	function getPrice(?BaseShip $unit): int //some missiles might have different price depending on unit being fitted!
 	{
 		return $this->enhancementPrice;
 	}	

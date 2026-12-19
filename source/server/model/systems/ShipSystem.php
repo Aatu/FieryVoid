@@ -1443,7 +1443,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         }
     }
     
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{
 		//use additional value to critical!
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	
 		$crits = array_values($crits); //in case some criticals were deleted!		
@@ -1792,10 +1792,10 @@ public function setParentFighter(ShipSystem $fighter): void {
 	   override stays valid; getSystemProtectingFromDamage() and the three fighter-flight damage
 	   estimators pass it. Anything that needs the shooter here must tolerate null - the value is
 	   advisory (it only ranks candidate protectors), and doProtect() has always had the real one. */
-	public function doesProtectFromDamage($expectedDmg, $systemProtected = null, $damageWasDealt = false, $inflictingShots = 1, $isUnderShield = false, $shooter = null){ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
+	public function doesProtectFromDamage(int|float|null $expectedDmg, ?ShipSystem $systemProtected = null, int|bool|null $damageWasDealt = false, int|float|null $inflictingShots = 1, bool $isUnderShield = false, ?BaseShip $shooter = null): int|float|null{ //hook - systems that can affect damage dealing will return positive value; strongest one will be chosen to interact
 		return 0;
 	}
-	public function doProtect($gamedata, $fireOrder, $target, $shooter, $weapon, $systemProtected, $effectiveDamage,$effectiveArmor){ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
+	public function doProtect(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float|null $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
 		return $returnValues;
 	}

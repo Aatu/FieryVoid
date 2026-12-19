@@ -34,14 +34,14 @@ class SWRayShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
             return 0;
     }
     private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under SW shield
         return false;
     }
 	
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
+    public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output + $this->getBoostLevel($turn);
 		//Ballistic, Matter, SWIon - passes through!
@@ -141,7 +141,7 @@ class SWFtrBallisticLauncher extends FighterMissileRack //this is generic launch
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -369,7 +369,7 @@ class SWBallisticWeapon extends Torpedo{
         }
 	
 	//needed as this is not based on Pulse class
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -419,7 +419,7 @@ class SWIon extends SWDirectWeapon{
 		return parent::dynamicScale($avgDmg,max(1.75,$multiplier)); //multiplier of no less than 1.75 
 	}
 	
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //make vulnerable to next critical
+    protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //make vulnerable to next critical
 	if ($system->advancedArmor) return;
 //	if ($system->hardAdvancedArmor) return; //no additional effect on Hardened Advanced Armor - GTS
       $dmg = $damage - $armour;
@@ -1239,7 +1239,7 @@ class SWTractorBeam extends SWDirectWeapon{
 		//$this->addSalvoMode(); //no salvo mode for Tractor!
 	}    
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //target is held critical on PRIMARY Structure!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //target is held critical on PRIMARY Structure!
 		//marked to C&C
 		$CnC = $ship->getSystemByName("CnC");
 		if($CnC){

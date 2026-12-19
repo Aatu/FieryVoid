@@ -34,7 +34,7 @@ class Pulse extends Weapon{
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
 	
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -380,7 +380,7 @@ class QuadPulsar extends Pulse{
             }
         } 
 	    
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             if ($this->turnsloaded == 1)
             {
@@ -1063,7 +1063,7 @@ class PulseAccelerator extends Pulse{
             return 3;
         }
 	
-        protected function getExtraPulses($needed, $rolled): int
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int
         {
             return 0;
         }
@@ -1138,7 +1138,7 @@ class UltraPulseCannon extends Pulse{
     	return Dice::d($this->useDie) + $this->fixedBonusPulses;
     }
 	
-    protected function getExtraPulses($needed, $rolled): int|float
+    protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
     {
          return floor(($needed - $rolled) / ($this->grouping));
     }

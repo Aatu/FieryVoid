@@ -120,7 +120,7 @@ class PlasmaStream extends Plasma{
 	    $this->data["Special"] .= "Reduces armor of systems hit. Every rake must pierce armor anew, even at the same location.";
 	}
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (!$system->advancedArmor){//advanced armor prevents effect
 			if (($damage+$armour)>0){//ensure that some damage was actually dealt - if entire rake is blocked by defensive system, then it has no effect						 
@@ -381,7 +381,7 @@ class ShockCannon extends Weapon{
 			return $dmgToReturn;
 		}
 
-        public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+        public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			//effects on Structure hits already handled by beforeDamagedSystem
 			if (!WeaponEM::isTargetEMResistant($ship,$system)){ //advanced armor prevents non-damaging EM effects
 				$crit = null;
@@ -492,7 +492,7 @@ class BurstBeam extends Weapon{
 		}
 	}//endof function beforeDamage
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -612,7 +612,7 @@ class BurstPulseCannon extends Pulse {
 		}
 	}//endof function beforeDamage
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;			
 		
 		if (!WeaponEM::isTargetEMResistant($ship,$system)){ //no effect at all vs Advanced Armor
@@ -699,7 +699,7 @@ class MediumBurstBeam extends BurstBeam{
 		return $dmgToReturn;
 	}
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;	
 
 		if (WeaponEM::isTargetEMResistant($ship,$system)){ //no actual effect on AA-protected ship! - damage itself is already dealt (if any)
@@ -785,7 +785,7 @@ class HeavyBurstBeam extends BurstBeam{
 		return $dmgToReturn;
 	}
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;	
 
 		if (WeaponEM::isTargetEMResistant($ship,$system)){ //no actual effect on AA-protected ship! - damage itself is already dealt (if any)
@@ -886,7 +886,7 @@ class ElectroPulseGun extends Weapon{
 		$this->data["Special"] .= 'Forces dropout on fighters (except superheavy). Can pick particular fighter at no penalty.';
 	}
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		// On a hit, make fighters drop out, but if this weapon had
 		// a ReducedDamage crit, roll a d6 and substract 2 for each
 		// ReducedDamage crit. If the result is less than 1, the hit
@@ -970,7 +970,7 @@ class StunBeam extends Weapon{
 		$this->data["Special"] .= "<br>Does not affect ships with advanced armor.";
 	}		
 		
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$crit = null;		
 		if ($system->isDestroyed()) return; //no point allocating
 		if ($ship->isDestroyed()) return; //no point allocating				
@@ -1070,7 +1070,7 @@ class CommDisruptor extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		
 		$effectIni = Dice::d(6,1);//strength of effect: 1d6
@@ -1164,7 +1164,7 @@ class CommJammer extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		
 		$effectIni = Dice::d(6,1);//strength of effect: 1d6
@@ -1258,7 +1258,7 @@ class SensorSpear extends Weapon{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
 		$effectSensors = Dice::d(3,1);//strength of effect: 1d3
@@ -1308,7 +1308,7 @@ class SensorSpike extends SensorSpear{
     }	
     
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 
 		$effectSensors = Dice::d(6,1);//strength of effect: 1d6
@@ -1377,7 +1377,7 @@ class EmBolter extends Weapon{
 		      $this->data["Special"] .= "<br>+1 to all critical rolls made by target this turn.";  
 	    }	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no special effect on Advanced Armor
@@ -1736,13 +1736,13 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$this->tohitPenalty = $this->getOutput();
 		$this->damagePenalty = 0;
 	}
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int|float{
+	public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn)) return 0;
 	if(!$weapon->ballistic) return 0;//only ballistic weapons are affected!
 	$output = $this->getOutput();
 		return $output;
 	}
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon){
+	public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		return 0; //does not reduce damage
 	}
 	public function getDefensiveType(): string
@@ -1849,7 +1849,7 @@ class SurgeCannon extends Raking{
 	    }	
 	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ 
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		//each rake causes +2 mod on critical roll for hit system! 
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
@@ -2054,7 +2054,7 @@ class SurgeLaser extends Raking{
 		$this->data["Special"] .= "Basic firing mode is 2 shots with FC 20/10/10 (d10+2 dmg), combined 1 shot with FC 10/10/20 (2d10+3 dmg).";  //original rule is more fancy
 	}	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ 
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		//each rake causes +2 mod on critical roll for hit system! 
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
@@ -2158,7 +2158,7 @@ class LtSurgeBlaster extends LinkedWeapon{
 		$this->data["Special"] = "+1 to Crit/Dropout rolls per hit.";
 	}
    
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ 
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		//each hit causes +1 mod on critical roll for hit system! 
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
@@ -2214,7 +2214,7 @@ class EmPulsar extends Pulse{
 		$this->data["Special"] .= "<br>Cooldown period: 1 turn.";  
 	}
 	 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		
@@ -2396,7 +2396,7 @@ class SurgeBlaster extends Weapon{
 		$this->data["Special"] .= "<br>+4 to all critical/dropout rolls made by system hit this turn.";  
 	}	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (WeaponEM::isTargetEMResistant($ship,$system)) return; //no effect on Advanced Armor
 		$system->critRollMod+=4; //+4 to all critical/dropout rolls on system hit this turn
@@ -2518,7 +2518,7 @@ class RammingAttack extends Weapon{
 	   flight's front). */
 	private ?ShipSystem $struckCraft = null;
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		if ($system instanceof Fighter) $this->struckCraft = $system;
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 	}
@@ -3606,7 +3606,7 @@ if($fireOrder->damageclass == 'MeteoroidCollision' || $fireOrder->damageclass ==
 		}
 	}
 
-	private function resolveMeteors(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
+	private function resolveMeteors(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{
 		$swarm = $this->unit;
 		$targetMove = $target->getLastMovement();
 		$targetSpeed = $targetMove ? $targetMove->speed : 1;
@@ -3934,7 +3934,7 @@ class RadCannon extends Weapon{
 	}//endof function beforeDamage
 	
 	//weapon formally always does 0 damage; now apply appropriate effect depending on system hit!
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		if ($ship->isDestroyed()) return; //no point allocating
 		if ($system->isDestroyed()) return; //no point allocating
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -4132,7 +4132,7 @@ $fireOrder->updated = true;
 	
 	
 	/*actual applying of effect*/ 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		//not affecting units protected by Advanced Armor!
 		if($system->advancedArmor) return;
 		if($ship instanceof Mine) return;		
@@ -5603,7 +5603,7 @@ class VorlonDischargePulsar extends Weapon{
         {
             return Dice::d(3);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -7365,7 +7365,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 		PsychicFieldHandler::createFiringOrders($gamedata);		
 	}
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!	
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!	
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		if ($ship->team == $shooter->team) return; //No effect on own team.
 		if (isset($this->alreadyEngaged[$ship->id])) return; // Ignore flights that have already been had crits applied.
@@ -7659,7 +7659,7 @@ class PsychicFieldHandler{
             return $boostLevel;
         }
  
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //Unlikely to matter at Raking 20, but keep it in for thematic reasons!
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //Unlikely to matter at Raking 20, but keep it in for thematic reasons!
 			parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 			if ($system->advancedArmor) return; //no effect on Advanced Armor but Ipsha etc still get affected.
 			//+1 to crit roll, +2 to dropout roll
@@ -7797,7 +7797,7 @@ class PsionicLance extends Raking{
             return $boostLevel;
         }
 
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 				parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 				if ($system->advancedArmor) return; //no effect on Advanced Armor		
 				//+1 to crit roll, +2 to dropout roll
@@ -7925,7 +7925,7 @@ class PsionicConcentrator extends Weapon{
             }          
     }//endof beforeDamage
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if ($system->advancedArmor) return; //no effect on Advanced Armor		
 		//+1 to crit roll, +2 to dropout roll, 
@@ -8126,7 +8126,7 @@ class PsionicConcentratorLight extends Weapon{
             }          
     }//endof beforeDamage
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);		
 		if ($system->advancedArmor) return; //no effect on Advanced Armor		
 		//+1 to crit roll, +2 to dropout roll, 
@@ -9902,7 +9902,7 @@ class Marines extends Weapon implements SpecialAbility{
 	}//endof getDeliveryRollMod
 	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -10290,7 +10290,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
         		
 	}//endof getDeliveryRollMod	
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -11338,7 +11338,7 @@ class NeutronBurst extends Weapon {
     // Normal hits: apply effects when damage lands.
     // Shadow vessels: already handled in beforeDamagedSystem, skip here.
     // -------------------------------------------------------------------------
-    public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder) {
+    public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void {
         if (!$this->isShadow($ship)) {
             $this->applyNeutronEffects($ship, $system, $damage, $gamedata, $fireOrder);
         }
@@ -12883,7 +12883,7 @@ class HyperplasmaStream extends Plasma{
 	    $this->data["Special"] .= "<br>Does not ignore already pierced armor (eg. every rake needs to pierce armor anew, even to the same location).";
 	}
 	
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);
 		if (($damage+$armour)>0){
 			for ($i = 0; $i < 4; $i++) {

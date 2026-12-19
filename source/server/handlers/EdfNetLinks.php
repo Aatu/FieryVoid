@@ -184,7 +184,7 @@ class EdfNetLinks
      * to-hit penalty off the published map, so "the corridor moved" reads as "the client's
      * predicted hit chance disagrees with the dice".
      */
-    private static function pickCorridor(TacGamedata $gamedata, $a, $b, $team, array &$coverage, &$occupancy)
+    private static function pickCorridor(TacGamedata $gamedata, OffsetCoordinate $a, OffsetCoordinate $b, int $team, array &$coverage, &$occupancy): ?array
     {
         $candidates = self::corridorCandidates($a, $b);
         if (empty($candidates)) return array();          //adjacent or same hex: nothing between

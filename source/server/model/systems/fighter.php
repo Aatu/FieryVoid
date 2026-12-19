@@ -317,7 +317,7 @@ public function setSystemDataWindow(int|float|null $turn): void{
             }		
     }		
 		
-	public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0): array{
+	public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{
 		$d = Dice::d(10);
 		
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	//one-time penalty to dropout roll

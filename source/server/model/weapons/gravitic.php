@@ -963,7 +963,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         parent::fire($gamedata, $fireOrder); 
     }
 
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+    protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
         if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
             $fireOrder->pubnotes = "<br>Mines are not affected by Gravitic Shifters.";

@@ -1236,7 +1236,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-	public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int {
+	public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
 	    // Variable initialization
 	    $output = 0;
 	    $targetpos = null;
@@ -1268,7 +1268,7 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 	} // End of getDefensiveHitChangeMod
 
 
-	public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int {
+	public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int {
 
 	    // Variable initialization
 	    $output = 0;

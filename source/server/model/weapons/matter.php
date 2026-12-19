@@ -636,7 +636,7 @@ class GromeFlakCannon extends Weapon{
 	} //endof function fire
     
 			
-	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+	public function canFreeInterceptShot(?TacGamedata $gamedata, ?FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -1038,7 +1038,7 @@ public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 
 
 
-public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
 
         $warrior = $this->getParentFighter(); //The fighter this weapon belongs to.
 

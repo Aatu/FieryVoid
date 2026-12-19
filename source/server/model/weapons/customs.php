@@ -702,7 +702,7 @@ class HLPA extends Weapon{
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -806,7 +806,7 @@ class MLPA extends Weapon{
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -856,14 +856,14 @@ class AbsorbtionShield extends Shield implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
 	
-    public function getDefensiveHitChangeMod($target, $shooter, $pos, $turn, $weapon): int{ //no defensive hit chance change
+    public function getDefensiveHitChangeMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int{ //no defensive hit chance change
             return 0;
     }
     private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{ //no flying under absorbtion shield
         return false;
     }
 	
-    public function getDefensiveDamageMod($target, $shooter, $pos, $turn, $weapon): int|float{
+    public function getDefensiveDamageMod(BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output + $this->getBoostLevel($turn);
 		$output += $this->outputMod; //outputMod itself is negative!
@@ -1645,7 +1645,7 @@ class CustomBPALight extends Weapon{
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -1745,7 +1745,7 @@ class CustomBPAMedium extends Weapon{
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -1844,7 +1844,7 @@ class CustomBPAHeavy extends Weapon{
         {
             return Dice::d(5);
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2127,7 +2127,7 @@ class GromeLgtRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2269,7 +2269,7 @@ class GromeMedRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2423,7 +2423,7 @@ class GromeHvyRailgun extends Weapon{
         {
             return 1;
         }
-        protected function getExtraPulses($needed, $rolled): int|float
+        protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
         {
             return floor(($needed - $rolled) / ($this->grouping));
         }
@@ -2832,7 +2832,7 @@ class GromeHvyRailgun extends Weapon{
 		}	
 	}		
 
-	public function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ 
+	public function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 
 		switch($this->firingMode){
 				
@@ -3273,7 +3273,7 @@ class OrieniFlakArray extends Weapon{
 			}
 	} //endof function fire
 			
-	public function canFreeInterceptShot($gamedata, $fireOrder, $shooter, $target, $interceptingShip, $firingWeapon){
+	public function canFreeInterceptShot(?TacGamedata $gamedata, ?FireOrder $fireOrder, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingWeapon): bool{
 			$distance = mathlib::getDistanceHex($interceptingShip, $target);
 			if ($distance > 5) return false;//target must be within 5 hexes			
 			if ($firingWeapon->uninterceptable) return false; //Cannot free intercept lasers etc.  Only matters for first shot.
@@ -3428,7 +3428,7 @@ class HvyGraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel($turn){
+        private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)

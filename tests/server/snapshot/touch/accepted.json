@@ -121,7 +121,7 @@
  },
  "model/weapons/customTrek.php TrekShieldFtr::doProtect": {
   "entry": {
-   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type ?BaseShip, array given"
   },
   "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
  },
@@ -133,7 +133,7 @@
  },
  "model/weapons/customTrek.php TrekShieldProjectionKelly::doProtect": {
   "entry": {
-   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type BaseShip, array given"
+   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type ?BaseShip, array given"
   },
   "why": "made-up $target (an array); ShipSystem::assignDamageReturnOverkill passes its BaseShip $target (the parent TrekShieldProjection's type)"
  },

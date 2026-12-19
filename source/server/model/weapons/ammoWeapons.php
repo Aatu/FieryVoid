@@ -239,7 +239,7 @@ class AmmoDirectWeapon extends Weapon{
 			}
     	 }
     	 
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
    		 {
 		$currAmmo = null;
         //find appropriate ammo
@@ -445,7 +445,7 @@ class AmmoTemplateDirectWeapons{
             return 0;
         }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled): int|float
+    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
         {
             return 0;
         }//endof function getExtraPulses
@@ -705,7 +705,7 @@ class AmmoHShellScatter extends AmmoTemplateDirectWeapons{
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled): int|float
+    protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }
@@ -762,7 +762,7 @@ class AmmoMShellScatter extends AmmoTemplateDirectWeapons{
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled): int|float
+    protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }
@@ -819,7 +819,7 @@ class AmmoLShellScatter extends AmmoTemplateDirectWeapons{
         return 1;
     }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled): int|float
+    protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float
     {
         return floor(($needed - $rolled) / ($this->grouping));
     }

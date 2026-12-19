@@ -2949,7 +2949,7 @@ class BaseShip {
 
 	//get systems by display name
 	//15.09.2023 - bearing added, needed to get system by tag
-    public function getSystemsByNameLoc(string $name, int|string|null $location, int|float $bearing, bool $acceptDestroyed = false){ /*get list of required systems on a particular location*/
+    public function getSystemsByNameLoc(string $name, int|string|null $location, int|float $bearing, bool $acceptDestroyed = false): array{ /*get list of required systems on a particular location*/
         /*name may indicate different location?...*/
         /*'destroyed' means either destroyed as of PREVIOUS turn, OR reduced to health 0*/
         $location_different_array = explode (':' , $name);
@@ -3791,7 +3791,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
         return round($relativeBearing); //round to full degrees - otherwise there were sometimes problems!!!
     }
 
-    public function getBearingOnUnit(?BaseShip $unit){ //returns relative angle from this unit to indicated unit
+    public function getBearingOnUnit(?BaseShip $unit): float{ //returns relative angle from this unit to indicated unit
         $tf = $this->getFacingAngle(); //ship facing
         $compassHeading = mathlib::getCompassHeadingOfShip($this, $unit); //absolute bearing
         $relativeBearing =  Mathlib::addToDirection($compassHeading, -$tf);//relative bearing
@@ -4611,7 +4611,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 	} //end of function GetHitSystemByDice
 		
         
-        public static function hasBetterIniative(BaseShip $a, ?BaseShip $b){
+        public static function hasBetterIniative(BaseShip $a, ?BaseShip $b): bool{
 			if ($a->iniative > $b->iniative) return true;
 			if ($a->iniative < $b->iniative) return false;
 

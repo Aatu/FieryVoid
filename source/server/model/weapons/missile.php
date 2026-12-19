@@ -128,7 +128,7 @@ class MissileLauncher extends Weapon{
     }
 
     
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
 
         $roll = Dice::d(20);
@@ -145,7 +145,7 @@ class MissileLauncher extends Weapon{
     } //endof function testCritical
 
 
-    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(?BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
 		$fireOrder = new FireOrder(
 			-1, "normal", $ship->id, $ship->id,
 			$this->id, -1, $gamedata->turn, 1, 
@@ -892,7 +892,7 @@ class MultiMissileLauncher extends Weapon{
 	*/
     
     
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -908,7 +908,7 @@ class MultiMissileLauncher extends Weapon{
     } //endof function testCritical
     
 
-    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(?BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1070,7 +1070,7 @@ class MultiBombRack extends Weapon{
     }
     
     
-    public function testCritical($ship, ?TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(?BaseShip $ship, ?TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -1085,7 +1085,7 @@ class MultiBombRack extends Weapon{
         return $crits;
     } //endof function testCritical
     
-    public function ammoExplosion(BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
+    public function ammoExplosion(?BaseShip $ship, ?TacGamedata $gamedata, int $damage): void{
         //first, destroy self if not yet done...
         if (!$this->isDestroyed()){
             $this->noOverkill = true;
@@ -1460,7 +1460,7 @@ class AmmoMissileRackS extends Weapon{
 	
 
 	/*some missiles have special effects on impact*/
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
 		$currAmmo = null;
         //find appropriate ammo
@@ -1526,7 +1526,7 @@ class AmmoMissileRackS extends Weapon{
 			}
     	 }
     	 
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
    		 {
 		$currAmmo = null;
         //find appropriate ammo
