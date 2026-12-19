@@ -1404,3 +1404,47 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 16:50 to about 17:25 (reading 3, measurement + tool 6, apply / check 2, constructors 6, gates and smoke 6,
   smoke collect 18 (failed), notes 4).
+
+## Batch 39: explicit null returns, the trailing-comment Nop, for-init locals, smoke evidence at 2 jobs (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`; it had restarted at 17:19, three minutes before the batch, and was up). No strip:
+  add-only apply runs.
+- The "body may end without a value" bucket (step 1). New tool `explicit-null.php` (AST, `--dry`, `--list`,
+  `ST_NO_EXPLICIT_NULL=1` off): in a named function / method with a value return, no declared return type, not by-ref,
+  not a generator, not a constructor, every own bare `return;` becomes `return null;` and a reachable end gets
+  `return null; ` before the closing brace ON THE SAME LINE (evidence is keyed by file:line, so lines must not move).
+  PHP already returned null in both cases: behaviour is unchanged.
+  - Bug found on the first run: apply.php's `terminates()` (and the tool's copy) read the last statement, but php-parser
+    turns a comment after the last statement (`return parent::dynamicScale(..); //multiplier ...` then `}`) into a
+    trailing `Stmt\Nop`. 55 of the 130 "may end" bodies were really ending in a return; the tool added a dead
+    `return null;` and the type became `int|float|null` (SWIon::dynamicScale, then Weapon::dynamicScale, then a static
+    contradiction on every `$animationExplosionScale`). Reverted, both `terminates()` now drop trailing Nops, re-run.
+  - Result: 75 functions edited, 5 bare `return;` rewritten, 72 explicit ends added (2 had both). Apply runs to a fixed
+    point: 104 returns (102 + 2; 34 of them from the code alone, the rest from evidence plus the explicit null; mostly
+    `?bool`, `?int`, `?array`, `int|float|null`, `?string`, `string|bool|null` for Manager's error-or-value helpers),
+    then 7 params inferred from the newly certain calls. No result would have been `mixed` (typeFor gives up past 3
+    members: 36 returns stay "kinds not expressible").
+- Smoke evidence (step 2): `FV_WORK=/tmp/fvwork39 FV_COLLECT_SMOKE=12 FV_COLLECT_SMOKE_FIRST=48 FV_COLLECT_SMOKE_JOBS=2
+  FV_COLLECT_BASE=/tmp/fvtypes37/types.json` into /tmp/fvtypes39 (collect.sh already had the jobs switch). 12 games,
+  not 24, for the time box; it ran next to step 1 (php-fpm container peaked ~1.5 GB, no OOM) and took 20 min (the
+  suites ~4, the games ~16: one game took ~6 min alone). 12 games, 24 factions, avg turn 6.0, max 7, none died. Only
+  4 more methods observed (10,200 -> 10,204): smoke games 0-47 had already reached most of what games reach. Add-only
+  apply: 4 params, 2 properties.
+- Step 3 (local inference): certainLocal now also takes a top-level `for` whose init assigns the local first (the init
+  always runs before the condition; `ST_NO_FOR_INIT=1` off): loop counters returned or copied into a best-so-far local
+  (AutomatedMovement::bestRawDir / bestProgressingDir / bestLateralDir / maneuverSpeedCap, Enhancements::
+  lowCrewTrainingRoll, SingularityCore::getHexDirection): 6 returns and 3 params.
+- Counts (scripts/untyped-count.php --all): untyped params 1,423 -> 1,409, missing returns 408 -> 298 (96.3% of the 8,590
+  that can take one), untyped properties 480 -> 478. Strict files unchanged (2,863).
+- Gates (lab): six suites green (run 17 ok; classes / firing / gamedata / touch / scenarios all match; scenarios also on
+  the base tree), ai-driver 182 decisions 0 not ok, `php -l` clean on every changed file, `--check` 0 (0 static) against
+  both fvtypes37 and fvtypes39, touchcheck 0 over 1,771 of 1,856, comments.php output unchanged, wire no new groups
+  (3 / 12), static ship generation (to /tmp) 92 files no warnings, restore.php against HEAD 0 lost (after each commit).
+  touch.php's "another error than recorded" went 126 -> 128 with the step-2/3 types: targets that already threw with the
+  made-up arguments and now throw a TypeError instead (not a typing regression; touchcheck 0).
+- Held-out uninstrumented smoke `smoke.sh 596 24 6` (24 games, 48 factions, avg turn 6.0, max 7, 1 finished): 0 errors,
+  0 typing errors.
+- Typing bugs: none in the game code; the tool bug above (trailing Nop) was caught by `--check` before any commit.
+- KNOWN_BUGS: nothing new.
+- Time: 17:22 to about 17:55, 33 min (reading 3, explicit-null tool + the Nop bug 6, apply / check / gates 6, for-init 4,
+  waiting on the 12-game collect (ran in parallel from 17:23 to 17:43) 6, smoke 4, notes 4).

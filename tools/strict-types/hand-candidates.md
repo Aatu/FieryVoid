@@ -1,6 +1,21 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 38): start here
+## Next (after batch 39): start here
+Batch 39 emptied the "body may end without a value" bucket (explicit-null.php + the trailing-Nop fix in terminates():
+104 returns), typed for-loop counters (6 returns, 3 params) and folded 12 more smoke games (48-59) into
+/tmp/fvtypes39/types.json in the lab (the newest evidence: suites + scenarios + ai-driver + smoke games 0-59). Untyped
+returns now 298. The buckets (ST_RET_WHY), largest first:
+- B. "Never ran, uncertain return" (~230): local / param 123, array read 22, ternary 20, function call 19, `$x->m()` 13,
+  `$this->p` 10, `$x->p` 8, static call 7. Ideas: (1) certainLocal for locals defined in both arms of an if/else or
+  before a loop but written inside it with certain values (it needs the first top-level mention to be a plain
+  assignment); (2) the `$this->p` / `$x->p` ones read untyped properties: typing the property first unlocks them; (3)
+  new evidence: write scenarios for HangarOps, Officers, AutomatedMovement, DBManager / Manager helpers (the largest
+  files), since smoke games 48-59 added only 4 methods.
+- C. "Kinds not expressible" (36): more than 3 members; mixed by hand only where the value really is any kind.
+- Constructors: unchanged (MultiBombRack / MultiDefenseLauncher, Enveloper, AdvParticleBlastGun, CombatTransporter).
+- More smoke evidence gives little now; held-out rounds on numbers >= 620 (596-619 were held-out in batch 39).
+
+## Next (after batch 38)
 Batch 38 measured why the untyped returns are left (apply.php `ST_RET_WHY=<file>`), typed the parents whose overrides were
 already typed (31), and the constructors ctor-why listed (15). Evidence: still /tmp/fvtypes37/types.json in the lab (suites +
 scenarios + smoke games 0-47): batch 38's smoke collect (games 48-71) died with the container (exit 137, the container

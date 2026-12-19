@@ -329,3 +329,15 @@ then apply runs to 0.
   never narrower. `ST_NO_TYPED_BELOW=1` turns it off.
 - `ST_RET_WHY=<file>` (apply.php): one line per untyped return in the targets with why retPlan left it (never ran with an
   uncertain `return` by its shape, body may end without a value, override below, kinds not expressible, ...) or `planned`.
+
+## Batch 39: explicit null returns, trailing comments, for-init locals
+
+- `explicit-null.php <repo> [--dry] [--list f] [paths]` (AST; `ST_NO_EXPLICIT_NULL=1` off): in a named function with a
+  value return and no return type (not by-ref, not a generator, not a constructor), bare `return;` -> `return null;`
+  and a reachable end gets `return null; ` before the closing brace on the same line (lines kept for the evidence).
+  Behaviour unchanged (PHP returned null anyway); then apply runs type the return `?T`. Run it before the apply loop.
+- `terminates()` (apply.php, explicit-null.php) drops trailing `Stmt\Nop`s: php-parser makes a comment after the last
+  statement a Nop, which made "ends in return" bodies look like they could fall through.
+- certainLocal: a top-level `for` whose init assigns the local first is a definition (`ST_NO_FOR_INIT=1` off).
+- collect.sh with smoke games: `FV_COLLECT_SMOKE_JOBS=2` while the user's instance runs (4 instrumented games were
+  OOM-killed in batch 38); 12 games took ~16 min.
