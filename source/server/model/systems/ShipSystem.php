@@ -813,7 +813,7 @@ public function setParentFighter($fighter) {
 				} while ($attackedSystem instanceof Structure);
 	
 				$damageDealt = Dice::d(6, 1);
-				$damageDealt = min($damageDealt, $this->getRemainingHealth());				
+				$damageDealt = min($damageDealt, $attackedSystem->getRemainingHealth()); //the hit system's, not this C&C's				
 				$newFireOrder->pubnotes .= "<br>Roll(Mod): $wreakHavocRoll($rollMod) - WREAK HAVOC - A marine unit deals $damageDealt damage to the " . $attackedSystem->displayName .".";
 				$this->applyMarineDamage($ship, $gamedata, $attackedSystem, $damageDealt, 'WreakHavoc', $newFireOrder);
 				break;
