@@ -1,6 +1,18 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 34): start here
+## Next (after batch 37): start here
+Batch 37 added the scenarios suite to collect.sh, reused batch 35's smoke evidence through merge.php's base argument
+(`FV_COLLECT_BASE`), and typed the 32 touch-veto params (ST_NO_TOUCH_VETO=1). Evidence: /tmp/fvtypes37/types.json in the
+lab (suites + scenarios + smoke games 0-47). Counts in STRICT_TYPES_FINDINGS.md batch 37.
+- A. The return pass-through tool: measure which of the 439 untyped returns have evidence and why retPlan leaves them;
+  write the tool for the largest reason (still open).
+- B. Constructors (ctor-why): PlayerSlot `$surrendered`, MovementOrder `$heading` / `$facing`, Ballistic `$facing`,
+  cricialClasses `$forInfo` / `$turnend`; the coercive files' 27.
+- More smoke evidence: collect with `FV_COLLECT_SMOKE=24 FV_COLLECT_SMOKE_FIRST=48 FV_COLLECT_BASE=/tmp/fvtypes37/types.json`
+  (~13 min + 5), then a held-out round on numbers >= 572 (500-571 were used as held-out in batch 37).
+- Every new scenario group (scenarios batches 5+) is new evidence: re-collect without smoke (4.5 min) with the base.
+
+## Next (after batch 34)
 Batch 34 collected 48 games (29 min) and measured, but did not apply, the null widening (time box). See
 STRICT_TYPES_FINDINGS.md batch 34 for the ST_SKIP list and the ST_MAYNULL_CALLS sample.
 - 0. Apply the null widening (batch 33's item 0), split over two batches so each fits 45 minutes:

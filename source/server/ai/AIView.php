@@ -194,7 +194,7 @@ class AIView
 
     //weaponManager.isTargetInGrapplingClawBlindSpot (Weapon::isTargetInGrapplingClawBlindSpot): $target on the arc of a claw of $shooter
     //that holds a host (hostShipId), by its bearing from the shooter
-    public static function clawBlindSpot(BaseShip $shooter, $target): bool
+    public static function clawBlindSpot(BaseShip $shooter, ?BaseShip $target): bool
     {
         if ($shooter instanceof FighterFlight || empty($shooter->attached)) return false;
         $bearing = null;

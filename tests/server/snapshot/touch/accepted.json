@@ -55,9 +55,9 @@
  },
  "model/ships/Officers.php Officers::firingSpentAbility": {
   "entry": {
-   "e": "TypeError: Officers::warriorIndex(): Argument #2 ($turn) must be of type ?int, array given, called in source/server/model/ships/Officers.php on line 4229"
+   "e": "TypeError: Officers::firingSpentAbility(): Argument #4 ($fired) must be of type int, array given"
   },
-  "why": "made-up array arguments reach $turn"
+  "why": "made-up array arguments reach $turn; made-up array for p3, every call site in source/server passes int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
  },
  "model/ships/Officers.php Officers::fleetRowPrice": {
   "entry": {
@@ -403,5 +403,166 @@
    "r": 0
   },
   "why": "made-up int 1 for $serving; the two callers (Officers.php:4073/4085) pass true / false; batch 37 scenarios evidence"
+ },
+ "ai/AIView.php AIView::clawBlindSpot": {
+  "entry": {
+   "e": "TypeError: AIView::clawBlindSpot(): Argument #2 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/ElintModules.php ElintModules::validateAfterMovement": {
+  "entry": {
+   "e": "TypeError: ElintModules::validateAfterMovement(): Argument #2 ($dbManager) must be of type DBManager, null given"
+  },
+  "why": "made-up null for p1, every call site in source/server passes DBManager (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/firing.php Firing::validateManualIntercept": {
+  "entry": {
+   "e": "TypeError: Firing::validateManualIntercept(): Argument #5 ($ordersById) must be of type array, int given"
+  },
+  "why": "made-up int for p4, every call site in source/server passes array; made-up int for p5, every call site in source/server passes array (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "lib/CpdScanRegistry.php CpdScanRegistry::applyToCapacity": {
+  "entry": {
+   "e": "TypeError: CpdScanRegistry::applyToCapacity(): Argument #2 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "lib/HexZone.php HexZone::pointInPolygon": {
+  "entry": {
+   "e": "TypeError: HexZone::pointInPolygon(): Argument #1 ($p) must be of type array, int given"
+  },
+  "why": "made-up int for p0, every call site in source/server passes array (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::addPiercingMode": {
+  "entry": {
+   "e": "TypeError: Officers::addPiercingMode(): Argument #2 ($fired) must be of type bool, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::holdsFiringBFCP": {
+  "entry": {
+   "e": "TypeError: Officers::holdsFiringBFCP(): Argument #2 ($computer) must be of type ShipSystem, int given"
+  },
+  "why": "made-up int for p1, every call site in source/server passes HyachComputer (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::planDodge": {
+  "entry": {
+   "e": "TypeError: Officers::planDodge(): Argument #5 ($rams) must be of type bool, array given"
+  },
+  "why": "made-up array for p4, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::sameOrder": {
+  "entry": {
+   "e": "TypeError: Officers::sameOrder(): Argument #2 ($b) must be of type FireOrder, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes FireOrder (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/ShipClasses.php BaseShip::recordAnalystScan": {
+  "entry": {
+   "e": "TypeError: BaseShip::recordAnalystScan(): Argument #4 ($post) must be of type ?int, string given"
+  },
+  "why": "made-up string for p3, every call site in source/server passes null|int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/ShipClasses.php Mine::setCommandControl": {
+  "entry": {
+   "r": null,
+   "p": {
+    "commandControl": true
+   }
+  },
+  "why": "made-up int for p0, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::applyFighterStateCritical": {
+  "entry": {
+   "e": "TypeError: HangarOps::applyFighterStateCritical(): Argument #3 ($critClass) must be of type string, array given"
+  },
+  "why": "made-up array for p2, every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::spawnRailEscapeFlight": {
+  "entry": {
+   "e": "TypeError: HangarOps::spawnRailEscapeFlight(): Argument #4 ($sourceFlight) must be of type ?BaseShip, int given"
+  },
+  "why": "made-up int for p3, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/ShipSystem.php ShipSystem::criticalTier": {
+  "entry": {
+   "e": "TypeError: ShipSystem::criticalTier(): Argument #1 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up Closure for p0, every call site in source/server passes int|float (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/customEscalation.php EWGraviticTractingRod::doTractingRodMove": {
+  "entry": {
+   "e": "TypeError: EWGraviticTractingRod::doTractingRodMove(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p0, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/specialWeapons.php Marines::isOppositeSection": {
+  "entry": {
+   "e": "TypeError: Marines::isOppositeSection(): Argument #2 ($b) must be of type int, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::checkIsFighterUnderShield": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::checkIsFighterUnderShield(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array for p0, every call site in source/server passes BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::canApproachCarrier": {
+  "entry": {
+   "r": true
+  },
+  "why": "made-up int for p2 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/baseSystems.php ChameleonSensors::revealTo": {
+  "entry": {
+   "r": null,
+   "p": {
+    "revealedTeams": "array:1:d4745e82aecb406b29b31e88c9ff0e4a"
+   },
+   "w": 1
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/baseSystems.php DockingBay::cleanShipOrders": {
+  "entry": {
+   "r": []
+  },
+  "why": "made-up int for p1 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/weapon.php Weapon::markAddedMode": {
+  "entry": {
+   "r": null,
+   "p": {
+    "addedMode": 1,
+    "addedModePublic": true
+   }
+  },
+  "why": "made-up int 1 for p2 $public (coerced to true here); every call site passes a bool (batch 37: typed from the certain call sites after the veto-lifted round)"
+ },
+ "handlers/AutomatedMovement.php AutomatedMovement::tryFindSlip": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/HkJamming.php HkJamming::logResult": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p1 (coerced here, the result unchanged); every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/FighterMissions.php FighterMissions::getLabel": {
+  "entry": {
+   "r": "1"
+  },
+  "why": "made-up int for p0 (coerced here, the result unchanged); every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::troopEscape": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
  }
 }

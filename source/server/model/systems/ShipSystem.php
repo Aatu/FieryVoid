@@ -1505,7 +1505,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     
     /* The highest step of this system's critical table a critical roll of $roll reaches (its threshold), or -1 for none - testCritical's own reading
        of possibleCriticals, for a rule that compares two rolls (OFFICERS_PLAN.md Stage 37: Officers::luckyEscape). */
-    public function criticalTier($roll){
+    public function criticalTier(int|float $roll){
         $tier = -1;
         foreach ($this->possibleCriticals as $threshold => $value){
             if ($roll >= $threshold) $tier = max($tier, (int)$threshold);

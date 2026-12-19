@@ -389,7 +389,7 @@ class BaseShip {
 	
 	protected ?ShipSystem $adaptiveArmorController = null; //Adaptive Armor Controller object (if present)
 	protected bool $IFFSystem = false;  
-    protected $commandControl = false;     
+    protected bool $commandControl = false;     
 	    
         function __construct(?int $id, ?int $userid, string $name, ?int $slot){
             $this->id = (int)$id;
@@ -1948,7 +1948,7 @@ class BaseShip {
 		return $this->analystScans;
 	}
 
-	public function recordAnalystScan($turn, $ability, int $targetId, $post): void{
+	public function recordAnalystScan($turn, $ability, int $targetId, ?int $post): void{
 		$this->analystScans[] = array('turn' => (int)$turn, 'ability' => (string)$ability, 'target' => (int)$targetId, 'post' => (int)$post);
 	}
 
@@ -4951,7 +4951,7 @@ class Mine extends OSAT{
     public int|float|string|null $spawned = -1; //To denote the turn a unit was spawned by DURING the game, e.g. doesn't count for CPV etc, show in Replay prior to it spawning
     public bool $canPreOrder = true;//Needed to set ranges for spawned Mines in Pre-Turn phase.
     protected int $variableDamage = 0; //Amount by which mine set damage can vary, looked for in Enhancements
-    protected $commandControl = false;
+    protected bool $commandControl = false;
     public bool $multiSettings = false;
 
 
@@ -4963,7 +4963,7 @@ class Mine extends OSAT{
         return $this->variableDamage;
     }
 
-    public function setCommandControl($setting): void{
+    public function setCommandControl(bool $setting): void{
         $this->commandControl = $setting;
     }
 

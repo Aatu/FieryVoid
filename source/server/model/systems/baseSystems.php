@@ -2752,7 +2752,7 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	/*Write a reveal note for one team, unless that team already knows. $immediate picks the note key,
 	  and therefore whether it bites this turn or next. Notes are written straight to the DB because
 	  the reveal sweeps run inside phase advance(), outside the generateIndividualNotes/save pass.*/
-	private function revealTo(?TacGamedata $gamedata, ?BaseShip $ship, $teamId, $immediate, $reason): void{
+	private function revealTo(?TacGamedata $gamedata, ?BaseShip $ship, $teamId, bool $immediate, $reason): void{
 		if (in_array((int)$teamId, $this->revealedTeams, true)) return; //already revealed
 		$notekey = $immediate ? 'revealedNow' : 'revealedNextTurn';
 		//tac_individual_notes.notekey_human is varchar(40) and silently FATALS the whole submission
@@ -6125,7 +6125,7 @@ class DockingBay extends Hangar{
 
     /* [{shipId, thrustLeft?}] - anything else the client sends (its own box projection) is dropped;
        the server prices every ship itself. */
-    private static function cleanShipOrders($orders, $withThrust): array{
+    private static function cleanShipOrders($orders, bool $withThrust): array{
         $clean = array();
         if (!is_array($orders)) return $clean;
         foreach ($orders as $order){
@@ -18862,7 +18862,7 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 	  which mode the rack happens to be switched to at the moment of asking. max() mirrors
 	  Weapon::isInDistanceRange: a 0 distanceRange means "same as launch range", and 0 for both
 	  means unlimited.*/
-	public function getFuelBudget($weapon, int $mode): int
+	public function getFuelBudget(ShipSystem $weapon, int $mode): int
 	{
 		$launch   = isset($weapon->rangeArray[$mode]) ? $weapon->rangeArray[$mode] : $weapon->range;
 		$distance = isset($weapon->distanceRangeArray[$mode]) ? $weapon->distanceRangeArray[$mode] : $weapon->distanceRange;
@@ -18879,7 +18879,7 @@ class AmmoMissileHM extends AmmoMissileTemplate{
 	   Returns the state for the NEXT pass, or null when the missile is gone. Writes the
 	   player-visible line either way.
 	   ====================================================================================== */
-	public function resolveHomingOutcome(TacGamedata $gamedata, $weapon, $fireOrder, $priorState = null): ?array
+	public function resolveHomingOutcome(TacGamedata $gamedata, ShipSystem $weapon, $fireOrder, $priorState = null): ?array
 	{
 		if ($fireOrder->rolled <= 0) return null; //never actually resolved (no target, withdrawn, ...)
 		if ($fireOrder->shotshit > 0) return null; //it hit - it is gone
@@ -19184,7 +19184,7 @@ class AmmoMissileM extends AmmoMissileTemplate{
     }	
 
 
-	public function beforeFiringOrderResolution(TacGamedata $gamedata, $weapon, $originalFireOrder): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata, ShipSystem $weapon, $originalFireOrder): void{
 		    // To create 6 missiles instead of just one.
 		    $missilesTotal = 6;
 		    $currentShotNumber = 1;
@@ -19408,7 +19408,7 @@ class AmmoMissileZ extends AmmoMissileTemplate{
     }	
 
 
-	public function beforeFiringOrderResolution(TacGamedata $gamedata, $weapon, $originalFireOrder): void{
+	public function beforeFiringOrderResolution(TacGamedata $gamedata, ShipSystem $weapon, $originalFireOrder): void{
 
 		$targetHex = new OffsetCoordinate($originalFireOrder->x, $originalFireOrder->y);
 		$fired = false;

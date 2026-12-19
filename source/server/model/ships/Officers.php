@@ -2621,7 +2621,7 @@ class Officers{
 	   gamedata of its own - so its OffUsed note and its in-memory spend are both invisible here (game 4484: the
 	   faster reload went with a Piercing shot on turns 1 and 6). Interceptions spend neither. Stage 28: nor the called shots of a gun that made
 	   an Expert Warrior's precision strike that turn (gunnerShotBonus). */
-	private static function firingSpentAbility(BaseShip $ship, ShipSystem $weapon, array $entry, $fired, TacGamedata $gamedata): bool{
+	private static function firingSpentAbility(BaseShip $ship, ShipSystem $weapon, array $entry, int $fired, TacGamedata $gamedata): bool{
 		$precision = self::precisionWeapon($ship, $weapon, $gamedata, $fired);
 		foreach ($weapon->fireOrders as $order){
 			if ((int)$order->turn !== (int)$fired || (int)$order->weaponid !== (int)$weapon->id) continue;
@@ -2679,7 +2679,7 @@ class Officers{
 	   and to anyone else only when $fired (spent on the turn this load is for: a replay of the shot, the printed log;
 	   user request 2026-10-16 - it would point at him). Rebuilt at every load while the ability is his; gone the turn
 	   after he spends it (settleFiringModes). Returns its number. */
-	private static function addPiercingMode($weapon, $fired){
+	private static function addPiercingMode($weapon, bool $fired){
 		$source = (int)array_key_first($weapon->firingModes);
 		$mode = max(array_keys($weapon->firingModes)) + 1;
 		if (empty($weapon->damageTypeArray)) $weapon->damageTypeArray = array($source => $weapon->damageType);
@@ -3659,7 +3659,7 @@ class Officers{
 	/* May the player hold one of $computer's points back to the Firing phase on $turn - its Expert Software Engineer serving in it ("The
 	   player can leave this extra BFCP point unallocated until the Weapons Fire Step ..., recording it along with his weapons fire
 	   orders")? HyachComputer::settleFiringBFCP asks it. ⚠️ MIRROR PAIR with officers.holdsFiringBFCP (JS). */
-	public static function holdsFiringBFCP(?BaseShip $ship, $computer, int|float|null $turn): bool{
+	public static function holdsFiringBFCP(?BaseShip $ship, ShipSystem $computer, int|float|null $turn): bool{
 		if (!TacGamedata::$officersPresent || !is_object($ship) || !is_object($computer)) return false;
 		return self::servesOn($ship, 'OFF_SOFT', $computer, (int)$turn);
 	}
@@ -3955,7 +3955,7 @@ class Officers{
 	   (TROOP_PARTY_KEY) - the only field a party carries from turn to turn - so its mission rolls and its end find that pod's officer, or
 	   its place among a Troop Leader ship's pods, again. Only where it could matter: a breaching pod of a player with a Troop Leader aboard
 	   any unit. Never sent (ShipSystem::stripForJson). */
-	public static function markTroopParty($critical, ?BaseShip $flight, $weapon, ?TacGamedata $gamedata): void{
+	public static function markTroopParty($critical, ?BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): void{
 		if (!self::isBreachingPod($flight) || !is_array($critical->param) || !self::playerHasTroopLeader($gamedata, $flight->userid)) return;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if ($craft) $critical->param[self::TROOP_PARTY_KEY] = (int)$craft->id;
@@ -3989,7 +3989,7 @@ class Officers{
 	}
 
 	//Marines::onDamagedSystem, behind $officersPresent: a party from the pod carrying $weapon eliminated boarding (a delivery roll of 9+)
-	public static function troopDeliveryLost(?BaseShip $flight, $weapon, ?TacGamedata $gamedata): void{
+	public static function troopDeliveryLost(?BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): void{
 		if (!($flight instanceof FighterFlight)) return;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if ($craft) self::troopEscape($flight, $craft, $gamedata, false);
@@ -4007,7 +4007,7 @@ class Officers{
 	   The pod's serving Expert Troop Leader; killed is the kill rule's own record, one OffKilled note on his pod, written straight through
 	   (the delivery and the missions run inside advance()). He serves the rest of the turn he dies (D3), so a second party lost that turn
 	   finds him killed already and rolls nothing. No combat log line names him (D4). */
-	private static function troopEscape(?BaseShip $flight, ShipSystem $craft, ?TacGamedata $gamedata, $wreakHavoc): void{
+	private static function troopEscape(?BaseShip $flight, ShipSystem $craft, ?TacGamedata $gamedata, bool $wreakHavoc): void{
 		$turn = (int)$gamedata->turn;
 		$i = self::servingIndex($flight, 'OFF_TRPOD', $craft, $turn);
 		if ($i === null) return;
@@ -4224,7 +4224,7 @@ class Officers{
 	   first it declared - never on a turn he charged or ordered his Supreme Anticipation ("cannot do more than one of them in a given turn").
 	   A standard called shot only, not one in a mode with a hit calculation of its own (bonusCall). The order, or null. ⚠️ MIRROR PAIR with
 	   officers.precisionWeapon (JS). */
-	private static function precisionShot(BaseShip $ship, TacGamedata $gamedata, $turn){
+	private static function precisionShot(BaseShip $ship, TacGamedata $gamedata, int $turn){
 		if ($ship instanceof FighterFlight) return null;
 		$i = self::warriorIndex($ship, $turn);
 		if ($i === null) return null;
@@ -4262,13 +4262,13 @@ class Officers{
 		return ($target && $target->base) ? 2 * $waived : $waived;
 	}
 
-	private static function sameOrder($a, $b): bool{
+	private static function sameOrder($a, FireOrder $b): bool{
 		return $a === $b || ((int)$a->id > 0 && (int)$a->id === (int)$b->id);
 	}
 
 	/* Is $weapon the one making his precision strike on $turn? An Expert Gunner's called-shot +3 is neither used nor spent on its called
 	   shots then (the Targeter's precedent - gunnerShotBonus, firingSpentAbility). */
-	private static function precisionWeapon(BaseShip $ship, ShipSystem $weapon, TacGamedata $gamedata, $turn): bool{
+	private static function precisionWeapon(BaseShip $ship, ShipSystem $weapon, TacGamedata $gamedata, int $turn): bool{
 		$shot = self::precisionShot($ship, $gamedata, $turn);
 		return $shot !== null && (int)$shot->weaponid === (int)$weapon->id;
 	}
@@ -5251,7 +5251,7 @@ class Officers{
 	   shooters' own luck (planLuckyRolls - a die not rolled ahead yet is rolled now). Of the hits, the one worth most (luckyDice; the first to resolve
 	   on a tie) is set to LUCKY_DODGE_ROLL, a miss - never one that needed that much anyway, nor a die another Lucky Captain's luck has changed already
 	   (a Sure Shot's: "alter one die roll" - each die once). Spent, and told in the log, when that shot rolls (toHitRoll); none hitting leaves it his. */
-	private static function planDodge($ship, $i, TacGamedata $gamedata, int $turn, $rams): void{
+	private static function planDodge($ship, $i, TacGamedata $gamedata, int $turn, bool $rams): void{
 		$best = null;
 		foreach (self::luckyIncoming($ship, $gamedata) as $fire){
 			$shooter = $gamedata->getShipById($fire->shooterid);

@@ -607,7 +607,7 @@ class AutomatedMovement
      * Returns [right, destPos] for the chosen slip (right = +1 slipright / -1 slipleft),
      * or null when no legal, terrain-clearing slip is available (or no thrust for it).
      * When both directions are open, prefers the one that ends nearer the target. */
-    private static function tryFindSlip($pos, $heading, $slipUsedDir, $lastWasSlip, $turnThrust, $target, $curDist, ?TacGamedata $gamedata): ?array
+    private static function tryFindSlip($pos, $heading, $slipUsedDir, bool $lastWasSlip, $turnThrust, $target, $curDist, ?TacGamedata $gamedata): ?array
     {
         if ($turnThrust < 1) return null;  // flight slip costs 1 thrust
         if ($lastWasSlip)    return null;  // a 'move' must separate consecutive slips

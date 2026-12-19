@@ -1155,7 +1155,7 @@ class Weapon extends ShipSystem
     protected array $addedModeFields = array();
     protected bool $addedModePublic = false;
 
-    public function markAddedMode($mode, array $fields, $public): void
+    public function markAddedMode($mode, array $fields, bool $public): void
     {
         $this->addedMode = $mode;
         $this->addedModeFields = $fields;

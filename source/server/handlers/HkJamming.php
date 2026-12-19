@@ -214,7 +214,7 @@ class HkJamming
      * shotshit>0 it would steal the ram self-destruct damage (it was wrongly showing 12/14
      * damage on the jamming line). shotshit=0 excludes it from that lookup, so the damage
      * attaches to the real ram order instead. pubnotes still displays regardless. */
-    private static function logResult($flight, $desc, int|float $rawRoll, $modified, $totalJam, TacGamedata $gamedata): void
+    private static function logResult($flight, string $desc, int|float $rawRoll, $modified, $totalJam, TacGamedata $gamedata): void
     {
         $rammingSystem = $flight->getSystemByName("RammingAttack");
         if (!$rammingSystem) return;

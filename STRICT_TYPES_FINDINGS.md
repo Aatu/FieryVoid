@@ -1318,3 +1318,40 @@ runs, 0.5 s, 69 KB of fixtures.
   left, and both want their own harness rather than more scenarios.
 - Time: 15:44 to about 15:56 by the container's clock (reading 3, exit 4, terrain 2, hooks 3, gates and coverage 2,
   notes 2), well inside the 45-minute box.
+
+## Batch 37: the scenarios suite as type evidence, the touch-veto params (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`). No strip anywhere: only add-only apply runs, passthrough, and widening in place.
+- Tooling: collect.sh runs tests/server/snapshot/scenarios.php next to the four suites; merge.php takes an optional 4th
+  argument (collect.sh: `FV_COLLECT_BASE=<types.json>`) that folds an earlier types.json in, so batch 35's smoke-game
+  evidence (games 0-47, /tmp/fvtypes35) was reused, not replayed (source lines unchanged since: write sites stay valid).
+  Collect: suites + scenarios + ai-driver in 4.5 min into /tmp/fvtypes37/types.json (kept in the lab for the next batch):
+  10,129 -> 10,200 functions with evidence (71 new, all from the scenarios), 236 more with a new parameter kind.
+- Apply (add-only) to 0 + passthrough (6): 156 params, 40 returns, 6 properties. 52 of the 116 changed method names are
+  among the 71 methods only the scenarios reach; the rest are new kinds in methods already seen and their callees. Since
+  the other evidence was already applied to 0 at HEAD, essentially all of it is the scenarios' contribution.
+- `--check` afterwards: 1 contradiction from the new evidence on an OLD type: EWentry::__construct p4 `int`, the
+  AIBenchmark caller passes `min(2, $points)` (int|float): widened in place (restore.php --widen) to `int|float`. Two on
+  new types: getNearestGateSignaller p2 `int` -> `?int` (firing.php:769 passes `$gamedata->forPlayer`);
+  ShipSystem::returnMarines p2 (`$critical->param`, an untyped property of any kind, and the body guards with is_array):
+  left untyped, on ST_SKIP. Then `--check` 0. restore.php against HEAD: 0 types lost.
+- Touch: 12 made-up arguments rejected by the new types, each caller checked (getEntryDirection, initMarineMission,
+  doCaptureMission, repairBlocks, findLegalExitHex, the three Gravity Net methods, getSkinDancingResult; touchcheck:
+  getJumpFailureChance, orbitalStructureResult, anticipationShift): accepted with the callers as the reason.
+- The touch-veto params (hand-candidates "Next"): apply.php `ST_NO_TOUCH_VETO=1` types the params the veto kept untyped
+  (the inference needs EVERY call site in source/server certain, so the touch argument is made up by construction).
+  32 params + 4 follow-ons (+2 properties) typed; 18 touch regressions and 8 touchcheck coercions (bool/string params
+  given an int in a coercive file) accepted in accepted.json with "made-up <kind>, every call site passes <kinds>".
+  Officers::firingSpentAbility's existing entry updated (now fails at p3 `int` first).
+- Counts (scripts/untyped-count.php --all): untyped params 1,630 -> 1,438 (94.8% typed, not mixed), missing returns
+  479 -> 439 (94.7% of the 8,590 that can take one), untyped properties 488 -> 480. Strict files unchanged (2,863).
+- Gates (lab): six suites green (run 17 ok, classes / firing / gamedata / touch / scenarios all match; scenarios also on
+  the base tree), ai-driver 182 decisions 0 not ok, `php -l` clean on the changed files, `--check` 0 (0 static),
+  touchcheck 0 over 1,771 of 1,856, comments.php output unchanged, wire no new groups (3 / 12), static ship generation
+  92 files, no warnings.
+- Held-out uninstrumented smoke: after the evidence types `smoke.sh 500 48 8` (48 games, 64 factions, avg turn 5.8),
+  after the veto params `smoke.sh 548 24 8` (24 games, 48 factions, avg turn 6.0): 0 typing errors. Game 543's 20
+  "errors" are FV_DEBUG log lines (EM orders rejected in a nebula), not errors.
+- KNOWN_BUGS: nothing new.
+- Time: 16:22 to about 16:52 (reading 2, collect 5, apply / check 5, gates and smoke 8, veto params 6, notes 4).
+

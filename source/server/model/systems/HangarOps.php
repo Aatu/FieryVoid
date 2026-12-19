@@ -2474,7 +2474,7 @@ class HangarOps {
 	}
 
 	/* A bay destroyed this turn forces every ship it holds out. Returns true if any were aboard. */
-	public static function onDockingBayDestroyed($bay, BaseShip $carrier, TacGamedata $gamedata): bool{
+	public static function onDockingBayDestroyed(ShipSystem $bay, BaseShip $carrier, TacGamedata $gamedata): bool{
 		if (empty($bay->isDockingBay) || !$bay->isDestroyed()) return false;
 		//Stage 19: a two-turn rider lets go of a dead bay without ever going in, and without the
 		//fragment damage a ship that was actually inside one takes.
@@ -3821,7 +3821,7 @@ class HangarOps {
 	 * -50 LaunchedThisTurn penalty (rule 3: a forced rail evac IS penalised next
 	 * turn, unlike a clean rail launch). Mirrors spawnLaunchedKFlight + the partial
 	 * launch state-copy, but applies escape (penalised) crits. Returns the new id. */
-	private static function spawnRailEscapeFlight(BaseShip $carrier, ShipSystem $rail, $entry, $sourceFlight, array $escapees, TacGamedata $gamedata){
+	private static function spawnRailEscapeFlight(BaseShip $carrier, ShipSystem $rail, $entry, ?BaseShip $sourceFlight, array $escapees, TacGamedata $gamedata){
 		$phpclass = (string)($entry['phpclass'] ?? '');
 		$count = count($escapees);
 		if ($phpclass === '' || !class_exists($phpclass) || $count <= 0) return null;
@@ -5501,7 +5501,7 @@ class HangarOps {
 	 * it too, so the end-of-turn whole-flight dock re-checks the approach instead
 	 * of trusting the client's check when the order was made.
 	 */
-	private static function canApproachCarrier(BaseShip $carrier, $flight, $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
+	private static function canApproachCarrier(BaseShip $carrier, $flight, bool $isCatapult, ?TacGamedata $gamedata, &$reason = null): bool{
 		//Carrier may not land on a turn it pivoted or rolled
 		if (Movement::isPivoting($carrier, $gamedata->turn, $gamedata) || Movement::isRolling($carrier, $gamedata->turn, $gamedata)) {
 			$reason = 'carrier pivoting/rolling'; return false;
@@ -7023,7 +7023,7 @@ class HangarOps {
 	 * and crit history onto a freshly-spawned fragment FighterFlight so
 	 * partial-dock damage persists through the dock/relaunch cycle.
 	 */
-	private static function applyFighterStateCritical($flight, $count, $critClass, TacGamedata $gamedata, bool $excludeCutOff = false): array{
+	private static function applyFighterStateCritical($flight, $count, string $critClass, TacGamedata $gamedata, bool $excludeCutOff = false): array{
 		if ($count <= 0) return array();
 
 		$candidates = array();

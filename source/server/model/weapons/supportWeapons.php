@@ -72,7 +72,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
 			return $this->output;			
 		}
 
-    private function checkIsFighterUnderShield($target, ?BaseShip $shooter, ShipSystem $weapon): bool{
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{
 	if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 	if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
         $dis = mathlib::getDistanceOfShipInHex($target, $shooter);

@@ -72,7 +72,7 @@ class FighterMissions
 		return true;
 	}
 
-	public static function getLabel($id){
+	public static function getLabel(string $id){
 		return isset(self::$registry[$id]) ? self::$registry[$id]['label'] : (string)$id;
 	}
 

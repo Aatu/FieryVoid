@@ -1447,7 +1447,7 @@ class Firing
     Drops are logged and never surfaced to the player: the client-side predicate is meant to be strict
     enough that reaching a drop means a stale client blueprint or a hand-edited payload, not a
     legitimate order the player expected to work. */
-    private static function validateManualIntercept(TacGamedata $gamedata, $fire, $shooter, $weapon, $ordersById, $acceptedPerWeapon)
+    private static function validateManualIntercept(TacGamedata $gamedata, $fire, $shooter, $weapon, array $ordersById, array $acceptedPerWeapon)
     {
         $reason = null;
         $intercepted = null;

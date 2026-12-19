@@ -311,3 +311,12 @@ then apply runs to 0.
   override below (param) or typed ancestor above (return). Turn `--check` output into such lines and repeat
   check / widen until `--check` is 0. Never strip and re-apply to repair a contradiction: the strip loses the types
   nobody re-derives (batch 35).
+
+## Batch 37: the scenarios suite, folding old evidence in, the touch veto off switch
+
+- collect.sh also runs tests/server/snapshot/scenarios.php. `FV_COLLECT_BASE=<types.json>`: merge.php folds that earlier
+  collect in (its 4th argument), e.g. the smoke-game evidence, instead of replaying the games. Only while the source
+  lines have not moved since it was collected (write sites are keyed by file:line; type insertions keep lines).
+- `ST_NO_TOUCH_VETO=1` (apply.php): types the call-site-inferred params the touch veto would keep untyped; then accept
+  each touch / touchcheck regression in accepted.json with the callers as the reason.
+

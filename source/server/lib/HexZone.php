@@ -225,7 +225,7 @@ class HexZone
         return array_merge($lower, $upper);
     }
 
-    public static function pointInPolygon($p, array $polygon): bool{
+    public static function pointInPolygon(array $p, array $polygon): bool{
         $n = count($polygon);
         if ($n < 3) return false;
         $inside = false;

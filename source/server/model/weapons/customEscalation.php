@@ -1811,7 +1811,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
         }
     }  
 
-    private function doTractingRodMove($target, $graviticOrderID, TacGamedata $gamedata): void{
+    private function doTractingRodMove(?BaseShip $target, $graviticOrderID, TacGamedata $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $tractingRodMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         $tractingRodMovePos = null; //var to hold grav net move target hex.

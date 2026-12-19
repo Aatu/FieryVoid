@@ -168,7 +168,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Either may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToCapacity(int|float $capacity, $target, ?BaseShip $shooter){
+    public static function applyToCapacity(int|float $capacity, ?BaseShip $target, ?BaseShip $shooter){
         if (empty(self::$adaptation)) return $capacity;                     //free for every ordinary game
         if ($capacity <= 0) return $capacity;
 

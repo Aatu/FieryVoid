@@ -9414,7 +9414,7 @@ class Marines extends Weapon implements SpecialAbility{
 	//non-base capital hull, and Primary (0) is never a valid partner. Bases and Enormous
 	//units skip this test entirely (isAttachBlocked branch C) precisely because their
 	//locations - 1/41/42/2/32/31 on a six-section starbase - never match these pairs.
-	public static function isOppositeSection($a, $b): bool{
+	public static function isOppositeSection($a, int $b): bool{
 		$a = (int)$a;
 		$b = (int)$b;
 		if ($a == 0 || $b == 0) return false;
