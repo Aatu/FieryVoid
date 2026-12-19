@@ -126,7 +126,7 @@
 			$this->data["Special"] = 'Uninterceptable and can intercept.'; 
 		}
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 	    //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 10;
@@ -657,7 +657,7 @@ class CWIonCannon extends Weapon{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);        
 	}		
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 3;
@@ -781,7 +781,7 @@ class CWShield extends Shield implements DefensiveSystem{
             23=>array("OutputReduced1", "OutputReduced1")
 	);
 	
-    function __construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc){
+    function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $shieldFactor, int|float $startArc, int|float $endArc){
         // shieldfactor is handled as output.
         parent::__construct($armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc);
 //	$this->baseOutput = $shieldFactor;
@@ -802,7 +802,7 @@ class CWShield extends Shield implements DefensiveSystem{
         return false;
     }
 	
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn()) return 0; //destroyed shield gives no protection
         $output = $this->output; //+ $this->getBoostLevel($turn);
 		//Ballistic, Matter, SWIon - passes through!

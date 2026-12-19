@@ -1096,7 +1096,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		private bool $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
         public int $priority = 6; //heavy Standard
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -1166,7 +1166,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 		
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 
 			if($this->firedInRapidMode){
 				$rangePenalty = 0;//base penalty

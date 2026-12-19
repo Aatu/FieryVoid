@@ -5016,7 +5016,7 @@ class LightShip extends BaseShip{ //is this used anywhere?...
 
     public int $shipSizeClass = 0;
 
-    function __construct($id, $userid, $name, $slot){
+    function __construct(int $id, int $userid, string $name, int $slot){
         parent::__construct($id, $userid, $name, $slot);
     }
 	

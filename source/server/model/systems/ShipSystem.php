@@ -1446,7 +1446,7 @@ public function setParentFighter(ShipSystem $fighter): void {
         }
     }
     
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0){
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{
 		//use additional value to critical!
 		$bonusCrit = $this->critRollMod + $ship->critRollMod;	
 		$crits = array_values($crits); //in case some criticals were deleted!		

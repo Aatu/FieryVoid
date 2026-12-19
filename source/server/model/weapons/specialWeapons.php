@@ -1742,7 +1742,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 	$output = $this->getOutput();
 		return $output;
 	}
-	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+	public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		return 0; //does not reduce damage
 	}
 	public function getDefensiveType(): string
@@ -14426,7 +14426,7 @@ class SensorChargeTransceiver extends Weapon {
        degradation on the chance to hit." A real override rather than a delta on ->needed: the
        parent derives the no-lock and the jammer modifiers from this same method, and in the
        doubleRangeIfNoLock branch calls it again at two modified distances. */
-    public function calculateRangePenalty($distance): int{
+    public function calculateRangePenalty(int|float $distance): int{
         return 0;
     }
 

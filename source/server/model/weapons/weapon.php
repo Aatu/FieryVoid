@@ -936,7 +936,7 @@ class Weapon extends ShipSystem
     /*if this weapon was to be used for interception of indicated shot - how high intercept mod would be?
         assume that intercept itself is legal
     */
-    public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted)
+    public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
     {
         $interceptMod = 0;
         $shooter = $gamedata->getShipById($intercepted->shooterid);
@@ -1550,7 +1550,7 @@ public function getFullStartLoading(): WeaponLoading
         return round(round($goal * 5, 6));
     }
 
-    public function calculateRangePenalty(int|float $distance)
+    public function calculateRangePenalty(int|float $distance): int|float
     {
         $rangePenalty = $this->rangePenalty * $distance;
         return $rangePenalty;

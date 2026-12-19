@@ -63,7 +63,6 @@ function stAccepts(array $classes, string $type, string $kind): bool
    'why' => one line. A hint that no longer matches a site is listed by apply.php (stale: renamed, or a write to the
    same property was added above it in the method). */
 const SITE_HINTS = [
-    'source/server/model/ships/ShipClasses.php|BaseShip::stripForJsonDisguised|name#1' => ['line' => 1192, 'recv' => null, 'why' => "\$disguised is the stdClass BaseShip::stripForJson() builds for the phantom sheet, not a ship object"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|maxDamage#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],
     'source/server/ai/deciders/BoostDecider.php|BoostDecider::refresh|minDamageArray#1' => ['line' => 231, 'keep' => true, 'why' => "same-named copy from AIView::boosted(), a clone of the same weapon"],

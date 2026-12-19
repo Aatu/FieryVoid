@@ -958,8 +958,8 @@ interface SpecialAbility{
 
 interface DefensiveSystem{
     public function getDefensiveType();
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon);
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon);
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float;
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float;
 }
 
 class Shield extends ShipSystem implements DefensiveSystem{
@@ -1039,7 +1039,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return CpdScanRegistry::applyToCapacity($capacity, $this->getUnit(), $shooter);
     }
     
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
             return 0;
         
@@ -1051,7 +1051,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
         return $output;
     }
     
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn())
             return 0;
         
@@ -2302,7 +2302,7 @@ class Scanner extends ShipSystem implements SpecialAbility{ //on its own Scanner
         $this->data["Special"] .= 'Damage sustained by Hyach sensors is halved for purposes of critical rolls.';
     }
 
-	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add=0){ 
+	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add=0): array{ 
 		$hasHyachSensors = $ship->hasSpecialAbility("HyachSensors");
 		$damageBonus = 0;
 		if( $hasHyachSensors){
@@ -2433,7 +2433,7 @@ class ElintScanner extends Scanner implements SpecialAbility{
         $this->data["Special"] .= 'Damage sustained by Hyach sensors is halved for purposes of critical rolls.';
     }
 
-	public function testCritical($ship, TacGamedata $gamedata, $crits, $add=0){ 
+	public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add=0): array{ 
 		$hasHyachELINTSensors = $ship->getSpecialAbilityValue("HyachELINTSensors");
 		$damageBonus = 0;
 		if( $hasHyachELINTSensors){
@@ -4293,7 +4293,7 @@ class InvulnerableThruster extends Thruster{
 		return $activeAA;
     }
     
-    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //this thruster won't suffer criticals ;)
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //this thruster won't suffer criticals ;)
 	    return $crits;
     }
 	
@@ -5752,7 +5752,7 @@ class ShadowHangar extends Hangar{
 
     //Crit-immunity: an integrated fighter hangar never suffers critical hits.
     //Return the incoming crit list untouched — no d20 roll, no addCritical.
-    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{
         return $crits;
     }
 
@@ -14006,7 +14006,7 @@ class ConnectionStrut extends ShipSystem{
 	}		
 
 
-    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0){ //reflect any damage taken this turn on appropriate Structure!
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //reflect any damage taken this turn on appropriate Structure!
         foreach ($this->damage as $damage){
             if ($damage->turn == $gamedata->turn || $damage->turn == -1){
                 if ($damage->damage > $damage->armour){
@@ -16380,7 +16380,7 @@ class BSGHybrid extends ShipSystem {
 		1=>"SensorLoss"
     );
 
-    function __construct($armour, $maxhealth, $powerReq, $output ){
+    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $output ){
         parent::__construct($armour, $maxhealth, $powerReq, $output );
     }
 }
@@ -17030,7 +17030,7 @@ class MindriderHangar extends ShipSystem{
 			return $this->active;			
 		}
 		
-		public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+		public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
 				return 0;
 			$output = $this->output;			 
@@ -17048,7 +17048,7 @@ class MindriderHangar extends ShipSystem{
 			}       
 		}
 		
-		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+		public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 			if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $target instanceof FighterFlight)
 				return 0;		
 			
@@ -18378,17 +18378,17 @@ class AmmoMissileTemplate{
     }//endof function onDamagedSystem
     
     //Adding Pulse functions for Starburst missiles
-    protected function getPulses($turn): int|float
+    protected function getPulses(int|float|null $turn): int|float
         {
             return 0;
         }//endof function getPulses
 	
-    protected function getExtraPulses($needed, $rolled): int
+    protected function getExtraPulses(int|float $needed, int|float $rolled): int
         {
             return 0;
         }//endof function getExtraPulses
 	
-	public function rollPulses($turn, $needed, $rolled)
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float
 		{
 		return 0;
 		}//endof function rollPulses
@@ -18408,7 +18408,7 @@ class AmmoMissileTemplate{
     	return;
     }//end of function fire	
     
-    public function calculateRangePenalty(int|float $distance)
+    public function calculateRangePenalty(int|float $distance): int|float
     {
         return 0;
     }  //endof function calculateRangePenalty	 
@@ -19151,17 +19151,17 @@ class AmmoMissileK extends AmmoMissileTemplate{
 	public int $useDie = 3; //die used for base number of hits
 	public int $fixedBonusPulses=3;//for weapons doing dX+Y pulse
 
-        protected function getPulses($turn): int|float
+        protected function getPulses(int|float|null $turn): int|float
         {
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
 	
-        protected function getExtraPulses($needed, $rolled): int
+        protected function getExtraPulses(int|float $needed, int|float $rolled): int
         {
             return 0;
         }
 	
-	public function rollPulses($turn, $needed, $rolled){
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		$pulses = $this->getPulses($turn);
 		$pulses=min($pulses,$this->maxpulses);
 		return $pulses;
@@ -19331,7 +19331,7 @@ class AmmoMissileKK extends AmmoMissileTemplate{
         return 18;
     }		
 
-		public function calculateRangePenalty(int|float $distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 			$rangePenalty = 0;//base penalty
 			$rangePenalty += $this->rangePenalty * max(0,$distance-15); //everything above 15 hexes receives range penalty
 			return $rangePenalty;

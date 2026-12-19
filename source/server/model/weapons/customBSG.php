@@ -35,7 +35,7 @@ class BSGHypergun extends Pulse{
 //        public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
         public string $weaponClass = "Matter";
 
-	function __construct($startArc, $endArc, $nrOfShots = 1){
+	function __construct(int|float $startArc, int|float $endArc, $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
@@ -486,7 +486,7 @@ class BSGCenturions extends Weapon{
      
         }
         
-        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -499,7 +499,7 @@ class BSGCenturions extends Weapon{
             return 0;
         }
 		
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, $maxhealth, $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -589,7 +589,7 @@ mode and can still intercept for friendly units.*/
 		public array $damageTypeArray = array(1=>'Standard', 2=>'Flash'); //indicates that this weapon does damage in Pulse mode
     	public array $weaponClassArray = array(1=>'Matter', 2=>'Matter'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -1106,7 +1106,7 @@ class FlakBlast extends Weapon{
 		}
 	}
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -1400,7 +1400,7 @@ class BSGHypergunVA extends Pulse{
 			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 2;
@@ -1715,7 +1715,7 @@ class BSGHypergunVA extends Pulse{
 			$this->data["Special"] .= "<br>Does not affect units protected by Advanced Armor.";
 		}
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 7;
             if ( $powerReq == 0 ) $powerReq = 6;
@@ -1878,7 +1878,7 @@ class BSGHypergunVA extends Pulse{
 
         public int $priority = 10; //No damage, have it hit last
 	
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;

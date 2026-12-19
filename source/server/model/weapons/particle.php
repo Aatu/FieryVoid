@@ -1915,7 +1915,7 @@ class PentagonArray extends Raking{
 			return $rakesize;
 	}
 
-	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled){
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float{
 		return 5; //Always 5 pulses/rakes against fighters
 	}
 

@@ -1057,7 +1057,7 @@ class HvyPlasmaProjector extends Raking{
 	public string $weaponClass = "Plasma";	
 	public array $firingModes = array(1 => "Raking");
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 11;
 			if ( $powerReq == 0 ) $powerReq = 8;
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -3027,7 +3027,7 @@ class CombatTransporter extends Weapon{
 		
 	public int $ammunition = 5; //limited number of Marine contingents.
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $ammunition, $elite) 
+		function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc, int|float|string|null $ammunition, $elite) 
 		{
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;

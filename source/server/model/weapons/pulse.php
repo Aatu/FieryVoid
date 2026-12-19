@@ -29,7 +29,7 @@ class Pulse extends Weapon{
             $this->defaultShots = $this->maxpulses;       
         }
         
-        protected function getPulses(int|float $turn)
+        protected function getPulses(int|float $turn): int|float|null
         {
             return Dice::d($this->useDie) + $this->fixedBonusPulses;
         }
@@ -875,7 +875,7 @@ class PulseAccelerator extends Pulse{
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 	
-	protected function getPulses(int|float $turn){
+	protected function getPulses(int|float $turn): int|float|null{
 		switch($this->turnsloaded){
 			Case 0:
 			case 1:
@@ -887,7 +887,7 @@ class PulseAccelerator extends Pulse{
 			Case 3:
 				return Dice::d(3,1);	
 			}
-	}
+	return null; }
 	
 	public function setSystemData($data, $subsystem): void{
 		parent::setSystemData($data, $subsystem);

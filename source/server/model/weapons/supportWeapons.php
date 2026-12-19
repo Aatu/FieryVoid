@@ -87,7 +87,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return "Shield";
     }
     
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		//Cannot shield if destroyed, offline or has fired in Initial Orders phase.
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $this->getTurnsloaded() < 1)
             return 0;
@@ -100,7 +100,7 @@ class AbbaiShieldProjector extends Weapon implements DefensiveSystem{
         return $output;
     }
     
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 		//Cannot shield if destroyed, offline or has fired in Initial Orders phase.
         if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn() || $this->getTurnsloaded() < 1)
             return 0;
@@ -857,7 +857,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		return "Blink"; //Different category so it works in parallel with EM Shield effect of Shading Field
 	}
 
-	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon) {
+	public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float {
 		// Only applies to ballistic weapons
 		if (!$weapon->ballistic) {
 			return 0;

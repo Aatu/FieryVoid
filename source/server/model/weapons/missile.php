@@ -128,7 +128,7 @@ class MissileLauncher extends Weapon{
     }
 
     
-    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
 
         $roll = Dice::d(20);
@@ -174,7 +174,7 @@ class MissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -900,7 +900,7 @@ class MultiMissileLauncher extends Weapon{
 	*/
     
     
-    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -936,7 +936,7 @@ class MultiMissileLauncher extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -983,7 +983,7 @@ class MultiBombRack extends Weapon{
     //typical (class-S) launcher is FC 3/3/3 and warhead +3 - which would mean 6/6/6!
     
     /*ATYPICAL constructor: doesn't take health and power usage, but takes desired launcher type - and does appropriate modifications*/
-        function __construct($armour, $launcherType, $startArc, $endArc, $base=false)
+        function __construct(int|float|array $armour, $launcherType, int|float $startArc, int|float $endArc, $base=false)
         {
 		switch($launcherType){ //modifications dependent on launcher type... actually a placeholder here, really
 				/*
@@ -1078,7 +1078,7 @@ class MultiBombRack extends Weapon{
     }
     
     
-    public function testCritical($ship, TacGamedata $gamedata, $crits, $add = 0){ //add testing for ammo explosion!
+    public function testCritical(BaseShip $ship, TacGamedata $gamedata, array $crits, int|float $add = 0): array{ //add testing for ammo explosion!
         $explodes = false;
         $roll = Dice::d(20);
         if ($roll >= $this->rackExplosionThreshold) $explodes = true;
@@ -1113,7 +1113,7 @@ class MultiBombRack extends Weapon{
         }
     }
     
-    public function addMissileCritOnSelf($shipid, string $phpclass, TacGamedata $gamedata): void{
+    public function addMissileCritOnSelf(?int $shipid, string $phpclass, TacGamedata $gamedata): void{
         $crit = new $phpclass(-1, $shipid, $this->id, $phpclass, $gamedata->turn);
         $crit->updated = true;
         $this->criticals[] =  $crit;
@@ -1519,7 +1519,7 @@ class AmmoMissileRackS extends Weapon{
         }
     }
     //Adding Pulse functions for Starburst missiles
-    protected function getPulses($turn)
+    protected function getPulses(int|float|null $turn): int|float
         {
            $currAmmo = null;
         //find appropriate ammo
@@ -1534,7 +1534,7 @@ class AmmoMissileRackS extends Weapon{
 			}
     	 }
     	 
-    protected function getExtraPulses($needed, $rolled)
+    protected function getExtraPulses(int|float $needed, int|float $rolled): int|float
    		 {
 		$currAmmo = null;
         //find appropriate ammo
@@ -1548,7 +1548,7 @@ class AmmoMissileRackS extends Weapon{
 			return 0;	
 			}
 	    }	    
-	public function rollPulses($turn, $needed, $rolled)
+	public function rollPulses(int|float|null $turn, int|float $needed, int|float $rolled): int|float
 	    {
 			$currAmmo = null;
 	        //find appropriate ammo
@@ -1680,7 +1680,7 @@ class AmmoMissileRackS extends Weapon{
 	}//endof function fire	
 
 
-	public function calculateRangePenalty(int|float $distance)
+	public function calculateRangePenalty(int|float $distance): int|float
 	{
 	    $currAmmo = null;
 	    
@@ -2422,7 +2422,7 @@ class AmmoMissileRackG extends AmmoMissileRackS{
     protected int $rackExplosionDamage = 75; //how much damage will this weapon do in case of catastrophic explosion
     protected int $rackExplosionThreshold = 20; //how high roll is needed for rack explosion   
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $magazine, $base=false)
+	function __construct(int|float $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc, int|float|ShipSystem $magazine, int|float|bool $base=false)
 	{
 		if ( $maxhealth == 0 ) $maxhealth = 6;
             	if ( $powerReq == 0 ) $powerReq = 0;					

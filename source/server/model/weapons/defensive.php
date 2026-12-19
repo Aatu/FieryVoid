@@ -47,7 +47,7 @@
      
         }
         
-        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+        public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
             if($this->isDestroyed($turn-1) || $this->isOfflineOnTurn($turn))
                 return 0;
 
@@ -537,7 +537,7 @@
 
 	    /*return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment*/
 
-	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted)
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;
 		$interceptMod = 0;
@@ -626,7 +626,7 @@
 		}
 
 	//return 0 if given fire order was already intercepted by this weapon - this should prevent such assignment
-	public function getInterceptionMod(TacGamedata $gamedata, $intercepted)
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float
 	{
 		$wasIntercepted = false;	
 		$interceptMod = 0;
@@ -721,11 +721,11 @@ class FtrShield extends Shield implements DefensiveSystem{
         return false;
     }
 	
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){ 
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{ 
             return $this->output;
     }
 	
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
 	    return $this->output;
     }
 	
@@ -761,11 +761,11 @@ class FtrGravShield extends FtrShield{
     }
 
     //while open, the shield provides no defensive benefit
-    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveHitChangeMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         return $this->active ? 0 : $this->output;
     }
 
-    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon){
+    public function getDefensiveDamageMod(BaseShip $target, BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ShipSystem $weapon): int|float{
         return $this->active ? 0 : $this->output;
     }
 

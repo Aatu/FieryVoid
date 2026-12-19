@@ -86,7 +86,7 @@
 			$this->normalload = 1;
         }
         
-        protected function getPulses(int|float $turn)
+        protected function getPulses(int|float $turn): int|float|null
         {
             switch($this->getBoostLevel($turn)){
                 case 0:
@@ -99,7 +99,7 @@
                     return (Dice::d(3)+2);
                     break;
             }            
-        }
+        return null; }
 
 	protected function applyCooldown(TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);

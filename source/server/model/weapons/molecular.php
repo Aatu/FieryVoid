@@ -1074,7 +1074,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             
 		}  
 
-    public function getInterceptionMod(TacGamedata $gamedata, $intercepted): int|float{
+    public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float{
         //Slicers can freely combine their self-intercepts into a single strong intercept or multiple small ones.
         //Therefore, two self-intercepts at -10 would always be -20 e.g. no degradation.
         //How many separate shots may be engaged is set by the self-intercept orders the

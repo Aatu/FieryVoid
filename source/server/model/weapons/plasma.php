@@ -996,7 +996,7 @@ class PlasmaBlast extends Weapon{
     	public string $weaponClass = "Plasma"; //not important really
 	 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float|array $armour, $maxhealth, $powerReq, int|float $startArc, int|float $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 2;
             if ( $powerReq == 0 ) $powerReq = 1;
@@ -1875,7 +1875,7 @@ class HyperplasmaCutter extends Weapon{
 	   ⚠️ NOT "how many intercept orders exist", which is what this used to key on: every manual order is
 	   already in the array when the first one is credited, so each was paired with the wrong block, or
 	   with none and worth 0. */
-	public function getInterceptionMod(TacGamedata $gamedata, $intercepted){
+	public function getInterceptionMod(TacGamedata $gamedata, FireOrder $intercepted): int|float{
 		if ($this->overloadshots > 0) return 0;
 		if (!empty($this->sustainedTarget)) return 0;
 
