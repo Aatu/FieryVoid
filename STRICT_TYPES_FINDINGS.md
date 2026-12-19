@@ -1748,3 +1748,16 @@ and the load (pickPosts / apply in onConstructed).
   hook), the Gunner's addPiercingMode / precisionShot (placed per-system rows).
 - Time: 20:41 to 20:53 by the host clock (reading 4, coverage baseline 2 (the lab PHP container was OOM-killed once during
   the suites run and restarted by hand), hangar 3, officers 3, gates and coverage 2, notes 1).
+
+## Bug fix: interceptor outputMod sign (2026-12-19)
+- InterceptorMkI (and so MkII, Prototype and HeavyInterceptorBattery), FlakArray2 and Particleimpeder subtracted
+  `outputMod` in getDefensiveHitChangeMod. Criticals store an output reduction as a negative outputMod, so a reduced
+  interceptor got STRONGER. Now `+=`, as every other system does (ShipSystem.php:1582).
+- Latent until now: no hit chart, weapon or pre-battle list gives these systems an output critical, so no game was
+  affected and no existing snapshot changed.
+- Test: the new scenarios group `outputmod` (5 scenarios) puts OutputReduced1/2 on the interceptors by hand. An intact
+  Omega's MkII leaves the attacker 65%, one point reduced 70%, two points 75%.
+- The same fix is on aava-php-base-casts (01b6aa30d); base.sh REF points at it, so the base tree still compares equal.
+- Not changed: an unboosted Particleimpeder with an output critical would return a negative mod (a small bonus to
+  the attacker). Unreachable today; clamp at 0 if impeders ever get output criticals.
+- FlakArray2 is on no ship.
