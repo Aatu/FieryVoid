@@ -144,7 +144,7 @@ class OutputReduced extends Critical{
 
 class OutputReducedOneTurn extends Critical{
     public ?string $description = "Output reduced";
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, $turnend = 0){
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0){
         //$this->description = $this->description." ".($turn+1).".";
 		if($turnend == 0) $turnend = $turn + 1;
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend);
@@ -563,7 +563,7 @@ class ShadowPilotPain extends Critical{
 
 class ChargeHalve extends Critical{ //charge halved - instant effect, to be received in appropriate crit-phase method; no lasting effect
     public ?string $description = "Stored power is halved";
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, $turnend = 0){
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0){
 		$turnend=$turn;//ALWAYS - immediate end of effect! 
         parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turnend );
     }
@@ -955,7 +955,7 @@ class DamageSystem extends Critical{
 	//Sometimes a critical effect is to actually cause damage to a system, the idea here is create a critical on that turn and then resolve the actual damage in CriticalPhaseEffects() on same turn.
     public ?string $description = "Damage a system";  
 	public int|float $repairPriority = 0;//Can't repair.'       
-    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, $turnend = 0){  	
+    function __construct(int $id, ?int $shipid, ?int $systemid, string $phpclass, int|float|null $turn, int|float|null $turnend = 0){  	
     parent::__construct($id, $shipid, $systemid, $phpclass, $turn, $turn, true );
     }
 } 

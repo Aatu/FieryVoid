@@ -1005,7 +1005,7 @@ class Shield extends ShipSystem implements DefensiveSystem{
 		$this->damagePenalty = $this->getOutput();
     }
     
-    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon){
+    private function checkIsFighterUnderShield(BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon): bool{
 	if(!($shooter instanceof FighterFlight)) return false; //only fighters may fly under shield!
 	if($weapon && $weapon->ballistic) return false; //fighter missiles may NOT fly under shield
         $dis = mathlib::getDistanceOfShipInHex($target, $shooter);

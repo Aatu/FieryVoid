@@ -134,7 +134,7 @@ class PlayerSlot {
     function __construct(
         ?int $playerid, ?int $slot, int $team, int $lastturn, int $lastphase, string $name, int $points,
         int|string $depx, int|string $depy, string $deptype, int $depwidth, int $depheight, int $depavailable,
-        ?string $playername, int|bool $waiting, $surrendered
+        ?string $playername, int|bool $waiting, int|float|null $surrendered
     ) {
         $this->playerid = $playerid;
         $this->slot = $slot;
@@ -198,7 +198,7 @@ class MovementOrder{
     public bool $forced = false;
     
     
-    function __construct(?int $id, ?string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, $heading, $facing, int|bool $pre, int|float|null $turn, int|float|string|null $value, int|float|string|null $at_initiative){
+    function __construct(?int $id, ?string $type, OffsetCoordinate $position, int $xOffset, int $yOffset, int|float|null $speed, int|float|null $heading, int|float|null $facing, int|bool $pre, int|float|null $turn, int|float|string|null $value, int|float|string|null $at_initiative){
         $this->id = (int)$id;
         $this->position = $position;
         $this->type = $type;
@@ -461,7 +461,7 @@ class Ballistic{
     public ?int $weaponid = null;
     public int|float|null $shots = null;
         
-    function __construct(int $id, int $fireid, array $position, $facing, ?array $targetpos, int $targetid, int $shooterid, int $weaponid, int $shots){
+    function __construct(int $id, int $fireid, array $position, ?int $facing, ?array $targetpos, int $targetid, int $shooterid, int $weaponid, int $shots){
         $this->id = (int)$id;
         $this->fireOrderId = (int)$fireid;
         $this->facing = (int)$facing;

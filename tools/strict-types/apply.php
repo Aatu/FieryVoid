@@ -71,8 +71,8 @@ const ST_SKIP = [
     'shipsystem::returnmarines' => [2], // batch 37: $critical->param (an untyped property, any kind); the body guards with is_array: left untyped
     'gravitywells::getpullpath' => 'all',
     'mathlib::addtohexfacing' => 'all',
-    'movementorder::__construct' => [6, 7],
-    'ballistic::__construct' => [3],
+    'movementorder::__construct' => [6, 7], // batch 38: typed by hand int|float|null (every call site's kinds; the body casts)
+    'ballistic::__construct' => [3], // batch 38: typed by hand ?int (the one call site, TacGamedata.php:437)
     'baseship::dogethitsectionpos' => [0], // smoke batch 20: an AoE shot at a flight passes an OffsetCoordinate (Fighter::getArmourBase), never in the evidence; typed by hand
     'weaponloading::__construct' => [0], // smoke batch 19: getTurnsloaded() null in real games, never in the evidence; typed by hand (a strip leaves it untyped)
     'rammingattack::getterrainhexesat' => [2],
@@ -486,21 +486,32 @@ $declOf = fn(string $lc, string $mlc) => $decl["$lc::$mlc"] ?? null;
    (each with the union of its own subtree, so a child is never wider than its parent). */
 $retMemo = [];
 $inferred = []; // ids whose return type came from static inference (batch 23), not evidence
-$retPlan = function (string $id) use (&$retPlan, &$retMemo, &$inferred, $decl, $declOf, $classes, $children, $isTarget, $static) {
+$retWhy = []; // batch 38: id => why retPlan left it (ST_RET_WHY=<file> writes it)
+$rw = function (string $id, string $why) use (&$retWhy) { $retWhy[$id] ??= $why; return false; };
+$retPlan = function (string $id) use (&$retPlan, &$retMemo, &$inferred, &$retWhy, $rw, $decl, $declOf, $classes, $children, $isTarget, $static) {
     if (array_key_exists($id, $retMemo)) return $retMemo[$id] === false ? false : $retMemo[$id][0];
     $retMemo[$id] = false; // no cycles in a class tree, but be safe
     $d = $decl[$id];
     [$lc, $mlc] = explode('::', $id);
     if ($d['node']->returnType !== null || in_array($mlc, ['__construct', '__destruct', '__clone'], true) || stSkipped($lc, $mlc, null)
-        || !$isTarget($d['file']) || $d['abstract'] || $d['iface'] || $d['external']) return false;
+        || !$isTarget($d['file']) || $d['abstract'] || $d['iface'] || $d['external'])
+        return $rw($id, $d['node']->returnType !== null ? 'typed' : (stSkipped($lc, $mlc, null) ? 'ST_SKIP' : ($d['abstract'] ? 'abstract' : ($d['iface'] ? 'interface' : ($d['external'] ? 'external parent' : 'ctor/not target')))));
     $kinds = []; $voids = 0; $n = 0;
     foreach ($children[$lc] ?? [] as $child) {
         // the nearest overrides below: walk down until a class declares it
         $stack = [$child];
         while ($stack) {
             $c = array_pop($stack);
-            if ($declOf($c, $mlc) !== null) {
-                if ($retPlan("$c::$mlc") === false) return false;
+            if (($cd = $declOf($c, $mlc)) !== null && $cd['node']->returnType !== null && !getenv('ST_NO_TYPED_BELOW')) {
+                // batch 38: an override already typed joins by its declared type (it and everything below it already
+                // return within it), so the parent takes the union of its own evidence and that type: never narrower
+                $tt = StAssign::typeText($cd['node']->returnType);
+                $tk = strtolower($tt) === 'void' ? [] : stTypeKinds($cd['node']->returnType);
+                if ($tk === null) return $rw($id, 'override below: typed ' . $tt);
+                $n++;
+                if (strtolower($tt) === 'void') $voids++; else $kinds += $tk;
+            } elseif ($cd !== null) {
+                if ($retPlan("$c::$mlc") === false) return $rw($id, 'override below: ' . preg_replace('/^override below: /', '', $retWhy["$c::$mlc"] ?? '?'));
                 [$t, $k] = $retMemo["$c::$mlc"];
                 $n++;
                 if ($t === 'void') $voids++; else $kinds += $k;
@@ -510,33 +521,46 @@ $retPlan = function (string $id) use (&$retPlan, &$retMemo, &$inferred, $decl, $
         }
     }
     if ($d['void']) {
-        if ($voids !== $n) return false;
+        if ($voids !== $n) return $rw($id, 'void here, value below');
         $retMemo[$id] = ['void', []];
         return 'void';
     }
-    if ($voids || !$d['retOk']) return false;
+    if ($voids) return $rw($id, 'value here, void below');
+    if (!$d['retOk']) return $rw($id, 'body may end without a value');
     if ($d['ev'] === null && !getenv('ST_NO_INFER')) { // never ran (batch 23): typed only when every return is statically certain
         foreach (stOwnReturns($d['node']) as $r) {
             $x = $static->certainKinds($r->expr, [$lc, $d['node']]);
-            if ($x === null) return false;
+            if ($x === null) return $rw($id, 'never ran, uncertain return: ' . stRetShape($r->expr));
             $kinds += $x;
         }
         $type = typeFor($classes, $kinds);
-        if ($type === null) return false;
+        if ($type === null) return $rw($id, 'never ran, too many kinds');
         $inferred[$id] = $type;
         $retMemo[$id] = [$type, $kinds];
         return $type;
     }
-    if (empty($d['ev']['return'])) return false;
+    if (empty($d['ev']['return'])) return $rw($id, 'ran, no return observed');
     foreach ($d['ev']['return'] as $k => $c) $kinds[$k] = 1;
     foreach (stOwnReturns($d['node']) as $r) { // returns on paths the tests did not take (return null; return -array_sum(..); ...)
         foreach (exprKinds($r->expr) as $lk) $kinds[$lk] = 1;
     }
     $type = typeFor($classes, $kinds);
-    if ($type === null) return false;
+    if ($type === null) return $rw($id, 'ran, kinds not expressible');
     $retMemo[$id] = [$type, $kinds];
     return $type;
 };
+/** Shape of a return expression (ST_RET_WHY buckets). */
+function stRetShape(?Expr $e): string
+{
+    if ($e instanceof Expr\MethodCall || $e instanceof Expr\NullsafeMethodCall) return ($e->var instanceof Expr\Variable && $e->var->name === 'this') ? 'call $this->m()' : 'call $x->m()';
+    if ($e instanceof Expr\StaticCall) return 'static call';
+    if ($e instanceof Expr\FuncCall) return 'function call';
+    if ($e instanceof Expr\PropertyFetch || $e instanceof Expr\NullsafePropertyFetch) return ($e->var instanceof Expr\Variable && $e->var->name === 'this') ? 'property $this->p' : 'property $x->p';
+    if ($e instanceof Expr\Variable) return 'local / param';
+    if ($e instanceof Expr\ArrayDimFetch) return 'array read';
+    return $e === null ? 'none' : (new \ReflectionClass($e))->getShortName();
+}
+
 
 /** Kinds of a native type's members (for a typed ancestor's parameter); null when typeFor cannot express it. */
 function stTypeKinds(Node|string $t): ?array
@@ -794,6 +818,16 @@ foreach ($edits as $file => $e) {
     if (!$dry) file_put_contents($file, $new);
 }
 if ($reportFile) file_put_contents($reportFile, implode("\n", $report) . "\n");
+if ($wf = getenv('ST_RET_WHY')) { // batch 38: why each untyped return in the targets is left (one line per declaration)
+    $out = [];
+    foreach ($decl as $id => $d) {
+        [, $mlc] = explode('::', $id);
+        if ($d['node']->returnType !== null || in_array($mlc, $noReturnType, true) || !$isTarget($d['file'])) continue;
+        if ($retPlan($id) !== false) { $out[] = "$id\tplanned"; continue; }
+        $out[] = "$id\t" . ($retWhy[$id] ?? '?');
+    }
+    file_put_contents($wf, implode("\n", $out) . "\n");
+}
 if ($bf = getenv('ST_BLOCKERS')) { // the blocker report: what keeps untyped property families untyped
     $byCause = []; $bySite = []; $siteCause = []; $declOf = [];
     foreach ($blockers as $fam => $list) {

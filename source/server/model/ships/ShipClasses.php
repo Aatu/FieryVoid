@@ -3632,7 +3632,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function isDisabled(){
+    public function isDisabled(): bool{
         if ($this->isPowerless())
             return true;
 
@@ -3981,7 +3981,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 
 
     /*outer locations of unit and their arcs, used for assigning incoming fire*/
-    public function getLocations(){
+    public function getLocations(): array{
         $locs = array();
         $locs[] = array("loc" => 1, "min" => 330, "max" => 30, "profile" => $this->forwardDefense);
         $locs[] = array("loc" => 4, "min" => 30, "max" => 150, "profile" => $this->sideDefense);
@@ -5309,7 +5309,7 @@ class SmallStarBaseFourSections extends BaseShip{ //just change arcs of sections
         $this->addSystem($system, 42);
     }
 
-    public function getLocations(){
+    public function getLocations(): array{
         $locs = array();
 
         $locs[] = array("loc" => 1, "min" => 270, "max" => 90, "profile" => $this->forwardDefense);

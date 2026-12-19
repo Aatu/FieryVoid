@@ -1852,7 +1852,7 @@ class AmmoMissileRackS extends Weapon{
 	  Written as a filter-and-delegate rather than a copy of the parent's body so it cannot drift
 	  from it, and short-circuits on the count comparison for every launcher with nothing in flight
 	  (i.e. all of them, in almost every game).*/
-	public function firedOnTurn(int|float|null $turn): bool
+	public function firedOnTurn(int|float|null $turn): int|float|bool
 	{
 		$allOrders = $this->fireOrders;
 		$realOrders = array();

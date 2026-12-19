@@ -682,7 +682,7 @@ class Weapon extends ShipSystem
         return $this->raking;
     }
 
-    public function getAvgDamage()
+    public function getAvgDamage(): int|float
     {
         $min = $this->minDamage;
         $max = $this->maxDamage;
@@ -838,7 +838,7 @@ class Weapon extends ShipSystem
         $this->changeFiringMode($this->firingMode);
     } //endof function effectCriticals
 
-    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata)
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
     {
         parent::criticalPhaseEffects($ship, $gamedata);
         //Deliberately OUTSIDE the parent's isDestroyed() early return: the turret mount was hit even
@@ -915,7 +915,7 @@ class Weapon extends ShipSystem
         }
     }
 
-    public function getNormalLoad()
+    public function getNormalLoad(): int|float|null
     {
         if ($this->normalload == 0) {
             return $this->getLoadingTime();
@@ -966,7 +966,7 @@ class Weapon extends ShipSystem
     }//endof  getInterceptionMod
 
 
-    public function firedOnTurn(int|float|null $turn)
+    public function firedOnTurn(int|float|null $turn): int|float|bool
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -1753,7 +1753,7 @@ public function getFullStartLoading(): WeaponLoading
     }
 
     /*Marcin Sawicki: is there a chance that defender has choice of target section? */
-    public function isTargetAmbiguous(TacGamedata $gamedata, FireOrder $fireOrder)
+    public function isTargetAmbiguous(TacGamedata $gamedata, FireOrder $fireOrder): bool
     {
         if ($fireOrder->calledid != -1) return false; //no choice for called shot
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -2588,7 +2588,7 @@ public function getFullStartLoading(): WeaponLoading
     */
 
 
-    public function getInterceptRating(int|float|null $turn)
+    public function getInterceptRating(int|float|null $turn): int|float
     {
         return $this->intercept;
     }
@@ -2628,7 +2628,7 @@ public function getFullStartLoading(): WeaponLoading
 	
 	
     /*Marcin Sawicki - October 2017 - new version of firing procedure - assuming all data is already prepared*/
-    public function fire(TacGamedata $gamedata, FireOrder $fireOrder)
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
         $target = $gamedata->getShipById($fireOrder->targetid);
@@ -2806,13 +2806,13 @@ public function getFullStartLoading(): WeaponLoading
 
     } //endof fire
 
-    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata)
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void
     {
         $damage = $this->getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder);        
         $this->damage($target, $shooter, $fireOrder, $gamedata, $damage);
     }
 
-    protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null)
+    protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null): ?ShipSystem
     {
         /*Location only relevant for Flash damage, which overkills to a new roll on hit table rather than to Structure*/
         /*$damageWasDealt=true indicates this is actual overkill, instead of just passing through previously destroyed system that nevertheless was chosen as target*/
@@ -3577,7 +3577,7 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*weapons with special effects affecting damage done to system will redefine this - if effect should happen just before actual damage dealing*/
-    protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder)
+    protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null
     {
         return $damage;
     }
@@ -3590,7 +3590,7 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*allow limited ammo */
-	public function setAmmo(int $firingMode, int $amount){
+	public function setAmmo(int $firingMode, int $amount): void{
 		if (isset($this->ammunition)){
 			$this->ammunition = $amount;
 		}
@@ -3604,7 +3604,7 @@ full Advanced Armor effects (by rules) for reference:
 	 * value EXCLUDES the EXT_AMMO bonus because setEnhancementsShip re-adds it
 	 * on every load, exactly as fire() persists it. No carrier ammo cost in
 	 * this first pass (matter-weapon rounds are free to replace). */
-	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){
+	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
 		if ((int)$this->reloadable <= 0) return;
 		if (!isset($this->ammunition)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;
@@ -3627,7 +3627,7 @@ full Advanced Armor effects (by rules) for reference:
 	}
 
 
-        public function isInDistanceRange(BaseShip $shooter, BaseShip $target, FireOrder $fireOrder)
+        public function isInDistanceRange(BaseShip $shooter, BaseShip $target, FireOrder $fireOrder): bool
         {
 			if(!$this->ballistic) return true; //non-ballistic weapons don't risk target moving out of range
             $distanceRange = max($this->range, $this->distanceRange); //just in case distanceRange is not filled! Then it's assumed to be the same as launch range
@@ -3757,7 +3757,7 @@ full Advanced Armor effects (by rules) for reference:
 	}
 
     //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-    public function getsustainedSystemsHit()
+    public function getsustainedSystemsHit(): ?array
     {
         return null;    
     }     

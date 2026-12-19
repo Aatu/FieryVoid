@@ -539,9 +539,9 @@ public function setParentFighter(ShipSystem $fighter): void {
      * (gated on $reloadable). $carrier/$hangar give the rearm context for
      * future rules (e.g. carrier-owned replacement ammo).
      */
-    public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata){ }
+    public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{ }
 	
-	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata){
+	public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 	    	    
 	    if ($this->isDestroyed()){ // no point if the system is actually destroyed already - but a Sabotage party aboard it has to go somewhere
 	    	$this->sabotageTargetsLost($ship, $gamedata);
@@ -1229,7 +1229,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	/*generates individual notes (if necessary)
 	base version is empty, to be redefined by systems as necessary
 	*/
-	public function generateIndividualNotes(TacGamedata $gamedata, ?DBManager $dbManager){	}
+	public function generateIndividualNotes(TacGamedata $gamedata, ?DBManager $dbManager): void{	}
 
 	/* A per-system DECLARATION made in the Fire phase, persisted so the advance can read it back.
 	   Called from FireGamePhase::process, for the submitting player's own ships only, immediately
@@ -1247,14 +1247,14 @@ public function setParentFighter(ShipSystem $fighter): void {
 	   ⚠️ The system this runs on is a POST-SIDE rebuild - no enhancements, no loaded notes
 	   (arch_post_side_ship_reconstruction). Write what the client asked for; judge it on the real
 	   ship when the note is read back. */
-	public function saveFirePhaseDeclaration(TacGamedata $gamedata, DBManager $dbManager){	}
+	public function saveFirePhaseDeclaration(TacGamedata $gamedata, DBManager $dbManager): void{	}
 	
 	public function addIndividualNote(IndividualNote $noteObject): void{
 		$this->individualNotes[] = $noteObject;
 	}
 	
 	/*act on notes just loaded - to be redefined by systems as necessary*/
-	public function onIndividualNotesLoaded(TacGamedata $gamedata){
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		$this->individualNotes = array();//delete notes, after reaction on their load they serve no further purpose
 	}
 		public function getIndividualNotes(): array{
@@ -1303,7 +1303,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		will have their special before firing logic here (like creating additional fire orders!)
 		In future, other systems may have similar needs
 	*/
-    public function beforePreFiringOrderResolution(TacGamedata $gamedata)
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void
     {
     }	
 
@@ -1311,7 +1311,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 		will have their special before firing logic here (like creating additional fire orders!)
 		In future, other systems may have similar needs
 	*/
-    public function beforeFiringOrderResolution(TacGamedata $gamedata)
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void
     {
     }
 	
@@ -1523,7 +1523,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 // add GTS
 	//Standard procedure for repairing a critical, called from selfRepair system.
-    public function repairCritical(Critical $critDmg, int|float|null $turn){
+    public function repairCritical(Critical $critDmg, int|float|null $turn): void{
         $critDmg->turnend = $turn;//actual repair 😉
         $critDmg->forceModify = true; //actually save the repair...
         $critDmg->updated = true; //actually save the repair cd!...
@@ -1593,7 +1593,7 @@ public function setParentFighter(ShipSystem $fighter): void {
     }
     
     
-    public function effectCriticals(){ 
+    public function effectCriticals(): void{ 
         $percentageMod = 0;
         foreach ($this->criticals as $crit){
             $this->outputMod += $crit->outputMod;
@@ -1756,7 +1756,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
     }
     
-    public function isOverloadingOnTurn(int|float|null $turn = null){
+    public function isOverloadingOnTurn(int|float|null $turn = null): bool{
         if ($turn === null)
             $turn = TacGamedata::$currentTurn;
         
@@ -1773,15 +1773,15 @@ public function setParentFighter(ShipSystem $fighter): void {
     
     }
     
-    public function onAdvancingGamedata(BaseShip $ship, TacGamedata $gamedata)
+    public function onAdvancingGamedata(BaseShip $ship, TacGamedata $gamedata): void
     {
     }
     
-    public function setSystemData(string $data, int $subsystem)
+    public function setSystemData(string $data, int $subsystem): void
     {
     }
     
-    public function setInitialSystemData(?BaseShip $ship)
+    public function setInitialSystemData(?BaseShip $ship): void
     {
     }
 	
