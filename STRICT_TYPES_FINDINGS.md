@@ -1916,3 +1916,13 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Test: tests/server/endpoints/osatturn.php (run by the endpoint suite; self-contained, as base.sh runs the suite on the
   pre-typing tree, which has no scenarios): a CPU mover turns a GOD Heavy Satellite (Alpha) right and left and the
   posted row is checked; the old code posts 0 and [null] and fails it. Same fix on aava-php-base-casts (fe59eef4a).
+
+## Fix: a cloaked ship's Trek shield doProtect (2026-12-20)
+- TrekShieldProjection::doProtect and TrekShieldProjectionKelly::doProtect returned 0 (an int) when the ship is cloaked;
+  ShipSystem's damage code reads the answer as ['dmg'] / ['armor'], so it would have warned (an exception on this
+  server) and lost the damage. Unreachable in play: doesProtectFromDamage gives 0 when cloaked, and
+  getSystemProtectingFromDamage skips a protector worth less than 1, so a cloaked projection is never chosen. Now both
+  return damage and armour unchanged (no protection), in the shape the caller reads. doesProtectFromDamage keeps its 0.
+- Test: tests/server/endpoints/cloakedshield.php (run by the endpoint suite): a cloaked Vulcan Shran and a Kelly
+  Constitution, each projection's doProtect on 10 damage / 2 armour gives exactly that back; the old code returns 0 for
+  both. Same fix on aava-php-base-casts (e336056ed). No snapshot changed.

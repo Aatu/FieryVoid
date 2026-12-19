@@ -1241,9 +1241,8 @@ public bool $canOffLine = true;
 	public function doProtect(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float|null $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
-		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
-
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
+		if($ship->isCloaked) return $returnValues; //shield is not active when cloaked    GTS - damage and armour as they came (was 0: the caller reads ['dmg'] / ['armor'])
 		$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 		$damageAbsorbed=0;
 
@@ -3862,9 +3861,8 @@ public ?string $name = "TrekShieldProjection";
 	public function doProtect(?TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, ?BaseShip $shooter, ShipSystem $weapon, ?ShipSystem $systemProtected, int|float|null $effectiveDamage,int|float $effectiveArmor): int|array{ //hook for actual effect of protection - return modified values of damage and armor that should be used in further calculations
 
 		$ship = $this->getUnit(); //GTS
-		if($ship->isCloaked) return 0; //shield is not active when cloaked    GTS
-
 		$returnValues=array('dmg'=>$effectiveDamage, 'armor'=>$effectiveArmor);
+		if($ship->isCloaked) return $returnValues; //shield is not active when cloaked    GTS - damage and armour as they came (was 0: the caller reads ['dmg'] / ['armor'])
 		$damageToAbsorb=$effectiveDamage; //shield works BEFORE armor
 		$damageAbsorbed=0;
 		

@@ -207,6 +207,12 @@ $ot = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/osattur
 if (!is_array($ot)) fail('osatturn.php gave no JSON');
 else foreach ($ot as $problem) fail($problem);
 
+/* A cloaked ship's Trek shield projection: doProtect answers in the shape the damage code reads (cloakedshield.php). */
+$count++;
+$cs = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/cloakedshield.php') . ' 2>&1'), true);
+if (!is_array($cs)) fail('cloakedshield.php gave no JSON');
+else foreach ($cs as $problem) fail($problem);
+
 /* Game B: player1 against a CPU slot - buy, auto-compose the CPU fleet, then whole turns through gamedata.php. */
 $gb = createGame($p1, 'EP cpu ' . date('His'), true);
 $turnsWanted = (int)(getenv('FV_EP_TURNS') ?: 2);
