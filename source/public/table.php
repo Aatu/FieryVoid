@@ -2,11 +2,9 @@
 
 
 $db = 'B5CGM';
-$user='aatu';
-$pw='Kiiski';
+$user = ''; // credentials removed: set them before running this one-off page
+$pw = '';
 
-//$user='root';
-//$pw='';
 
 
 mysql_connect($database_host ?? "localhost", $user, $pw) or die(mysql_error());
