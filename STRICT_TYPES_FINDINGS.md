@@ -1808,3 +1808,12 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Tests: the firing suite's vs-flight runs of the three weapons now record their damage instead of an error (the
   claw's dropped out of that run, as it no longer allows fighters); new scenario claw-at-flight-refused. Same fixes on
   aava-php-base-casts (c72f20762); every suite matches there.
+
+## Bug fix: Nexus microsats' ramming attack had no id (2026-12-19)
+- BrixadiiGunSat, DalithornMicrosat and DalithornMicrosat (Refit) added each craft's RammingAttack after
+  `addSystem($fighter)`, which is where a craft's systems get their ids, so the ram's id stayed null and
+  `stripForJson` threw ("enhancementOptions" on null): a game with one of these flights could not be sent to the
+  client. Every other fighter (a scan of all ship files: only these three differed) adds it first; these now do too.
+- No saved game can hold these craft (they never serialized), so the renumbering breaks nothing.
+- Tests: the gamedata suite had stored the throw as the three classes' expected error; it now records their game JSON.
+  The classes snapshots gain the ram's ID. Same fix on aava-php-base-casts (8f9be2a3e).
