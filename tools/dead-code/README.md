@@ -8,7 +8,9 @@ dead-code.json (same data, for tooling).
     # 1. runtime evidence: the four suites, static ship generation, ai-driver (tools/strict-types/collect.sh)
     FV_WORK=/tmp/fvdead sh tools/strict-types/collect.sh /tmp/fvdead/types.json
     # 2. optional: smoke games on the instrumented copy (needs source/public/static/json, e.g. copied from /tmp/fvdead/root/static/json)
-    FV_SNAPSHOT_ROOT=/tmp/fvdead/root FV_TYPEREC_OUT=/tmp/fvdead/smokeout \
+    # FV_TYPEREC_HOLD caps the objects the recorder holds: without it every game reloaded on a poll stays in memory
+    # (~5 GB a game) and parallel jobs are OOM-killed (exit 137, no evidence dump)
+    FV_SNAPSHOT_ROOT=/tmp/fvdead/root FV_TYPEREC_OUT=/tmp/fvdead/smokeout FV_TYPEREC_HOLD=20000 \
         sh -c 'seq 0 17 | xargs -P 6 -I{} php -d apc.enable_cli=1 -d memory_limit=-1 tools/strict-types/smoke.php game {} /tmp/fvdead/smoke dead'
     php tools/strict-types/merge.php /tmp/fvdead/smokeout /tmp/fvdead/smoke-types.json
     # 3. the scan (~45 s)

@@ -12,6 +12,14 @@ final class TypeRec
     /** @var array<string, bool> classes not to hold (they have a destructor) */
     public static array $noHold = ['DBManager' => true];
     public static bool $registered = false;
+    /** Held-object cap (env FV_TYPEREC_HOLD, 0 = none): past it the held objects' property kinds are folded in now and
+        they are let go. Long runs (smoke games reload the whole game on every poll) otherwise hold every object ever
+        loaded: game 0 peaked at 5.3 GB RSS instead of 150 MB and parallel jobs were OOM-killed (exit 137). */
+    private static ?int $hold = null;
+    /** @var array<string, array<string,int>> property kinds folded in so far */
+    private static array $props = [];
+    /** @var array<string, array<string,int>> */
+    private static array $pel = [];
 
     public static function t(mixed $v): string
     {
@@ -78,7 +86,11 @@ final class TypeRec
         }
         if ($self !== null) {
             $id = spl_object_id($self);
-            if (!isset(self::$objs[$id]) && !isset(self::$noHold[get_class($self)])) self::$objs[$id] = $self;
+            if (!isset(self::$objs[$id]) && !isset(self::$noHold[get_class($self)])) {
+                self::$objs[$id] = $self;
+                self::$hold ??= (int)(getenv('FV_TYPEREC_HOLD') ?: 0);
+                if (self::$hold > 0 && count(self::$objs) >= self::$hold) self::fold(intdiv(self::$hold, 2));
+            }
         }
     }
 
@@ -123,20 +135,29 @@ final class TypeRec
         return $v;
     }
 
-    public static function dump(): void
+    /** Property kinds of the held objects (their values now) into $props / $pel; the objects are let go. With $n, only
+        the $n held longest: the newest may still be in their constructor (untyped properties still null). */
+    private static function fold(?int $n = null): void
     {
-        $props = []; $pel = [];
-        foreach (self::$objs as $o) {
+        $objs = $n === null ? self::$objs : array_slice(self::$objs, 0, $n, true);
+        foreach ($objs as $o) {
             $ro = new ReflectionObject($o);
             foreach ($ro->getProperties() as $p) {
                 if ($p->isStatic() || !$p->isDefault()) continue;
                 if (!$p->isInitialized($o)) continue;
                 $key = $p->getDeclaringClass()->getName() . '::$' . $p->getName();
                 $t = self::t($p->getValue($o));
-                $props[$key][$t] = ($props[$key][$t] ?? 0) + 1;
-                if ($t === 'array') foreach (self::el($p->getValue($o)) as $k => $_) $pel[$key][$k] = 1;
+                self::$props[$key][$t] = (self::$props[$key][$t] ?? 0) + 1;
+                if ($t === 'array') foreach (self::el($p->getValue($o)) as $k => $_) self::$pel[$key][$k] = 1;
             }
         }
+        self::$objs = $n === null ? [] : array_slice(self::$objs, $n, null, true);
+    }
+
+    public static function dump(): void
+    {
+        self::fold();
+        $props = self::$props; $pel = self::$pel;
         $dir = getenv('FV_TYPEREC_OUT') ?: '/tmp/fvtypes/out';
         if (!is_dir($dir)) @mkdir($dir, 0777, true);
         @file_put_contents($dir . '/' . getmypid() . '-' . bin2hex(random_bytes(4)) . '.json',

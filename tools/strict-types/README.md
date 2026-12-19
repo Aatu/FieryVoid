@@ -16,7 +16,9 @@ every function and method calls `TypeRec::a()` on entry with its parameters, and
 `TypeRec::r()`. Edits are on the same line, so line numbers are kept. Every native type the conversion has written so far (not in
 `base/`) is removed from the copy, so the evidence is the callers' raw values, not values coerced by earlier types, and a
 wrong type does not stop the run. Objects a method ran on are held to the end
-of the process and their declared properties are read then. The four snapshot suites (run.php, classes.php, firing.php, gamedata.php) and
+of the process and their declared properties are read then (with `FV_TYPEREC_HOLD=<n>`, the oldest half are read and let go
+whenever <n> are held: needed for smoke games, which reload the whole game on every poll and otherwise reach ~5 GB each and
+are OOM-killed in parallel; collect.sh runs without it). The four snapshot suites (run.php, classes.php, firing.php, gamedata.php) and
 the static ship generation (every class with the enhancement offer lists on) run against the copy and must stay green.
 `merge.php` sums the per-process dumps into types.json: per `Class::method` the call count, the kinds seen per
 parameter and returned; per `Class::$prop` the kinds seen. Kinds: int, float, string, numstr (numeric string),
