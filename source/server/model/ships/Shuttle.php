@@ -64,7 +64,7 @@ class Shuttle extends FighterFlight
      * this switch pick the right files.
      * You cna overwrite in shuttle class if you want to have a bespoke image, see CargoShuttle.
      */
-    public function getImage()
+    public function getImage(): ?array
     {
         switch ($this->faction) {
             case 'Abbai Matriarchate':  
@@ -131,7 +131,7 @@ class Shuttle extends FighterFlight
             default: //Also used by EA, Hurr etc.
                 return array('img/ships/shuttle.png', 'img/ships/shuttle_large.png');
         }
-    }
+    return null; }
 
     public function populate(): void
     {

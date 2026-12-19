@@ -2322,7 +2322,7 @@ class CloakingDevice extends ShipSystem implements SpecialAbility{
 		}
 
 
-		private function isDetected(?BaseShip $ship, $gameData) {
+		private function isDetected(?BaseShip $ship, $gameData): array {
 
 			// Check all enemy ships to see if any can detect this ship at end of turn
 			//$blockedHexes = $gameData->getBlockedHexes(); //Just do this once outside loop

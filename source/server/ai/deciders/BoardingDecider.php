@@ -344,7 +344,7 @@ class BoardingDecider
 
     /* Why $unit may not attach to $target at raw location $location once this turn's claims are counted (the server's limits -
        BoardingRules::blockedReason - with the other claimants standing where they claim), or null. */
-    public static function blocked(AIView $view, BaseShip $unit, BaseShip $target, ?int $location)
+    public static function blocked(AIView $view, BaseShip $unit, BaseShip $target, ?int $location): ?string
     {
         $saved = $target->hasAttached;
         try {
@@ -356,7 +356,7 @@ class BoardingDecider
         } finally {
             $target->hasAttached = $saved;
         }
-    }
+    return null; }
 
     /* The claims a new gamedata shows: the bot's boarding orders filed this turn (an earlier slice), and its units with marines that have
        moved this turn into a quarry's hex, unattached (the most valuable quarry there). */

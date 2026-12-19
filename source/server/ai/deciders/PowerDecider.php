@@ -1046,7 +1046,7 @@ class PowerDecider
         } finally {
             array_pop($ship->movement);
         }
-    }
+    return null; }
 
     /* Is this a ship whose balance the port below answers for? $ownBoosts (stage T7, interceptors()): every boost row of the turn is
        taken as the bot's own. Without it a row the bot wrote itself this turn (self::$own - sparkFields(), boost()) still never counts

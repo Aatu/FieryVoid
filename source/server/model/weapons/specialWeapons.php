@@ -3097,7 +3097,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	/* A DustCollision from the Dust Zone has no shooter in any real hex - its unit is parked off the map - so
 	   what a hit would normally read from the shooter's position is read from the order's brg:B instead: a
 	   point in that direction of motion, as seen from the unit struck now. Null for any other order. */
-	private function getDustZoneSourcePos(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder){
+	private function getDustZoneSourcePos(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder): ?array{
 		if (!($shooter instanceof DustZone)) return null;
 		if (!preg_match('/brg:(\d+)/', (string)$fireOrder->notes, $m)) return null;
 
@@ -3259,7 +3259,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 	}
 
 
-	private function getCollisionLocation(int|float $relativeBearing, ?BaseShip $target) {
+	private function getCollisionLocation(int|float $relativeBearing, ?BaseShip $target): int {
 		foreach ($target->getLocations() as $location) {
 			$min = $location["min"];
 			$max = $location["max"];
@@ -3321,7 +3321,7 @@ $newFireOrder->notes = "loc:" . ($orderLocation ?: 1);
 
 
 	//For TerrainCrash return damage: compute hit location on the TERRAIN (not the colliding ship) based on bearing from terrain centre to the ship's incoming hex, in the terrain's frame of reference.
-	private function getTerrainReturnHitLocation($terrain, $ship, $gamedata){
+	private function getTerrainReturnHitLocation($terrain, $ship, $gamedata): int{
 		$terrainPosition = $terrain->getHexPos();
 		$terrainMove = $terrain->getLastMovement();
 		$terrainFacing = $terrainMove ? $terrainMove->getFacingAngle() : 0;
@@ -9023,7 +9023,7 @@ class PulsarMine extends Weapon{
     	
 	} //endof beforeFiringOrderResolution
 
-	private function getTempBearing(?OffsetCoordinate $shipPosition, ?OffsetCoordinate $targetPostion, $currFacing){
+	private function getTempBearing(?OffsetCoordinate $shipPosition, ?OffsetCoordinate $targetPostion, $currFacing): int|float{
 		$relativeBearing = null;
 		
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
@@ -9403,7 +9403,7 @@ class Marines extends Weapon implements SpecialAbility{
 	   shipSizeClass 3, so the old `shipSizeClass > 3 => 12` branch never fired - size class 4
 	   was never implemented - and they silently landed in the capital branch. Gating on the
 	   Enormous/base flags is what that branch was reaching for. */
-	public static function getHullPodCap(BaseShip $target){
+	public static function getHullPodCap(BaseShip $target): int{
 		if ($target->base || $target->Enormous) return 12;
 		if ($target->shipSizeClass >= 3) return 8;   //capital
 		if ($target->shipSizeClass == 2) return 4;   //HCV
@@ -12577,7 +12577,7 @@ class AsteroidSalvo extends AoE {
 
     //Spawn terrain at a specific hex, respecting stacking rules.
     //asteroid > meteoroid > dust (higher tier never replaced by lower)
-    private function spawnTerrainAtHex(TacGamedata $gamedata, BaseShip $shooter, OffsetCoordinate $hex, string $type, FireOrder $fireOrder) {
+    private function spawnTerrainAtHex(TacGamedata $gamedata, BaseShip $shooter, OffsetCoordinate $hex, string $type, FireOrder $fireOrder): bool {
         //Check existing terrain
         $existingShips = $gamedata->getShipsInDistance($hex, 0);
         $hasAsteroid = false;
@@ -14287,7 +14287,7 @@ class SensorChargeTransceiver extends Weapon {
         return $best;
     }
 
-    protected static function isBetterTarget($candidate, $incumbent){
+    protected static function isBetterTarget($candidate, $incumbent): bool{
         $candidateSmall = ($candidate instanceof FighterFlight) || $candidate->mine;
         $incumbentSmall = ($incumbent instanceof FighterFlight) || $incumbent->mine;
         if ($candidateSmall != $incumbentSmall) return !$candidateSmall;

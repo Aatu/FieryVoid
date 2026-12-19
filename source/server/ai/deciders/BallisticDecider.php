@@ -62,7 +62,7 @@ class BallisticDecider
        calculateHitBase: "ballistics always affected by jinking"). Every launch at a flight is priced with the flight jinking
        BALLISTIC_FLIGHT_JINK of what it can (its jinking limit, within its free thrust): a 'jink' row stood on it for the plan. Until
        then a launch at a flight was priced as if it would not jink at all. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): ?array
     {
         $jinked = array();
         if ($view->ballistics) {
@@ -81,7 +81,7 @@ class BallisticDecider
         } finally {
             foreach ($jinked as $enemy) array_pop($enemy->movement);
         }
-    }
+    return null; }
 
     private static function planJinked(AIView $view): array
     {

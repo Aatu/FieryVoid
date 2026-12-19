@@ -246,7 +246,7 @@ class FighterMissions
 	/* The shooter's offensive bonus for this shot, BEFORE the tmpsensordown / Detect Mines deductions (D5). "Ship" = any
 	   unit that is not a flight. Asked behind TacGamedata::$fighterMissionsPresent from Weapon::calculateHitBase.
 	   ⚠️ MIRROR PAIR with fighterMissions.adjustOffensiveBonus, in weaponManager.computeOEW. */
-	public static function adjustOffensiveBonus(BaseShip $shooter, BaseShip $target, ShipSystem $weapon, int|float|string|null $turn, int|float $ob){
+	public static function adjustOffensiveBonus(BaseShip $shooter, BaseShip $target, ShipSystem $weapon, int|float|string|null $turn, int|float $ob): int|float{
 		$state = self::missionOn($shooter, $turn);
 		$atFlight = ($target instanceof FighterFlight);
 		switch ($state['m']){

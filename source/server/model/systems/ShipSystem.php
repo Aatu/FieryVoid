@@ -481,7 +481,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	when this system is the target of a called shot - Kirishiac Orbitals are "targeted as if
 	they were fighters". Consumed in Weapon hit chance calculation and client
 	weaponManager.computeFireControl.*/
-	public function getFireControlIndexOverride(){
+	public function getFireControlIndexOverride(): ?int{
 		return null;
 	}
 
@@ -490,7 +490,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 	Kirishiac Orbitals are "targeted as if they were fighters" (standard 8, Light 7, Heavy 10).
 	Consumed in Weapon::calculateHitBase and client weaponManager (calculateHitChange /
 	computeShotModifiers, via the targetProfile JSON field).*/
-	public function getTargetProfileOverride(){
+	public function getTargetProfileOverride(): ?int{
 		return null;
 	}
 
@@ -1280,12 +1280,12 @@ public function setParentFighter(ShipSystem $fighter): void {
 		return $this->structureSystem;
     }
 
-    public function getSpecialAbilityList(array $list)
+    public function getSpecialAbilityList(array $list): ?array
     {
         if ($this instanceof SpecialAbility)
         {
             if ($this->isDestroyed() || $this->isOfflineOnTurn())
-                return;
+                return null;
 
             foreach ($this->specialAbilities as $effect)
             {

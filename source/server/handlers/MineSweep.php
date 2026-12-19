@@ -239,7 +239,7 @@ class MineSweep
        unit id. Never throws - a database without the table (db/mineSweep.sql not applied yet) has
        nothing to verify, and must not cost anyone their commit. Nothing at all with the switch off:
        a hex swept before it was flipped binds no one. */
-    public static function getFinalHexesForCommit(DBManager $dbManager, ?int $gameid, int|float|null $turn){
+    public static function getFinalHexesForCommit(DBManager $dbManager, ?int $gameid, int|float|null $turn): ?array{
         if (!self::$liveSweeping) return array();
 
         try {
@@ -248,7 +248,7 @@ class MineSweep
             Debug::error($e);
             return array();
         }
-    }
+    return null; }
 
     /* Does the committed path begin with the unit's final hexes, in order? $final is the list the
        sweep stored ([[q, r], ...], start hex excluded), $start the unit's authoritative start hex. */

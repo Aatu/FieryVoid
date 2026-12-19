@@ -249,7 +249,7 @@ class Stealth extends ShipSystem implements SpecialAbility{
 	}	
 
 	//Callled from MovementPhaseStrategy->advance() at the end of movement round.				
-	public function isDetectedMovement(BaseShip $ship, TacGamedata $gameData) {
+	public function isDetectedMovement(BaseShip $ship, TacGamedata $gameData): bool {
 		// Check all enemy ships to see if any can detect this ship at end of turn
 		$blockedHexes = $gameData->blockedHexes; //Just do this once outside loop			
 		$pos = $ship->getHexPos(); //Just do this once outside loop		
@@ -811,7 +811,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 	}
 
 	//Runs at end of Initial Orers and Firing Phases.
-	private function isMineDetectedFire(BaseShip $mine, TacGamedata $gameData) {
+	private function isMineDetectedFire(BaseShip $mine, TacGamedata $gameData): bool {
 
 		// If the ship has fired this turn, it is revealed
 		foreach($mine->systems as $weapon){ //Check for weapon fire.
@@ -829,7 +829,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 
 	}
 	
-	public function markDetected($gameData, $mine): void {
+	public function markDetected(TacGamedata $gameData, $mine): void {
 
 			$enemyTeams = array();
 			$newindividualNotes = array();
@@ -856,7 +856,7 @@ class MineStealth extends ShipSystem implements SpecialAbility{
 			}												
 	}				
 
-	public function markRevealed($gameData, $mine): void {
+	public function markRevealed(?TacGamedata $gameData, ?BaseShip $mine): void {
 
 		$enemyTeams = array();
 		$newindividualNotes = array();
@@ -922,7 +922,7 @@ class Fighterimprsensors extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] = "Halves effectiveness of enemy Jammer (not that of advanced races)."; //not that of advanced races
 	}
     
-    public function getSpecialAbilityValue(?array $args)
+    public function getSpecialAbilityValue(?array $args): int
     {     
         return 1; //Improved Sensors just are       
     }     
@@ -946,7 +946,7 @@ class Fighteradvsensors extends ShipSystem implements SpecialAbility{
 		$this->data["Special"] .= "<br>All of the above work as usual if operated by advanced races."; 
 	}
     
-    public function getSpecialAbilityValue(?array $args)
+    public function getSpecialAbilityValue(?array $args): int
     {     
         return 1; //Improved Sensors just are       
     }     
@@ -2487,11 +2487,11 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	   and isElint() answer false for the turn, and SOEW, SDEW, BDEW, DIST, JAM, Detect Stealth, the x3
 	   stealth detection range and the jump-point opening bonus all follow it with no call-site changes.
 	   Same contract as the parent: nothing at all from a destroyed or offline array. */
-	public function getSpecialAbilityList(array $list){
+	public function getSpecialAbilityList(array $list): ?array{
 		if (!$this->isJealousElint() || $this->isElintOnTurn(TacGamedata::$currentTurn)) {
 			return parent::getSpecialAbilityList($list);
 		}
-		if ($this->isDestroyed() || $this->isOfflineOnTurn()) return;
+		if ($this->isDestroyed() || $this->isOfflineOnTurn()) return null;
 		foreach ($this->specialAbilities as $effect){
 			if ($effect === "ELINT") continue;
 			if (!isset($list[$effect])) $list[$effect] = $this->id;
@@ -12107,7 +12107,7 @@ class KirishiacOrbital extends ShipSystem{
 		if (count($mounted) > 1) $this->data["Special"] .= " The weapon band of the Orbital chart is shared: 1-3 the first, 4-6 the second.";
 	}
 
-	public function getTargetProfileOverride(){
+	public function getTargetProfileOverride(): int{
 		return $this->targetProfile; //flat profile replaces the ship's bearing profile on called shots (no called-shot penalty)
 	}
 
@@ -12115,7 +12115,7 @@ class KirishiacOrbital extends ShipSystem{
 			return $this->pairing;
 	}
 
-	public function getFireControlIndexOverride(){
+	public function getFireControlIndexOverride(): int{
 		return 0; // "targeted as if they were fighters" - use Fighter Fire Control index
 	}
 
@@ -12206,7 +12206,7 @@ class KirishiacHeavyOrbital extends KirishiacOrbital{
 		$this->displayName = 'Heavy Orbital ' . $pairing . '';
 	}
 
-	public function getFireControlIndexOverride(){
+	public function getFireControlIndexOverride(): int{
 		return 1; //Heavy Orbitals are targeted at MEDIUM ship Fire Control, not fighter FC
 	}
 
@@ -16045,7 +16045,7 @@ capacitor is completely emptied.
 		}
 	} //endof function generateIndividualNotes
 	
-	public function canDrawPower(int $powerNeeded){
+	public function canDrawPower(int $powerNeeded): bool{
 		if(($this->powerCurr - $this->powerReceivedFromBackEnd) >= $powerNeeded){
 			return true; //drawing such power is possible
 		}else{
@@ -18107,7 +18107,7 @@ class AmmoMagazine extends ShipSystem {
 	}
 
 	//Called when Interceptor missile is attempting to intercept, to check missiles are available.
-	public function canDrawInterceptor(string $modeName){
+	public function canDrawInterceptor(string $modeName): bool{
 		
 	    // Check if ammo count has a value of 1 or more after ammo used this turn deducted
 	    	if(($this->remainingAmmo > 0) && (($this->ammoCountArray[$modeName] - $this->interceptorUsed) >= 1)){    	

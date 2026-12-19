@@ -170,7 +170,7 @@ class Manager{
     
     }
     
-    public static function getGameLobbyData($userid, $targetGameId = false){
+    public static function getGameLobbyData($userid, $targetGameId = false): string|TacGamedata|null{
         try {
             self::initDBManager();
             
@@ -193,7 +193,7 @@ class Manager{
          for none - which the lobby's ISD ship filter is locked to (plan §4.4).
        Read on their own, not through TacGamedata: neither changes after creation, so the lobby needs
        them once per page load rather than on every poll, and game.php never needs them. */
-    public static function getGameScenario($gameid){
+    public static function getGameScenario($gameid): ?array{
         $none = array('scenario' => null, 'inServiceDate' => null);
         try {
             self::initDBManager();
@@ -208,7 +208,7 @@ class Manager{
             Debug::error($e);
             return $none; //the lobby falls back to the description, as for an old game, and no cutoff
         }
-    }
+    return null; }
 
     public static function getGameLobbyDataJSON($userid, $gameid){
         try {
@@ -283,7 +283,7 @@ class Manager{
                 "logid" => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
             ]);
         }
-    }
+    return null; }
 
     public static function getTacGames($userid){
         
@@ -387,10 +387,10 @@ class Manager{
         catch(exception $e) {
             throw $e;
         }
-    }
+    return null; }
     
     
-    public static function createGame(int $userid, string $data){
+    public static function createGame(int $userid, string $data): ?int{
         $data = json_decode($data, true);
 
         //var_export($data);
@@ -436,7 +436,7 @@ class Manager{
             throw $e;
         }
     
-    }
+    return null; }
     
     /* The submitted Scenario Description -> the JSON text stored in tac_game.scenario, or null
        when there is none (the Fleet Builder sends none). CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md
@@ -581,7 +581,7 @@ class Manager{
 
     //True, or false when the slot cannot be taken (DBManager::takeSlot: no such slot, the game has
     //left its lobby, or another player holds it).
-    public static function takeSlot(int $userid, int $gameid, int $slot){
+    public static function takeSlot(int $userid, int $gameid, int $slot): ?bool{
 
         try {
             self::initDBManager();
@@ -596,7 +596,7 @@ class Manager{
             throw $e;
         }
         
-    }
+    return null; }
     
     public static function getMapBackgrounds(): array{
         $handle = opendir("img/maps/");
@@ -660,7 +660,7 @@ class Manager{
             Debug::error($e);
             return null;
         }
-    }
+    return null; }
     
     public static function changePassword($username, $passwordold, $passwordnew) {
         try {
@@ -674,7 +674,7 @@ class Manager{
             return null;
         }
         
-    }
+    return null; }
     
     
     public static function authenticatePlayer($username, $password) {
@@ -689,7 +689,7 @@ class Manager{
             return false;
         }
 
-    }
+    return null; }
 
     // --- Discord turn notifications: profile.php backend ---
 
@@ -707,13 +707,13 @@ class Manager{
             Debug::error($e);
             return null;
         }
-    }
+    return null; }
 
     // Begin ownership verification: DM a one-time code to the entered Discord ID.
     // Binding only happens once that code is returned (verifyDiscordCode), so a
     // player can never claim a Discord ID they don't control.
     // Returns 'sent' | 'invalid' | 'cooldown' | 'dm_failed' | false.
-    public static function startDiscordVerification($playerid, $discordId) {
+    public static function startDiscordVerification($playerid, $discordId): string|bool|null {
         try {
             if (!class_exists('DiscordNotifier')) return false;
             $discordId = trim($discordId);
@@ -742,10 +742,10 @@ class Manager{
             Debug::error($e);
             return false;
         }
-    }
+    return null; }
 
     // Complete verification. Returns 'verified' | 'expired' | 'mismatch' | 'none' | false.
-    public static function verifyDiscordCode($playerid, $code) {
+    public static function verifyDiscordCode($playerid, $code): string|bool|null {
         try {
             self::initDBManager();
             $code = trim($code);
@@ -785,10 +785,10 @@ class Manager{
             Debug::error($e);
             return false;
         }
-    }
+    return null; }
 
     // Cancel a pending challenge (keeps any existing verified binding).
-    public static function cancelDiscordVerification($playerid) {
+    public static function cancelDiscordVerification($playerid): ?bool {
         try {
             self::initDBManager();
             self::$dbManager->clearPlayerDiscordVerification($playerid);
@@ -798,10 +798,10 @@ class Manager{
             Debug::error($e);
             return false;
         }
-    }
+    return null; }
 
     // Full opt-out: unlink the Discord account entirely.
-    public static function unlinkDiscord($playerid) {
+    public static function unlinkDiscord($playerid): ?bool {
         try {
             self::initDBManager();
             self::$dbManager->clearPlayerDiscord($playerid);
@@ -811,10 +811,10 @@ class Manager{
             Debug::error($e);
             return false;
         }
-    }
+    return null; }
 
     // Post-verification connectivity test. Returns 'dm', 'channel', or false.
-    public static function sendDiscordTestPing($playerid) {
+    public static function sendDiscordTestPing($playerid): string|bool|null {
         try {
             if (!class_exists('DiscordNotifier')) return false;   // autoload map not regenerated yet
             self::initDBManager();
@@ -826,9 +826,9 @@ class Manager{
             Debug::error($e);
             return false;
         }
-    }
+    return null; }
     
-    public static function getTacGamedata(?int $gameid, ?int $userid, int $turn, int $phase, int|array $activeship){
+    public static function getTacGamedata(?int $gameid, ?int $userid, int $turn, int $phase, int|array $activeship): string|TacGamedata|null{
     
 	    if (!is_numeric($gameid) || (!is_numeric($userid) &&  $userid !== null) || ($turn !== null && !is_numeric($turn)) || !is_numeric($phase) )
             return null;
@@ -872,7 +872,7 @@ class Manager{
                 "logid" => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
             ]);
         }
-    }
+    return null; }
     
     public static function updateAmmoInfo(?int $shipid, ?int $systemid, ?int $gameid, int|string|null $firingmode, int|float $ammoAmount, int|float|null $turn): void{		
 		//as there is no separate ammo tracks - assume always first mode is used for ammo tracking purposes
@@ -889,7 +889,7 @@ class Manager{
         }
     }
 
-    public static function getTacGamedataJSON(int $gameid, int $userid, int $turn, int $phase, array $activeship, bool $force = false){
+    public static function getTacGamedataJSON(int $gameid, int $userid, int $turn, int $phase, array $activeship, bool $force = false): ?string{
         
         try{
             // APCu Optimization: Inject Timestamp & Check JSON Cache
@@ -984,7 +984,7 @@ class Manager{
             ]);
         }
     
-    }
+    return null; }
 
     public static function getReplayGameData($userid, $gameid, $turn) {
         try{
@@ -1017,9 +1017,9 @@ class Manager{
                 "logid" => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
             ]);
         }
-    }
+    return null; }
        
-    public static function submitSavedFleet($name, $userid, $points, $isPublic, $ships) {
+    public static function submitSavedFleet($name, $userid, $points, $isPublic, $ships): string|bool|null {
         try {
             self::initDBManager();  
             $starttime = time();
@@ -1175,7 +1175,7 @@ class Manager{
                     "logid" => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
                 ]);
             }
-    }
+    return null; }
 
 
     public static function getSavedFleets($userid) {
@@ -1193,7 +1193,7 @@ class Manager{
             $logid = Debug::error($e);
             return [];
         }
-    }   
+    return null; }   
 
 
     /**
@@ -1570,7 +1570,7 @@ class Manager{
 
     /* Delete one of $userid's own saved fleets. Returns JSON: {listId, success: true}, or an error
        object when the id is not one of that player's fleets (nothing is deleted then). */
-    public static function deleteSavedFleet($id, $userid) {
+    public static function deleteSavedFleet($id, $userid): string|bool|null {
         try {
             if (!is_numeric($id) || !is_numeric($userid) || (int)$userid <= 0)
                 throw new Exception("Fleet ID missing");
@@ -1599,7 +1599,7 @@ class Manager{
                 'logid' => $logid
             ]);
         }
-    }
+    return null; }
 
     /* Toggle one of $userid's own saved fleets between shared and private. */
     public static function changeAvailabilityFleet($id, $userid): array {
@@ -1749,7 +1749,7 @@ class Manager{
     /* Store the player's draft for the current phase, overwriting any earlier one (D4).
        $orders is the draft as JSON TEXT, exactly as the client wrote it. Returns JSON:
        {"savedAt": <unix time>} or an error object. No touchGame - nobody else needs to know. */
-    public static function saveOrders($gameid, $userid, $turn, $phase, $orders) {
+    public static function saveOrders($gameid, $userid, $turn, $phase, $orders): string|bool|null {
         try {
             //1. getTacGame interpolates the id straight into its SQL.
             if (!is_numeric($gameid) || !is_numeric($userid))
@@ -1817,7 +1817,7 @@ class Manager{
             $logid = Debug::error($e);
             return json_encode(array("error" => Debug::clientMessage($e), "code" => $e->getCode(), "logid" => $logid));
         }
-    }
+    return null; }
 
     /* Movement (Stage 7): does this player hold the activation - is one of their slots NOT
        waiting? Reads only the slots saveOrders has already loaded. A NULL `waiting` (the
@@ -1832,7 +1832,7 @@ class Manager{
 
     /* Delete the player's draft - the OPTIONS tab's "Discard Saved Orders" (plan §1.8).
        Allowed whatever the phase, so a stray row can always be removed. */
-    public static function clearSavedOrders($gameid, $userid) {
+    public static function clearSavedOrders($gameid, $userid): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || (int)$gameid <= 0 || (int)$userid <= 0)
                 throw new Exception("Omitting required data");
@@ -1845,7 +1845,7 @@ class Manager{
             $logid = Debug::error($e);
             return json_encode(array("error" => Debug::clientMessage($e), "code" => $e->getCode(), "logid" => $logid));
         }
-    }
+    return null; }
 
     /* game.php's inline `window.fvSavedOrders` (plan §1.6): {"savedAt": <unix time>, "draft": {...}}
        when the player has a draft for exactly this turn and phase, otherwise the literal 'null'.
@@ -1880,7 +1880,7 @@ class Manager{
             Debug::error($e);
             return 'null';
         }
-    }
+    return null; }
 
     /* Housekeeping after a commit or a surrender: the player's draft is obsolete. Swallows any
        failure on purpose - it runs after the commit's transaction has closed, and a row left
@@ -1913,7 +1913,7 @@ class Manager{
     private static $mineSweepMaxBytes = 262144;
     private static $mineSweepMaxRows = 400;
 
-    public static function sweepMines($gameid, $userid, $turn, $shipid, $known, $moves) {
+    public static function sweepMines($gameid, $userid, $turn, $shipid, $known, $moves): string|bool|null {
         //The switch (MineSweep::$liveSweeping): a page opened before it was turned off learns it here.
         if (!MineSweep::$liveSweeping)
             return json_encode(array("error" => "Live mine sweeping is switched off.", "disabled" => true));
@@ -1985,7 +1985,7 @@ class Manager{
             //A fixed message, never $e->getMessage(): nothing that touched the turn context may reach the player (T15).
             return json_encode(array("error" => "The mine sweep failed.", "code" => $e->getCode(), "logid" => $logid));
         }
-    }
+    return null; }
 
     /* The sweep proper, inside the transaction and the player's lock. Returns the reply as an array. */
     private static function sweepPath($gameid, $userid, $turn, $shipid, $known, $rows): array {
@@ -2074,7 +2074,7 @@ class Manager{
        Reply: {"rows": [...], "die": n} - this turn's rows up to and including the rotation, which the
        client puts in place of its own - or {"error": ...}, with "stale" when the client should stop.
        ====================================================================================== */
-    public static function rotateGraviticDrive($gameid, $userid, $turn, $shipid, $moves) {
+    public static function rotateGraviticDrive($gameid, $userid, $turn, $shipid, $moves): string|bool|null {
         $locked = false;
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($shipid))
@@ -2127,7 +2127,7 @@ class Manager{
             $logid = Debug::error($e);
             return json_encode(array("error" => "The rotation failed.", "code" => $e->getCode(), "logid" => $logid));
         }
-    }
+    return null; }
 
     /* game.php's inline `window.fvMoveLocks` (MoveLock, OFFICERS_PLAN.md Stage 31): this player's locked units this turn, so a reload
        mid-move puts their locked rows back - {"turn": T, "ships": {"<id>": [rows...]}} - or the literal 'null'. Movement only.
@@ -2150,7 +2150,7 @@ class Manager{
             Debug::error($e);
             return 'null';
         }
-    }
+    return null; }
 
     /* game.php's inline `window.fvMineSweep` (§1.4.6): this player's swept units this turn, so a
        reload mid-move puts their final rows back - {"turn": T, "ships": {"<id>": {"hexes": n,
@@ -2181,7 +2181,7 @@ class Manager{
             Debug::error($e);
             return 'null';
         }
-    }
+    return null; }
 
     //A browser's POST: $ships is the posted JSON text (or its decoded array).
     public static function submitTacGamedata(int $gameid, int $userid, int $turn, int $phase, int|array $activeship, string $ships, string $status, int $slotid = 0): string{
@@ -2331,7 +2331,7 @@ class Manager{
          bought    the slot's units as FleetComposer::fixedUnits takes them
        Returns JSON: {"units": [...FleetComposer::compose's, a magazine's server row dropped], "points", "problems"} or {"error"}.
        Not behind cpuOpponent: it is a player's tool; a CPU slot's picks keep the AI's unit filter. */
-    public static function composeRandomFleet($gameid, $userid, array $input){
+    public static function composeRandomFleet($gameid, $userid, array $input): string|bool|null{
         try {
             if (!is_numeric($gameid) || !is_numeric($userid)) throw new Exception("Pick Random Fleet is not available.");
             $gameid = (int)$gameid;
@@ -2385,7 +2385,7 @@ class Manager{
         } catch (Exception $e) {
             return json_encode(array("error" => Debug::clientMessage($e)));
         }
-    }
+    return null; }
 
     /* The player's Auto-Deploy button (TACTICAL_AI_PLAN.md section 5.2, "Caller 2"): where
        FleetDeployer would stand this player's fleet. NOTHING IS WRITTEN - the page places the
@@ -2396,7 +2396,7 @@ class Manager{
          ships     ship ids to place (the page leaves out what the player placed and is keeping)
          occupied  [{q, r, flight}] - those kept placements, which are not in the database yet
        Returns JSON: {"placements": [{shipid, x, y, facing, speed, group}, ...]} or {"error": ...}. */
-    public static function getAutoDeployPlan($gameid, $userid, array $options = array()){
+    public static function getAutoDeployPlan($gameid, $userid, array $options = array()): string|bool|null{
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !Features::enabledFor('autoDeploy', $userid))
                 throw new Exception("Auto-Deploy is not available.");
@@ -2428,7 +2428,7 @@ class Manager{
         } catch (Exception $e) {
             return json_encode(array("error" => Debug::clientMessage($e)));
         }
-    }
+    return null; }
 
     /* The lobby's `cpuSlots` key: {slot: {level}} for the game's CPU seats, so the page can tell
        them from humans and let the creator select one. Added to the payload only while the
@@ -2452,7 +2452,7 @@ class Manager{
         }
     }
 
-    private static function submitForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, int|array|null $activeship, string|array $ships, string $status, int $slotid, bool $shipsAreBuilt){
+    private static function submitForPlayer(int $gameid, int $userid, int|float|null $turn, ?int $phase, int|array|null $activeship, string|array $ships, string $status, int $slotid, bool $shipsAreBuilt): ?string{
         try {
 
             //    file_put_contents('/tmp/fierylog', "Gameid: $gameid submitTacGamedata ships:". var_export($ships, true) ."\n\n", FILE_APPEND);
@@ -2673,7 +2673,7 @@ class Manager{
         }
 
 
-    }
+    return null; }
 
     /* Stop a player who has just surrendered from blocking the phase they surrendered in.
        Records NO orders of any kind.

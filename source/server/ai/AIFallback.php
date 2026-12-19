@@ -30,7 +30,7 @@
 class AIFallback
 {
     //Entries for the game's current phase.
-    public static function orders(TacGamedata $gamedata, int $botId)
+    public static function orders(TacGamedata $gamedata, int $botId): ?array
     {
         switch ((int)$gamedata->phase) {
             case -1: return self::deployment($gamedata, $botId);
@@ -38,7 +38,7 @@ class AIFallback
             case 2:  return self::movement($gamedata, $botId);
             default: return self::nothing($gamedata, $botId); //Pre-Firing, Firing
         }
-    }
+    return null; }
 
     //The bot's own units, in the game's order.
     public static function ownUnits(TacGamedata $gamedata, ?int $botId): array

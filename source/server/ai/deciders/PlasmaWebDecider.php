@@ -218,7 +218,7 @@ class PlasmaWebDecider
     }
 
     //An enemy ballistic at the ship: what it should do there (AIView::launched - the engine's formula from its launch hex), 0 when it cannot be priced.
-    private static function launchDamage(AIView $view, array $launch)
+    private static function launchDamage(AIView $view, array $launch): int|float|null
     {
         list($shooter, $weapon, $fire) = $launch;
         $mode = (int)$weapon->firingMode;
@@ -232,7 +232,7 @@ class PlasmaWebDecider
         } finally {
             if ((int)$weapon->firingMode !== $mode) $weapon->changeFiringMode($mode);
         }
-    }
+    return null; }
 
     //What one box of $unit is worth to the bot (FireDecider's measure, as AoEDecider::harm counts it).
     private static function worth(AIView $view, BaseShip $unit): int|float

@@ -1258,7 +1258,7 @@ class DBManager
         } catch (Exception $e) {
             throw $e;
         }
-    }
+    return null; }
 
     /* Seat $userid in slot $slotid. Returns true, or false when the slot cannot be taken: there is no
        such slot, the game has left its lobby, or ANOTHER player holds the slot. It used to overwrite
@@ -1268,7 +1268,7 @@ class DBManager
        Order matters: the slot is CLAIMED first, by an UPDATE that only matches while it is still free,
        so of two players taking it at once exactly one wins - and only then are this player's slots on
        the other team given up, so a refused take never costs them the slot they had. */
-    public function takeSlot(?int $userid, int $gameid, int $slotid)
+    public function takeSlot(?int $userid, int $gameid, int $slotid): ?bool
     {
         $userid = (int)$userid;
         $gameid = (int)$gameid;
@@ -1368,7 +1368,7 @@ class DBManager
         } catch (Exception $e) {
             throw $e;
         }
-    }
+    return null; }
 
     public function createSlots(?int $gameid, array $input): void
     {
@@ -4340,7 +4340,7 @@ class DBManager
     }
 
 
-	public function getFireOrdersForWeapon(?int $gameid, $shooterid, ?int $weaponid, int|float|null $fetchTurn)
+	public function getFireOrdersForWeapon(?int $gameid, $shooterid, ?int $weaponid, int|float|null $fetchTurn): array
 	{
 	    $fireOrders = []; // Initialize an array to store the results
 
@@ -4395,7 +4395,7 @@ class DBManager
 	}
 
 
-    public function isNewGamedata(?int $gameid, int $turn, int $phase, array $activeship)
+    public function isNewGamedata(?int $gameid, int $turn, int $phase, array $activeship): ?bool
     {
         try {
             if ($stmt = $this->connection->prepare("
@@ -4430,7 +4430,7 @@ class DBManager
             throw $e;
         }
 
-    }
+    return null; }
 
     /* ============== LEGACY AUTH (pre 2026-07-10) — kept for emergency rollback ==============
        Replaced by the password_hash() implementations below. Old storage format was MySQL

@@ -887,7 +887,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 	}//end of checkForValidTargets    
 
     
-	private function getMineBearing(?OffsetCoordinate $minePosition, ?OffsetCoordinate $shipPosition, BaseShip $ship, int $facing){
+	private function getMineBearing(?OffsetCoordinate $minePosition, ?OffsetCoordinate $shipPosition, BaseShip $ship, int $facing): int|float{
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($minePosition); //Convert to pixel format
@@ -904,7 +904,7 @@ class ProximityMine extends Weapon implements SpecialAbility{
 		return round($relativeBearing);//Round and return!
 	}
 
-	private function getHitSection(int|float $relativeBearing, BaseShip $target) {
+	private function getHitSection(int|float $relativeBearing, BaseShip $target): int {
         if (!method_exists($target, 'getLocations')) return 0; // Target has no locations (e.g. FighterFlight sometimes)
 
 		foreach ($target->getLocations() as $location) {

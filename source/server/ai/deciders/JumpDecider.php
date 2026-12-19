@@ -153,7 +153,7 @@ class JumpDecider
        turn to the crippled ship - but not bring both broadsides at once), with a BALANCED split of EW both ways: half the enemy's points
        locked on it, half the ship's own as DEW (neither side's EW for the turn is known yet; a full lock and no DEW called a fresh
        Omega facing one other "doomed"). */
-    private static function fireAt(AIView $view, BaseShip $enemy, BaseShip $ship)
+    private static function fireAt(AIView $view, BaseShip $enemy, BaseShip $ship): int|float|null
     {
         $points = ($enemy instanceof FighterFlight) ? 0 : (int)ceil(EWDecider::points($enemy, $view->turn) / 2);
         $dew = ($ship instanceof FighterFlight) ? 0 : (int)floor(EWDecider::points($ship, $view->turn) / 2);
@@ -175,7 +175,7 @@ class JumpDecider
             $enemy->EW = $kept;
             $ship->EW = $keptOwn;
         }
-    }
+    return null; }
 
     //Has the ship a DEW row of this turn already (an EW decision made before this one)?
     private static function hasDew(BaseShip $ship, ?int $turn): bool

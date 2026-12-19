@@ -339,7 +339,7 @@ class TacticalAI
     /* Does this bot owe the current phase a submission? The same tests the game itself applies to
        a human: in Movement, holding the activation; in every other phase, a slot that has not
        caught up with the game (TacGamedata::hasAlreadySubmitted). A surrendered seat owes nothing. */
-    public static function owes(TacGamedata $gamedata, int $botId)
+    public static function owes(TacGamedata $gamedata, int $botId): ?bool
     {
         if ($gamedata->status !== 'ACTIVE') return false;
 
@@ -357,7 +357,7 @@ class TacticalAI
             default:
                 return false;
         }
-    }
+    return null; }
 
     /* Submit, and say what went wrong: null when accepted, otherwise the server's error text.
        Manager's own catch covers an Exception. An Error (a null dereference inside process(),

@@ -3080,7 +3080,7 @@ class BallisticMineLauncher extends AmmoMissileRackS{
 	} //endof function onIndividualNotesLoaded
 
 
-	public function getClosestShip(TacGamedata $gamedata, BaseShip $mine, OffsetCoordinate $pos, int $maxRange = 0){
+	public function getClosestShip(TacGamedata $gamedata, BaseShip $mine, OffsetCoordinate $pos, int $maxRange = 0): ?BaseShip{
 
 	    if ($pos instanceof BaseShip) {
 	        $pos = $pos->getHexPos();

@@ -484,7 +484,7 @@ class HangarOps {
 	 * $ship — or passing one with no faction match — yields the generic
 	 * 'Shuttle' class. 'minesweeping shuttles' is faction-agnostic for now.
 	 */
-	public static function shuttlePhpclassForCategory(string $category, ?BaseShip $ship = null){
+	public static function shuttlePhpclassForCategory(string $category, ?BaseShip $ship = null): ?string{
 		$normalized = strtolower(trim((string)$category));
 		switch ($normalized) {
 			case 'shuttles':
@@ -513,7 +513,7 @@ class HangarOps {
 			default:
 				return null;
 		}
-	}
+	return null; }
 
 	/* Single source of truth for faction-specific default shuttle classes.
 	 * Maps a ship faction → phpclass of its non-minesweeping default shuttle.
@@ -759,7 +759,7 @@ class HangarOps {
 	 * hull's default-shuttle pool to totalShuttleCapacity.
 	 *
 	 * The hull still GETS its default shuttles - unarmed ones are not affected by the rule. */
-	public static function crewBlocksArmedShuttles(BaseShip $ship){
+	public static function crewBlocksArmedShuttles(BaseShip $ship): bool{
 		return (self::crewQualityAtLoad($ship) < 0);   //see crewQualityAtLoad for why not getCrewQuality()
 	}
 
@@ -777,7 +777,7 @@ class HangarOps {
 	}
 
 	/* Display name for a shuttle phpclass — used in hangar tooltip aggregation. */
-	public static function shuttleDisplayNameFor(?string $phpclass){
+	public static function shuttleDisplayNameFor(?string $phpclass): ?string{
 	if (self::isMinesweepingShuttleClass($phpclass)) return 'Minesweeping Shuttle';	
 		switch ($phpclass) {
 			case 'MinesweepingShuttle':
@@ -808,7 +808,7 @@ class HangarOps {
 				if (self::isArmedShuttleClass($phpclass)) return 'Armed Shuttle';
 				return 'Shuttle';
 		}
-	}
+	return null; }
 
 	/* Picks the hangar that should receive the next default-shuttle box —
 	 * shuttles per B5W §10.1 may use any fighter box. (A future "shuttle-only"
@@ -2915,7 +2915,7 @@ class HangarOps {
 	 *   'shuttles' | 'minesweeping shuttles' | 'assault shuttles' | 'Breaching Pods'
 	 *   'superheavy' | <custom>
 	 */
-	public static function trueSizeOf(?BaseShip $flight){
+	public static function trueSizeOf(?BaseShip $flight): string{
 		$req = isset($flight->hangarRequired) ? $flight->hangarRequired : 'fighters';
 		$reqLower = strtolower(trim((string)$req));
 		if ($reqLower === '' || $reqLower === 'fighters' || $reqLower === 'normal') {
@@ -5559,7 +5559,7 @@ class HangarOps {
 	 * apply the right gate). Other hangars only accept their declared type, with
 	 * shuttles allowed everywhere per §10.1 and BPs in AS / medium+ per rules.
 	 */
-	public static function freeBoxesByCategory($hangar, $category, $ship = null){
+	public static function freeBoxesByCategory($hangar, string $category, $ship = null){
 		if (!self::hangarAcceptsCategory($hangar, $category, $ship)) return 0;
 		$max = self::effectiveCapacity($hangar);
 		//Stage 21: usageCountFor now also subtracts boxes that other bays' multi-bay
@@ -5588,7 +5588,7 @@ class HangarOps {
 		return (int)$hangar->getRemainingHealth();
 	}
 
-	public static function hangarAcceptsCategory($hangar, $category, $ship = null): bool{
+	public static function hangarAcceptsCategory($hangar, string $category, $ship = null): bool{
 		$hType = strtolower(trim((string)$hangar->hangarType));
 		$cat   = strtolower(trim((string)$category));
 		if ($hType === '' || $cat === '') return false;
@@ -5814,7 +5814,7 @@ class HangarOps {
 	 * hard per-carrier cap from $ship->fighters[$category] (see categoryCapRemaining),
 	 * rather than borrowing free boxes from the bay's other categories.
 	 * Mirrors the size/shuttle-family exclusion in inferHangarType. */
-	public static function isCustomCombatCategory($category): bool{
+	public static function isCustomCombatCategory(string $category): bool{
 		$cat = strtolower(trim((string)$category));
 		if ($cat === '') return false;
 		static $shared = array(
@@ -5838,7 +5838,7 @@ class HangarOps {
 	 * $customFtrName). HK flights carry NO customFtrName — they're gated purely by
 	 * their hangarRequired category — so this closes the gap where a universal bay
 	 * would otherwise let HKs spill into the light-fighter box space. */
-	public static function categoryCapRemaining($carrier, $category){
+	public static function categoryCapRemaining($carrier, string $category){
 		if (!self::isCustomCombatCategory($category)) return PHP_INT_MAX;
 		$cat = strtolower(trim((string)$category));
 		$declared = 0;
@@ -8039,7 +8039,7 @@ class HangarOps {
 	 * ranking — the absolute number doesn't matter, just that a 60-PV
 	 * Thunderbolt ranks above a 0-PV auto-shuttle. We use the raw class
 	 * pointCost directly. */
-	private static function entryPointCostPerCraft(array $entry){
+	private static function entryPointCostPerCraft(array $entry): ?int{
 		$phpclass = (string)($entry['phpclass'] ?? '');
 		if ($phpclass === '' || !class_exists($phpclass)) return 0;
 		try {
@@ -8048,7 +8048,7 @@ class HangarOps {
 		} catch (Exception $e) {
 			return 0;
 		}
-	}
+	return null; }
 
 	/* Choose which $maxEscape of the $virtuals fly free, SPREAD across the docked
 	 * flights rather than draining one flight before touching the next (user call

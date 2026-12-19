@@ -521,7 +521,7 @@ class AIView
 
     /* Would BallisticDecider launch $weapon of $unit this turn (weaponBlock in its ballistic form)? EWDecider asks it of a ship's torpedo
        launchers in Initial Orders, before the launches are planned. */
-    public function launcherNow(BaseShip $unit, Weapon $weapon)
+    public function launcherNow(BaseShip $unit, Weapon $weapon): ?bool
     {
         if (!$weapon->ballistic) return false;
         $was = $this->ballistics;
@@ -531,7 +531,7 @@ class AIView
         } finally {
             $this->ballistics = $was;
         }
-    }
+    return null; }
 
     /* What a torpedo volley of $weapon of $shooter launched NOW should do to $target (stage T9, M8 - the user: torpedoes "backed by 1 or 2
        OEW"): the volley the bot would send there (torpedoCap), from the launch hex, priced as estimate() prices a gun - the real hit
@@ -931,7 +931,7 @@ class AIView
        what the page previews; $at (an OffsetCoordinate) prices it where the target is guessed to END instead - the decider's question.
        Null when the page would make no order; else array('mode', 'chance', 'damage', 'shots' => 1, 'damageclass' => 'Laser', 'distance' -
        from the hex). The Targeter order is taken off the weapon again, and the target put back. */
-    public function laserShot(BaseShip $unit, Weapon $laser, OffsetCoordinate $hex, BaseShip $target, ?OffsetCoordinate $at = null)
+    public function laserShot(BaseShip $unit, Weapon $laser, OffsetCoordinate $hex, BaseShip $target, ?OffsetCoordinate $at = null): ?array
     {
         $targeter = $this->laserHex($unit, $laser, $hex);
         if ($targeter === null) return null;
@@ -977,7 +977,7 @@ class AIView
             $laser->fireOrders = $kept;
             if ($moved) array_pop($target->movement);
         }
-    }
+    return null; }
 
     //onEdge() for a shot from a HEX (the Proximity Laser's): is the hex exactly on a line between two of the target's sections?
     public function onEdgeFrom(OffsetCoordinate $hex, BaseShip $target): bool
@@ -1468,7 +1468,7 @@ class AIView
        choice of entry is replaced by that choice's expectation.
        Returns a list of array('weight', 'needed', 'loc'): one entry when the section is certain,
        none when it cannot be priced without a die. */
-    private function hitBase(Weapon $weapon, BaseShip $shooter, ?BaseShip $target, FireOrder $order)
+    private function hitBase(Weapon $weapon, BaseShip $shooter, ?BaseShip $target, FireOrder $order): ?array
     {
         /* W2: the second shot of a sustained sequence whose first HIT hits by itself - the class's own calculateHitBase, asked once here
            for what it leaves on the weapon (uninterceptable: InterceptModel and the server's interception then leave the shot alone).
@@ -1511,7 +1511,7 @@ class AIView
             $target->sideDefense = $profiles[1];
             self::bookkeeping($target, $shooter->id, $saved);
         }
-    }
+    return null; }
 
     /* Weapon::calculateHitBase for hitBase. $auto (W2 - a sustained follow-up that hits by itself): the routine the weapon's class
        overrides (its parent's - for the Particle Cutter and the Gravitic Lance, Weapon's own), for the section and its profile exactly
@@ -2062,7 +2062,7 @@ class AIView
     }
 
     //$roll() with every Dice::d die at its top face less $penalty (never under 0) - the statics restored, whatever happens.
-    private static function withForcedDice(int $penalty, callable $roll)
+    private static function withForcedDice(int $penalty, callable $roll): int|float|null
     {
         $kept = array(Dice::$perDieBonus, Dice::$perDiePenalty, Dice::$extraDie);
         Dice::$perDieBonus = 1000;
@@ -2073,7 +2073,7 @@ class AIView
         } finally {
             list(Dice::$perDieBonus, Dice::$perDiePenalty, Dice::$extraDie) = $kept;
         }
-    }
+    return null; }
 
     //For the harnesses (G1): the pulses one shot of $weapon in its present state should land at $chance percent (expectedPulses).
 
@@ -2983,7 +2983,7 @@ class AIView
     }
 
     //estimate()'s and chanceOf()'s tests and the server's hit table for the pairing: array(answers, distance), or null for no shot.
-    private function hitAnswers(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc)
+    private function hitAnswers(BaseShip $shooter, Weapon $weapon, ?BaseShip $target, bool $needArc): ?array
     {
         //⚠️ see the header: with officers aboard, pricing a Piercing shot may spend an Expert Gunner's bonus
         if (TacGamedata::$officersPresent && $weapon->damageType === 'Piercing') return null;
@@ -3006,7 +3006,7 @@ class AIView
         } catch (Throwable $e) {
             return null;
         }
-    }
+    return null; }
 
     // ------------------------------------------------------------------ W8: the Antimatter Shredder and turret links
 
@@ -3065,7 +3065,7 @@ class AIView
        click), within the mode's range. The turret link (getLinkedFiringBlock) is FireDecider's (linkAllows), against what it has planned.
        Null when the page would make no order; else array('mode' => 1, 'orders', 'shots', 'damageclass') - the page's plain loop: an order
        a gun, 'normal', at no unit, the hex in x / y. The weapon is left in the mode it was in. */
-    public function shredderHex(BaseShip $unit, Weapon $weapon, OffsetCoordinate $hex)
+    public function shredderHex(BaseShip $unit, Weapon $weapon, OffsetCoordinate $hex): ?array
     {
         if ($this->ballistics || !($weapon instanceof AntimatterShredder) || empty($weapon->hextargetArray[1])) return null;
         if ($this->unitBlock($unit) !== null || $this->weaponBlock($unit, $weapon, null) !== null) return null;
@@ -3082,7 +3082,7 @@ class AIView
         } finally {
             if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
         }
-    }
+    return null; }
 
     /* The units the engine attacks for a hex order of $weapon of $unit at $hex (beforeFiringOrderResolution's own tests, the engine's own
        geometry): every unit the bot can see on the board within 1 hex of it but the shooter, with a clear line from the shooter (the
@@ -3249,7 +3249,7 @@ class AIView
        Movement phase: a unit that has moved this turn where it ended, any other (but $except) where
        flying straight on takes it - or, an enemy ship with a forecast, where it is forecast to end
        (stage T5f-7). Put back afterwards, whatever happens; only estimate() may be asked inside. */
-    public function atFireTime(callable $work, array $except = array())
+    public function atFireTime(callable $work, array $except = array()): ?array
     {
         $moved = array();
         foreach (array_merge($this->myUnits(), $this->enemies()) as $unit) {
@@ -3265,13 +3265,13 @@ class AIView
         } finally {
             foreach ($moved as $unit) array_pop($unit->movement);
         }
-    }
+    return null; }
 
     /* Run $work with every unit on the board (the bot's and the enemy's) a turn straight on, and
        give back what it returns. The board is put back as it was, whatever happens. Nothing the
        view remembers (shot()) may be asked inside: only estimate(). $rows (G1 - Hard's escape forecast): unit id => the row to stand
        that unit on instead (EnemyForecast::nextTurn). */
-    public function ahead(callable $work, array $rows = array())
+    public function ahead(callable $work, array $rows = array()): ?array
     {
         $moved = array();
         foreach (array_merge($this->myUnits(), $this->enemies()) as $unit) {
@@ -3286,5 +3286,5 @@ class AIView
         } finally {
             foreach ($moved as $unit) array_pop($unit->movement);
         }
-    }
+    return null; }
 }

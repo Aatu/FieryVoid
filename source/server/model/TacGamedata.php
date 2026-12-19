@@ -250,11 +250,11 @@ class TacGamedata {
         return PhaseFactory::get($this->phase);
     }
     
-    public function getPlayerTeam() {
+    public function getPlayerTeam(): ?int {
         foreach ($this->slots as $slot) {
             if ($slot->playerid == $this->forPlayer) return $slot->team;
         }
-    }
+    return null; }
 
     public function setTurn(int|float $turn): void
     {
@@ -641,7 +641,7 @@ class TacGamedata {
         $this->ships = $ships;
     }
     
-    public static function sortShips(?BaseShip $a, ?BaseShip $b){	    
+    public static function sortShips(?BaseShip $a, ?BaseShip $b): int{	    
         if ($a->iniative > $b->iniative) return 1;
 
         if ($a->iniative < $b->iniative) return -1;
@@ -2398,7 +2398,7 @@ private function setWaiting(): void {
     */
 
 	/*check whether indicated ship belongs to this game - as it may happen that it does not!*/
-	public function shipBelongs(BaseShip $shipToCheck){
+	public function shipBelongs(BaseShip $shipToCheck): bool{
 		foreach($this->ships as $shp){
 			if ($shp===$shipToCheck){ //yes!
 				return true;
@@ -2901,7 +2901,7 @@ if ($ship->Enormous && !($ship instanceof spawnMeteoroid) && !($ship instanceof 
     }
 
     //A check for Manager in case there are no ships deployed at all, in which case just proceed to next phase.
-    public function areDeployedShips() {
+    public function areDeployedShips(): bool {
         foreach ($this->ships as $ship) {
             if (
                 $ship->getTurnDeployed($this) <= $this->turn &&

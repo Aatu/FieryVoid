@@ -621,23 +621,23 @@ class FighterFlight extends BaseShip
     }//endof function checkIsValidAffectingSystem
 
 
-    public function getSystemByName(string $name)
+    public function getSystemByName(string $name): ?ShipSystem
     {          
         foreach ($this->systems as $fighter) {
             foreach ($fighter->systems as $fs) {
                 if ($fs->name == $name) return $fs;
             }
         }
-    }
+    return null; }
 
-    public function getFighterBySystem(?int $id)
+    public function getFighterBySystem(?int $id): ?ShipSystem
     {
         foreach ($this->systems as $fighter) {
             foreach ($fighter->systems as $fs) {
                 if ($fs->id == $id) return $fighter;
             }
         }
-    }
+    return null; }
 
     protected function addSystem(ShipSystem $fighter, ?int $loc = null): void
     {
@@ -829,7 +829,7 @@ class FighterFlight extends BaseShip
     }
 
 
-    public function getHitSystem(?BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null)
+    public function getHitSystem(?BaseShip $shooter, FireOrder $fire, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null): ?ShipSystem
     {
         //$sourceOverride is unused for fighter flights (no directional armor by section), accepted for parent signature parity
         $skipStandard = false;

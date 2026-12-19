@@ -133,7 +133,7 @@ class GraviticShifterDecider
 
     /* The trade with $target turned as a hit in $mode leaves it (GraviticShifter::onDamagedSystem: its last row's facing AND heading one
        hex side round - +1 clockwise, -1 anti-clockwise - the hex and speed kept), priced by the nets' measure. */
-    private static function turnedTrade(AIView $view, array $board, $target, $mode)
+    private static function turnedTrade(AIView $view, array $board, $target, $mode): int|float|null
     {
         $last = $target->getLastMovement();
         $step = ((int)$mode === 1) ? 1 : -1;
@@ -144,7 +144,7 @@ class GraviticShifterDecider
         } finally {
             array_pop($target->movement);
         }
-    }
+    return null; }
 
     /* Unit id => shifter id => its system row: the one order the page's click makes (weaponManager.targetShip's plain loop - the
        weapon's one gun): 'prefiring', at the unit, in the turn's mode, the weapon's shots, damage class 'gravitic', no called shot. */

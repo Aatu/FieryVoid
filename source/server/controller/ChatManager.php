@@ -117,7 +117,7 @@ class ChatManager{
         return $encoded === null ? $message : $encoded;
     }
 
-    public static function submitChatMessage($userid, $message, $gameid = 0)
+    public static function submitChatMessage($userid, $message, $gameid = 0): ?string
     {
         try
         {
@@ -144,9 +144,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function getChatMessages($userid, $lastid, $gameid = 0)
+    public static function getChatMessages($userid, $lastid, $gameid = 0): string|bool|null
     {
         try
         {
@@ -236,9 +236,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function getLastTimeChatChecked($userid, $gameid){
+    public static function getLastTimeChatChecked($userid, $gameid): ?string{
         try
         {
             self::initDBManager();
@@ -251,9 +251,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function setLastTimeChatChecked($userid, $gameid){
+    public static function setLastTimeChatChecked($userid, $gameid): ?string{
         try
         {
             self::initDBManager();
@@ -265,5 +265,5 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
 }

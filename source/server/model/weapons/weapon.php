@@ -415,7 +415,7 @@ class Weapon extends ShipSystem
 	  $multiplier - additional modifier for damage calculation (will be used only if $avgDmg is 0
 	
 	*/
-	public function dynamicScale(int|float $avgDmg, int|float $multiplier = 1){
+	public function dynamicScale(int|float $avgDmg, int|float $multiplier = 1): int|float{
 		$toReturn = 0.15;		
 		if($avgDmg<=0){ //no damage passed - calculate average!
 			$avgDmg = $this->getAvgDamage() * $multiplier;
@@ -691,7 +691,7 @@ class Weapon extends ShipSystem
     }
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDefense(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod) {
+    public function shieldInteractionDefense(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 		return $mod; //default - just return shield value		
 	}
 	
@@ -1786,7 +1786,7 @@ public function getFullStartLoading(): WeaponLoading
 	
 
 	/*calculate base chance to hit for ramming attack*/
-	public function calculateHitBaseRam(TacGamedata $gamedata, FireOrder $fireOrder){
+	public function calculateHitBaseRam(TacGamedata $gamedata, FireOrder $fireOrder): ?int{
 		if ($fireOrder->calledid != -1) return 0;//can't call ramming attack!
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -1863,7 +1863,7 @@ public function getFullStartLoading(): WeaponLoading
 		$fireOrder->needed = $hitChance;
 		$fireOrder->notes = $notes;
 		$fireOrder->updated = true;
-	}//endof function calculateHitBaseRam
+	return null; }//endof function calculateHitBaseRam
 
 
 
@@ -1881,7 +1881,7 @@ public function getFullStartLoading(): WeaponLoading
                     $this->doNotIntercept = true;
                     $fireOrder->pubnotes .= "<br>ERROR: Null target shot attempted in normal fire routines.";
     
-                    return;
+                    return null;
                 }
         /* //Handled in Front End        
         // Attached pod facing restriction: pod can only be shot if its attachment location on the host ship faces the shooter
@@ -1947,7 +1947,7 @@ public function getFullStartLoading(): WeaponLoading
             $fireOrder->needed = 0; //auto-miss
             $fireOrder->notes .= $notes;
             $fireOrder->updated = true;
-            return;
+            return null;
         }
 
         /*replaced by different calculation later
@@ -2495,7 +2495,7 @@ public function getFullStartLoading(): WeaponLoading
                 'mirror' => true,
             );
         }
-    } //endof calculateHitBase
+    return null; } //endof calculateHitBase
     
     /*
     protected function isTargetInGrapplingClawBlindSpot($shooter, $target) {

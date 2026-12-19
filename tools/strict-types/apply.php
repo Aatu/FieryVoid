@@ -361,6 +361,7 @@ function exprKinds(Expr $e): array
 /** True when the statement list always ends in return/throw/exit. */
 function terminates(array $stmts): bool
 {
+    while ($stmts && end($stmts) instanceof Stmt\Nop) array_pop($stmts); // a trailing comment is a Nop (batch 39)
     $last = end($stmts);
     if (!$last) return false;
     if ($last instanceof Stmt\Return_) return true;

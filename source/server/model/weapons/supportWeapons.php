@@ -852,7 +852,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 		return $this->specialAbilityValue;
 	}
 
-	public function getDefensiveType()	{
+	public function getDefensiveType(): string	{
 		return "Blink"; //Different category so it works in parallel with EM Shield effect of Shading Field
 	}
 
@@ -1135,7 +1135,7 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	}//end of checkForCollisions()		
 
 
-	private function getTempBearing(?OffsetCoordinate $shipPosition, ?OffsetCoordinate $asteroidPosition, BaseShip $ship, $facing){
+	private function getTempBearing(?OffsetCoordinate $shipPosition, ?OffsetCoordinate $asteroidPosition, BaseShip $ship, $facing): int|float{
 		$relativeBearing = 0;	
 		$oPos = mathlib::hexCoToPixel($shipPosition);//Convert to pixel format		
 		$tPos = mathlib::hexCoToPixel($asteroidPosition); //Convert to pixel format
@@ -1173,10 +1173,10 @@ class TransverseDrive extends Weapon implements SpecialAbility, DefensiveSystem{
 	} //endof getCollisionLocation()
 
 
-	public function checkJumpEngine(BaseShip $ship, TacGamedata $gamedata)
+	public function checkJumpEngine(BaseShip $ship, TacGamedata $gamedata): ?bool
 	{
 		$primaryStruct = $ship->getStructureSystem(0); //If ship is otherwise destroyed also don't jump.
-		if($primaryStruct->isDestroyed()) return;
+		if($primaryStruct->isDestroyed()) return null;
 		$jumpEngine = $ship->getSystemByName("JumpEngine");
 		if($jumpEngine){
 			$currHealth = $jumpEngine->getRemainingHealth();

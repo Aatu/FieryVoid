@@ -415,7 +415,7 @@ class SWIon extends SWDirectWeapon{
       $this->data["Special"] .= "<br>Increased chance of critical on systems damaged."; 
     }
 	
-	function dynamicScale(int|float $avgDmg, int|float $multiplier = 1){ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
+	function dynamicScale(int|float $avgDmg, int|float $multiplier = 1): int|float{ //Ion damage is small compared to weapon size - that's because of non-damaging effects involved; derive scale from larger damage yield - one that would be expected from comparable Laser weapon!
 		return parent::dynamicScale($avgDmg,max(1.75,$multiplier)); //multiplier of no less than 1.75 
 	}
 	

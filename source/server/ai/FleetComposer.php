@@ -711,7 +711,7 @@ class FleetComposer
        2026-11-23: "Prevent the AI FleetComposer from auto-picking any ships marked as custom"; a SEMI-custom 'S' design stays allowed,
        his ruling the same day - the Fleet Checker counts it as official, and every EA (Early) jump-engine hull is one).
        $cpu false (a human player's Pick Random Fleet): custom designs only. */
-    private static function cpuBlocked(string $phpclass, bool $cpu = true)
+    private static function cpuBlocked(string $phpclass, bool $cpu = true): ?bool
     {
         try {
             $unit = new $phpclass(-1, -1, 'composer', 0);
@@ -719,7 +719,7 @@ class FleetComposer
         } catch (Throwable $e) {
             return true;
         }
-    }
+    return null; }
 
     //A generator of its own: $rng($n) is 0..$n-1, the same sequence for the same seed.
     private static function rng(int $seed): Closure

@@ -330,7 +330,7 @@ class Mathlib{
         return $corners;
     }
     
-    public static function isLoSBlocked(?OffsetCoordinate $start, ?OffsetCoordinate $end, ?array $blockedHexes) {
+    public static function isLoSBlocked(?OffsetCoordinate $start, ?OffsetCoordinate $end, ?array $blockedHexes): bool {
         $startPixel = self::hexCoToPixelLoS($start);
         $endPixel = self::hexCoToPixelLoS($end);
         $hexSize = 50;

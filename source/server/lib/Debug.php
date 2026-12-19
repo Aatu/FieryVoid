@@ -170,7 +170,7 @@ class Debug
         return stripos($msg, 'mysqli') === 0 || strpos($msg, 'DBManager:') === 0;
     }
 
-    private static function doLog(string $msg)
+    private static function doLog(string $msg): ?string
     {
         try {
             $date = date('Y-m-d H:i:s');
@@ -219,5 +219,5 @@ class Debug
             @error_log("Debug::doLog fatal failure: " . $t->getMessage());
             return "LOG_ERROR";
         }
-    }
+    return null; }
 }

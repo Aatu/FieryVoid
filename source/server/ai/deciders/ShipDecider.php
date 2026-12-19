@@ -278,7 +278,7 @@ class ShipDecider
        terms, in hexes of the ship's own value: closing on the nearest enemy (always - enough to bring
        a ship in where the fire is slight, too little to buy a bad trade), formation, speed and
        manoeuvres; then the board. */
-    private static function score(array $j, array $context)
+    private static function score(array $j, array $context): int|float
     {
         $hexValue = $context['hexValue'];
         $dangerWeight = $context['dangerWeight'];

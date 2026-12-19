@@ -240,10 +240,10 @@
             return null;
         }
         
-        public function isDisengaged(int|float|bool|null $turn){
+        public function isDisengaged(int|float|bool|null $turn): ?bool{
             if ($this->hasCritical("DisengagedFighter", $turn))
 				return true;
-        }
+        return null; }
 
         /* Hangar Ops Stage 9.1: parallel to isDisengaged but for fighters
          * that left the flight by entering a hangar (partial dock or
@@ -254,14 +254,14 @@
         public function isDocked(int|float|bool|null $turn){
             if ($this->hasCritical("DockedFighter", $turn))
 				return true;
-        }
+        return null; }
 
         /* Hangar Ops Stage 21.7: left this (docked) flight via a partial launch —
          * now on its own "- Split" row. Gone from this flight, like docked/disengaged. */
         public function isSplitLaunched(int|float|bool|null $turn){
             if ($this->hasCritical("SplitLaunchedFighter", $turn))
 				return true;
-        }
+        return null; }
 
         public function isDestroyed(int|float|bool|null $turn = false): bool{
             if ($this->isDisengaged($turn))

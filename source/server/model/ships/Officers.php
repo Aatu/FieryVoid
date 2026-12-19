@@ -5137,7 +5137,7 @@ class Officers{
 	}
 
 	//an order that rolls a to-hit die at a unit this turn and has not rolled yet - not an interception, a declaration, a log line or a jump drive
-	private static function rollsAtUnit($fire, $weapon, TacGamedata $gamedata){
+	private static function rollsAtUnit($fire, $weapon, TacGamedata $gamedata): bool{
 		if ((int)$fire->turn !== (int)$gamedata->turn || (int)$fire->rolled > 0) return false;
 		if ($fire->type === 'intercept' || $fire->type === 'selfIntercept' || $fire->type === 'prefiring') return false;
 		if (Firing::isDeclarationOnly($fire) || Firing::isHyperspaceLogOrder($fire)) return false;
@@ -6012,7 +6012,7 @@ class Officers{
 	   picks: an Expert Quartermaster's free refit first (quartermasterRefit), then an Expert Political Officer's five free Hardened Armour among
 	   the rest (freeArmourRows); every other row of those kinds at its full price, and the total summed again. A row the Quartermaster frees
 	   costs its other levels only. $out is the sanitiser's result. */
-	public static function priceFreeRefits(BaseShip $ship, array $out, array $destroyed = array()){
+	public static function priceFreeRefits(BaseShip $ship, array $out, array $destroyed = array()): array{
 		$refit = self::quartermasterRefit($ship, $out['rows'], $destroyed);
 		$spared = ($refit !== null) ? $refit['free'] : array();
 		$free = self::freeArmourRows($ship, array_diff_key($out['rows'], $spared), $destroyed);

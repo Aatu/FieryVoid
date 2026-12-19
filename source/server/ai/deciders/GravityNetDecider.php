@@ -287,7 +287,7 @@ class GravityNetDecider
     }
 
     //The trade with $target put in $hex, as the server's move leaves it (GravityNet::doGravityNetMove: speed, heading and facing kept).
-    private static function tradeAt(AIView $view, array $board, $target, OffsetCoordinate $hex)
+    private static function tradeAt(AIView $view, array $board, $target, OffsetCoordinate $hex): int|float|null
     {
         $last = $target->getLastMovement();
         $target->movement[] = new MovementOrder(-1, 'prefire', $hex, 0, 0, (int)$last->speed, (int)$last->heading, (int)$last->facing, false, $view->turn, 0, 0);
@@ -296,7 +296,7 @@ class GravityNetDecider
         } finally {
             array_pop($target->movement);
         }
-    }
+    return null; }
 
     /* The part of this Fire phase's trade that $target's place changes, as it stands: every one of the bot's units' fire - its guns
        shared out over the enemies, none counted past what finishes a unit (ShipDecider::removed), each enemy's health and worth from the

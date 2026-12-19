@@ -283,7 +283,7 @@ class TargetingArrayDecider
                 $pod->fireOrders = array_values(array_filter($pod->fireOrders, function ($one) use ($order) { return $one !== $order; }));
             }
         }
-    }
+    return null; }
 
     //A weapon this decider aims (no gun of the plan, and nothing it helps): a Targeting Array, an Aegis Sensor Pod.
     public static function isTargeter(ShipSystem $weapon): bool

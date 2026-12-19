@@ -2588,7 +2588,7 @@ class GraviticMine extends Weapon{
         return false;
     }
 
-    private function getShearingFactor($unit){
+    private function getShearingFactor($unit): ?int{
         if ($unit instanceof Mine) return 0;
         if ($unit instanceof FighterFlight) return 1;
         if ($unit instanceof OSAT) return 1;
@@ -2602,7 +2602,7 @@ class GraviticMine extends Weapon{
             case 3: return 5; // Capital ships
             default: return 0;
         }
-    }
+    return null; }
 
     private function pickMoveHex(OffsetCoordinate $unitPos, OffsetCoordinate $minePos, TacGamedata $gamedata){
         $currDist = $unitPos->distanceTo($minePos);

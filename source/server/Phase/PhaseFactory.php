@@ -25,5 +25,5 @@ class PhaseFactory
             default:
                 throw new Exception("Unrecognized phase '$phase'");
         }
-    }
+    return null; }
 }

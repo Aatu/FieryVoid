@@ -2937,7 +2937,7 @@ class BaseShip {
 		}
 
 	//by CLASS name
-    public function getSystemByName(string $name){        
+    public function getSystemByName(string $name): ?ShipSystem{        
         foreach ($this->systems as $system){
             if ($system instanceof $name){
                 return $system;
@@ -3233,7 +3233,7 @@ class BaseShip {
 
 
 
-    public function getCoPos(){
+    public function getCoPos(): array{
 
         if (!is_array($this->movement) || empty($this->movement)){
             return array("x"=>0, "y"=>0);
@@ -3441,7 +3441,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     return $amount;
 }
 
-    public function getFacingAngle(){
+    public function getFacingAngle(): int{
         if (!is_array($this->movement) || empty($this->movement)){
             return 0;
         }
@@ -3540,7 +3540,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function getFireControlIndex(){
+    public function getFireControlIndex(): int{
 		//actually derive fire control index from ship size, like front end!
 		if ($this->shipSizeClass < 2){ //0:Light, 1:Medium, 2:Heavy, 3:Capital, 4:Enormous
 			return 1; //MCV fire control
@@ -3779,7 +3779,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
     }
 
 
-    public function getBearingOnPos(array|OffsetCoordinate|null $pos){ //returns relative angle from this unit to indicated coordinates
+    public function getBearingOnPos(array|OffsetCoordinate|null $pos): int|float{ //returns relative angle from this unit to indicated coordinates
         $tf = $this->getFacingAngle(); //ship facing
         $compassHeading = mathlib::getCompassHeadingOfPos($this, $pos); //absolute bearing
         $relativeBearing =  Mathlib::addToDirection($compassHeading, -$tf);//relative bearing
@@ -4200,7 +4200,7 @@ public function getAllEWExceptDEW(int|float|null $turn): int{
 
 
 
-    public function getHitSystem(?BaseShip $shooter, FireOrder $fireOrder, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null){
+    public function getHitSystem(?BaseShip $shooter, FireOrder $fireOrder, ShipSystem|stdClass $weapon, ?TacGamedata $gamedata, ?int $location = null, ?array $sourceOverride = null): ?ShipSystem{
         /*if something has to choose system by firing position, use getHitSystemPos instead*/
         /*$sourceOverride (pixel coords) forces a synthetic source for in-arc system filtering - used by Piercing 3rd-part*/
         if (isset($this->hitChart[0])){
