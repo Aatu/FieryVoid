@@ -5,8 +5,6 @@ conversion, which keeps behaviour identical. Each line says where it is and how 
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
 ## Gameplay (players could notice)
-- **ShuttleIpsha** is missing from `HangarOps::$factionShuttleMap`. (classes suite)
-
 - **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
   out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32)
 - **ShipSystem::checkShipCaptured** (ShipSystem.php:1106) counts every CaptureShip / CaptureShipElite critical on the

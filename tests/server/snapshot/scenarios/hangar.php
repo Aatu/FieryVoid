@@ -17,7 +17,7 @@ const SC_HANGAR_FIGHTER = 'GammaStarfury';
 function scHangar(int $turn, ?array $flight = [0, 0, 0, 5, 1], array $opts = []): TacGamedata
 {
     $f = $flight ?? [0, 0, 0, 5, 1];
-    $units = [['Omega', 1, 0, 0, 0, 5], [$opts['class'] ?? SC_HANGAR_FIGHTER, $f[4], $f[0], $f[1], $f[2], $f[3], 6], ['Omega', 2, 20, 0, 3, 0]];
+    $units = [[$opts['carrier'] ?? 'Omega', 1, 0, 0, 0, 5], [$opts['class'] ?? SC_HANGAR_FIGHTER, $f[4], $f[0], $f[1], $f[2], $f[3], 6], ['Omega', 2, 20, 0, 3, 0]];
     if (!empty($opts['second'])) $units[] = [SC_HANGAR_FIGHTER, 1, 0, 0, 0, 5, 6];
     $gd = scGame($turn, $units);
     $carrier = $gd->ships[0];
@@ -71,6 +71,9 @@ return [
     'launch-two-flights' => fn() => scHangar(3, null, ['docked' => [2, 4], 'second' => true,
         'launch' => [['size' => 6, 'dockedFlightId' => 2], ['size' => 6, 'dockedFlightId' => 4]]]),
     'launch-default-shuttles' => fn() => scHangar(3, null, ['launch' => [], 'shuttles' => 2]),
+    /* The faction's own shuttle (HangarOps::$factionShuttleMap): an Ipsha Ring Base launches ShuttleIpsha, not the generic
+       Shuttle (the Ipsha line was missing until 2026-12-19). */
+    'launch-default-shuttles-ipsha' => fn() => scHangar(3, null, ['launch' => [], 'shuttles' => 2, 'carrier' => 'RingBase']),
     'launch-anonymous-stash' => fn() => scHangar(3, null, ['stash' => 4, 'launch' => [['size' => 3]]]),
     'launch-damaged-hangar' => fn() => scHangar(3, null, ['docked' => [2], 'hangarDamage' => [2, false, 23], 'launch' => [['size' => 6, 'dockedFlightId' => 2]]]),
     'launch-hangar-hit-this-turn' => fn() => scHangar(3, null, ['docked' => [2], 'hangarDamage' => [3, false, 23], 'launch' => [['size' => 6, 'dockedFlightId' => 2]]]),

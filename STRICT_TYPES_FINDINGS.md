@@ -1824,3 +1824,12 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - New scenario hooks/trek-shield-no-projectors (a Vulcan Shran with every projector destroyed, under fire) pins the
   case down: no error, and the projections do not regenerate (18 regeneration rows over the 6 seeds of trek-shield,
   0 here); the shield does not fall either (that branch is commented out on purpose).
+
+## Bug fix: Ipsha carriers used the generic shuttle (2026-12-19)
+- melkorium added ShuttleIpsha (f4d48e069, 2026-05-31) but not its line in HangarOps::$factionShuttleMap, so Ipsha
+  carriers filled spare hangar space with the generic Shuttle (defence 8/10, thrust 3) instead of ShuttleIpsha (9/9,
+  thrust 5). The image was right either way (Shuttle::getImage picks it by faction), which hid it. Now mapped. Every
+  other shuttle class is in the map; the minesweeping ones resolve by name, and Ipsha has none of its own.
+- Tests: new scenario hangar/launch-default-shuttles-ipsha (an Ipsha Ring Base launches its default shuttles:
+  ShuttleIpsha; the old code fails it); the ipsha gamedata snapshot re-recorded (the Ring Base's hangar contents now
+  hold ShuttleIpsha). Same fix on aava-php-base-casts (a93e6cbb2).
