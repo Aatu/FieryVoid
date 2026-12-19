@@ -650,6 +650,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
+            if (!getenv('ST_NO_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41
             $vk = $this->varKinds($e->name, $ctx, $sure, $depth);
             if ($vk === null && !$sure && !getenv('ST_NO_LOCALS') && !$this->isParam($fn, $e->name)) { // batch 26: a certain local
                 $vk = $this->certainLocal($e->name, $ctx, $depth);
@@ -743,12 +744,19 @@ final class StAssign
     /** Batch 24: the kinds a parameter of a method with no evidence takes, from its call sites: every site that can reach
         it resolved (own resolution, overrides, unknown receivers by name) and its argument at $i certain
         (certainKinds) at every one. Returns the kinds, or a skip reason (string). The default is added by the caller. */
-    public function inferParam(string $key, string $mlc, int $i, bool $hasDefault): array|string
+    public function inferParam(string $key, string $mlc, int $i, bool $hasDefault, ?string $lc = null): array|string
     {
         if (str_starts_with($mlc, '__')) return 'constructor or magic method';
         if (isset($this->strNames[$mlc])) return 'named in a string literal';
         if ($this->externalNames === null) $this->externalNames = self::externalCallNames();
-        if (isset($this->externalNames[$mlc])) return 'called outside source/server';
+        if (isset($this->externalNames[$mlc])) {
+            /* Batch 41: an outside call `Name::m(` with a literal class reaches only Name's m (or the one it inherits), so
+               it no longer blocks an unrelated class's m (Manager::saveOrders from source/public vs DBManager::saveOrders).
+               `->m(`, `self::` / `static::` / `$x::` and strings still block every m. ST_NO_EXT_CLASS=1 off. */
+            $ext = $this->externalNames[$mlc];
+            if ($ext === true || $lc === null || getenv('ST_NO_EXT_CLASS')) return 'called outside source/server';
+            foreach ($ext as $xc => $_) if ($this->classRelated($xc, $lc)) return 'called outside source/server';
+        }
         if (isset($this->unresolvedName[$mlc])) return 'unresolved call site';
         $sites = array_unique(array_merge($this->argSites[$key] ?? [], $this->argSitesStar[$mlc] ?? []));
         if (!$sites) return 'no call site';
@@ -775,6 +783,16 @@ final class StAssign
         return $out ?: 'only defaults';
     }
 
+    /** True when $a and $b are the same own class or one is an ancestor of the other (an unknown class: true). */
+    private function classRelated(string $a, string $b): bool
+    {
+        if (!isset($this->classes[$a]) || !isset($this->classes[$b])) return true;
+        foreach ([[$a, $b], [$b, $a]] as [$x, $y]) {
+            for ($c = $x, $n = 0; $c !== null && $n < 50; $c = $this->classes[$c]['parent'] ?? null, $n++) { if ($c === $y) return true; }
+        }
+        return false;
+    }
+
     /** Method names called (`->m(` / `::m(`) or named in a string in the PHP outside source/server (source/public pages, scripts). */
     private static function externalCallNames(): array
     {
@@ -784,13 +802,18 @@ final class StAssign
         foreach ($it as $f) {
             if ($f->getExtension() !== 'php' || str_starts_with($f->getPathname(), $root . '/server/')) continue;
             $toks = token_get_all(file_get_contents($f->getPathname()));
-            $prev = null;
+            $prev = null; $prev2 = null;
             foreach ($toks as $t) {
-                if (!is_array($t)) { $prev = $t; continue; }
+                if (!is_array($t)) { $prev2 = $prev; $prev = $t; continue; }
                 if ($t[0] === T_WHITESPACE || $t[0] === T_COMMENT || $t[0] === T_DOC_COMMENT) continue;
-                if ($t[0] === T_STRING && is_array($prev) && in_array($prev[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) $out[strtolower($t[1])] = true;
+                if ($t[0] === T_STRING && is_array($prev) && in_array($prev[0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON], true)) {
+                    $m = strtolower($t[1]);
+                    $cn = $prev[0] === T_DOUBLE_COLON && is_array($prev2) && in_array($prev2[0], [T_STRING, T_NAME_FULLY_QUALIFIED], true) ? strtolower(ltrim($prev2[1], '\\')) : null;
+                    if ($cn !== null && !in_array($cn, ['self', 'static', 'parent'], true)) { if (($out[$m] ?? null) !== true) $out[$m][$cn] = true; }
+                    else $out[$m] = true;
+                }
                 if ($t[0] === T_CONSTANT_ENCAPSED_STRING) { $v = strtolower(trim(substr($t[1], 1, -1))); $out[$v] = true; if (($cp = strrpos($v, '::')) !== false) $out[substr($v, $cp + 2)] = true; }
-                $prev = $t;
+                $prev2 = $prev; $prev = $t;
             }
         }
         return $out;
@@ -851,6 +874,7 @@ final class StAssign
         if ($e instanceof Expr\Variable) {
             if ($e->name === 'this') return $class !== null ? [$this->classes[$class]['name'] => 1] : null;
             if (!is_string($e->name) || $fn === null) return null;
+            if (!getenv('ST_NO_GUARD') && ($g = $this->guardKind($e, $fn)) !== null) return [$g => 1]; // batch 41
             foreach ($fn->params as $p) {
                 if (!$p->var instanceof Expr\Variable || $p->var->name !== $e->name) continue;
                 if ($p->type === null || $p->byRef || $p->variadic || $this->writesVar($fn, $e->name)) return null;
@@ -961,6 +985,140 @@ final class StAssign
     {
         foreach ($fn->getParams() as $p) if ($p->var instanceof Expr\Variable && $p->var->name === $name) return true;
         return false;
+    }
+
+    /** Batch 41, the instanceof-guard rule (ST_NO_GUARD=1 off): a variable read inside `if ($x instanceof T [&& ...]) { here }`
+        or after `if (!$x instanceof T [|| ...]) { ...; continue / break / return / throw; }` in the rest of that statement
+        list is certainly a T, when nothing in the guarded region can write $x (assignments, ++/--, foreach / list / catch
+        targets, unset / global / static, by-reference arguments of own or built-in functions, an unknown callee, a
+        closure's `use (&$x)`); a function with `$$` / extract / compact / get_defined_vars / parse_str gets no guards.
+        Per function: one pass maps each guarded Variable node to T. */
+    private array $guardMemo = [];
+
+    private function guardKind(Expr\Variable $e, $fn): ?string
+    {
+        $fid = spl_object_id($fn);
+        if (!isset($this->guardMemo[$fid])) $this->guardMemo[$fid] = $this->guardMap($fn);
+        return $this->guardMemo[$fid][spl_object_id($e)] ?? null;
+    }
+
+    private function guardMap($fn): array
+    {
+        $map = [];
+        $stmts = $fn->getStmts() ?? [];
+        $dyn = false;
+        $scan = function ($n) use (&$scan, &$dyn) {
+            if ($dyn) return;
+            if (is_array($n)) { foreach ($n as $x) $scan($x); return; }
+            if (!$n instanceof Node) return;
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction || $n instanceof Node\Stmt\ClassLike) return;
+            if ($n instanceof Expr\Variable && !is_string($n->name)) { $dyn = true; return; }
+            if ($n instanceof Expr\FuncCall && !$n->name instanceof Node\Name) { $dyn = true; return; }
+            if ($n instanceof Expr\FuncCall && in_array(strtolower($n->name->toString()), ['extract', 'compact', 'get_defined_vars', 'parse_str'], true)) { $dyn = true; return; }
+            foreach ($n->getSubNodeNames() as $k) $scan($n->$k);
+        };
+        $scan($stmts);
+        if ($dyn) return [];
+        $isV = fn($v, string $name) => $v instanceof Expr\Variable && $v->name === $name;
+        $inList = function ($l, string $name) use (&$inList, $isV): bool {
+            foreach ($l->items as $it) {
+                if ($it === null) continue;
+                if ($isV($it->value, $name)) return true;
+                if (($it->value instanceof Expr\List_ || $it->value instanceof Expr\Array_) && $inList($it->value, $name)) return true;
+            }
+            return false;
+        };
+        $writes = function ($n, string $name) use (&$writes, $isV, $inList): bool {
+            if (is_array($n)) { foreach ($n as $x) if ($writes($x, $name)) return true; return false; }
+            if (!$n instanceof Node) return false;
+            if ($n instanceof Expr\Closure) { foreach ($n->uses as $u) if ($u->var->name === $name && $u->byRef) return true; return false; }
+            if ($n instanceof Node\FunctionLike && !$n instanceof Expr\ArrowFunction || $n instanceof Node\Stmt\ClassLike) return false;
+            if (($n instanceof Expr\Assign || $n instanceof Expr\AssignOp || $n instanceof Expr\AssignRef || $n instanceof Expr\PreInc
+                || $n instanceof Expr\PostInc || $n instanceof Expr\PreDec || $n instanceof Expr\PostDec) && $isV($n->var, $name)) return true;
+            if ($n instanceof Expr\AssignRef && $isV($n->expr, $name)) return true;
+            if (($n instanceof Expr\Assign || $n instanceof Expr\AssignRef) && ($n->var instanceof Expr\List_ || $n->var instanceof Expr\Array_) && $inList($n->var, $name)) return true;
+            if ($n instanceof Node\Stmt\Foreach_ && ($isV($n->keyVar, $name) || $isV($n->valueVar, $name)
+                || (($n->valueVar instanceof Expr\List_ || $n->valueVar instanceof Expr\Array_) && $inList($n->valueVar, $name)))) return true;
+            if ($n instanceof Node\Stmt\Global_ || $n instanceof Node\Stmt\Static_ || $n instanceof Node\Stmt\Unset_) {
+                foreach ($n->vars as $v) if ($isV($v instanceof Node\StaticVar ? $v->var : $v, $name)) return true;
+            }
+            if ($n instanceof Node\Stmt\Catch_ && $n->var !== null && $isV($n->var, $name)) return true;
+            if (($n instanceof Expr\FuncCall || $n instanceof Expr\MethodCall || $n instanceof Expr\StaticCall
+                || $n instanceof Expr\NullsafeMethodCall || $n instanceof Expr\New_) && !(!$n instanceof Expr\New_ && $n->isFirstClassCallable())) {
+                foreach ($n->args as $i => $a) {
+                    if (!$a instanceof Node\Arg) return true;
+                    if (!$isV($a->value, $name)) continue;
+                    if ($a->unpack) return true;
+                    if ($n instanceof Expr\FuncCall && $n->name instanceof Node\Name && function_exists($n->name->toString())) {
+                        $rf = new ReflectionFunction($n->name->toString());
+                        if ($rf->isInternal()) {
+                            $ps = $rf->getParameters();
+                            $rp = $ps[$i] ?? (($l = end($ps)) && $l->isVariadic() ? $l : null);
+                            if ($rp && $rp->isPassedByReference()) return true;
+                            continue;
+                        }
+                    }
+                    $callee = $n instanceof Expr\New_ ? ($n->class instanceof Node\Name ? '__construct' : null)
+                        : (($n->name instanceof Node\Identifier || $n->name instanceof Node\Name) ? strtolower($n->name->toString()) : null);
+                    if ($callee === null || isset($this->byRefPos[$callee][$i]) || isset($this->byRefPos[$callee]['*'])) return true;
+                }
+            }
+            foreach ($n->getSubNodeNames() as $k) if ($writes($n->$k, $name)) return true;
+            return false;
+        };
+        $instOf = function ($c): ?array { // [$name, T] for `$x instanceof T` with a plain class name
+            if (!$c instanceof Expr\Instanceof_ || !$c->expr instanceof Expr\Variable || !is_string($c->expr->name) || !$c->class instanceof Node\Name) return null;
+            $t = $c->class->toString();
+            if (in_array(strtolower($t), ['self', 'static', 'parent'], true) || $c->expr->name === 'this') return null;
+            return [$c->expr->name, ltrim($t, '\\')];
+        };
+        $chain = function ($c, string $op) use (&$chain): array { // the operands of a top-level && / || chain
+            return $c instanceof $op ? array_merge($chain($c->left, $op), $chain($c->right, $op)) : [$c];
+        };
+        $leavesList = function (array $l): bool {
+            $last = null;
+            foreach ($l as $x) if (!$x instanceof Node\Stmt\Nop) $last = $x;
+            return $last instanceof Node\Stmt\Return_ || $last instanceof Node\Stmt\Continue_ || $last instanceof Node\Stmt\Break_
+                || $last instanceof Node\Stmt\Expression && $last->expr instanceof Expr\Throw_;
+        };
+        $record = null; $walkList = null;
+        $record = function ($n, array $g) use (&$record, &$walkList, &$map, $instOf, $chain, $writes) {
+            if (is_array($n)) {
+                if ($n && reset($n) instanceof Node\Stmt) { $walkList($n, $g); return; }
+                foreach ($n as $x) $record($x, $g);
+                return;
+            }
+            if (!$n instanceof Node) return;
+            if ($n instanceof Node\FunctionLike || $n instanceof Node\Stmt\ClassLike) return;
+            if ($n instanceof Expr\Variable && is_string($n->name) && isset($g[$n->name])) $map[spl_object_id($n)] = $g[$n->name];
+            if ($n instanceof Node\Stmt\If_) {
+                $record($n->cond, $g);
+                $in = $g;
+                foreach ($chain($n->cond, Expr\BinaryOp\BooleanAnd::class) as $c) {
+                    if (($x = $instOf($c)) && !$writes($n->stmts, $x[0]) && !$writes($n->cond, $x[0])) $in[$x[0]] = $x[1];
+                }
+                $walkList($n->stmts, $in);
+                foreach ($n->elseifs as $ei) { $record($ei->cond, $g); $walkList($ei->stmts, $g); }
+                if ($n->else) $walkList($n->else->stmts, $g);
+                return;
+            }
+            foreach ($n->getSubNodeNames() as $k) $record($n->$k, $g);
+        };
+        $walkList = function (array $list, array $g) use (&$record, $instOf, $chain, $writes, $leavesList) {
+            foreach (array_values($list) as $i => $s) {
+                $record($s, $g);
+                if ($s instanceof Node\Stmt\If_ && !$s->elseifs && $s->else === null && $leavesList($s->stmts)) {
+                    $rest = array_slice(array_values($list), $i + 1);
+                    foreach ($chain($s->cond, Expr\BinaryOp\BooleanOr::class) as $c) {
+                        if ($c instanceof Expr\BooleanNot && ($x = $instOf($c->expr)) && !$writes($rest, $x[0]) && !$writes($s->cond, $x[0])) $g[$x[0]] = $x[1];
+                    }
+                }
+                // a write in this statement ends any guard on that variable for the statements after it
+                foreach (array_keys($g) as $v) if ($writes($s, $v)) unset($g[$v]);
+            }
+        };
+        $walkList($stmts, []);
+        return $map;
     }
 
     private string $lw = '';

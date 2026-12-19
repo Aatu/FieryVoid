@@ -106,7 +106,7 @@ class AISeats
     /* A slot has just been left in lobby game $gameid. The bots go too when nobody is left who
        could commit their fleets: the creator holds no slot any more, or no human does. Their
        slots become ordinary open ones. Never throws - a player must always be able to leave. */
-    public static function releaseAbandoned($gameid): void
+    public static function releaseAbandoned(int $gameid): void
     {
         if (!Features::reachable(AIConfig::FLAG)) return;
 

@@ -2646,7 +2646,7 @@ class Officers{
 	   mode it was fired in was never added, and the log and replay named the shot by the weapon's own mode (game
 	   4484, turn 6: "Raking"). This adds that mode back to the weapon he held on $turn, for every viewer - it was
 	   fired. Nothing else about the officers is re-judged. */
-	public static function restoreFiredModes($gamedata, $turn): void{
+	public static function restoreFiredModes($gamedata, int $turn): void{
 		if (!TacGamedata::$officersPresent) return;
 		foreach ($gamedata->ships as $ship){
 			if (!($ship instanceof BaseShip) || !$ship->hasOfficers()) continue;

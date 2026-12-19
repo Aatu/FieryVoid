@@ -605,7 +605,7 @@ class EdjdAbduction
     /* One combat-log row per target per turn, in EdfExposure's shape: Walker -> target, hosted on the
        Walker's RammingAttack, rolled 1 so the log prints it, shots 0 so it can never steal a real shot's
        damage, and damageclass 'Abduction', which weaponManager.doShortLogText prints as its sentence alone. */
-    private static function log($shooter, $target, $text, $gamedata): void
+    private static function log($shooter, $target, $text, TacGamedata $gamedata): void
     {
         $host = $shooter->getSystemByName("RammingAttack");
         if (!$host){

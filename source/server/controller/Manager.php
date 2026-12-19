@@ -147,7 +147,7 @@ class Manager{
         }
     }
     
-    public static function leaveLobbySlot($user, $gameid, $slotid = null): void{
+    public static function leaveLobbySlot(int $user, int $gameid, ?int $slotid = null): void{
         try {
             self::initDBManager();
             self::$dbManager->leaveSlot($user, $gameid, $slotid);
@@ -170,7 +170,7 @@ class Manager{
     
     }
     
-    public static function getGameLobbyData($userid, $targetGameId = false): string|TacGamedata|null{
+    public static function getGameLobbyData(int $userid, int|bool|null $targetGameId = false): string|TacGamedata|null{
         try {
             self::initDBManager();
             
@@ -210,7 +210,7 @@ class Manager{
         }
     return null; }
 
-    public static function getGameLobbyDataJSON($userid, $gameid){
+    public static function getGameLobbyDataJSON(int $userid, int $gameid){
         try {
             $timestamp = 0;
             $prefix = self::getCachePrefix();
@@ -285,7 +285,7 @@ class Manager{
         }
     return null; }
 
-    public static function getTacGames($userid){
+    public static function getTacGames(int $userid){
         
         if (!is_numeric($userid))
 			return null;
@@ -351,7 +351,7 @@ class Manager{
 	}
 
 
-    public static function getFirePhaseGames($userid){
+    public static function getFirePhaseGames(int $userid){
         try {
             self::initDBManager();
             
@@ -376,7 +376,7 @@ class Manager{
      * $days days; $userid only flags which rows are the caller's. Not cached — it is
      * fetched on demand when the player opens the window, not on every page load.
      */
-    public static function getRecentGames($userid, $days = 7){
+    public static function getRecentGames(int $userid, int $days = 7){
         if (!is_numeric($userid))
             return array();
 
@@ -519,7 +519,7 @@ class Manager{
     /* The game as far as its lobby's door is concerned, or null when there is no such game:
        array('name', 'status', 'private', 'member', 'locked') - `locked` = private, and this player
        neither holds a slot in it nor has entered its password this session. */
-    public static function getGameAccess($userid, $gameid): ?array{
+    public static function getGameAccess(int $userid, int $gameid): ?array{
         if (!is_numeric($userid) || !is_numeric($gameid)) return null;
         self::initDBManager();
         $row = self::$dbManager->getGameAccess((int)$gameid, (int)$userid);
@@ -535,12 +535,12 @@ class Manager{
         );
     }
 
-    public static function isGameLocked($userid, $gameid): bool{
+    public static function isGameLocked(int $userid, int $gameid): bool{
         $access = self::getGameAccess($userid, $gameid);
         return $access !== null && $access['locked'];
     }
 
-    public static function isGameUnlocked($gameid): bool{
+    public static function isGameUnlocked(int $gameid): bool{
         return !empty($_SESSION['unlockedGames'][(int)$gameid]);
     }
 
@@ -555,7 +555,7 @@ class Manager{
 
     /* A password typed into gamelobby.php's form: 'ok' (right, or the game is not private),
        'wrong', or 'throttled' - too many wrong ones lately, and this one was not even checked. */
-    public static function checkGamePassword($userid, $gameid, $raw): string{
+    public static function checkGamePassword(int $userid, string $gameid, string $raw): string{
         if (!is_numeric($userid) || !is_numeric($gameid)) return 'wrong';
         self::initDBManager();
         $row = self::$dbManager->getGameAccess((int)$gameid, (int)$userid);
@@ -615,7 +615,7 @@ class Manager{
     	return ShipLoader::getAllFactions();
     }
     
-    public static function canCreateGame($userid): bool{
+    public static function canCreateGame(int $userid): bool{
         return true;
     }
     //Usernames are rendered into HTML by the legacy lobby and chat code, which
@@ -628,7 +628,7 @@ class Manager{
 
     //Returns null when the name is acceptable, otherwise a message for the player.
     //reg.php prints the message as raw HTML, so it is pre-encoded here.
-    public static function validateUsername($username): ?string {
+    public static function validateUsername(string $username): ?string {
         if ($username !== trim($username))
             return "Username cannot start or end with a space.";
 
@@ -644,7 +644,7 @@ class Manager{
         return null;
     }
 
-    public static function registerPlayer($username, $password) {
+    public static function registerPlayer(string $username, string $password) {
         try {
             //Enforced here rather than in reg.php so no future caller can bypass it.
             $invalid = self::validateUsername($username);
@@ -662,7 +662,7 @@ class Manager{
         }
     return null; }
     
-    public static function changePassword($username, $passwordold, $passwordnew) {
+    public static function changePassword(string $username, string $passwordold, string $passwordnew) {
         try {
             self::initDBManager();
             $ret =  self::$dbManager->changePassword($username, $passwordold, $passwordnew);
@@ -677,7 +677,7 @@ class Manager{
     return null; }
     
     
-    public static function authenticatePlayer($username, $password) {
+    public static function authenticatePlayer(string $username, string $password) {
         try {
             self::initDBManager();
             $ret =  self::$dbManager->authenticatePlayer($username, $password);
@@ -986,7 +986,7 @@ class Manager{
     
     return null; }
 
-    public static function getReplayGameData($userid, $gameid, $turn): string|bool|null {
+    public static function getReplayGameData(?int $userid, int $gameid, int $turn): string|bool|null {
         try{
             self::initDBManager();
             $game = self::$dbManager->getTacGame($gameid, 0);
@@ -1019,7 +1019,7 @@ class Manager{
         }
     return null; }
        
-    public static function submitSavedFleet($name, $userid, $points, $isPublic, $ships): string|bool|null {
+    public static function submitSavedFleet(string $name, int $userid, ?int $points, int|string $isPublic, string $ships): string|bool|null {
         try {
             self::initDBManager();  
             $starttime = time();
@@ -1570,7 +1570,7 @@ class Manager{
 
     /* Delete one of $userid's own saved fleets. Returns JSON: {listId, success: true}, or an error
        object when the id is not one of that player's fleets (nothing is deleted then). */
-    public static function deleteSavedFleet($id, $userid): string|bool|null {
+    public static function deleteSavedFleet(int $id, int $userid): string|bool|null {
         try {
             if (!is_numeric($id) || !is_numeric($userid) || (int)$userid <= 0)
                 throw new Exception("Fleet ID missing");
@@ -1602,7 +1602,7 @@ class Manager{
     return null; }
 
     /* Toggle one of $userid's own saved fleets between shared and private. */
-    public static function changeAvailabilityFleet($id, $userid): array {
+    public static function changeAvailabilityFleet(int $id, int $userid): array {
         try {
             if (!is_numeric($id) || !is_numeric($userid) || (int)$userid <= 0)
                 throw new Exception("Fleet ID missing");
@@ -1634,7 +1634,7 @@ class Manager{
     }
 
 
-    private static function getSavedShipsFromJSON($json, $userid): array {
+    private static function getSavedShipsFromJSON($json, int $userid): array {
 
         $ships = array();
         $array = json_decode($json, true);
@@ -1749,7 +1749,7 @@ class Manager{
     /* Store the player's draft for the current phase, overwriting any earlier one (D4).
        $orders is the draft as JSON TEXT, exactly as the client wrote it. Returns JSON:
        {"savedAt": <unix time>} or an error object. No touchGame - nobody else needs to know. */
-    public static function saveOrders($gameid, $userid, $turn, $phase, $orders): string|bool|null {
+    public static function saveOrders(int $gameid, int $userid, ?int $turn, ?int $phase, ?string $orders): string|bool|null {
         try {
             //1. getTacGame interpolates the id straight into its SQL.
             if (!is_numeric($gameid) || !is_numeric($userid))
@@ -1832,7 +1832,7 @@ class Manager{
 
     /* Delete the player's draft - the OPTIONS tab's "Discard Saved Orders" (plan §1.8).
        Allowed whatever the phase, so a stray row can always be removed. */
-    public static function clearSavedOrders($gameid, $userid): string|bool|null {
+    public static function clearSavedOrders(int $gameid, int $userid): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || (int)$gameid <= 0 || (int)$userid <= 0)
                 throw new Exception("Omitting required data");
@@ -1853,7 +1853,7 @@ class Manager{
 
        ⚠️ NEVER THROWS (plan trap T6). A missing table - the live DB before db/savedOrders.sql
        is applied - or a corrupt row must cost the player their draft, never the game screen. */
-    public static function getSavedOrdersJSON($gameid, $userid, $turn, $phase): string|bool|null {
+    public static function getSavedOrdersJSON(int $gameid, int $userid, int $turn, int $phase): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($phase))
                 return 'null';
@@ -1913,7 +1913,7 @@ class Manager{
     private static $mineSweepMaxBytes = 262144;
     private static $mineSweepMaxRows = 400;
 
-    public static function sweepMines($gameid, $userid, $turn, $shipid, $known, $moves): string|bool|null {
+    public static function sweepMines(int $gameid, int $userid, ?int $turn, int $shipid, ?int $known, ?string $moves): string|bool|null {
         //The switch (MineSweep::$liveSweeping): a page opened before it was turned off learns it here.
         if (!MineSweep::$liveSweeping)
             return json_encode(array("error" => "Live mine sweeping is switched off.", "disabled" => true));
@@ -2074,7 +2074,7 @@ class Manager{
        Reply: {"rows": [...], "die": n} - this turn's rows up to and including the rotation, which the
        client puts in place of its own - or {"error": ...}, with "stale" when the client should stop.
        ====================================================================================== */
-    public static function rotateGraviticDrive($gameid, $userid, $turn, $shipid, $moves): string|bool|null {
+    public static function rotateGraviticDrive(int $gameid, int $userid, ?int $turn, int $shipid, ?string $moves): string|bool|null {
         $locked = false;
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($shipid))
@@ -2132,7 +2132,7 @@ class Manager{
     /* game.php's inline `window.fvMoveLocks` (MoveLock, OFFICERS_PLAN.md Stage 31): this player's locked units this turn, so a reload
        mid-move puts their locked rows back - {"turn": T, "ships": {"<id>": [rows...]}} - or the literal 'null'. Movement only.
        Script-safe text. ⚠️ NEVER THROWS, like getMineSweepJSON: a bad row costs the player the restore, never the game screen. */
-    public static function getMoveLocksJSON($gameid, $userid, $turn, $phase): string|bool|null {
+    public static function getMoveLocksJSON(int $gameid, int $userid, int $turn, int $phase): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($phase)) return 'null';
             if ((int)$gameid <= 0 || (int)$userid <= 0 || (int)$phase !== 2) return 'null';
@@ -2157,7 +2157,7 @@ class Manager{
        "moves": [...]}}} - or the literal 'null'. Movement only. Script-safe text.
        ⚠️ NEVER THROWS, like getSavedOrdersJSON: a missing table (db/mineSweep.sql not applied) or a
        corrupt row costs the player the restore, never the game screen. */
-    public static function getMineSweepJSON($gameid, $userid, $turn, $phase) {
+    public static function getMineSweepJSON(int $gameid, int $userid, int $turn, int $phase) {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($phase))
                 return 'null';
@@ -2202,7 +2202,7 @@ class Manager{
        and committed AS the bot, through the same body as every other submission.
        Refused unless: the feature is on for this player, the game is in its lobby, the requester
        created it, and the slot is a CPU seat. No other player's slot can be bought for this way. */
-    public static function submitFleetForCpuSlot($gameid, $creatorId, $turn, $phase, $activeship, $ships, $slotid): string|bool{
+    public static function submitFleetForCpuSlot(int $gameid, int $creatorId, int $turn, int $phase, $activeship, string $ships, int $slotid): string|bool{
         try {
             if (!Features::reachable(AIConfig::FLAG) || !AISeats::allowedFor($creatorId))
                 throw new Exception("CPU opponents are not available.");
@@ -2331,7 +2331,7 @@ class Manager{
          bought    the slot's units as FleetComposer::fixedUnits takes them
        Returns JSON: {"units": [...FleetComposer::compose's, a magazine's server row dropped], "points", "problems"} or {"error"}.
        Not behind cpuOpponent: it is a player's tool; a CPU slot's picks keep the AI's unit filter. */
-    public static function composeRandomFleet($gameid, $userid, array $input): string|bool|null{
+    public static function composeRandomFleet(int $gameid, int $userid, array $input): string|bool|null{
         try {
             if (!is_numeric($gameid) || !is_numeric($userid)) throw new Exception("Pick Random Fleet is not available.");
             $gameid = (int)$gameid;
@@ -2396,7 +2396,7 @@ class Manager{
          ships     ship ids to place (the page leaves out what the player placed and is keeping)
          occupied  [{q, r, flight}] - those kept placements, which are not in the database yet
        Returns JSON: {"placements": [{shipid, x, y, facing, speed, group}, ...]} or {"error": ...}. */
-    public static function getAutoDeployPlan($gameid, $userid, array $options = array()): string|bool|null{
+    public static function getAutoDeployPlan(int $gameid, int $userid, array $options = array()): string|bool|null{
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !Features::enabledFor('autoDeploy', $userid))
                 throw new Exception("Auto-Deploy is not available.");

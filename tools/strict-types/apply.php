@@ -605,7 +605,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramWhy, &$param
     }
     $kinds = [];
     if ($infer) {
-        $x = $static->inferParam($classes[$lc]['methods'][$mlc][1], $mlc, $i, $p->default !== null);
+        $x = $static->inferParam($classes[$lc]['methods'][$mlc][1], $mlc, $i, $p->default !== null, $lc);
         if (is_string($x)) { $paramSkip[explode(':', $x)[0]] = ($paramSkip[explode(':', $x)[0]] ?? 0) + 1; $paramWhy["$id#$i"] = "never ran: $x"; return false; }
         $kinds = $x;
         /* A veto, never evidence: the touch test (tests/server/snapshot/touch) ran this method on the base tree with a

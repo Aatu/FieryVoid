@@ -410,7 +410,7 @@ class DBManager
 
 
 
-    public function submitSavedList($name, $userid, $points, $isPublic) {
+    public function submitSavedList(string $name, int $userid, ?int $points, int|string $isPublic) {
         // ✅ Force $isPublic into 0 or 1
         $isPublic = !empty($isPublic) ? 1 : 0;
 
@@ -436,7 +436,7 @@ class DBManager
         return $newId; // ✅ return the auto-generated ID
     }
 
-    public function submitSavedShip($listId, $userid, $ship) 
+    public function submitSavedShip($listId, int $userid, $ship) 
     {
         // Ensure the ship has a valid name
         $shipName = $ship->name ?: 'NAMELESS UNIT';
@@ -514,7 +514,7 @@ class DBManager
 
 	/* A ship's player customization (ShipCustomization.php; db/shipCustomization.sql): $json already validated
 	   (ShipCustomization::forStoring / ::validate), null clears it. Prepared: the JSON holds the player's text. */
-	public function submitShipCustomization($gameid, $shipid, $json): void
+	public function submitShipCustomization(?int $gameid, $shipid, $json): void
 	{
 		$gameid = (int)$gameid;
 		$shipid = (int)$shipid;
@@ -1074,7 +1074,7 @@ class DBManager
        logged in or not - could delete any player's fleet by posting its (sequential, shareable) id.
        The default fleets (userid 0) can never match a real player, so they cannot be deleted here.
        The list's ships, enhancements, ammo, damage and criticals go with it through their FKs. */
-    public function deleteSavedFleet($id, $userid) {
+    public function deleteSavedFleet(int $id, int $userid) {
         $stmt = $this->connection->prepare(
             "DELETE FROM
                 tac_saved_list
@@ -2573,7 +2573,7 @@ class DBManager
         }
     }
 
-    public function getFirePhaseGames($playerid): ?array
+    public function getFirePhaseGames(int $playerid): ?array
     {
 
         $games = array();
@@ -2613,7 +2613,7 @@ class DBManager
      * $days/$limit are ints from the caller, interpolated rather than bound: MariaDB is
      * fussy about placeholders in INTERVAL and LIMIT.
      */
-    public function getRecentGames($playerid, $days = 14, $limit = 100): array
+    public function getRecentGames(int $playerid, int $days = 14, $limit = 100): array
     {
         $days  = max(1, (int)$days);
         $limit = max(1, (int)$limit);
@@ -2761,7 +2761,7 @@ class DBManager
         );
     }
 
-    public function getPlayerGames($playerid): array {
+    public function getPlayerGames(int $playerid): array {
         //One row per ACTIVE game this player is still in.
         //Returns STRUCTURED fields: presentation (the ladder tag, the rule chips) is the
         //client's job. This used to bake inline-styled HTML into `name`, which is why the
@@ -2897,7 +2897,7 @@ class DBManager
         return $playerName;
     }
 
-    public function getLobbyGames($userid): array {
+    public function getLobbyGames(int $userid): array {
         //Games waiting in the lobby. Query unchanged; only the row assembly changed —
         //it used to build '<span style=...>LADDER: </span>' + name + '<br><span
         //class="gameRules">(...)</span>' and replace the name outright with
@@ -3015,7 +3015,7 @@ class DBManager
        array('name', 'status', 'passwordHash' (null = public), 'member' (holds a slot)), or null
        when there is no such game. The ONLY read of tac_game.password_hash: see Manager::getGameAccess,
        which keeps the hash on the server. */
-    public function getGameAccess($gameid, $userid): ?array
+    public function getGameAccess(int $gameid, int $userid): ?array
     {
         $row = null;
 
@@ -4552,7 +4552,7 @@ class DBManager
     ============================== END LEGACY AUTH ============================== */
 
 
-    public function registerPlayer($username, $password): bool
+    public function registerPlayer(string $username, string $password): bool
     {
         $username = htmlspecialchars($username);
         $username = $this->DBEscape($username);
@@ -4604,7 +4604,7 @@ class DBManager
     }
 
 
-    public function changePassword($username, $passwordold, $passwordnew): bool //change password for a given account
+    public function changePassword(string $username, string $passwordold, string $passwordnew): bool //change password for a given account
     {
         $row = $this->getPlayerAuthRow($username);
         if (!$row || !$this->verifyPlayerPassword($passwordold, $row['hash'])) {
@@ -4617,7 +4617,7 @@ class DBManager
     }
 
 
-    public function authenticatePlayer($username, $password): string|array
+    public function authenticatePlayer(string $username, string $password): string|array
     {
         try {
             $row = $this->getPlayerAuthRow($username);
@@ -4641,7 +4641,7 @@ class DBManager
     }
 
 
-    private function getPlayerAuthRow($username): ?array
+    private function getPlayerAuthRow(string $username): ?array
     {
         $row = null;
         if ($stmt = $this->connection->prepare(
@@ -4671,7 +4671,7 @@ class DBManager
     //change hashed htmlspecialchars($pass), login checked the raw string), so all three
     //variants are accepted — this also rescues accounts whose special-character
     //passwords could never match at login.
-    private function verifyPlayerPassword($password, $storedHash): bool
+    private function verifyPlayerPassword(string $password, $storedHash): bool
     {
         if (password_verify($password, $storedHash))
             return true;
@@ -4690,7 +4690,7 @@ class DBManager
     }
 
 
-    private function storePlayerPassword($playerid, $password): void
+    private function storePlayerPassword($playerid, string $password): void
     {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         if ($stmt = $this->connection->prepare(
@@ -5141,7 +5141,7 @@ class DBManager
 
     /* Insert or overwrite the player's draft (ruling D4: one per player per game, no history).
        $orders is JSON text that Manager::saveOrders has already validated and re-encoded. */
-    public function saveOrders($gameid, $playerid, $turn, $phase, $savedat, $orders): void
+    public function saveOrders($gameid, $playerid, int $turn, int $phase, int $savedat, string|bool $orders): void
     {
         $stmt = $this->connection->prepare(
             "INSERT INTO tac_savedorders (gameid, playerid, turn, phase, savedat, orders)
@@ -5520,7 +5520,7 @@ class DBManager
     }
 */
 //New hopefully better function.
-public function getLastTimeChatChecked($userid, $gameid)
+public function getLastTimeChatChecked(int $userid, int $gameid)
 {
     $lastTime = null;
 
@@ -5602,7 +5602,7 @@ public function getLastTimeChatChecked($userid, $gameid)
     }
 */
 //new version
-public function setLastTimeChatChecked($userid, $gameid): void
+public function setLastTimeChatChecked(int $userid, int $gameid): void
 {
     $time = null;
 
@@ -5670,7 +5670,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
     }
 */
 //New verion
-	public function submitChatMessage($userid, $message, $gameid = 0): ?int
+	public function submitChatMessage(int $userid, $message, int $gameid = 0): ?int
 	{
 		$stmt = $this->connection->prepare("
 			INSERT INTO chat (userid, username, gameid, time, message)
@@ -5689,7 +5689,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
 		return $id;
 	}
 
-    public function getChatMessages($lastid, $gameid = 0): array
+    public function getChatMessages(int $lastid, int $gameid = 0): array
     {
         $messages = array();
         
@@ -5740,7 +5740,7 @@ public function setLastTimeChatChecked($userid, $gameid): void
      * lookup -- MAX() on the leading column of the `gameid_id` index is resolved from
      * the index alone, and 3-day retention keeps the table tiny regardless.
      */
-    public function getMaxChatMessageId($gameid = 0): int
+    public function getMaxChatMessageId(int $gameid = 0): int
     {
         $maxId = 0;
 

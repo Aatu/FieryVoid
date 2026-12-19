@@ -117,7 +117,7 @@ class ChatManager{
         return $encoded === null ? $message : $encoded;
     }
 
-    public static function submitChatMessage($userid, $message, $gameid = 0): ?string
+    public static function submitChatMessage(int $userid, string $message, int $gameid = 0): ?string
     {
         try
         {
@@ -146,7 +146,7 @@ class ChatManager{
         }
     return null; }
     
-    public static function getChatMessages($userid, $lastid, $gameid = 0): string|bool|null
+    public static function getChatMessages(int $userid, int $lastid, int $gameid = 0): string|bool|null
     {
         try
         {
@@ -238,7 +238,7 @@ class ChatManager{
         }
     return null; }
     
-    public static function getLastTimeChatChecked($userid, $gameid): ?string{
+    public static function getLastTimeChatChecked(int $userid, int $gameid): ?string{
         try
         {
             self::initDBManager();
@@ -253,7 +253,7 @@ class ChatManager{
         }
     return null; }
     
-    public static function setLastTimeChatChecked($userid, $gameid): ?string{
+    public static function setLastTimeChatChecked(int $userid, int $gameid): ?string{
         try
         {
             self::initDBManager();
