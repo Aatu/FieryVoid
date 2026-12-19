@@ -1891,3 +1891,16 @@ the live server the exception stops the firing step, so the turn cannot resolve 
   refuses a flight of another team with the same reason (an ally on the same team still docks, as with bay ships).
 - Test: scenarios hangar/dock-enemy-carrier re-recorded on purpose: the dock fails ("fail:2:6:not a friendly carrier")
   and the flight stays on the board. Same fix on aava-php-base-casts (f8ed73cb1).
+
+## Robustness: Manager catches and the active-ship check (2026-12-19)
+- `catch(Exception)` in Manager: done since batch 19 for the 9 catches that guard a transaction or the player lock. The 9
+  left only turn an error into a JSON reply and hold no lock or transaction; a PHP Error past them reaches global.php's
+  exception handler, which logs it and still answers JSON with the log id (status 500). Entry removed, nothing changed.
+- The submit's active-ship check (`$activeship != $gdS->activeship && array_diff(...)`) threw a TypeError (a 500)
+  whenever a side was not an array: a ship id against a list, -1 against a list, or two different ship ids. The page
+  posts back the game's own value, so play never hit it; a smoke run did. Now OrderGuard::activeShipMismatch turns both
+  sides into id lists (-1 = none; a JSON string is decoded) and rejects when a ship the game has active is missing from
+  the post, with the intended "Active ship does not match".
+- Test: tests/server/endpoints/activeship.php (run by the endpoint suite): 15 shapes, all answered without a TypeError;
+  the old expression in its place throws on 9 of them. Same fix on aava-php-base-casts (33f18a14d); the endpoint suite
+  passes on both trees.

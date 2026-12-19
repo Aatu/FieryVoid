@@ -194,6 +194,13 @@ if ($fid) {
     call($p1, 'delete fleet', 'POST', 'deleteSavedFleet.php', ['id' => $fid]);
 } else fail('[player1] the saved fleet "EP fleet" is not in getSavedFleets.php');
 
+/* The submit's active-ship check (OrderGuard::activeShipMismatch, Manager::submitForPlayer), in-process (activeship.php):
+   a ship id, -1 or a list on either side, never a TypeError (until 2026-12-19 a mixed or a single-id pair threw one). */
+$count++;
+$as = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/activeship.php') . ' 2>&1'), true);
+if (!is_array($as)) fail('activeship.php gave no JSON');
+else foreach ($as as $problem) fail($problem);
+
 /* Game B: player1 against a CPU slot - buy, auto-compose the CPU fleet, then whole turns through gamedata.php. */
 $gb = createGame($p1, 'EP cpu ' . date('His'), true);
 $turnsWanted = (int)(getenv('FV_EP_TURNS') ?: 2);

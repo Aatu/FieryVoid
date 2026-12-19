@@ -11,11 +11,6 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 
 
 ## Server robustness
-- **Manager.php** `catch(Exception)` missed PHP Errors (TypeError etc.), skipping the rollback and the player-lock
-  release, so the player's later submits failed with "Failed to get player lock". FIXED in batch 19 for the 9
-  catches that guard a transaction or lock (now `\Throwable`).
-- **Manager.php:2635** `array_diff(-1, [...])` fails when the posted activeship is an array and the game's is an int.
-  (smoke batch 18)
 - **AI ShipMover** `rows()` posts `requiredThrust: 0` for OSAT turns, copied from the legacy page; the TS client posts
   `[]`. Fixing it changes the AI tapes. (wire batch)
 - **Trek shields' `doProtect`** returns 0 when cloaked, and `ShipSystem::assignDamageReturnOverkill` then reads
