@@ -52,3 +52,6 @@ docker/php/varconfig.local.php
 
 # Line coverage outputs (tools/coverage/run.sh regenerates them)
 tools/coverage/out/
+
+# Personal Claude Code rules (each developer keeps their own)
+CLAUDE.local.md
