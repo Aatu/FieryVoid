@@ -1189,7 +1189,7 @@ class PowerDecider
        plan() sheds first - by switching off the next systems in sheddable()'s order instead. $plan is plan()'s (by reference). Returns
        a function that puts everything back, or null (nothing changed) when the system was not switched off by plan() this turn, or
        the rest of the ship cannot pay for it. */
-    public static function keepOn($ship, $system, array &$plan, ?int $turn)
+    public static function keepOn($ship, ?ShipSystem $system, array &$plan, ?int $turn)
     {
         $id = (int)$ship->id;
         if (self::forcedOff($system, $turn) || !self::hasRow($system, $turn, 1)) return null;
@@ -1299,7 +1299,7 @@ class PowerDecider
     }
 
     //Forced off by the game (a ForcedOffline critical) - not by a player's own row. Public since stage T6b (Posture).
-    public static function forcedOff(ShipSystem $system, int|float|null $turn): bool
+    public static function forcedOff(?ShipSystem $system, int|float|null $turn): bool
     {
         return self::crits($system, 'ForcedOfflineOneTurn', $turn) > 0 || self::crits($system, 'ForcedOfflineForTurns', $turn) > 0;
     }

@@ -170,7 +170,7 @@ class DiscordNotifier
     // never fall back to a public channel, and the whole point is that only the
     // account that owns the ID can read it. No dm_channel_id caching (the ID isn't
     // bound yet). Returns true only if the DM was delivered.
-    public static function sendVerificationCode($discordId, $code): bool
+    public static function sendVerificationCode($discordId, string $code): bool
     {
         $msg = "🔐 Your Fiery Void verification code is: **{$code}**\n"
              . "Enter it on the Notifications page to link this Discord account to your "

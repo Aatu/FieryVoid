@@ -1892,7 +1892,7 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
 
 
 class TractingRodHandler { 
-	public $name = "TractingRodHandler";
+	public string $name = "TractingRodHandler";
 	private static $tractingRods = array();	
 	
 	//should be called by every Targeting Array on creation!

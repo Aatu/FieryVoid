@@ -2138,7 +2138,7 @@ class Enhancements{
 	  (usually the Port/Stbd sections, but front/aft on some customs), and matching a sibling is the
 	  only rule that is correct on all of them. That section doubles as the "side" for the one-per-
 	  side rule above.*/
-	private static function addExtraTendrils(BaseShip $ship, $enhCount): void{
+	private static function addExtraTendrils(BaseShip $ship, int $enhCount): void{
 		$capacity = $enhCount * 5;
 
 		$bestRating = null;

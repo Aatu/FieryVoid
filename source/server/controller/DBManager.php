@@ -926,7 +926,7 @@ class DBManager
        array hands it temporaries. It happens to work on current PHP, but it is exactly the
        kind of thing that changes between an 8.2 dev container and whatever lsphp the live
        server is on - and this path writes a player's fleet. */
-    private function executeBatchInsert(string $sql, $types, array $values, string $context): void
+    private function executeBatchInsert(string $sql, string $types, array $values, string $context): void
     {
         $stmt = $this->connection->prepare($sql);
         if (!$stmt) throw new Exception("DB error in $context (prepare): " . $this->connection->error);
@@ -2118,7 +2118,7 @@ class DBManager
 
     // Store a pending challenge (does NOT touch discord_id — binding only happens
     // on successful verify). Overwrites any prior pending challenge.
-    public function setPlayerDiscordVerification($playerid, $verifyId, $code, $expires): void
+    public function setPlayerDiscordVerification($playerid, $verifyId, string $code, int $expires): void
     {
         if ($stmt = $this->connection->prepare(
             "UPDATE player

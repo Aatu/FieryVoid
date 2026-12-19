@@ -261,7 +261,7 @@ class ElintModules{
 	/* Cut each row to what is still carried (deleting it at 0 - the client counts an OEW row as a
 	   target whatever its amount, D11), in the database and in memory, and leave a note of the
 	   points lost on the ship's first module for the panel and the log. */
-	private static function writeResult($ship, $result, ?TacGamedata $gamedata, DBManager $dbManager): void{
+	private static function writeResult($ship, array $result, ?TacGamedata $gamedata, DBManager $dbManager): void{
 		$deleted = array();
 		foreach ($result['rows'] as $pair){
 			list($entry, $effective) = $pair;

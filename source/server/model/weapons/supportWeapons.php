@@ -1561,7 +1561,7 @@ class GraviticAugmenter extends Weapon  implements SpecialAbility{
 	 * Non-matter non-ballistic weapons are unaffected. fireControlArray entries are mutated
 	 * BY REFERENCE so the per-mode arrays actually change (a plain foreach copy would be
 	 * silently discarded). */
-	private function applyMatterModToSystems($systems, $sign): void{
+	private function applyMatterModToSystems($systems, int $sign): void{
 		foreach($systems as $system){
 			if(!($system instanceof Weapon)) continue;
 			//Affected if ballistic (any class) OR a Matter weapon; skip everything else.

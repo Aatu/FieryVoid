@@ -13,7 +13,7 @@ class ShipSystem {
     public $output;
     public ?string $name = null;
     public int|string|null $displayName = null;
-    private $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
+    private ?ShipSystem $parentFighter = null; // reference to parent fighter for flight-based weapons -- GTS
 	public $outputDisplay = ''; //if not empty - overrides default on-icon display text
     public ?string $outputType = null;
     public array $specialAbilities = array();

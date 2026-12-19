@@ -276,7 +276,7 @@ final class StAssign
         return $out;
     }
 
-    private function add(array $cls, ?string $name, ?array $kinds, string $where, string $cause = ''): void
+    private function add(array $cls, ?string $name, ?array $kinds, string $where, string $cause = '', ?array $certain = null): void
     {
         $hk = null;
         if ($name !== null) { // the site's anchor (batch 25): file|Class::method|prop#nth write of that property in the method
@@ -291,15 +291,15 @@ final class StAssign
             self::$hintUsed[$hk] = true;
             if (!empty($h['keep'])) return;                     // the write keeps the property's kind
             if (array_key_exists('recv', $h)) $cls = $h['recv'] === null ? [] : (array)$h['recv']; // null: not an own object
-            if (isset($h['kinds'])) $kinds = array_fill_keys($h['kinds'], 1);
+            if (isset($h['kinds'])) $kinds = $certain = array_fill_keys($h['kinds'], 1);
             if (!$cls) return;
         }
         if ($name === null) {
             foreach ($cls as $c) $this->dynamic[$c][] = $where;
             return;
         }
-        if (($tr = getenv('ST_TRACE')) && $tr === $name) fwrite(STDERR, "ST_TRACE $where " . implode(',', $cls) . ' <- ' . ($kinds === null ? "unknown ($cause)" : implode(',', array_keys($kinds))) . "\n");
-        foreach ($cls as $c) $this->props["$c::$name"][] = [$kinds, $where, $kinds === null ? $cause : ''];
+        if (($tr = getenv('ST_TRACE')) && $tr === $name) fwrite(STDERR, "ST_TRACE $where " . implode(",", $cls) . " <- " . ($kinds === null ? "unknown ($cause)" : implode(",", array_keys($kinds))) . " certain " . json_encode($certain) . "\n");
+        foreach ($cls as $c) $this->props["$c::$name"][] = [$kinds, $where, $kinds === null ? $cause : '', $certain];
     }
 
     private function target(Expr $t, ?Expr $op, array $ctx, string $where): void
@@ -327,11 +327,11 @@ final class StAssign
             return;
         }
         if ($elem && $name === null) return; // element write through a dynamic name: keeps the kind (Officers::addPiercingMode writes only into arrays it checked)
-        if ($elem) { $this->add($cls, $name, ['array' => 1], $where); return; }
+        if ($elem) { $this->add($cls, $name, ['array' => 1], $where, '', ['array' => 1]); return; }
         if ($op === null || $op instanceof Expr\AssignRef) { $this->add($cls, $name, null, $where, $op ? 'by-ref' : 'foreach/list target'); return; }
         if ($op instanceof Expr\Assign) {
             if ($name === null && self::sameNameCopy($fetch->name, $op->expr)) return;
-            $this->add($cls, $name, $this->kinds($op->expr, $ctx, false), $where, self::cause($op->expr));
+            $this->add($cls, $name, $this->kinds($op->expr, $ctx, false), $where, self::cause($op->expr), getenv('ST_NO_PROP_INFER') ? null : $this->certainKinds($op->expr, $ctx));
             return;
         }
         // compound: the current value's kinds (the property's own type, or the evidence of the class) with the operand
@@ -346,7 +346,13 @@ final class StAssign
             $k = $cur === null ? null : $cur;
             if ($k !== null && isset($k['null'])) $k['int'] = 1;
         }
-        $this->add($cls, $name, $k, $where, 'compound op on unknown');
+        // batch 40, for propStaticKinds: what the op certainly adds next to the property's other writes
+        $ck = null;
+        if ($op instanceof Expr\AssignOp\Concat) $ck = ['string' => 1];
+        elseif ($op instanceof Expr\PreInc || $op instanceof Expr\PostInc || $op instanceof Expr\PreDec || $op instanceof Expr\PostDec) $ck = ['int' => 1];
+        elseif (($op instanceof Expr\AssignOp\Plus || $op instanceof Expr\AssignOp\Minus || $op instanceof Expr\AssignOp\Mul)
+                && !getenv('ST_NO_PROP_INFER') && ($ok2 = $this->certainKinds($op->expr, $ctx)) !== null && !array_diff(array_keys($ok2), ['int', 'float'])) $ck = $ok2 + ['int' => 1];
+        $this->add($cls, $name, $k, $where, 'compound op on unknown', $ck);
     }
 
     /** The evidence of a property on an object of class $c (lc). Batch 26: a class no run instantiated (ShipSystem,
@@ -757,7 +763,13 @@ final class StAssign
             $a = $c->args[$i] ?? null;
             if ($a === null) { if (!$hasDefault) return 'missing argument'; continue; }
             $x = $this->certainKinds($a->value, $ctx);
-            if ($x === null) return 'uncertain argument';
+            if ($x === null) { // batch 40: with the argument's shape (ST_PARAM_WHY)
+                $v = $a->value;
+                $shape = $v instanceof Expr\Variable && is_string($v->name) ? ($ctx[1] !== null && $this->isParam($ctx[1], $v->name) ? 'param' : 'local')
+                    : ($v instanceof Expr\PropertyFetch || $v instanceof Expr\NullsafePropertyFetch ? ($v->var instanceof Expr\Variable && $v->var->name === 'this' ? '$this->p' : '$x->p')
+                    : (($v instanceof Expr\MethodCall || $v instanceof Expr\NullsafeMethodCall) ? '$x->m()' : (new \ReflectionClass($v))->getShortName()));
+                return "uncertain argument: $shape";
+            }
             $out += $x;
         }
         return $out ?: 'only defaults';
@@ -951,6 +963,8 @@ final class StAssign
         return false;
     }
 
+    private string $lw = '';
+
     private function certainLocal(string $name, array $ctx, int $depth): ?array
     {
         [, $fn] = $ctx;
@@ -959,8 +973,13 @@ final class StAssign
         $id = spl_object_id($fn) . "\$$name";
         if (array_key_exists($id, $this->localMemo)) return $this->localMemo[$id] === 'busy' ? null : $this->localMemo[$id];
         $this->localMemo[$id] = 'busy';
+        $this->lw = '';
         $res = $this->certainLocalScan($name, $ctx, $depth);
         $this->localMemo[$id] = $res;
+        if ($res === null && ($wf = getenv('ST_LOCAL_WHY'))) {
+            $fnName = $fn instanceof Node\Stmt\ClassMethod || $fn instanceof Node\Stmt\Function_ ? $fn->name->toString() : '{closure}';
+            file_put_contents($wf, (is_string($ctx[0] ?? null) ? $ctx[0] : "?") . "::$fnName\t\$$name\t" . ($this->lw ?: 'kinds') . "\n", FILE_APPEND);
+        }
         return $res;
     }
 
@@ -979,20 +998,78 @@ final class StAssign
             return false;
         };
         // definite assignment: the first top-level statement mentioning it is `$x = <expr without $x>;`
+        // (batch 40: or an if / elseif / else, a switch with a default, or a try whose every catch defines it or
+        // leaves, each arm defining it the same way before any other mention; ST_NO_ARMS=1 off)
+        $leaves = fn($s) => $s instanceof Node\Stmt\Return_ || $s instanceof Node\Stmt\Expression && $s->expr instanceof Expr\Throw_;
+        $hasJump = function ($n) use (&$hasJump): bool {
+            if (is_array($n)) { foreach ($n as $x) if ($hasJump($x)) return true; return false; }
+            if (!$n instanceof Node) return false;
+            if ($n instanceof Node\Stmt\Break_ || $n instanceof Node\Stmt\Continue_ || $n instanceof Node\Stmt\Goto_) return true;
+            if ($n instanceof Node\FunctionLike || $n instanceof Node\Stmt\ClassLike) return false;
+            foreach ($n->getSubNodeNames() as $k) if ($hasJump($n->$k)) return true;
+            return false;
+        };
+        $defines = null;
+        $definesList = function (array $list, bool $jumpOk = false) use (&$defines, $mentions, $leaves, $hasJump): bool {
+            foreach ($list as $s) {
+                if ($mentions($s)) return $defines($s);
+                if ($leaves($s)) return true;
+                if (!$jumpOk && $hasJump($s)) return false;
+            }
+            return false;
+        };
+        $defines = function ($s) use (&$defines, $definesList, $mentions, $isVar): bool {
+            if ($s instanceof Node\Stmt\Expression && $s->expr instanceof Expr\Assign && $isVar($s->expr->var) && !$mentions($s->expr->expr)) return true;
+            // batch 39: a top-level `for` whose init assigns it first (the init always runs, before the condition)
+            if ($s instanceof Node\Stmt\For_ && !getenv('ST_NO_FOR_INIT')) {
+                foreach ($s->init as $ie) {
+                    if ($ie instanceof Expr\Assign && $isVar($ie->var) && !$mentions($ie->expr)) return true;
+                    if ($mentions($ie)) return false;
+                }
+                return false;
+            }
+            if (getenv('ST_NO_ARMS')) return false;
+            if ($s instanceof Node\Stmt\If_) {
+                if ($s->else === null || $mentions($s->cond) || !$definesList($s->stmts) || !$definesList($s->else->stmts)) return false;
+                foreach ($s->elseifs as $ei) if ($mentions($ei->cond) || !$definesList($ei->stmts)) return false;
+                return true;
+            }
+            if ($s instanceof Node\Stmt\Switch_) {
+                if ($mentions($s->cond) || !$s->cases) return false;
+                $default = false;
+                foreach ($s->cases as $i => $c) {
+                    if ($c->cond === null) $default = true; elseif ($mentions($c->cond)) return false;
+                    if (!$c->stmts) { if ($i === count($s->cases) - 1) return false; continue; } // falls through to the next case
+                    if (!$definesList($c->stmts)) return false;
+                }
+                return $default;
+            }
+            if ($s instanceof Node\Stmt\TryCatch) {
+                if ($s->finally !== null || !$definesList($s->stmts)) return false;
+                foreach ($s->catches as $c) if (($c->var !== null && $isVar($c->var)) || !$definesList($c->stmts)) return false;
+                return true;
+            }
+            return false;
+        };
         $first = null;
+        $firstKind = 'none';
         foreach ($stmts as $s) {
             if (!$mentions($s)) continue;
-            if ($s instanceof Node\Stmt\Expression && $s->expr instanceof Expr\Assign && $isVar($s->expr->var) && !$mentions($s->expr->expr)) $first = $s;
-            // batch 39: a top-level `for` whose init assigns it first (the init always runs, before the condition)
-            elseif ($s instanceof Node\Stmt\For_ && !getenv('ST_NO_FOR_INIT')) {
-                foreach ($s->init as $ie) {
-                    if ($ie instanceof Expr\Assign && $isVar($ie->var) && !$mentions($ie->expr)) { $first = $s; break; }
-                    if ($mentions($ie)) break;
-                }
+            $firstKind = substr(strrchr(get_class($s), '\\'), 1) . ($s instanceof Node\Stmt\Expression ? ':' . substr(strrchr(get_class($s->expr), '\\'), 1) : '');
+            if ($defines($s)) $first = $s;
+            // batch 40: a local that lives in one top-level loop: the body defines it before any other mention (a
+            // break / continue before that is fine), the loop header does not mention it, and nothing after the loop
+            // does (ST_NO_LOOP_LOCAL=1 off)
+            elseif (!getenv('ST_NO_LOOP_LOCAL') && ($s instanceof Node\Stmt\Foreach_ || $s instanceof Node\Stmt\While_
+                    || $s instanceof Node\Stmt\Do_ || $s instanceof Node\Stmt\For_)) {
+                $head = $s instanceof Node\Stmt\Foreach_ ? [$s->expr, $s->keyVar, $s->valueVar]
+                    : ($s instanceof Node\Stmt\For_ ? [$s->init, $s->cond, $s->loop] : [$s->cond]);
+                $after = array_slice($stmts, array_search($s, $stmts, true) + 1);
+                if (!$mentions($head) && !$mentions($after) && $definesList($s->stmts, true)) $first = $s;
             }
             break;
         }
-        if ($first === null) return null;
+        if ($first === null) { $this->lw = 'no definition first: ' . $firstKind; return null; }
         // the writes, and the uses that make it uncertain
         $writes = [];
         $bad = false;
@@ -1045,7 +1122,7 @@ final class StAssign
             foreach ($n->getSubNodeNames() as $s) $walk($n->$s);
         };
         $walk($stmts);
-        if ($bad) return null;
+        if ($bad) { $this->lw = 'unsafe use'; return null; }
         // by reference: built-ins (the in-place array ones only on an array, checked below) and own by-ref positions
         $inplace = false;
         $refWalk = function ($n) use (&$refWalk, &$bad, &$inplace, $isVar) {
@@ -1080,7 +1157,7 @@ final class StAssign
             foreach ($n->getSubNodeNames() as $s) $refWalk($n->$s);
         };
         $refWalk($stmts);
-        if ($bad) return null;
+        if ($bad) { $this->lw = 'by-ref use'; return null; }
         // the kinds, to a fixed point
         $out = [];
         for ($round = 0; $round < 6; $round++) {
@@ -1399,6 +1476,35 @@ final class StAssign
             }
         }
         return $out;
+    }
+
+    /** Batch 40: every kind any write site in the property's family can store (the static rule's kinds: a superset),
+        for a family no run ever instantiated; null when a site is of unknown kind, a dynamic name may write it, or
+        nothing in source/server writes it. */
+    public function propStaticKinds(string $lc, string $name): ?array
+    {
+        $anc = ancestors($this->classes, $lc);
+        $root = $anc ? end($anc) : $lc;
+        $tree = array_merge([$root], descendants($this->children, $root));
+        $treeSet = array_fill_keys($tree, true);
+        $out = []; $n = 0;
+        foreach (array_merge($tree, ['*']) as $c) {
+            foreach (array_unique($this->dynamic[$c] ?? []) as $w) { // a dynamic name: only a site that ran, by what it wrote
+                $sk = $this->siteKinds($w, $name, $treeSet);
+                if ($sk === null) return null;
+                $out += $sk;
+            }
+            foreach ($this->props["$c::$name"] ?? [] as [$kinds0, $w, $cause, $kinds]) { // the certain kinds, not the evidence-fed ones
+                if ($c === '*') {
+                    $sk = $this->siteKinds($w, $name, $treeSet);
+                    if ($sk === []) continue; // ran, wrote other families
+                    if ($sk === null && !$this->familyMayTake($tree, $name, $kinds0)) continue;
+                }
+                if ($kinds === null) return null;
+                $out += $kinds; $n++;
+            }
+        }
+        return $n ? $out : null;
     }
 
     /** "Class::method#..." names a private method (batch 30) */

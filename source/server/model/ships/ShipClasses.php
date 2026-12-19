@@ -10,7 +10,7 @@ class BaseShip {
     //getStructureSystem's table (TACTICAL_AI_PLAN.md stage T8): int location => the hull's first Structure there, built from this many
     //systems (rebuilt when the count changes); null = a location that is not a plain int, so it walks the systems as it always did
     private $structureAt = null;
-    private $structureAtCount = -1;
+    private int $structureAtCount = -1;
     public $EW = array();
     public array $structures = [];
     public array $locations = [];
@@ -336,7 +336,7 @@ class BaseShip {
 	public bool $isCloaked = false;  //Used for deactivating Trek shields when the Trek cloak is activated
 
     public $team = null;
-    private $expectedDamage = array(); //loc=>dam; damage the unit is expected to take this turn (at outer locations), to decide where to take ambiguous shots
+    private array $expectedDamage = array(); //loc=>dam; damage the unit is expected to take this turn (at outer locations), to decide where to take ambiguous shots
     
     public $slotid;
     public bool $canPreOrder = false; //Marker for ships equipped with systems that are used every turn in Deployment/Pre-Orders Phase.

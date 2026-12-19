@@ -38,8 +38,8 @@ class TerrainLayoutRule implements JsonSerializable {
         'meteors'   => 'MeteorSwarm',
     );
 
-    private $name;
-    private $units = array();
+    private ?string $name = null;
+    private array $units = array();
 
     function __construct(mixed $name, mixed $units) {
         $this->name = substr(trim((string)$name), 0, 60);
@@ -66,7 +66,7 @@ class TerrainLayoutRule implements JsonSerializable {
         return count($this->units) === 0;
     }
 
-    public function getName() {
+    public function getName(): ?string {
         return $this->name;
     }
 

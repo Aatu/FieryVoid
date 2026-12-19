@@ -986,7 +986,7 @@ class Manager{
     
     return null; }
 
-    public static function getReplayGameData($userid, $gameid, $turn) {
+    public static function getReplayGameData($userid, $gameid, $turn): string|bool|null {
         try{
             self::initDBManager();
             $game = self::$dbManager->getTacGame($gameid, 0);
@@ -1853,7 +1853,7 @@ class Manager{
 
        ⚠️ NEVER THROWS (plan trap T6). A missing table - the live DB before db/savedOrders.sql
        is applied - or a corrupt row must cost the player their draft, never the game screen. */
-    public static function getSavedOrdersJSON($gameid, $userid, $turn, $phase) {
+    public static function getSavedOrdersJSON($gameid, $userid, $turn, $phase): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($phase))
                 return 'null';
@@ -2132,7 +2132,7 @@ class Manager{
     /* game.php's inline `window.fvMoveLocks` (MoveLock, OFFICERS_PLAN.md Stage 31): this player's locked units this turn, so a reload
        mid-move puts their locked rows back - {"turn": T, "ships": {"<id>": [rows...]}} - or the literal 'null'. Movement only.
        Script-safe text. ⚠️ NEVER THROWS, like getMineSweepJSON: a bad row costs the player the restore, never the game screen. */
-    public static function getMoveLocksJSON($gameid, $userid, $turn, $phase) {
+    public static function getMoveLocksJSON($gameid, $userid, $turn, $phase): string|bool|null {
         try {
             if (!is_numeric($gameid) || !is_numeric($userid) || !is_numeric($turn) || !is_numeric($phase)) return 'null';
             if ((int)$gameid <= 0 || (int)$userid <= 0 || (int)$phase !== 2) return 'null';
@@ -2696,7 +2696,7 @@ class Manager{
        auto-completed for every later phase by the advance() of the phase before it - see
        DeploymentGamePhase, MovementGamePhase and PreFiringGamePhase, which all skip a slot whose
        `surrendered` is set. */
-    private static function completeSurrender(TacGamedata $gdS, int $userid, $gameEnded): void
+    private static function completeSurrender(TacGamedata $gdS, int $userid, bool $gameEnded): void
     {
         /* Whether the activation is sitting on this player's ships has to be answered BEFORE the
            in-memory mirror below, which is precisely what makes their fleet invisible to
@@ -3135,7 +3135,7 @@ class Manager{
 		return $id;
     }
     
-    public static function insertSingleEnhancement(TacGamedata $gameData, $id, $enhID, $enhNo, $enhName): void{
+    public static function insertSingleEnhancement(TacGamedata $gameData, $id, $enhID, int $enhNo, string $enhName): void{
 		self::$dbManager->submitEnhancement($gameData->id, $id, $enhID, $enhNo, $enhName);
     }
 

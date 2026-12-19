@@ -201,7 +201,7 @@ class BoostDecider
     }
 
     //The EM-Wave Disruptor's option: a level a shot past the ship's intercepting guns, worth its rating off each such shot (see the head).
-    private static function interceptOption(BaseShip $ship, Weapon $weapon, $limit, array $incoming, ?int $turn): ?array
+    private static function interceptOption(BaseShip $ship, Weapon $weapon, int $limit, array $incoming, ?int $turn): ?array
     {
         $capacity = 0;
         foreach ($ship->systems as $system) {

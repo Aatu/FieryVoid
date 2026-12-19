@@ -1448,3 +1448,58 @@ runs, 0.5 s, 69 KB of fixtures.
 - KNOWN_BUGS: nothing new.
 - Time: 17:22 to about 17:55, 33 min (reading 3, explicit-null tool + the Nop bug 6, apply / check / gates 6, for-init 4,
   waiting on the 12-game collect (ran in parallel from 17:23 to 17:43) 6, smoke 4, notes 4).
+
+## Batch 40: definite assignment in arms and loops, evidence-free properties, the param buckets (lab instance)
+
+- Ran in the LAB instance (`fvlab-php-1`; it had been restarted ~9 min before the batch and was up). No strip: add-only
+  apply runs and two widenings in place. Evidence: /tmp/fvtypes39/types.json (unchanged).
+- Measurement first (`ST_LOCAL_WHY`, new): of the 120 "never ran, local / param" returns, the locals certainLocal gave up
+  on were: first mention a `foreach` 80 (mostly foreach value variables and best-so-far locals: uncertain by design),
+  a write of uncertain kind 55, an `if` 25, a `try` 15, a `for` 5, other 9.
+- Step 1, local inference (assign.php, each with an off switch): the defining statement may be an if/elseif/else, a
+  switch with a default or a try whose catches define or leave (`ST_NO_ARMS`), and a local that lives in one top-level
+  loop (defined in the body before any other mention, never mentioned in the header or after the loop;
+  `ST_NO_LOOP_LOCAL`). The loop rule did most of it: loop-body locals passed as arguments made call sites certain.
+  Apply runs to 0: 6 + 1 returns, 37 + 23 + 11 + 1 params (HangarOps 29 of them: it never runs in the suites, and its
+  launch / dock helpers are called from loops over hangars and flights), Manager / DBManager helpers, PowerDecider,
+  Officers, Enhancements.
+  - `--check` then: 2 static contradictions on OLD types the new `?BaseShip` / `?ShipSystem` params feed (the inference
+    is flow-insensitive: `$engine` is null-checked before the call, `$flight->phpclass` reads a nullable receiver):
+    PowerDecider::forcedOff p0 `ShipSystem` -> `?ShipSystem` (crits() already takes null) and HangarOps::flightNameFor
+    p0 `string` -> `?string`, then its return `string` -> `?string`; widened in place (restore.php --widen). `--check` 0.
+- Step 2, properties. The `$this->p` / `$x->p` returns read properties of classes no run instantiated (LadderRule,
+  TerrainLayoutRule, the Chameleon fields, HangarOps), which apply.php never typed (it needs evidence). New: such a
+  family takes the union of the certain kinds of every write site plus the defaults (assign.php propStaticKinds,
+  `ST_NO_PROP_INFER`).
+  - Typing bug caught by the gates: the first version summed the static rule's kinds, which are fed by evidence
+    (sampled array elements): `Weapon::$dp` became `int` from `$this->dp = $this->dpArray[$i]`, and the gamedata suite
+    and ai-driver threw "Cannot assign float to property Weapon::$dp of type int" (Ipsha dpArray holds 0.5 etc.).
+    Reverted the 23 property types; propStaticKinds now reads only certainKinds (stored per write site next to the
+    static kinds; compound ops: `.=` string, ++/-- int, `+=`/`-=`/`*=` of a certain int / float). Re-run: 22 properties
+    (ChatMessage x6 (its grouped declaration split: ChatMessage.php lines moved +5), FleetTestRule::$enabled,
+    LadderRule::$isEnabled, TerrainLayoutRule::$name / $units, FighterFlight::$autoid, BaseShip::$structureAtCount /
+    $expectedDamage, ShipSystem::$parentFighter, the five hex handlers' $name, Weapon::$rp / $deployedArcStart /
+    $deployedArcEnd), then 2 returns behind them (LadderRule::ladder, TerrainLayoutRule::getName).
+  - The evidence-backed untyped properties (blocker report): 125 families / 219 declarations, led by "no type for the
+    kinds" (31 / 62), unknown receivers with locals of unknown kind (Manager.php:1124 / ElintModules.php:273 block
+    `$amount` across EWentry / PowerManagementEntry / ShipSystem) and "no evidence for a redeclaration" (29 / 30). Not
+    done in the time box.
+- Step 3, the param buckets (apply.php `ST_PARAM_WHY`, new; 1,342 of the 1,360 untyped params are method params the
+  class walk sees): never ran with an uncertain call-site argument 856 (a local 450, an untyped param 243, `$x->p` 71,
+  an array read 65, `$x->m()` 10, other 17); called outside source/server 180; named in a string literal 138; by
+  reference 53; ran but kinds not expressible 41; no call site 30; ST_SKIP 14; unresolved call site 9; touch veto 6;
+  constructor / magic 6; other 9. Every param that RAN is typed except 41 (more than 3 kinds) and the by-ref ones.
+- Counts (scripts/untyped-count.php --all): untyped params 1,409 -> 1,360 (95.1% typed, not mixed), missing returns
+  298 -> 290 (96.4% of the 8,590 that can take one), untyped properties 478 -> 456. Strict files unchanged (2,863).
+- Gates (lab): six suites green (run 17 ok; classes / firing / gamedata / touch / scenarios all match; scenarios also on
+  the base tree), ai-driver 182 decisions 0 not ok, `php -l` clean on the changed files, `--check` 0 (0 static),
+  touchcheck 0 over 1,771 of 1,856, comments.php output unchanged (no comment line touched), wire no new groups
+  (3 / 12), static ship generation 92 files, restore.php against HEAD 0 lost.
+- Held-out uninstrumented smoke `smoke.sh 620 24 6` (24 games, 28 factions, avg turn 5.6, max 7, 3 finished): 0 typing
+  errors. Game 638 (Mindriders vs Nexus Makar) stalled on turn 2 on the KNOWN NexusLightChargeCannon undefined `$armor`
+  (customNexus.php:7592, the same code in tools/strict-types/base; KNOWN_BUGS.md), not a typing error.
+- Typing bugs: none in the game code. One tool bug, caught by the gamedata suite and ai-driver before any commit: the
+  first evidence-free property rule read evidence-fed kinds (Weapon::$dp, above).
+- KNOWN_BUGS: nothing new.
+- Time: 17:52 to about 18:22, 30 min (reading 3, local measurement + arms / loop rules 6, apply / check / widening 3,
+  property rule + the $dp bug 8, param buckets 3, gates and smoke 5, notes 2).

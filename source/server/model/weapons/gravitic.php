@@ -1207,7 +1207,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 }
 
 class GravityNetHandler{
-	public $name = "GravityNetHandler";
+	public string $name = "GravityNetHandler";
 
 	/* The Gravity Nets of $gamedata's units, in its order (ships, then their systems - the order they were built in). Until 2026-11-23 a
 	   static list every Gravity Net joined when it was CONSTRUCTED, never emptied: every game load, AI view and lobby probe of the process
@@ -1638,7 +1638,7 @@ class HypergravitonBlaster extends Weapon {
          * reporting a structure-transfer opportunity (used to dump leftover damage when no
          * transfer is possible).
          */
-        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, int $rakeSize, bool $noTransfer = false): string
+        protected function rakeOneVictim($shooter, $victim, FireOrder $order, $gamedata, &$damageRemaining, int $rakeSize, bool $noTransfer = false): string
         {
             if ($victim instanceof FighterFlight) {
                 //A flight reached as a transfer hop is never the volley's opening shot.

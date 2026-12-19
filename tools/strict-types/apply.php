@@ -583,15 +583,15 @@ function stTypeKinds(Node|string $t): ?array
 /* Parameter $i of a declaration: ['typed', kinds] (typed already), ['new', kinds, type] (typed in this run) or false.
    The nearest ancestor declaration must be typed or planned (its kinds join this one's: never narrower); a
    descendant already typed must take every member of the new type. Constructors: own evidence only. */
-$paramMemo = [];
+$paramMemo = []; $paramWhy = [];
 $paramInferred = []; $paramSkip = []; // batch 24: params inferred from call sites ("id#i" => type), skip reasons => count
-$paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$paramInferred, &$paramSkip, $decl, $declOf, $classes, $children, $isTarget, $static) {
+$paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramWhy, &$paramMemo, &$paramInferred, &$paramSkip, $decl, $declOf, $classes, $children, $isTarget, $static) {
     if (array_key_exists("$id#$i", $paramMemo)) return $paramMemo["$id#$i"];
     $paramMemo["$id#$i"] = false;
     $d = $decl[$id];
     [$lc, $mlc] = explode('::', $id);
     $p = $d['node']->params[$i] ?? null;
-    if ($p === null || $p->byRef || $p->variadic || stSkipped($lc, $mlc, $i)) return false;
+    if ($p === null || $p->byRef || $p->variadic || stSkipped($lc, $mlc, $i)) { $paramWhy["$id#$i"] = $p === null ? 'no param' : ($p->byRef ? 'by reference' : ($p->variadic ? 'variadic' : 'ST_SKIP')); return false; }
     if ($p->type !== null) {
         $k = stTypeKinds($p->type);
         return $paramMemo["$id#$i"] = $k === null ? false : ['typed', $k];
@@ -599,11 +599,14 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$para
     $dk = defaultKind($p->default);
     $infer = $d['ev'] === null && !getenv('ST_NO_PARAM_INFER'); // never ran (batch 24): from the call sites
     if ($dk === false || !$isTarget($d['file']) || ($d['ev'] === null && !$infer) || $d['abstract'] || $d['iface'] || $d['external']
-        || (!$infer && empty($d['ev']['params'][$i])) || ifaceFamily($classes, $children, $lc, $mlc)) return false;
+        || (!$infer && empty($d['ev']['params'][$i])) || ifaceFamily($classes, $children, $lc, $mlc)) {
+        $paramWhy["$id#$i"] = $dk === false ? 'non-literal default' : ($d['abstract'] || $d['iface'] ? 'abstract / interface' : (ifaceFamily($classes, $children, $lc, $mlc) ? 'interface family' : ($d['ev'] === null ? 'never ran (inference off)' : (empty($d['ev']['params'][$i]) ? 'ran, never passed' : 'not a target'))));
+        return false;
+    }
     $kinds = [];
     if ($infer) {
         $x = $static->inferParam($classes[$lc]['methods'][$mlc][1], $mlc, $i, $p->default !== null);
-        if (is_string($x)) { $paramSkip[$x] = ($paramSkip[$x] ?? 0) + 1; return false; }
+        if (is_string($x)) { $paramSkip[explode(':', $x)[0]] = ($paramSkip[explode(':', $x)[0]] ?? 0) + 1; $paramWhy["$id#$i"] = "never ran: $x"; return false; }
         $kinds = $x;
         /* A veto, never evidence: the touch test (tests/server/snapshot/touch) ran this method on the base tree with a
            made-up argument of another kind and the base code ran fine with it; the type would make that a TypeError. */
@@ -616,6 +619,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$para
             && !(isset($classes[strtolower($tk)]) && array_filter(array_keys($kinds), fn($k) => isset($classes[strtolower($k)]) && ($k === $tk || in_array(strtolower($k), ancestors($classes, strtolower($tk)), true))))) {
             $paramSkip['touch test passed another kind'] = ($paramSkip['touch test passed another kind'] ?? 0) + 1;
             if ($vl = getenv('ST_TOUCH_VETO_LIST')) file_put_contents($vl, $classes[$lc]['name'] . '::' . $d['node']->name->toString() . "#p$i " . $d['file'] . ':' . $d['node']->getStartLine() . ' inferred ' . implode('|', array_keys($kinds)) . " touch $tk\n", FILE_APPEND); // batch 32: list the vetoes
+            $paramWhy["$id#$i"] = 'never ran: touch veto';
             return false;
         }
     } else foreach ($d['ev']['params'][$i] as $k => $n) $kinds[$k] = 1;
@@ -624,13 +628,13 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$para
         foreach (ancestors($classes, $lc) as $a) {
             if ($declOf($a, $mlc) === null) continue;
             $ap = $paramPlan("$a::$mlc", $i);
-            if ($ap === false) return false;
+            if ($ap === false) { $paramWhy["$id#$i"] = 'ancestor untyped: ' . ($paramWhy["$a::$mlc#$i"] ?? '?'); return false; }
             $kinds += $ap[1];
             break; // the nearest declaration already holds its own ancestors' kinds
         }
     }
     $t = typeFor($classes, $kinds);
-    if ($t === null) return false;
+    if ($t === null) { $paramWhy["$id#$i"] = ($d['ev'] === null ? 'never ran' : 'ran') . ': kinds not expressible'; return false; }
     $members = stTypeKinds($t);
     static $typedBelow = []; // "lc::mlc" => descendant declarations with a typed parameter somewhere (computed once)
     if ($mlc !== '__construct' && !isset($typedBelow[$id])) {
@@ -645,7 +649,7 @@ $paramPlan = function (string $id, int $i) use (&$paramPlan, &$paramMemo, &$para
         foreach ($typedBelow[$id] as $cd) {
             $cp = $cd['node']->params[$i] ?? null;
             if ($cp === null || $cp->type === null) continue;
-            foreach (array_keys($members ?? []) as $k) if (!stAccepts($classes, StAssign::typeText($cp->type), $k)) return false;
+            foreach (array_keys($members ?? []) as $k) if (!stAccepts($classes, StAssign::typeText($cp->type), $k)) { $paramWhy["$id#$i"] = 'typed override below is narrower'; return false; }
         }
     }
     if ($infer) $paramInferred["$id#$i"] = $t;
@@ -762,8 +766,13 @@ foreach ($classes as $lc => $c) {
         foreach ($family as $a => $_) if (isset(ST_SKIP[$a . '::$' . strtolower($name)])) continue 2; // an oscillator (ST_SKIP)
         $kinds = []; $ok = true;
         $famId = "$root::\$$name";
+        // batch 40: a family no run instantiated takes the static kinds of every write site plus the defaults
+        // (assign.php propStaticKinds; ST_NO_PROP_INFER=1 off)
+        $noEv = true;
+        foreach ($family as $a => $_) if (isset($pev[$classes[$a]['name'] . '::$' . $name])) { $noEv = false; break; }
+        $sk = $noEv && !getenv('ST_NO_PROP_INFER') ? $static->propStaticKinds($lc, $name) : null;
         foreach ($family as $a => $fp) {
-            $ev = $pev[$classes[$a]['name'] . '::$' . $name] ?? null;
+            $ev = $pev[$classes[$a]['name'] . '::$' . $name] ?? ($sk !== null ? [] : null);
             $badGroup = count($fp->props) > 1 && stGroupSplit($files[$classes[$a]['file']][0], $fp) === null;
             if ($ev === null || !$isTarget($classes[$a]['file']) || $fp->type !== null || $badGroup) {
                 $ok = false;
@@ -775,6 +784,7 @@ foreach ($classes as $lc => $c) {
             $kinds[$dk ?? 'null'] = 1;
             foreach ($ev as $k => $n) $kinds[$k] = 1;
         }
+        if ($ok && $sk !== null) { $kinds += $sk; $propInferred[] = "{$c['name']}::\$$name"; }
         if (!$ok || !isset($family[$lc])) continue;
         $t = typeFor($classes, $kinds);
         if ($t === null) { $blockers[$famId] ??= [[null, 'no type for kinds ' . implode(',', array_keys($kinds))]]; continue; }
@@ -826,6 +836,18 @@ if ($wf = getenv('ST_RET_WHY')) { // batch 38: why each untyped return in the ta
         if ($d['node']->returnType !== null || in_array($mlc, $noReturnType, true) || !$isTarget($d['file'])) continue;
         if ($retPlan($id) !== false) { $out[] = "$id\tplanned"; continue; }
         $out[] = "$id\t" . ($retWhy[$id] ?? '?');
+    }
+    file_put_contents($wf, implode("\n", $out) . "\n");
+}
+if ($wf = getenv('ST_PARAM_WHY')) { // batch 40: why each untyped param in the targets is left
+    $out = [];
+    foreach ($decl as $id => $d) {
+        if (!$isTarget($d['file'])) continue;
+        foreach ($d['node']->params as $i => $p) {
+            if ($p->type !== null) continue;
+            $plan = $paramPlan($id, $i);
+            $out[] = "$id#p$i\t" . ($plan !== false ? 'planned' : ($paramWhy["$id#$i"] ?? (ifaceFamily($classes, $children, ...explode('::', $id)) ? 'interface family' : '?')));
+        }
     }
     file_put_contents($wf, implode("\n", $out) . "\n");
 }

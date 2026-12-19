@@ -35,7 +35,7 @@ class AIBenchmark
 
     /* One decision timed: array('cpu', 'wall', 'ships' (ship decisions), 'slowest', 'cut', 'units', 'error' or null). $phase 1 =
        Initial Orders, 2 = Movement, 3 = Firing; $board 0-2 (the distance); $budget null = the game's budgets, 0 = none. */
-    public static function run($fleet, $size, $level, $phase, $board, $budget = null)
+    public static function run($fleet, $size, $level, $phase, $board, $budget = null): array
     {
         if (!isset(self::FLEETS[$fleet][$size])) throw new Exception("Unknown fleet or size: $fleet / $size");
         if (!isset(AIConfig::SKILLS[$level])) throw new Exception("Unknown level: $level");

@@ -362,7 +362,7 @@ class FighterFlight extends BaseShip
         return !$unit->isDestroyed() && $unit->getTurnDeployed($gamedata) <= (int)$gamedata->turn;
     }
 
-    private $autoid = 1;
+    private int $autoid = 1;
 
 
     public function getInitiativebonus(?TacGamedata $gamedata): int|float

@@ -649,7 +649,7 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function turnOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, $right, $cost, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
+    private static function turnOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, int $right, $cost, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'turnright' : 'turnleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);

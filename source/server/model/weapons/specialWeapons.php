@@ -1426,7 +1426,7 @@ class EmBolter extends Weapon{
 
 /*handles creation of firing orders for Spark Fields*/
 class SparkFieldHandler{
-	public $name = "sparkFieldHandler";
+	public string $name = "sparkFieldHandler";
 	/* Until 2026-11-28 (TACTICAL_AI_PLAN.md 10.10 "W11 as built") a static list every Spark Field joined when it was CONSTRUCTED, never
 	   emptied, and a flag the first Fire resolution of the PROCESS set and nothing reset: in one long process (the AI self-play harness, an
 	   AI driver run resolving more than one Fire phase, a CPU-v-CPU battle) the fields fired in the first Fire phase only, and every game
@@ -7470,7 +7470,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 
 /*handles creation of firing orders for Psychic Fields*/
 class PsychicFieldHandler{
-	public $name = "PsychicFieldHandler";
+	public string $name = "PsychicFieldHandler";
 	/* (2026-11-28) the Spark Field handler's twin, fixed with it (see SparkFieldHandler): a constructor-filled static list never emptied and a
 	   per-PROCESS "already declared" flag. Now the fields of the game being resolved, once for each game load and turn. registryHarness H. */
 	private static $declared = null; //WeakMap: gamedata => the turn its orders were made for
@@ -8836,7 +8836,7 @@ class AegisSensorPod extends Weapon implements SpecialAbility{
 
 
 class TargetingArrayHandler{
-	public $name = "TargetingArrayHandler";
+	public string $name = "TargetingArrayHandler";
 	private static $targetingArrays = array();
 	
 	

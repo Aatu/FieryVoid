@@ -841,7 +841,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager): void
      *
      * ⚠️ $gameData->turn is a STRING out of mysqli (Phase 1 trap 10) and a fire order's turn comes
      * off the POST, so both sides are cast. */
-    private static function getGateSignalOrders($ship, TacGamedata $gameData)
+    private static function getGateSignalOrders($ship, TacGamedata $gameData): ?array
     {
         if ((int)$gameData->phase !== 1) return null;   //a signal is declared in Initial Orders and nowhere else
         if (!$ship || !is_array($ship->systems)) return null;

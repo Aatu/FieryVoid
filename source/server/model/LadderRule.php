@@ -2,7 +2,7 @@
 
 class LadderRule implements JsonSerializable {
 
-    private $isEnabled = false;    
+    private bool $isEnabled = false;    
 
     function __construct(bool $isEnabled) {
         $this->isEnabled = $isEnabled;        
@@ -16,7 +16,7 @@ class LadderRule implements JsonSerializable {
         return $this->isEnabled;
     }
 
-    public function ladder() {
+    public function ladder(): bool {
         return $this->isEnabled;
     }
 

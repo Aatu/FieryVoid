@@ -1,6 +1,27 @@
 # Hand-typing candidates (after batch 26, 2026-12-18; batch 27 did 1, 2, 17, 18, 20-22, batch 28 did 3-7, 9, 25, 26, 32, batch 29 did 14, 24, 28-31, batch 30 did 11 (params), 15, 19, batch 31 did 23 (already typed) - marked DONE)
 
-## Next (after batch 39): start here
+## Next (after batch 40): start here
+Batch 40 added definite assignment in if/switch/try arms and loop-body locals to certainLocal (6+1 returns, 72 params,
+mostly HangarOps), evidence-free property inference from certain write sites (22 properties, 2 returns behind them) and
+the param buckets (apply.php ST_PARAM_WHY). Untyped now: params 1,360, returns 290, properties 456.
+- Params (1,342 seen by the class walk): 856 never ran with an uncertain argument (local 450, untyped param 243,
+  `$x->p` 71, array read 65, `$x->m()` 10); 180 called outside source/server; 138 named in a string literal; 53 by
+  reference; 41 ran with more than 3 kinds; 30 no call site. Every param that ran is typed except the 41 and by-ref.
+  Ideas: (1) the 243 "untyped param" arguments are chains: typing the outer method types the inner; a fixed point
+  already runs, so what is left starts at a method called from outside (180) or by name (138): hand-type those roots
+  (the AJAX entry points in source/public and the `call_user_func` / `$fn()` dispatch tables) and re-run; (2) foreach
+  values (most of the 450 locals): an `@var` / typed-array source does not exist in PHP, so only `instanceof` guards
+  (`if (!$x instanceof Ship) continue;`) could make them certain: a narrowing rule in certainLocal; (3) new evidence:
+  scenarios for HangarOps (it never runs in the suites; 29 of this batch's params are from it, typed from call sites only).
+- Properties: 125 evidence-backed families / 219 declarations still blocked (ST_BLOCKERS): "no type for the kinds" 31 /
+  62 (mixed by hand only where it is any kind), `$amount` via Manager.php:1124 and ElintModules.php:273 (13 declarations
+  each: SITE_HINTS with the real receiver), "no evidence for a redeclaration" 29 / 30.
+- Returns (290): the B bucket ("never ran, uncertain return") is ~220 and follows the params and properties above.
+- Ceiling: what never runs and is reached only from outside source/server or by name stays untyped without evidence or
+  hand work: roughly 300-400 params, ~150 returns and ~150 properties. Tooling can still reach perhaps 150-250 params,
+  40-60 returns and 30-60 properties.
+
+## Next (after batch 39)
 Batch 39 emptied the "body may end without a value" bucket (explicit-null.php + the trailing-Nop fix in terminates():
 104 returns), typed for-loop counters (6 returns, 3 params) and folded 12 more smoke games (48-59) into
 /tmp/fvtypes39/types.json in the lab (the newest evidence: suites + scenarios + ai-driver + smoke games 0-59). Untyped

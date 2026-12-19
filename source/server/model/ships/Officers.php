@@ -2059,7 +2059,7 @@ class Officers{
 	}
 
 	//the officer serving as $id at post $from on turn $m, or null
-	private static function officerAt(array $list, $id, $from, $m){
+	private static function officerAt(array $list, $id, $from, int $m){
 		foreach ($list as $i => $entry){
 			$stay = self::stayOn($entry, $m);
 			if ($stay !== null && $stay['id'] === (string)$id && (int)$stay['post'] === (int)$from) return $i;
@@ -3955,7 +3955,7 @@ class Officers{
 	   (TROOP_PARTY_KEY) - the only field a party carries from turn to turn - so its mission rolls and its end find that pod's officer, or
 	   its place among a Troop Leader ship's pods, again. Only where it could matter: a breaching pod of a player with a Troop Leader aboard
 	   any unit. Never sent (ShipSystem::stripForJson). */
-	public static function markTroopParty($critical, ?BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): void{
+	public static function markTroopParty(?Critical $critical, ?BaseShip $flight, ShipSystem $weapon, ?TacGamedata $gamedata): void{
 		if (!self::isBreachingPod($flight) || !is_array($critical->param) || !self::playerHasTroopLeader($gamedata, $flight->userid)) return;
 		$craft = $flight->getFighterBySystem($weapon->id);
 		if ($craft) $critical->param[self::TROOP_PARTY_KEY] = (int)$craft->id;

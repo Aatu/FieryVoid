@@ -341,3 +341,21 @@ then apply runs to 0.
 - certainLocal: a top-level `for` whose init assigns the local first is a definition (`ST_NO_FOR_INIT=1` off).
 - collect.sh with smoke games: `FV_COLLECT_SMOKE_JOBS=2` while the user's instance runs (4 instrumented games were
   OOM-killed in batch 38); 12 games took ~16 min.
+
+## Batch 40: definite assignment in arms and loops, property inference from write sites, the param buckets
+
+- certainLocal: the defining statement may also be an if / elseif / else, a switch with a default, or a try whose every
+  catch defines the local or leaves (`return` / `throw`), each arm defining it before any other mention (`$definesList`;
+  a break / continue / goto before the definition fails it; `ST_NO_ARMS=1` off). And a local that lives in one top-level
+  loop: the loop header and everything after the loop never mention it, and the body defines it before any other
+  mention (a `continue` before that is fine: the next iteration defines it again; `ST_NO_LOOP_LOCAL=1` off).
+  `ST_LOCAL_WHY=<file>` appends one line per local certainLocal gives up on, with the reason (and the first statement's
+  kind when it is not a definition).
+- Properties no run instantiated (no evidence in the whole family; `ST_NO_PROP_INFER=1` off): assign.php
+  `propStaticKinds` takes the union of the CERTAIN kinds (certainKinds, not the evidence-fed `kinds()`) of every write
+  site in the family plus the defaults: `=` of a certain value, element writes (array), `.=` (string), ++ / -- (int),
+  `+=` / `-=` / `*=` of a certain int / float; any other write (by-ref, foreach / list target, a site of uncertain kind)
+  and a dynamic-name site that never ran block it. Unknown-receiver sites count as in the static rule.
+- `ST_PARAM_WHY=<file>` (apply.php): one line per untyped param in the targets with why paramPlan left it; an
+  uncertain call-site argument names its shape (local, param, `$x->p`, array read, `$x->m()` ...).
+

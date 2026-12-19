@@ -58,7 +58,7 @@ class Weapon extends ShipSystem
     public array $rangeDamagePenaltyArray = array();
     private $dp = 0; //damage penalty - fraction of shot that gets wasted!
     private array $dpArray = array(); //array of damage penalties for all modes! - filled automatically
-    private $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
+    private int $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
     public int|float $range = 0;
     public array $rangeArray = array();
     public int $distanceRange = 0;
@@ -274,8 +274,8 @@ class Weapon extends ShipSystem
     the current arcs via stripForJson (sent whenever stowed arcs are configured).*/
     public ?int $stowedArcStart = null;
     public ?int $stowedArcEnd = null;
-    private $deployedArcStart = null; //ctor arcs, remembered on the first swap
-    private $deployedArcEnd = null;
+    private ?int $deployedArcStart = null; //ctor arcs, remembered on the first swap
+    private ?int $deployedArcEnd = null;
 
     public function setStowedArcs(int $startArc, int $endArc): void{
         $this->stowedArcStart = $startArc;

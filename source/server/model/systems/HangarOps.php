@@ -1166,7 +1166,7 @@ class HangarOps {
 	 * Warrior flight this is the "full potential size" a hangar must reserve so
 	 * every craft can be regrown after the dwell. NOT the same as flightSize on a
 	 * fragment (which is a subset) — this counts the actual roster objects. */
-	public static function fighterRosterCount($flight): int{
+	public static function fighterRosterCount(?BaseShip $flight): int{
 		$n = 0;
 		if (!($flight instanceof FighterFlight)) return 0;
 		foreach ($flight->systems as $f){
@@ -1188,7 +1188,7 @@ class HangarOps {
 	 * (alive + destroyed + dropout) so post-dwell regeneration always has room —
 	 * the hangar reserves the flight's whole potential size up front. Returned in
 	 * CRAFT (caller multiplies by bpc). */
-	public static function dockReservationCraft($flight, $dockingCount){
+	public static function dockReservationCraft(?BaseShip $flight, $dockingCount){
 		if (self::isDockRegenFlight($flight)) return self::fighterRosterCount($flight);
 		return max(1, (int)$dockingCount);
 	}
@@ -1530,7 +1530,7 @@ class HangarOps {
 	 * LCV (per design); we also compute a server backstop and require BOTH to be
 	 * >=1 so a stale/forged "plenty of thrust" client value can't override a
 	 * server reading of zero. */
-	public static function canLCVDock(ShipSystem $rail, BaseShip $carrier, $lcv, $clientThrustLeft, TacGamedata $gamedata, &$reason = null): bool{
+	public static function canLCVDock(ShipSystem $rail, BaseShip $carrier, $lcv, int $clientThrustLeft, TacGamedata $gamedata, &$reason = null): bool{
 		if (empty($rail->isLCVRail)) { $reason = 'not an LCV rail'; return false; }
 		if ($rail->isDestroyed())    { $reason = 'rail destroyed';  return false; }
 		if (self::lcvDockedOn($rail) !== null) { $reason = 'rail already occupied'; return false; }
@@ -1571,7 +1571,7 @@ class HangarOps {
 	 * re-derived from the lcvDocked note on reload), records the rail→LCV link,
 	 * applies landing-on-a-damaged-rail Structure damage, and charges the rail's
 	 * land budget + the carrier's hangar-op crit. Returns true on success. */
-	public static function performLCVDock(ShipSystem $rail, BaseShip $carrier, $lcv, TacGamedata $gamedata): bool{
+	public static function performLCVDock(ShipSystem $rail, BaseShip $carrier, ?BaseShip $lcv, TacGamedata $gamedata): bool{
 		$railDmg = max(0, (int)$rail->maxhealth - (int)$rail->getRemainingHealth());
 
 		$lcv->removed = true;
@@ -2109,7 +2109,7 @@ class HangarOps {
 		return true;
 	}
 
-	public static function performBayShipDock(ShipSystem $bay, BaseShip $carrier, $docker, TacGamedata $gamedata): void{
+	public static function performBayShipDock(ShipSystem $bay, BaseShip $carrier, ?BaseShip $docker, TacGamedata $gamedata): void{
 		$boxes = self::bayShipBoxes($docker);
 		/* Stage 19: a Waymarker does not go in this turn. It grabs the carrier's aft and rides there
 		   for a turn (plan 3.14a); completeBayShipAttachments finishes the job next turn. The boxes
@@ -2156,7 +2156,7 @@ class HangarOps {
 		$bay->pendingBayShipDockOrder = null;   //consumed (the type lock is latched separately)
 	}
 
-	public static function canBayShipLaunch(ShipSystem $bay, BaseShip $carrier, $shipId, TacGamedata $gamedata, &$reason = null): bool{
+	public static function canBayShipLaunch(ShipSystem $bay, BaseShip $carrier, int $shipId, TacGamedata $gamedata, &$reason = null): bool{
 		if ($bay->isDestroyed()) { $reason = 'bay destroyed'; return false; }
 		$idx = self::findBayShipEntry($bay, $shipId);
 		if ($idx === null) { $reason = 'not aboard'; return false; }
@@ -2189,7 +2189,7 @@ class HangarOps {
 		return true;
 	}
 
-	public static function performBayShipLaunch(ShipSystem $bay, BaseShip $carrier, $shipId, TacGamedata $gamedata){
+	public static function performBayShipLaunch(ShipSystem $bay, BaseShip $carrier, int $shipId, TacGamedata $gamedata){
 		$idx = self::findBayShipEntry($bay, $shipId);
 		if ($idx === null) return null;
 		$entry = $bay->shipsDocked[$idx];
@@ -2343,7 +2343,7 @@ class HangarOps {
 
 	/* Clamp $docker to $carrier's aft and open a two-turn manoeuvre. $dir is 'in' (docking) or
 	 * 'out' (launching); the entry's boxes stay claimed for the whole ride either way. */
-	private static function beginBayShipAttach(ShipSystem $bay, BaseShip $carrier, $docker, string $dir, int $boxes, TacGamedata $gamedata): void{
+	private static function beginBayShipAttach(ShipSystem $bay, BaseShip $carrier, ?BaseShip $docker, string $dir, int $boxes, TacGamedata $gamedata): void{
 		/* Facing offset 0, and it is a fact rather than a simplification: canBayShipDock requires the
 		   docking ship to share the carrier's heading, and a launch puts it out on the carrier's own
 		   heading (resurrectAtCarrier). The movement mirror adds this offset to the host's facing
@@ -2379,7 +2379,7 @@ class HangarOps {
 
 	/* Release the clamp. Writes the `Detached` note the CnC replays, and clears both sides in
 	 * memory so the rest of THIS resolution pass already sees a free ship. */
-	private static function releaseBayShipAttach($carrier, $docker, TacGamedata $gamedata): void{
+	private static function releaseBayShipAttach($carrier, ?BaseShip $docker, TacGamedata $gamedata): void{
 		unset($docker->attached[$carrier->id], $docker->attachedFacing[$carrier->id]);
 		unset($carrier->hasAttached[$docker->id], $carrier->hasAttachedFacing[$docker->id]);
 		$cnc = $carrier->getSystemByName('CnC');
@@ -4029,7 +4029,7 @@ class HangarOps {
 	 * landing damage surfaces in the combat log. Both rolls go through
 	 * nextInadequateRoll so a replay reproduces them exactly. Returns the number
 	 * of fighters destroyed on landing. */
-	public static function applyInadequateLandingDamage($flight, $bay, $wantCount, BaseShip $carrier, TacGamedata $gamedata): int{
+	public static function applyInadequateLandingDamage(?BaseShip $flight, $bay, $wantCount, BaseShip $carrier, TacGamedata $gamedata): int{
 		if (empty($bay->inadequate)) return 0;
 		if (!($flight instanceof FighterFlight)) return 0;
 
@@ -4207,7 +4207,7 @@ class HangarOps {
 	 * NOTE: caller is responsible for validating launch eligibility BEFORE
 	 * calling this — performLaunch trusts its inputs.
 	 */
-	public static function performLaunch(ShipSystem $hangar, BaseShip $carrier, $phpclass, $launchSize, TacGamedata $gamedata, $directionOverride = null){
+	public static function performLaunch(ShipSystem $hangar, BaseShip $carrier, string $phpclass, int $launchSize, TacGamedata $gamedata, $directionOverride = null){
 		if (!is_string($phpclass) || $phpclass === '') return null;
 		if (!class_exists($phpclass)) return null;
 		$launchSize = max(1, (int)$launchSize);
@@ -4664,7 +4664,7 @@ class HangarOps {
 	 * to Stage 9 polish — for now a partial relaunch creates a fresh flight
 	 * and leaves the original docked.
 	 */
-	public static function resurrectDockedFlight(ShipSystem $hangar, $phpclass, $launchSize, TacGamedata $gamedata){
+	public static function resurrectDockedFlight(ShipSystem $hangar, string $phpclass, $launchSize, TacGamedata $gamedata): ?BaseShip{
 		if (empty($hangar->hangarUsage)) return null;
 		foreach ($hangar->hangarUsage as $idx => $entry){
 			if (($entry['phpclass'] ?? '') !== $phpclass) continue;
@@ -4696,7 +4696,7 @@ class HangarOps {
 	 * detachment label, which is a minor cosmetic ambiguity but unlikely in
 	 * practice (a carrier almost never docks two distinct same-class flights).
 	 */
-	public static function splitFlightNameFor(ShipSystem $hangar, $phpclass): ?string{
+	public static function splitFlightNameFor(ShipSystem $hangar, string $phpclass): ?string{
 		if (empty($hangar->hangarUsage)) return null;
 		foreach ($hangar->hangarUsage as $entry) {
 			if (($entry['phpclass'] ?? '') !== $phpclass) continue;
@@ -4711,7 +4711,7 @@ class HangarOps {
 	/* Generates a name for a launched flight, e.g. "Aurora Flight 1".
 	 * Counts existing same-phpclass ships from the same slot to pick the suffix.
 	 */
-	public static function flightNameFor(string $phpclass, ?BaseShip $carrier): string{
+	public static function flightNameFor(?string $phpclass, ?BaseShip $carrier): ?string{
 		$base = $phpclass;
 		//Try to use the static blueprint's shipClass for a friendlier name
 		if (class_exists($phpclass)) {
@@ -4826,7 +4826,7 @@ class HangarOps {
 	 * as a fresh flight. Decrements ONLY anonymous entries (never a docked one),
 	 * spawns a clean flight, charges launch budget on the draining bay, and
 	 * applies launch crits. */
-	public static function launchAnonymousStash(BaseShip $carrier, $orderHangar, $phpclass, $size, $dirOverride, TacGamedata $gamedata): void{
+	public static function launchAnonymousStash(BaseShip $carrier, $orderHangar, string $phpclass, int $size, $dirOverride, TacGamedata $gamedata): void{
 		$size = max(1, (int)$size);
 
 		//Total available anonymous craft of this phpclass + first holding bay.
@@ -5015,7 +5015,7 @@ class HangarOps {
 		return $out;
 	}
 
-	private static function launchFailNote(BaseShip $carrier, $hangar, $phpclass, $size, $reason, TacGamedata $gamedata): void{
+	private static function launchFailNote(BaseShip $carrier, $hangar, string $phpclass, $size, $reason, TacGamedata $gamedata): void{
 		$note = new IndividualNote(
 			-1, $gamedata->id, $gamedata->turn, $gamedata->phase,
 			$carrier->id, ($hangar ? $hangar->id : 0),
@@ -5238,7 +5238,7 @@ class HangarOps {
 	 * new-spawn block of performLaunch: insert ship + flightsize + deploy move +
 	 * per-system data (weapons fully charged). Carries pointCostEnh proportionally
 	 * from the docked source so fleet-list value is right. */
-	private static function spawnLaunchedKFlight($phpclass, $k, $flightName, $carrier, $spawnPos, int $heading, int $facing, int $speed, $sourceDocked, TacGamedata $gamedata, int|bool $withOfficer = false){
+	private static function spawnLaunchedKFlight(string $phpclass, $k, $flightName, $carrier, $spawnPos, int $heading, int $facing, int $speed, $sourceDocked, TacGamedata $gamedata, int|bool $withOfficer = false){
 		if (!is_string($phpclass) || $phpclass === '' || !class_exists($phpclass)) return null;
 		$k = max(1, (int)$k);
 		if ($flightName === null || $flightName === '') $flightName = self::flightNameFor($phpclass, $carrier);
@@ -5347,7 +5347,7 @@ class HangarOps {
 	 * RIGHT NOW. Used by Hangar::doIndividualNotesTransfer to validate before
 	 * queueing, and by criticalPhaseEffects before performing.
 	 */
-	public static function canLaunch(ShipSystem $hangar, BaseShip $carrier, $phpclass, $size, TacGamedata $gamedata, &$reason = null): bool{
+	public static function canLaunch(ShipSystem $hangar, BaseShip $carrier, string $phpclass, int $size, TacGamedata $gamedata, &$reason = null): bool{
 		$size = (int)$size;
 		if ($size <= 0) { $reason = 'invalid size'; return false; }
 		//Stage S (S-f): a ShadowHangar (integrated-fighter bay) does NOT launch via
@@ -5885,7 +5885,7 @@ class HangarOps {
 	 *
 	 * Returns the number actually docked. Caller validates fit beforehand.
 	 */
-	public static function performWholeFlightDock(BaseShip $carrier, $flight, $count, $bays, TacGamedata $gamedata){
+	public static function performWholeFlightDock(BaseShip $carrier, ?BaseShip $flight, int $count, array $bays, TacGamedata $gamedata){
 		if (!($flight instanceof FighterFlight)) return 0;
 		if (empty($bays)) return 0;
 
@@ -6191,7 +6191,7 @@ class HangarOps {
 	 * flight's box requirement is met. Returns [] (and sets $reason) if the
 	 * flight's approach fails (canApproachCarrier) or the carrier can't hold
 	 * $count after all. */
-	public static function buildDockBays(BaseShip $carrier, BaseShip $flight, array $preferredHangars, $count, TacGamedata $gamedata, &$reason = null): array{
+	public static function buildDockBays(BaseShip $carrier, BaseShip $flight, array $preferredHangars, int $count, TacGamedata $gamedata, &$reason = null): array{
 		$category = self::trueSizeOf($flight);
 		//Fractional-safe per-craft box cost; don't clamp bpc to 1 or 24 Zorth (12
 		//boxes) would be mis-priced as 24 boxes and rejected on a 12-box hangar.
@@ -6305,7 +6305,7 @@ class HangarOps {
 	 * portion gets its own fleet-list row; a FULL dock links the source flight
 	 * directly.) performLand is retained only for the jumping-carrier dock path.
 	 */
-	public static function performLand(ShipSystem $hangar, BaseShip $carrier, $flight, $count, TacGamedata $gamedata){
+	public static function performLand(ShipSystem $hangar, BaseShip $carrier, ?BaseShip $flight, int $count, TacGamedata $gamedata){
 		if (!$flight instanceof FighterFlight) return 0;
 		$count = max(1, (int)$count);
 
@@ -6461,7 +6461,7 @@ class HangarOps {
 	 * EVERY recovered craft is destroyed by the landing damage (caller flags the
 	 * stash entry cannotLaunch so the wreck can never relaunch).
 	 */
-	private static function applyCatapultLandingDamage($flight, $markedBoxes, TacGamedata $gamedata): bool{
+	private static function applyCatapultLandingDamage(?BaseShip $flight, $markedBoxes, TacGamedata $gamedata): bool{
 		if (!($flight instanceof FighterFlight) || $markedBoxes <= 0) return false;
 		$damagedAny   = false;
 		$allDestroyed = true;
@@ -7066,7 +7066,7 @@ class HangarOps {
 	 *
 	 * Returns the list of chosen Fighter objects (Stage 10.3 priority order).
 	 */
-	private static function dockFighters($flight, $count, TacGamedata $gamedata): array{
+	private static function dockFighters(?BaseShip $flight, $count, TacGamedata $gamedata): array{
 		return self::applyFighterStateCritical($flight, $count, 'DockedFighter', $gamedata, /*excludeCutOff*/ true);
 	}
 
@@ -7405,7 +7405,7 @@ class HangarOps {
 	 * Mutates $hangar->hangarUsage in place. Caller increments
 	 * $hangar->launchedThisTurn afterwards.
 	 */
-	private static function consumeStashesForLaunch(ShipSystem $hangar, $phpclass, $launchCount, $launchedFlight, BaseShip $carrier, TacGamedata $gamedata): void{
+	private static function consumeStashesForLaunch(ShipSystem $hangar, string $phpclass, $launchCount, $launchedFlight, BaseShip $carrier, TacGamedata $gamedata): void{
 		if ($launchCount <= 0 || empty($hangar->hangarUsage)) return;
 
 		//Collect launched flight's Fighter subsystems in order — copy targets.
@@ -8060,7 +8060,7 @@ class HangarOps {
 	 * each flight escape first), order the buckets by their top craft's priority
 	 * (so when the budget divides unevenly the more valuable flight gets the spare),
 	 * then round-robin one craft per bucket until $maxEscape is filled. */
-	private static function chooseEscapees($virtuals, $maxEscape): array{
+	private static function chooseEscapees(array $virtuals, int $maxEscape): array{
 		if ($maxEscape <= 0 || empty($virtuals)) return array();
 
 		$prio = function($a, $b){
@@ -8108,7 +8108,7 @@ class HangarOps {
 	 * Returns one record per escape flight actually spawned - the flight, the craft
 	 * it carried off and the escapeGroupKey of the docked craft they came from (the
 	 * replay note takes the names, carrierEscapeLog all three). */
-	private static function performCarrierEscapeSpawns($carrier, $hangars, $chosen, TacGamedata $gamedata): array{
+	private static function performCarrierEscapeSpawns($carrier, array $hangars, $chosen, TacGamedata $gamedata): array{
 		//Bucket key "{hangarId}:{entryIdx}" — chosen virtuals from the same
 		//stash entry all spawn together (resurrect or single fragment).
 		$buckets = array();
@@ -8277,7 +8277,7 @@ class HangarOps {
 	 * The source flight is NOT the escape flight and dies with the carrier, so
 	 * disengage its ENTIRE roster here (CV → 0). No fragment ship is left behind;
 	 * the escapees live only on the new K-flight. */
-	private static function markNonEscapeesDestroyed($hangars, array $escapeBuckets, TacGamedata $gamedata): void{
+	private static function markNonEscapeesDestroyed(array $hangars, array $escapeBuckets, TacGamedata $gamedata): void{
 		foreach ($hangars as $hangar) {
 			if (!is_array($hangar->hangarUsage)) continue;
 			foreach ($hangar->hangarUsage as $entryIdx => $entry) {
