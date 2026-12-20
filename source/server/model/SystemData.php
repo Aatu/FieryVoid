@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 class SystemData
 {
@@ -6,10 +7,14 @@ class SystemData
     private static $currentTurn = null;
     private static $currentGameId = null;
 
-    public $systemid, $subsystem, $shipid, $gameid, $turn;
-    public $data = Array();
+    public ?int $systemid = null;
+    public ?int $subsystem = null;
+    public ?int $shipid = null;
+    public ?int $gameid = null;
+    public ?int $turn = null;
+    public array $data = Array();
 
-    public function __construct($systemid, $subsystem, $shipid, $gameid, $turn)
+    public function __construct(?int $systemid, int $subsystem, ?int $shipid, int $gameid, ?int $turn)
     {
         $this->systemid = $systemid;
         $this->subsystem = $subsystem;
@@ -18,28 +23,28 @@ class SystemData
         $this->turn = $turn;
     }
 
-    public function addData($data){
+    public function addData(string $data): void {
         $this->data[] = $data;
     }
 
-    public function toJSON()
+    public function toJSON(): string
     {
         $json = "{".implode(",", $this->data)."}";
         return $json;
     }
 
-    public static function getAndPurgeAllSystemData() {
+    public static function getAndPurgeAllSystemData(): array {
         $data = self::$allData;
         self::$allData = [];
         return $data;
     }
 
-    public static function initSystemData($currentTurn, $currentGameId) {
+    public static function initSystemData(int|float|null $currentTurn, ?int $currentGameId): void {
         self::$currentTurn = $currentTurn;
         self::$currentGameId = $currentGameId;
     }
 
-    public static function addDataForSystem($systemid, $subsystem, $shipid, $data, $turn = null)
+    public static function addDataForSystem(?int $systemid, int $subsystem, ?int $shipid, string $data, $turn = null): void
     {
         if (self::$currentTurn === null || self::$currentGameId === null) {
             throw new Exception("Systemdata is not initialized");

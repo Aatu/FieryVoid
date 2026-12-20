@@ -1,6 +1,6 @@
-<?php
+<?php declare(strict_types=1);
 class Kowart extends BaseShip{
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         $this->pointCost = 300;
         $this->faction = "Markab Theocracy";

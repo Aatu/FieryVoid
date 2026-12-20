@@ -1,18 +1,31 @@
-<?php
+<?php declare(strict_types=1);
 
-class Ammo extends Weapon
+class Ammo extends Weapon implements JsonSerializable
 {
-    public $ballistic = true;
+    /* The warhead value was $damage until 2026-12-18; it clashed with ShipSystem::$damage (the DamageEntry array) and is
+       now $warheadDamage. The JSON keeps the old key ('damage'): jsonSerialize() below for json_encode of a whole ship
+       (static ship file, blueprints) and MissileRack::stripForJson for gamedata. */
+    const JSON_KEYS = array('warheadDamage' => 'damage');
+
+    /* As json_encode would encode the object (its public properties, in order), with the JSON_KEYS renamed. */
+    public function jsonSerialize(): mixed {
+        $vars = \Closure::bind(static function ($o) { return get_object_vars($o); }, null, null)($this); //no class scope: public properties only
+        $out = new stdClass();
+        foreach ($vars as $key => $value) $out->{self::JSON_KEYS[$key] ?? $key} = $value;
+        return $out;
+    }
+
+    public bool $ballistic = true;
     public $amount = 0;
-    public $cost = 0;
+    public int|float $cost = 0;
     //public $surCharge = 0;
-    public $damage = 0; // is Warhead value
-    public $range = 0;
-    public $distanceRange = 0;
-    public $hitChanceMod = 0;
-    public $priority = 4;
+    public int $warheadDamage = 0; // is Warhead value
+    public int|float $range = 0;
+    public int $distanceRange = 0;
+    public int|float $hitChanceMod = 0;
+    public int $priority = 4;
     
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $fireControl = null){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int|float $startArc, int|float $endArc, ?array $fireControl = null){
         parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         
         if($fireControl != null){
@@ -22,7 +35,7 @@ class Ammo extends Weapon
         }
     }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();
 
         $strippedSystem->amount = $this->amount;
@@ -30,13 +43,13 @@ class Ammo extends Weapon
         return $strippedSystem;
     }
     
-    public function getDamage($fireOrder)
+    public function getDamage(?FireOrder $fireOrder): int|float
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }    
     
 	/*not used anywhere
     public function setRangeMod($rangeMod){
@@ -53,7 +66,7 @@ class Ammo extends Weapon
     */
         
     
-    public function setAmount($newAmount){
+    public function setAmount($newAmount): void{
         $this->amount = $newAmount;
     }
     
@@ -64,24 +77,24 @@ class Ammo extends Weapon
 
 class MissileB extends Ammo
 {
-    public $name = "missileB";
-    public $missileClass = "B";
-    public $displayName = "Basic Missile";
-    public $cost = 0;
+    public ?string $name = "missileB";
+    public string $missileClass = "B";
+    public int|string|null $displayName = "Basic Missile";
+    public int|float $cost = 0;
     //public $surCharge = 0;
-    public $damage = 20;
+    public int $warheadDamage = 20;
     public $amount = 0;
-    public $range = 20;
-    public $distanceRange = 60;
-    public $hitChanceMod = 3;
+    public int|float $range = 20;
+    public int $distanceRange = 60;
+    public int|float $hitChanceMod = 3;
     //public $ballistic = true;
-    public $priority = 6;
+    public int $priority = 6;
 
-    function __construct($startArc, $endArc, $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, ?array $fireControl = null){
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow(int|float|null $turn): void
     {
         $this->data["Weapon type"] = "Missile";
         $this->data["Damage type"] = "Standard";
@@ -102,108 +115,108 @@ class MissileB extends Ammo
     }
     */
 
-    public function getDamage($fireOrder)
+    public function getDamage(?FireOrder $fireOrder): int
     {
-        return $this->damage;
+        return $this->warheadDamage;
     }
     
-    public function setMinDamage(){     $this->minDamage = $this->damage;      }
-    public function setMaxDamage(){     $this->maxDamage = $this->damage;      }    
+    public function setMinDamage(): void{     $this->minDamage = $this->warheadDamage;      }
+    public function setMaxDamage(): void{     $this->maxDamage = $this->warheadDamage;      }    
 }
 
 
 
 class MissileFB extends Ammo
 {
-    public $name = "missileFB";
-    public $missileClass = "FB";
-    public $displayName = "Basic Fighter Missile";
-    public $cost = 8;
+    public ?string $name = "missileFB";
+    public string $missileClass = "FB";
+    public int|string|null $displayName = "Basic Fighter Missile";
+    public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     //public $amount = 0;
-    public $range = 10;
-    public $distanceRange = 30;
-    public $hitChanceMod = 3;
+    public int|float $range = 10;
+    public int $distanceRange = 30;
+    public int|float $hitChanceMod = 3;
     //public $ballistic = true;
-    public $priority = 4;
+    public int $priority = 4;
     
-    function __construct($startArc, $endArc, $fireControl = null){
+    function __construct(int|float $startArc, int|float $endArc, ?array $fireControl = null){
         parent::__construct(0, 0, 0, $startArc, $endArc, $fireControl);
     }
 
     
     
-    public function getDamage($fireOrder){        return 10;   }
-    public function setMinDamage(){     $this->minDamage = 10;      }
-    public function setMaxDamage(){     $this->maxDamage = 10;      }        
+    public function getDamage(?FireOrder $fireOrder): int|float{        return 10;   }
+    public function setMinDamage(): void{     $this->minDamage = 10;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }
 
 class MissileFY extends MissileFB
 {
-    public $name = "missileFY";
-    public $missileClass = "FY";
-    public $displayName = "Dogfight Missile";
-    public $cost = 2;
-    public $damage = 6;
-    public $range = 8;
-    public $distanceRange = 16;
-    public $priority = 3;
+    public ?string $name = "missileFY";
+    public string $missileClass = "FY";
+    public int|string|null $displayName = "Dogfight Missile";
+    public int|float $cost = 2;
+    public int $warheadDamage = 6;
+    public int|float $range = 8;
+    public int $distanceRange = 16;
+    public int $priority = 3;
     
-    function __construct($startArc, $endArc, $fireControl = null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){  return 6;   }
-    public function setMinDamage(){     $this->minDamage = 6;      }
-    public function setMaxDamage(){     $this->maxDamage = 6;      }        
+    public function getDamage(?FireOrder $fireOrder): int{  return 6;   }
+    public function setMinDamage(): void{     $this->minDamage = 6;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 6;      }        
 }
 
 
 
 class LightBallisticTorpedo extends MissileFB
 {
-    public $name = "lightBallisticTorpedo";
-    public $missileClass = "LBT";
-    public $displayName = "Light Ballistic Torpedo";
-    public $cost = 8;
+    public ?string $name = "lightBallisticTorpedo";
+    public string $missileClass = "LBT";
+    public int|string|null $displayName = "Light Ballistic Torpedo";
+    public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     public $amount = 0;
-    public $range = 25;
-    public $distanceRange = 25;
-    public $hitChanceMod = 0;
-    public $priority = 3;
+    public int|float $range = 25;
+    public int $distanceRange = 25;
+    public int|float $hitChanceMod = 0;
+    public int $priority = 3;
     
-    function __construct($startArc, $endArc, $fireControl){
+    function __construct(int|float $startArc, int|float $endArc, array $fireControl){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return Dice::d(6,2);   }
-    public function setMinDamage(){     $this->minDamage = 2;      }
-    public function setMaxDamage(){     $this->maxDamage = 12;      }        
+    public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2);   }
+    public function setMinDamage(): void{     $this->minDamage = 2;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 12;      }        
 }
 
 
 class LightIonTorpedo extends MissileFB
 {
-    public $name = "lightIonTorpedo";
-    public $missileClass = "LIT";
-    public $displayName = "Light Ion Torpedo";
-    public $cost = 8;
+    public ?string $name = "lightIonTorpedo";
+    public string $missileClass = "LIT";
+    public int|string|null $displayName = "Light Ion Torpedo";
+    public int|float $cost = 8;
     //public $surCharge = 0;
-    public $damage = 10;
+    public int $warheadDamage = 10;
     public $amount = 0;
-    public $range = 20;
-    public $distanceRange = 20;
-    public $hitChanceMod = 0;
-    public $priority = 4;
+    public int|float $range = 20;
+    public int $distanceRange = 20;
+    public int|float $hitChanceMod = 0;
+    public int $priority = 4;
     
-    function __construct($startArc, $endArc, $fireControl = null){
+    function __construct(int $startArc, int $endArc, ?array $fireControl = null){
         parent::__construct($startArc, $endArc, $fireControl);
     }
 
-    public function getDamage($fireOrder){        return 10;   }
-    public function setMinDamage(){     $this->minDamage = 10;      }
-    public function setMaxDamage(){     $this->maxDamage = 10;      }        
+    public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
+    public function setMinDamage(): void{     $this->minDamage = 10;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 10;      }        
 }

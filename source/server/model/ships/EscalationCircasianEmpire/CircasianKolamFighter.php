@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class CircasianKolamFighter extends FighterFlight{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 38*6;
@@ -31,7 +31,7 @@ class CircasianKolamFighter extends FighterFlight{
 
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;

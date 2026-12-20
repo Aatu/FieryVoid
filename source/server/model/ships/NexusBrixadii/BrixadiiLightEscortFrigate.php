@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class BrixadiiLightEscortFrigate extends MediumShip{
     /*Brixadii Light Escort Frigate, initial deployment 2108 (Nexus) */
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 395;

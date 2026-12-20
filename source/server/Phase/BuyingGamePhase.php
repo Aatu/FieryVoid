@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 class BuyingGamePhase implements Phase
 {
 
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $servergamedata = $dbManager->getTacGamedata($gameData->forPlayer, $gameData->id);
 
@@ -298,7 +298,7 @@ class BuyingGamePhase implements Phase
 
     /* Every hex a terrain unit centred on $center with facing $h occupies: the centre, plus either
        its irregular hexOffsets turned to $h, or the full disc of radius Huge. */
-    private function getTerrainHexes($ship, $center, $h)
+    private function getTerrainHexes(BaseShip $ship, OffsetCoordinate $center, int $h): array
     {
         $hexes = [$center];
 
@@ -317,7 +317,7 @@ class BuyingGamePhase implements Phase
         return $hexes;
     }
 
-    private function isMoon($ship)
+    private function isMoon($ship): bool
     {
         return ($ship instanceof moonSmallNew) || ($ship instanceof moonNew) || ($ship instanceof moonLarge);
     }
@@ -325,7 +325,7 @@ class BuyingGamePhase implements Phase
     /* The random Gravity Well's hex (GRAVITY_WELL_PLAN.md R4): inside the central ellipse the 25% Dust clump grows in -
        semi-axes a quarter of the map's width and height, so a quarter of its area - and at least 3 hexes from any
        terrain a map template has already placed. Failing that, the most open hex it tried. */
-    private function getGravityWellHex($space, $occupiedHexes)
+    private function getGravityWellHex(array $space, array $occupiedHexes): OffsetCoordinate
     {
         $semiX = max(1, $space['width'] / 4);
         $semiY = max(1, $space['height'] / 4);
@@ -381,7 +381,7 @@ class BuyingGamePhase implements Phase
     /* TerrainLayoutRule: one unit per pre-placed entry (advance() puts each on its hex), unnumbered -
        each named as the random adders below name that class. Still returns the per-kind counts, so
        the numbered versions above and below can be switched back on without touching process(). */
-    public function addTerrainLayout($gameData, $dbManager, $layoutRule, $slot)
+    public function addTerrainLayout(TacGamedata $gameData, DBManager $dbManager, $layoutRule, $slot): array
     {
         $names = array(
             'asteroidS' => 'Asteroids', 'asteroidM' => 'Asteroids', 'asteroidL' => 'Asteroids',
@@ -405,7 +405,7 @@ class BuyingGamePhase implements Phase
         return $counts;
     }
 
-    public function addAsteroids($gameData, $dbManager, $numberOfAsteroids, $slot, $nameOffset = 0)
+    public function addAsteroids(TacGamedata $gameData, DBManager $dbManager, int $numberOfAsteroids, ?int $slot, int $nameOffset = 0): void
     {
         $counter = $numberOfAsteroids;
         $irregulars = floor($numberOfAsteroids/6); //one sixth of random asteroid are irregular 2 or 3 hex asteroids.
@@ -446,7 +446,7 @@ class BuyingGamePhase implements Phase
         }
     }        
 
-public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $largeCount, $slot, $nameOffset = 0)
+public function addMoons(TacGamedata $gameData, DBManager $dbManager, int $smallCount, int $mediumCount, int $largeCount, ?int $slot, int $nameOffset = 0): void
 {
     $moonIndex = 1 + $nameOffset;
 
@@ -481,7 +481,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
        see isDustOrMeteors().
        One Dust unit in six is a multi-hex Dust Cloud of 3, 5 or 7 hexes (a die picks), as one
        random asteroid in six is a 2- or 3-hex one in addAsteroids; the rest are single Dust Fields. */
-    public function addDustAndMeteors($gameData, $dbManager, $dustCount, $meteorCount, $slot, $dustOffset = 0, $meteorOffset = 0)
+    public function addDustAndMeteors(TacGamedata $gameData, DBManager $dbManager, int $dustCount, int $meteorCount, ?int $slot, int $dustOffset = 0, int $meteorOffset = 0): void
     {
         $clouds = floor($dustCount / 6);
         for ($i = 1; $i <= $dustCount; $i++) {
@@ -504,7 +504,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         }
     }
 
-    private function isDustOrMeteors($ship)
+    private function isDustOrMeteors(BaseShip $ship): bool
     {
         return ($ship instanceof DustField) || ($ship instanceof MeteorSwarm);
     }
@@ -515,7 +515,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
        A trailing " #<n>" is STRIPPED first: a fleet saved out of a live game keeps one
        copy's real name ("Sentry #3") as the row name, and without this the next battle
        would field "Sentry #3 #1". */
-    private function bulkNameStem($ship)
+    private function bulkNameStem(BaseShip $ship): ?string
     {
         $stem = (isset($ship->name) && $ship->name !== '') ? $ship->name : $ship->shipClass;
         $stem = preg_replace('/\s*#\d+$/', '', (string)$stem);
@@ -526,7 +526,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
     /* "<stem> #N", N being the next number for this phpclass in this submission.
        $counters is passed BY REFERENCE so the count runs on across separate purchases of
        the same class. */
-    private function numberBulkCopy($stem, $phpclass, array &$counters)
+    private function numberBulkCopy(string $stem, string $phpclass, array &$counters): string
     {
         if (!isset($counters[$phpclass])) $counters[$phpclass] = 0;
         $counters[$phpclass]++;
@@ -534,7 +534,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         return $stem . ' #' . $counters[$phpclass];
     }
 
-    public function getGamespace($gameData)
+    public function getGamespace(TacGamedata $gameData): array
     {
         $gamespace = $gameData->gamespace; // Example value, could also be "-1x-1"
         $defaultWidth = 60;
@@ -552,7 +552,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
         return ['width' => $width, 'height' => $height];
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, $slotid = 0)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships, int $slotid = 0): void
     {
 
         // Optional sanity check (good for debugging)
@@ -714,14 +714,14 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                             $mineToSave->systems = $clonedSystems;
 
                             $id = $dbManager->submitShip($gameData->id, $mineToSave, $gameData->forPlayer);
-                            $mineToSave->id = $id; // Set the newly generated DB ID so it doesn't collide
+                            $mineToSave->id = (int)$id; // Set the newly generated DB ID so it doesn't collide
                             $savedShip = $mineToSave;
                         } else {
                             //Non-mine bulks (OSATs) submit the same object once per copy, so
                             //the name is set on it each pass, before submitShip reads it.
                             if ($copyName !== null) $ship->name = $copyName;
                             $id = $dbManager->submitShip($gameData->id, $ship, $gameData->forPlayer);
-                            $ship->id = $id;
+                            $ship->id = (int)$id; //int as BaseShip::$id holds it (submitShip answers a numeric string; Manager::insertSingleShip casts the same)
                             $savedShip = $ship;
                         }
 

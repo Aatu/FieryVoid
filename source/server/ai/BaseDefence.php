@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - THE BASE DEFENCE (TACTICAL_AI_PLAN.md section 10.10, "G3 - bases and OSATs", design 6 - approved 2026-12-11).
  *
@@ -28,13 +28,13 @@ class BaseDefence
     private static $assigning = false; //assign() asks ShipDecider::approach, which asks fleetLine, which asks role(): no role meanwhile
 
     //Clears the per-view caches - never $roles.
-    public static function reset()
+    public static function reset(): void
     {
         self::$active = null;
     }
 
     //The bot's live bases on the board.
-    public static function bases(AIView $view)
+    public static function bases(AIView $view): array
     {
         $out = array();
         foreach ($view->myUnits() as $unit) {
@@ -45,7 +45,7 @@ class BaseDefence
 
     /* Is the defence on for this view: the level's skill, a live base of the bot on the board, an enemy ship seen (ShipDecider::enemyShips).
        With the skill and no base left the roles are dropped (the defence ended with the last base). Asked once a view. */
-    public static function active(AIView $view)
+    public static function active(AIView $view): bool
     {
         if (self::$active === null) self::$active = new WeakMap();
         if (isset(self::$active[$view])) return self::$active[$view];
@@ -59,7 +59,7 @@ class BaseDefence
 
     /* $unit's role: null while the defence is off, and for a base or an OSAT; 'attack' for a flight and for a ship that is no part of the
        fleet table; else its kept role - a fleet ship without one has it decided now, with every other fleet ship that has none (assign()). */
-    public static function role(AIView $view, $unit)
+    public static function role(AIView $view, BaseShip $unit): ?string
     {
         if (self::$assigning || ShipMover::staticKind($unit) !== null || !self::active($view)) return null;
         if (NonCombatant::of($view, $unit)) return null; //plan 10.17: a non-combatant shelters by its own rule - no guard or attack leash
@@ -76,7 +76,7 @@ class BaseDefence
     /* The roles of the fleet ships that have none: the long-ranged (fighting range BASE_GUARD_MIN_RANGE or more - none: 0), longest first
        (the lower id among equals), guard while the guard's value with this one stays within BASE_GUARD_MAX_SHARE of the fleet's - the first
        that does not fit closes the guard; every other ship attacks. The guard already kept counts towards the share. */
-    private static function assign(AIView $view, array $table)
+    private static function assign(AIView $view, array $table): void
     {
         $total = 0.0;
         $guarded = 0.0;
@@ -113,7 +113,7 @@ class BaseDefence
     }
 
     //$unit's leash: array('role', 'radius', 'bases' => the live bases' hexes) - null while it has no role (role()).
-    public static function leash(AIView $view, $unit)
+    public static function leash(AIView $view, BaseShip $unit): ?array
     {
         $role = self::role($view, $unit);
         if ($role === null) return null;
@@ -123,7 +123,7 @@ class BaseDefence
     }
 
     //Hexes from $hex to the nearest of the leash's bases.
-    public static function distance(array $leash, OffsetCoordinate $hex)
+    public static function distance(array $leash, OffsetCoordinate $hex): int
     {
         $nearest = PHP_INT_MAX;
         foreach ($leash['bases'] as $base) $nearest = min($nearest, (int)$hex->distanceTo($base));
@@ -131,7 +131,7 @@ class BaseDefence
     }
 
     //Hexes $hex lies beyond the leash's radius from the nearest base (0 within it).
-    public static function over(array $leash, OffsetCoordinate $hex)
+    public static function over(array $leash, OffsetCoordinate $hex): int
     {
         return max(0, self::distance($leash, $hex) - (int)$leash['radius']);
     }

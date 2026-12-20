@@ -35,7 +35,7 @@ class GraviticShifterDecider
 
     /* The plan: a list of array('unit', 'shifter', 'target', 'mode' (1 clockwise, 2 anti-clockwise), 'chance' (percent), 'gain' (the
        trade the turn buys, if it hits), 'added' (gain times chance)) - one row a shifter that fires. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('targets' => 0, 'turns' => 0, 'cut' => false, 'seconds' => 0.0);
         if (!$view->skill('graviticShifters')) return array();
@@ -104,7 +104,7 @@ class GraviticShifterDecider
     }
 
     //The bot's Gravitic Shifters on the board, array('unit', 'weapon'), in the game's unit order and each ship's systems' (shiftShot judges each).
-    private static function shifters(AIView $view)
+    private static function shifters(AIView $view): array
     {
         $list = array();
         foreach ($view->myUnits() as $unit) {
@@ -118,7 +118,7 @@ class GraviticShifterDecider
 
     /* The units a shifter might turn: the enemies - and with $allies (Hard's 'shiftAllies') the friendly ones (GravityNetDecider::friends)
        - not mines, not Enormous; nearest to the shifters first (a budget cut leaves the farthest unpriced). */
-    private static function targets(AIView $view, array $shifters, $allies = false)
+    private static function targets(AIView $view, array $shifters, $allies = false): array
     {
         $list = array();
         foreach (array_merge($view->enemies(), $allies ? GravityNetDecider::friends($view) : array()) as $unit) {
@@ -133,7 +133,7 @@ class GraviticShifterDecider
 
     /* The trade with $target turned as a hit in $mode leaves it (GraviticShifter::onDamagedSystem: its last row's facing AND heading one
        hex side round - +1 clockwise, -1 anti-clockwise - the hex and speed kept), priced by the nets' measure. */
-    private static function turnedTrade(AIView $view, array $board, $target, $mode)
+    private static function turnedTrade(AIView $view, array $board, $target, $mode): int|float|null
     {
         $last = $target->getLastMovement();
         $step = ((int)$mode === 1) ? 1 : -1;
@@ -144,11 +144,11 @@ class GraviticShifterDecider
         } finally {
             array_pop($target->movement);
         }
-    }
+    return null; }
 
     /* Unit id => shifter id => its system row: the one order the page's click makes (weaponManager.targetShip's plain loop - the
        weapon's one gun): 'prefiring', at the unit, in the turn's mode, the weapon's shots, damage class 'gravitic', no called shot. */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, ?int $turn): array
     {
         $out = array();
         foreach ($plan as $row) {
@@ -161,7 +161,7 @@ class GraviticShifterDecider
     }
 
     //One line about a plan, for tac_ai_log.
-    public static function describe(array $plan)
+    public static function describe(array $plan): string
     {
         $parts = array();
         foreach ($plan as $row) {

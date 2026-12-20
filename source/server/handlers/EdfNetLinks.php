@@ -98,7 +98,7 @@ class EdfNetLinks
      *                           only: this method returns hexes, it does not add them.
      * @return array             array of array('q','r','team','shipId'), possibly empty.
      */
-    public static function resolve($gamedata, array $nets, array $edfHexes)
+    public static function resolve(TacGamedata $gamedata, array $nets, array $edfHexes): array
     {
         self::$refusals = array();              //per-load, self-clearing - see the property
 
@@ -184,7 +184,7 @@ class EdfNetLinks
      * to-hit penalty off the published map, so "the corridor moved" reads as "the client's
      * predicted hit chance disagrees with the dice".
      */
-    private static function pickCorridor($gamedata, $a, $b, $team, array &$coverage, &$occupancy)
+    private static function pickCorridor(TacGamedata $gamedata, OffsetCoordinate $a, OffsetCoordinate $b, int $team, array &$coverage, &$occupancy): ?array
     {
         $candidates = self::corridorCandidates($a, $b);
         if (empty($candidates)) return array();          //adjacent or same hex: nothing between
@@ -237,7 +237,7 @@ class EdfNetLinks
      * Each returned path is sorted, so compareHexes() gives a total order over candidates and
      * two spellings of one corridor cannot rank differently.
      */
-    private static function corridorCandidates($a, $b)
+    private static function corridorCandidates(OffsetCoordinate $a, OffsetCoordinate $b): array
     {
         $distance = $a->distanceTo($b);
         if ($distance < 2) return array();
@@ -254,7 +254,7 @@ class EdfNetLinks
     /* One step of the enumeration: from $current, take every neighbour that is one hex CLOSER to
        $target and recurse. $remaining is the distance still to travel, so $remaining == 1 means
        the next step is the target itself and the corridor is complete. */
-    private static function walk($current, $target, $remaining, array $sofar, array &$paths)
+    private static function walk(OffsetCoordinate $current, OffsetCoordinate $target, int|float $remaining, array $sofar, array &$paths): void
     {
         if ($remaining <= 1) {
             $paths[] = $sofar;
@@ -311,7 +311,7 @@ class EdfNetLinks
      * whose Nets happen to be collinear, which a ring cannot be; the edge-walk stays because
      * containsUnit is shared code and must keep answering that case correctly for its other caller.
      */
-    private static function fillClosedAreas(array $teamNets, array $links, $team, array &$coverage, array &$added)
+    private static function fillClosedAreas(array $teamNets, array $links, int $team, array &$coverage, array &$added): void
     {
         $count = count($teamNets);
         $seen = array();
@@ -376,7 +376,7 @@ class EdfNetLinks
        with no links at all, and a single pass would keep it and hand a one-Net "area" to the hull.
        Degrees are recounted against the SURVIVORS on every pass, which is what makes a long tail
        unravel to nothing rather than one link shorter. */
-    private static function closedCore(array $group, array $links)
+    private static function closedCore(array $group, array $links): array
     {
         $inCore = array();
         foreach ($group as $index) $inCore[$index] = true;
@@ -406,7 +406,7 @@ class EdfNetLinks
 
        The bounding box is grown by one hex on every side because containsUnit() counts a hex the
        hull merely TOUCHES, which can be a hex whose centre lies outside the Nets' own extent. */
-    private static function areaCandidates(array $positions, $team, array &$coverage)
+    private static function areaCandidates(array $positions, int $team, array &$coverage): ?array
     {
         $minQ = $maxQ = $positions[0]->q;
         $minR = $maxR = $positions[0]->r;
@@ -443,7 +443,7 @@ class EdfNetLinks
     /* Record one hex for the caller AND mark it covered, so the next pair of Nets in this run
        sees it as existing field rather than as new. Idempotent: a hex this team already covers
        is dropped, which is what keeps two pairs sharing a corridor from adding it twice. */
-    private static function addHex(array &$added, array &$coverage, $hex, $team, $shipId)
+    private static function addHex(array &$added, array &$coverage, OffsetCoordinate $hex, int $team, int $shipId): void
     {
         $key = $hex->q . ',' . $hex->r;
         if (isset($coverage[$key][$team])) return;
@@ -460,7 +460,7 @@ class EdfNetLinks
        The same three exclusions setEdfHexes() applies to field SOURCES apply to the units this
        counts: a destroyed unit, one still in hyperspace and one with no position are not
        standing in any corridor. */
-    private static function buildOccupancy($gamedata)
+    private static function buildOccupancy(TacGamedata $gamedata): array
     {
         $occupancy = array();
 
@@ -482,7 +482,7 @@ class EdfNetLinks
         return $occupancy;
     }
 
-    private static function sortHexes(array &$hexes)
+    private static function sortHexes(array &$hexes): void
     {
         usort($hexes, function($a, $b){
             if ($a->q != $b->q) return ($a->q < $b->q) ? -1 : 1;
@@ -494,7 +494,7 @@ class EdfNetLinks
     /* Lexicographic over two SORTED hex lists, numerically per coordinate. Numerically rather
        than on a joined string, because a string compare puts "-10,0" before "-2,0" and the
        tie-break would then depend on where on the map the fleet happens to be. */
-    private static function compareHexes(array $a, array $b)
+    private static function compareHexes(array $a, array $b): int
     {
         $shared = min(count($a), count($b));
         for ($i = 0; $i < $shared; $i++) {

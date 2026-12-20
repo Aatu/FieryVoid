@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the legal move generator for SHIPS (TACTICAL_AI_PLAN.md section 5.4, stage T1b).
  *
@@ -109,65 +109,65 @@ class ShipMover
     const DIR_PORT = 3;
     const DIR_STBD = 4;
 
-    private $ship;
-    private $turn;
-    private $atInitiative;
+    private ?BaseShip $ship = null;
+    private ?int $turn = null;
+    private ?int $atInitiative = null;
 
     /* Every movement row the ship was loaded with, then the ones plotted here - plain arrays in
        the shape the page holds them (type, position, speed, heading, facing, preturn, turn,
        value, requiredThrust, assignedThrust, forced, commit). The page's rules read the whole
        list, so this does too. */
-    private $rows = array();
-    private $loadedCount = 0;
-    private $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
-    private $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
+    private array $rows = array();
+    private int $loadedCount = 0;
+    private int $turnStart = 0;         //stage T8: index of the first row of this turn (see the constructor)
+    private bool|array|null $owedMemo = false;      //stage T8: owedExtended()'s answer once worked out (it reads last turn's rows, which never change)
 
     //id => array('id', 'direction', 'output', 'half', 'fti', 'dead')
-    private $thrusters = array();
+    private array $thrusters = array();
 
-    private $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
-    private $engineBoost = 0;       //...of which this turn's engine boost (a Hard bot's power, stage T5f-4): gone next turn
-    private $adrift = false;
-    private $engineDestroyed = false;
-    private $agile = false;
-    private $gravitic = false;      //a gravitic drive (stage T5d): turns and speed changes in any attitude (see directionRequired)
-    private $turnCostRate = 0;
-    private $turnDelayRate = 0;
-    private $accelCost = 0;
-    private $submarine = false;
-    private $lcvSurcharge = 0;
-    private $crewMod = 0;
+    private int $engineThrust = 0;      //the turn's thrust before any of this turn's rows are paid
+    private int $engineBoost = 0;       //...of which this turn's engine boost (a Hard bot's power, stage T5f-4): gone next turn
+    private bool $adrift = false;
+    private bool $engineDestroyed = false;
+    private bool $agile = false;
+    private bool $gravitic = false;      //a gravitic drive (stage T5d): turns and speed changes in any attitude (see directionRequired)
+    private int|float $turnCostRate = 0;
+    private int|float $turnDelayRate = 0;
+    private int|float $accelCost = 0;
+    private bool $submarine = false;
+    private int $lcvSurcharge = 0;
+    private int $crewMod = 0;
     /* M1/M14 (Task 7): a non-flight rider (a claw ship) of a larger size class is attached - movement.js isManeuverBlockedByAttachment:
        no roll, emergency roll, slip, pivot, turn into pivot, turn or gravitic turn. (Its turn rates are in turnCostRate / turnDelayRate.) */
-    private $maneuverBlocked = false;
-    private $flight = false;       //a fighter flight: one pool of thrust, no thrusters
-    private $static = null;        //G3: 'base' or 'osat' (staticKind) - the static mode: an OSAT's free turns, a base's forced rotation
-    private $jinkLimit = 0;
-    private $jinkCost = 1;
-    private $overthrust = 0;       //points a thruster may carry over its rating (allowOverthrust); 0 = never
-    private $shorten = false;      //enumerate() also tries each turn with all the extra thrust it can take (allowShortening)
-    private $pivots = false;       //enumerate() also tries the pivot arrows (allowPivots, stage T5e)
-    private $rolls = false;        //enumerate() also tries a roll (allowRolls, stage T5e)
-    private $extendedTurns = false; //enumerate() also tries beginning an extended turn (allowExtendedTurns, stage T5f-5)
-    private $pivotCost = 0;
-    private $rollCost = 0;
-    private $carried = array();    //thruster id => thrust it carried before any row plotted here (Engine Shorted's push)
-    private $vortex = null;        //the jump vortex (SpawnJumpPoint) a JUMP_OUT leaves through (vortexForJumpOut, stage T6c)
+    private bool $maneuverBlocked = false;
+    private bool $flight = false;       //a fighter flight: one pool of thrust, no thrusters
+    private ?string $static = null;        //G3: 'base' or 'osat' (staticKind) - the static mode: an OSAT's free turns, a base's forced rotation
+    private int $jinkLimit = 0;
+    private int $jinkCost = 1;
+    private int $overthrust = 0;       //points a thruster may carry over its rating (allowOverthrust); 0 = never
+    private bool $shorten = false;      //enumerate() also tries each turn with all the extra thrust it can take (allowShortening)
+    private bool $pivots = false;       //enumerate() also tries the pivot arrows (allowPivots, stage T5e)
+    private bool $rolls = false;        //enumerate() also tries a roll (allowRolls, stage T5e)
+    private bool $extendedTurns = false; //enumerate() also tries beginning an extended turn (allowExtendedTurns, stage T5f-5)
+    private int $pivotCost = 0;
+    private int|float $rollCost = 0;
+    private array $carried = array();    //thruster id => thrust it carried before any row plotted here (Engine Shorted's push)
+    private ?BaseShip $vortex = null;        //the jump vortex (SpawnJumpPoint) a JUMP_OUT leaves through (vortexForJumpOut, stage T6c)
     /* JUDGING (ORDER_VALIDATION_PLAN.md Stage 7b - judge()): the posted row under judgement, in rowFromOrder's shape, or null
        while generating - every payment path is then exactly as before. $judgeWhy: why the row under judgement was refused.
        $freeJinks: a flight's jinking levels at no thrust and beyond its limit (serving Expert Pilots) - set by judge() only,
        so the bot's own plotting never counts them. */
-    private $posted = null;
-    private $judgeWhy = null;
-    private $judgeKind = 'gate';   //...and what kind of reason it is: 'gate', 'geometry' or 'payment' (judgeRow tells the most telling)
-    private $freeJinks = 0;
+    private ?array $posted = null;
+    private ?string $judgeWhy = null;
+    private string $judgeKind = 'gate';   //...and what kind of reason it is: 'gate', 'geometry' or 'payment' (judgeRow tells the most telling)
+    private int $freeJinks = 0;
 
     //apply()'s extra thrust meaning "as much as can be placed" - a turn delay is never bought below 1 (click()).
     const SHORTEN_MAX = 99;
 
     /* Why this unit is not one ShipMover plots for, or null when it is. Such a unit keeps the
        fallback: straight on (AIFallback::movement). */
-    public static function unsupportedReason($ship, $turn)
+    public static function unsupportedReason(BaseShip $ship, int|float|null $turn): ?string
     {
         $hull = self::unsupportedHullReason($ship);
         if ($hull !== null) return $hull;
@@ -175,7 +175,7 @@ class ShipMover
     }
 
     //unsupportedReason's answers that are not the hull's: why this unit, of a kind that is moved, gets no mover now (G3: statics too).
-    private static function situationReason($ship, $turn)
+    private static function situationReason(BaseShip $ship, int|float|null $turn): ?string
     {
         if (!empty($ship->attached)) return 'riding another unit';
         //(carrying another unit is no reason since M1/M14 Task 7: a host moves, its riders' turn rates and size class modelled - riders())
@@ -198,7 +198,7 @@ class ShipMover
        ⚠️ MIRROR: gamelobby.js gamedata.cpuHullBlock asks the same of the lobby's blueprints - add a kind here, add it there.
        Stage T9, M2 (2026-11-24): a remote-controlled flight (the Orieni Hunter-Killers) is flown since - an ordinary flight to the page;
        while it is Uncontrolled the server flies and rams it (AutomatedMovement), and the bot leaves it alone (MoveDecider, AIView). */
-    public static function unsupportedHullReason($ship)
+    public static function unsupportedHullReason(BaseShip $ship): ?string
     {
         if ($ship->isTerrain()) return 'terrain';
         if (!empty($ship->base) || !empty($ship->smallBase)) return 'a base';
@@ -213,7 +213,7 @@ class ShipMover
        static/json flags). ⚠️ unsupportedHullReason keeps answering 'a base' / 'an OSAT' for them: it has TWO meanings - "a CPU player
        cannot field this" (AIConfig::cpuUnitBlock, which asks this first) and "ShipMover does not plot this as a ship" (EnemyForecast,
        judge's 'unmodelled', ShipDecider::fleetTable...) - and only the first changed. ShipMover::forStatic moves them. */
-    public static function staticKind($unit)
+    public static function staticKind(BaseShip $unit): ?string
     {
         if (!empty($unit->base) || !empty($unit->smallBase)) return 'base';
         if (!empty($unit->osat) && empty($unit->flight) && empty($unit->mine)) return 'osat';
@@ -221,7 +221,7 @@ class ShipMover
     }
 
     //The mover for one of the bot's ships in the game as loaded, or null (see unsupportedReason).
-    public static function forShip($ship, TacGamedata $gamedata)
+    public static function forShip(BaseShip $ship, TacGamedata $gamedata): ?ShipMover
     {
         if (self::unsupportedReason($ship, $gamedata->turn) !== null) return null;
         return new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata), self::riders($ship, $gamedata));
@@ -230,14 +230,14 @@ class ShipMover
     /* G3: the mover for one of the bot's STATIC units (staticKind - a base, an OSAT) in the game as loaded, or null - not static, or
        riding / carrying / destroyed / not on the board / already given orders this turn (unsupportedReason's other answers). Its
        plans are staticPlans(): an OSAT's facings (the page's free OSAT turns), a base's forced rotation (forcedRotation). */
-    public static function forStatic($ship, TacGamedata $gamedata)
+    public static function forStatic(BaseShip $ship, TacGamedata $gamedata): ?ShipMover
     {
         if (self::staticKind($ship) === null || self::situationReason($ship, $gamedata->turn) !== null) return null;
         return new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata), self::riders($ship, $gamedata));
     }
 
     //G3: 'base', 'osat' (this mover is in static mode - staticPlans()) or null.
-    public function staticMode()
+    public function staticMode(): ?string
     {
         return $this->static;
     }
@@ -246,7 +246,7 @@ class ShipMover
        right, 1..2 left (the shorter way; 180 degrees by the right), each given by apply() so every row is the page's; as many as
        canTurn allows (a destroyed thruster: none; OSatThrusterCrit: one at most - none when the last row is a turn). A base: its one
        plan, the forced rotation (the constructor's). Not static: none. */
-    public function staticPlans()
+    public function staticPlans(): array
     {
         if ($this->static === null) return array();
         $plans = array($this->plan());
@@ -263,7 +263,7 @@ class ShipMover
 
     /* M1/M14 (Task 7): the units attached to $ship (its hasAttached - a host's riders), as the page finds them (gamedata.getShip; one
        it cannot find counts for nothing). What the constructor's $riders takes. */
-    public static function riders($ship, TacGamedata $gamedata)
+    public static function riders(BaseShip $ship, TacGamedata $gamedata): array
     {
         $list = array();
         foreach ((empty($ship->hasAttached) ? array() : array_keys($ship->hasAttached)) as $id) {
@@ -277,7 +277,7 @@ class ShipMover
        with its movement rows loaded, $turn the turn being plotted. $riders (M1/M14 Task 7): the units attached to it (riders()) -
        a host's turn rates add every non-flight rider's, and a larger one blocks its manoeuvres (getTurnCost / getTurnDelayCost /
        isManeuverBlockedByAttachment). */
-    public function __construct($ship, $turn, $atInitiative = 0, array $riders = array())
+    public function __construct(BaseShip $ship, int|float|null $turn, int $atInitiative = 0, array $riders = array())
     {
         $this->ship = $ship;
         $this->turn = (int)$turn;
@@ -337,7 +337,7 @@ class ShipMover
        and speed, no thrust. Not an order: actions() leaves it out. The page writes it again on every activation (doRotate is not
        idempotent); the bot writes ONE - none when this turn already has one (a resumed activation). A value of 0 (the page would write
        a row of an undefined type) gives none: the bot always deploys a rotating base with -1 or 1 (FleetDeployer::staticPlan). */
-    private function forcedRotation()
+    private function forcedRotation(): void
     {
         if ($this->static !== 'base' || !empty($this->ship->nonRotating) || $this->turn <= 0 || !isset($this->rows[1])) return;
         $step = (int)$this->rows[1]['value'];
@@ -356,7 +356,7 @@ class ShipMover
     /* doForcedExtendedTurnCancel (stage T5f-5) - what the page does when the ship becomes active, after doForcedPivot: an
        extended turn owed from last turn that can no longer be completed is cancelled, with no pop-up (D5) - a FORCED, committed
        extendTurnCancel row whose value says why ('engineShorted', 'thrust', 'thrusters'). Not an order: actions() leaves it out. */
-    private function forcedExtendedCancel()
+    private function forcedExtendedCancel(): void
     {
         if (!$this->isExtendedOutstanding()) return;
         $reason = $this->extendedCancelReason();
@@ -370,7 +370,7 @@ class ShipMover
 
     /* Stage T5f-5: enumerate() also tries BEGINNING an extended turn (Hard - plan 5.8: "extended turns, where possible"). Off by
        default; an extended turn owed from last turn is completed whatever this says - the page offers nothing else first. */
-    public function allowExtendedTurns($on = true)
+    public function allowExtendedTurns(bool $on = true): ShipMover
     {
         $this->extendedTurns = (bool)$on;
         return $this;
@@ -379,7 +379,7 @@ class ShipMover
     /* doForcedPivot - what the page does when the ship becomes active (MovementPhaseStrategy): a pivot carried over from
        last turn goes on a step, facing turned, no thrust, a FORCED row. It is posted with the rest (the server keeps a forced
        pivot - only a forced jink is dropped) and is not an order: actions() leaves it out. */
-    private function forcedPivot()
+    private function forcedPivot(): void
     {
         $pivoting = $this->isPivoting();
         if ($pivoting === 'no') return;
@@ -397,7 +397,7 @@ class ShipMover
 
     /* Stage T6c: the vortex a JUMP_OUT would leave through - a unit of the board (the bot's own jump point, which MoveDecider
        finds), or null. The search never tries a jump-out; only a caller that names the vortex and asks for it gets one. */
-    public function vortexForJumpOut($vortex)
+    public function vortexForJumpOut(BaseShip $vortex): ShipMover
     {
         $this->vortex = $vortex;
         return $this;
@@ -405,13 +405,13 @@ class ShipMover
 
     /* Stage T5e: enumerate() also tries the pivot arrows / a roll from now on. Off by default - the search is otherwise
        unchanged. ShipDecider asks for them by level (the user's ruling: rare, advanced moves). */
-    public function allowPivots($on = true)
+    public function allowPivots(bool $on = true): ShipMover
     {
         $this->pivots = (bool)$on;
         return $this;
     }
 
-    public function allowRolls($on = true)
+    public function allowRolls(bool $on = true): ShipMover
     {
         $this->rolls = (bool)$on;
         return $this;
@@ -419,17 +419,12 @@ class ShipMover
 
     /* Let a thruster carry up to $points over its rating from now on (0 = never, the default), within
        the page's own ceiling of twice the rating. Returns the mover. */
-    public function allowOverthrust($points)
-    {
-        $this->overthrust = max(0, (int)$points);
-        return $this;
-    }
 
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players to increase their ability to
        manoeuvre"). From now on enumerate() also tries every turn of a SHIP with all the extra thrust it can take
        (SHORTEN_MAX - the page's own rule stops it at a delay of 1), so the search reaches the double turns only a
        shortened delay allows. Off by default: the T1b search is unchanged. A flight pays no extra for a turn. */
-    public function allowShortening($on = true)
+    public function allowShortening(int|float|bool $on = true): ShipMover
     {
         $this->shorten = (bool)$on;
         return $this;
@@ -438,7 +433,7 @@ class ShipMover
     /* What the plotted orders have put over the thrusters' ratings: thruster id => points over, for each
        thruster the orders took over its rating (or further over it - Engine Shorted's push may already
        be). Each such thruster rolls for a critical at the end of the turn, the excess added to the roll. */
-    public function overthrust()
+    public function overthrust(): array
     {
         $over = array();
         foreach ($this->thrusters as $id => $thruster) {
@@ -452,7 +447,7 @@ class ShipMover
     /* The engine's thrust for the turn, the thrusters and what ails them, and whether the ship
        can manoeuvre at all - getRemainingEngineThrust (before the rows are taken off), isAdrift
        and isEngineDestroyed. */
-    private function readSystems()
+    private function readSystems(): void
     {
         $ship = $this->ship;
         $turn = $this->turn;
@@ -519,7 +514,7 @@ class ShipMover
         $this->adrift = $disabled || ($cnc && $cnc->isDestroyed());
     }
 
-    private static function boostOf($system, $turn)
+    private static function boostOf(ShipSystem $system, ?int $turn): int
     {
         $boost = 0;
         foreach ($system->power as $power) {
@@ -528,14 +523,14 @@ class ShipMover
         return $boost;
     }
 
-    private static function readProtected($object, $property)
+    private static function readProtected($object, string $property)
     {
         if (!property_exists($object, $property)) return 0;
         $reader = function () use ($property) { return $this->$property; };
         return $reader->call($object);
     }
 
-    private static function rowFromOrder($move)
+    private static function rowFromOrder(MovementOrder $move): array
     {
         $position = Movement::toOffset($move->position);
         return array(
@@ -559,7 +554,7 @@ class ShipMover
     // =============================================================== what the caller asks
 
     //Every order that may be given next, and that this class can pay for within its own policy.
-    public function options()
+    public function options(): array
     {
         $options = array();
         foreach (array(self::ACCEL, self::DECEL, self::TURN_LEFT, self::TURN_RIGHT, self::SLIP_LEFT, self::SLIP_RIGHT, self::MOVE, self::JINK,
@@ -574,7 +569,7 @@ class ShipMover
        pivots, rolls and begins only when allowed, and none of them in an aimed search. Stage T8: NOT asked whether each can be
        given - the search gives it on a copy and drops the copy when apply() refuses, which is exactly what can() did first, on a
        copy of its own (every legal order was worked out twice). */
-    private function searchActions($aimed = false)
+    private function searchActions(bool $aimed = false): array
     {
         $actions = array();
         foreach (array(self::ACCEL, self::DECEL, self::TURN_LEFT, self::TURN_RIGHT, self::SLIP_LEFT, self::SLIP_RIGHT, self::MOVE,
@@ -587,13 +582,13 @@ class ShipMover
         return $actions;
     }
 
-    public function isFlight()
+    public function isFlight(): bool
     {
         return $this->flight;
     }
 
     //A flight's jinking levels this turn (getJinking), and how many more it may add (canJink's limit) and pay for.
-    public function jinking()
+    public function jinking(): int
     {
         $levels = 0;
         foreach ($this->rows as $row) {
@@ -602,14 +597,14 @@ class ShipMover
         return $levels;
     }
 
-    public function jinkRoom()
+    public function jinkRoom(): int
     {
         if (!$this->flight || $this->jinkCost <= 0) return 0;
         return max(0, min($this->jinkLimit - $this->jinking(), intdiv(max(0, $this->remainingEngineThrust()), $this->jinkCost)));
     }
 
     //Add $levels jinking levels (as many as can be had). Returns how many were added.
-    public function jinkLevels($levels)
+    public function jinkLevels(int $levels): int
     {
         $added = 0;
         while ($added < $levels && $this->jink()) $added++;
@@ -617,7 +612,7 @@ class ShipMover
     }
 
     //Can this order be given now, and paid for?
-    public function can($action)
+    public function can(string $action): bool
     {
         $trial = clone $this;
         return $trial->apply($action);
@@ -626,43 +621,11 @@ class ShipMover
     /* What the PAGE would offer at this point, whatever this class can pay for: the answers of
        canChangeSpeed (one answer, it does not look at the direction), canTurn, canSlip and
        canMove. The harness compares these with the real client. */
-    public function clientOffers()
-    {
-        if ($this->static !== null) { //G3: a base offers nothing; an OSAT its turns (canTurn's OSAT branch)
-            $turn = ($this->static === 'osat') && $this->canTurn();
-            return array(self::ACCEL => false, self::DECEL => false, self::TURN_LEFT => $turn, self::TURN_RIGHT => $turn, self::SLIP_LEFT => false,
-                self::SLIP_RIGHT => false, self::MOVE => false, self::PIVOT_LEFT => false, self::PIVOT_RIGHT => false, self::ROLL => false,
-                self::EXTEND_LEFT => false, self::EXTEND_RIGHT => false, self::COMPLETE_EXTENDED => false, self::JUMP_OUT => false);
-        }
-        $speed = $this->canChangeSpeed();
-        $offers = array(
-            self::ACCEL => $speed,
-            self::DECEL => $speed,
-            self::TURN_LEFT => $this->canTurn(),
-            self::TURN_RIGHT => $this->canTurn(),
-            self::SLIP_LEFT => $this->canSlip(false),
-            self::SLIP_RIGHT => $this->canSlip(true),
-            self::MOVE => $this->canMove()
-        );
-        if ($this->flight) $offers[self::JINK] = $this->canJink(); //a ship's jinking is not plotted, so not compared
-        if (!$this->flight) { //stage T5e: a flight's pivots are the Fire phase's (combat pivots) - not plotted, not compared
-            $offers[self::PIVOT_LEFT] = $this->canPivot(false);
-            $offers[self::PIVOT_RIGHT] = $this->canPivot(true);
-            $offers[self::ROLL] = $this->canRoll();
-            //stage T5f-5: qualifiesForExtendedTurn (the map icon, or the box on a turn's panel) and canCompleteExtendedTurn
-            $offers[self::EXTEND_LEFT] = $this->qualifiesExtended(false);
-            $offers[self::EXTEND_RIGHT] = $this->qualifiesExtended(true);
-            $offers[self::COMPLETE_EXTENDED] = $this->canCompleteExtended();
-        }
-        //stage T6c: canJumpOut - for the vortex this mover was given (the harness gives the page the same board)
-        $offers[self::JUMP_OUT] = $this->canJumpOut();
-        return $offers;
-    }
 
     /* Give one order. $extraThrust (turns only): thrust paid over the turn's cost to shorten its
        turn delay, one hex per point, never below a delay of 1; a point that cannot be placed is
        left out. Returns false, with nothing changed, when the order is not legal or not payable. */
-    public function apply($action, $extraThrust = 0)
+    public function apply(string $action, int $extraThrust = 0): bool
     {
         //G3: a static unit takes no order but an OSAT's turn
         if ($this->static !== null && !($this->static === 'osat' && ($action === self::TURN_LEFT || $action === self::TURN_RIGHT))) return false;
@@ -687,13 +650,13 @@ class ShipMover
     }
 
     //Has the ship used all its movement? Only then may the turn's rows be submitted.
-    public function isComplete()
+    public function isComplete(): bool
     {
         return $this->remainingMovement() == 0;
     }
 
     //Straight on for every hex that is left.
-    public function finish()
+    public function finish(): bool
     {
         $guard = 0;
         while (!$this->isComplete() && $guard++ < 200) {
@@ -702,25 +665,25 @@ class ShipMover
         return $this->isComplete();
     }
 
-    public function hexesLeft()
+    public function hexesLeft(): int|float
     {
         return max(0, $this->remainingMovement());
     }
 
-    public function thrustLeft()
+    public function thrustLeft(): int
     {
         return $this->remainingEngineThrust();
     }
 
     /* The engine's thrust for a turn as next turn should have it: this turn's, without this turn's engine boost (stage T5f-5 - what an
        extended turn begun now must leave owed at most, or the page cancels it next turn for want of thrust). A judgement aid. */
-    public function thrustNextTurn()
+    public function thrustNextTurn(): int
     {
         return max(0, $this->engineThrust - $this->engineBoost);
     }
 
     //How many more hexes the ship must travel before it may turn again (0 = it may turn now).
-    public function turnDelay()
+    public function turnDelay(): int|float
     {
         return $this->currentTurnDelay();
     }
@@ -730,7 +693,7 @@ class ShipMover
        speed beyond which it can only fly straight, brake or slip. A judgement aid for the deciders
        (stage T5: a ship that ends faster than this cannot come about at a map edge next turn), not a
        rule: the thrusters' own ratings are not asked. */
-    public function fastestTurnable($boosted = true)
+    public function fastestTurnable(bool $boosted = true): int
     {
         return $this->safeSpeed(1.0, $boosted);
     }
@@ -740,7 +703,7 @@ class ShipMover
        too fast"; at $share 0.75 its safe speed is 6). A judgement aid like fastestTurnable (= $share 1), not a rule.
        $boosted false: on the thrust without this turn's engine boost (stage T5f-4) - a speed built up on a boost has to be
        handled next turn without it. */
-    public function safeSpeed($share, $boosted = true)
+    public function safeSpeed(int|float $share, bool $boosted = true): int
     {
         $budget = max(0, $this->engineThrust - ($boosted ? 0 : $this->engineBoost)) * $share;
         for ($speed = 30; $speed > 0; $speed--) {
@@ -754,7 +717,7 @@ class ShipMover
        rating, after a Half Efficiency or First Thrust Ignored critical, and nothing through a destroyed one (2026-11-29, the engagement
        speed - ShipDecider). At speed 0 a turn is one point through any thruster. A judgement aid like safeSpeed, not a rule: overthrust is
        the deciders' to price. A flight has no thrusters - its fastestTurnable. */
-    public function fastestWithinRatings()
+    public function fastestWithinRatings(): int
     {
         if ($this->flight) return $this->fastestTurnable();
         $main = $this->ratedCapacity($this->directionRequired(self::DIR_MAIN, false, true));
@@ -773,7 +736,7 @@ class ShipMover
     /* How many points of speed $share of a turn's thrust takes off - on the thrust without this turn's engine boost unless $boosted, and
        (a ship) within the ratings of the thrusters a deceleration goes through (canChangeSpeed's direction: its whole cost through them).
        A judgement aid (the engagement ceiling's braking allowance - ShipDecider, FlightDecider). */
-    public function brakePerTurn($share, $boosted = false)
+    public function brakePerTurn(int|float $share, bool $boosted = false): int
     {
         $thrust = max(0, $this->engineThrust - ($boosted ? 0 : $this->engineBoost)) * $share;
         if (!$this->flight) $thrust = min($thrust, $this->ratedCapacity($this->directionRequired(self::DIR_RETRO, true, false)));
@@ -782,7 +745,7 @@ class ShipMover
     }
 
     //What the thrusters facing $direction can carry within their ratings this turn (thrusterCapacity summed).
-    private function ratedCapacity($direction)
+    private function ratedCapacity(int $direction): int
     {
         $total = 0;
         foreach ($this->thrusters as $thruster) {
@@ -792,7 +755,7 @@ class ShipMover
     }
 
     //One thruster's thrust within its rating: channeledEffective of its whole rating (a First Thrust Ignored point lost, Half Efficiency halving).
-    private function thrusterCapacity(array $thruster)
+    private function thrusterCapacity(array $thruster): int
     {
         if ($thruster['dead']) return 0;
         return (int)ceil(max(0, $thruster['output'] - ($thruster['fti'] ? 1 : 0)) / ($thruster['half'] + 1));
@@ -801,7 +764,7 @@ class ShipMover
     /* Where the plotted orders leave the ship - and (stage T5e) whether it is still pivoting ('no', 'left', 'right') or
        rolling at the end of its move: a pivot or roll left running goes on next turn by itself, so it is part of the end.
        Stage T5f-5: 'extending' - an extended turn begun this turn ('no', 'left', 'right'), completed first thing next turn. */
-    public function state()
+    public function state(): array
     {
         $last = $this->rows[count($this->rows) - 1];
         $begin = $this->extendedStart();
@@ -817,7 +780,7 @@ class ShipMover
     }
 
     //The hexes entered by the plotted orders, in order (the starting hex is not listed).
-    public function path()
+    public function path(): array
     {
         $hexes = array();
         for ($i = $this->loadedCount; $i < count($this->rows); $i++) {
@@ -829,7 +792,7 @@ class ShipMover
 
     /* The orders given so far, in the words apply() takes. The page's forced pivot is not an order (forcedPivot) - and a
        pivot ARROW is named by the arrow clicked, which is the opposite of the row's type when it stopped a pivot. */
-    public function actions()
+    public function actions(): array
     {
         $actions = array();
         for ($i = $this->loadedCount; $i < count($this->rows); $i++) {
@@ -844,7 +807,7 @@ class ShipMover
 
     /* The extra thrust each of those orders was given - apply()'s second argument, as the points actually placed: a
        turn's shortening, 0 for anything else. apply($actions[$i], $extras[$i]) in turn plots the same rows again. */
-    public function extras()
+    public function extras(): array
     {
         $extras = array();
         for ($i = $this->loadedCount; $i < count($this->rows); $i++) {
@@ -861,7 +824,7 @@ class ShipMover
        goes into the delay and nothing the plan needs is taken from it. Asked of the mover the plan was found from.
        Returns the mover with the plan plotted that way, or null when there is nothing to gain (no turn, no delay left at
        the end, no thrust to spare). The end state is the plan's own. */
-    public function shortened(array $plan)
+    public function shortened(array $plan): ?ShipMover
     {
         if ($this->flight || empty($plan['actions']) || (int)$plan['turnDelay'] <= 0) return null;
         $last = null;
@@ -901,7 +864,7 @@ class ShipMover
 
     /* For the harness: the plotted rows as this class holds them, each paid row with the thrusters
        it was paid through in the order the points were placed ('clicks'). */
-    public function plotted()
+    public function plotted(): array
     {
         return array_slice($this->rows, $this->loadedCount);
     }
@@ -909,7 +872,7 @@ class ShipMover
     /* This turn's rows as a browser posts them (AIOrderBuilder::move), thrust included. A paid
        row's assignedThrust is a list indexed by thruster id with nulls between, which is what a
        JavaScript array keyed by id becomes on the way to the server. */
-    public function rows()
+    public function rows(): array
     {
         $out = array();
         for ($i = $this->loadedCount; $i < count($this->rows); $i++) {
@@ -925,9 +888,9 @@ class ShipMover
                 for ($id = 0; $id <= $top; $id++) $assigned[] = isset($row['assignedThrust'][$id]) ? (int)$row['assignedThrust'][$id] : null;
             }
             $entry['assignedThrust'] = $assigned;
-            if (!empty($row['osatTurn'])) { //G3: as the page posts an OSAT's turn (doNormalTurn)
-                $entry['requiredThrust'] = 0;
-                $entry['assignedThrust'] = array(null);
+            if (!empty($row['osatTurn'])) { //G3: as the TS page posts an OSAT's turn (doNormalTurn): no thrust required, none assigned
+                $entry['requiredThrust'] = array(); //the legacy page posted 0 (a number) and [null]; the TS client posts [] and [] (2026-12-19)
+                $entry['assignedThrust'] = array();
             }
             $out[] = $entry;
         }
@@ -950,18 +913,18 @@ class ShipMover
 
        $deadline (stage T5f-8): an AIConfig::cpuSeconds() time the search stops at, with what it has
        found - the plainest plans, straight on always among them - and $searchCut set. */
-    public static function plans($ship, TacGamedata $gamedata, $limit = 400)
+    public static function plans(BaseShip $ship, TacGamedata $gamedata, $limit = 400)
     {
         $start = self::forShip($ship, $gamedata);
         return $start === null ? array() : $start->enumerate($limit);
     }
 
     //Set by the last enumerate(): its $deadline stopped it before the search was done.
-    public $searchCut = false;
+    public bool $searchCut = false;
 
     /* $seeds (stage T8): pass an array and it collects, as array(mover, order), every order the page offers a mover of the search
        that apply() could not PAY within this mover's overthrust allowance - what enumerateOverthrust() starts from. */
-    public function enumerate($limit = 400, $deadline = null, ?array &$seeds = null)
+    public function enumerate(int $limit = 400, int|float|null $deadline = null, ?array &$seeds = null): array
     {
         $plans = array();
         $seen = array();
@@ -984,7 +947,7 @@ class ShipMover
        did this - and spent most of its time finding again every plan the first one had (the within-ratings orders are paid the same
        way whatever the allowance: clickBest takes a thruster over its rating only when none within its own can take the point),
        which was half the search for 2-35 end states more. Plans as enumerate()'s, at most $limit; $searchCut as enumerate() sets it. */
-    public function enumerateOverthrust(array $seeds, $points, $limit = 400, $deadline = null)
+    public function enumerateOverthrust(array $seeds, int $points, int $limit = 400, int|float|null $deadline = null): array
     {
         $plans = array();
         $seen = array();
@@ -1006,7 +969,7 @@ class ShipMover
     }
 
     //The plainest-first search of enumerate() and enumerateOverthrust(): $queue's movers, and every mover they lead to, until done.
-    private function search(SplPriorityQueue $queue, array &$plans, array &$seen, &$serial, $limit, $deadline, ?array &$seeds)
+    private function search(SplPriorityQueue $queue, array &$plans, array &$seen, &$serial, int $limit, int|float|null $deadline, ?array &$seeds): void
     {
         $expanded = 0;
         while (!$queue->isEmpty() && count($plans) < $limit && $expanded < $limit * 12) {
@@ -1035,7 +998,7 @@ class ShipMover
     /* $action given to copies of this mover - and a ship's turn, with shortening allowed, once more with all the extra thrust it can
        take - each new mover queued (plainest first). False when apply() refuses the order: then it is not tried at all, shortened or
        not (stage T8: what asking can() first did, on a copy of its own). */
-    private function children($action, SplPriorityQueue $queue, array &$seen, &$serial, $overOnly = false)
+    private function children(string $action, SplPriorityQueue $queue, array &$seen, &$serial, bool $overOnly = false): bool
     {
         $plain = clone $this;
         if (!$plain->apply($action, 0)) return false;
@@ -1061,7 +1024,7 @@ class ShipMover
     /* Stage T8: apply() refused $action although the page offers it - so the THRUST is what it could not place (each order's gate
        below is the one apply() asks first; past it only the payment can fail). What an overthrust allowance may yet pay. A plain
        step never needs thrust, and an owed extended turn is already paid over the ratings when it must be (completeExtended). */
-    private function unpaid($action)
+    private function unpaid(string $action): bool
     {
         if ($this->flight) return false; //one pool of thrust, no thrusters to take over a rating
         switch ($action) {
@@ -1093,7 +1056,7 @@ class ShipMover
        the later mover came in from). Left to the facing alone, the search flew in head on and turned about inside the hex. */
     const GOAL_EXPANSIONS = 40;
 
-    public function enumerateToward(array $goals, $limit = 4)
+    public function enumerateToward(array $goals, int $limit = 4): array
     {
         $plans = array();
         $targets = array();
@@ -1145,7 +1108,7 @@ class ShipMover
     }
 
     //enumerateToward(): does this (complete) mover end on one of $targets - its hex, its facing, and the hex it came in from where named?
-    private function meetsGoal(array $targets)
+    private function meetsGoal(array $targets): bool
     {
         $last = $this->rows[count($this->rows) - 1];
         foreach ($targets as $target) {
@@ -1162,7 +1125,7 @@ class ShipMover
     }
 
     //G4c: the hex the last hex entered this turn was entered from (where the unit stood before that move or slip) - null before any.
-    private function enteredHex()
+    private function enteredHex(): ?OffsetCoordinate
     {
         for ($i = count($this->rows) - 1; $i >= $this->loadedCount && $i > 0; $i--) {
             $type = $this->rows[$i]['type'];
@@ -1176,7 +1139,7 @@ class ShipMover
        as far as its thrust could buy the speed), 1 for each 60 degrees its heading is off the goal, and 1 for each 60 degrees
        between its heading and the facing the goal asks for. A goal with a way in (G4c) is aimed at through that neighbour: the
        neighbour with a hex left to step in - and, once in the goal hex the right way, as reached. Null when no goal is within reach. */
-    private function goalGap(array $targets)
+    private function goalGap(array $targets): int|float|null
     {
         $last = $this->rows[count($this->rows) - 1];
         $here = new OffsetCoordinate($last['q'], $last['r']);
@@ -1212,7 +1175,7 @@ class ShipMover
     }
 
     //Orders plotted so far that are not a plain step forward (the page's forced pivot is no order).
-    private function manoeuvres()
+    private function manoeuvres(): int
     {
         $count = 0;
         for ($i = $this->loadedCount; $i < count($this->rows); $i++) {
@@ -1223,7 +1186,7 @@ class ShipMover
 
     /* One plan per end state: the first found, which is the one with fewest orders among those tried - or, among
        as few orders, the one that leaves less turn delay to start next turn with. */
-    private static function keepPlan(array &$plans, ShipMover $mover)
+    private static function keepPlan(array &$plans, ShipMover $mover): void
     {
         $state = $mover->state();
         $key = $state['position']->q . ',' . $state['position']->r . ',' . $state['heading'] . ',' . $state['facing'] . ',' . $state['speed']
@@ -1238,7 +1201,7 @@ class ShipMover
     }
 
     //The plotted orders as a plan, in the shape enumerate() returns them (a complete mover's).
-    public function plan()
+    public function plan(): array
     {
         return array_merge($this->state(), array(
             'actions' => $this->actions(), 'extras' => $this->extras(), 'rows' => $this->rows(), 'path' => $this->path(),
@@ -1261,7 +1224,7 @@ class ShipMover
        isRolling - which flips rolled - and isRolled, from this turn's end), then the page's activation in the constructor's order -
        doForcedPivot before the cancel test (levelsHarness J3). A judgement aid still: criticals taken in this turn's Fire phase cannot be
        foreseen. True when no extended turn is begun. */
-    public function extendedPayableNextTurn()
+    public function extendedPayableNextTurn(): bool
     {
         if ($this->flight || $this->extendedStart() === null) return true;
         return $this->nextTurnMover()->extendedCancelReason() === null;
@@ -1272,7 +1235,7 @@ class ShipMover
        advances (Movement::setPreturnMovementStatusForShip: isPivoting*, isRolling - which flips rolled - and isRolled, from this turn's
        end), then the page's forced pivot. Split out of extendedPayableNextTurn (its cancel test asks it) for G1 (2026-11-27): Hard's
        accelerator timing forecasts an enemy's NEXT move from it (forNextTurn). */
-    public function nextTurnMover()
+    public function nextTurnMover(): ShipMover
     {
         $pivoting = $this->isPivoting();
         $rolling = $this->isRolling();
@@ -1305,7 +1268,7 @@ class ShipMover
        page's activation played on it (the forced pivot, then an owed extended turn it can no longer complete cancelled). Null for a
        unit ShipMover never plots (unsupportedHullReason), or one riding another (a host moves since M1/M14 Task 7, its riders with it),
        destroyed or off the board. A forecast's tool, never a plan to submit: no row of it is ever posted. */
-    public static function forNextTurn($ship, TacGamedata $gamedata)
+    public static function forNextTurn(BaseShip $ship, TacGamedata $gamedata): ?ShipMover
     {
         if (self::unsupportedHullReason($ship) !== null || !empty($ship->attached)) return null;
         if ($ship->isDestroyed() || !$ship->getLastMovement()) return null;
@@ -1319,7 +1282,7 @@ class ShipMover
        its thrusters fresh, within their ratings, the engine's thrust as this turn's (stage T5e: the side thrusters a roll
        swaps). Next turn the ship is rolled if it is now and is not rolling at the end of this turn, or the other way round;
        a roll left running must be stopped first, which takes its cost. A judgement aid, not a rule. */
-    public function turnPayableNextTurn($right, $speed)
+    public function turnPayableNextTurn(bool $right, int $speed): bool
     {
         if ($this->flight) return true;
         $rolled = ($this->isRolled() !== $this->isRolling());
@@ -1347,14 +1310,14 @@ class ShipMover
     }
 
     //The extra thrust the last order was given (see extras()).
-    private function lastExtra()
+    private function lastExtra(): int
     {
         $row = $this->rows[count($this->rows) - 1];
         return isset($row['extra']) ? (int)$row['extra'] : 0;
     }
 
     //Two movers with the same key have the same future.
-    private function searchKey()
+    private function searchKey(): string
     {
         $last = $this->rows[count($this->rows) - 1];
         $slip = '';
@@ -1384,7 +1347,7 @@ class ShipMover
             $begin === null ? '' : $begin['type'], (int)$this->isExtendedOutstanding()));
     }
 
-    private function isLastRowTurn()
+    private function isLastRowTurn(): bool
     {
         return self::isTurn($this->rows[count($this->rows) - 1]);
     }
@@ -1393,7 +1356,7 @@ class ShipMover
     // =============================================================== the orders (do*)
 
     //changeSpeed
-    private function changeSpeed($accel)
+    private function changeSpeed(bool $accel): bool
     {
         if (!$this->canChangeSpeed()) return false;
         if ($this->speedClickWouldUndo($accel)) return false; //the page would take the last row back instead of adding one
@@ -1417,13 +1380,13 @@ class ShipMover
     }
 
     //doTurn / doNormalTurn ($graviticFlight: doGraviticTurn's doNormalTurn(ship, right, true) - the facing steps with the heading; judging only)
-    private function turn($right, $extraThrust, $graviticFlight = false)
+    private function turn(bool $right, int $extraThrust, bool $graviticFlight = false): bool
     {
         if (!$this->canTurn()) return false;
 
         /* G3 - doNormalTurn of an OSAT (doTurn never asks canTurn for one: the arrows are its gate): facing AND heading one step,
-           requiredThrust 0 (the number - TYPE-ODDITY on the page), assignedThrust [undefined], committed, nothing paid. Held here as
-           an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
+           requiredThrust [] and assignedThrust [] (the TS page; the legacy one posted 0 and [undefined]), committed, nothing paid. Held
+           here as an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
         if ($this->static === 'osat') {
             $last = $this->rows[count($this->rows) - 1];
             $step = $right ? 1 : -1;
@@ -1447,7 +1410,7 @@ class ShipMover
     }
 
     //doSlip
-    private function slip($right)
+    private function slip(bool $right): bool
     {
         if (!$this->canSlip($right)) return false;
 
@@ -1465,7 +1428,7 @@ class ShipMover
     }
 
     //doMove
-    private function move()
+    private function move(): bool
     {
         if (!$this->canMove()) return false;
 
@@ -1479,7 +1442,7 @@ class ShipMover
     }
 
     //doJink, a flight adding a level: its whole price on the row, committed at once
-    private function jink()
+    private function jink(): bool
     {
         if (!$this->canJink()) return false;
 
@@ -1500,7 +1463,7 @@ class ShipMover
        turning a step every turn (the page's forced pivot at activation) until stopped. Pivoting: the arrow on that side STOPS it -
        the row is then the opposite pivot and the facing stays. An agile hull's every pivot just turns the facing (isPivoting is
        always "no" for it). Paid any + one rear + one side thruster pair (payPivot); never auto-paid by the page. */
-    private function pivot($right)
+    private function pivot(bool $right): bool
     {
         if (!$this->canPivot($right)) return false;
 
@@ -1521,7 +1484,7 @@ class ShipMover
     /* doRoll (stage T5e): a roll starts - the ship is ROLLING until the turn changes, when its sides swap (the server flips
        "rolled"), and goes on rolling, its sides swapping every turn, until stopped - or a roll carried over is STOPPED. The
        whole cost through any thrusters. */
-    private function roll()
+    private function roll(): bool
     {
         if (!$this->canRoll()) return false;
 
@@ -1535,7 +1498,7 @@ class ShipMover
        requirement (calculateRequiredThrust) - paid as far as the thrusters and the engine allow but a point short of the whole
        (D2: assignThrust refuses the last point; the page's default pays as much as it can), at least a quarter (D3), then
        committed with what is still owed, BY ROLE, as its value (doneAssignThrust: JSON {"any","rear","side"}). */
-    private function beginExtended($right)
+    private function beginExtended(bool $right): bool
     {
         if (!$this->qualifiesExtended($right)) return false;
 
@@ -1573,7 +1536,7 @@ class ShipMover
        (completionRequirement). It cannot be put off or cancelled by choice (R6), so it is paid within the thrusters' ratings if
        it can be and over them (up to the page's own ceiling) if it cannot; overthrust() then reports it. Extra thrust shortens
        its delay (R5), as any turn's. */
-    private function completeExtended($extraThrust)
+    private function completeExtended(int $extraThrust): bool
     {
         if (!$this->canCompleteExtended()) return false;
 
@@ -1595,7 +1558,7 @@ class ShipMover
         return $paid;
     }
 
-    private function newRow($type, $q, $r, $speed, $heading, $facing, array $required, $value)
+    private function newRow(string $type, ?int $q, ?int $r, int $speed, int $heading, int $facing, array $required, int|string $value): array
     {
         return array(
             'type' => $type, 'q' => (int)$q, 'r' => (int)$r, 'speed' => (int)$speed, 'heading' => (int)$heading, 'facing' => (int)$facing,
@@ -1608,7 +1571,7 @@ class ShipMover
     // =============================================================== the gates (can*)
 
     //canChangeSpeed
-    private function canChangeSpeed()
+    private function canChangeSpeed(): bool
     {
         if ($this->hasJumpedOut()) return false; //stage T6c: a jump-out ends the move (every gate of the page asks)
         //EXTENDED TURNS (R4, D6): no speed change at all the turn after a begin - completed, cancelled or not yet either
@@ -1628,7 +1591,7 @@ class ShipMover
     }
 
     //deleteSpeedChange: would a click on this arrow take the last row back instead of adding one?
-    private function speedClickWouldUndo($accel)
+    private function speedClickWouldUndo(bool $accel): bool
     {
         $heading = $this->lastCommitted()['heading'];
         foreach ($this->rows as $row) {
@@ -1641,7 +1604,7 @@ class ShipMover
     }
 
     //getSpeedChangeCost: a fractional cost is summed over the turn's changes, then rounded up
-    private function speedChangeCost()
+    private function speedChangeCost(): int
     {
         $cost = $this->accelCost;
         if ($cost == floor($cost)) return (int)$cost;
@@ -1656,7 +1619,7 @@ class ShipMover
     /* canTurn (either side - the page's test does not depend on it). A gravitic drive may turn while rolling, pivoting or out of
        alignment. $ignoreThrust (stage T5f-5): every condition but "enough engine thrust for the whole turn" - the page's third
        argument, which qualifiesForExtendedTurn asks with. */
-    private function canTurn($ignoreThrust = false)
+    private function canTurn(bool $ignoreThrust = false): bool
     {
         if ($this->hasJumpedOut()) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment - asked before the page's OSAT branch, as it is
@@ -1695,7 +1658,7 @@ class ShipMover
        the same, and a whole turn unaffordable) or by ticking Make Extended Turn on a turn's panel (this, the turn affordable):
        ships only; canTurn's every condition but the thrust; not after a begin this turn (the list); the delay met outright - a
        single 60 degree turn, no agile snap (D7); a cost of at least 2 (D3) and a quarter of it in engine thrust. */
-    private function qualifiesExtended($right)
+    private function qualifiesExtended(bool $right): bool
     {
         if ($this->flight) return false;
         if (!$this->canTurn(true)) return false;
@@ -1707,7 +1670,7 @@ class ShipMover
     }
 
     //canCompleteExtendedTurn (stage T5f-5): a turn owed and outstanding, and payable (no reason to cancel it).
-    private function canCompleteExtended()
+    private function canCompleteExtended(): bool
     {
         return $this->isExtendedOutstanding() && $this->extendedCancelReason() === null;
     }
@@ -1715,7 +1678,7 @@ class ShipMover
     // --------------------------------------------------------------- jumping out (stage T6c)
 
     //hasJumpedOut: a jump-out ordered this turn - it ends the unit's movement (getRemainingMovement, every manoeuvre gate)
-    public function hasJumpedOut()
+    public function hasJumpedOut(): bool
     {
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
             $row = $this->rows[$i]; //(stage T8: this turn's rows only - see turnStart)
@@ -1727,7 +1690,7 @@ class ShipMover
     /* canJumpOut, for the vortex this mover was given (the page asks every vortex on the board - getVortexInHex; the bot names
        its own). What unsupportedReason refuses (destroyed, terrain, a mine, riding or carrying another unit) never gets a mover;
        checkHasUncommitted is never true here - every row this class plots is paid and committed. */
-    private function canJumpOut()
+    private function canJumpOut(): bool
     {
         if ($this->vortex === null) return false;
         if ($this->hasJumpedOut()) return false;
@@ -1738,7 +1701,7 @@ class ShipMover
     /* getUsableVortex: the unit stands in an OPEN vortex's hex (getVortexInHex: a SpawnJumpPoint - never the blue exit - spawned
        no later than this turn (it forms on the turn it is declared), not closed, with a deploy row to stand in), and the step that
        put it there was travelling into the vortex's mouth: (the vortex's facing + 3) % 6. */
-    private function usableVortex()
+    private function usableVortex(): bool
     {
         $vortex = $this->vortex;
         if (!($vortex instanceof SpawnJumpPoint) || $vortex instanceof SpawnJumpPointExit) return false;
@@ -1757,7 +1720,7 @@ class ShipMover
     /* getEntryDirection: the direction of the step that last carried a path INTO the hex it ends in - walking back through every
        row, earlier turns included (a unit already sitting in the hex is judged on the step that put it there); null when there is
        none, or the hex before it is not a neighbour (it was put there). $rows: arrays with 'q' and 'r', oldest first. */
-    public static function entryDirectionOf(array $rows)
+    public static function entryDirectionOf(array $rows): ?int
     {
         $rows = array_values($rows);
         $count = count($rows);
@@ -1776,7 +1739,7 @@ class ShipMover
 
     /* doJumpOut: a row that marks the unit as leaving - position, facing, heading and speed copied from the row before it, the
        vortex's id as its value (what the server re-validates against). It moves nothing and costs nothing. */
-    private function jumpOut()
+    private function jumpOut(): bool
     {
         if (!$this->canJumpOut()) return false;
         $last = $this->rows[count($this->rows) - 1];
@@ -1787,7 +1750,7 @@ class ShipMover
     }
 
     //canJink, a flight adding a level: the thrust for it, and the jinking limit
-    private function canJink()
+    private function canJink(): bool
     {
         if ($this->hasJumpedOut()) return false;
         if ($this->extendedForbids('jink')) return false;
@@ -1798,7 +1761,7 @@ class ShipMover
 
     /* nextJinkIsFree: an Expert Pilot's level - while the flight has fewer of this turn's own jink rows at no thrust than it has
        serving pilots. Always false while generating ($freeJinks is set by judge() alone). */
-    private function nextJinkFree()
+    private function nextJinkFree(): bool
     {
         if (!$this->flight || $this->freeJinks <= 0) return false;
         $free = 0;
@@ -1809,7 +1772,7 @@ class ShipMover
         return $free < $this->freeJinks;
     }
 
-    private function turnCost()
+    private function turnCost(): int
     {
         $rate = $this->turnCostRate;
         if ($this->submarine && $this->isGoingBackwards()) $rate = $rate * 1.33;
@@ -1817,7 +1780,7 @@ class ShipMover
     }
 
     //calculateRequiredThrust: half through the side, half through the rear, an odd point anywhere
-    private function turnRequirement($right)
+    private function turnRequirement(bool $right): array
     {
         $required = array(null, null, null, null, null);
 
@@ -1836,7 +1799,7 @@ class ShipMover
     }
 
     //canSlip (a gravitic drive may slip while rolling)
-    private function canSlip($right)
+    private function canSlip(bool $right): bool
     {
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
         if ($this->extendedForbids($right ? 'slipright' : 'slipleft')) return false;
@@ -1863,7 +1826,7 @@ class ShipMover
     }
 
     //canMove ('move' is never on the list: only an owed turn not yet completed stops it)
-    private function canMove()
+    private function canMove(): bool
     {
         if ($this->extendedForbids('move')) return false;
         return $this->remainingMovement() > 0;
@@ -1871,7 +1834,7 @@ class ShipMover
 
     /* canPivot (stage T5e). A non-agile hull: one pivot started and one stopped a turn, never against the way it pivots, not
        after turning into a pivot; not while rolling unless gravitic; the pivot's cost in thrust left. */
-    private function canPivot($right)
+    private function canPivot(bool $right): bool
     {
         if ($this->hasJumpedOut()) return false;
         /* The bot plots a flight's pivots in the Fire phase only (combat pivots). The page also lets a flight pivot in the Movement
@@ -1895,7 +1858,7 @@ class ShipMover
     /* canRoll (stage T5e): the cost in thrust left; a roll started THIS turn cannot be stopped this turn (the page takes it
        back instead), one carried over always can; else one roll a turn (an agile hull: any number), and not while pivoting
        unless gravitic. */
-    private function canRoll()
+    private function canRoll(): bool
     {
         if ($this->hasJumpedOut()) return false;
         if ($this->flight) return false;
@@ -1918,7 +1881,7 @@ class ShipMover
     /* Pay for the row just added, one point at a time, each point through assignThrust's own
        rules; then up to $extra more on a turn. Commits the row and returns true, or removes it
        and returns false when the requirement cannot be met within the thrusters' ratings. */
-    private function payLastRow($extra)
+    private function payLastRow(int $extra): bool
     {
         $index = count($this->rows) - 1;
         if ($this->posted !== null) return $this->takePosted($index); //judging: the posted payment is judged, never made here
@@ -1984,7 +1947,7 @@ class ShipMover
        starboard jobs, anticlockwise retro and starboard or main and port - "jobs" as thrusterDirectionRequired names them
        for the ship's attitude. Each pair is tried in turn, its odd point through it too; the row is left as it was between
        tries. The page never pays a pivot by itself (autoAssignThrust skips pivots): every point here is a click. */
-    private function payPivot($index)
+    private function payPivot(int $index): bool
     {
         $right = ($this->rows[$index]['type'] === 'pivotright');
         $pairs = array(
@@ -1999,7 +1962,7 @@ class ShipMover
         return false;
     }
 
-    private function payThrough($index, array $pair)
+    private function payThrough(int $index, array $pair): bool
     {
         for ($guard = 0; $guard < 400; $guard++) {
             $still = $this->stillRequired($index, false);
@@ -2026,7 +1989,7 @@ class ShipMover
        $direction is null. Within ratings before over one (allowOverthrust), sound thrusters before
        damaged ones, then the one with most to spare; for "any", the thrusters along the line of
        travel first, as the page's own auto-assign does. */
-    private function clickBest($index, $direction)
+    private function clickBest(int $index, ?int $direction): bool
     {
         $along = $this->isGoingBackwards() ? self::DIR_RETRO : self::DIR_MAIN;
 
@@ -2052,7 +2015,7 @@ class ShipMover
     }
 
     //assignThrust: one click on a thruster while row $index waits for thrust
-    private function click($index, $id)
+    private function click(int $index, int $id): bool
     {
         $thruster = $this->thrusters[$id];
         if ($this->adrift || $this->engineDestroyed || $thruster['dead']) return false;
@@ -2089,7 +2052,7 @@ class ShipMover
     }
 
     //getAmountChanneledReal: raw thrust sent through a thruster this turn
-    private function channeledReal($id, $committedOnly)
+    private function channeledReal(int $id, bool $committedOnly): int
     {
         $used = 0;
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
@@ -2102,7 +2065,7 @@ class ShipMover
     }
 
     //countAmountChanneled: what that thrust was worth, after the thruster's criticals
-    private function channeledEffective($id)
+    private function channeledEffective(int $id): int
     {
         $used = $this->channeledReal($id, false);
         if ($this->thrusters[$id]['fti']) $used--;
@@ -2110,7 +2073,7 @@ class ShipMover
     }
 
     //calculateAssignedThrust: a row's thrust by thruster direction, after criticals
-    private function assignedByDirection($index, $overthrustCheck)
+    private function assignedByDirection(int $index, bool $overthrustCheck): array
     {
         $row = $this->rows[$index];
         $byDirection = array(0, 0, 0, 0, 0);
@@ -2136,7 +2099,7 @@ class ShipMover
     }
 
     //calculateThrustStillReq: what a row still needs; thrust over a direction's need pays the "any" share
-    private function stillRequired($index, $overthrustCheck)
+    private function stillRequired(int $index, bool $overthrustCheck): array
     {
         $assigned = $this->assignedByDirection($index, $overthrustCheck);
         $required = $this->rows[$index]['requiredThrust'];
@@ -2178,13 +2141,13 @@ class ShipMover
     // =============================================================== turn delay
 
     //calculateCurrentTurndelay
-    private function currentTurnDelay()
+    private function currentTurnDelay(): int|float
     {
         return $this->turnDelayAtRow(count($this->rows) - 1);
     }
 
     //calculateTurndelayAtMove: counted backwards from row $index to the last turn made
-    private function turnDelayAtRow($index)
+    private function turnDelayAtRow(int $index): int|float
     {
         if ($index < 0) return 0;
 
@@ -2213,7 +2176,7 @@ class ShipMover
 
     /* calculateTurndelay: the delay row $index's turn costs, with the extra thrust already paid on it - less $lessExtra of it (judging: the
        delay as it stood before the last extra point was clicked) */
-    private function turnDelayOfRow($index, $lessExtra = 0)
+    private function turnDelayOfRow(int $index, int $lessExtra = 0): int|float
     {
         $row = $this->rows[$index];
         if ($row['speed'] == 0 || $this->turnDelayRate == 0) return 0;
@@ -2228,7 +2191,7 @@ class ShipMover
     }
 
     //applyCrewTurnDelay: Poor Crew always adds; Elite Crew shortens a delay that exists, never below 1
-    private function applyCrew($delay)
+    private function applyCrew(int|float $delay): int|float
     {
         if ($this->crewMod == 0) return $delay;
         if ($this->crewMod > 0) return $delay + $this->crewMod;
@@ -2237,14 +2200,14 @@ class ShipMover
     }
 
     //calculateExtraThrustSpent
-    private function extraThrustSpent($index)
+    private function extraThrustSpent(int $index): int
     {
         $still = $this->stillRequired($index, true);
         return max(0, -$still[self::DIR_ANY]);
     }
 
     //calculateTurnSequenceExtraThrust: a run of turns shares one delay
-    private function turnSequenceExtraThrust($index)
+    private function turnSequenceExtraThrust(int $index): int
     {
         $extra = 0;
         while ($index >= 0 && self::isTurn($this->rows[$index])) {
@@ -2257,13 +2220,13 @@ class ShipMover
 
     // =============================================================== the ship's attitude
 
-    private static function isTurn(array $row)
+    private static function isTurn(array $row): bool
     {
         return $row['type'] === 'turnright' || $row['type'] === 'turnleft';
     }
 
     //getLastCommitedMove
-    private function lastCommitted()
+    private function lastCommitted(): array
     {
         //the LAST committed row: found from the end (stage T8: was a walk of every row, keeping the last)
         for ($i = count($this->rows) - 1; $i >= 0; $i--) {
@@ -2273,13 +2236,13 @@ class ShipMover
     }
 
     //getSpeed
-    private function speed()
+    private function speed(): int
     {
         return (int)$this->lastCommitted()['speed'];
     }
 
     //getRemainingMovement
-    private function remainingMovement()
+    private function remainingMovement(): int|float
     {
         if ($this->hasJumpedOut()) return 0; //stage T6c: ordering a jump-out really does end the move
         $used = 0;
@@ -2292,7 +2255,7 @@ class ShipMover
     }
 
     //getRemainingEngineThrust
-    private function remainingEngineThrust()
+    private function remainingEngineThrust(): int
     {
         $left = $this->engineThrust;
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
@@ -2305,7 +2268,7 @@ class ShipMover
     }
 
     //isGoingBackwards: the heading lies in the aft half
-    private function isGoingBackwards()
+    private function isGoingBackwards(): bool
     {
         $last = $this->lastCommitted();
         $heading = $last['heading'];
@@ -2314,14 +2277,14 @@ class ShipMover
     }
 
     //isOutOfAlignment: flying neither bow-first nor stern-first
-    private function isOutOfAlignment()
+    private function isOutOfAlignment(): bool
     {
         $last = $this->lastCommitted();
         return !($last['facing'] == $last['heading'] || Mathlib::addToHexFacing($last['facing'], 3) == $last['heading']);
     }
 
     //isRolling
-    private function isRolling()
+    private function isRolling(): bool
     {
         if ($this->agile) return false;
         $rolling = false;
@@ -2335,7 +2298,7 @@ class ShipMover
     }
 
     //isRolled
-    private function isRolled()
+    private function isRolled(): bool
     {
         if ($this->agile) {
             $rolled = false;
@@ -2353,7 +2316,7 @@ class ShipMover
     }
 
     //isPivoting
-    private function isPivoting()
+    private function isPivoting(): string
     {
         if ($this->agile) return 'no';
         $pivoting = 'no';
@@ -2374,7 +2337,7 @@ class ShipMover
     }
 
     //hasPivoted: which ways a pivot row of this turn (not a preturn one) went - a forced one and a stop included
-    private function hasPivoted()
+    private function hasPivoted(): array
     {
         $has = array('left' => false, 'right' => false);
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
@@ -2387,7 +2350,7 @@ class ShipMover
     }
 
     //hasTurnedIntoPivot: a turn into the pivot this turn (an order this class never gives; a loaded row may carry it)
-    private function hasTurnedIntoPivot()
+    private function hasTurnedIntoPivot(): bool
     {
         foreach ($this->rows as $row) {
             if ($row['turn'] == $this->turn && $row['value'] === 'turnIntoPivot') return true;
@@ -2396,7 +2359,7 @@ class ShipMover
     }
 
     //isRollingForIcon: rolling as the turn began - a roll row of this turn ('thisTurn') does not count
-    private function isRollingForIcon()
+    private function isRollingForIcon(): bool
     {
         if ($this->agile) return false;
         $rolling = false;
@@ -2410,7 +2373,7 @@ class ShipMover
     }
 
     //hasRolled: a roll row of this turn, or rolling as it began
-    private function hasRolled()
+    private function hasRolled(): bool
     {
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
             $row = $this->rows[$i];
@@ -2419,7 +2382,7 @@ class ShipMover
         return false;
     }
 
-    private static function isPivotRow(array $row)
+    private static function isPivotRow(array $row): bool
     {
         return $row['type'] === 'pivotleft' || $row['type'] === 'pivotright';
     }
@@ -2428,13 +2391,13 @@ class ShipMover
     // =============================================================== extended turns (stage T5f-5, movement.js section "EXTENDED TURNS")
 
     //isExtendedTurnStart
-    private static function isExtendedStartRow(array $row)
+    private static function isExtendedStartRow(array $row): bool
     {
         return $row['type'] === self::EXTEND_LEFT || $row['type'] === self::EXTEND_RIGHT;
     }
 
     //getExtendedTurnStart: this turn's begin row, or null
-    private function extendedStart()
+    private function extendedStart(): ?array
     {
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
             $row = $this->rows[$i];
@@ -2444,7 +2407,7 @@ class ShipMover
     }
 
     //getOwedExtendedTurn: LAST turn's begin row (the last of them), or null - the loaded rows hold turn N-1's (Movement's load window)
-    private function owedExtended()
+    private function owedExtended(): bool|array|null
     {
         //(stage T8: worked out once - last turn's rows are all loaded ones and never change; a copy keeps the answer)
         if ($this->owedMemo !== false) return $this->owedMemo;
@@ -2456,7 +2419,7 @@ class ShipMover
     }
 
     //isExtendedTurnOutstanding: a turn owed, and this turn has neither a cancellation nor a COMMITTED completion
-    private function isExtendedOutstanding()
+    private function isExtendedOutstanding(): bool
     {
         if ($this->owedExtended() === null) return false;
         for ($i = $this->turnStart, $n = count($this->rows); $i < $n; $i++) {
@@ -2471,14 +2434,14 @@ class ShipMover
     /* extendedTurnForbids - THE one predicate every manoeuvre gate asks with the row type it would create: true while an owed
        turn is outstanding (nothing comes before the completion), or after a begin this turn for a type on the server's list
        (Movement::$extendedTurnBlockedTypes - the MIRROR PAIR of the page's own; "a manoeuvre is a turn, a pivot or a roll"). */
-    private function extendedForbids($type)
+    private function extendedForbids(string $type): bool
     {
         if ($this->isExtendedOutstanding()) return true;
         return $this->extendedStart() !== null && in_array($type, Movement::$extendedTurnBlockedTypes, true);
     }
 
     //getExtendedTurnCost / getExtendedTurnOwedTotal: the positive slots of a requirement, summed
-    private static function owedTotal(array $slots)
+    private static function owedTotal(array $slots): int
     {
         $total = 0;
         foreach ($slots as $amount) {
@@ -2488,7 +2451,7 @@ class ShipMover
     }
 
     //getExtendedTurnRoles: what is still owed BY ROLE - the "either" slot, the aft pair (1 + 2), the side pair (3 + 4)
-    private static function extendedRoles(array $still)
+    private static function extendedRoles(array $still): array
     {
         $owed = function ($slot) use ($still) { return max(0, isset($still[$slot]) ? (int)$still[$slot] : 0); };
         return array('any' => $owed(0), 'rear' => $owed(1) + $owed(2), 'side' => $owed(3) + $owed(4));
@@ -2496,7 +2459,7 @@ class ShipMover
 
     /* getExtendedTurnRemainder: what a begin row left owed, by role - the snapshot in its value (written when it was committed;
        recomputing it would read this turn's criticals), or, only when that does not read, the row's own arrays. */
-    private function extendedRemainder(array $begin)
+    private function extendedRemainder(array $begin): array
     {
         $snapshot = is_string($begin['value']) ? json_decode($begin['value'], true) : null;
         if (is_array($snapshot) && isset($snapshot['any'], $snapshot['rear'], $snapshot['side'])) {
@@ -2510,7 +2473,7 @@ class ShipMover
 
     /* getExtendedTurnCompletionRequirement: the roles mapped onto the thrusters doing each job NOW (the same two
        thrusterDirectionRequired calls a turn's requirement makes) - after a roll the side role lands on the other side's. */
-    private function completionRequirement(array $begin)
+    private function completionRequirement(array $begin): array
     {
         $roles = $this->extendedRemainder($begin);
         $right = ($begin['type'] === self::EXTEND_RIGHT);
@@ -2522,7 +2485,7 @@ class ShipMover
 
     /* getExtendedTurnCancelReason: why the owed turn cannot be completed, or null - the engine shorted since the begin (D9)
        first, then the payability dry run, then which it was: too little engine thrust for what is owed, or the thrusters. */
-    private function extendedCancelReason()
+    private function extendedCancelReason(): ?string
     {
         $owed = $this->owedExtended();
         if ($owed === null) return null;
@@ -2536,7 +2499,7 @@ class ShipMover
 
     /* hasEngineShortedSince: a preturn speed change this turn (Movement::doStuckEngine's push), or an Engine Shorted critical on an
        engine from the begin's turn on - it always takes the engine offline, the push only on a high roll. */
-    private function engineShortedSince($beginTurn)
+    private function engineShortedSince(int $beginTurn): bool
     {
         foreach ($this->rows as $row) {
             if ($row['turn'] == $this->turn && $row['preturn'] && $row['type'] === 'speedchange') return true;
@@ -2553,7 +2516,7 @@ class ShipMover
     /* canPayRequirement - THE PAYABILITY TEST, a dry run of the page's assignThrust (click() here), not a capacity formula: a
        scratch row paid greedily, the thrusters in ascending id cheapest first (First Thrust Ignored 1, Half Efficiency 2), the
        directions first, then the "either" slot - with the page's ceiling of twice a rating, not this class's own policy. */
-    private function canPayRequirement(array $required)
+    private function canPayRequirement(array $required): bool
     {
         $trial = clone $this;
         $last = $trial->rows[count($trial->rows) - 1];
@@ -2592,7 +2555,7 @@ class ShipMover
        starboard-forward: the port thrusters push along the heading, the starboard ones against it); a turn or slip keeps
        the plain rule. $accel is the page's third argument: true for BOTH speed arrows (changeSpeed), false only for a
        pivot - which this class never orders. */
-    private function directionRequired($direction, $accel = false, $turnOrSlip = false)
+    private function directionRequired(int $direction, bool $accel = false, bool $turnOrSlip = false): int
     {
         if ($direction > 2 && $this->isRolled()) $direction = ($direction == self::DIR_PORT) ? self::DIR_STBD : self::DIR_PORT;
 
@@ -2628,7 +2591,7 @@ class ShipMover
     }
 
     //isPivotedPort: out of alignment with the heading one or two hex sides to starboard of the bow - the bow turned to port of the course
-    private function isPivotedPort()
+    private function isPivotedPort(): bool
     {
         if (!$this->isOutOfAlignment()) return false;
         $last = $this->lastCommitted();
@@ -2649,7 +2612,7 @@ class ShipMover
 
     /* Would DBManager::submitMovement store this row? This turn's, and not a preturn row, a start, a deploy that already has a
        database id (an echo) or a forced jink (the Gravitic Augmenter's, re-added at every load). ⚠️ MIRROR of submitMovement's skips. */
-    public static function isStoredRow($move, $turn)
+    public static function isStoredRow(MovementOrder $move, int $turn): bool
     {
         if ($move->turn != $turn || $move->type == 'start' || $move->preturn) return false;
         if ($move->type == 'deploy' && (int)$move->id > 0) return false;
@@ -2664,7 +2627,7 @@ class ShipMover
        $riders (M1/M14 Task 7): the units attached to $ship (riders()). A HOST is judged only when they are given - the page's turn
        cost adds its non-flight riders', so judged without them a host's turn would read as a row the page does not build; until the
        caller passes them (handlers/movement.php judgeMovement does not), a host stays 'unmodelled', as before. */
-    public static function judge($ship, array $submitted, $turn, $riders = null)
+    public static function judge(BaseShip $ship, array $submitted, int $turn, ?array $riders = null): array
     {
         $verdict = array('refused' => null, 'reason' => null, 'unmodelled' => null);
         $turn = (int)$turn;
@@ -2724,7 +2687,7 @@ class ShipMover
         return $verdict;
     }
 
-    private static function refusal(array $verdict, $index, $why)
+    private static function refusal(array $verdict, int $index, string $why): array
     {
         $verdict['refused'] = (int)$index;
         $verdict['reason'] = (string)$why;
@@ -2732,7 +2695,7 @@ class ShipMover
     }
 
     //Client text, safe for a log line
-    private static function word($text)
+    private static function word(string $text): string
     {
         return substr(preg_replace('/[^A-Za-z0-9 _-]/', '', is_scalar($text) ? (string)$text : gettype($text)), 0, 24);
     }
@@ -2740,7 +2703,7 @@ class ShipMover
     /* What the page allows a flight that this class's own plotting leaves out (canJink): an Expert Pilot's free levels, beyond the
        jinking limit, and Scout Penetration's one extra level. ⚠️ MIRROR of officers.freeJinks (PILOT_FREE_JINK 1) and
        fighterMissions.extraJinkLevels (JS). */
-    private function judgeAllowances()
+    private function judgeAllowances(): void
     {
         if (!$this->flight) return;
         $this->freeJinks = (int)Officers::servingCount($this->ship, 'OFF_PILOT', $this->turn);
@@ -2751,7 +2714,7 @@ class ShipMover
         }
     }
 
-    private static function sameGeometry(array $a, array $b)
+    private static function sameGeometry(array $a, array $b): bool
     {
         if ($a['type'] !== $b['type']) return false;
         foreach (array('q', 'r', 'speed', 'heading', 'facing') as $field) if ((int)$a[$field] !== (int)$b[$field]) return false;
@@ -2761,7 +2724,7 @@ class ShipMover
     /* One posted order: given on a copy of this mover, as each action it could be (a speed change: accel, then decel; a pivot row:
        either arrow - the row of a stop is the opposite pivot). Returns the copy with the row taken, or null with $why. A reason
        found after the row's geometry matched (its payment) is told before a gate's refusal, and that before a mismatch. */
-    private function judgeRow($move, &$why)
+    private function judgeRow(MovementOrder $move, &$why): ?ShipMover
     {
         $posted = self::rowFromOrder($move);
         $actions = $this->actionsFor($posted);
@@ -2799,7 +2762,7 @@ class ShipMover
     }
 
     //The actions a posted row can be, or null when the page posts no such order in the Movement phase
-    private function actionsFor(array $posted)
+    private function actionsFor(array $posted): ?array
     {
         $value = $posted['value'];
         switch ($posted['type']) {
@@ -2827,7 +2790,7 @@ class ShipMover
     }
 
     //Give one action while judging: apply()'s, or a row the page gives that this class never plots
-    private function give($action)
+    private function give(string $action): bool
     {
         switch ($action) {
             case 'shipjink': return $this->shipJink();
@@ -2843,12 +2806,12 @@ class ShipMover
     }
 
     //Does this action's row take thrust? (a move and a jump-out never do)
-    private function paysWith($action)
+    private function paysWith(string $action): bool
     {
         return $action !== self::MOVE && $action !== self::JUMP_OUT;
     }
 
-    private static function thrustOf($assigned)
+    private static function thrustOf(array $assigned): int
     {
         $total = 0;
         if (is_array($assigned)) foreach ($assigned as $amount) if (is_numeric($amount)) $total += abs($amount + 0);
@@ -2857,7 +2820,7 @@ class ShipMover
 
     /* The row the page builds ($index, just added) against the posted one: type, hex, speed, heading, facing, value (an extended
        begin's value is the payment's, judged in takePostedBegin), and a requirement no lower in total or in any direction. */
-    private function differsFromPosted($index, $withValue)
+    private function differsFromPosted(int $index, bool $withValue): ?string
     {
         $built = $this->rows[$index];
         $posted = $this->posted;
@@ -2880,7 +2843,7 @@ class ShipMover
     }
 
     //A requirement as five numeric slots (any, retro, main, port, starboard); a missing or non-numeric slot reads 0
-    private static function slots5($slots)
+    private static function slots5(array $slots): array
     {
         $out = array(0, 0, 0, 0, 0);
         if (!is_array($slots)) return $out;
@@ -2890,7 +2853,7 @@ class ShipMover
         return $out;
     }
 
-    private function judgedRefusal($why, $kind)
+    private function judgedRefusal(?string $why, string $kind): bool
     {
         array_pop($this->rows);
         $this->judgeWhy = $why;
@@ -2900,7 +2863,7 @@ class ShipMover
 
     /* JUDGING's payment, in place of payLastRow / jink's own: the row just built ($index) takes the posted requirement (no lower
        than its own - differsFromPosted) and the posted thrust, which must meet the page's rules (paymentProblem). */
-    private function takePosted($index)
+    private function takePosted(int $index): bool
     {
         $differs = $this->differsFromPosted($index, true);
         if ($differs !== null) return $this->judgedRefusal($differs, 'geometry');
@@ -2917,7 +2880,7 @@ class ShipMover
 
     /* An extended turn's BEGIN (doBeginExtendedTurn / setExtendedTurn): never paid in full - a quarter of the whole at least, a point
        short of it at most (D2, D3) - and its value the snapshot of what that payment leaves owed, by role. */
-    private function takePostedBegin($index)
+    private function takePostedBegin(int $index): bool
     {
         $differs = $this->differsFromPosted($index, false);
         if ($differs !== null) return $this->judgedRefusal($differs, 'geometry');
@@ -2947,7 +2910,7 @@ class ShipMover
 
     /* The posted assignedThrust as id => whole amount, or null with $why: a ship's through its working thrusters only, a flight's
        from its pool (slot 0). Nulls and zeros (a JavaScript array's holes) are dropped. */
-    private function postedThrust(&$why)
+    private function postedThrust(&$why): ?array
     {
         $out = array();
         $given = is_array($this->posted['assignedThrust']) ? $this->posted['assignedThrust'] : array();
@@ -2977,7 +2940,7 @@ class ShipMover
     /* The page's payment rules for the row at $index, its posted thrust in place: every thruster within twice its rating (assignThrust's
        ceiling); the requirement met (doneAssignThrust) unless $mustBePaid is false (an extended begin); the engine's thrust for the turn
        not overdrawn; a turn's extra thrust never bought below a delay of 1 (the last extra point clicked with a delay of 2 or more). */
-    private function paymentProblem($index, $mustBePaid)
+    private function paymentProblem(int $index, bool $mustBePaid): ?string
     {
         $row = $this->rows[$index];
         if ($this->flight) {
@@ -3005,7 +2968,7 @@ class ShipMover
 
     /* doJink for a SHIP (canJink): a hull with a jinking limit, a level at a time up to it, its pivot cost a level (times the nebula's
        multiplier) through the thrust panel. */
-    private function shipJink()
+    private function shipJink(): bool
     {
         if ($this->flight || $this->hasJumpedOut() || $this->extendedForbids('jink')) return false;
         $limit = (int)($this->ship->jinkinglimit ?? 0);
@@ -3018,7 +2981,7 @@ class ShipMover
 
     /* canHalfPhase / doHalfPhase: a hull with halfPhaseThrust, once a turn, the thrust for it left, its phase drive ('jumpEngine')
        undamaged and powered, two undamaged BioThrusters; the whole cost through the main thrusters, nothing else changed. */
-    private function halfPhase()
+    private function halfPhase(): bool
     {
         $cost = (int)($this->ship->halfPhaseThrust ?? 0);
         if ($cost <= 0 || $this->hasJumpedOut() || $this->extendedForbids('halfPhase')) return false;
@@ -3036,7 +2999,7 @@ class ShipMover
 
     /* canTurnIntoPivot / doIntoPivotTurn: a ship out of alignment, its turn delay met, the turn's price in thrust, turning its heading
        onto its facing (or the reverse of it, flying backwards) - a turn row with value 'turnIntoPivot', priced as any turn. */
-    private function turnIntoPivot($right)
+    private function turnIntoPivot($right): bool
     {
         if ($this->flight || $this->hasJumpedOut() || $this->extendedForbids($right ? 'turnright' : 'turnleft')) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3057,7 +3020,7 @@ class ShipMover
 
     /* canEmergencyRoll / doEmergencyRoll: a ship (not an OSAT) that is pivoting and not gravitic, the roll rules (one a turn unless
        agile; a roll carried over may always be stopped), its roll cost - a roll row with value 'emergencyRoll'. */
-    private function emergencyRoll()
+    private function emergencyRoll(): bool
     {
         if ($this->flight || !empty($this->ship->osat) || $this->hasJumpedOut() || $this->extendedForbids('roll')) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3075,7 +3038,7 @@ class ShipMover
 
     /* canGraviticTurn / doGraviticTurn: a GRAVITIC FLIGHT out of alignment (or flying backwards) may turn with its facing kept off its
        heading - both step together (doNormalTurn(ship, right, true)); every other gate and the cost are an ordinary turn's (canTurn). */
-    private function graviticFlightTurn($right)
+    private function graviticFlightTurn(bool $right): bool
     {
         if (!$this->flight || !$this->gravitic) return false;
         if ($this->maneuverBlocked) return false; //M1/M14 Task 7: isManeuverBlockedByAttachment
@@ -3085,7 +3048,7 @@ class ShipMover
 
     /* A jump-out row while judging: its vortex and entry are Movement::validateJumpOutSubmission's (it runs first); here only that
        nothing comes after it, it changes nothing, and it is not given while an owed extended turn waits. */
-    private function judgedJumpOut()
+    private function judgedJumpOut(): bool
     {
         if ($this->hasJumpedOut() || $this->extendedForbids(self::JUMP_OUT)) return false;
         $last = $this->rows[count($this->rows) - 1];

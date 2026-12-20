@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
 class MoonsRule implements JsonSerializable {
 
@@ -20,17 +20,17 @@ class MoonsRule implements JsonSerializable {
 */
 class MoonsRule implements JsonSerializable {
 
-    private $small;
-    private $medium;
-    private $large;
+    private ?int $small = null;
+    private ?int $medium = null;
+    private ?int $large = null;
 
-    function __construct($small, $medium, $large) {
+    function __construct(int $small, int $medium, int $large) {
         $this->small = (int)$small;
         $this->medium = (int)$medium;
         $this->large = (int)$large;
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'moons';
     }
 

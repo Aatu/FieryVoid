@@ -27,7 +27,7 @@ class Debug
      */
     private static $loggedExceptions = null;
 
-    public static function log($msg)
+    public static function log(string $msg): string
     {
         return self::doLog($msg);
     }
@@ -36,7 +36,7 @@ class Debug
      * Log an exception or error
      * @param Throwable|Exception $e
      */
-    public static function error($e)
+    public static function error(Throwable $e): string
     {
         if (!$e instanceof Throwable && !$e instanceof Exception) {
             return self::log("Debug::error called with non-exception: " . var_export($e, true));
@@ -111,7 +111,7 @@ class Debug
      * rule. A game rule is a plain `throw new Exception('...')`, and that text still reaches
      * the player verbatim.
      */
-    public static function clientMessage($e)
+    public static function clientMessage(Throwable $e): string
     {
         // Both branches memoise in error(): this is the id the catch site already logged under, if it did.
         if (self::isDatabaseError($e)) {
@@ -130,14 +130,14 @@ class Debug
         set_error_handler in global.php / Manager.php / ChatManager.php / HelpManager.php turned into an
         exception - nothing else in the codebase makes one) or an Error (TypeError, ArgumentCountError,
         DivisionByZeroError, ...). Asked AFTER isDatabaseError, so a mysqli warning keeps its own wording. */
-    public static function isInternalError($e)
+    public static function isInternalError(Throwable $e): bool
     {
         return $e instanceof ErrorException || $e instanceof Error;
     }
 
     /** The ONE wording a player sees for a server error that is not a game rule (ERROR_DISCLOSURE_PLAN.md):
         global.php's exception handler and clientMessage() both use it. */
-    public static function serverErrorText($logid)
+    public static function serverErrorText(string $logid): string
     {
         return "A server error occurred (log id $logid).";
     }
@@ -145,7 +145,7 @@ class Debug
     /** The request as the log may keep it (ERROR_DISCLOSURE_PLAN.md Task 5): every key containing "pass", any case,
         at any depth - pass, passold, passnew, passnew2, password, gamePassword - becomes '[redacted]'. A login or
         password change that throws used to write the password to fieryvoid.log in clear. */
-    public static function redactRequest(array $request)
+    public static function redactRequest(array $request): array
     {
         $out = array();
         foreach ($request as $key => $value) {
@@ -159,7 +159,7 @@ class Debug
     }
 
     /** See clientMessage(). */
-    public static function isDatabaseError($e)
+    public static function isDatabaseError(Throwable $e): bool
     {
         if ($e instanceof mysqli_sql_exception) {
             return true;
@@ -170,7 +170,7 @@ class Debug
         return stripos($msg, 'mysqli') === 0 || strpos($msg, 'DBManager:') === 0;
     }
 
-    private static function doLog($msg)
+    private static function doLog(string $msg): ?string
     {
         try {
             $date = date('Y-m-d H:i:s');
@@ -219,5 +219,5 @@ class Debug
             @error_log("Debug::doLog fatal failure: " . $t->getMessage());
             return "LOG_ERROR";
         }
-    }
+    return null; }
 }

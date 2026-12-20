@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* Create Game terrain: the DUST ZONE (B5W "Dust").
 
@@ -26,11 +26,11 @@ class DustZoneRule implements JsonSerializable {
     public static $coverages = array(100, 50, 25);
     public static $maxSpans = 4000;
 
-    private $coverage = 0;
-    private $spans = array();
-    private $hexSet = null; //"q,r" => true, built from $spans on first ask
+    private int $coverage = 0;
+    private array $spans = array();
+    private ?array $hexSet = null; //"q,r" => true, built from $spans on first ask
 
-    function __construct($coverage, $spans = null) {
+    function __construct(int $coverage, mixed $spans = null) {
         $coverage = (int)$coverage;
         $this->coverage = in_array($coverage, self::$coverages, true) ? $coverage : 0;
         if ($this->coverage === 100 || !is_array($spans)) return;
@@ -47,23 +47,17 @@ class DustZoneRule implements JsonSerializable {
         }
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'dustZone';
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return $this->coverage === 0 && count($this->spans) === 0;
     }
 
-    public function getDustCoverage() {
-        return $this->coverage;
-    }
 
-    public function isDustEverywhere() {
-        return $this->coverage === 100;
-    }
 
-    public function isDustHex($q, $r) {
+    public function isDustHex(?int $q, ?int $r): bool {
         if ($this->coverage === 100) return true;
 
         if ($this->hexSet === null) {
@@ -77,7 +71,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* Creation only (GameRules::finaliseDustZone). Grows the 50% / 25% clump on this map and adds the
        map template's dust hexes ($extraHexes, [[q, r], ...]) to it. Full coverage needs no hexes. */
-    public function generateDustHexes($gamespace, $extraHexes = array()) {
+    public function generateDustHexes(array $gamespace, array $extraHexes = array()): void {
         $this->hexSet = null;
         $this->spans = array();
         if ($this->coverage === 100) return;
@@ -93,7 +87,7 @@ class DustZoneRule implements JsonSerializable {
 
     /* "100x40" (or "-1x-1", an open map) -> ['width', 'height'], as BuyingGamePhase::getGamespace reads
        it: an open map counts as 60 x 40, where the random terrain is placed too. */
-    public static function parseDustGamespace($gamespace) {
+    public static function parseDustGamespace(string $gamespace): array {
         $width = -1;
         $height = -1;
         sscanf((string)$gamespace, "%dx%d", $width, $height);
@@ -112,7 +106,7 @@ class DustZoneRule implements JsonSerializable {
        Hexes are taken only where the game draws the map box (webglHexGridRenderer): width hex-widths
        by height rows, centred on hex (0, 0) - and half a hex left of it on an even width. Odd rows sit
        half a hex left of even ones (Mathlib::hexCoToPixel). */
-    private static function growDustClump($gamespace, $fraction) {
+    private static function growDustClump(array $gamespace, int|float $fraction): array {
         $width = $gamespace['width'];
         $height = $gamespace['height'];
         $target = (int)round($width * $height * $fraction);
@@ -170,7 +164,7 @@ class DustZoneRule implements JsonSerializable {
     }
 
     //The six hexes round (q, r): an odd row sits half a hex left of an even one (Mathlib::getNeighbouringHexes).
-    private static function getDustNeighbours($q, $r) {
+    private static function getDustNeighbours(int $q, int $r): array {
         $side = ($r & 1) ? $q - 1 : $q; //the left one of the two neighbours above, and of the two below
         return array(
             array($q + 1, $r), array($q - 1, $r),
@@ -180,7 +174,7 @@ class DustZoneRule implements JsonSerializable {
     }
 
     //"q,r" => [q, r] -> [[r, qFrom, qTo], ...], row by row, each row's runs left to right.
-    private static function toDustSpans($hexes) {
+    private static function toDustSpans(array $hexes): array {
         $rows = array();
         foreach ($hexes as $hex) $rows[$hex[1]][] = $hex[0];
         ksort($rows);

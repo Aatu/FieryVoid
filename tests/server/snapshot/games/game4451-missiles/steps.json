@@ -1,0 +1,77 @@
+[
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": 2,
+        "activeship": [
+            877632,
+            877633,
+            877634
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"ApolloAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877632,\"name\":\"Apollo Bombardment Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,4,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,4,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,4,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,2,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":3,\"heading\":3,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 2,
+        "activeship": [
+            877633,
+            877634
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"Frazi\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877633,\"name\":\"Frazi Heavy Fighters #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"Frazi\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877634,\"name\":\"Frazi Heavy Fighters #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"jink\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[1],\"assignedThrust\":[1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ApolloAM\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877632,\"name\":\"Apollo Bombardment Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Frazi\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877633,\"name\":\"Frazi Heavy Fighters #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"Frazi\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877634,\"name\":\"Frazi Heavy Fighters #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

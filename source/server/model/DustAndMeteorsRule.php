@@ -17,15 +17,15 @@ class DustAndMeteorsRule implements JsonSerializable {
     public static $maxDust = 36; //same ceiling as asteroids 
     public static $maxMeteors = 36; //same ceiling as asteroids   
 
-    private $dust;
-    private $meteors;
+    private ?int $dust = null;
+    private ?int $meteors = null;
 
-    function __construct($dust, $meteors) {
+    function __construct(mixed $dust, mixed $meteors) {
         $this->dust = max(0, min(self::$maxDust, (int)$dust));
         $this->meteors = max(0, min(self::$maxMeteors, (int)$meteors));
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'dustAndMeteors';
     }
 

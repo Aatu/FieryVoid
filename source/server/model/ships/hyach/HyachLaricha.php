@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class HyachLaricha extends FighterFlight
 {
-	public $HyachSpecialists;
-	function __construct($id, $userid, $name,  $slot)
+	public ?ShipSystem $HyachSpecialists = null;
+	function __construct(int $id, int $userid, string $name,  int $slot)
 	{
 		parent::__construct($id, $userid, $name,  $slot);
 
@@ -28,7 +28,7 @@ class HyachLaricha extends FighterFlight
 		$this->populate();
 	}
 
-	public function populate()
+	public function populate(): void
 	{
 		$current = count($this->systems);
 		$new = $this->flightSize;

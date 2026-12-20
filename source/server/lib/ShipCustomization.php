@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * A player's customization of one ship's look (the lobby's Appearance), stored per ship in tac_ship_customization and
  * sent with the ship as $ship->customization (client-ts/renderer/playerEditable.ts ShipCustomization):
@@ -32,13 +32,13 @@ class ShipCustomization
     }
 
     /** For tests: the catalog to check against (null: the file again). */
-    public static function setCatalog($catalog)
+    public static function setCatalog($catalog): void
     {
         self::$catalog = $catalog;
     }
 
     /** A mark of the class (its own, else its faction's), under a path in "player": array('materials', name) or array('decal', name, field). */
-    private static function mark($phpclass, $faction, $path)
+    private static function mark($phpclass, $faction, array $path)
     {
         $catalog = self::catalog();
         foreach (array(isset($catalog[$phpclass]['player']) ? $catalog[$phpclass]['player'] : null,
@@ -50,7 +50,7 @@ class ShipCustomization
     }
 
     /** The materials whose colour a player may set on the class: its own mark, else its faction's (true). */
-    public static function allowedMaterials($phpclass, $faction)
+    public static function allowedMaterials($phpclass, $faction): array
     {
         $catalog = self::catalog();
         $names = array();
@@ -75,7 +75,7 @@ class ShipCustomization
      * nothing set: an empty array). null is none. { materials: { name: "#rrggbb" }, decal: { name: { symbol: 0..1023,
      * colour: "#rrggbb", clear: bool } } }, each only where ships.json lets a player set it.
      */
-    public static function validate($phpclass, $faction, $given)
+    public static function validate($phpclass, $faction, $given): array
     {
         if ($given === null) return array(null, array());
         if (!is_array($given)) return array('A customization must be { materials: {...}, decal: {...} }.', null);
@@ -130,7 +130,7 @@ class ShipCustomization
     }
 
     /** The class's faction, as the game names it (a throwaway instance's). */
-    public static function factionOf($phpclass)
+    public static function factionOf(string $phpclass)
     {
         if (!ShipPayload::isShipClass($phpclass)) return null;
         $ship = new $phpclass(-1, -1, '', 0);
@@ -138,7 +138,7 @@ class ShipCustomization
     }
 
     /** The customization of a ship about to be stored (validated; refused or empty: null, as JSON). */
-    public static function forStoring($ship)
+    public static function forStoring(BaseShip $ship)
     {
         $claim = isset($ship->customization) ? $ship->customization : null;
         if (!$claim) return null;

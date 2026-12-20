@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class wlcChlonasOnThariCVA2253 extends BaseShipNoFwd{
     /*Ch'Lonas On'Thari Attack Carrier, 2253 refit*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         $this->pointCost = 770; //estimated by me, as value on SCS was clearly based on different pricing of base ship!
         $this->phpclass = "wlcChlonasOnThariCVA2253";

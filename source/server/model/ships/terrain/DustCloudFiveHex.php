@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 //A Dust Cloud of five hexes: its centre and four of the six around it. See DustCloudThreeHex.
 class DustCloudFiveHex extends DustField {
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(?int $id, int $userid, string $name, ?int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->pointCost = 1;
         $this->phpclass = "DustCloudFiveHex";

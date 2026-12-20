@@ -31,6 +31,7 @@ import type { GraviticAugmenterSystem } from "./GraviticAugmenterMenu";
 import type { PulsarSystem } from "./MinorThoughtPulsarMenu";
 import type { JumpEngineSystem } from "./JumpEngineMenu";
 import type { StructureSelfRepairSystem } from "./StructureSelfRepairList";
+import { nullAsZero } from '../../../serverNumbers';
 
 interface ButtonProps {
 	img: string;
@@ -1053,7 +1054,7 @@ const canAddShots = (ship: Ship, system: ButtonsSystem) => {
 	if (isHoldingVortex(ship, system)) return false;
 	if (!system.weapon || !system.canChangeShots || !window.weaponManager.hasFiringOrder(ship, system)) return false;
 	const fire = isShotEditableOrder(ship, system);
-	return Boolean(fire) && (fire as FireOrder).shots < (system as Weapon).maxVariableShots; // fire checked by Boolean(), a weapon (checked above)
+	return Boolean(fire) && (fire as FireOrder).shots < nullAsZero((system as Weapon).maxVariableShots); // null compared as 0; fire checked by Boolean(), a weapon (checked above)
 };
 
 const canReduceShots = (ship: Ship, system: ButtonsSystem) => {

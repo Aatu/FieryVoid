@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - flights that start the battle in a hangar, and their launch (TACTICAL_AI_PLAN.md 10.10, "Missing systems" M2).
  *
@@ -47,7 +47,7 @@ class HangarDecider
         'AMMO_FY' => 'AmmoMissileFY', 'AMMO_FD' => 'AmmoMissileFD', 'AMMO_DUM' => 'AmmoMissileFDum');
 
     //Must $unit start the battle in a hangar where there is room (the Orieni Hunter-Killers)?
-    public static function startsDocked($unit)
+    public static function startsDocked(BaseShip $unit): bool
     {
         return $unit instanceof FighterFlight && !empty($unit->deploysInHangar);
     }
@@ -56,7 +56,7 @@ class HangarDecider
 
     /* Where the bot's flights that start docked go this Deployment phase: flight id => array('carrier' => ship, 'hangar' => Hangar).
        A flight with no room anywhere is left out (placed on the map). */
-    public static function dockPlan(TacGamedata $gamedata, $botId)
+    public static function dockPlan(TacGamedata $gamedata, int $botId): array
     {
         $flights = array();
         $carriers = array();
@@ -123,7 +123,7 @@ class HangarDecider
 
     /* The bot's Deployment entries with the plan applied: no deploy row for a flight going into a hangar, and the `deployStarts`
        orders on the bays they go into. */
-    public static function dock(array $entries, array $plan)
+    public static function dock(array $entries, array $plan): array
     {
         if (count($plan) == 0) return $entries;
         $orders = array(); //carrier id => hangar id => list of {flightId}
@@ -141,7 +141,7 @@ class HangarDecider
     }
 
     //Is $unit placing this turn, not yet placed, and not an arrival the server places itself?
-    private static function placingNow($unit, TacGamedata $gamedata)
+    private static function placingNow(BaseShip $unit, TacGamedata $gamedata): bool
     {
         if ($unit->isDestroyed() || $unit->isTerrain() || !empty($unit->removed)) return false;
         if ($unit->getTurnPlaced($gamedata) != $gamedata->turn) return false;
@@ -153,7 +153,7 @@ class HangarDecider
     }
 
     //HangarOps::validateDeployBayOrders: the two must arrive on the same turn (both are placing now - placingNow).
-    private static function sameArrival($flight, $carrier, TacGamedata $gamedata)
+    private static function sameArrival($flight, $carrier, TacGamedata $gamedata): bool
     {
         return $flight->getTurnDeployed($gamedata) == $carrier->getTurnDeployed($gamedata);
     }
@@ -162,7 +162,7 @@ class HangarDecider
        category of this carrier)? array('hangar' => the bay the order goes on, 'boxes' => hangar id => boxes taken, 'rate' => the
        launch rate of the bays that take the flight's category, 'capLeft' => category room left after it) or null. One bay that holds
        it whole when there is one (the biggest such); else the bays together, biggest first, as the server's re-home lays it out. */
-    private static function fit($carrier, $flight, array $reserved, array $catUsed, $turn)
+    private static function fit($carrier, $flight, array $reserved, array $catUsed, $turn): ?array
     {
         $n = $flight->countActiveCraft($turn);
         if ($n <= 0) return null;
@@ -211,7 +211,7 @@ class HangarDecider
     /* The hangar orders for this Fire phase: unit id => hangar id => array('id', 'individualNotesTransfer'), for FireDecider's
        entries. Every flight that started docked by rule goes, and (stage T9, M11) every flight the bot sent home once nothing more would
        reload, as far as the bays' launch rates allow; the flights going home dock (docks()) - first, as the server resolves them. */
-    public static function launches(AIView $view)
+    public static function launches(AIView $view): array
     {
         self::$last['launched'] = 0;
         self::$last['craft'] = 0;
@@ -276,7 +276,7 @@ class HangarDecider
 
     /* The launchable entries, in bay order: list of array('hangar', 'entry'). Flights that started docked by rule, and (stage T9, M11)
        the bot's own flights home to reload once nothing more would reload in this carrier (reloadDue) - full, or the reserve spent. */
-    private static function dockedHere($carrier, array $hangars, TacGamedata $gamedata)
+    private static function dockedHere(BaseShip $carrier, array $hangars, TacGamedata $gamedata): array
     {
         $out = array();
         foreach ($hangars as $h) {
@@ -297,7 +297,7 @@ class HangarDecider
     /* Where $flight goes home to: array('carrier', 'hangar', 'hex' - where the carrier will be at the Fire phase: its end when it has
        moved this turn, else straight on), the nearest carrier that can take it whole and would reload it - or null: it is not going home
        (it can still fight, it is not a flight of the bot's own to bring home, or no carrier can take it or reload it). */
-    public static function home(AIView $view, $flight)
+    public static function home(AIView $view, BaseShip $flight): ?array
     {
         if (!self::mayGoHome($view, $flight)) return null;
         $best = null;
@@ -318,7 +318,7 @@ class HangarDecider
 
     /* A flight of the bot's own, on the board, with no usable gun left (Posture::usableGuns - spent gatlings, empty racks): not a
        flight the server flies or one designed to ram (a Hunter-Killer's ram is no gun, and it never reloads), nor a mine. */
-    private static function mayGoHome(AIView $view, $flight)
+    private static function mayGoHome(AIView $view, BaseShip $flight): bool
     {
         if (!($flight instanceof FighterFlight) || !empty($flight->remoteControl) || !empty($flight->mine) || self::startsDocked($flight)) return false;
         if ((int)$flight->userid !== (int)$view->botId || !$view->onBoard($flight)) return false;
@@ -329,7 +329,7 @@ class HangarDecider
     /* The bays of the bot's carriers $flight could go home to: list of array('carrier', 'hangar', 'fit') - ONE bay holding the whole
        flight (one dock order; a catapult - a rear approach, one craft - is left out), whose landing rate takes it in one turn, in a
        carrier that would reload it. $reserved: hangar id => boxes promised to flights docking before it this turn. */
-    private static function homeBays(AIView $view, $flight, array $reserved = array())
+    private static function homeBays(AIView $view, BaseShip $flight, array $reserved = array()): array
     {
         $turn = (int)$view->turn;
         $n = $flight->countActiveCraft($turn);
@@ -349,7 +349,7 @@ class HangarDecider
        flight going home docks in the first of its bays the server's own test takes it in (HangarOps::canShipReceive: the carrier did
        not pivot or roll, the same hex and heading, the speed within the flight's thrust, the room, the rate) - with the flights already
        docking there counted (boxes and rate). The speed is asked first: past the thrust only a Redline Pilot's d20 could hold. */
-    private static function docks(AIView $view, array &$landing)
+    private static function docks(AIView $view, array &$landing): array
     {
         self::$last['docking'] = 0;
         $gamedata = $view->gamedata;
@@ -384,14 +384,14 @@ class HangarDecider
        whileDocked)? A gun that reloads by itself (Weapon::$reloadable - the gatlings) below that cap plus the flight's EXT_AMMO; an old
        missile rack (FighterMissileRack) below its maxAmount, or a magazine below a load the flight bought (AmmoMagazine), while the
        carrier's Ordnance Reserve (HANG_ORD) pays for the round. Every live craft. */
-    public static function reloadDue($flight, $carrier)
+    public static function reloadDue(BaseShip $flight, BaseShip $carrier): bool
     {
         return count(self::stillReloading($flight, $carrier)) > 0;
     }
 
     /* What the servicing would still reload (reloadDue's rules): one array(rounds held, rounds it reloads to) for each gun, rack round or
        magazine round of a live craft that would get another. Empty: nothing more would reload. */
-    private static function stillReloading($flight, $carrier)
+    private static function stillReloading(BaseShip $flight, BaseShip $carrier): array
     {
         $out = array();
         $pool = HangarOps::reloadPoolRemaining($carrier);
@@ -427,13 +427,13 @@ class HangarDecider
 
     /* A docked flight of the bot's own (not one that starts docked) that may go: every weapon still reloading in $carrier holds
        AIConfig::RELOAD_LAUNCH_SHARE of its full load (rounded up; 1.0 = nothing more to reload - full, or the reserve spent). */
-    private static function reloaded($flight, $carrier)
+    private static function reloaded(BaseShip $flight, BaseShip $carrier): bool
     {
         return self::loadedEnough($flight, $carrier, AIConfig::RELOAD_LAUNCH_SHARE);
     }
 
     //reloaded() at a share of its own (the harness asks other shares than AIConfig's).
-    public static function loadedEnough($flight, $carrier, $share)
+    public static function loadedEnough(BaseShip $flight, BaseShip $carrier, int|float $share): bool
     {
         if (!($flight instanceof FighterFlight) || !empty($flight->remoteControl) || (int)$flight->userid !== (int)$carrier->userid) return false;
         $share = max(0.0, min(1.0, (float)$share));
@@ -445,13 +445,13 @@ class HangarDecider
     }
 
     //Weapon::$reloadable (protected - read as whileDocked reads it): the rounds a docked gun reloads to, 0 for none.
-    private static function reloadable(Weapon $weapon)
+    private static function reloadable(Weapon $weapon): int
     {
         return (int)(function () { return $this->reloadable; })->call($weapon);
     }
 
     //The bays a docked entry is drawn from: its occupancy (HangarOps::occupancyBaysFor), or the bay holding it.
-    private static function bays(array $entry, $host, $carrier)
+    private static function bays(array $entry, ShipSystem $host, BaseShip $carrier): array
     {
         $bays = HangarOps::occupancyBaysFor($entry, $carrier);
         if (count($bays) == 0) $bays = array(array('hangar' => $host, 'boxes' => HangarOps::boxesForEntry($entry)));
@@ -460,7 +460,7 @@ class HangarDecider
 
     /* Craft drawn from each bay to launch $k (the server's distributeCraftAcrossBays and the page's distributeDockedCharge: smallest
        bay first, each up to the craft its boxes hold): hangar id => craft, or null when the bays do not hold $k. */
-    private static function charge(array $bays, $k, $bpc)
+    private static function charge(array $bays, int $k, int|float $bpc): ?array
     {
         $bpc = ((float)$bpc > 0) ? (float)$bpc : 1.0;
         usort($bays, function ($a, $b) { return (int)$a['boxes'] - (int)$b['boxes']; });
@@ -478,7 +478,7 @@ class HangarDecider
     }
 
     //One line for tac_ai_log about the last dockPlan(), or null when nothing had to start docked.
-    public static function describeDocks()
+    public static function describeDocks(): ?string
     {
         $l = self::$last;
         if ($l['docked'] == 0 && $l['onMap'] == 0) return null;
@@ -486,7 +486,7 @@ class HangarDecider
     }
 
     //One line for tac_ai_log, or ''.
-    public static function describeLaunches()
+    public static function describeLaunches(): string
     {
         $l = self::$last;
         if ($l['launched'] == 0 && $l['held'] == 0 && $l['docking'] == 0) return '';

@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class HyachTakaltiKal extends OSAT
 {
-	public $HyachSpecialists;
-	function __construct($id, $userid, $name,  $slot)
+	public ?ShipSystem $HyachSpecialists = null;
+	function __construct(int $id, int $userid, string $name,  int $slot)
 	{
 		parent::__construct($id, $userid, $name,  $slot);
 

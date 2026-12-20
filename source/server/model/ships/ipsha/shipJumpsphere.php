@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class ShipJumpsphere extends BaseShip{
   /*custom ship, providing Ipsha with jumpship other than the scout*/
     /*Ipsha general:
@@ -8,7 +8,7 @@ class ShipJumpsphere extends BaseShip{
      - Singularity Drive replaced by standard engine
      - add Sensor power demand to Reactor output (it's considered 'baseline' for tabletop!)
     */
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 1000;

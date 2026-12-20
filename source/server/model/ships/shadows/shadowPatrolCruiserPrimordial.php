@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class ShadowPatrolCruiserPrimordial extends MediumShip{
   /*Shadow Patrol Cruiser with Primordial and Additional Tendril upgrades*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = round(950*1.2+10*10);//Primordial: +20%; Additional Tendril: Tendril capacity * Diffuser output

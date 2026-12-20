@@ -39,7 +39,19 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
            as the bonus; 0 on every ordinary request. */
         public static $perDiePenalty = 0;
 
-        public static function d($max, $times = 1){
+        /* TESTS ONLY (tests/server/snapshot): null on every request, so randomInt() is random_int(). A snapshot test sets
+           it to true after mt_srand(seed), and every roll then comes from the seeded Mersenne Twister - the same one
+           mt_rand, rand, array_rand and shuffle already use - so a recorded turn replays with the same dice. */
+        public static $seeded = null;
+
+        /* Every random_int() of the game rules goes through here (the dice below, hangar escapes): the one seam a test
+           can seed. random_int itself cannot be seeded. */
+        public static function randomInt(int $min, int|float $max): int{
+            if (self::$seeded === true) return mt_rand($min, $max);
+            return random_int($min, $max);
+        }
+
+        public static function d(int|float $max, int|float|array $times = 1): int|float{
 
             $total = 0;
             $bonus = (int)self::$perDieBonus;
@@ -58,8 +70,8 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
             return $total;
         }
 
-        private static function roll($max, $bonus){
-            $roll = random_int(1 , $max);
+        private static function roll(int|float $max, int $bonus): int|float{
+            $roll = self::randomInt(1, $max);
             //min(): the cap is the die's own face value, so a maxed die is never improved.
             if ($bonus > 0) $roll = min($max, $roll + $bonus);
             if (self::$perDiePenalty > 0) $roll = max(0, $roll - self::$perDiePenalty); //a nebula, after the bonus
@@ -69,7 +81,7 @@ require_once dirname(__DIR__) . '/lib/random_compat-2.0.2/lib/random.php';
         /* The dice of ONE damage roll, each already rolled (and raised by $perDieBonus): while $extraDie is set and there are two
            or more, one more die of $max is rolled - raised the same way - and the lowest of them all dropped. Returned in the
            order rolled, the extra die last, so a weapon keeping its dice as rakes keeps them in order. Unchanged otherwise. */
-        public static function keepBest(array $rolls, $max){
+        public static function keepBest(array $rolls, int|float $max): array{
             if (self::$extraDie <= 0 || count($rolls) < 2) return $rolls;
             $rolls[] = self::roll($max, (int)self::$perDieBonus);
             unset($rolls[array_search(min($rolls), $rolls)]);

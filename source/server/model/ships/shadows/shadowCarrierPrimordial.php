@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class ShadowCarrierPrimordial extends MediumShip{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 3000*1.2+10*15;//Primordial: +20%; Additional Tendril: Tendril capacity * Diffuser output

@@ -7,7 +7,7 @@
 // The lobby-only files see `LobbyGameData` through a module-level `declare const window: LobbyWindow` (types only,
 // no JS emitted). TYPE-ODDITY: shared files run on the lobby page too, where their `gamedata` is the lobby object.
 import type { HexCoord } from './geometry';
-import type { PhpMap, ShipData } from './ship';
+import type { PhpMap, PhpObject, ShipData } from './ship';
 import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Weapon } from '../model/shipSystem';
 import type { createGamedata } from '../gamedata';
@@ -16,8 +16,7 @@ import type { createGamelobby } from '../gamelobby';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-// `rules`: arrives as `[]` when the game has none (an empty PHP array), read as an object everywhere.
-// TYPE-ODDITY: typed as the object; on `[]` every field read is undefined, which the code treats as "off".
+// `rules`: arrives as `[]` when the game has none (an empty PHP array): PhpObject.
 /** A jump point forming this turn, shown to enemy viewers (`slots[].formingExits[]`, TacGamedata). */
 export interface FormingExit {
     x: number;
@@ -97,7 +96,7 @@ interface CommonFields {
     // By slot number. Walked with `for (const slot of Object.values(slots || {}))` (was for...in; session 8).
     // TYPE-ODDITY: null in the lobby literal and absent in the game one until the server data arrives.
     slots: PhpMap<Slot>;
-    rules: GameRules;
+    rules: PhpObject<GameRules>;
     thisplayer: number;
     waiting: boolean;
     status: string; // "ACTIVE", "SURRENDERED", "FINISHED"; the lobby's "LOBBY"
@@ -164,7 +163,7 @@ export interface ServerGameData {
     phase: number;
     activeship: CommonFields['activeship'];
     slots: PhpMap<Slot>;
-    rules: GameRules;
+    rules: PhpObject<GameRules>;
     name: string;
     description: string;
     forPlayer: number;

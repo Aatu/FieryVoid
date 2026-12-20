@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - leaving the battle through a jump point (TACTICAL_AI_PLAN.md section 10.8, stage T6c).
  *
@@ -37,14 +37,14 @@ class JumpDecider
     //Lines about the last plan() / Movement decisions, for tac_ai_log.
     public static $last = array();
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$last = array();
     }
 
     /* A ship the bot may jump out at all: one it gives orders (AIView::unitBlock) that neither rides another unit nor carries one - a jump
        with a unit attached is not a decision the bot makes (M1/M14: unitBlock no longer refuses those, so it is asked here). */
-    public static function mayJump(AIView $view, $ship)
+    public static function mayJump(AIView $view, BaseShip $ship): bool
     {
         return $view->unitBlock($ship) === null && empty($ship->attached) && empty($ship->hasAttached);
     }
@@ -52,7 +52,7 @@ class JumpDecider
     /* Initial Orders: the jump points to declare this turn - ship id => array('engine' => JumpEngine, 'hex' => OffsetCoordinate,
        'facing' => int (the mouth), 'reason'). $view is the bot's masked view; $power PowerDecider::plan()'s rows (by reference): a
        ship that leaves keeps its jump engine on, which a power deficit switches off first (PowerDecider::keepOn). */
-    public static function plan(AIView $view, Hazards $hazards, array &$power = array())
+    public static function plan(AIView $view, Hazards $hazards, array &$power = array()): array
     {
         self::$last = array();
         $plan = array();
@@ -89,7 +89,7 @@ class JumpDecider
     }
 
     //The declaration of one plan() entry, as weaponManager.createJumpPointOrder builds it (mode = facing + 1, the hex in x / y).
-    public static function declaration($ship, array $jump, $turn)
+    public static function declaration(BaseShip $ship, array $jump, int|float|null $turn): array
     {
         $engine = $jump['engine'];
         return AIOrderBuilder::jumpPoint($ship->id, $engine->id, $turn, $jump['facing'], $jump['hex'], (int)$engine->defaultShots, self::damageClass($engine));
@@ -98,7 +98,7 @@ class JumpDecider
     /* The ship's jump engine that can open a jump point now, or null - see the header. A flight's engines are one level down and a
        flight never jumps here. $ownRowsAside: one switched off this turn only by the bot's own power rows still counts (a deficit sheds
        the jump engine first - plan() keeps it on with PowerDecider::keepOn); forced off by a critical, never. */
-    public static function engine($ship, $turn, $ownRowsAside = false)
+    public static function engine(BaseShip $ship, ?int $turn, bool $ownRowsAside = false): ?ShipSystem
     {
         foreach (JumpEngine::getUnitJumpEngines($ship) as $engine) {
             if ($engine->isLegacyJump() || $engine->isGateJump()) continue;
@@ -113,13 +113,13 @@ class JumpDecider
     }
 
     //The share of a drive's boxes lost - which is also the chance a jump point opened with it destroys the ship.
-    public static function driveDamage(JumpEngine $engine)
+    public static function driveDamage(JumpEngine $engine): int|float
     {
         return ($engine->maxhealth - $engine->getRemainingHealth()) / max(1, (int)$engine->maxhealth);
     }
 
     /* Why this ship should leave, or null when it fights on - the user's three cases (see the header). */
-    public static function reason(AIView $view, $ship, array $enemies)
+    public static function reason(AIView $view, BaseShip $ship, array $enemies): ?string
     {
         //plan 10.17: a NON-COMBATANT is not there to fight - having no gun, or no way back into the fight, is no reason for it to leave
         if (!NonCombatant::of($view, $ship)) {
@@ -153,7 +153,7 @@ class JumpDecider
        turn to the crippled ship - but not bring both broadsides at once), with a BALANCED split of EW both ways: half the enemy's points
        locked on it, half the ship's own as DEW (neither side's EW for the turn is known yet; a full lock and no DEW called a fresh
        Omega facing one other "doomed"). */
-    private static function fireAt(AIView $view, $enemy, $ship)
+    private static function fireAt(AIView $view, BaseShip $enemy, BaseShip $ship): int|float|null
     {
         $points = ($enemy instanceof FighterFlight) ? 0 : (int)ceil(EWDecider::points($enemy, $view->turn) / 2);
         $dew = ($ship instanceof FighterFlight) ? 0 : (int)floor(EWDecider::points($ship, $view->turn) / 2);
@@ -175,10 +175,10 @@ class JumpDecider
             $enemy->EW = $kept;
             $ship->EW = $keptOwn;
         }
-    }
+    return null; }
 
     //Has the ship a DEW row of this turn already (an EW decision made before this one)?
-    private static function hasDew($ship, $turn)
+    private static function hasDew(BaseShip $ship, ?int $turn): bool
     {
         foreach ($ship->EW as $entry) {
             if ((int)$entry->turn === (int)$turn && $entry->type === 'DEW') return true;
@@ -188,7 +188,7 @@ class JumpDecider
 
     /* What $ship's own loaded guns could remove this turn - value, from its best facing (it may turn), each target no further than
        the damage that finishes it (ShipDecider::removed). */
-    private static function offence(AIView $view, $ship, array $enemies)
+    private static function offence(AIView $view, BaseShip $ship, array $enemies): int|float
     {
         $spec = array();
         foreach ($enemies as $e => $enemy) {
@@ -211,7 +211,7 @@ class JumpDecider
 
     /* The most $measure gives with $unit turned to each of the six facings where it stands (a movement row on top of its list,
        taken off again) - "what could it bring to bear once it has turned". A flight's guns face its heading too. */
-    private static function bestFacing(AIView $view, $unit, callable $measure)
+    private static function bestFacing(AIView $view, BaseShip $unit, callable $measure): int|float
     {
         $last = $unit->getLastMovement();
         if (!$last || !$last->position) return $measure();
@@ -229,7 +229,7 @@ class JumpDecider
 
     /* Where to declare: the plan of this turn ShipDecider scores best among those ending where a jump point may be declared from
        here (legalSite), entered through the hex side its mouth will face. array('hex', 'facing', 'rows'), or null when none can. */
-    private static function site(AIView $view, $ship, JumpEngine $engine, Hazards $hazards)
+    private static function site(AIView $view, BaseShip $ship, JumpEngine $engine, Hazards $hazards): ?array
     {
         $mover = ShipMover::forShip($ship, $view->gamedata);
         if ($mover === null) return null;
@@ -266,7 +266,7 @@ class JumpDecider
     /* May $ship declare a jump point on $hex with its mouth facing $facing now? The page's tests (weaponManager.targetHex: the drive's
        range, line of sight; getVortexHexBlock) and the server's own (Firing::getVortexDeclarationBlock - the authority: no terrain, no
        Enormous unit, the drive charged, holding nothing, one declaration a ship), asked on a throwaway order. */
-    public static function legalSite(AIView $view, $ship, JumpEngine $engine, OffsetCoordinate $hex, $facing)
+    public static function legalSite(AIView $view, BaseShip $ship, JumpEngine $engine, OffsetCoordinate $hex, int $facing): bool
     {
         $from = $ship->getHexPos();
         if ($from->distanceTo($hex) > (int)$engine->range) return false;
@@ -282,7 +282,7 @@ class JumpDecider
     }
 
     //The damage class the page stamps on the declaration: the weapon's type, lower case ('jumppoint').
-    private static function damageClass(JumpEngine $engine)
+    private static function damageClass(JumpEngine $engine): string
     {
         return strtolower((string)$engine->weaponClass);
     }
@@ -291,7 +291,7 @@ class JumpDecider
 
     /* This ship's own jump point and its state, or null: array('vortex' => the SpawnJumpPoint, 'hex', 'entry' - the direction a unit
        must be moving in to enter it, 'open' - false on the turn it was declared, while it forms). */
-    public static function pending(AIView $view, $ship)
+    public static function pending(AIView $view, BaseShip $ship): ?array
     {
         if ($ship instanceof FighterFlight) return null;
         foreach (JumpEngine::getUnitJumpEngines($ship) as $engine) {
@@ -309,7 +309,7 @@ class JumpDecider
 
     /* The turn the jump point forms: the best plan that ends in its hex through its mouth (ShipDecider, filtered). Null when none does
        any more - the jump is off and the ship decides as usual. */
-    public static function approachRows(AIView $view, ShipMover $mover, $ship, Hazards $hazards, array $jump)
+    public static function approachRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards, array $jump): array
     {
         $history = self::positions($ship->movement);
         ShipDecider::$planFilter = function (array $plan) use ($jump, $history) {
@@ -328,7 +328,7 @@ class JumpDecider
     /* A ship that should leave but holds no jump point - too fast to end within the drive's range this turn (Initial Orders found no
        site): its slowest plans, so that next turn it can. Null when it should not leave, cannot open a jump point at all, or cannot
        slow down (a ship whose retro thrusters are gone flies on - the case of self-play game 5749). */
-    public static function brakeRows(AIView $view, ShipMover $mover, $ship, Hazards $hazards)
+    public static function brakeRows(AIView $view, ShipMover $mover, BaseShip $ship, Hazards $hazards): ?array
     {
         if ($ship instanceof FighterFlight || self::engine($ship, $view->turn, true) === null) return null;
         $enemies = self::enemies($view);
@@ -356,7 +356,7 @@ class JumpDecider
 
     /* The turn after: the jump-out, first thing (an extended turn owed from last turn completed before it, as the page insists). Null
        when the page would not offer it - the ship is not standing in the jump point, or did not come in through the mouth. */
-    public static function jumpOutRows(ShipMover $mover, $ship, array $jump)
+    public static function jumpOutRows(ShipMover $mover, BaseShip $ship, array $jump): ?array
     {
         $plot = clone $mover;
         $plot->vortexForJumpOut($jump['vortex']);
@@ -369,7 +369,7 @@ class JumpDecider
     // ------------------------------------------------------------------ helpers
 
     //Every visible enemy that is not a mine.
-    private static function enemies(AIView $view)
+    private static function enemies(AIView $view): array
     {
         $list = array();
         foreach ($view->enemies() as $enemy) {
@@ -379,7 +379,7 @@ class JumpDecider
     }
 
     //A unit's loaded movement as array('q', 'r'), oldest first.
-    private static function positions(array $movement)
+    private static function positions(array $movement): array
     {
         $out = array();
         foreach ($movement as $move) {
@@ -390,7 +390,7 @@ class JumpDecider
     }
 
     //Rows as AIOrderBuilder::move writes them, as array('q', 'r').
-    private static function rowPositions(array $rows)
+    private static function rowPositions(array $rows): array
     {
         $out = array();
         foreach ($rows as $row) $out[] = array('q' => (int)$row['position']['q'], 'r' => (int)$row['position']['r']);

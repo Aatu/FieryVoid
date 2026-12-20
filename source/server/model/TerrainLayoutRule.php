@@ -38,10 +38,10 @@ class TerrainLayoutRule implements JsonSerializable {
         'meteors'   => 'MeteorSwarm',
     );
 
-    private $name;
-    private $units = array();
+    private ?string $name = null;
+    private array $units = array();
 
-    function __construct($name, $units) {
+    function __construct(mixed $name, mixed $units) {
         $this->name = substr(trim((string)$name), 0, 60);
 
         if (!is_array($units)) return;
@@ -58,22 +58,22 @@ class TerrainLayoutRule implements JsonSerializable {
         }
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'terrainLayout';
     }
 
-    public function isEmpty() {
+    public function isEmpty(): bool {
         return count($this->units) === 0;
     }
 
-    public function getName() {
+    public function getName(): ?string {
         return $this->name;
     }
 
     /* The units whose centre is on the map - the same bounds ReinforcementEntry.onMap and the
        random pass use - each with its phpclass added. $gamespace is
        BuyingGamePhase::getGamespace()'s array, which already turns an unlimited map into 60x40. */
-    public function getUnitsOnMap($gamespace) {
+    public function getUnitsOnMap($gamespace): array {
         $halfW = (int)floor($gamespace['width'] / 2);
         $halfH = (int)floor($gamespace['height'] / 2);
 
@@ -90,7 +90,7 @@ class TerrainLayoutRule implements JsonSerializable {
        Dust Zone hexes, so no Dust Field unit is ever made for them. Returns the hexes of those on the
        map ([[q, r], ...]); the rest are dropped, as getUnitsOnMap would have dropped them. Saved games
        created before the Dust Zone keep their 'dust' entries and still get Dust Field units. */
-    public function takeDustHexes($gamespace) {
+    public function takeDustHexes($gamespace): array {
         $halfW = (int)floor($gamespace['width'] / 2);
         $halfH = (int)floor($gamespace['height'] / 2);
 

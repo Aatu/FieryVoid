@@ -1,6 +1,6 @@
-<?php
+<?php declare(strict_types=1);
 class BrixadiiGunSat extends MicroSAT{
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 60*6;
@@ -31,7 +31,7 @@ class BrixadiiGunSat extends MicroSAT{
 		
     }
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;
@@ -47,9 +47,9 @@ class BrixadiiGunSat extends MicroSAT{
 			$rightgun = new ScatterPulsarFtr(270, 90, 1);
 			$fighter->addFrontSystem($rightgun);
 			
+        	$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
         	$this->addSystem($fighter);
 
-			$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
 
        }
     }

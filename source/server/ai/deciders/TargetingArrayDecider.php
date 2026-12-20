@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the GROME TARGETING ARRAY and the AEGIS SENSOR POD, in the Fire phase (W6 - TACTICAL_AI_PLAN.md 10.10, "W6 as built").
  *
@@ -37,7 +37,7 @@ class TargetingArrayDecider
        'orders', 'shots', 'damageclass', 'damage' (the planned damage it should add), 'score', 'targeting' => array('points' => the d20 points
        an array adds to its own ship's shots there) or array('oew' => a pod's output)). $plan: the guns' plan (FireDecider::plan, before
        them). */
-    public static function plan(AIView $view, array $plan)
+    public static function plan(AIView $view, array $plan): array
     {
         self::$last = array('arrays' => 0, 'fired' => 0, 'targets' => 0, 'gain' => 0.0, 'pods' => 0, 'podsFired' => 0, 'flights' => 0, 'podGain' => 0.0);
         if ($view->ballistics) return array();
@@ -59,7 +59,7 @@ class TargetingArrayDecider
 
     // ------------------------------------------------------------------ the Grome Targeting Arrays
 
-    private static function arrays(AIView $view, array $plan, array $arrays)
+    private static function arrays(AIView $view, array $plan, array $arrays): array
     {
         if (count($arrays) == 0) return array();
 
@@ -115,13 +115,13 @@ class TargetingArrayDecider
 
     /* The array's output as TargetingArrayHandler reads it: GromeTargetingArray::getOutput, its rating as built - that override skips
        ShipSystem's outputMod, so an OutputReduced critical lowers no array's bonus on the server, nor here. Never below 0. */
-    public static function output(GromeTargetingArray $weapon)
+    public static function output(GromeTargetingArray $weapon): int
     {
         return max(0, (int)$weapon->getOutput());
     }
 
     //Does $array (on $unit) help a shot by $shooter (TargetingArrayHandler::getHitBonus): its own ship's, or an escort array's ship of its team within 5 hexes?
-    public static function helps(AIView $view, $unit, GromeTargetingArray $array, $shooter)
+    public static function helps(AIView $view, BaseShip $unit, GromeTargetingArray $array, BaseShip $shooter): bool
     {
         if ($shooter instanceof FighterFlight) return false;
         if ((int)$shooter->id === (int)$unit->id) return true;
@@ -129,7 +129,7 @@ class TargetingArrayDecider
     }
 
     //The outputs of the arrays $placed at a target that help a shot by $shooter.
-    private static function outputsFor(AIView $view, $shooter, array $placed)
+    private static function outputsFor(AIView $view, BaseShip $shooter, array $placed): array
     {
         $outputs = array();
         foreach ($placed as $one) {
@@ -139,7 +139,7 @@ class TargetingArrayDecider
     }
 
     //TargetingArrayHandler::sortByOutput: best first, each one point less than the one before (never below 0), summed - in d20 points.
-    public static function points(array $outputs)
+    public static function points(array $outputs): int
     {
         rsort($outputs);
         $sum = 0;
@@ -150,7 +150,7 @@ class TargetingArrayDecider
     /* What $array adds at a target: over the planned shots there ($shots) by the shooters it helps, each shot's damage x the chance it
        gains / its chance - the gain the d20 points it adds to those of the arrays already there ($placed) that help the same shooter,
        5% each, never past 100. */
-    private static function gain(AIView $view, array $array, array $shots, array $placed)
+    private static function gain(AIView $view, array $array, array $shots, array $placed): int|float
     {
         $gain = 0.0;
         $output = self::output($array['weapon']);
@@ -186,7 +186,7 @@ class TargetingArrayDecider
        same at every level.
        Its OutputReduced3 critical ("so this works to make it cease to function") switches it off: getOEW reads getOutput() (it read the
        raw $output until the user's fix of 2026-12-06), and so does podOutput - a pod at 0 is never fired. */
-    private static function pods(AIView $view, array $plan, array $pods)
+    private static function pods(AIView $view, array $plan, array $pods): array
     {
         if (count($pods) == 0) return array();
 
@@ -283,16 +283,16 @@ class TargetingArrayDecider
                 $pod->fireOrders = array_values(array_filter($pod->fireOrders, function ($one) use ($order) { return $one !== $order; }));
             }
         }
-    }
+    return null; }
 
     //A weapon this decider aims (no gun of the plan, and nothing it helps): a Targeting Array, an Aegis Sensor Pod.
-    public static function isTargeter($weapon)
+    public static function isTargeter(ShipSystem $weapon): bool
     {
         return $weapon instanceof GromeTargetingArray || $weapon instanceof AegisSensorPod;
     }
 
     //For tac_ai_log ('' when the bot has neither).
-    public static function describe()
+    public static function describe(): string
     {
         $l = self::$last;
         $parts = array();

@@ -23,7 +23,7 @@ class ChatManager{
      */
     private static $dbUnavailable = null;
 
-    private static function getCachePrefix() {
+    private static function getCachePrefix(): string {
         global $database_name;
         // Use a safe fallback if for some reason db name is missing, though strictly it should be there.
         return ($database_name ?? 'default') . '_';
@@ -32,7 +32,7 @@ class ChatManager{
     /**
      *  @return DBManager dbManager
      */
-    private static function initDBManager() {
+    private static function initDBManager(): void {
         global $database_host;
     	global $database_name;
     	global $database_user;
@@ -58,7 +58,7 @@ class ChatManager{
      * rather than passed through. This class is the one that matters for it: chatdata.php
      * is what the player has open when the database goes away.
      */
-    private static function asUnavailable(Throwable $e)
+    private static function asUnavailable(Throwable $e): Exception|Throwable
     {
         if ($e instanceof Exception && $e->getCode() === 300) {
             return $e;
@@ -117,7 +117,7 @@ class ChatManager{
         return $encoded === null ? $message : $encoded;
     }
 
-    public static function submitChatMessage($userid, $message, $gameid = 0)
+    public static function submitChatMessage(int $userid, string $message, int $gameid = 0): ?string
     {
         try
         {
@@ -144,9 +144,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function getChatMessages($userid, $lastid, $gameid = 0)
+    public static function getChatMessages(int $userid, int $lastid, int $gameid = 0): string|bool|null
     {
         try
         {
@@ -236,9 +236,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function getLastTimeChatChecked($userid, $gameid){
+    public static function getLastTimeChatChecked(int $userid, int $gameid): ?string{
         try
         {
             self::initDBManager();
@@ -251,9 +251,9 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
     
-    public static function setLastTimeChatChecked($userid, $gameid){
+    public static function setLastTimeChatChecked(int $userid, int $gameid): ?string{
         try
         {
             self::initDBManager();
@@ -265,5 +265,5 @@ class ChatManager{
             $logid = Debug::error($e);
             return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
-    }
+    return null; }
 }

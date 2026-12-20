@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class MalauReev extends MediumShip{
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
 		$this->unofficial = true;     //official design with unffofficial price change, to get the faction to proper Tier 1 power

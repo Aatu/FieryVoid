@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class Obedient1780 extends MediumShip{
     /* Orieni Obedient Patrol Frigate - variant ISD 1780*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 270;

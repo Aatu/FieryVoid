@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * MaintenanceGate — one shared access check for the web-runnable maintenance tools.
  *

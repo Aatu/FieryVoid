@@ -1,6 +1,6 @@
-<?php
+<?php declare(strict_types=1);
 class DalithornMicrosat extends MicroSAT{
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 100*6;
@@ -33,7 +33,7 @@ class DalithornMicrosat extends MicroSAT{
 
     }
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;
@@ -52,9 +52,9 @@ class DalithornMicrosat extends MicroSAT{
 			$rightgun = new NexusShatterGunFtr(0, 180, 1);
 			$fighter->addFrontSystem($rightgun);
 			
+        	$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
         	$this->addSystem($fighter);
 
-			$fighter->addAftSystem(new RammingAttack(0, 0, 360, $fighter->getRammingFactor(), 0)); //ramming attack
 
        }
     }

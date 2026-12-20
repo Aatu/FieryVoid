@@ -1,15 +1,15 @@
-<?php
+<?php declare(strict_types=1);
 
     class Torpedo extends Weapon{
     
-        public $ballistic = true;
-        public $damageType = "Standard"; 
-        public $weaponClass = "Ballistic"; 
+        public bool $ballistic = true;
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
 		
 		
-        public $animation = "torpedo";
+        public string $animation = "torpedo";
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
        
@@ -33,7 +33,7 @@
 		
        
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -43,15 +43,15 @@
     
     class IonTorpedo extends Torpedo{
     
-        public $name = "ionTorpedo";
-        public $displayName = "Ion Torpedo";
-        public $range = 50;
-        public $loadingtime = 2;
+        public ?string $name = "ionTorpedo";
+        public int|string|null $displayName = "Ion Torpedo";
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         
-        public $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-4, 1, 3); // fighters, <mediums, <capitals 
         
-        public $animation = "torpedo";
-        public $animationColor = array(30, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(30, 170, 255);
 		/*
         public $trailColor = array(141, 240, 255);
         public $animationExplosionScale = 0.25;
@@ -61,16 +61,16 @@
 		*/
 		
 		
-        public $priority = 6;
+        public int $priority = 6;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $loadingTime = 2){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $loadingTime = 2){
             $this->loadingtime = $loadingTime; //The mine version has loading time of 3.            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return 15;   }
-        public function setMinDamage(){     $this->minDamage = 15; /*- $this->dp;*/      }
-        public function setMaxDamage(){     $this->maxDamage = 15 ;/*- $this->dp;*/      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 15;   }
+        public function setMinDamage(): void{     $this->minDamage = 15; /*- $this->dp;*/      }
+        public function setMaxDamage(): void{     $this->maxDamage = 15 ;/*- $this->dp;*/      }
     
     }//endof class IonTorpedo
 
@@ -78,39 +78,39 @@
     
     class BallisticTorpedo extends Torpedo{
     
-        public $name = "ballisticTorpedo";
-        public $displayName = "Ballistic Torpedo";
-        public $range = 25;
-        public $loadingtime = 1;
-        public $shots = 6;
-        public $defaultShots = 1;
-        public $normalload = 6;
+        public ?string $name = "ballisticTorpedo";
+        public int|string|null $displayName = "Ballistic Torpedo";
+        public int|float $range = 25;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 6;
+        public int|float $defaultShots = 1;
+        public int|float|null $normalload = 6;
         
-        public $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(0, 3, 4); // fighters, <mediums, <capitals 
         
-        public $trailColor = array(141, 240, 255);
-        public $animation = "trail";
-        public $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
-        public $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
+        public array $trailColor = array(141, 240, 255);
+        public string $animation = "trail";
+        public array $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
+        public int|float $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
 
-        public $priority = 5;
+        public int $priority = 5;
 
 		//Saturation Mode (ships only): torpedoes fired at the same ship are merged into ONE fire order
 		//by beforeFiringOrderResolution, then resolved as a single Pulse-type volley - one to-hit roll,
 		//one interception, and every $grouping points the shot beats its needed number lands another
 		//torpedo (base 1 + floor(margin/3)), capped by the number fired at that target. Fighter targets
 		//are NOT saturated: they keep one torpedo per fighter (see fire() below).
-        public $damageType = 'Pulse';
-        public $grouping = 20; //+1 per 20%
-        public $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
-        public $maxpulsesArray = array();
+        public string $damageType = 'Pulse';
+        public int|float $grouping = 20; //+1 per 20%
+        public int|float $maxpulses = 6; //upper bound (matches max held torpedoes); real per-order cap set in fire()
+        public array $maxpulsesArray = array();
 
-		public $canSplitShots = true;
-    	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
+		public bool $canSplitShots = true;
+    	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 //        public $canChangeShots = true; //No longer needed.
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 
         }
@@ -121,7 +121,7 @@
 		interception for the whole volley. Fighters: torpedoes are aimed one-per-fighter (own calledid),
 		so resolve those in plain Standard mode - each torpedo is its own hit on its own fighter, no
 		saturation bonus.*/
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$target = $gamedata->getShipById($fireOrder->targetid);
 			if ($target instanceof FighterFlight){ //individual targeting - one torpedo, one fighter
 				$savedType = $this->damageType;
@@ -135,16 +135,16 @@
 		}
 
 		//base number of torpedoes that land on a hit: the shot hit at all, so at least one
-		protected function getPulses($turn){
+		protected function getPulses(int|float|null $turn): int{
 			return 1;
 		}
 
 		//every $grouping (=3) points the shot beats its needed number lands an extra torpedo
-		protected function getExtraPulses($needed, $rolled){
+		protected function getExtraPulses(int|float|null $needed, int|float $rolled): int|float{
 			return floor(($needed - $rolled) / $this->grouping);
 		}
 
-		public function rollPulses($turn, $needed, $rolled){
+		public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 			$pulses = $this->getPulses($turn);
 			$pulses += $this->getExtraPulses($needed, $rolled);
 			$pulses = min($pulses, $this->maxpulses); //no more than torpedoes fired at this target
@@ -153,7 +153,7 @@
 		}
 
       
-        public function firedOnTurn($turn){  
+        public function firedOnTurn(int|float|null $turn): int|float{  
         	$totalShots = 0; //Counter for shots this turns          
             foreach ($this->fireOrders as $fire){
                 if ($fire->weaponid == $this->id && $fire->turn == $turn){
@@ -163,7 +163,7 @@
             return $totalShots;
         }
         
-        public function calculateLoading(TacGamedata $gamedata)
+        public function calculateLoading(TacGamedata $gamedata): WeaponLoading
         {
             $loading = new WeaponLoading($this->turnsloaded, 0, 0, 0, $this->getLoadingTime(), $this->firingMode);
             $shotsfired = $this->firedOnTurn(TacGamedata::$currentTurn);
@@ -196,7 +196,7 @@
         }//endof calculateLoading()
 
 
-		public function beforeFiringOrderResolution($gamedata) {
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
 		    $turn = $gamedata->turn; // Assume $turn is accessible from $gamedata
 		    $shipOrders = [];
 		    $fighterOrders = [];
@@ -267,7 +267,7 @@
 		}//endof beforeFiringOrderResolution()
 		
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -281,16 +281,16 @@
 		}
 	
 	        
-        public function onConstructed($ship, $turn, $phase){
+        public function onConstructed(?BaseShip $ship, int|float|null $turn, int|float|null $phase): void{
             parent::onConstructed($ship, $turn, $phase);
             $this->shots = $this->turnsloaded;
         }        
         
-        public function getDamage($fireOrder){        return Dice::d(10,2);   }
-        public function setMinDamage(){     $this->minDamage = 2;   }
-        public function setMaxDamage(){     $this->maxDamage = 20;     }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2);   }
+        public function setMinDamage(): void{     $this->minDamage = 2;   }
+        public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
-		public function stripForJson()
+		public function stripForJson(): stdClass
 		{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->maxVariableShots = $this->turnsloaded;
@@ -304,36 +304,36 @@
 //Kirishiac Torpedo that can split shots like Ballistic Torp
  class PhasedGraviticTorpedo extends BallisticTorpedo{
     
-        public $name = "phasedGraviticTorpedo";
-        public $displayName = "Phased Gravitic Torpedo";
-        public $range = 50;
-        public $loadingtime = 1;
-        public $shots = 9;
-        public $defaultShots = 1;
-        public $normalload = 9;
-        public $grouping = 15; //+1 per 15%        
-        public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
+        public ?string $name = "phasedGraviticTorpedo";
+        public int|string|null $displayName = "Phased Gravitic Torpedo";
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 9;
+        public int|float $defaultShots = 1;
+        public int|float|null $normalload = 9;
+        public int|float $grouping = 15; //+1 per 15%        
+        public array $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
-        public $trailColor = array(141, 240, 255);
-        public $animation = "trail";
+        public array $trailColor = array(141, 240, 255);
+        public string $animation = "trail";
 
-        public $priority = 5;
+        public int $priority = 5;
 
 		//Pulse machinery (damageType='Pulse', getPulses/getExtraPulses/rollPulses) is inherited from
 		//BallisticTorpedo. Unlike BallisticTorpedo, this launcher ALWAYS saturates - fighter flights get
 		//the same single-roll pulse volley as ships (see beforeFiringOrderResolution + fire() below).
 		//It also holds more torpedoes (9 vs 6).
-        public $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
+        public int|float $maxpulses = 9; //upper bound (matches max held torpedoes); real per-order cap set in fire()
 
-		public $canSplitShots = true;
-    	public $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
+		public bool $canSplitShots = true;
+    	public int $calledShotMod = 0; //Cannot make called shots against ships anyway, but shouldn't get modifier when we specificy specific fighters
 
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
-		private $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
-		public $weaponClass = "Gravitic";
+		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private int $rolledMod = 0; //Captures reduction of damage reduction per torpedo 
+		public string $weaponClass = "Gravitic";
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null){
             $this->pairing = $pairing;
             if ($pairing !== null) $this->displayName = 'Phased Gravitic Torpedo ' . $pairing;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -344,7 +344,7 @@
 		one-per-fighter). So merge ALL torpedoes aimed at the same target - ship OR flight - into one
 		fire order, summing shots, and leave calledid = -1 so a flight is hit by the standard Pulse
 		distribution (getHitSystem picks fighters as a normal pulse would).*/
-		public function beforeFiringOrderResolution($gamedata) {
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void {
 			$turn = $gamedata->turn;
 			$mergedOrders = [];
 			foreach ($this->fireOrders as $fire) {
@@ -363,7 +363,7 @@
 		/*Always a saturation volley - no fighter->Standard branch. The merged order carries every
 		torpedo aimed at this target; cap the pulse count at that and let Weapon::fire() do the single
 		to-hit roll and single interception.*/
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$this->rolledMod = 0; //reset each shot.			
 			$this->maxpulses = max(1, (int)$fireOrder->shots); //this order's torpedo count is the cap
 			Weapon::fire($gamedata, $fireOrder);
@@ -375,7 +375,7 @@
 		the launcher is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		behave normally. Mirrors HypergravitonBeam::getOverkillDestination.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -384,7 +384,7 @@
 
 		/*a Heavy Orbital's launcher normally stays OPERATIONAL while docked (with its stowed arcs);
 		this guard only fires if a paired launcher was never given stowed arcs in the blueprint*/
-		public function calculateHitBase($gamedata, $fireOrder){
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed && $this->stowedArcStart === null){
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -395,7 +395,7 @@
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			//parent (BallisticTorpedo) already appends the Saturation-Mode + fighter-targeting lines;
 			//only add the paired-Orbital specifics here.
 			parent::setSystemDataWindow($turn);
@@ -415,7 +415,7 @@
 		absorbed). Banking now happens once per torpedo in getFinalDamage(), against the single shield
 		that actually absorbs/reduces. Here we only REPORT the shield's current reduction - which already
 		reflects the crit just banked (getDefensiveDamageMod sums the params), so return it unchanged.*/
-		public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+		public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 			// younger races: absorption ignored entirely (house rule: EMShields still work)
 			if ($target->factionAge <= 2 && !$shield instanceof EMShield) return 0;
 			return $mod;
@@ -424,7 +424,7 @@
 		/*Bank the per-torpedo phasing crit ONCE, on the single shield that actually protects this hit,
 		then let the normal damage flow run (it re-reads the crit live, so this shot's reduction already
 		reflects it). Runs once per pulse.*/
-		protected function getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder)
+		protected function getFinalDamage(?BaseShip $shooter, ?BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
 		{
 			/*A flight keeps its shields on the individual craft (eg. the System Drone's Shield Projection),
 			and the craft that takes this pulse is only picked later, inside damage(). So a flight is phased
@@ -436,7 +436,7 @@
 		/*Flights only: the hit craft is known here, so phase THAT craft's shield (once per pulse - a flight
 		takes no overkill, so doDamage is not re-entered for the same hit). Skipped for a craft that is
 		already gone, as the pulse deals nothing to it.*/
-		protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if (($target instanceof FighterFlight) && ($system instanceof Fighter) && ($system->getRemainingHealth() > 0)){
 				$this->applyPhasing($target, $shooter, $pos, $gamedata, $system);
@@ -446,7 +446,7 @@
 
 		//Pick the one shield this hit will actually use and bank a single rolled crit on it.
 		//$craft = the individual fighter hit (flights only); null for ships.
-		private function applyPhasing($target, $shooter, $pos, $gamedata, $craft = null){
+		private function applyPhasing(?BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, ?ShipSystem $craft = null): void{
 			$turn = $gamedata->turn;
 
 			$shield = $this->getPhasingShield($target, $shooter, $pos, $turn, $craft);
@@ -465,7 +465,7 @@
 
 		//The single shield that protects this hit: the capacity-pool absorber if any (Thought/Thirdspace),
 		//otherwise the in-arc EM Shield with the greatest current damage reduction. Null if none applies.
-		private function getPhasingShield($target, $shooter, $pos, $turn, $craft = null){
+		private function getPhasingShield(?BaseShip $target, ?BaseShip $shooter, array|OffsetCoordinate|null $pos, int|float|null $turn, ?ShipSystem $craft = null){
 			//Younger races: the torpedo IGNORES non-EM shield absorption entirely (rules) - so it never
 			//phases a capacity-pool projection shield on a younger-race ship; only EM Shields (house rule)
 			//are still affected. (In practice projection shields only appear on Primordial/Ancient hulls.)
@@ -501,7 +501,7 @@
 
 		//Banks ONE permanent DamageReductionReduced critical carrying $amount in its param (not $amount
 		//separate crits). No crit is added if $amount <= 0 (the shield is already phased to zero).
-		private function bankReduction($shield, $target, $amount){
+		private function bankReduction($shield, ?BaseShip $target, $amount): void{
 			$amount = (int)$amount;
 			if ($amount <= 0) return; //already reduced to 0 - do not apply any further crits
 			$crit = new DamageReductionReduced(-1, $target->id, $shield->id, 'DamageReductionReduced', TacGamedata::$currentTurn, 0, false, $amount);
@@ -509,11 +509,11 @@
 			$shield->criticals[] = $crit;
 		}
 
-        public function getDamage($fireOrder){        return Dice::d(10,2);   }
-        public function setMinDamage(){     $this->minDamage = 2;   } 
-        public function setMaxDamage(){     $this->maxDamage = 20;     }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10,2);   }
+        public function setMinDamage(): void{     $this->minDamage = 2;   } 
+        public function setMaxDamage(): void{     $this->maxDamage = 20;     }
     
-		public function stripForJson()
+		public function stripForJson(): stdClass
 		{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->maxVariableShots = $this->turnsloaded;
@@ -538,20 +538,20 @@
 
 
     class PlasmaWaveTorpedo extends Torpedo{
-        public $name = "PlasmaWaveTorpedo";
-        public $displayName = "Plasma Wave";
-        public $iconPath = "plasmaWaveTorpedo.png";
-        public $range = 30;
-        public $loadingtime = 3;
+        public ?string $name = "PlasmaWaveTorpedo";
+        public int|string|null $displayName = "Plasma Wave";
+        public ?string $iconPath = "plasmaWaveTorpedo.png";
+        public int|float $range = 30;
+        public int|float|null $loadingtime = 3;
         
-        public $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)
-        public $damageType = "Flash"; 
+        public string $weaponClass = "Plasma"; //deals Plasma, not Ballistic, damage. Should be Ballistic(Plasma), but I had to choose ;)
+        public string $damageType = "Flash"; 
         
         
-        public $fireControl = array(null, 0, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(null, 0, 2); // fighters, <mediums, <capitals 
         
-        public $animation = "torpedo";
-        public $animationColor = array(75, 230, 90);
+        public string $animation = "torpedo";
+        public array $animationColor = array(75, 230, 90);
 		/*
         public $trailColor = array(75, 230, 90);
         public $animationExplosionScale = 0.3;
@@ -559,10 +559,10 @@
         public $animationWidth = 10;
         public $trailLength = 10;
 		*/
-        public $priority = 1; //Flash! should strike first 
+        public int $priority = 1; //Flash! should strike first 
          
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 7;
@@ -575,7 +575,7 @@
         
 	    //ignores half armor (as a Plasma weapon should!) - now handled by standard routines
     	
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -587,32 +587,32 @@
 		}
         
         
-        public function getDamage($fireOrder){        return Dice::d(10, 3);   }
-        public function setMinDamage(){     $this->minDamage = 3;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      } 
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3);   }
+        public function setMinDamage(): void{     $this->minDamage = 3;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      } 
     
     }//endof class PlasmaWaveTorpedo
 
 
 
     class PacketTorpedo extends Torpedo{
-        public $name = "PacketTorpedo";
-        public $displayName = "Packet Torpedo";
-        public $iconPath = "packetTorpedo.png";
-        public $range = 50;  
-        public $loadingtime = 2;
-		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
+        public ?string $name = "PacketTorpedo";
+        public int|string|null $displayName = "Packet Torpedo";
+        public ?string $iconPath = "packetTorpedo.png";
+        public int|float $range = 50;  
+        public int|float|null $loadingtime = 2;
+		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
         
-        public $weaponClass = "Ballistic"; 
-        public $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
+        public string $damageType = "Standard"; 
         
-		public $hidetarget = true;
+		public bool $hidetarget = true;
         
-        public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
-		public $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
+        public array $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
+		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
-        public $animation = "torpedo";
-        public $animationColor = array(130, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(130, 170, 255);
 		/*
         public $trailColor = array(191, 200, 215);
         public $animationExplosionScale = 0.25;
@@ -620,9 +620,9 @@
         public $animationWidth = 11;
         public $trailLength = 16;
 		*/
-        public $priority = 6; //heavy Standard
+        public int $priority = 6; //heavy Standard
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 6;
@@ -633,7 +633,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -656,47 +656,47 @@
 			$notes = "shooter: " . $pos->q . "," . $pos->r . " target: " . $targetPos->q . "," . $targetPos->r . " dis: $dis, rangePenalty: $rangePenalty";
 			return Array("rp" => $rangePenalty, "notes" => $notes);
 	    }*/
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 			$rangePenalty = 0;//base penalty
 			$rangePenalty += $this->rangePenalty * max(0,$distance-10); //everything above 10 hexes receives range penalty
 			return $rangePenalty;
 		}
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+10;    }
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+10;    }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
     }//endof class PacketTorpedo
 
 
 
 class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonates and reduces armour of targets.  
-        public $name = "PsionicTorpedo";
-        public $displayName = "Psionic Torpedo";
-        public $iconPath = "PsionicTorpedo.png";                
-  	  	public $animation = "torpedo";
-        public $animationColor = array(128, 0, 0);        
+        public ?string $name = "PsionicTorpedo";
+        public int|string|null $displayName = "Psionic Torpedo";
+        public ?string $iconPath = "PsionicTorpedo.png";                
+  	  	public string $animation = "torpedo";
+        public array $animationColor = array(128, 0, 0);        
 
-        public $range = 50;
-        public $loadingtime = 2;
+        public int|float $range = 50;
+        public int|float|null $loadingtime = 2;
         
-        public $weaponClass = "Psychic";
-        public $damageType = "Standard";     
+        public string $weaponClass = "Psychic";
+        public string $damageType = "Standard";     
                 
-        public $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
-        public $priority = 1; //Flash! should strike first 
+        public array $fireControl = array(null, 4, 5); // fighters, <mediums, <capitals 
+        public int $priority = 1; //Flash! should strike first 
         
 		private static $alreadyAffected = array();         
         
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 0;
-        public $maxBoostLevel = 2; 
+        public ?int $maxBoostLevel = 2; 
         
-    protected $ewBoosted = true;         
+    protected bool $ewBoosted = true;         
         
-		public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
+		public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired                 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -708,7 +708,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }	
 		
 		//Ignores armor, nasty for flash damage on fighters.
-		public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos=null){
+		public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 		if (($system->advancedArmor) && (!$system->hardAdvancedArmor)){ //Negates Advanced armor's +2 bonus against ballistics and reduces by a further 2. No impact on hardened advanced armor
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour-4;
@@ -721,7 +721,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
         }
 	}    	
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);			
 		//Weapon has hit, so apply+1 to crit roll, +1 to dropout roll to the damge elements
 		$mod = 2;
@@ -776,7 +776,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			
 	} //endof function onDamagedSystem	
     	
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -794,7 +794,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
-        private function getExtraDamagebyBoostlevel($turn){
+        private function getExtraDamagebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -811,7 +811,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $add;
         }
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -824,13 +824,13 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $boostLevel;
         }
         
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDamagebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10,1) + 12 + $add ;
             return $dmg;
         }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -840,19 +840,19 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
             return $avg;
         }
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->minDamage = 13 + ($boost * 4);
         }   
 
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->maxDamage = 22 + ($boost * 4); 
 		}
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();
 		$strippedSystem->ewBoosted = $this->ewBoosted;													
 		return $strippedSystem;
@@ -862,51 +862,48 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 
 
 class LimpetBoreTorpedo extends Torpedo{
-        public $name = "LimpetBoreTorpedo";
-        public $displayName = "Limpet Bore Torpedo";
-		    public $iconPath = "LimpetBoreTorpedo.png";
-        public $animation = "trail";
-        public $trailColor = array(141, 240, 255);
-        public $animationColor = array(50, 50, 50);
-        public $animationExplosionScale = 0.2;
-        public $projectilespeed = 10;
-        public $animationWidth = 4;
-        public $trailLength = 100;    
+        public ?string $name = "LimpetBoreTorpedo";
+        public int|string|null $displayName = "Limpet Bore Torpedo";
+		    public ?string $iconPath = "LimpetBoreTorpedo.png";
+        public string $animation = "trail";
+        public array $trailColor = array(141, 240, 255);
+        public array $animationColor = array(50, 50, 50);
+        public int|float $animationExplosionScale = 0.2;
 
-        public $useOEW = true; 
-        public $ballistic = true;
-        public $range = 30;
-        public $distanceRange = 30;
-        public $ammunition = 5; //limited number of shots
+        public bool $useOEW = true; 
+        public bool $ballistic = true;
+        public int|float $range = 30;
+        public int $distanceRange = 30;
+        public int $ammunition = 5; //limited number of shots
 
-		public $noPrimaryHits = true; //cannot hit PRIMARY from outer table
+		public bool $noPrimaryHits = true; //cannot hit PRIMARY from outer table
 
-        public $calledShotMod = 0; //instead of usual -8
+        public int $calledShotMod = 0; //instead of usual -8
         
-        public $loadingtime = 2; // 1/2 turns
-        public $rangePenalty = 0;
-        public $fireControl = array(null, 2, 4);
+        public int|float|null $loadingtime = 2; // 1/2 turns
+        public int|float $rangePenalty = 0;
+        public array $fireControl = array(null, 2, 4);
 	    
-		public $noOverkill = true; //Matter weapon
-		public $priority = 9; //Matter weapon
+		public bool $noOverkill = true; //Matter weapon
+		public int $priority = 9; //Matter weapon
 		    
 
-		public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-	    public $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+		public string $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+	    public string $weaponClass = "Matter"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
 
-		protected $overrideCallingRestrictions = true;//Front End: To allow this as a ballistic weapon to make called shots.
-		protected $canTargetAllExtSections = true; //Front End: Allow this weapon to target any system on external sections of target ship.  Keep separate from above in case useful at a later point.
-		protected $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
+		protected bool $overrideCallingRestrictions = true;//Front End: To allow this as a ballistic weapon to make called shots.
+		protected bool $canTargetAllExtSections = true; //Front End: Allow this weapon to target any system on external sections of target ship.  Keep separate from above in case useful at a later point.
+		protected bool $canOnlyCalledShot = true;//Front End: To block it from targeting ships, only systems.		
 
 			 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 5;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }     
 	    
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ballistic weapon for Called Shots ONLY, with no Called Shot penalty. Can target any system, even one not facing the firing ship.";
             $this->data["Special"] .= "<br>On a hit it attaches to the target system and tries to damage it next turn by adding a critical effect. A system on another section takes extra turn(s) to reach.";
@@ -916,19 +913,19 @@ class LimpetBoreTorpedo extends Torpedo{
         }
         
 
-        public function setAmmo($firingMode, $amount){
+        public function setAmmo(int $firingMode, int $amount): void{
             $this->ammunition = $amount;
         }
         
         
-       public function fire($gamedata, $fireOrder){ //note ammo usage
+       public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ //note ammo usage
             parent::fire($gamedata, $fireOrder);
             $this->ammunition--;
             Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
         }
 
 
-	protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){ //really no matter what exactly was hit!
+	protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{ //really no matter what exactly was hit!
 		
 		if ($system->advancedArmor) {//no effect on Advanced Armor	
 			$fireOrder->pubnotes .= "<br> Limpet Bore cannot attach to advanced armor.";				
@@ -1033,15 +1030,15 @@ class LimpetBoreTorpedo extends Torpedo{
 	}//endof onDamagedSystem() 	
 		
 		
-    public function getDamage($fireOrder){ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
+    public function getDamage(?FireOrder $fireOrder): int{ //Damage is handled in criticalPhaseEffects() once Limpet Bore attaches.
             return 0;
     }
     
     
-    public function setMinDamage(){     $this->minDamage = 12;      } //However, keep these values for intercept calculations.
-    public function setMaxDamage(){     $this->maxDamage = 30;      }
+    public function setMinDamage(): void{     $this->minDamage = 12;      } //However, keep these values for intercept calculations.
+    public function setMaxDamage(): void{     $this->maxDamage = 30;      }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();    
             $strippedSystem->ammunition = $this->ammunition;
             $strippedSystem->overrideCallingRestrictions = $this->overrideCallingRestrictions;
@@ -1055,48 +1052,48 @@ class LimpetBoreTorpedo extends Torpedo{
 
 
 class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
-        public $name = "LimpetBoreTorpedoBase";
-        public $displayName = "Limpet Bore Torpedo";
+        public ?string $name = "LimpetBoreTorpedoBase";
+        public int|string|null $displayName = "Limpet Bore Torpedo";
  
-        public $range = 60;
-        public $distanceRange = 60;
-        public $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
+        public int|float $range = 60;
+        public int $distanceRange = 60;
+        public int $ammunition = 10; //limited number of shots.  Should be 15 with two reload phases every 5 shots, so we'll settle for just 10
         
-        public $loadingtime = 1; 
+        public int|float|null $loadingtime = 1; 
 	    		
 }//endof LimpetBoreBase
 
 
 	//Custom Updagrade Version of Packet Torpedo for Abraxas' campaign.
    	class FlexPacketTorpedo extends Torpedo{
-        public $name = "FlexPacketTorpedo";
-        public $displayName = "Flexible Packet Torpedo";
-        public $iconPath = "flexPacketTorpedo.png";
-        public $range = 50;  
-		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
+        public ?string $name = "FlexPacketTorpedo";
+        public int|string|null $displayName = "Flexible Packet Torpedo";
+        public ?string $iconPath = "flexPacketTorpedo.png";
+        public int|float $range = 50;  
+		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation
         
-        public $weaponClass = "Ballistic"; 
-        public $damageType = "Standard"; 
+        public string $weaponClass = "Ballistic"; 
+        public string $damageType = "Standard"; 
 
-		public $loadingtime = 1;
-		public $normalload = 2;        
-		public $hidetarget = true;
+		public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 2;        
+		public bool $hidetarget = true;
 		
-		public $firingMode = 1;	
-		public $firingModes = array(
+		public int|string|null $firingMode = 1;	
+		public array $firingModes = array(
 			1 => "Torpedo"
 		);		
         
-        public $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
-		public $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
+        public array $fireControl = array(-6, 3, 3); // fighters, <mediums, <capitals 
+		public int|float $rangePenalty = 0.5; //-1/2 hexes - BUT ONLY AFTER 10 HEXES
         
-        public $animation = "torpedo";
-        public $animationColor = array(130, 170, 255);
+        public string $animation = "torpedo";
+        public array $animationColor = array(130, 170, 255);
 
-		private $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
-        public $priority = 6; //heavy Standard
+		private bool $firedInRapidMode = false; //was this weapon fired in rapid mode (this turn)?
+        public int $priority = 6; //heavy Standard
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 9;
@@ -1107,7 +1104,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
             	
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		if (!isset($this->data["Special"])) {
 			$this->data["Special"] = '';
@@ -1120,14 +1117,14 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	}
         
 		
-	private function nullFireControl() {//Extra function needed to null Fire Control values across ALL ammo types in recalculateFireControl.
+	private function nullFireControl(): void {//Extra function needed to null Fire Control values across ALL ammo types in recalculateFireControl.
 			$this->fireControl = array(null,null,null);//I need this method if launched has NO ammo modes.
 			$this->fireControlArray = array();		
 	}		
 
 	
 	// This method generates additional non-standard information in the form of individual system notes
-	 public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+	 public function generateIndividualNotes(?TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 			$ship = $this->getUnit();
 			switch($gameData->phase){								
 				case 1: //Initial phase 
@@ -1146,7 +1143,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	} //endof function generateIndividualNotes
 	
 	//act on notes just loaded - to be redefined by systems as necessary
-	public function onIndividualNotesLoaded($gamedata){
+	public function onIndividualNotesLoaded(TacGamedata $gamedata): void{
 		foreach ($this->individualNotes as $currNote) 
 			if($currNote->turn == $gamedata->turn) if ($currNote->notevalue == 'R'){ //only current round matters!
 			$this->firedInRapidMode = true;			
@@ -1156,7 +1153,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 	} //endof function onIndividualNotesLoaded
 	
 	
-	public function doIndividualNotesTransfer(){
+	public function doIndividualNotesTransfer(): void{
 		//data received in variable individualNotesTransfer, further functions will look for variable firedInRapidMode
 		if(is_array($this->individualNotesTransfer)) foreach($this->individualNotesTransfer as $entry) {
 			if ($entry == 'R') $this->firedInRapidMode = true;
@@ -1166,7 +1163,7 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 		$this->individualNotesTransfer = array(); //empty, just in case
 	}			
 		
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 
 			if($this->firedInRapidMode){
 				$rangePenalty = 0;//base penalty
@@ -1179,15 +1176,15 @@ class LimpetBoreTorpedoBase extends LimpetBoreTorpedo{
 			}
 		}
 			
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();	
 		$strippedSystem->firedInRapidMode = $this->firedInRapidMode;			
 		return $strippedSystem;
 	}
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+10;    }
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 30;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+10;    }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 30;      }
     
     }//endof class FlexPacketTorpedo
     

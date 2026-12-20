@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* Replaces VorlonStrikeCruiser (2026-09-19), which is now hidden with variantOf = "NONE" but stays
    loadable for games already in progress. Identical hull; the only change is that each Lightning Gun is
    ONE VorlonLightningGunSplit system with two guns, instead of a Lightning Gun + Mirror Lightning Gun
@@ -6,7 +6,7 @@
    systems would renumber every later system in games already using the old hull. */
 class VorlonStrikeCruiserNew extends VorlonCapitalShip{
     //NOTE: Still in development
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
 		$this->pointCost = 2950;

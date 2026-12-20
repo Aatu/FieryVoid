@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*
 Shadow Omega as rendered by Marcin Sawicki - assuming it was a conversion of standard Omega using technology received from Shadows, and that SHadows didn't give their very best to the EA.
 My Shadow Omega got:
@@ -10,7 +10,7 @@ My Shadow Omega got:
 */
 class OmegaEpsilonDrakh  extends BaseShip{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 1500;

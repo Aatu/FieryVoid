@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Energy Draining Field exposure resolver — the Walkers of Sigma-957 drain.
  * WALKERS_OF_SIGMA_PLAN.md section 2.2 (Stage 4b).
@@ -74,7 +74,7 @@ class EdfExposure
        HkJamming::$alreadyResolved. */
     public static $resolvedTurn = -1;
 
-    public static function resolve($gamedata)
+    public static function resolve(TacGamedata $gamedata): void
     {
         if (self::$resolvedTurn === (int)$gamedata->turn) return;
         self::$resolvedTurn = (int)$gamedata->turn;
@@ -113,7 +113,7 @@ class EdfExposure
 
     /* ---------------------------------------------------------------- one unit ------- */
 
-    private static function drainUnit($unit, $gamedata, $source = null)
+    private static function drainUnit(BaseShip $unit, TacGamedata $gamedata, ?BaseShip $source = null): void
     {
         $turn   = (int)$gamedata->turn;
         $marker = self::markerSystem($unit);
@@ -232,7 +232,7 @@ class EdfExposure
      * statement about the TOTAL, so the roll is not repeated either. On the first turn of an
      * exposure they roll one die like everybody else.
      */
-    private static function accumulate($system, $phpclass, $turn, $carry, $enormous, $die)
+    private static function accumulate(?ShipSystem $system, string $phpclass, int $turn, bool $carry, bool $enormous, int $die): int|float
     {
         if (!$system) return 0;
 
@@ -280,7 +280,7 @@ class EdfExposure
     /* ⚠️ PUBLIC since the EM storm (EM_STORM_PLAN.md D14): its one-turn power loss can leave the same unsheddable
        deficit, so EMStorm calls this too, and the drain measured here is BOTH one-turn drains in force next turn - a
        field's and a storm's together are what the ship has to cover. */
-    public static function applyPowerBlackout($unit, $reactor, $gamedata)
+    public static function applyPowerBlackout(BaseShip $unit, ?ShipSystem $reactor, TacGamedata $gamedata): bool
     {
         if ($reactor->isDestroyed()) return false;
 
@@ -333,7 +333,7 @@ class EdfExposure
      * A STARBASE has one reactor per section and Reactor::addCritical blacks out only that
      * section, so the sweep is restricted to the section the drained reactor sits in.
      */
-    private static function getMaxAvailablePower($unit, $reactor, $gamedata)
+    private static function getMaxAvailablePower(BaseShip $unit, ?ShipSystem $reactor, TacGamedata $gamedata): int
     {
         $turn      = (int)$gamedata->turn;
         $fixed     = !empty($reactor->fixedPower);
@@ -368,7 +368,7 @@ class EdfExposure
        (gravitic.php, supportWeapons.php, torpedo.php): a weapon paired with a Kirishiac orbital
        draws power and cannot be powered down once the orbital is DEPLOYED. `linkedOrbital` is
        null on every standard mount, which is what keeps this free for the rest of the game. */
-    private static function isPowerLocked($system)
+    private static function isPowerLocked(ShipSystem $system): bool
     {
         /* Read off the ORBITAL, not the mount's `stowed`: a weapon's stowed IS its orbital's docked
            state, but a Kirishiac refit (an ELINT module) is never stowed and is still switchable
@@ -384,7 +384,7 @@ class EdfExposure
        ⚠️ It cannot be left to testCritical: that only runs on a craft DAMAGED this turn
        (criticals.php pass 1 gates on isDamagedOnTurn), so an untouched flight parked in a
        field would never roll at all. */
-    private static function rollDropouts($flight, $consecutive, $gamedata)
+    private static function rollDropouts(BaseShip $flight, int $consecutive, TacGamedata $gamedata): int
     {
         /* Unreachable today - a flight cannot be Enormous - but kept faithful: "limited to the
            first die and do not increase" leaves the BASE 2d10 standing and stops the escalation,
@@ -413,7 +413,7 @@ class EdfExposure
 
     /* The flight's own dropout modifier, taking the conditional per-faction variant into
        account exactly as Fighter::testCritical does (Torvalus and friends). */
-    private static function dropoutBonus($flight, $gamedata)
+    private static function dropoutBonus(BaseShip $flight, TacGamedata $gamedata): int
     {
         if (!method_exists($flight, 'getSpecialDropout')) return 0;
         if ($flight->getSpecialDropout()) return (int)$flight->getDropOutBonusSpecial($gamedata);
@@ -425,7 +425,7 @@ class EdfExposure
     /* Where a unit's exposure record lives: its CnC, or — for a flight, which has none — its
        sample fighter, which is already where getCommonIniModifiers reads a flight's
        initiative criticals from. */
-    private static function markerSystem($unit)
+    private static function markerSystem(BaseShip $unit): ?ShipSystem
     {
         if ($unit instanceof FighterFlight) {
             return $unit->getSampleFighter();
@@ -436,7 +436,7 @@ class EdfExposure
     /* ⚠️ A DIRECT SCAN, NOT hasCritical(). EdfExposed is a `oneturn` critical, so hasCritical()
        reports it only on turn+1 — asking it "is there one for THIS turn" always answers no,
        and the sweep would re-roll the whole drain on every reload of the same turn. */
-    private static function alreadyResolvedThisTurn($marker, $turn)
+    private static function alreadyResolvedThisTurn(ShipSystem $marker, int $turn): bool
     {
         foreach ($marker->criticals as $crit) {
             if ($crit->phpclass === "EdfExposed" && (int)$crit->turn === $turn) return true;
@@ -444,7 +444,7 @@ class EdfExposure
         return false;
     }
 
-    private static function addParamCrit($system, $unit, $phpclass, $amount, $gamedata)
+    private static function addParamCrit(?ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, TacGamedata $gamedata): void
     {
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $gamedata->turn, 0, false, (int)$amount);
         $crit->updated = true;
@@ -461,7 +461,7 @@ class EdfExposure
        same system HkJamming logs through.
        ⚠️ NOT the EnergyDrainingField itself: it is a ShipSystem, not a Weapon, and the client's
        log loop calls weapon.changeFiringMode() on whatever it resolves. */
-    private static function logHost($unit)
+    private static function logHost(?BaseShip $unit): ?ShipSystem
     {
         $ram = $unit->getSystemByName("RammingAttack");
         if ($ram) return $ram;
@@ -471,7 +471,7 @@ class EdfExposure
 
     /* $die is explicit because the EW drain rolls d6 while the other three roll d10 -
        defaulting it would make the one exception the easy thing to forget. */
-    private static function roll($dice, $die = self::DIE)
+    private static function roll(int $dice, $die = self::DIE): int|float
     {
         $total = 0;
         for ($i = 0; $i < $dice; $i++) $total += Dice::d($die);
@@ -510,7 +510,7 @@ class EdfExposure
        HkJamming passes its real d20 there and so has always printed; this resolver's rolls are all
        spent on the criticals, so it passes a 1 purely as the "this order resolved" marker.
        Nothing else reads it: the log prints pubnotes, and shots/shotshit stay 0. */
-    private static function logResult($unit, $gamedata, $consecutive, $thrust, $power, $ini, $ew, $dropouts, $blackout = false, $source = null)
+    private static function logResult(BaseShip $unit, TacGamedata $gamedata, int $consecutive, int|float $thrust, int|float $power, int|float $ini, int|float $ew, int $dropouts, bool $blackout = false, ?BaseShip $source = null): void
     {
         //The row hangs off the SHOOTER's weapon: the client resolves fire.weaponid on the
         //shooter (combatLog/getAllFireOrdersLog), so a weapon on the victim would never resolve.

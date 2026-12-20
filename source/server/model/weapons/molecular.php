@@ -1,47 +1,47 @@
-<?php
+<?php declare(strict_types=1);
 // Added by Jasper
 
     class Molecular extends Weapon{
-        public $damageType = "Standard"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Molecular"; 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
     }
 
     class FusionCannon extends Molecular{
-        public $name = "fusionCannon";
-        public $displayName = "Fusion Cannon";
-        public $animation = "bolt";
-        public $animationColor =  array(175, 225, 175);
+        public ?string $name = "fusionCannon";
+        public int|string|null $displayName = "Fusion Cannon";
+        public string $animation = "bolt";
+        public array $animationColor =  array(175, 225, 175);
 
-        public $intercept = 2;
-        public $priority = 6; //that's heavy hitting power
-
-
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int $priority = 6; //that's heavy hitting power
 
 
-        public $rangePenalty = 1;
-        public $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
+        public int|float|null $loadingtime = 1;
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(4, 3, 3); // fighters, <mediums, <capitals
+
+
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+9;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 19 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+9;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 19 ;      }
         
     }
 
 
     class HeavyFusionCannon extends FusionCannon{
-        public $name = "heavyFusionCannon";
-        public $displayName = "Heavy Fusion Cannon";
+        public ?string $name = "heavyFusionCannon";
+        public int|string|null $displayName = "Heavy Fusion Cannon";
 	    
 	    /*
         public $animation = "beam";
@@ -50,25 +50,25 @@
         public $animationWidth = 9;
         public $trailLength = 25;
 */
-        public $loadingtime = 2;
-        public $intercept = 1;
-        public $priority = 6;
+        public int|float|null $loadingtime = 2;
+        public int|float $intercept = 1;
+        public int $priority = 6;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+14;   }
-        public function setMinDamage(){     $this->minDamage = 16 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 34 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+14;   }
+        public function setMinDamage(): void{     $this->minDamage = 16 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 34 ;      }
     }
 
 
 
     class LightFusionCannon extends LinkedWeapon{
-        public $name = "lightfusionCannon";
-        public $displayName = "Light Fusion Cannon";
-        public $animation = "bolt";
-	public $animationColor = array(175, 225, 175);//changing to the same as Fusion Cannon
+        public ?string $name = "lightfusionCannon";
+        public int|string|null $displayName = "Light Fusion Cannon";
+        public string $animation = "bolt";
+	public array $animationColor = array(175, 225, 175);//changing to the same as Fusion Cannon
 	    /*
         public $animationColor = array(30, 170, 255);
         public $trailColor = array(30, 170, 255);
@@ -77,18 +77,18 @@
         public $animationWidth = 2;
         public $trailLength = 10;
 */
-        public $intercept = 0;
-        public $loadingtime = 1;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 1;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
-        public $priority = 3;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
+        public int $priority = 3;
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Molecular"; 
 
-        function __construct($startArc, $endArc, $damagebonus, $shots){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $shots){
             $this->damagebonus = $damagebonus;
             $this->shots = $shots;
             $this->defaultShots = $shots;
@@ -103,13 +103,13 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
-        public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-        public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
     }
 
@@ -117,10 +117,10 @@
     // mhhh... extended from Raking as that involves less code duplication
     class MolecularDisruptor extends Raking
     {
-        public $name = "molecularDisruptor";
-        public $displayName = "Molecular Disruptor";
-        public $animation = "laser"; //it's Raking weapon after all
-        public $animationColor = array(30, 170, 255);
+        public ?string $name = "molecularDisruptor";
+        public int|string|null $displayName = "Molecular Disruptor";
+        public string $animation = "laser"; //it's Raking weapon after all
+        public array $animationColor = array(30, 170, 255);
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationExplosionScale = 0.35;
@@ -128,35 +128,35 @@
         public $animationWidth = 10;
         public $trailLength = 25;
 	*/
-        public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public int $priority = 7;
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
 
-        public $rangePenalty = 1;
+        public int|float $rangePenalty = 1;
 
-        public $fireControlArray = array( 1=>array(-4, 2, 4), 2=>array(null, -2, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
+        public array $fireControlArray = array( 1=>array(-4, 2, 4), 2=>array(null, -2, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
         //public $fireControl = $this->fireControlArray[1];  // fighters, <mediums, <capitals
         //private $damagebonus = 30;
 
-        public $damageType = "Raking"; 
-        public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public array $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
+        public string $weaponClass = "Molecular"; 
                         
-        private $alreadyReduced = false;
+        private bool $alreadyReduced = false;
         
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -166,7 +166,7 @@
             $this->data["Special"] .= "Reduces armor of facing structure.";
         }
 
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return; //advanced armor prevents effect 
             if(!$this->alreadyReduced){ 
@@ -184,19 +184,19 @@
             }
         }       
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2) + 30;   }
-        public function setMinDamage(){     $this->minDamage = 2+30;      }
-        public function setMaxDamage(){     $this->maxDamage = 20+30;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2) + 30;   }
+        public function setMinDamage(): void{     $this->minDamage = 2+30;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 20+30;      }
     } //endof class MolecularDisruptor
 
 
 
 class SuperHeavyMolecularDisruptor extends Raking
     {
-        public $name = "superHeavyMolecularDisruptor";
-        public $displayName = "Super Heavy Molecular Disruptor";
-        public $animation = "laser"; //it's Raking weapon after all
-        public $animationColor = array(30, 170, 255);
+        public ?string $name = "superHeavyMolecularDisruptor";
+        public int|string|null $displayName = "Super Heavy Molecular Disruptor";
+        public string $animation = "laser"; //it's Raking weapon after all
+        public array $animationColor = array(30, 170, 255);
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationExplosionScale = 0.35;
@@ -204,33 +204,33 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth = 10;
         public $trailLength = 25;
 	*/
-        public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public int $priority = 7;
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 6;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
 
-        public $rangePenalty = 0.5;
+        public int|float $rangePenalty = 0.5;
 
-        public $fireControlArray = array( 1=>array(null, 1, 3), 2=>array(null, -3, -1) ); //Raking and Piercing mode, respectively - Piercing adds -4!
+        public array $fireControlArray = array( 1=>array(null, 1, 3), 2=>array(null, -3, -1) ); //Raking and Piercing mode, respectively - Piercing adds -4!
 
-        public $damageType = "Raking"; 
-        public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public array $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
+        public string $weaponClass = "Molecular"; 
                         
-        private $alreadyReduced = false;
+        private bool $alreadyReduced = false;
         
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -240,7 +240,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] .= "Reduces armor of facing structure by 2 points.";
         }
 
-		protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
 		    parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 		    
 		    if ($system->advancedArmor) return; // advanced armor prevents effect
@@ -267,17 +267,17 @@ class SuperHeavyMolecularDisruptor extends Raking
 		    }
 		}    
 
-        public function getDamage($fireOrder){        return Dice::d(10, 4) + 32;   }
-        public function setMinDamage(){     $this->minDamage = 4+32;      }
-        public function setMaxDamage(){     $this->maxDamage = 40+32;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4) + 32;   }
+        public function setMinDamage(): void{     $this->minDamage = 4+32;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 40+32;      }
 	} //endof class SuperHeavyMolecularDisruptor
 
 
    class MolecularPenetrator extends Raking{
-        public $name = "molecularPenetrator";
-        public $displayName = "Molecular Penetrator";
-        public $animation = "laser";
-        public $animationColor = array(100, 100, 255);
+        public ?string $name = "molecularPenetrator";
+        public int|string|null $displayName = "Molecular Penetrator";
+        public string $animation = "laser";
+        public array $animationColor = array(100, 100, 255);
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationWidth = 4.5;
@@ -285,30 +285,30 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationExplosionScale = 0.35;
 	*/
 	    
-        public $priority = 7;
-        public $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
+        public int $priority = 7;
+        public array $priorityArray = array(1=>7, 2=>2); //Piercing shots go early, to do damage while sections aren't detroyed yet!
 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
 
-        public $rangePenalty = 0.33;
+        public int|float $rangePenalty = 0.33;
 
-        public $fireControlArray = array( 1=>array(null, 1, 4), 2=>array(null, -3, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
+        public array $fireControlArray = array( 1=>array(null, 1, 4), 2=>array(null, -3, 0) ); //Raking and Piercing mode, respectively - Piercing adds -4!
 
-        public $damageType = "Raking"; 
-        public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public array $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
+        public string $weaponClass = "Molecular"; 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -318,18 +318,18 @@ class SuperHeavyMolecularDisruptor extends Raking
             $this->data["Special"] .= "Can fire in Raking or Piercing modes.";
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 4)+15;   }
-        public function setMinDamage(){     $this->minDamage = 4+15;      }
-        public function setMaxDamage(){     $this->maxDamage = 40+15;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+15;   }
+        public function setMinDamage(): void{     $this->minDamage = 4+15;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 40+15;      }
     }//endof class MolecularPenetrator
 
 
 
     class DestabilizerBeam extends Molecular{
-        public $name = "destabilizerBeam";
-        public $displayName = "Destabilizer Beam";
-        public $animation = "laser";
-        public $animationColor = array(100, 100, 255);
+        public ?string $name = "destabilizerBeam";
+        public int|string|null $displayName = "Destabilizer Beam";
+        public string $animation = "laser";
+        public array $animationColor = array(100, 100, 255);
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationWidth = 4.5;
@@ -337,37 +337,37 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationExplosionScale = 0.35;
 	*/
 	    
-        public $priority = 2; 
-        public $intercept = 0;
-        public $loadingtime = 4;
+        public int $priority = 2; 
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 4;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Piercing"
         );
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(-5, 1, 6); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(-5, 1, 6); // fighters, <mediums, <capitals
         
-        public $damageType = "Piercing"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Piercing"; 
+        public string $weaponClass = "Molecular"; 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 6)+30;   }
-        public function setMinDamage(){     $this->minDamage = 6+30;      }
-        public function setMaxDamage(){     $this->maxDamage = 60+30;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 6)+30;   }
+        public function setMinDamage(): void{     $this->minDamage = 6+30;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 60+30;      }
     }
 
 
 
     class MolecularFlayer extends Molecular{
-        public $name = "molecularFlayer";
-        public $displayName = "Molecular Flayer";
-        public $animation = "trail";
-        public $animationColor = array(0, 200, 200);
-        public $animationExplosionScale = 0.7; //needed, as weapon does no damage
+        public ?string $name = "molecularFlayer";
+        public int|string|null $displayName = "Molecular Flayer";
+        public string $animation = "trail";
+        public array $animationColor = array(0, 200, 200);
+        public int|float $animationExplosionScale = 0.7; //needed, as weapon does no damage
 	    /*
         public $trailColor = array(0, 200, 200);
         public $animationExplosionScale = 0.50;
@@ -375,37 +375,37 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth = 6;
         public $trailLength = 15;
 	*/
-        public $priority = 1;
+        public int $priority = 1;
 
-        public $intercept = 0;
-        public $loadingtime = 1;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 1;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Flaying"
         );
 	    
-        public $damageType = "Standard"; //simplest
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Standard"; //simplest
+        public string $weaponClass = "Molecular"; 
         
-        public $rangePenalty = 0.33;
-        public $fireControl = array(null, 0, 4); // fighters, <mediums, <capitals
-        private $alreadyFlayed = false; //to avoid doing this multiple times
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(null, 0, 4); // fighters, <mediums, <capitals
+        private bool $alreadyFlayed = false; //to avoid doing this multiple times
 
 	    
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             $this->data["Special"] = "Reduces armor of facing section (structure and all systems).";
             parent::setSystemDataWindow($turn);
         }
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return 0;   }
-        public function setMinDamage(){     $this->minDamage = 0;      }
-        public function setMaxDamage(){     $this->maxDamage = 0;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 0;   }
+        public function setMinDamage(): void{     $this->minDamage = 0;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 0;      }
 
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             //$location is guaranteed to be filled in this case!     
             if($this->alreadyFlayed) return;
             $this->alreadyFlayed = true; //avoid doing that multiple times
@@ -424,40 +424,40 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class FusionAgitator extends Raking{
-        public $name = "fusionAgitator";
-        public $displayName = "Fusion Agitator";
-        public $animation = "laser";
-        public $animationColor = array(0, 200, 200);
-        public $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
+        public ?string $name = "fusionAgitator";
+        public int|string|null $displayName = "Fusion Agitator";
+        public string $animation = "laser";
+        public array $animationColor = array(0, 200, 200);
+        public int|float $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationWidth = 2;
         public $animationWidth2 = 0.3;
         public $animationExplosionScale = 0.15;
 */
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
         public $addedDice;
-        public $priority = 8; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
+        public int $priority = 8; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 4;
-        public $maxBoostLevel = 4;
+        public ?int $maxBoostLevel = 4;
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking"
         );
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(null, 4, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(null, 4, 4); // fighters, <mediums, <capitals
         //private $damagebonus = 10;
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
 
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             $boost = $this->getExtraDicebyBoostlevel($turn);            
             parent::setSystemDataWindow($turn);
             if (!isset($this->data["Special"])) {
@@ -472,7 +472,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 
-        private function getExtraDicebyBoostlevel($turn){
+        private function getExtraDicebyBoostlevel(int|float|string|null $turn): int{
             $add = 0;
             switch($this->getBoostLevel($turn)){
                 case 1:
@@ -494,7 +494,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 
-         private function getBoostLevel($turn){
+         private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                 if ($i->turn != $turn){
@@ -507,20 +507,20 @@ class SuperHeavyMolecularDisruptor extends Raking
             return $boostLevel;
         }
  
-        public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos=null){ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour - 1;
             $armour = max(0,$armour);
             return $armour;
         }
                         
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getExtraDicebyBoostlevel($fireOrder->turn);
             $dmg = Dice::d(10, (5 + $add)) +10;
             return $dmg;
         }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -530,13 +530,13 @@ class SuperHeavyMolecularDisruptor extends Raking
             return $avg;
         }
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->minDamage = 5 + ($boost * 1) + 10;
         }   
 
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->maxDamage = 50 + ($boost * 10) + 10;
@@ -544,104 +544,104 @@ class SuperHeavyMolecularDisruptor extends Raking
    }
  
  	class EarlyFusionAgitator extends Raking{
- 		public $name = "earlyFusionAgitator";
-        public $displayName = "Early Fusion Agitator";
-        public $animation = "laser";        
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
-        public $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
+ 		public ?string $name = "earlyFusionAgitator";
+        public int|string|null $displayName = "Early Fusion Agitator";
+        public string $animation = "laser";        
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
+        public int $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking"
         );
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(null, 2, 4); // fighters, <mediums, <capitals
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
 
-        public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos=null){ //standard part of armor - reduce by 1!
+        public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{ //standard part of armor - reduce by 1!
             $armour = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
             $armour = $armour - 1;
             $armour = max(0,$armour);
             return $armour;
         }
                                 
-        public function getDamage($fireOrder){        return Dice::d(10, 4)+10;   }
-        public function setMinDamage(){   return  $this->minDamage = 14 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 50 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+10;   }
+        public function setMinDamage(): int{   return  $this->minDamage = 14 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 50 ;      }
          
    }//endof class EarlyFusionAgitator
 
   class FusionCutter extends Raking{ //Even earlier version of Fusion Agitator used by Yolu on OSATs
-        public $name = "fusionCutter";
-        public $displayName = "Fusion Cutter";
-        public $animation = "laser";
-        public $animationColor = array(0, 200, 200);
-        public $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
+        public ?string $name = "fusionCutter";
+        public int|string|null $displayName = "Fusion Cutter";
+        public string $animation = "laser";
+        public array $animationColor = array(0, 200, 200);
+        public int|float $animationExplosionScale = 0.35; //make it thin, despite high damage potential!
 	    /*
         public $trailColor = array(30, 170, 255);
         public $animationWidth = 2;
         public $animationWidth2 = 0.3;
         public $animationExplosionScale = 0.15;
 */
-        public $intercept = 0;
-        public $loadingtime = 3;
-        public $raking = 6;
-        public $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
+        public int|float $intercept = 0;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 6;
+        public int $priority = 7; //damage dealing mode means it's not very effective as stripping systems, and should be fired late despite high damage potential
 
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking"
         );
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(null, 2, 3); // fighters, <mediums, <capitals
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
                         
-        public function getDamage($fireOrder){        return Dice::d(10, 4)+8;   }
-        public function setMinDamage(){   return  $this->minDamage = 12 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 48 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 4)+8;   }
+        public function setMinDamage(): int{   return  $this->minDamage = 12 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 48 ;      }
          
    }//endof	class FusionCutter
 	      
         //Yolu heavy fighter weapon
     class LightMolecularDisruptor extends Raking{
-        public $name = "molecularDisruptor";
-        public $displayName = "Light Molecular Disruptor";
-        public $animation = "laser";
-        public $animationColor = array(30, 170, 255);
+        public ?string $name = "molecularDisruptor";
+        public int|string|null $displayName = "Light Molecular Disruptor";
+        public string $animation = "laser";
+        public array $animationColor = array(30, 170, 255);
 	    /*
         public $animationExplosionScale = 0.20;
         public $projectilespeed = 10;
         public $animationWidth = 5;
         public $trailLength = 12;
         */
-        public $loadingtime = 3;
-        public $raking = 10;
-        public $exclusive = true;
-        public $priority = 8;//fighter Raking weapon
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
+        public bool $exclusive = true;
+        public int $priority = 8;//fighter Raking weapon
         
-        public $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
-        private $alreadyReduced = false;
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
+        private bool $alreadyReduced = false;
         
-        function __construct($startArc, $endArc, $damagebonus){
+        function __construct(int $startArc, int $endArc, int $damagebonus){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){      
+        public function setSystemDataWindow(int|float|null $turn): void{      
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 fighters hit';
         }
 
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return;
             if(!$this->alreadyReduced){ 
@@ -650,7 +650,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 					$sectionFacing = $target->getHitSection($shooter, $fireOrder->turn);
 					$struct = $target->getStructureSystem($sectionFacing); 
                     //$struct = $target->getStructureSystem($location);
-                    if ($struct->advancedArmor) return;
+                    if (!$struct || $struct->advancedArmor) return; //a fighter flight has no Structure to reduce
                     if(!$struct->isDestroyed($fireOrder->turn-1)){ //last turn Structure was still there...
                         $crit = new ArmorReduced(-1, $target->id, $struct->id, "ArmorReduced", $gamedata->turn);
                         $crit->updated = true;
@@ -661,43 +661,43 @@ class SuperHeavyMolecularDisruptor extends Raking
             }
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+15;   }
-        public function setMinDamage(){   return  $this->minDamage = 17 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 35 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 35 ;      }
     }
 
         //Yolu heavy fighter weapon
     class LightMolecularDisruptorShip extends Raking{
-        public $name = "molecularDisruptor";
-        public $displayName = "Light Molecular Disruptor";
-        public $animation = "laser";
-        public $animationColor = array(30, 170, 255);
+        public ?string $name = "molecularDisruptor";
+        public int|string|null $displayName = "Light Molecular Disruptor";
+        public string $animation = "laser";
+        public array $animationColor = array(30, 170, 255);
 	    /*
         public $animationExplosionScale = 0.20;
         public $projectilespeed = 10;
         public $animationWidth = 5;
         public $trailLength = 12;
         */
-        public $loadingtime = 3;
-        public $raking = 10;
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
   //      public $exclusive = true;
-        public $priority = 8;//fighter Raking weapon
+        public int $priority = 8;//fighter Raking weapon
         
-        public $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(-4, 0, 3); // fighters, <mediums, <capitals 
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
-        private $alreadyReduced = false;
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
+        private bool $alreadyReduced = false;
         
 
         
-        public function setSystemDataWindow($turn){      
+        public function setSystemDataWindow(int|float|null $turn): void{      
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = 'Reduces armor on facing Structure if at least 3 shots hit';
         }
 
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
 			if ($system->advancedArmor) return;
             if(!$this->alreadyReduced){ 
@@ -717,9 +717,9 @@ class SuperHeavyMolecularDisruptor extends Raking
             }
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+15;   }
-        public function setMinDamage(){   return  $this->minDamage = 17 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 35 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 35 ;      }
     }//end of LightMolecularDisruptorShip
 
 
@@ -729,7 +729,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         /* checks if armor reduction should occur (returns true if so)
             increases internal counters needed to do so
         */
-        public static function checkArmorReduction($target, $shooter){ 
+        public static function checkArmorReduction(?BaseShip $target, ?BaseShip $shooter): bool{ 
             $currentTurn = TacGamedata::$currentTurn;
 
             // Always clean-up first.
@@ -762,11 +762,11 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*fighter-sized Polarity Cannon - primary weapon of Shadow fighters*/
     class FtrPolarityCannon extends LinkedWeapon{
-        public $name = "FtrPolarityCannon";
-		public $iconPath = "ftrPolarityCannon.png";
-        public $displayName = "Polarity Cannon";
-        public $animation = "trail";
-        public $animationColor = array(45, 180, 255);
+        public ?string $name = "FtrPolarityCannon";
+		public ?string $iconPath = "ftrPolarityCannon.png";
+        public int|string|null $displayName = "Polarity Cannon";
+        public string $animation = "trail";
+        public array $animationColor = array(45, 180, 255);
 	    /*
         public $trailColor = array(45, 180, 255);
         public $animationExplosionScale = 0.15;
@@ -774,21 +774,21 @@ class SuperHeavyMolecularDisruptor extends Raking
         public $animationWidth = 2;
         public $trailLength = 10;
 	*/
-		public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
-        public $loadingtime = 1;
-		public $normalload = 2; //full power (one more shot) needs longer charge
-		public $guns = 2;//3 after a turn of charging
+        public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
+        public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 2; //full power (one more shot) needs longer charge
+		public int|float $guns = 2;//3 after a turn of charging
 
-        public $rangePenalty = 2; //-2/hex
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        public $priority = 5; //2d6+2 qualifies as "large" fighter weapon, I think! 
+        public int|float $rangePenalty = 2; //-2/hex
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        public int $priority = 5; //2d6+2 qualifies as "large" fighter weapon, I think! 
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Molecular"; 
 
-        function __construct($startArc, $endArc, $shots=1){
+        function __construct(int $startArc, int $endArc, int $shots=1){
             $this->shots = $shots;
             $this->defaultShots = $shots;
             //$this->intercept = $shots;
@@ -799,7 +799,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             switch($this->turnsloaded){
                 case 2:
                     $this->guns = 3;
@@ -815,11 +815,11 @@ class SuperHeavyMolecularDisruptor extends Raking
 			$this->data["Special"] .= "<br>REMINDER: as an Accelerator weapon, it will not be used for interception unless specifically ordered to do so!"; 
         }
 
-        public function getDamage($fireOrder){        return Dice::d(6,2)+2;   }
-        public function setMinDamage(){     $this->minDamage = 4 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6,2)+2;   }
+        public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;		
 			$strippedSystem->guns = $this->guns;		
@@ -832,36 +832,36 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Light variety.*/
     class MolecularSlicerBeamL extends Raking{
-		public $name = "MolecularSlicerBeamL";
-        public $displayName = "Light Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamL.png";
+		public ?string $name = "MolecularSlicerBeamL";
+        public int|string|null $displayName = "Light Slicer Beam";
+		public ?string $iconPath = "MolecularSlicerBeamL.png";
 		
-        public $animation = "laser";
-        public $animationColor = array(213, 0, 255); //thick, purple beam
-    	public $animationExplosionScale = 0.2; //Manually set, as high-strength of Slicer makes split shots a little too large.
+        public string $animation = "laser";
+        public array $animationColor = array(213, 0, 255); //thick, purple beam
+    	public int|float $animationExplosionScale = 0.2; //Manually set, as high-strength of Slicer makes split shots a little too large.
 
-		public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
-		public $firingModes = array(1 =>'Sweeping');
-        public $loadingtime = 1;
-		public $normalload = 3;
+		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+		public array $firingModes = array(1 =>'Sweeping');
+        public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 3;
 		
-        public $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
-		public $priority = 7;//heavy Raking weapon - with armor-ignoring 
-		public $uninterceptable = true;
-        public $intercept = 0; //Light Slicer can't actually intercept.
-		public $raking = 10;
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 	
+        public int|float $rangePenalty = 0.33;//-1/3 hexes
+        public array $fireControl = array(2, 4, 6); // fighters, <=mediums, <=capitals 
+		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
+		public bool $uninterceptable = true;
+        public int|float $intercept = 0; //Light Slicer can't actually intercept.
+		public int $raking = 10;
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 	
         
         //New variables to allow sweeping split shots.
-        public $maxVariableShots = 8; //Default value, will be amended in front end anyway.
-		public $canSplitShots = true; //Allows Firing Mode 1 to split shots.
-		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End               	
+        public int $maxVariableShots = 8; //Default value, will be amended in front end anyway.
+		public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
+		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End               	
 
 		//Slicers are usually THE weapons of Shadow ships - hence higher repair priority
-		public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
-        protected $overrideCallingRestrictions = true;
+		public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+        protected bool $overrideCallingRestrictions = true;
 
         /* --- Slicer damage allocation -------------------------------------------------
          * A Slicer's volley is TWO pools, both fixed by charge time (and, for the Heavy,
@@ -887,23 +887,23 @@ class SuperHeavyMolecularDisruptor extends Raking
          * its own storage for a private property, so the two had to be kept in lockstep or
          * one would silently read an empty array.)
          */
-        protected $damageDice = array();            //fire order id => d10s allocated to it
-        protected $setDamage = array();             //fire order id => flat set damage allocated to it
-        protected $maxDiceArray = array(1 => 4, 2 => 6, 3 => 8);
-        protected $setDamageArray = array(1 => 4, 2 => 6, 3 => 8);
-        protected $setDamageBlock = 6;              //points of set damage that buy one self-intercept
-        protected $spareInterceptCapacity = 0;      //unused dice + unused whole blocks of set damage
-        protected $legacyDamageSplit = false;       //true when no order carried a set-damage payload
-        protected $uniqueIntercepts = array();
+        protected int|array $damageDice = array();            //fire order id => d10s allocated to it
+        protected array $setDamage = array();             //fire order id => flat set damage allocated to it
+        protected array $maxDiceArray = array(1 => 4, 2 => 6, 3 => 8);
+        protected array $setDamageArray = array(1 => 4, 2 => 6, 3 => 8);
+        protected int $setDamageBlock = 6;              //points of set damage that buy one self-intercept
+        protected int|float $spareInterceptCapacity = 0;      //unused dice + unused whole blocks of set damage
+        protected bool $legacyDamageSplit = false;       //true when no order carried a set-damage payload
+        protected array $uniqueIntercepts = array();
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 10;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor.";
 			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
@@ -916,7 +916,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 		/*Slicers ignore armor, except against hardened advanced armor*/
-		public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos=null){
+		public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos=null): int|float{
 		$tempArmor = parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 			if ($system->hardAdvancedArmor) {
 				return $tempArmor / 2;
@@ -930,15 +930,15 @@ class SuperHeavyMolecularDisruptor extends Raking
          * $fireOrder is used for the mode where one is available - prepareFiring only calls
          * changeFiringMode AFTER beforeFiringOrderResolution, so $this->firingMode is not
          * yet trustworthy at that point. */
-        protected function getEffectiveTurnsLoaded($fireOrder = null){
+        protected function getEffectiveTurnsLoaded(?FireOrder $fireOrder = null): int{
             return min(3, max(1, $this->turnsloaded));
         }
 
-        protected function getMaxDice($fireOrder = null){
+        protected function getMaxDice(?FireOrder $fireOrder = null): int{
             return $this->maxDiceArray[$this->getEffectiveTurnsLoaded($fireOrder)];
         }
 
-        protected function getMaxSetDamage($fireOrder = null){
+        protected function getMaxSetDamage(?FireOrder $fireOrder = null): int{
             return $this->setDamageArray[$this->getEffectiveTurnsLoaded($fireOrder)];
         }
 
@@ -956,14 +956,14 @@ class SuperHeavyMolecularDisruptor extends Raking
          *    auditable, and re-parsing it on a reload yields the same answer. The combat log
          *    never shows it either way: getAllFireOrdersForLogPrint filters on rolled !== 0
          *    and self-intercept orders always have rolled = 0. */
-        protected function parseAllocation($order){
+        protected function parseAllocation(FireOrder $order): ?array{
             if (empty($order->notes)) return null;
             if (!preg_match('/MSB\|d:(\d+)\|s:(\d+)/', $order->notes, $matches)) return null;
             $order->notes = trim(str_replace($matches[0], '', $order->notes));
             return array('dice' => (int)$matches[1], 'set' => (int)$matches[2]);
         }
 
-        public function beforeFiringOrderResolution($gamedata){
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
             $this->damageDice = array();
             $this->setDamage = array();
             $this->guns = 0;
@@ -1049,7 +1049,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             if ($anythingDeclared) $this->guns += $this->spareInterceptCapacity;
         }
 
-		public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder) {
+		public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder): void {
             //If called shot on fighter, 0 called shot mod since Slicers can freely select which fighter to hit.		    
             $target = $gamedata->getShipById($fireOrder->targetid);        
             if($fireOrder->calledid !== -1 && $target instanceof FighterFlight) $this->calledShotMod = 0; 		    
@@ -1074,7 +1074,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             
 		}  
 
-    public function getInterceptionMod($gamedata, $intercepted){
+    public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float{
         //Slicers can freely combine their self-intercepts into a single strong intercept or multiple small ones.
         //Therefore, two self-intercepts at -10 would always be -20 e.g. no degradation.
         //How many separate shots may be engaged is set by the self-intercept orders the
@@ -1103,7 +1103,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     }//endof  getInterceptionMod
 
-	public function getDamage($fireOrder) {
+	public function getDamage(?FireOrder $fireOrder): int|float {
         //Both numbers were parsed, clamped and stashed by beforeFiringOrderResolution.
         $damDice = isset($this->damageDice[$fireOrder->id]) ? $this->damageDice[$fireOrder->id] : 0;
 
@@ -1189,7 +1189,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		}
 */                    
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->minDamage = 8 ;
@@ -1204,7 +1204,7 @@ class SuperHeavyMolecularDisruptor extends Raking
  
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->maxDamage = 44 ;
@@ -1219,7 +1219,7 @@ class SuperHeavyMolecularDisruptor extends Raking
   
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -1235,37 +1235,37 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 	/*Molecular Slicer Beam - primary weapon of large Shadow ships. Regular variety.*/
     class MolecularSlicerBeamM extends MolecularSlicerBeamL{
-		public $name = "MolecularSlicerBeamM";
-        public $displayName = "Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamM.png";		   
-    	public $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
-		public $firingModes = array(1 =>'Sweeping');		
-        public $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(4, 6, 8); // fighters, <=mediums, <=capitals 
-		public $priority = 7;//heavy Raking weapon - with armor-ignoring 
+		public ?string $name = "MolecularSlicerBeamM";
+        public int|string|null $displayName = "Slicer Beam";
+		public ?string $iconPath = "MolecularSlicerBeamM.png";		   
+    	public int|float $animationExplosionScale = 0.25; //Manually set, as high-strength of Slicer makes split shots a little too large.
+		public array $firingModes = array(1 =>'Sweeping');		
+        public int|float $rangePenalty = 0.33;//-1/3 hexes
+        public array $fireControl = array(4, 6, 8); // fighters, <=mediums, <=capitals 
+		public int $priority = 7;//heavy Raking weapon - with armor-ignoring 
 
-		public $raking = 15;
-        public $intercept = 2;        
-        public $damageType = "Raking"; 
-        public $weaponClass = "Molecular"; 
+		public int $raking = 15;
+        public int|float $intercept = 2;        
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Molecular"; 
 
         //New variables to allow sweeping split shots.
-        public $maxVariableShots = 16; //Default value, will be amended in front end anyway.
-		public $canSplitShots = true; //Allows Firing Mode 1 to split shots.
-        public $canSplitShotsArray = array(1=>true);
-		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
+        public int $maxVariableShots = 16; //Default value, will be amended in front end anyway.
+		public bool $canSplitShots = true; //Allows Firing Mode 1 to split shots.
+        public array $canSplitShotsArray = array(1=>true);
+		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
         //Only the pool tables differ from the Light Slicer - the allocation, clamping and
         //self-interception logic all live on MolecularSlicerBeamL.
-        protected $maxDiceArray = array(1 => 8, 2 => 12, 3 => 16);
-        protected $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
+        protected array $maxDiceArray = array(1 => 8, 2 => 12, 3 => 16);
+        protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 15;
             if ( $powerReq == 0 ) $powerReq = 12;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
 			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
@@ -1277,7 +1277,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->minDamage = 8+12 ;
@@ -1291,7 +1291,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             }   
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->maxDamage = 80+12 ;
@@ -1309,39 +1309,39 @@ class SuperHeavyMolecularDisruptor extends Raking
 
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL{
-		public $name = "MolecularSlicerBeamH";
-        public $displayName = "Heavy Slicer Beam";
-		public $iconPath = "MolecularSlicerBeamH.png";		   
-    	public $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
-        public $firingModes = array(1=>'Piercing', 2 =>'Raking');        
-	    public $modeLetters = 1;	
-        public $rangePenalty = 0.33;//-1/3 hexes
-        public $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
-        public $fireControlArray = array(1=>array(0,2,4), 2=>array(4, 6, 8));
-		public $priority = 2;//primary mode being Piercing! otherwise heavy Raking weapon - with armor-ignoring 
-		public $priorityArray = array(1=>2, 2=>3);        
+		public ?string $name = "MolecularSlicerBeamH";
+        public int|string|null $displayName = "Heavy Slicer Beam";
+		public ?string $iconPath = "MolecularSlicerBeamH.png";		   
+    	public int|float $animationExplosionScale = 0.3; //Manually set, as high-strength of Slicer makes split shots a little too large.		
+        public array $firingModes = array(1=>'Piercing', 2 =>'Raking');        
+	    public int $modeLetters = 1;	
+        public int|float $rangePenalty = 0.33;//-1/3 hexes
+        public array $fireControl = array(0, 2, 4); // fighters, <=mediums, <=capitals 
+        public array $fireControlArray = array(1=>array(0,2,4), 2=>array(4, 6, 8));
+		public int $priority = 2;//primary mode being Piercing! otherwise heavy Raking weapon - with armor-ignoring 
+		public array $priorityArray = array(1=>2, 2=>3);        
 
-		public $raking = 15;
-        public $intercept = 2;
-        public $damageType = "Piercing"; 
-        public $weaponClass = "Molecular"; 
-        public $startArcArray = array(); 
-        public $endArcArray = array();        
-        public $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
+		public int $raking = 15;
+        public int|float $intercept = 2;
+        public string $damageType = "Piercing"; 
+        public string $weaponClass = "Molecular"; 
+        public array $startArcArray = array(); 
+        public array $endArcArray = array();        
+        public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
         
         //New variables to allow sweeping split shots.
-        public $maxVariableShots = 24; //Default value, will be amended in front end anyway.
-		public $canSplitShots = true; //Allows weapon to split shots.
-        public $canSplitShotsArray = array(1=>true, 2=>true);        
-	    protected $multiModeSplit = true; //Can split shots across different modes
-		public $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
+        public int $maxVariableShots = 24; //Default value, will be amended in front end anyway.
+		public bool $canSplitShots = true; //Allows weapon to split shots.
+        public array $canSplitShotsArray = array(1=>true, 2=>true);        
+	    protected bool $multiModeSplit = true; //Can split shots across different modes
+		public bool $specialHitChanceCalculation	= true;	 //To update targeting tooltip in Front End
         //Only the pool tables (and the Raking cap in getEffectiveTurnsLoaded) differ from the
         //Light Slicer - allocation, clamping and self-interception live on MolecularSlicerBeamL.
-        protected $maxDiceArray = array(1 => 8, 2 => 16, 3 => 24);
-        protected $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
+        protected array $maxDiceArray = array(1 => 8, 2 => 16, 3 => 24);
+        protected array $setDamageArray = array(1 => 12, 2 => 24, 3 => 36);
 
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?int $startArc2 = null, ?int $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 18;
             if ( $powerReq == 0 ) $powerReq = 16;     
 
@@ -1356,7 +1356,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 		
 		//if charged for 3 turns and mode is Piercing - set doOverkill; otherwise unset it
-		public function changeFiringMode($newMode){
+		public function changeFiringMode(int|string|null $newMode): void{
 			parent::changeFiringMode($newMode); 
 			if (($this->turnsloaded >=3) && $this->firingMode ==1){                
 				$this->doOverkill=true;
@@ -1365,7 +1365,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 			}				
 		}
 	    
-		public function setSystemDataWindow($turn){			
+		public function setSystemDataWindow(int|float|null $turn): void{			
 			parent::setSystemDataWindow($turn);                 
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
 			$this->data["Special"] .= "<br>Full power (3 turns armed): fires ONLY in Piercing mode, which becomes Piercing (Standard) with overkill. Raking mode still fires, at 2-turn output.";
@@ -1382,14 +1382,14 @@ class SuperHeavyMolecularDisruptor extends Raking
          * and into the legacy even-split fallback. Prefer the mode declared on the fire
          * order: Firing::prepareFiring only calls changeFiringMode AFTER
          * beforeFiringOrderResolution, so $this->firingMode is stale at that point. */
-        protected function getEffectiveTurnsLoaded($fireOrder = null){
+        protected function getEffectiveTurnsLoaded(?FireOrder $fireOrder = null): int{
             $mode = ($fireOrder !== null) ? $fireOrder->firingMode : $this->firingMode;
             $loaded = min(3, max(1, $this->turnsloaded));
             if ($mode == 2) $loaded = min(2, $loaded);
             return $loaded;
         }
 
-		public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder) {
+		public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder): void {
             //If called shot on fighter, 0 called shot mod since Slicers can freely select which fighter to hit.		    
             $target = $gamedata->getShipById($fireOrder->targetid);        
             if($fireOrder->calledid !== -1 && $target instanceof FighterFlight) $this->calledShotMod = 0; 
@@ -1418,7 +1418,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             
 		}  
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
 			$loadedtime = $this->turnsloaded;
 
 			if($this->firingMode == 2){//cannot use 3-turns power for shots other than Piercing                
@@ -1437,7 +1437,7 @@ class SuperHeavyMolecularDisruptor extends Raking
             } 
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
 			$loadedtime = $this->turnsloaded;
 
 			if($this->firingMode == 2){//cannot use 3-turns power for shots other than Piercing                
@@ -1457,7 +1457,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		}
 
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         $strippedSystem->multiModeSplit = $this->multiModeSplit;
         $strippedSystem->splitArcs = $this->splitArcs;        						                                        
@@ -1469,51 +1469,51 @@ class SuperHeavyMolecularDisruptor extends Raking
 
     /*Shadow "export" light weapon*/
     class MultiphasedCutterL extends Weapon{        
-        public $name = "MultiphasedCutterL";
-        public $iconPath = "MultiphasedCutterL.png";
-        public $displayName = "Light Multiphased Cutter";
-        public $animation = "laser";
-        public $animationColor = array(9, 0, 255); //animate as a dark blue beam, like from Shadow Omega light weapons fire in the show
+        public ?string $name = "MultiphasedCutterL";
+        public ?string $iconPath = "MultiphasedCutterL.png";
+        public int|string|null $displayName = "Light Multiphased Cutter";
+        public string $animation = "laser";
+        public array $animationColor = array(9, 0, 255); //animate as a dark blue beam, like from Shadow Omega light weapons fire in the show
 
-        public $priority = 5; //medium Standard, with average dmg of 13
-		public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+        public int $priority = 5; //medium Standard, with average dmg of 13
+		public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
         
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
                 
-        public $rangePenalty = 0.5;//-1/2 hexes
-        public $fireControl = array(6, 3, 3); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 0.5;//-1/2 hexes
+        public array $fireControl = array(6, 3, 3); // fighters, <mediums, <capitals 
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Molecular"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Molecular"; 
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
                 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+2;   }
-        public function setMinDamage(){     $this->minDamage = 4 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 22 ;      }    
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+2;   }
+        public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }    
     }//endof class MultiphasedCutterL
 
 
 
     /*Shadow Destroyer defensive weapon - essentially triple mount of Light Multiphased Cutters (way more power efficient)*/
     class MultiphasedCutter extends MultiphasedCutterL {        
-        public $name = "MultiphasedCutter";
-        public $iconPath = "MultiphasedCutter.png";
-        public $displayName = "Multiphased Cutter";
+        public ?string $name = "MultiphasedCutter";
+        public ?string $iconPath = "MultiphasedCutter.png";
+        public int|string|null $displayName = "Multiphased Cutter";
         
-        public $guns = 3; 
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-		public $canSplitShotsArray = array(1=>false, 2=>true );
+        public int|float $guns = 3; 
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+		public array $canSplitShotsArray = array(1=>false, 2=>true );
         
-        public $firingModes = array( 1 => "Normal", 2=> "Split");        
+        public array $firingModes = array( 1 => "Normal", 2=> "Split");        
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 4;
@@ -1521,7 +1521,7 @@ class SuperHeavyMolecularDisruptor extends Raking
         }
 
 
-		public function setSystemDataWindow($turn){			
+		public function setSystemDataWindow(int|float|null $turn): void{			
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
 }

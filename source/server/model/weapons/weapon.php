@@ -1,20 +1,20 @@
-<?php
+<?php declare(strict_types=1);
 
 
 class Weapon extends ShipSystem
 {
     /*all (or almost all) variables will come in array form too - so they can change with mode changes*/
     /*array should be either empty (attribute does not change) or filled for all firing modes*/
-    public $weapon = true;
+    public bool $weapon = true;
 
-    public $name = null;
-    public $displayName = "";
-    public $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
-    public $priorityArray = array();
-    public $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
-    public $priorityAFArray = array();
+    public ?string $name = null;
+    public int|string|null $displayName = "";
+    public int $priority = 1; //array may be skipped, in which case this variable value will be used for all modes
+    public array $priorityArray = array();
+    public int $priorityAF = 0; //array must be set explicitly - otherwise it will be generated, ignoring this variable! 
+    public array $priorityAFArray = array();
 	
-	public $checkAmmoMagazine = false; //does this weapon require actual ammunition in AmmoMagazine to fire?
+	public bool $checkAmmoMagazine = false; //does this weapon require actual ammunition in AmmoMagazine to fire?
 
 	/*not used any more
     public $animationImg = null;
@@ -37,85 +37,85 @@ class Weapon extends ShipSystem
     public $projectilespeedArray = array();
 	*/
 
-    public $animation = "none"; //options: "laser" (continuous beam), "torpedo" (a glowing oscillating ball), "bolt" (a discrete bolt/projectile of elongated shape), "ball" (area of effect - simply a sphere (well, circle), with radius equal to number of hexes to be encompassed)
+    public string $animation = "none"; //options: "laser" (continuous beam), "torpedo" (a glowing oscillating ball), "bolt" (a discrete bolt/projectile of elongated shape), "ball" (area of effect - simply a sphere (well, circle), with radius equal to number of hexes to be encompassed)
 	 //any other value equals "bolt"
 	 //unless weapon is hextargeted, in which case any entry equals "ball"...
-    public $animationArray = array();
-    public $animationColor = array(0, 0, 0); //if not redefined - make it completely black, just to suggest something is wrong ;)
-    public $animationColorArray = array();
-    public $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
-    public $animationExplosionScaleArray = array();
-	public $noProjectile = false; //Marker for front end to make projectile invisible for weapons that shouldn't have one.   
+    public array $animationArray = array();
+    public array $animationColor = array(0, 0, 0); //if not redefined - make it completely black, just to suggest something is wrong ;)
+    public array $animationColorArray = array();
+    public int|float $animationExplosionScale = 0; //0 means it will be set automatically by standard constructor, based on average damage yield
+    public array $animationExplosionScaleArray = array();
+	public bool $noProjectile = false; //Marker for front end to make projectile invisible for weapons that shouldn't have one.   
 
-	public $doubleRangeIfNoLock = false; //in case of no lock-on default procedure is to double range penalty; some weapons (notably most Antimatter ones) double range itself instead
-    public $rangePenalty = 0;
-    public $rangePenaltyArray = array();
-    public $specialRangeCalculation = false; //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)
-    public $specialRangeCalculationArray = array(); //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)    
-    public $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
-  	public $specialHitChanceCalculationArray = array();
-    public $rangeDamagePenalty = 0;
-    public $rangeDamagePenaltyArray = array();
+	public bool $doubleRangeIfNoLock = false; //in case of no lock-on default procedure is to double range penalty; some weapons (notably most Antimatter ones) double range itself instead
+    public int|float $rangePenalty = 0;
+    public array $rangePenaltyArray = array();
+    public bool $specialRangeCalculation = false; //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)
+    public array $specialRangeCalculationArray = array(); //set to true if weapon should use its own range calculation IN FRONT END (server side range calculation is in weapon class anyway)    
+    public bool $specialHitChanceCalculation = false; //set to true for HARM missiles to allow front-end to show correct hitchance.
+  	public array $specialHitChanceCalculationArray = array();
+    public int|float $rangeDamagePenalty = 0;
+    public array $rangeDamagePenaltyArray = array();
     private $dp = 0; //damage penalty - fraction of shot that gets wasted!
-    private $dpArray = array(); //array of damage penalties for all modes! - filled automatically
-    private $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
-    public $range = 0;
-    public $rangeArray = array();
-    public $distanceRange = 0;
-    public $distanceRangeArray = array();
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-    public $fireControlArray = array();
-    public $isModified = false; //generic "this system was changed mid-game, force it to serialize" flag (e.g. Gravitic Augmenter Mode 1 alters fireControl); each class decides WHAT to send in stripForJson.
+    private array $dpArray = array(); //array of damage penalties for all modes! - filled automatically
+    private int $rp = 0; //range penalty - number of crits ! effect is reflected on $range anyway, no need to hold an array
+    public int|float $range = 0;
+    public array $rangeArray = array();
+    public int $distanceRange = 0;
+    public array $distanceRangeArray = array();
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public array $fireControlArray = array();
+    public bool $isModified = false; //generic "this system was changed mid-game, force it to serialize" flag (e.g. Gravitic Augmenter Mode 1 alters fireControl); each class decides WHAT to send in stripForJson.
 
 
-    public $loadingtime = 1;
-    public $loadingtimeArray = array();
+    public int|float|null $loadingtime = 1;
+    public array $loadingtimeArray = array();
     //Hangar Ops: 0 = not reloadable while docked; >0 = base (starting) ammo
     //count, used as the reload cap (plus any EXT_AMMO bonus). Reloadable
     //weapons set this to match their starting $ammunition.
-    protected $reloadable = 0;
-    public $turnsloaded;
+    protected int $reloadable = 0;
+    public $turnsloaded = null;
     public $turnsloadedArray = array();
-	public $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
-	public $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
-	public $canSplitShotsArray = array(); 
-    protected $multiModeSplit = false; //If you want the Front End to see this, pass it in strpForJson() in weapon :)
+	public int $maxVariableShots = 0; //For front end to know how many shots weapon CAN fire for variable-shot weapons. 	  
+	public bool $canSplitShots = false; //For Front end to allow weapons to target different enemies in same firing round. 
+	public array $canSplitShotsArray = array(); 
+    protected bool $multiModeSplit = false; //If you want the Front End to see this, pass it in strpForJson() in weapon :)
     /*this mount has 2 or more arcs LIVE AT ONCE, listed in startArcArray/endArcArray (see the
     invariant documented there). PUBLIC, unlike most of these flags, because it decides how those
     arrays are to be read and every reader needs it: changeFiringMode here, Firing::isLegalIntercept,
     and the client - which gets it from the static blueprint as well as from stripForJson, so the
     lobby reads the arrays the same way an in-game turn does.*/
-    public $splitArcs = false;
-    public $overloadable = false;
+    public bool $splitArcs = false;
+    public bool $overloadable = false;
 
-    public $normalload = 0;
+    public int|float|null $normalload = 0;
     /* "This weapon deliberately opens the battle with LESS than getNormalLoad()" - set by the
        classes that override getStartLoading() to seed a partial charge, and read only by
        getStartLoadingForShip() below, which is what lets the Wanderer's copies ignore it (3.10e).
        PROTECTED on purpose: json_encode drops protected properties, and a public flag here would
        land on every one of the ~57,000 system objects in the static blueprint tree for nothing
        (see ShipCompactor::annotateSystems for the trap a public flag walks into). */
-    protected $seedsBelowFullCharge = false;
-    public $alwaysoverloading = false;
-    public $autoFireOnly = false; //ture for weapons that should never be fired manually
-    public $autoFireOnlyArray = array(); //per-mode override of autoFireOnly (applied in changeFiringMode)
-    public $overloadturns = 0;
-    public $overloadshots = 0;
-    public $extraoverloadshots = 0;
-    public $extraoverloadshotsArray = array();
+    protected bool $seedsBelowFullCharge = false;
+    public bool $alwaysoverloading = false;
+    public bool $autoFireOnly = false; //ture for weapons that should never be fired manually
+    public array $autoFireOnlyArray = array(); //per-mode override of autoFireOnly (applied in changeFiringMode)
+    public ?int $overloadturns = 0;
+    public ?int $overloadshots = 0;
+    public int $extraoverloadshots = 0;
+    public array $extraoverloadshotsArray = array();
 
-    public $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
-    public $doNotInterceptArray = array(); //for attacks that are not subject to interception at all - like fields and ramming
-    public $uninterceptable = false;
-    public $uninterceptableArray = array();
-    public $canInterceptUninterceptable = false; //able to intercept shots that are normally uninterceptable, eg. Lasers
-    public $noInterceptDegradation = false; //if true, this weapon will be intercepted without degradation!
-	public $doInterceptDegradation = false; //if true, this weapon will be intercepted with normal degradation, even if a ballistic
-    public $intercept = 0; //intercept rating
-    public $freeintercept = false;  //can intercept fire directed at other unit?
-    public $freeinterceptspecial = false;  //has its own routine for handling decision whether it's capable of interception - for freeintercept only?
-    public $hidetarget = false;
-	public $hidetargetArray = array();  //for weapons that do not show their target
+    public bool $doNotIntercept = false; //for attacks that are not subject to interception at all - like fields and ramming
+    public array $doNotInterceptArray = array(); //for attacks that are not subject to interception at all - like fields and ramming
+    public bool $uninterceptable = false;
+    public array $uninterceptableArray = array();
+    public bool $canInterceptUninterceptable = false; //able to intercept shots that are normally uninterceptable, eg. Lasers
+    public bool $noInterceptDegradation = false; //if true, this weapon will be intercepted without degradation!
+	public bool $doInterceptDegradation = false; //if true, this weapon will be intercepted with normal degradation, even if a ballistic
+    public int|float $intercept = 0; //intercept rating
+    public bool $freeintercept = false;  //can intercept fire directed at other unit?
+    public bool $freeinterceptspecial = false;  //has its own routine for handling decision whether it's capable of interception - for freeintercept only?
+    public bool $hidetarget = false;
+	public array $hidetargetArray = array();  //for weapons that do not show their target
 	/*true = blank this weapon's fire-order ->notes in enemy/spectator payloads for as long as
 	$hidetarget is masking its x/y and targetid (TacGamedata::hideSystemFireOrders).
 	OPT-IN rather than blanket: ->notes is a general-purpose channel and most of what rides it is
@@ -124,8 +124,8 @@ class Weapon extends ShipSystem
 	id of the unit the player chose to hit in a shared hex, which is exactly the information
 	$hidetarget exists to withhold. PROTECTED like $alwaysHideFireOrders so a raw-embedded weapon
 	object (a launcher's missileArray) does not serialize it into the payload.*/
-	protected $hideNotesFromEnemies = false;
-	protected $alwaysHideFireOrders = false; //To not show animtaiton in replay, e.g. for launched mines.
+	protected bool $hideNotesFromEnemies = false;
+	protected bool $alwaysHideFireOrders = false; //To not show animtaiton in replay, e.g. for launched mines.
 	/*true = this weapon's use is completely invisible to enemies until it resolves: its pending
 	current-turn fire orders are stripped from enemy/spectator gamedata in every live phase
 	(TacGamedata::hideSystemFireOrders via the getter below), not just the declaration phase -
@@ -133,85 +133,85 @@ class Weapon extends ShipSystem
 	Second Sight). Owner and teammates still see the order; the resolved order is public next
 	turn (replay/log intact). PROTECTED like $alwaysHideFireOrders so raw-embedded weapon
 	objects (e.g. a launcher's missileArray) don't serialize it into the payload.*/
-	protected $hideFireOrdersFromEnemies = false;
-    public $canChangeShots = false;
-    public $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
-	public $isRammingAttack = false; //true means hit chance calculations are completely different, relying on speed
-	public $raking = 10;//size of rake (for Raking weapons only)
-	public $rakingArray = array();//size of rake (for multi-mode weapons with variable rake size)
-	public $noLockPenalty = true;
-	public $noLockPenaltyArray = array();	
+	protected bool $hideFireOrdersFromEnemies = false;
+    public bool $canChangeShots = false;
+    public bool $isPrimaryTargetable = true; //can this system be targeted by called shot if it's on PRIMARY?
+	public bool $isRammingAttack = false; //true means hit chance calculations are completely different, relying on speed
+	public int $raking = 10;//size of rake (for Raking weapons only)
+	public array $rakingArray = array();//size of rake (for multi-mode weapons with variable rake size)
+	public bool $noLockPenalty = true;
+	public array $noLockPenaltyArray = array();	
 
 //	protected $overrideCallingRestrictions = false; //when set to true overrides default Called Shot setting (e.g., make a ballistic do a called shot)
 //	protected $canOnlyCalledShot = false;	
-	protected $hasSpecialLaunchHexCalculation = false; //Weapons like Proximty Laser use a separate launcher system to determine point of shot.
-    public $ignoresLoS = false;
-    public $canModesIntercept = false;	//Some missile launchers can have Interceptor missiles. variable for Front End so it knows to use weapon-specific function to search for intercept rating across firing modes e.g. Interceptor Missile on missile launcher.
+	protected bool $hasSpecialLaunchHexCalculation = false; //Weapons like Proximty Laser use a separate launcher system to determine point of shot.
+    public bool $ignoresLoS = false;
+    public bool $canModesIntercept = false;	//Some missile launchers can have Interceptor missiles. variable for Front End so it knows to use weapon-specific function to search for intercept rating across firing modes e.g. Interceptor Missile on missile launcher.
 		
-    public $shots = 1;
-    public $shotsArray = array();
-    public $defaultShots = 1;
-    public $defaultShotsArray = array();
+    public int|float|null $shots = 1;
+    public array $shotsArray = array();
+    public int|float $defaultShots = 1;
+    public array $defaultShotsArray = array();
 
-    public $rof = 1; 
+    public int $rof = 1; 
 	
 
-    public $grouping = 0;
-    public $groupingArray = array();
-    public $guns = 1;
-    public $gunsArray = array();
+    public int|float $grouping = 0;
+    public array $groupingArray = array();
+    public int|float $guns = 1;
+    public array $gunsArray = array();
 
     // Used to indicate a parent in case of dualWeapons
-    public $parentId = -1;
-	public $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
-	public $revealAfterPreFire = false; //If true, hidetarget reveals fire-order target info to opponents in phases 3/4 (after PreFire resolution at end of phase 5).
-    public $firingMode = 1;
-    public $firingModes = array(1 => "Standard"); //just a convenient name for firing mode
-    public $modeLetters = 1;//Default to show only first letter of alt firing modes.  Up to 3 letter looks ok.
-	public $modeLettersArray = array();    
-    public $damageType = ""; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
-    public $damageTypeArray = array();
-    public $weaponClass = "Particle"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! Make Particle default to prevent AA bugs when "" passed.
-    public $weaponClassArray = array();
+    public int $parentId = -1;
+	public bool $preFires = false; //Denotes whether weapon fires in pre-firing phase on normal firing phase
+	public bool $revealAfterPreFire = false; //If true, hidetarget reveals fire-order target info to opponents in phases 3/4 (after PreFire resolution at end of phase 5).
+    public int|string|null $firingMode = 1;
+    public array $firingModes = array(1 => "Standard"); //just a convenient name for firing mode
+    public int $modeLetters = 1;//Default to show only first letter of alt firing modes.  Up to 3 letter looks ok.
+	public array $modeLettersArray = array();    
+    public string $damageType = ""; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    public array $damageTypeArray = array();
+    public string $weaponClass = "Particle"; //MANDATORY (first letter upcase) weapon class - overrides $this->data["Weapon type"] if set! Make Particle default to prevent AA bugs when "" passed.
+    public array $weaponClassArray = array();
 
     //damage type-related variables
-    public $isLinked = false; //for linked weapons - they will all hit the exact same system!
+    public bool $isLinked = false; //for linked weapons - they will all hit the exact same system!
     //Front-end firing-link: weapons sharing the same non-null tag ON THE SAME PARENT UNIT are
     //constrained, at targeting time, by any sibling in the group that has already declared fire.
     //Enforced client-side in weaponManager.getLinkedFiringBlock (called from targetShip and the
     //targeting tooltip). Distinct from $isLinked (which is about damage all landing on one SYSTEM,
     //not about sharing a target UNIT). Null = not link-grouped; pruned from the static blueprint
     //when null (see the static generators).
-    public $linkedFiringGroup = null;
+    public ?string $linkedFiringGroup = null;
     //How the group is constrained:
     //  null   -> all members must fire at the SAME target unit (e.g. Thunderbolt's twin racks).
     //  number -> each member's target must lie within this many DEGREES of every already-targeted
     //            sibling's target, measured from the firing unit (e.g. Vree linked primaries = 60;
     //            their turrets are 360 deg so weapon arcs can't express this on their own).
     //Only meaningful alongside a non-null $linkedFiringGroup. Pruned from the static blueprint when null.
-    public $linkedFiringSpread = null;
+    public ?int $linkedFiringSpread = null;
     /* A FIGHTER's TAIL GUN (OFFICERS_PLAN.md Stage 21): a rear-arc gun beside its craft's forward weapons, flagged by the
        fighter's own file with setTailGun(). It fires at -TAIL_GUN_PENALTY on a turn its craft fires another direct-fire weapon, unless
        the flight has a navigator, and an Expert Tailgunner trains it (getTailGunMod). PROTECTED, like $seedsBelowFullCharge:
        the client reads it off the static blueprint, where ShipCompactor::annotateSystems writes it (isTailGun). */
-    protected $tailGun = false;
+    protected bool $tailGun = false;
     /* A weapon on a craft fitted with a RAMMING PROW (Fighter::fitRamProw, user rulings 2026-11-01): held to the row of hexes
        straight ahead for the whole game, at -RAM_PROW_PENALTY to hit, and never fired at all if it is ballistic. PROTECTED, like
        $tailGun - the static blueprint never has a prow, so the live payload carries it (stripForJson: `ramProw` and the arc). */
-    protected $ramProw = false;
+    protected bool $ramProw = false;
     /* Firing modes whose fire control NOTHING may raise - no Gunsights, no Expert Gunner, Turret Officer or Matter Weapons Expert: a mode
        with a hit calculation of its own (the Antimatter Shredder's Shredder mode keeps its 0/0/0, user 2026-10-21). Asked through
        hasFixedFireControl by every fire control raiser; PROTECTED, like $tailGun - the lobby reads it off the static blueprint, where
        ShipCompactor::annotateSystems writes it (getFixedFireControlModes). */
-    protected $fixedFireControlModes = array();
-    public $noOverkill = false; //this will let simplify entire Matter line enormously!
-    protected $noOverkillArray = array();
-    public $doOverkill = false; //opposite of $noOverkill - allows Piercing shots to overkill (eg. Shadow Heavy Molecular Slicer Beam has such ability)
-    public $ballistic = false; //this is a ballistic weapon, not direct fire
-    public $ballisticIntercept = false; //can intercept, but only ballistics
-    public $hextarget = false; //this weapon is targeted on hex, not unit
-   	public $hextargetArray = array(); //For AntimatterShredder
-   	protected $noTargetHexIcon = false;
+    protected array $fixedFireControlModes = array();
+    public bool $noOverkill = false; //this will let simplify entire Matter line enormously!
+    protected array $noOverkillArray = array();
+    public bool $doOverkill = false; //opposite of $noOverkill - allows Piercing shots to overkill (eg. Shadow Heavy Molecular Slicer Beam has such ability)
+    public bool $ballistic = false; //this is a ballistic weapon, not direct fire
+    public bool $ballisticIntercept = false; //can intercept, but only ballistics
+    public bool $hextarget = false; //this weapon is targeted on hex, not unit
+   	public array $hextargetArray = array(); //For AntimatterShredder
+   	protected bool $noTargetHexIcon = false;
 
 	/* A shot at an ATTACHED breaching pod normally also lands an automatic hit on the host
 	   it is riding (Firing::fire). Set true on weapons that must never damage a ship, so
@@ -221,25 +221,26 @@ class Weapon extends ShipSystem
 	   reason: a launcher's missileArray entries are json_encoded WHOLE rather than through
 	   stripForJson, so a public property here puts `skipsAttachedHostHit:false` on every
 	   ammo entry of every gamedata poll. Read it through doesSkipAttachedHostHit(). */
-	protected $skipsAttachedHostHit = false;
+	protected bool $skipsAttachedHostHit = false;
 
 	/* Should a shot at an attached pod skip the automatic hit on its host? $hextarget is an
 	   implicit opt-out on top of the explicit flag: the shooter aimed at a HEX and never at
 	   the pod, so spilling onto the host is conceptually wrong for every such weapon. */
-	public function doesSkipAttachedHostHit(){
+	public function doesSkipAttachedHostHit(): bool{
 		return ($this->skipsAttachedHostHit || $this->hextarget);
 	}
 		
-    public $noPrimaryHits = false; //PRIMARY removed from outer charts if true
+    public bool $noPrimaryHits = false; //PRIMARY removed from outer charts if true
 	
-	public $ignoreAllEW = false;//weapon ignores EW and lock-ons completely (at the moment Antimatter Shredder does so)
-	public $ignoreAllEWArray = array();
-	public $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
-	public $ignoreJinkingArray = array();
+	public bool $ignoreAllEW = false;//weapon ignores EW and lock-ons completely (at the moment Antimatter Shredder does so)
+	public array $ignoreAllEWArray = array();
+	public bool $ignoreJinking = false;//weapon ignores jinking completely (at the moment Antimatter Shredder does so)
+	public array $ignoreJinkingArray = array();
 
-    public $minDamage, $maxDamage;
-    public $minDamageArray = array();
-    public $maxDamageArray = array();
+    public int|float|array|null $minDamage = null;
+    public int|float|null $maxDamage = null;
+    public array $minDamageArray = array();
+    public array $maxDamageArray = array();
 
 	/*VARIABLE FIRING ARCS. These arrays carry one of TWO meanings, and $splitArcs is what says
 	which:
@@ -259,30 +260,30 @@ class Weapon extends ShipSystem
 	everything reading it single-arc (skindance front-arc test here, arc overlays and hex
 	targeting in the client) quietly described the wrong side of the ship. changeFiringMode()
 	now applies the swap only when the arrays mean modes.*/
-    public $startArcArray = array();
-	public $endArcArray = array();
+    public array $startArcArray = array();
+	public array $endArcArray = array();
 	
-    public $exclusive = false; //for fighter guns - exclusive weapon can't bve fired together with others
+    public bool $exclusive = false; //for fighter guns - exclusive weapon can't bve fired together with others
 
-    public $stowed = false; //weapon is physically stowed and non-operational (Antigravity Beam whose Kirishiac Orbital is docked): cannot fire, cannot intercept; set from orbital state on notes load, sent to client via stripForJson
+    public bool $stowed = false; //weapon is physically stowed and non-operational (Antigravity Beam whose Kirishiac Orbital is docked): cannot fire, cannot intercept; set from orbital state on notes load, sent to client via stripForJson
 
     /*stowed firing arcs (Kirishiac HEAVY Orbital weapon): non-null means the weapon remains
     OPERATIONAL while stowed/docked, just with this reduced arc. applyStowedArcs() swaps the
     live startArc/endArc to match the current $stowed state - all arc consumers (server fire
     validation, client arc display & targeting) then follow automatically. The client learns
     the current arcs via stripForJson (sent whenever stowed arcs are configured).*/
-    public $stowedArcStart = null;
-    public $stowedArcEnd = null;
-    private $deployedArcStart = null; //ctor arcs, remembered on the first swap
-    private $deployedArcEnd = null;
+    public ?int $stowedArcStart = null;
+    public ?int $stowedArcEnd = null;
+    private ?int $deployedArcStart = null; //ctor arcs, remembered on the first swap
+    private ?int $deployedArcEnd = null;
 
-    public function setStowedArcs($startArc, $endArc){
+    public function setStowedArcs(int $startArc, int $endArc): void{
         $this->stowedArcStart = $startArc;
         $this->stowedArcEnd = $endArc;
     }
 
     /*call AFTER setting $this->stowed (notes-load time) to point the live arcs at the right set*/
-    public function applyStowedArcs(){
+    public function applyStowedArcs(): void{
         if ($this->stowedArcStart === null) return; //no stowed arc set - stowed means non-operational, arcs irrelevant
         if ($this->deployedArcStart === null){
             $this->deployedArcStart = $this->startArc;
@@ -303,12 +304,12 @@ class Weapon extends ShipSystem
     PROTECTED deliberately: the client needs none of this - it learns the jam from the live
     startArc/endArc in stripForJson and the "Turret Mount" tooltip line - and a public property with
     a non-null default would be serialised onto every weapon in the static ship blueprint.*/
-    protected $reducedArcStart = null;
-    protected $reducedArcEnd = null;
-    protected $arcRestrictionThreshold = 17; //d20 result needed to jam the mount
-    protected $arcRestricted = false; //true once a ReducedArcs crit is in effect (set in effectCriticals)
+    protected ?int $reducedArcStart = null;
+    protected ?int $reducedArcEnd = null;
+    protected int $arcRestrictionThreshold = 17; //d20 result needed to jam the mount
+    protected bool $arcRestricted = false; //true once a ReducedArcs crit is in effect (set in effectCriticals)
 
-    public function setArcRestriction($startArc, $endArc, $threshold = 17){
+    public function setArcRestriction(int $startArc, int $endArc, int $threshold = 17): void{
         $this->reducedArcStart = (int)$startArc;
         $this->reducedArcEnd = (int)$endArc;
         $this->arcRestrictionThreshold = (int)$threshold;
@@ -318,27 +319,27 @@ class Weapon extends ShipSystem
     only arcs this weapon has - any per-mode/split entry in $startArcArray is a leftover of the
     mount's original arcs and must be ignored (see Firing::isLegalIntercept). A method rather than a
     public property on purpose: methods aren't serialised into the static ship blueprint.*/
-    public function isArcRestricted(){
+    public function isArcRestricted(): bool{
         return $this->arcRestricted || $this->ramProw;
     }
 
     /*is this weapon TURRET-MOUNTED - a mount that can jam (setArcRestriction)? Its turret is getTurretMates. The Expert Turret
     Officer's posts (OFFICERS_PLAN.md Stage 22). A method, like isArcRestricted, so it never reaches the static blueprint.*/
-    public function isTurretMount(){
+    public function isTurretMount(): bool{
         return $this->reducedArcStart !== null;
     }
 
     //may nothing raise this firing mode's fire control ($fixedFireControlModes)? ⚠️ MIRROR PAIR with the client's fixedFireControlModes readers
-    public function hasFixedFireControl($mode){
+    public function hasFixedFireControl(int|string|null $mode): bool{
         return in_array((int)$mode, $this->fixedFireControlModes, true);
     }
 
-    public function getFixedFireControlModes(){
+    public function getFixedFireControlModes(): array{
         return $this->fixedFireControlModes;
     }
 
-    public $useOEW = true;
-    public $useOEWArray = array();
+    public bool $useOEW = true;
+    public array $useOEWArray = array();
     /* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11/3.13, Stage 12) - A FIGHTER WEAPON THAT
        LOCKS ON WITH THE FLIGHT'S EW INSTEAD OF ITS OFFENSIVE BONUS, and is contested by the
        target's defensive EW down to (never below) the ordinary fighter-versus-profile chance.
@@ -352,29 +353,29 @@ class Weapon extends ShipSystem
        stripForJson and takes every missile ship's payload with it.
        Stripped from the client payload when false (ShipCompactor::compactSystem $falseKeys), where
        every read is a truthy test. */
-    public $useFlightEW = false;
-    public $calledShotMod = -8;
-	public $calledShotModArray = array();     
-	public $factionAge = 1; //1 - Young, 2 - Middleborn, 3 - Ancient, 4 - Primordial
+    public bool $useFlightEW = false;
+    public int $calledShotMod = -8;
+	public array $calledShotModArray = array();     
+	public int $factionAge = 1; //1 - Young, 2 - Middleborn, 3 - Ancient, 4 - Primordial
 
-    protected $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 25 => array("ReducedRange", "ReducedDamage"));
+    protected array $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 25 => array("ReducedRange", "ReducedDamage"));
 
-    protected $firedDefensivelyAlready = 0; //marker used for weapons capable of firing multiple defensive shots, but suffering backlash once
-    protected $incomingPosCache = array(); //memoized launch/source pixel pos per fire order (for getIncomingBearing/getIncomingPos)
-	protected $autoHit = false;//To show 100% hit chance in front end, Need to pass in strpForJson			        
-    protected $autoHitArray = array(); //Need to pass in strpForJson    
-	protected $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles. Need to pass in strpForJson
-	protected $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs. Need to pass in strpForJson
-	protected $canTargetAllies = false; //To allow front end to target allies.
-	protected $canTargetAlliesArray = array(); //To allow front end to target allies.
-    public $canTargetAll = false; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
-	protected $canShootMines = false; //marker to let weapons that normally can't shoot MCVs to shoot mines.    
-    protected $noCollateral = false; //To denote Flash weapons that don't cause collateral damage in hex.
+    protected int $firedDefensivelyAlready = 0; //marker used for weapons capable of firing multiple defensive shots, but suffering backlash once
+    protected array $incomingPosCache = array(); //memoized launch/source pixel pos per fire order (for getIncomingBearing/getIncomingPos)
+	protected bool $autoHit = false;//To show 100% hit chance in front end, Need to pass in strpForJson			        
+    protected array $autoHitArray = array(); //Need to pass in strpForJson    
+	protected bool $shootsStraight = true; //Denotes for Front End to use Line Arcs, not circles. Need to pass in strpForJson
+	protected bool $specialArcs = true;	//Denotes for Front End to redirect to weapon specific function to get arcs. Need to pass in strpForJson
+	protected bool $canTargetAllies = false; //To allow front end to target allies.
+	protected array $canTargetAlliesArray = array(); //To allow front end to target allies.
+    public bool $canTargetAll = false; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
+	protected bool $canShootMines = false; //marker to let weapons that normally can't shoot MCVs to shoot mines.    
+    protected bool $noCollateral = false; //To denote Flash weapons that don't cause collateral damage in hex.
 	//Weapons are repaired before "average system", but after really important things! 
-	public $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+	public int|float $repairPriority = 5;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
     
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $output = 0)
+    function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc, int|float|string|null $output = 0)
     {
         parent::__construct($armour, $maxhealth, $powerReq, $output);
 
@@ -414,7 +415,7 @@ class Weapon extends ShipSystem
 	  $multiplier - additional modifier for damage calculation (will be used only if $avgDmg is 0
 	
 	*/
-	public function dynamicScale($avgDmg, $multiplier = 1){
+	public function dynamicScale(int|float $avgDmg, int|float $multiplier = 1): int|float{
 		$toReturn = 0.15;		
 		if($avgDmg<=0){ //no damage passed - calculate average!
 			$avgDmg = $this->getAvgDamage() * $multiplier;
@@ -475,7 +476,7 @@ class Weapon extends ShipSystem
 		return $toReturn;
 	}//endof function dynamicScale()
     
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();
 
 		if ($this instanceof Weapon) {
@@ -610,7 +611,7 @@ class Weapon extends ShipSystem
 	   of the viewer's team scans its arming that turn ("Any special weapon arming modes (sustained, piercing, etc.) currently active are
 	   detected"). Once it has fired a sustained shot (0 < overloadshots < extraoverloadshots) the opponent watched it fire: public. The
 	   always-sustained classes are sustained by nature, not by an arming choice, and are never hidden. No viewer context: never hidden. */
-	private function overloadHiddenFromViewer(){
+	private function overloadHiddenFromViewer(): bool{
 		if (!$this->overloadable || $this->alwaysoverloading) return false;
 		if ($this->overloadshots > 0 && $this->overloadshots < $this->extraoverloadshots) return false;
 		$ship = $this->getUnit();
@@ -620,7 +621,7 @@ class Weapon extends ShipSystem
 
 	/* ...and its payload without it: no overload counters (the static blueprint's 0 fills them, so the icon reads ordinary loading - turnsloaded
 	   climbs alike either way) and its power entries without the overload ones (type 3), every turn's - a past turn's would tell the same. */
-	private function maskOverload($strippedSystem){
+	private function maskOverload(stdClass $strippedSystem): void{
 		unset($strippedSystem->overloadturns, $strippedSystem->overloadshots);
 		if (empty($strippedSystem->power)) return;
 		$kept = array();
@@ -632,56 +633,56 @@ class Weapon extends ShipSystem
 	}
 
 	//when intercepting shot directed at another ship - can the weapon do it? (called if $freeintercept == true && $freeinterceptspecial == true)
-	public function canFreeInterceptShot($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canFreeInterceptShot(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		return false;
 	}
 	
     //can intercept at all? true means standard rules apply, false blocks interception
 	//added for Vorlon weapons that need to check whether they have power available to continue firing, but interface is large to enable possible further needs
-	public function canInterceptAtAll($gd, $fire, $shooter, $target, $interceptingShip, $firingweapon)
+	public function canInterceptAtAll(?TacGamedata $gd, ?FireOrder $fire, ?BaseShip $shooter, ?BaseShip $target, ?BaseShip $interceptingShip, ?ShipSystem $firingweapon): bool
 	{
 		return true;
 	}
 
-	public function getAlwaysHideFireOrders(){
+	public function getAlwaysHideFireOrders(): bool{
 		return $this->alwaysHideFireOrders;
 	}
 
-	public function getHideFireOrdersFromEnemies(){
+	public function getHideFireOrdersFromEnemies(): bool{
 		return $this->hideFireOrdersFromEnemies;
 	}
 
-	public function getHideNotesFromEnemies(){
+	public function getHideNotesFromEnemies(): bool{
 		return $this->hideNotesFromEnemies;
 	}
 
-    public function getRange($fireOrder)
+    public function getRange($fireOrder): int|float
     {
         return $this->range;
     }
 
-    public function getWeaponForIntercept()
+    public function getWeaponForIntercept(): ShipSystem
     {
         return $this;
     }
 
-    public function getCalledShotMod()
+    public function getCalledShotMod(): int
     {
         return $this->calledShotMod;
     }
 
-    protected function getWeaponHitChanceMod($turn)
+    protected function getWeaponHitChanceMod(int|float|null $turn): int|float
     {
         return 0;
     }
 
-    public function getRakeSize()
+    public function getRakeSize(): int
     {
         return $this->raking;
     }
 
-    public function getAvgDamage()
+    public function getAvgDamage(): int|float
     {
         $min = $this->minDamage;
         $max = $this->maxDamage;
@@ -690,16 +691,16 @@ class Weapon extends ShipSystem
     }
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDefense($target, $shooter, $pos, $turn, $shield, $mod) {
+    public function shieldInteractionDefense(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
 		return $mod; //default - just return shield value		
 	}
 	
 	//reimplemented by weapons that have special interaction with shields - eg. SHadow Phasing Pulse Cannon line
-    public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+    public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod) {
 		return $mod; //default - just return shield value		
 	}
 	
-    protected function setPriorityAF(){
+    protected function setPriorityAF(): void{
 	//sets AF priority if not set explicitly by weapon creator
 	//attempt to put high-damage weapons first, to attempt to kill fighters outright or cause heavy damage (so light guns can concentrate on smaller number of craft or finish off damaged one)
 	//priorities:
@@ -743,7 +744,7 @@ class Weapon extends ShipSystem
     }
 
 
-    public function effectCriticals()
+    public function effectCriticals(): void
     {
         $this->dp = 0;
         $this->rp = 0;
@@ -837,7 +838,7 @@ class Weapon extends ShipSystem
         $this->changeFiringMode($this->firingMode);
     } //endof function effectCriticals
 
-    public function criticalPhaseEffects($ship, $gamedata)
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void
     {
         parent::criticalPhaseEffects($ship, $gamedata);
         //Deliberately OUTSIDE the parent's isDestroyed() early return: the turret mount was hit even
@@ -858,7 +859,7 @@ class Weapon extends ShipSystem
        Once jammed, further hits don't roll again - a turret already locked forward cannot jam harder,
        and this also keeps the crit from being duplicated when both guns on a turret are hit the same
        turn. Crits are flagged updated so getUpdatedCriticals/submitCriticals persists them. */
-    protected function testArcRestriction($ship, $gamedata)
+    protected function testArcRestriction(BaseShip $ship, TacGamedata $gamedata): void
     {
         if ($this->reducedArcStart === null) return; //mount cannot jam
         if (!$this->isDamagedOnTurn($gamedata->turn)) return; //only a hit this turn triggers the roll
@@ -879,7 +880,7 @@ class Weapon extends ShipSystem
     /* This weapon plus every other weapon sharing its turret - same non-null linkedFiringGroup on the
        same unit. An unlinked mount is a turret of one. Public for the Expert Turret Officer, who aids
        every weapon on his turret (Officers, Stage 22). */
-    public function getTurretMates($ship)
+    public function getTurretMates($ship): array
     {
         $mates = array($this);
         if ($this->linkedFiringGroup === null) return $mates;
@@ -893,7 +894,7 @@ class Weapon extends ShipSystem
         return $mates;
     }
 
-    public function effectCriticalDamgeReductions($dp, $repeat = false){
+    public function effectCriticalDamgeReductions(int $dp, bool $repeat = false): void{
         //damage penalty: 20% of variance or straight 2, whichever is bigger; hold that as a fraction, however! - low rolls should be affected lefss than high ones, after all        
         foreach ($this->firingModes as $dmgMode => $modeName) {
             $variance = $this->maxDamageArray[$dmgMode] - $this->minDamageArray[$dmgMode];
@@ -914,7 +915,7 @@ class Weapon extends ShipSystem
         }
     }
 
-    public function getNormalLoad()
+    public function getNormalLoad(): int|float|null
     {
         if ($this->normalload == 0) {
             return $this->getLoadingTime();
@@ -922,7 +923,7 @@ class Weapon extends ShipSystem
         return $this->normalload;
     }
 
-    public function getLoadingTime()
+    public function getLoadingTime(): int|float|null
     {
         return $this->loadingtime;
     }
@@ -935,7 +936,7 @@ class Weapon extends ShipSystem
     /*if this weapon was to be used for interception of indicated shot - how high intercept mod would be?
         assume that intercept itself is legal
     */
-    public function getInterceptionMod($gamedata, $intercepted)
+    public function getInterceptionMod(?TacGamedata $gamedata, ?FireOrder $intercepted): int|float
     {
         $interceptMod = 0;
         $shooter = $gamedata->getShipById($intercepted->shooterid);
@@ -965,7 +966,7 @@ class Weapon extends ShipSystem
     }//endof  getInterceptionMod
 
 
-    public function firedOnTurn($turn)
+    public function firedOnTurn(int|float|null $turn): int|float|bool
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -978,7 +979,7 @@ class Weapon extends ShipSystem
     }
 	
 	/*mode of fire used - needed to determine whether fire can be sustained*/
-    public function firedUsingMode($turn)
+    public function firedUsingMode(int|float $turn): int|string|bool|null
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type != "selfIntercept" && $fire->weaponid == $this->id && $fire->turn == $turn) {
@@ -990,7 +991,7 @@ class Weapon extends ShipSystem
         return false;
     }
 	
-    public function firedOffensivelyOnTurn($turn)
+    public function firedOffensivelyOnTurn(int|float|null $turn): bool
     {
         //if ($this instanceof DualWeapon && isset($this->turnsFired[$turn])) return true;
         foreach ($this->fireOrders as $fire) {
@@ -1005,7 +1006,7 @@ class Weapon extends ShipSystem
     /* This weapon's Meteor Defence declaration for $turn, or null (METEOR_DEFENCE_PLAN.md). A declared
        weapon is committed for the WHOLE turn, whether or not a meteor ever arrives (D1): it may not fire
        or intercept, and firedOnTurn() already counts the declaration, so it also loses its charge (D4). */
-    public function getMeteorDefenceOrder($turn)
+    public function getMeteorDefenceOrder(int|float|null $turn): ?FireOrder
     {
         foreach ($this->fireOrders as $fire) {
             if ($fire->type === 'meteorDefence' && $fire->turn == $turn) return $fire;
@@ -1013,7 +1014,7 @@ class Weapon extends ShipSystem
         return null;
     }
 
-    public function formatFCValue($fc)
+    public function formatFCValue(int|float|null $fc): string
     {
         if ($fc === null)
             return "-";
@@ -1021,7 +1022,7 @@ class Weapon extends ShipSystem
         return number_format(($fc * 5), 0);
     }
 
-    public function setSystemDataWindow($turn)
+    public function setSystemDataWindow(int|float|null $turn): void
     {			
 		//re-create damage arrays, so they reflect loading time...
 		foreach ($this->firingModes as $i => $modeName) {
@@ -1135,7 +1136,7 @@ class Weapon extends ShipSystem
         parent::setSystemDataWindow($turn);
     }
 
-    public function onAdvancingGamedata($ship, $gamedata)
+    public function onAdvancingGamedata(BaseShip $ship, TacGamedata $gamedata): void
     {
         $data = $this->calculateLoading($gamedata);
         //OFFICERS_PLAN.md Stage 10 - a weapon an officer reloads faster starts the new turn one turn further on
@@ -1151,10 +1152,10 @@ class Weapon extends ShipSystem
        key) - and whether anyone may see it ($addedModePublic: it was fired on the turn this data is for). PROTECTED, so
        no blueprint carries any of it. */
     protected $addedMode = null;
-    protected $addedModeFields = array();
-    protected $addedModePublic = false;
+    protected array $addedModeFields = array();
+    protected bool $addedModePublic = false;
 
-    public function markAddedMode($mode, array $fields, $public)
+    public function markAddedMode($mode, array $fields, bool $public): void
     {
         $this->addedMode = $mode;
         $this->addedModeFields = $fields;
@@ -1162,7 +1163,7 @@ class Weapon extends ShipSystem
     }
 
 
-    public function setSystemData($data, $subsystem)
+    public function setSystemData(string $data, ?int $subsystem): void
     {
         $array = json_decode($data, true);
         if (!is_array($array))
@@ -1204,7 +1205,7 @@ class Weapon extends ShipSystem
         }
     }
 
-    public function setInitialSystemData($ship)
+    public function setInitialSystemData(?BaseShip $ship): void
     {
         $data = $this->getStartLoadingForShip($ship);
         if ($data)
@@ -1229,7 +1230,7 @@ class Weapon extends ShipSystem
      * FRESH game rather than a reload, and any Wanderer already on a board keeps the charge it was
      * created with.
      */
-    public function getStartLoadingForShip($ship)
+    public function getStartLoadingForShip(?BaseShip $ship): WeaponLoading
     {
         if ($this->seedsBelowFullCharge && self::hullStartsFullyCharged($ship)) {
             return $this->getFullStartLoading();
@@ -1253,7 +1254,7 @@ class Weapon extends ShipSystem
      * iterated nor serialised. */
     const FULLY_CHARGED_HULL_CLASSES = array('Wanderer');
 
-    public static function hullStartsFullyCharged($ship)
+    public static function hullStartsFullyCharged(?BaseShip $ship): bool
     {
         if (!$ship || !isset($ship->phpclass)) return false;
         return in_array($ship->phpclass, self::FULLY_CHARGED_HULL_CLASSES, true);
@@ -1265,7 +1266,7 @@ class Weapon extends ShipSystem
         return new WeaponLoading($this->getNormalLoad(), $this->overloadshots, 0, $this->overloadturns, $this->getLoadingTime(), $this->firingMode);
     }
 */
-public function getStartLoading()
+public function getStartLoading(): WeaponLoading
 {
     return $this->getFullStartLoading();
 }
@@ -1276,7 +1277,7 @@ public function getStartLoading()
    the body is otherwise the method it always was.
    ⚠️ Never override THIS to restrict a seed - override getStartLoading(), or the exception has
    nothing left to return. */
-public function getFullStartLoading()
+public function getFullStartLoading(): WeaponLoading
 {
     $overloadTurns = $this->overloadturns;
 
@@ -1297,7 +1298,7 @@ public function getFullStartLoading()
     );
 }
 
-    public function setLoading($loading)
+    public function setLoading(?WeaponLoading $loading): void
     {
         if (!$loading)
             return;
@@ -1319,12 +1320,12 @@ public function getFullStartLoading()
         $this->firingMode = $loading->firingmode;
     }
 
-    protected function getAmmo($fireOrder)
+    protected function getAmmo(FireOrder $fireOrder): ?ShipSystem
     {
         return null;
     }
 
-    protected function getLoadedAmmo()
+    protected function getLoadedAmmo(): int
     {
         return 0;
     }
@@ -1376,7 +1377,7 @@ public function getFullStartLoading()
     }
 
 
-    private function calculateLoadingFromLastTurn($gamedata)
+    private function calculateLoadingFromLastTurn(TacGamedata $gamedata): ?WeaponLoading
     {
         if ($this->ballistic && !(checkForSelfInterceptFire::checkFired($this->getUnit()->id, $this->id, $gamedata->turn -1))) {
             $ship = $this->getUnit();              
@@ -1479,12 +1480,12 @@ public function getFullStartLoading()
 	} //endof function getLoadingBeforeCurrentShot
 	*/
 	
-    public function beforeTurn($ship, $turn, $phase)
+    public function beforeTurn(?BaseShip $ship, int|float|null $turn, ?int $phase): void
     {
         parent::beforeTurn($ship, $turn, $phase);
     }
 
-    public function getDamage($fireOrder)
+    public function getDamage(?FireOrder $fireOrder): int|float|null
     {
         return 0;
     }
@@ -1499,7 +1500,7 @@ public function getFullStartLoading()
 
     }
     
-     public function getBonusDamage(){
+     public function getBonusDamage(): int{
 		$bonusDamage = 0;	
 		//Hyach Specialists sometimes require additional info to be sent to front end.
 		$ship = $this->unit;			
@@ -1544,12 +1545,12 @@ public function getFullStartLoading()
        as 18.499999... on one side and 18.5 on the other, and rounded apart. The value is therefore
        snapped to six decimals first, which takes the adding order out of it, and only then rounded
        (a half away from zero, as round() always did here). Still a float, as round() returned. */
-    public static function goalToPercent($goal)
+    public static function goalToPercent(int|float $goal): int|float
     {
         return round(round($goal * 5, 6));
     }
 
-    public function calculateRangePenalty($distance)
+    public function calculateRangePenalty(int|float $distance): int|float
     {
         $rangePenalty = $this->rangePenalty * $distance;
         return $rangePenalty;
@@ -1575,7 +1576,7 @@ public function getFullStartLoading()
        for every shot of every weapon in every game, so an ordinary game must pay one false
        boolean read and nothing else - no hex-line walk, no map lookups. Do not "simplify"
        the gate away. */
-    protected function getEdfCrossedHexes($shooter, $fromPos, $toPos, $gamedata)
+    protected function getEdfCrossedHexes(BaseShip $shooter, OffsetCoordinate $fromPos, OffsetCoordinate $toPos, TacGamedata $gamedata): int
     {
         if (!TacGamedata::$edfPresent) return 0;
         if ($gamedata === null) return 0;
@@ -1585,7 +1586,7 @@ public function getFullStartLoading()
 
     /* The two weapon classes the field is "especially disruptive" to, and only for young and
        middleborn races - an advanced race's plasma is not affected. */
-    protected function isEdfDisruptedClass($shooter)
+    protected function isEdfDisruptedClass(BaseShip $shooter): bool
     {
         if (!$shooter || !isset($shooter->factionAge) || $shooter->factionAge >= 3) return false;
         return ($this->weaponClass == 'Plasma' || $this->weaponClass == 'Antimatter');
@@ -1593,7 +1594,7 @@ public function getFullStartLoading()
 
     /* The to-hit penalty in d20 units: the hex count, doubled for the two disrupted classes.
        Mirrored client-side by weaponManager.getEdfPenalty - keep the pair in step. */
-    public function getEdfHitPenalty($shooter, $edfHexes)
+    public function getEdfHitPenalty(BaseShip $shooter, int $edfHexes): int
     {
         if ($edfHexes <= 0) return 0;
         return $this->isEdfDisruptedClass($shooter) ? ($edfHexes * 2) : $edfHexes;
@@ -1605,7 +1606,7 @@ public function getFullStartLoading()
        separate pass (Firing::fireWeapons -> getDamageMod) with no access to that method's
        locals, and a ballistic's damage is scored from the hex it flew in from, which is the
        $pos the caller already resolved. */
-    protected function getEdfDamageRangeBonus($shooter, $target, $sourcePos, $gamedata)
+    protected function getEdfDamageRangeBonus($shooter, $target, $sourcePos, $gamedata): int
     {
         if (!TacGamedata::$edfPresent) return 0;
         if ($this->weaponClass != 'Plasma') return 0;
@@ -1615,7 +1616,7 @@ public function getFullStartLoading()
     }
 
 
-	protected function isFtrFiringNonBallisticWeapons($shooter, $fireOrder)
+	protected function isFtrFiringNonBallisticWeapons(BaseShip $shooter, FireOrder $fireOrder): bool
     {
         // first get the fighter that is armed with this weapon
         // We have to go looking for it because the shooter is a flight,
@@ -1638,11 +1639,11 @@ public function getFullStartLoading()
 
     const TAIL_GUN_PENALTY = 2; //-10%: the tabletop -2 for firing a tail gun "together with main gun" (FV_factions.txt, the Tiqincc)
 
-    public function setTailGun(){
+    public function setTailGun(): void{
         $this->tailGun = true;
     }
 
-    public function isTailGun(){
+    public function isTailGun(): bool{
         return $this->tailGun;
     }
 
@@ -1656,18 +1657,18 @@ public function getFullStartLoading()
     const RAM_PROW_ARC_START = 359;
     const RAM_PROW_ARC_END = 1;
 
-    public function fitRamProw(){
+    public function fitRamProw(): void{
         $this->ramProw = true;
         $this->startArc = self::RAM_PROW_ARC_START;
         $this->endArc = self::RAM_PROW_ARC_END;
     }
 
-    public function hasRamProw(){
+    public function hasRamProw(): bool{
         return $this->ramProw;
     }
 
     //in calculateHitBase's fighter branch
-    public function getRamProwMod(){
+    public function getRamProwMod(): int{
         return $this->ramProw ? -self::RAM_PROW_PENALTY : 0;
     }
 
@@ -1678,7 +1679,7 @@ public function getFullStartLoading()
        (user ruling 2026-10-21: the Badger, the Rogolon Vostor, a Navigator bought on an ARC). An Expert Tailgunner serving that
        turn waives the penalty; a tail gun without one gains Officers::TAILGUNNER_BONUS instead, "with that gun only", and a
        penalised one fired alone gains nothing (user ruling). ⚠️ MIRROR PAIR with weaponManager.getTailGunMod (JS). */
-    public function getTailGunMod($flight, $turn){
+    public function getTailGunMod(BaseShip $flight, int|float|null $turn): int|float{
         if (!$this->tailGun || !($flight instanceof FighterFlight)) return 0;
         $penalised = !$flight->hasNavigator;
         if (TacGamedata::$officersPresent && Officers::hasTailgunner($flight, $turn)) return $penalised ? 0 : Officers::TAILGUNNER_BONUS;
@@ -1686,7 +1687,7 @@ public function getFullStartLoading()
         return -self::TAIL_GUN_PENALTY;
     }
 
-    protected function craftFiresOtherWeapon($flight, $turn){
+    protected function craftFiresOtherWeapon(BaseShip $flight, int|float|null $turn): bool{
         $craft = $flight->getFighterBySystem($this->id);
         if ($craft === null) return false;
         foreach ($craft->systems as $system){
@@ -1696,7 +1697,7 @@ public function getFullStartLoading()
         return false;
     }
 
-    public function getFiringHex($gamedata, $fireOrder){
+    public function getFiringHex(?TacGamedata $gamedata, ?FireOrder $fireOrder){
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$pos = $shooter->getHexPos();
 		$launchPos = null;
@@ -1717,7 +1718,7 @@ public function getFullStartLoading()
      * the exit slug coming from the target's interior, not the original shooter.
      * Non-ballistic path keeps getBearingOnUnit($shooter) so the same-hex initiative tiebreak still applies.
      */
-    public function getIncomingBearing($observer, $fireOrder, $gamedata, $sourceOverride = null)
+    public function getIncomingBearing(?BaseShip $observer, ?FireOrder $fireOrder, ?TacGamedata $gamedata, $sourceOverride = null): int|float
     {
         if ($sourceOverride !== null) {
             return $observer->getBearingOnPos($sourceOverride);
@@ -1735,7 +1736,7 @@ public function getFullStartLoading()
      * Ballistic: launch hex from getFiringHex (polymorphic - covers BallisticMineLauncher, ProximityLaser etc).
      * Non-ballistic: shooter's current hex position in pixel coords.
      */
-    public function getIncomingPos($fireOrder, $gamedata, $sourceOverride = null)
+    public function getIncomingPos(?FireOrder $fireOrder, ?TacGamedata $gamedata, $sourceOverride = null): ?array
     {
         if ($sourceOverride !== null) return $sourceOverride;
         $key = spl_object_id($fireOrder);
@@ -1752,7 +1753,7 @@ public function getFullStartLoading()
     }
 
     /*Marcin Sawicki: is there a chance that defender has choice of target section? */
-    public function isTargetAmbiguous($gamedata, $fireOrder)
+    public function isTargetAmbiguous(TacGamedata $gamedata, FireOrder $fireOrder): bool
     {
         if ($fireOrder->calledid != -1) return false; //no choice for called shot
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
@@ -1785,7 +1786,7 @@ public function getFullStartLoading()
 	
 
 	/*calculate base chance to hit for ramming attack*/
-	public function calculateHitBaseRam($gamedata, $fireOrder){
+	public function calculateHitBaseRam(TacGamedata $gamedata, FireOrder $fireOrder): ?int{
 		if ($fireOrder->calledid != -1) return 0;//can't call ramming attack!
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 		$target = $gamedata->getShipById($fireOrder->targetid);
@@ -1862,7 +1863,7 @@ public function getFullStartLoading()
 		$fireOrder->needed = $hitChance;
 		$fireOrder->notes = $notes;
 		$fireOrder->updated = true;
-	}//endof function calculateHitBaseRam
+	return null; }//endof function calculateHitBaseRam
 
 
 
@@ -1880,7 +1881,7 @@ public function getFullStartLoading()
                     $this->doNotIntercept = true;
                     $fireOrder->pubnotes .= "<br>ERROR: Null target shot attempted in normal fire routines.";
     
-                    return;
+                    return null;
                 }
         /* //Handled in Front End        
         // Attached pod facing restriction: pod can only be shot if its attachment location on the host ship faces the shooter
@@ -1946,7 +1947,7 @@ public function getFullStartLoading()
             $fireOrder->needed = 0; //auto-miss
             $fireOrder->notes .= $notes;
             $fireOrder->updated = true;
-            return;
+            return null;
         }
 
         /*replaced by different calculation later
@@ -2494,7 +2495,7 @@ public function getFullStartLoading()
                 'mirror' => true,
             );
         }
-    } //endof calculateHitBase
+    return null; } //endof calculateHitBase
     
     /*
     protected function isTargetInGrapplingClawBlindSpot($shooter, $target) {
@@ -2587,13 +2588,13 @@ public function getFullStartLoading()
     */
 
 
-    public function getInterceptRating($turn)
+    public function getInterceptRating(int|float|null $turn): int|float
     {
         return $this->intercept;
     }
 
 
-    public function getNumberOfIntercepts($gamedata, $fireOrder)
+    public function getNumberOfIntercepts($gamedata, $fireOrder): int
     {
         $count = 0;
         foreach ($gamedata->ships as $ship) {
@@ -2609,7 +2610,7 @@ public function getFullStartLoading()
 
     /*some weapons have different hit chance for further shots*/
     /*default - use grouping*/
-    public function getShotHitChanceMod($shotInSequence)
+    public function getShotHitChanceMod(int $shotInSequence): int|float
     {
         $mod = $this->grouping * $shotInSequence;
         return $mod;
@@ -2620,14 +2621,14 @@ public function getFullStartLoading()
 	called in firing.php addToInterceptionTotal - if a weapon is for some reason NOT automatically assigned to intercept, 
 		does not use this method and needs a backlash - it should call fireDefensively on its own (or devise own method of adding said backlash)
     */
-    public function fireDefensively($gamedata, $interceptedWeapon)
+    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
     {
     	$this->firedDefensivelyAlready++; //may be used to check if weapon was already fired, in case of multiple defensive shots but only single backlash effect
     }
 	
 	
     /*Marcin Sawicki - October 2017 - new version of firing procedure - assuming all data is already prepared*/
-    public function fire($gamedata, $fireOrder)
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
         $target = $gamedata->getShipById($fireOrder->targetid);
@@ -2805,13 +2806,13 @@ public function getFullStartLoading()
 
     } //endof fire
 
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata)
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void
     {
         $damage = $this->getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder);        
         $this->damage($target, $shooter, $fireOrder, $gamedata, $damage);
     }
 
-    protected function getOverkillSystem($target, $shooter, $system, $fireOrder, $gamedata, $damageWasDealt, $location = null)
+    protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null): ?ShipSystem
     {
         /*Location only relevant for Flash damage, which overkills to a new roll on hit table rather than to Structure*/
         /*$damageWasDealt=true indicates this is actual overkill, instead of just passing through previously destroyed system that nevertheless was chosen as target*/
@@ -2859,7 +2860,7 @@ public function getFullStartLoading()
 
     /*true when an overkill target candidate cannot absorb damage - missing, destroyed, or already
     at 0 health - so getOverkillSystem should fall through to the next source in the chain.*/
-    protected function overkillTargetInvalid($sys)
+    protected function overkillTargetInvalid(?ShipSystem $sys): bool
     {
         return ($sys == null) || $sys->isDestroyed() || ($sys->getRemainingHealth() == 0);
     }
@@ -2869,7 +2870,7 @@ public function getFullStartLoading()
     Overkill spills into whichever of those quarter Structures is in the arc of the incoming shot,
     chosen at random if more than one, rather than dropping straight through to PRIMARY. Returns
     null (normal flow) when the system opts out, or when no live quarter Structure is in arc.*/
-    protected function getArcOverkillStructure($target, $shooter, $system, $fireOrder)
+    protected function getArcOverkillStructure(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder): ?ShipSystem
     {
         if (empty($system->overkillArcStructures)) return null;
 
@@ -2903,7 +2904,7 @@ public function getFullStartLoading()
        (WALKERS_OF_SIGMA_PLAN.md 3.3) is the only one today.
        ⚠️ Keep the TacGamedata::$edfPresent short-circuit first in every override: a game with no
        field in it must not pay for a hex lookup on every flash hit. */
-    protected function edfSuppressesCollateral($target, $fireOrder, $gamedata)
+    protected function edfSuppressesCollateral(?BaseShip $target, FireOrder $fireOrder, ?TacGamedata $gamedata): bool
     {
         return TacGamedata::$edfPresent && $gamedata->isHexInEdfField($target->getHexPos());
     }
@@ -2914,13 +2915,13 @@ public function getFullStartLoading()
        ⚠️ A hook, and overrides must recompute from $damage rather than scaling the 25% figure:
        rounding an already-rounded number is systematically high (10 damage gives 3, and doubling
        that is 6, where 50% of 10 is 5). */
-    protected function getFlashCollateralAmount($damage, $target, $fireOrder, $gamedata)
+    protected function getFlashCollateralAmount(int|float $damage, ?BaseShip $target, FireOrder $fireOrder, ?TacGamedata $gamedata): int
     {
         return (int)round($damage / 4, 0, PHP_ROUND_HALF_UP);
     }
 
     /*collateral damage from a Flash explosion (if any), called from function damage*/
-    public function doCollateralDamage($target, $shooter, $fireOrder, $gamedata, $flashDamageAmount)
+    public function doCollateralDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int $flashDamageAmount): void
     {
         if ($this->noCollateral) return; //Some flash weapons don't actually damage ships in hex e.g. Gravitic Mines.
         /* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 2.1): "Flash weapons are extremely
@@ -2987,7 +2988,7 @@ public function getFullStartLoading()
       ⚠️ A weapon with its own allocation strategy overrides damageOneSheet(), NEVER this. Replacing
       damage() drops the mirror pass silently - no error, no warning, just a simulacrum that quietly
       stops taking hits from that one weapon while every other weapon keeps updating it.*/
-    public function damage($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary = false){
+    public function damage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
         $this->damageOneSheet($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary);
         $this->mirrorChameleonDamage($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary);
     }
@@ -3005,7 +3006,7 @@ public function getFullStartLoading()
       narrative, a linked-shot system memory - would corrupt the REAL shot's record. chosenLocation
       is deliberately cleared rather than copied: the sheets have different sections, and the
       phantom must pick its own.*/
-    protected function mirrorChameleonDamage($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary = false){
+    protected function mirrorChameleonDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
         if (!TacGamedata::$chameleonPresent) return;
         if ($target === null) return;
         if ($target->chameleonPhantom === null) return;
@@ -3064,7 +3065,7 @@ public function getFullStartLoading()
       damage() then allocates on the phantom and its own mirror is a no-op, since a phantom has no
       phantom of its own. Fire-order state is saved and restored exactly as the mirror does it, for
       the same reason: the order is one shared object that is later persisted.*/
-    protected function fireChameleonPhantomOnly($target, $shooter, $fireOrder, $pos, $gamedata){
+    protected function fireChameleonPhantomOnly(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, $pos, TacGamedata $gamedata): void{
         $phantom = $target->chameleonPhantom;
         if ($phantom === null) return;          //no sheet built (POST-side rebuild): the shot simply misses
         if ($phantom->isDestroyed()) return;
@@ -3097,7 +3098,7 @@ public function getFullStartLoading()
         $target->checkChameleonDivergentDestruction($gamedata);
     }
 
-    protected function damageOneSheet($target, $shooter, $fireOrder, $gamedata, $damage, $forcePrimary = false){
+    protected function damageOneSheet(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?TacGamedata $gamedata, int|float $damage, bool $forcePrimary = false): void{
 	    /*find details of shot, proceed to doDamage*/
 
         $flashDamageAmount = 0; //also read further down, for other fighters in a hit flight - keep it defined on every path
@@ -3279,16 +3280,11 @@ public function getFullStartLoading()
     }//endof function damage
 
 
-    public function isInLaunchRange($shooter, $target, $fireOrder)
-    {
-        // gameData and fireOrder is needed to check if target has jammers
-        return true;
-    }
 
 	
     /* returns armor protection of system 
     */
-    public function getSystemArmourComplete($target, $system, $gamedata, $fireOrder, $pos = null)
+    public function getSystemArmourComplete(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|float
     { 
 		$armor = $this->getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
 		//modify by AdvancedArmor if relevant
@@ -3297,7 +3293,7 @@ public function getFullStartLoading()
         return $armor;
     }//endof function getSystemArmourComplete
 		
-    public function getSystemArmourAdaptive($target, $system, $gamedata, $fireOrder, $pos = null)
+    public function getSystemArmourAdaptive(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null): int|string
     { 
 		$shooter = $gamedata->getShipById($fireOrder->shooterid);
 /*$ss = $this->weaponClass;
@@ -3307,7 +3303,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
     }//endof function getSystemArmourAdaptive
 	
 	
-    public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null)
+    public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null)
     { 
         $shooter = $gamedata->getShipById($fireOrder->shooterid);
         $armor = 0;
@@ -3334,7 +3330,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
        Bolters, the Nexus Enhanced Plasmas and Charged Plasma Guns, the Nexus Heavy Plasma Charge). A plasma shot from a
        ship with a serving Expert Plasma Scientist (OFFICERS_PLAN.md Stage 12) ignores its first two hexes - behind the
        static, so every other shot pays one read. */
-    protected function getRangeDamageDistance($shooter, $sourcePos, $target)
+    protected function getRangeDamageDistance(?BaseShip $shooter, ?OffsetCoordinate $sourcePos, int|float|BaseShip|null $target): int|float
     {
         $dis = mathlib::getDistanceHex($sourcePos, $target);
         if (TacGamedata::$officersPresent && $this->weaponClass === 'Plasma' && $shooter instanceof BaseShip) {
@@ -3347,14 +3343,14 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
        every range-damage RATE is multiplied by - here and in the eleven plasma classes that work out their own
        (plasma.php's bolters, customNexus.php's charges and enhanced plasmas), so a weapon's free range stays free
        and only the loss per hex doubles. 1 outside a nebula and for any shot that is not Plasma. */
-    protected function getRangeDamageFactor()
+    protected function getRangeDamageFactor(): int
     {
         return (TacGamedata::$nebulaPresent && $this->weaponClass === 'Plasma') ? 2 : 1;
     }
 
     /*returns modified damage, NOT damage modifier*/
     /*this is different function that getDamageMod of unit!*/
-    protected function getDamageMod($damage, $shooter, $target, $pos, $gamedata)
+    protected function getDamageMod(int|float|null $damage, ?BaseShip $shooter, int|float|BaseShip|null $target, OffsetCoordinate|ShipSystem|null $pos, TacGamedata $gamedata)
     {               
         $damage = $damage - $damage * $this->dp; //$dp is fraction of shot that gets wasted!
 
@@ -3395,7 +3391,7 @@ throw new Exception("getSystemArmourAdaptive! $ss");	*/
     } //endof function getDamageMod
 
 
-    protected function getFinalDamage($shooter, $target, $pos, $gamedata, $fireOrder)
+    protected function getFinalDamage(?BaseShip $shooter, ?BaseShip $target, ?OffsetCoordinate $pos, TacGamedata $gamedata, FireOrder $fireOrder): int|float
     {          
         /* ⭐ ELITE CREW - "+1 POINT OF DAMAGE PER DIE", AND THIS IS THE ONLY PLACE IT CAN GO.
            getDamage() is overridden ~900 times across the weapon tree and rolls its dice inline;
@@ -3491,7 +3487,7 @@ full Advanced Armor effects (by rules) for reference:
  - Tractor beams, gravitic shifters and the like will still function normally.
  - Ballistic weapons are anticipated by advanced armor due to their slower rate of approach. The armor’s value is considered 2 points higher versus any ballistic device (missile, torpedo, energy mine, etc.).
 */
-	protected function applyAdvancedArmor($system, $armour){
+	protected function applyAdvancedArmor(?ShipSystem $system, int|float $armour): int|float{
 		$returnArmour = $armour;
 		//only do this if target is actually protected by advanced armor
 		//and firing WEAPON age is not very advanced (<3 - less than Ancient)
@@ -3531,7 +3527,7 @@ full Advanced Armor effects (by rules) for reference:
 		return $returnArmour;
 	}
 
-    protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+    protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
     {
         /*$pos ONLY relevant for FIGHTER armor if damage source position is different than one from weapon itself*/
         /*otherwise best leave null BUT fill $location!*/
@@ -3581,20 +3577,20 @@ full Advanced Armor effects (by rules) for reference:
     }
 
 	/*weapons with special effects affecting damage done to system will redefine this - if effect should happen just before actual damage dealing*/
-    protected function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null
     {
         return $damage;
     }
 
 	/*weapons with special effects affecting system hit will redefine this*/
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+    protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         if($system instanceof Fighter && $damage >= 2) $system->checkMissileLoss($ship, $gamedata); //Damage to fighters carrying missiles can 
         return;
     }
 
 	/*allow limited ammo */
-	public function setAmmo($firingMode, $amount){
+	public function setAmmo(int $firingMode, int $amount): void{
 		if (isset($this->ammunition)){
 			$this->ammunition = $amount;
 		}
@@ -3608,7 +3604,7 @@ full Advanced Armor effects (by rules) for reference:
 	 * value EXCLUDES the EXT_AMMO bonus because setEnhancementsShip re-adds it
 	 * on every load, exactly as fire() persists it. No carrier ammo cost in
 	 * this first pass (matter-weapon rounds are free to replace). */
-	public function whileDocked($flight, $carrier, $hangar, $gamedata){
+	public function whileDocked(BaseShip $flight, BaseShip $carrier, ShipSystem $hangar, TacGamedata $gamedata): void{
 		if ((int)$this->reloadable <= 0) return;
 		if (!isset($this->ammunition)) return;
 		if ($this->isDestroyed($gamedata->turn)) return;
@@ -3631,7 +3627,7 @@ full Advanced Armor effects (by rules) for reference:
 	}
 
 
-        public function isInDistanceRange($shooter, $target, $fireOrder)
+        public function isInDistanceRange(BaseShip $shooter, BaseShip $target, FireOrder $fireOrder): bool
         {
 			if(!$this->ballistic) return true; //non-ballistic weapons don't risk target moving out of range
             $distanceRange = max($this->range, $this->distanceRange); //just in case distanceRange is not filled! Then it's assumed to be the same as launch range
@@ -3655,7 +3651,7 @@ full Advanced Armor effects (by rules) for reference:
     /*allow changing of basic parameters for different firing modes...
         called in method fire()
     */
-    public function changeFiringMode($newMode)
+    public function changeFiringMode(int|string|null $newMode): void
     { //change parameters with mode change
         //to display correctly in GUI, shipSystem.js changeFiringMode function also needs to be redefined
         $this->firingMode = $newMode;
@@ -3750,28 +3746,28 @@ full Advanced Armor effects (by rules) for reference:
     }//endof function changeFiringMode
 
 
-	public function switchModeForIntercept()
+	public function switchModeForIntercept(): void
 	{
 		return;
 	}
 
-	public function notActuallyHexTargeted($fireOrder)
+	public function notActuallyHexTargeted(?FireOrder $fireOrder): void
 	{
 		return;
 	}
 
     //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-    public function getsustainedSystemsHit()
+    public function getsustainedSystemsHit(): ?array
     {
         return null;    
     }     
 
-    public function hasSustainedCooldown()
+    public function hasSustainedCooldown(): bool
     {
         return true;    
     }         
 
-    public function isLoSBlocked($shooterPos, $targetPos, $gamedata) {
+    public function isLoSBlocked(?OffsetCoordinate $shooterPos, ?OffsetCoordinate $targetPos, ?TacGamedata $gamedata): bool {
         //$blockedLosHex = $gamedata->getBlockedHexes();
 		$blockedLosHex = $gamedata->blockedHexes; //Just do this once outside loop	        
 
@@ -3805,12 +3801,12 @@ class checkForSelfInterceptFire
     //turn change (and across the multi-turn advanceGameState loop).
     private static $fired = array();
 
-    public static function setFired($shipid, $weaponid, $turn)
+    public static function setFired(?int $shipid, ?int $weaponid, int|float|null $turn): void
     {
         checkForSelfInterceptFire::$fired[] = array('shipid' => $shipid, 'weaponid' => $weaponid, 'turn' => $turn);
     }
 
-    public static function checkFired($shipid, $weaponid, $turn)
+    public static function checkFired(?int $shipid, ?int $weaponid, int|float|null $turn): bool
     {
         foreach (checkForSelfInterceptFire::$fired as $weapon) {
             if ($weapon['shipid'] == $shipid && $weapon['weaponid'] == $weaponid && $weapon['turn'] == $turn) {

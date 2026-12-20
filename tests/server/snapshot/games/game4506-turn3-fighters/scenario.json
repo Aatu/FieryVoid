@@ -1,0 +1,13 @@
+{
+    "gameid": 4506,
+    "seed": 1,
+    "players": [
+        210,
+        211
+    ],
+    "from": {
+        "turn": 3,
+        "phase": 1
+    },
+    "recorded": "2026-12-18"
+}

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - where a fighter flight goes (TACTICAL_AI_PLAN.md section 5.4; stage T4, "flight
  * tactics: escort, strike, intercept"; reworked 2026-11-19 on the user's notes on game 4750).
@@ -71,7 +71,7 @@ class FlightDecider
     //(2026-11-29, plan 10.14) the fastest a flight's engagement ceiling ever rises to far off (ShipMover's speed loops stop at 30 too)
     const ENGAGE_TOP = 30;
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$last = array('strike' => 0, 'intercept' => 0, 'escort' => 0, 'jinking' => 0, 'searched' => 0, 'found' => 0, 'forced' => 0, 'hunt' => 0, 'ramming' => 0,
             'home' => 0, 'docking' => 0, 'jumpAsked' => 0, 'jumpFound' => 0, 'jumping' => 0,
@@ -95,7 +95,7 @@ class FlightDecider
 
     /* The rows for one flight: a ShipMover plan, with jinking levels after it. $view is the bot's
        masked view of the Movement phase; $hazards the board, built once for the decision. */
-    public static function rows(AIView $view, ShipMover $mover, $flight, Hazards $hazards)
+    public static function rows(AIView $view, ShipMover $mover, BaseShip $flight, Hazards $hazards): array
     {
         self::$arcFree = array();
         self::$reserveFire = array();
@@ -368,7 +368,7 @@ class FlightDecider
        none of its 12 places - the loop back needed a longer search, and the best-scored places can all lie beyond the enemy, out of
        any plan's reach - and ended 9-11 hexes off with no shot). $until (CPU seconds, null = no budget): no place is asked once the
        flight's search time is spent. */
-    private static function coverageSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context, Hazards $hazards, OffsetCoordinate $start, $until = null)
+    private static function coverageSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context, Hazards $hazards, OffsetCoordinate $start, int|float|null $until = null): array
     {
         $wanted = (int)$view->skill('coverageGoals');
         if ($wanted <= 0 || count($context['guns']) == 0) return array();
@@ -440,7 +440,7 @@ class FlightDecider
        already reached is not asked again. No new term: rows() judges the places found as any other, jinking levels included (unjinked,
        the engine ignores the target's jinking from its hex - Weapon::calculateHitBase). $jumped is filled with the hexes asked ("q,r" => the
        enemy's facing). $until (CPU seconds, null = no budget): nothing more is asked once the flight's search time is spent. */
-    private static function jumpSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context, OffsetCoordinate $start, array &$jumped, $until = null)
+    private static function jumpSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context, OffsetCoordinate $start, array &$jumped, int|float|null $until = null): array
     {
         if (!$view->skill('jumpFlights')) return array();
         $antiFighter = false;
@@ -490,7 +490,7 @@ class FlightDecider
     /* The key rows() judges a place under: its hex and facing - and, in an enemy's hex at the Fire phase ($occupied, "q,r" => true: filled
        only with the skill 'jumpFlights'), the hex it came in from, which the bearings there are taken from (AIView::enteredFrom): a plan in
        from astern and one head on are not one place. */
-    private static function placeKey(array $plan, array $occupied, OffsetCoordinate $start)
+    private static function placeKey(array $plan, array $occupied, OffsetCoordinate $start): string
     {
         $key = $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['facing'];
         if (!isset($occupied[$plan['position']->q . ',' . $plan['position']->r])) return $key;
@@ -499,14 +499,14 @@ class FlightDecider
     }
 
     //The hex a plan entered its end hex from: the one before it on its path, or where the flight started (one hex in - or none).
-    private static function entryHex(array $plan, OffsetCoordinate $start)
+    private static function entryHex(array $plan, OffsetCoordinate $start): OffsetCoordinate
     {
         $path = isset($plan['path']) ? $plan['path'] : array();
         return (count($path) >= 2) ? $path[count($path) - 2] : $start;
     }
 
     //G4c, for the log: does the plan end in a hex jumpSearch asked ($jumped), in from astern or a rear quarter of the enemy flight there?
-    private static function jumps(array $plan, array $jumped, OffsetCoordinate $start)
+    private static function jumps(array $plan, array $jumped, OffsetCoordinate $start): bool
     {
         $hex = $plan['position']->q . ',' . $plan['position']->r;
         if (!isset($jumped[$hex])) return false;
@@ -519,7 +519,7 @@ class FlightDecider
     }
 
     //Every hex within $radius of $center, $center included.
-    private static function around(OffsetCoordinate $center, $radius)
+    private static function around(OffsetCoordinate $center, int $radius): array
     {
         $seen = array($center->q . ',' . $center->r => $center);
         $frontier = array($center);
@@ -540,7 +540,7 @@ class FlightDecider
     }
 
     //The flight with one of its plans plotted again, or null.
-    private static function replay(ShipMover $mover, array $plan)
+    private static function replay(ShipMover $mover, array $plan): ?ShipMover
     {
         $plotted = clone $mover;
         foreach ($plan['actions'] as $action) {
@@ -550,7 +550,7 @@ class FlightDecider
     }
 
     //The jinking levels a plan leaves room for (ShipMover::jinkRoom once it is plotted).
-    private static function jinkRoom(ShipMover $mover, array $plan)
+    private static function jinkRoom(ShipMover $mover, array $plan): int
     {
         $plotted = self::replay($mover, $plan);
         return $plotted === null ? 0 : $plotted->jinkRoom();
@@ -558,7 +558,7 @@ class FlightDecider
 
     /* G4d: the same room, and the thrust the plan leaves after each jinking level up to it - array(room, level => thrust left), the levels
        added one at a time as rows() adds them (an Expert Pilot's free level costs nothing). */
-    private static function jinkLeft(ShipMover $mover, array $plan)
+    private static function jinkLeft(ShipMover $mover, array $plan): array
     {
         $plotted = self::replay($mover, $plan);
         if ($plotted === null) return array(0, array(0 => (int)$plan['thrustLeft']));
@@ -571,7 +571,7 @@ class FlightDecider
     }
 
     //G4d: the thrust a place keeps at $level of jinking ($entry: rows()'s $jinkable entry), or null when no reserve is priced.
-    private static function kept(array $entry, $level)
+    private static function kept(array $entry, int $level): ?int
     {
         if ($entry[2] === null) return null;
         return isset($entry[2][$level]) ? $entry[2][$level] : end($entry[2]);
@@ -585,7 +585,7 @@ class FlightDecider
        over its three-turn or two-turn ceiling - where it would end flying straight on - could never come down to it. For each such ceiling,
        the same search again from the flight braked to it (or as far as its thrust allows: a speed change comes first in a move), at most
        FLIGHT_BRAKE_PLANS plans each. */
-    private static function brakedPlans(ShipMover $mover, array $context, $searchEnd)
+    private static function brakedPlans(ShipMover $mover, array $context, int|float|null $searchEnd): array
     {
         $e = $context['engage'];
         $speed = (int)$mover->state()['speed'];
@@ -607,7 +607,7 @@ class FlightDecider
     }
 
     //($mover: the flight's ShipMover, for its engagement speeds - without one there are none)
-    private static function context(AIView $view, $flight, ?ShipMover $mover = null)
+    private static function context(AIView $view, BaseShip $flight, ?ShipMover $mover = null): array
     {
         $guns = self::gunGroups($view, $flight);
 
@@ -821,7 +821,7 @@ class FlightDecider
        of the six hex directions (relative to its facing) that some facing within that many pivots puts in its arc, less the share its facing
        holds with none. A forward-only gun (330..30): 0, 2/6, 4/6, 5/6 - the user's arithmetic (one of six approach directions with no pivot,
        three with one, five with two, all six with three); a turret's all 0. */
-    private static function reserveGains(Weapon $weapon)
+    private static function reserveGains(Weapon $weapon): array
     {
         $holds = array();
         for ($d = 0; $d < 6; $d++) {
@@ -855,7 +855,7 @@ class FlightDecider
        thrust would keep (context 'fullPivots') - 0 or less: a place out of every such flight's reach costs nothing, as does one that keeps
        all its thrust; a positive return fire would draw the flight toward the enemy flights it guards against. The flight's fire is asked
        once a hex, jinking level and enemy (self::$reserveFire). */
-    private static function reserve(AIView $view, $flight, OffsetCoordinate $hex, $jink, $pivots, array $context, array $targets)
+    private static function reserve(AIView $view, BaseShip $flight, OffsetCoordinate $hex, int $jink, int $pivots, array $context, array $targets): int|float
     {
         $kept = array();
         $whole = array();
@@ -880,7 +880,7 @@ class FlightDecider
     /* G4d: the flight's fire, gun group => expected damage, at the enemy flight of $threat where it would jump the flight at $hex - in the
        hex, or as near it as its move reaches - arcs left out, the flight jinking $jink and at the -1 a combat pivot costs. Once a hex, jinking
        level and enemy (self::$reserveFire). */
-    private static function reserveFire(AIView $view, $flight, OffsetCoordinate $hex, $jink, array $threat, array $context)
+    private static function reserveFire(AIView $view, BaseShip $flight, OffsetCoordinate $hex, int $jink, array $threat, array $context): array
     {
         $e = $threat['e'];
         $cacheKey = $hex->q . ',' . $hex->r . '|' . $jink;
@@ -915,7 +915,7 @@ class FlightDecider
 
     /* The flight's guns that will fire this turn, by kind: a flight's fighters carry the same guns,
        so one of each is asked and counted for all. array(array('weapon', 'count')). */
-    private static function gunGroups(AIView $view, $flight)
+    private static function gunGroups(AIView $view, BaseShip $flight): array
     {
         $groups = array();
         foreach ($view->mounts($flight) as $mount) {
@@ -930,7 +930,7 @@ class FlightDecider
     }
 
     //How far the flight can bring its guns this turn: its fastest plan's hexes and its longest gun.
-    private static function reach(array $plans, array $guns)
+    private static function reach(array $plans, array $guns): int|float
     {
         $speed = 0;
         foreach ($plans as $plan) $speed = max($speed, (int)$plan['speed']);
@@ -942,7 +942,7 @@ class FlightDecider
     /* Everything one end state is scored by, jinking $jink levels. The flight is put there for the asking - its jinking
        as a 'jink' row, which the hit formula reads both ways (Movement::getJinking) - and taken back. $kept (G4d): the thrust the plan
        leaves after that jinking, when the reserve is priced (rows()' kept()) - null: no reserve. */
-    private static function judge(AIView $view, $flight, array $plan, $jink, array $context, Hazards $hazards, OffsetCoordinate $start, $kept = null)
+    private static function judge(AIView $view, BaseShip $flight, array $plan, int $jink, array $context, Hazards $hazards, OffsetCoordinate $start, ?int $kept = null): array
     {
         //(2026-11-26) in an enemy's hex, the hex it came in from first - the bearing between the two is taken from there (enteredFrom)
         $before = $view->enteredFrom($plan, array_map(function ($e) { return $e['unit']; }, $context['enemies']));
@@ -1159,7 +1159,7 @@ class FlightDecider
        carrier's (HangarOps::canApproachCarrier - the server asks the same when the dock order is resolved). The plans searched, then an
        aimed search to that hex and heading (a flight's facing follows its heading); the plainest kept, jinking all the thrust left allows
        (the flight takes this turn's fire there - jinking costs the dock nothing). */
-    private static function dockRows(AIView $view, ShipMover $mover, array $plans, $flight, array $home)
+    private static function dockRows(AIView $view, ShipMover $mover, array $plans, BaseShip $flight, array $home)
     {
         $carrier = $home['carrier'];
         $turn = $view->turn;
@@ -1195,7 +1195,7 @@ class FlightDecider
        quarry should stand at the Fire phase (where it has moved to, or the level's forecast / straight on): plans that END there
        when the flight can get there this turn (its speed and all its thrust - PowerDecider::maxMove), else plans that end as far
        along the way to it as that allows. ShipMover::enumerateToward, RAM_AIMED_PLANS a goal, any facing (a ram has no arc). */
-    private static function ramSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context)
+    private static function ramSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context): array
     {
         $reached = array();
         foreach ($plans as $plan) $reached[$plan['position']->q . ',' . $plan['position']->r] = true;
@@ -1236,7 +1236,7 @@ class FlightDecider
        chooses nothing); beyond its reach, the hex as far along the way to it as the flight can go. ShipMover::enumerateToward,
        BOARD_AIMED_PLANS a goal, any facing; a goal the searches already reached is not asked again. $until (CPU seconds, null = no
        budget): nothing more is asked once the flight's search time is spent. */
-    private static function boardSearch(AIView $view, ShipMover $mover, $flight, array $plans, array $context, OffsetCoordinate $start, $until = null)
+    private static function boardSearch(AIView $view, ShipMover $mover, BaseShip $flight, array $plans, array $context, OffsetCoordinate $start, int|float|null $until = null): array
     {
         $reached = array(); //"q,r" and "q,r<q,r" (the hex it came in from) of each plan's end
         foreach ($plans as $plan) {
@@ -1299,7 +1299,7 @@ class FlightDecider
     }
 
     //The hex $steps hexes from $from on the way to $to (each step to the neighbour nearest it).
-    private static function along(OffsetCoordinate $from, OffsetCoordinate $to, $steps)
+    private static function along(OffsetCoordinate $from, OffsetCoordinate $to, int|float $steps): CubeCoordinate|OffsetCoordinate|null
     {
         $at = $from;
         for ($i = 0; $i < $steps && $at->distanceTo($to) > 0; $i++) {

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* ORDER_VALIDATION_PLAN.md - THE SERVER'S CHECKS ON WHAT A SUBMISSION MAY ORDER.
 
@@ -11,6 +11,22 @@
    <u> is the SUBMITTING player. */
 class OrderGuard
 {
+    /* The submit's active-ship check (Manager::submitForPlayer): true when a ship the game has active is missing from the
+       posted value. Either side may be a ship id, -1 (none) or a list of ids (ships that move at once): both become id
+       lists first. Until 2026-12-19 it was `$posted != $game && array_diff($game, $posted)`, which threw a TypeError
+       (a 500) whenever a side was not an array - a single ship id, or -1 against a list. */
+    public static function activeShipMismatch(int|array|string|null $game, int|array|string|null $posted): bool
+    {
+        return count(array_diff(self::activeShipIds($game), self::activeShipIds($posted))) > 0;
+    }
+
+    private static function activeShipIds(int|array|string|null $v): array
+    {
+        if (is_string($v)) { $d = json_decode($v, true); $v = ($d === null) ? (int)$v : $d; }
+        if (is_array($v)) return array_values(array_filter(array_map('intval', $v), fn($id) => $id > 0));
+        return ((int)$v > 0) ? array((int)$v) : array();
+    }
+
     /* STAGE 2 switch. true (the default, the user's ruling 2026-12-03: enforce, proven by the pre-deploy tests rather
        than by a live log-only cycle) = offending entries are logged as ENFORCED and removed before any phase writes
        them. false = LOG-ONLY: logged and left in place - the fallback if honest play ever trips it. */
@@ -118,7 +134,7 @@ class OrderGuard
     }
 
     //One (sub)system's power rows and fire orders - see pinEntries
-    private static function pinSystem($system, $realSystem, int $unitId, array &$reasons): void
+    private static function pinSystem(ShipSystem $system, ?ShipSystem $realSystem, int $unitId, array &$reasons): void
     {
         $systemId = (int)$system->id;
 
@@ -221,7 +237,7 @@ class OrderGuard
     }
 
     //A system's power rights as the page derives them from what it is sent
-    private static function pageSystem($system, int $turn): array
+    private static function pageSystem(ShipSystem $system, int $turn): array
     {
         $sent = $system->stripForJson();
         $boostable = property_exists($sent, 'boostable') ? (bool)$sent->boostable : (bool)$system->boostable;
@@ -361,19 +377,19 @@ class OrderGuard
 
     /* A unit for a refusal message: Manager writes Debug::clientMessage's text into JSON by concatenation, and the page
        shows it - so letters, digits and a little punctuation only, plus the id. */
-    public static function unitLabel($real): string
+    public static function unitLabel(?BaseShip $real): string
     {
         $name = trim(preg_replace('/[^\p{L}\p{N} #\'().,-]/u', '', (string)$real->name));
         return ($name === '' ? 'unit' : $name) . ' (#' . (int)$real->id . ')';
     }
 
     //A client-supplied word (an EW type) made safe for one log line
-    private static function word($text): string
+    private static function word(int|string|null $text): string
     {
         return substr(preg_replace('/[^A-Za-z0-9 _-]/', '', (string)$text), 0, 24);
     }
 
-    public static function log(string $check, bool $enforced, TacGamedata $gd, int $userid, $unitId, string $reason): void
+    public static function log(string $check, bool $enforced, TacGamedata $gd, int $userid, ?int $unitId, string $reason): void
     {
         error_log('OrderAudit[' . $check . '][' . ($enforced ? 'ENFORCED' : 'LOG-ONLY') . ']: game ' . (int)$gd->id
             . ' turn ' . (int)$gd->turn . ' phase ' . (int)$gd->phase . ' player ' . $userid

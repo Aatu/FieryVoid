@@ -1,14 +1,14 @@
-<?php
+<?php declare(strict_types=1);
 
 class AsteroidsRule implements JsonSerializable {
 
-    private $numberOfAsteroids = 0;    
+    private int $numberOfAsteroids = 0;    
 
-    function __construct($numberOfAsteroids) {
+    function __construct(int $numberOfAsteroids) {
         $this->numberOfAsteroids = $numberOfAsteroids;        
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'asteroids';
     }
 /*

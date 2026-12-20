@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * MoveLock - THE MOVEMENT LOCK (OFFICERS_PLAN.md Stage 31, §9.38): a unit's movement this turn up to an order it can no
  * longer take back.
@@ -34,7 +34,7 @@ class MoveLock
     const MAX_BYTES = 262144;
     const MAX_ROWS = 400;
 
-    public static function save(DBManager $dbManager, $gameid, $turn, $shipid, array $rows){
+    public static function save(DBManager $dbManager, $gameid, $turn, $shipid, array $rows): void{
         //Default flags (no JSON_NUMERIC_CHECK): the text is stored and given back as is.
         $dbManager->saveMoveLock((int)$gameid, (int)$turn, (int)$shipid, json_encode(array_values($rows)));
     }
@@ -45,7 +45,7 @@ class MoveLock
     }
 
     /* Every unit's lock this turn, by unit id - $playerid: only that player's units. */
-    public static function forTurn(DBManager $dbManager, $gameid, $turn, $playerid = null){
+    public static function forTurn(DBManager $dbManager, ?int $gameid, int|float|null $turn, ?int $playerid = null): array{
         $out = array();
         foreach ($dbManager->getMoveLocks((int)$gameid, (int)$turn, $playerid === null ? null : (int)$playerid) as $shipid => $json){
             $rows = self::decode($json);
@@ -62,7 +62,7 @@ class MoveLock
 
     /* The unit's own orders among $rows: this turn's rows that are neither the server's (preturn, or forced - an Augmenter's
        free jink is re-added at every load) - in order. Rows of any shape (a MovementOrder, or a row decoded from JSON). */
-    private static function orders($rows, $turn){
+    private static function orders($rows, $turn): array{
         $out = array();
         foreach ((array)$rows as $row){
             if (Movement::rowField($row, 'turn') != $turn) continue;
@@ -72,7 +72,7 @@ class MoveLock
         return $out;
     }
 
-    public static function isLockType($type){
+    public static function isLockType(string $type): bool{
         return in_array((string)$type, self::LOCK_TYPES, true);
     }
 
@@ -80,7 +80,7 @@ class MoveLock
        heading and speed - and a lock-type row with its value too (the rotation's die). A commit that does not is refused
        outright (MovementGamePhase::process): the client never lets the rows be taken back, so it is a second tab out of step,
        or a tampered client. ⚠️ MIRROR PAIR with moveLock.beginsWith (JS), which decides whether a reload keeps a saved draft. */
-    public static function keepsLock(array $lock, $rows, $turn){
+    public static function keepsLock(array $lock, $rows, int|float|null $turn): bool{
         $locked = self::orders($lock, $turn);
         $sent = self::orders($rows, $turn);
         if (count($sent) < count($locked)) return false;
@@ -90,7 +90,7 @@ class MoveLock
         return true;
     }
 
-    private static function sameOrder($a, $b){
+    private static function sameOrder(MovementOrder|array $a, MovementOrder|array $b): bool{
         if ((string)Movement::rowField($a, 'type') !== (string)Movement::rowField($b, 'type')) return false;
         $p = Movement::toOffset(Movement::rowField($a, 'position'));
         $q = Movement::toOffset(Movement::rowField($b, 'position'));
@@ -104,7 +104,7 @@ class MoveLock
 
     /* $rows without any lock-type row the server did not write: one is kept only among the first orders, as many as the lock
        holds ($lock null: none) - keepsLock has already checked those are the lock's own. */
-    public static function dropUnlocked($rows, $lock, $turn){
+    public static function dropUnlocked(array $rows, $lock, int|float|null $turn): array{
         $keep = ($lock === null) ? 0 : count(self::orders($lock, $turn));
         $out = array();
         $n = 0;
@@ -120,7 +120,7 @@ class MoveLock
     }
 
     /* Movement is over: no lock means anything now. Never throws: it runs inside the advance. */
-    public static function forgetGame(DBManager $dbManager, $gameid){
+    public static function forgetGame(DBManager $dbManager, ?int $gameid): void{
         try {
             $dbManager->deleteMoveLocks((int)$gameid);
         } catch (Throwable $e) {

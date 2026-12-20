@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 
 class PreFiringGamePhase implements Phase
 {
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $dbManager->updateGamedata($gameData);
 
@@ -42,7 +42,7 @@ class PreFiringGamePhase implements Phase
          
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool
     {
         foreach ($ships as $ship){
             if ($ship->userid != $gameData->forPlayer)

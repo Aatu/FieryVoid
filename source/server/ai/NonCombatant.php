@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - NON-COMBATANTS (TACTICAL_AI_PLAN.md section 10.17; plans/NONCOMBATANTS_DESIGN.md, approved 2026-12-15).
  *
@@ -22,14 +22,14 @@ class NonCombatant
     private static $escorts = null; //WeakMap: AIView => the escorts (escorts())
 
     //Clears the per-view caches.
-    public static function reset()
+    public static function reset(): void
     {
         self::$active = null;
         self::$escorts = null;
     }
 
     //Is $unit (a ship, or a blueprint) a non-combatant: no flight, isCombatUnit false?
-    public static function is($unit)
+    public static function is(BaseShip $unit): bool
     {
         if ($unit instanceof FighterFlight || !empty($unit->flight)) return false;
         return isset($unit->isCombatUnit) && !$unit->isCombatUnit;
@@ -53,7 +53,7 @@ class NonCombatant
     }
 
     //The one test the deciders ask: is $unit a non-combatant the posture applies to?
-    public static function of(AIView $view, $unit)
+    public static function of(AIView $view, BaseShip $unit): bool
     {
         return self::is($unit) && self::active($view);
     }
@@ -76,7 +76,7 @@ class NonCombatant
     }
 
     //Has the bot's team no escort on the board?
-    public static function alone(AIView $view)
+    public static function alone(AIView $view): bool
     {
         return count(self::escorts($view)) == 0;
     }
@@ -84,7 +84,7 @@ class NonCombatant
     /* Where $escort should stand at this turn's Fire phase, as $unit (the non-combatant deciding) sees it: where it ended, once it has
        moved (or was decided earlier in this activation - MoveDecider stands it there); else a turn straight on (AIView::straightOn - as
        atFireTime stands the bot's own units; a teammate's too here), or where it stands for one that will not move. */
-    public static function escortHex(AIView $view, $escort, $unit)
+    public static function escortHex(AIView $view, $escort, BaseShip $unit)
     {
         if ($view->hasMoved($escort, $unit)) return $escort->getHexPos();
         $row = AIView::straightOn($escort, $view->turn);

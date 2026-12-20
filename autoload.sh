@@ -14,16 +14,13 @@
 #
 #   autoload.php             the output file itself
 #
-#   *_old.php                superseded ship FILES whose class names collide
-#                            with their live versions (kirishiacWarrior_old,
-#                            kirishiacLordship_old, Altarus_old, Balvarus_old,
-#                            ChoukaRaiderHeresy_old, ChoukaRaiderOathbreaker_old).
+#   *_old.php                superseded FILES whose class names would collide
+#                            with their live versions (the six ship ones were
+#                            deleted in Dead code deletion 1, 2026-12-19).
 #                            Also catches source/autoload_old.php (the frozen
 #                            pre-generator map, reference only).
 #                            NOTE: *_old/ DIRECTORIES stay scanned - they hold
 #                            classes that old saved games still load.
-#
-#   customs/layoutTest.php   dev scratch; duplicate VelraxSivrinGunship
 #
 # To keep a class on disk but OUT of the map, add another -e line with a
 # reason comment. Do NOT use that to retire a playable ship - set
@@ -65,6 +62,5 @@ fi
 vendor/bin/phpab \
     -e 'autoload.php' \
     -e '*_old.php' \
-    -e '*/customs/layoutTest.php' \
     -o "$OUT" \
     source

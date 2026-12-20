@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* Create Game terrain: the NEBULA (B5W Kitchen Sink 12.5.7) - NEBULA_PLAN.md.
 
@@ -16,7 +16,7 @@
    creating POST said. */
 class NebulaRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'nebula';
     }
 

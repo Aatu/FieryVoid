@@ -1,44 +1,44 @@
-<?php
+<?php declare(strict_types=1);
 
 	//common  functionality of Antimatter weapons
 	class AntimatterWeapon extends Weapon{   
-        public $animation = "bolt";     
-		public $animationColor = array(0, 184, 230);
+        public string $animation = "bolt";     
+		public array $animationColor = array(0, 184, 230);
         //public $projectilespeed = 10;
         //public $animationWidth = 1;
         //public $animationExplosionScale = 0.3;
         //public $trailLength = 5;
 		
-		public $doubleRangeIfNoLock = true; //if no lock-on is achieved - double the range instead of range penalty
-		public $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
+		public bool $doubleRangeIfNoLock = true; //if no lock-on is achieved - double the range instead of range penalty
+		public bool $specialRangeCalculation = true; //to inform front end that it should use weapon-specific range penalty calculation - such a method should be present in .js!
 		
-		public $damageType = "Standard";
-    	public $weaponClass = "Antimatter"; 
-		public $firingMode = "Standard";
+		public string $damageType = "Standard";
+    	public string $weaponClass = "Antimatter"; 
+		public int|string|null $firingMode = "Standard";
 		
-		public $rngNoPenalty = 1; //maximum range at which weapon suffers no penalty
-		public $rngNoPenaltyArray = array();
-		public $rngNormalPenalty = 2;//maximum range at which weapon suffers regular penalty
-		public $rngNormalPenaltyArray = array();
-		public $maxX = 10; //maximum value of X
-		public $maxXArray = array(); //For Antimatter shredder	
-		public $dmgEquation = '2X+5'; //to be able to automatically incorporate this into weapon description
-		public $dmgEquationArray = array(); //For AntimatterShredder	
+		public int $rngNoPenalty = 1; //maximum range at which weapon suffers no penalty
+		public array $rngNoPenaltyArray = array();
+		public int $rngNormalPenalty = 2;//maximum range at which weapon suffers regular penalty
+		public array $rngNormalPenaltyArray = array();
+		public int $maxX = 10; //maximum value of X
+		public array $maxXArray = array(); //For Antimatter shredder	
+		public string $dmgEquation = '2X+5'; //to be able to automatically incorporate this into weapon description
+		public array $dmgEquationArray = array(); //For AntimatterShredder	
 		//effect: 
 		// - for range up to $rngNoPenalty weapon suffers no penalty
 		// - for ranges higher than $rngNoPenalty up to $rngNormalPenalty weapon suffers regular range penalty
 		// - for ranges above $rngNormalPenalty weapon suffers double range penalty
 		
 		//Antimatter weapons suffer distinct versions of criticals
-		protected $possibleCriticals = array(14 => "ReducedRangeAntimatter", 19 => "ReducedDamageAntimatter", 25 => array("ReducedRangeAntimatter", "ReducedDamageAntimatter"));
+		protected array $possibleCriticals = array(14 => "ReducedRangeAntimatter", 19 => "ReducedDamageAntimatter", 25 => array("ReducedRangeAntimatter", "ReducedDamageAntimatter"));
 		
 		
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 			$this->addTag('Weapon'); //needed to properly allocate hits on Vree ships, where most of these weapons are used
         }
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Range brackets"] = 'No penalty up to ' . $this->rngNoPenalty . ' / Normal penalty up to ' . $this->rngNormalPenalty . ' / Double thereafter ' ;
 			$this->data["X-dependent damage"] = $this->dmgEquation . ' ( max X = ' . $this->maxX . ')';
@@ -50,7 +50,7 @@
 			}			
         }
 		
-		public function getX($fireOrder){
+		public function getX(?FireOrder $fireOrder): int|float{
 			$X = floor(($fireOrder->needed - $fireOrder->rolled)/5);
 			$X = min($this->maxX, $X);
 			//Damage Reduced: reduces X by 2 (no less than 0)			
@@ -59,7 +59,7 @@
 			return $X;
 		}
 		
-		public function calculateRangePenalty($distance){
+		public function calculateRangePenalty(int|float $distance): int|float{
 			$distanceEffective = $distance + 3*$this->hasCritical('ReducedRangeAntimatter');//account for range reduced critical(s) - increase effective range by 3
 			$rangePenalty = 0;//base penalty	
 			$rangePenalty += $this->rangePenalty * max(0,$distanceEffective-$this->rngNoPenalty); //regular range penalty
@@ -68,7 +68,7 @@
 		}		
 		
 		//changing of Antimatter-specific attributes
-		public function changeFiringMode($newMode)
+		public function changeFiringMode(int|string|null $newMode): void
 		{ //change parameters with mode change
 			parent::changeFiringMode($newMode);
 			$i = $this->firingMode;
@@ -124,244 +124,244 @@
 */
 
     class AntimatterConverter extends AntimatterWeapon{ 
-        public $name = "antimatterConverter";
-        public $displayName = "Antimatter Converter";
-        public $animation = "bolt";
-        public $animationExplosionScale = 0.75;
+        public ?string $name = "antimatterConverter";
+        public int|string|null $displayName = "Antimatter Converter";
+        public string $animation = "bolt";
+        public int|float $animationExplosionScale = 0.75;
 		
-        public $priority = 2; //fire early due to potential Flash damage
-        public $loadingtime = 3;
-        public $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
+        public int $priority = 2; //fire early due to potential Flash damage
+        public int|float|null $loadingtime = 3;
+        public array $fireControl = array(-6, 4, 4); // fighters, <=mediums, <=capitals 
 		
-        public $rangePenalty = 1; //-1/hex
-		public $rngNoPenalty = 0; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 999;//maximum range at which weapon suffers regular penalty
+        public int|float $rangePenalty = 1; //-1/hex
+		public int $rngNoPenalty = 0; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 999;//maximum range at which weapon suffers regular penalty
 		//Antimatter Converter uses regular range penalty at all ranges - which is translated to AntimatterWeapon rules as no penalty up to 0 hexes and double penalty after 999 hexes (eg. at infinity)
 		
-		public $maxX = 999; //maximum value of X - UNLIMITED for this weapon
-		public $dmgEquation = '4X+2'; //to be able to automatically incorporate this into weapon description
+		public int $maxX = 999; //maximum value of X - UNLIMITED for this weapon
+		public string $dmgEquation = '4X+2'; //to be able to automatically incorporate this into weapon description
 		
-		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
+		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
 		
 
-	    public $damageType = 'Flash'; 
-    	public $weaponClass = "Antimatter"; 
-    	public $firingMode = "Flash"; 	    
-		public $firingModes = array( 
+	    public string $damageType = 'Flash'; 
+    	public string $weaponClass = "Antimatter"; 
+    	public int|string|null $firingMode = "Flash"; 	    
+		public array $firingModes = array( 
 			1 => "Flash"
 		);	    
         
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
 			$X = $this->getX($fireOrder);
 			$damage = 4*$X + 2;
 			return $damage ;
 		}
 
-        public function setMinDamage(){     $this->minDamage = 2;      }
-        public function setMaxDamage(){     $this->maxDamage = 82;      } //actually this isn't maximum, but game needs _something_ to use in calculations - and this is good estimation of reasonable maximum (for X = 20)
+        public function setMinDamage(): void{     $this->minDamage = 2;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 82;      } //actually this isn't maximum, but game needs _something_ to use in calculations - and this is good estimation of reasonable maximum (for X = 20)
     } //endof class AntimatterConverter
 
 
 class AntiprotonGun extends AntimatterWeapon{        
-        public $name = "AntiprotonGun";
-        public $displayName = "Antiproton Gun";
-		public $iconPath = "AntiprotonGun.png";
-        public $priority = 6; //X+12 easily qualifies for heavy Standard weapon
-        public $animationExplosionScale = 0.4;
+        public ?string $name = "AntiprotonGun";
+        public int|string|null $displayName = "Antiproton Gun";
+		public ?string $iconPath = "AntiprotonGun.png";
+        public int $priority = 6; //X+12 easily qualifies for heavy Standard weapon
+        public int|float $animationExplosionScale = 0.4;
 
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
 		
-		public $rangePenalty = 1; //-1/hex base penalty
+		public int|float $rangePenalty = 1; //-1/hex base penalty
 
-		public $rngNoPenalty = 5; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 10;//maximum range at which weapon suffers regular penalty
-		public $maxX = 10; //maximum value of X
-		public $dmgEquation = 'X+12'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 5; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 10;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 10; //maximum value of X
+		public string $dmgEquation = 'X+12'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals 
+        public array $fireControl = array(2, 3, 3); // fighters, <mediums, <capitals 
 		
 	
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 12;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 12;      }
-        public function setMaxDamage(){     $this->maxDamage = 22;      }
+        public function setMinDamage(): void{     $this->minDamage = 12;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 22;      }
 	
 	} //end of AntiprotonGun
 
 	
 	class AntimatterCannon extends AntimatterWeapon{        
-        public $name = "AntimatterCannon";
-        public $displayName = "Antimatter Cannon";
-		public $iconPath = "AntimatterCannon.png";
-        public $animation = "laser";
-        public $animationExplosionScale = 0.5;
-		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
+        public ?string $name = "AntimatterCannon";
+        public int|string|null $displayName = "Antimatter Cannon";
+		public ?string $iconPath = "AntimatterCannon.png";
+        public string $animation = "laser";
+        public int|float $animationExplosionScale = 0.5;
+		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
 		
-        public $priority = 7; //that's heavy Raking hit!
-		public $priorityArray = array(1=>7, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
-        public $raking = 10;
-        public $loadingtime = 3;
-		public $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 1;
+        public int $priority = 7; //that's heavy Raking hit!
+		public array $priorityArray = array(1=>7, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
+        public int $raking = 10;
+        public int|float|null $loadingtime = 3;
+		public int|float $rangePenalty = 1; //-1/hex base penalty
+        public int|float $intercept = 1;
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
         
-        public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
+        public array $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
 
-		public $rngNoPenalty = 10; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 20;//maximum range at which weapon suffers regular penalty
-		public $maxX = 20; //maximum value of X
-		public $dmgEquation = '2X+16'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 10; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 20;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 20; //maximum value of X
+		public string $dmgEquation = '2X+16'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControlArray = array( 1=>array(-2, 3, 5), 2=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(-2, 3, 5), 2=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 9;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (2* $X) + 16;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 16;      }
-        public function setMaxDamage(){     $this->maxDamage = 56;      }
+        public function setMinDamage(): void{     $this->minDamage = 16;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 56;      }
 	
 	} //end of class AntimatterCannon
 	
 	
 	class AntiprotonDefender extends AntimatterWeapon{        
-        public $name = "AntiprotonDefender";
-        public $displayName = "Antiproton Defender";
-		public $iconPath = "AntiprotonDefender.png";
-        public $priority = 5; //that's Standard Medium hit!
-        public $animationExplosionScale = 0.3;
+        public ?string $name = "AntiprotonDefender";
+        public int|string|null $displayName = "Antiproton Defender";
+		public ?string $iconPath = "AntiprotonDefender.png";
+        public int $priority = 5; //that's Standard Medium hit!
+        public int|float $animationExplosionScale = 0.3;
 
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
 		
-		public $rangePenalty = 1; //-1/hex base penalty
+		public int|float $rangePenalty = 1; //-1/hex base penalty
 
-		public $rngNoPenalty = 3; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 6;//maximum range at which weapon suffers regular penalty
-		public $maxX = 10; //maximum value of X
-		public $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 3; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 6;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 10; //maximum value of X
+		public string $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
 		
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 3;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 8;      }
-        public function setMaxDamage(){     $this->maxDamage = 18;      }
+        public function setMinDamage(): void{     $this->minDamage = 8;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 18;      }
 	
 	} //end of class AntiprotonDefender
 
 
 	class AntimatterTorpedo extends AntimatterWeapon{        
-        public $name = "AntimatterTorpedo";
-        public $displayName = "Antimatter Torpedo";
-		public $iconPath = "AntimatterTorpedo.png";
-        public $animation = "torpedo";
-        public $animationExplosionScale = 0.3;
+        public ?string $name = "AntimatterTorpedo";
+        public int|string|null $displayName = "Antimatter Torpedo";
+		public ?string $iconPath = "AntimatterTorpedo.png";
+        public string $animation = "torpedo";
+        public int|float $animationExplosionScale = 0.3;
         //public $animationColor = array(30, 170, 255);
         //public $animationExplosionScale = 0.25;
         //public $projectilespeed = 12;
         //public $animationWidth = 7;
         //public $trailLength = 7;
-        public $priority = 5;
-		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
+        public int $priority = 5;
+		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
         
-        public $ballistic = true;
-        public $weaponClass = "Ballistic";         
+        public bool $ballistic = true;
+        public string $weaponClass = "Ballistic";         
 
-        public $loadingtime = 2;
+        public int|float|null $loadingtime = 2;
 		
-		public $rangePenalty = 1; //-1/hex base penalty
+		public int|float $rangePenalty = 1; //-1/hex base penalty
 
-		public $rngNoPenalty = 25; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 50;//maximum range at which weapon suffers regular penalty
-		public $maxX = 12; //maximum value of X
-		public $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 25; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 50;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 12; //maximum value of X
+		public string $dmgEquation = 'X+8'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
+        public array $fireControl = array(-2, 2, 4); // fighters, <mediums, <capitals 
 		
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 7;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = $X + 8;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 8;      }
-        public function setMaxDamage(){     $this->maxDamage = 20;      }
+        public function setMinDamage(): void{     $this->minDamage = 8;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 20;      }
 	
 	} //end of class AntimatterTorpedo
 
 	class LightAntiprotonGun extends LinkedWeapon{  //deliberately NOT extending AntimatterWeapon class, uses regular calculations 
-		public $name = "LightAntiprotonGun";
-		public $displayName = "Light Antiproton Gun";
-		public $animation = "bolt";
-        	public $animationExplosionScale = 0.2;
+		public ?string $name = "LightAntiprotonGun";
+		public int|string|null $displayName = "Light Antiproton Gun";
+		public string $animation = "bolt";
+        	public int|float $animationExplosionScale = 0.2;
 		//public $animationColor = array(0, 184, 230);
 		//public $animationExplosionScale = 0.10;
 		//public $projectilespeed = 12;
 		//public $animationWidth = 2;
 		//public $trailLength = 10;
 
-		public $priority = 4;
+		public int $priority = 4;
 
-		public $loadingtime = 1;
-		public $shots = 2;
-		public $defaultShots = 2;
+		public int|float|null $loadingtime = 1;
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
 
-		public $rangePenalty = 2;
-		public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+		public int|float $rangePenalty = 2;
+		public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
 
-		public $damageType = "Standard"; 
-		public $weaponClass = "Antimatter"; 
+		public string $damageType = "Standard"; 
+		public string $weaponClass = "Antimatter"; 
 
-		function __construct($startArc, $endArc, $nrOfShots = 2){ 
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 2){ 
 			$this->shots = $nrOfShots;
 			$this->defaultShots = $nrOfShots;  
             $this->intercept = $nrOfShots;	      
@@ -376,30 +376,30 @@ class AntiprotonGun extends AntimatterWeapon{
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}
 
-		public function getDamage($fireOrder){        return Dice::d(6, 2) - 1;   }
-		public function setMinDamage(){     $this->minDamage = 1 ;      }
-		public function setMaxDamage(){     $this->maxDamage = 11 ;      }
+		public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 2) - 1;   }
+		public function setMinDamage(): void{     $this->minDamage = 1 ;      }
+		public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 
 	}// end of class LightAntiprotonGun
 
 
 	class LtAntimatterCannon extends Weapon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
-		public $iconPath = "LightAntimatterCannon.png";
-        public $name = "LtAntimatterCannon";
-        public $displayName = "Light Antimatter Cannon";
-        public $animation = "bolt";
-        public $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
-        public $loadingtime = 2;
-		public $priority = 6;
-		public $shots = 1;		
+		public ?string $iconPath = "LightAntimatterCannon.png";
+        public ?string $name = "LtAntimatterCannon";
+        public int|string|null $displayName = "Light Antimatter Cannon";
+        public string $animation = "bolt";
+        public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...               
+        public int|float|null $loadingtime = 2;
+		public int $priority = 6;
+		public int|float|null $shots = 1;		
             
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
 
-		public $damageType = "Standard"; 
-		public $weaponClass = "Antimatter"; 
+		public string $damageType = "Standard"; 
+		public string $weaponClass = "Antimatter"; 
 
-        function __construct($startArc, $endArc, $shots = 1){
+        function __construct(int $startArc, int $endArc, int $shots = 1){
             $this->shots = $shots;
             $this->defaultShots = $shots;
             $this->intercept = $shots;	
@@ -408,30 +408,30 @@ class AntiprotonGun extends AntimatterWeapon{
         }   
 
         
-        public function getDamage($fireOrder){        return (Dice::d(10, 1) + 4) * 2;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
 	}//end of class LtAntimatterCannon
 
 
 	class LtAntimatterCannonUnreliable extends LtAntimatterCannon{  //deliberately NOT extending AntimatterWeapon class uses regular calculations 
-		public $iconPath = "LightAntimatterCannon.png";
-        public $name = "LtAntimatterCannonUnreliable";
-        public $displayName = "Light Antimatter Cannon (Unreliable)";
-        public $animation = "bolt";
-        public $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
-        public $loadingtime = 2;
-		public $priority = 6;
-		public $shots = 1;		
+		public ?string $iconPath = "LightAntimatterCannon.png";
+        public ?string $name = "LtAntimatterCannonUnreliable";
+        public int|string|null $displayName = "Light Antimatter Cannon (Unreliable)";
+        public string $animation = "bolt";
+        public int|float $animationExplosionScale = 0.35; //this is borderline heavy weapon in its own right...                
+        public int|float|null $loadingtime = 2;
+		public int $priority = 6;
+		public int|float|null $shots = 1;		
             
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <=mediums, <=capitals 
 
-		public $damageType = "Standard"; 
-		public $weaponClass = "Antimatter"; 
+		public string $damageType = "Standard"; 
+		public string $weaponClass = "Antimatter"; 
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -441,7 +441,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= 'Unreliable.  Deals 2 damage to own ship every time it fires.';
         }		
 
-		public function criticalPhaseEffects($ship, $gamedata){
+		public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
 			parent::criticalPhaseEffects($ship, $gamedata);
 
 			//Unreliable: if this cannon fired this turn, the firing shuttle (the Fighter
@@ -485,38 +485,38 @@ class AntiprotonGun extends AntimatterWeapon{
 			$shuttle->damage[] = $dmg;
 		}
         
-        public function getDamage($fireOrder){        return (Dice::d(10, 1) + 4) * 2;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return (Dice::d(10, 1) + 4) * 2;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
 
 	}//end of class LtAntimatterCannonUnreliable	
 
 
 	class AntimatterShredder extends AntimatterWeapon{        
-        public $name = "AntimatterShredder";
-        public $displayName = "Antimatter Shredder";
-		public $iconPath = "AntimatterShredder.png";
- 	    public $animation = "bolt";
-        public $animationArray = array(1=>"bolt", 2=>"laser", 3=>"laser");
+        public ?string $name = "AntimatterShredder";
+        public int|string|null $displayName = "Antimatter Shredder";
+		public ?string $iconPath = "AntimatterShredder.png";
+ 	    public string $animation = "bolt";
+        public array $animationArray = array(1=>"bolt", 2=>"laser", 3=>"laser");
         //public $projectilespeed = 7;
         //public $animationWidth = 3;
         //public $trailLength = 10;       
         //public $animationColor = array(0, 184, 230); //let's inherit from Antimatter...
         //public $animationWidth2 = 0.2;
-        public $animationExplosionScale = 0.35;        
-        public $animationExplosionScaleArray = array(1=>0.35, 2=>0.5, 3=>0.5); //Shredder bolt isn't quite a heavy hit... while AM Cannon definitely is!
+        public int|float $animationExplosionScale = 0.35;        
+        public array $animationExplosionScaleArray = array(1=>0.35, 2=>0.5, 3=>0.5); //Shredder bolt isn't quite a heavy hit... while AM Cannon definitely is!
 		
-		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too 
+		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too 
 		
-        public $priority = 2; 
-		public $priorityArray = array(1=>2, 2=>7, 3=>2); //Shredder affects every unit in range, while Piercing affects all sections in its path - both should be fired very early
-        public $raking = 10;
-        public $loadingtime = 3;
-		public $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 1;        
+        public int $priority = 2; 
+		public array $priorityArray = array(1=>2, 2=>7, 3=>2); //Shredder affects every unit in range, while Piercing affects all sections in its path - both should be fired very early
+        public int $raking = 10;
+        public int|float|null $loadingtime = 3;
+		public int|float $rangePenalty = 1; //-1/hex base penalty
+        public int|float $intercept = 1;        
 		
-		public $firingMode = "Shredder";
-        public $firingModes = array(
+		public int|string|null $firingMode = "Shredder";
+        public array $firingModes = array(
             1 => "Shredder",
 			2 => "Raking",
             3 => "Piercing"			
@@ -524,38 +524,38 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		
 		//Range Reduced on Shredder would be quite awkward OR require additional custom coding - I went for givit it only ReducedDamage critical instead
-		protected $possibleCriticals = array(14 => "ReducedDamageAntimatter", 25 => array("ReducedDamageAntimatter", "ReducedDamageAntimatter"));
+		protected array $possibleCriticals = array(14 => "ReducedDamageAntimatter", 25 => array("ReducedDamageAntimatter", "ReducedDamageAntimatter"));
 		
        
-        public $damageTypeArray = array(1=> 'Standard', 2=>'Raking', 3=>'Piercing');
+        public array $damageTypeArray = array(1=> 'Standard', 2=>'Raking', 3=>'Piercing');
 		
-		public $rngNoPenalty = 11; //maximum range at which weapon suffers no penalty
-		public $rngNoPenaltyArray = array(1=>11,2=>10,3=>10); //Shredder can be targeted up to 10 hexes away, but can actually reach a hex further away
-		public $rngNormalPenalty = 11;//maximum range at which weapon suffers regular penalty
-		public $rngNormalPenaltyArray = array(1=>11,2=>20,3=>20);
-		public $maxX = 10; //maximum value of X
-		public $maxXArray = array(1=>10, 2=>20, 3=>20); //maximum value of X
-		public $dmgEquation = '2X+6'; //to be able to automatically incorporate this into weapon description
-		public $dmgEquationArray = array(1=>'2X+6', 2=>'2X+16', 3=>'2X+16'); //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 11; //maximum range at which weapon suffers no penalty
+		public array $rngNoPenaltyArray = array(1=>11,2=>10,3=>10); //Shredder can be targeted up to 10 hexes away, but can actually reach a hex further away
+		public int $rngNormalPenalty = 11;//maximum range at which weapon suffers regular penalty
+		public array $rngNormalPenaltyArray = array(1=>11,2=>20,3=>20);
+		public int $maxX = 10; //maximum value of X
+		public array $maxXArray = array(1=>10, 2=>20, 3=>20); //maximum value of X
+		public string $dmgEquation = '2X+6'; //to be able to automatically incorporate this into weapon description
+		public array $dmgEquationArray = array(1=>'2X+6', 2=>'2X+16', 3=>'2X+16'); //to be able to automatically incorporate this into weapon description
 
 
-        public $ignoreAllEW = true; //Shredder completely ignores EW (and lock-ons)
-		public $ignoreAllEWArray = array(1=>true, 2=>false, 3=>false); 
-        public $ignoreJinking = true; //Shredder completely ignores jinking when calculating hit chance 
-		public $ignoreJinkingArray = array(1=>true, 2=>false, 3=>false); 
+        public bool $ignoreAllEW = true; //Shredder completely ignores EW (and lock-ons)
+		public array $ignoreAllEWArray = array(1=>true, 2=>false, 3=>false); 
+        public bool $ignoreJinking = true; //Shredder completely ignores jinking when calculating hit chance 
+		public array $ignoreJinkingArray = array(1=>true, 2=>false, 3=>false); 
 		
-        public $fireControlArray = array( 1=>array(0,0,0), 2=>array(-2, 3, 5), 3=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(0,0,0), 2=>array(-2, 3, 5), 3=>array(null,-1, 1) ); // fighters, <mediums, <capitals 
 		//the Shredder mode has its own hit calculation: its 0/0/0 is never raised - no Gunsights, Gunner, Turret Officer or any other (Weapon::hasFixedFireControl)
-		protected $fixedFireControlModes = array(1);
+		protected array $fixedFireControlModes = array(1);
 		
 		
-		public $range = 10;
-        public $rangeArray = array(1=>10, 2=>0, 3=>0); //range is unlimited for AMCannon, but limited for Shredder
-		public $hextarget = true;
-		public $hextargetArray = array(1=>true, 2=>false, 3=>false);
+		public int|float $range = 10;
+        public array $rangeArray = array(1=>10, 2=>0, 3=>0); //range is unlimited for AMCannon, but limited for Shredder
+		public bool $hextarget = true;
+		public array $hextargetArray = array(1=>true, 2=>false, 3=>false);
 		
 		
-		public $calledShotMod = 0; //Shredder shots vs fighters are technically called shots, but shouldn't be penalized as such; other modes don't allow called shots
+		public int $calledShotMod = 0; //Shredder shots vs fighters are technically called shots, but shouldn't be penalized as such; other modes don't allow called shots
 		
 		private static $alreadyEngaged = array(); //units that were already engaged by Shredder this turn (multiple Shredders do not stack)
 		/* (2026-12-05) the Fire resolution $alreadyEngaged belongs to - its game load and turn. It was never emptied: in a process that
@@ -564,7 +564,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		private static $engagedFor = null; //WeakReference to that gamedata (a dropped game leaves nothing behind)
 		private static $engagedTurn = null;
 		
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -579,13 +579,13 @@ class AntiprotonGun extends AntimatterWeapon{
 			$this->data["Special"] .= '<br>Can also fire as an Antimatter Cannon.';
         }
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 10;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
 			$damage = 0;
 	        $X = $this->getX($fireOrder);
 			if($this->firingMode ==1){
@@ -598,7 +598,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			return $damage ;
 		}
 
-        public function setMinDamage(){     
+        public function setMinDamage(): void{     
 			switch($this->firingMode){
 				case 1:
 					$this->minDamage = 6; //Shredder
@@ -608,7 +608,7 @@ class AntiprotonGun extends AntimatterWeapon{
 					break;	
 			}     
 		}
-        public function setMaxDamage(){    
+        public function setMaxDamage(): void{    
 			switch($this->firingMode){
 				case 1:
 					$this->maxDamage = 26; //Shredder
@@ -622,7 +622,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 		
 		//find units in range, create attacks vs them - if this weapon is being fired in Shredder mode, that is!
-		public function beforeFiringOrderResolution($gamedata){
+		public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 			//a new Fire resolution (another game load, or another turn): no unit engaged yet
 			if (AntimatterShredder::$engagedFor === null || AntimatterShredder::$engagedFor->get() !== $gamedata || AntimatterShredder::$engagedTurn !== (int)$gamedata->turn) {
 				AntimatterShredder::$alreadyEngaged = array();
@@ -676,7 +676,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		
 
 		//1 attack on every fighter, d3 on MCV/HCVs, d6 on Caps, d6+3 on Enormous
-		private function prepareShredderOrders($shooter, $target, $gamedata, $fireOrder){
+		private function prepareShredderOrders(BaseShip $shooter, BaseShip $target, TacGamedata $gamedata, FireOrder $fireOrder): void{
 			$numberOfAttacks = 1;
 			if ($target instanceOf FighterFlight){ //fighter
 				$numberOfAttacks = 1;
@@ -717,7 +717,7 @@ class AntiprotonGun extends AntimatterWeapon{
 		}//endof function prepareShredderOrders
 
 		
-		public function calculateHitBase($gamedata, $fireOrder)
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$this->changeFiringMode($fireOrder->firingMode);
 			if($this->firingMode ==1) { //Shredder
@@ -738,7 +738,7 @@ class AntiprotonGun extends AntimatterWeapon{
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}		
 			
-		public function fire($gamedata, $fireOrder){
+		public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if(($this->firingMode == 1) && ($fireOrder->targetid == -1)) { //initial "tareting location" Shredder shot should not actually be resolved
 				return;
 			} else if(($this->firingMode ==1) &&($fireOrder->calledid >= 0)){ //in case of direct Shredder attack - skip it if target fighter is already destroyed!
@@ -756,96 +756,96 @@ class AntiprotonGun extends AntimatterWeapon{
 	
 	
 	class AntimatterWave extends AntimatterWeapon{        
-        public $name = "AntimatterWave";
-        public $displayName = "Antimatter Wave";
-		public $iconPath = "AntimatterWave.png";
-        public $animation = "ball";
-        public $animationExplosionScale = 0.9;
- 		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
+        public ?string $name = "AntimatterWave";
+        public int|string|null $displayName = "Antimatter Wave";
+		public ?string $iconPath = "AntimatterWave.png";
+        public string $animation = "ball";
+        public int|float $animationExplosionScale = 0.9;
+ 		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
 
-		public $factionAge = 4;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		
-        public $priority = 2; 
-        public $loadingtime = 1;
-		public $rangePenalty = 0.33; //-1/hex base penalty
+        public int $priority = 2; 
+        public int|float|null $loadingtime = 1;
+		public int|float $rangePenalty = 0.33; //-1/hex base penalty
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Flash",
         );
         
-		public $damageType = "Flash"; 
+		public string $damageType = "Flash"; 
 	
-		public $rngNoPenalty = 0; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 100;//maximum range at which weapon suffers regular penalty
-		public $maxX = 25; //maximum value of X
-		public $dmgEquation = '5X+10'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 0; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 100;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 25; //maximum value of X
+		public string $dmgEquation = '5X+10'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 20;
             if ( $powerReq == 0 ) $powerReq = 8;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (5* $X) + 10;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 15;      }
-        public function setMaxDamage(){     $this->maxDamage = 135;      }
+        public function setMinDamage(): void{     $this->minDamage = 15;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 135;      }
 	
 	} //end of class AntimatterWave	
 	
 	
 	class AntimatterSlicer extends AntimatterWeapon{        
-        public $name = "AntimatterSlicer";
-        public $displayName = "Antimatter Slicer";
-		public $iconPath = "AntimatterSlicer.png";
-        public $animation = "laser";
-        public $animationExplosionScale = 0.5;
-		public $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
+        public ?string $name = "AntimatterSlicer";
+        public int|string|null $displayName = "Antimatter Slicer";
+		public ?string $iconPath = "AntimatterSlicer.png";
+        public string $animation = "laser";
+        public int|float $animationExplosionScale = 0.5;
+		public int|float $repairPriority = 6;//heavy AM weapons get a bit higher priority - this will be relevant for allocating hits by TAG, too
 
-		public $factionAge = 4;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 		
-        public $priority = 8; //that's heavy Raking hit!
-		public $priorityArray = array(1=>8, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
-        public $raking = 20;
-        public $loadingtime = 2;
-		public $rangePenalty = 1; //-1/hex base penalty
-        public $intercept = 3;
+        public int $priority = 8; //that's heavy Raking hit!
+		public array $priorityArray = array(1=>8, 2=>2); //heavy Raking in primary mode, Piercing in alternate mode
+        public int $raking = 20;
+        public int|float|null $loadingtime = 2;
+		public int|float $rangePenalty = 1; //-1/hex base penalty
+        public int|float $intercept = 3;
         
-        public $firingModes = array(
+        public array $firingModes = array(
             1 => "Raking",
             2 => "Piercing"
         );
         
-        public $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
+        public array $damageTypeArray = array(1=>'Raking', 2=>'Piercing');
 
-		public $rngNoPenalty = 15; //maximum range at which weapon suffers no penalty
-		public $rngNormalPenalty = 30;//maximum range at which weapon suffers regular penalty
-		public $maxX = 999; //maximum value of X
-		public $dmgEquation = '4X+20'; //to be able to automatically incorporate this into weapon description
+		public int $rngNoPenalty = 15; //maximum range at which weapon suffers no penalty
+		public int $rngNormalPenalty = 30;//maximum range at which weapon suffers regular penalty
+		public int $maxX = 999; //maximum value of X
+		public string $dmgEquation = '4X+20'; //to be able to automatically incorporate this into weapon description
 
-        public $fireControlArray = array( 1=>array(0, 4, 5), 2=>array(null,0, 1) ); // fighters, <mediums, <capitals 
+        public array $fireControlArray = array( 1=>array(0, 4, 5), 2=>array(null,0, 1) ); // fighters, <mediums, <capitals 
 		
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-       	public function getDamage($fireOrder){
+       	public function getDamage(?FireOrder $fireOrder): int|float{
                 $X = $this->getX($fireOrder);
 				$damage = (4* $X) + 20;
 				return $damage ;
             }
 
-        public function setMinDamage(){     $this->minDamage = 20;      }
-        public function setMaxDamage(){     $this->maxDamage = 100;      }
+        public function setMinDamage(): void{     $this->minDamage = 20;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 100;      }
 	
 	} //end of class AntimatterSlicer	
 	

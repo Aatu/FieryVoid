@@ -1,10 +1,9 @@
 # Builds the client bundles and the static ship files and packs what a server needs into one zip, and can deploy
-# that zip to the test instance (fieryvoid.eu/testInstance) over FTP.
+# that zip to a test instance (fieryvoid.eu/testInstance, testTwo or testThree) over FTP.
 #
 # Run by hand only, never on a push: Actions > Release package > Run workflow, pick the branch to build (the list shows every branch; the one
-# picked must have this file). The zip is kept as the run's artifact (30 days). Fill in "release tag" (e.g.
-# v2026.12.15) to also make a GitHub Release of that name at the built commit, with the zip. Tick "deploy to the
-# test instance" to deploy the picked branch there too; with "package run" also filled in, the build is skipped and
+# picked must have this file). The zip is kept as the run's artifact (30 days). Pick a test instance in
+# "deploy to" to deploy the picked branch there too; with "package run" also filled in, the build is skipped and
 # that earlier run's zip is deployed instead (the server's varconfig.php loader still comes from the picked branch).
 #
 # The bundles are always built here from yarn.lock (three 0.187.0 etc.), so a server never has to run yarn: unzip
@@ -13,43 +12,52 @@
 # each server keeps for itself: source/server/varconfig.php (its secrets), source/logs/ and the .webp images
 # mass_optimizer.php makes. So unzip without deleting files that are not in it.
 #
-# The test deploy (job "deploy-test"):
+# The test deploy (job "deploy-test", by scripts/fv-server.sh deploy):
 #   - needs the GitHub environment "Test Server" with the secrets FTP_USERNAME and FTP_PASSWORD;
-#   - refuses to run unless /www/u253336.webh.me/varconfig.testInstance.php is on the server: the repo's
-#     source/server/varconfig.php, which this deploy adds to the zip, loads the secrets from there;
+#   - changes nothing unless /www/u253336.webh.me/varconfig.<instance>.php (varconfig.testInstance.php,
+#     varconfig.testTwo.php) is on the server: the repo's
+#     source/server/varconfig.php, which the deploy adds to the zip, loads the secrets from there;
 #   - uploads the zip as one file, not file by file (about 0.6 s a file over this server's FTP: a full upload
-#     took over an hour), with scripts/deploy-extract.php and a one-time key's hash into a new, randomly named
-#     folder inside the instance (testInstance/fv-deploy-<random>/), then POSTs the key to that script, which
-#     unpacks the zip over the instance (see the script). The folder is deleted after, whatever happened;
+#     took over an hour), and has scripts/deploy-extract.php unpack it over the instance (see the scripts);
 #   - like unzipping by hand it deletes nothing: the server's own files (logs, .webp images, its varconfig)
 #     stay, and so do files the repo no longer has;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
-# Production (/www/u253336.webh.me/game) is not deployed from here.
+# To add another test instance, in /www/u253336.webh.me/: its folder, varconfig.<folder>.php, and in .htaccess a line
+# `RewriteRule ^<folder>/ - [L]` next to testInstance's (that file sends every other path into game/source/public/,
+# so without it fieryvoid.eu/<folder>/ is a 404 and the deploy fails); then the folder's name in "deploy_to" below.
+# Production (/www/u253336.webh.me/game) is never deployed from here: promote-production.yml copies what the test
+# instance runs there, and revert-production.yml puts an earlier production release back.
 name: Release package
 
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: 'Release tag (optional, e.g. v2026.12.15): also publish the zip as a GitHub Release'
+      deploy_to:
+        description: 'Deploy to a test instance (fieryvoid.eu/<instance>)'
+        type: choice
+        options:
+          - none
+          - testInstance
+          - testTwo
+          - testThree
         required: false
-        default: ''
-      deploy_test:
-        description: 'Deploy to the test instance (fieryvoid.eu/testInstance)'
-        type: boolean
-        required: false
-        default: false
+        default: none
       package_run:
         description: 'Deploy the package of this earlier run (its ID, from its URL) instead of building again'
         required: false
         default: ''
       skip_tests:
-        description: 'Skip the client tests (temporary, while the deploy is being tried out)'
+        description: 'Skip the tests: client, server snapshot suites and wire check (temporary, while the deploy is being tried out)'
+        type: boolean
+        required: false
+        default: false
+      skip_client_tests:
+        description: 'Skip only the client tests (about 5 minutes), e.g. while trying out the server test steps'
         type: boolean
         required: false
         default: false
 permissions:
-  contents: write # creating a Release
+  contents: read
   actions: read # downloading an earlier run's package
 
 jobs:
@@ -81,7 +89,7 @@ jobs:
 
       - name: Client tests
         # TEMPORARY: the skip_tests input is only for trying out the deploy; remove it with this line
-        if: ${{ !inputs.skip_tests }}
+        if: ${{ !inputs.skip_tests && !inputs.skip_client_tests }}
         # a runner is several times slower than a dev machine: movement.thrust ran out of the default heap and took
         # over the 20 s test limit (2026-12-15). Linux runners have 4 cores and 16 GB: 3 workers of 3 GB.
         env:
@@ -103,6 +111,32 @@ jobs:
           composer install --no-progress --no-interaction
           sh autoload.sh
           git diff --quiet -- source/autoload.php || echo "::warning::source/autoload.php in git was out of date; the package has the regenerated one"
+
+      - name: Server tests (snapshot suites) and the wire corpus
+        # tests/server/snapshot/README.md: recorded games and in-memory games replayed against this code; no database,
+        # web server or browser. About 20 s on a dev machine. The endpoint suite (tests/server/endpoints) needs a
+        # running site and database and is not run here.
+        # In Docker's official PHP image, as the dev containers run PHP and as the snapshots were recorded: PHP builds
+        # differ where min()/max() get equal values of different types (20.0 and 20, "0" and 0): the runner's own PHP
+        # returns the first, the official image the second, and the snapshots compare int, float and string exactly.
+        # mysqli: the tests load DBManager, though they never connect.
+        if: ${{ !inputs.skip_tests }}
+        run: |
+          docker run --rm -v "$PWD":/w -w /w php:8.4-cli sh -c '
+            docker-php-ext-install mysqli > /dev/null 2>&1 || { echo "::error::could not install mysqli"; exit 1; }
+            php -v | head -1
+            for suite in run classes firing gamedata touch scenarios; do
+              echo "::group::$suite"
+              php -d memory_limit=2G tests/server/snapshot/$suite.php || { echo "::error::server snapshot suite $suite failed"; exit 1; }
+              echo "::endgroup::"
+            done
+            php -d memory_limit=2G tests/wire/corpus.php
+          '
+
+      - name: Wire contract test
+        # tests/wire/README.md: the JSON the server sends checked against the client's TS types (the corpus above)
+        if: ${{ !inputs.skip_tests }}
+        run: yarn test:wire
 
       - name: Static ship files
         # source/public/static/json/<faction>.json and .json.br, as generateStaticShipFileWeb.php makes them on a
@@ -141,52 +175,32 @@ jobs:
           path: ${{ steps.pack.outputs.name }}.zip
           retention-days: 30
 
-      - name: Release (when a tag was given)
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: gh release create "$TAG" "${{ steps.pack.outputs.name }}.zip" --target "$GITHUB_SHA" --generate-notes --title "$TAG"
-
   deploy-test:
+    name: Deploy to ${{ inputs.deploy_to }}
     needs: package
     # after a build, or with no build when an earlier run's package is given
-    if: ${{ !cancelled() && inputs.deploy_test && (needs.package.result == 'success' || (inputs.package_run != '' && needs.package.result == 'skipped')) }}
+    if: ${{ !cancelled() && inputs.deploy_to != 'none' && (needs.package.result == 'success' || (inputs.package_run != '' && needs.package.result == 'skipped')) }}
     runs-on: ubuntu-latest
     environment: Test Server
     timeout-minutes: 20
-    # one deploy at a time, and never cut off halfway: a newer one waits for it
+    # one deploy at a time per instance, and never cut off halfway: a newer one waits for it
     concurrency:
-      group: deploy-test
+      group: deploy-${{ inputs.deploy_to }}
       cancel-in-progress: false
     env:
       FTP_HOST: web-005.webh.cloud
       # relative to the FTP user's home folder, which is the server's /; the site's folders are in
-      # /www/u253336.webh.me/ (game, testInstance, varconfig.php, varconfig.testInstance.php)
-      SERVER_DIR: www/u253336.webh.me/testInstance/
-      INSTANCE_CONFIG: www/u253336.webh.me/varconfig.testInstance.php
+      # /www/u253336.webh.me/ (game, testInstance, testTwo, testThree, varconfig.<each>.php)
+      SERVER_DIR: www/u253336.webh.me/${{ inputs.deploy_to }}/
       # the web address of SERVER_DIR
-      SITE_URL: https://fieryvoid.eu/testInstance/
+      SITE_URL: https://fieryvoid.eu/${{ inputs.deploy_to }}/
     steps:
-      - name: The test instance's config is on the server
-        env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          # the listing's lines end in CRLF (FTP's ASCII mode)
-          listing=$(printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" \
-            | curl -sS --ssl-reqd -K - --list-only "ftp://$FTP_HOST/$(dirname "$INSTANCE_CONFIG")/" | tr -d '\r')
-          if ! grep -qxF "$(basename "$INSTANCE_CONFIG")" <<< "$listing"; then
-            echo "The listing of $(dirname "$INSTANCE_CONFIG")/:"; echo "$listing"
-            echo "::error::$INSTANCE_CONFIG is not on the server. The deployed source/server/varconfig.php reads the test instance's secrets from it: create it first (the test instance's lines of varconfig.php next to it)."
-            exit 1
-          fi
-
       - name: This run's package
         if: inputs.package_run == ''
         uses: actions/download-artifact@v8
         with:
           name: ${{ needs.package.outputs.name }}
+          path: package
 
       - name: The package of run ${{ inputs.package_run }}
         if: inputs.package_run != ''
@@ -196,70 +210,24 @@ jobs:
           github-token: ${{ github.token }}
           pattern: fieryvoid-*
           merge-multiple: true
+          path: package
 
-      - name: From the repo, the varconfig.php that loads the server's instance file, and the unpacker
+      - name: From the repo, the varconfig.php that loads the server's instance file, and the deploy scripts
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
             source/server/varconfig.php
             scripts/deploy-extract.php
+            scripts/fv-server.sh
           sparse-checkout-cone-mode: false
           path: repo
 
-      - name: The zip to deploy (the package, with the repo's varconfig.php)
-        run: |
-          zips=(fieryvoid-*.zip)
-          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then echo "::error::expected one package zip, found: ${zips[*]}"; exit 1; fi
-          cp "${zips[0]}" deploy.zip
-          (cd repo && zip -q ../deploy.zip source/server/varconfig.php)
-          unzip -p deploy.zip source/BUILD_INFO.txt
-          ls -l deploy.zip
-
-      - name: The deploy's folder, key and script
-        run: |
-          dir="fv-deploy-$(openssl rand -hex 12)"
-          key=$(openssl rand -hex 32)
-          echo "::add-mask::$key"
-          mkdir upload
-          printf "<?php return array('hash' => '%s');\n" "$(printf %s "$key" | sha256sum | cut -d' ' -f1)" > upload/token.php
-          cp repo/scripts/deploy-extract.php upload/deploy.php
-          echo "DEPLOY_DIR=$dir" >> "$GITHUB_ENV"
-          echo "DEPLOY_KEY=$key" >> "$GITHUB_ENV"
-
-      - name: Upload the zip
+      # the unpacker refuses (and changes nothing) unless varconfig.<instance>.php is next to the instance folder
+      - name: Deploy to ${{ inputs.deploy_to }}
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          printf 'user = "%s:%s"\n' "$FTP_USERNAME" "$FTP_PASSWORD" > "$RUNNER_TEMP/ftp.cfg"
-          up() { curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" --ftp-create-dirs --retry 3 -T "$1" "ftp://$FTP_HOST/$SERVER_DIR$DEPLOY_DIR/$2"; }
-          # the script last: it is only there once everything it needs is
-          up deploy.zip package.zip
-          up upload/token.php token.php
-          up upload/deploy.php deploy.php
-
-      - name: Unpack it over the instance
-        run: |
-          # fieryvoid.eu sends only its own certificate, not the intermediate that signed it (home.pl / Certum):
-          # browsers fetch that themselves, curl does not. So fetch it from the address in the certificate, check
-          # it against the system's roots (an http download: never trust it unchecked), and add it to them.
-          host=$(sed -E 's#^https://([^/]+)/.*#\1#' <<< "$SITE_URL")
-          echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 > leaf.pem
-          issuer=$(openssl x509 -in leaf.pem -noout -text | sed -nE 's/.*CA Issuers - URI:(http[^ ]+).*/\1/p' | head -1)
-          curl -sS --max-time 30 "$issuer" -o issuer.cer
-          openssl x509 -inform DER -in issuer.cer -out issuer.pem 2>/dev/null || openssl x509 -in issuer.cer -out issuer.pem
-          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt issuer.pem
-          cat /etc/ssl/certs/ca-certificates.crt issuer.pem > ca.pem
-          status=$(curl -sS --cacert ca.pem --max-time 600 -o answer.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_KEY" "$SITE_URL$DEPLOY_DIR/deploy.php")
-          echo "HTTP $status"; cat answer.json; echo
-          test "$status" = 200 && jq -e '.ok == true' answer.json > /dev/null
-
-      - name: Remove the deploy's folder
-        if: always()
-        run: |
-          test -f "$RUNNER_TEMP/ftp.cfg" || exit 0
-          d="$SERVER_DIR$DEPLOY_DIR"
-          # the * lets each go on when that file is already gone (the script removes the zip and the key itself)
-          curl -sS --ssl-reqd -K "$RUNNER_TEMP/ftp.cfg" -o /dev/null \
-            -Q "*DELE $d/deploy.php" -Q "*DELE $d/token.php" -Q "*DELE $d/package.zip" -Q "*RMD $d" "ftp://$FTP_HOST/"
-          rm -f "$RUNNER_TEMP/ftp.cfg"
+          zips=(package/fieryvoid-*.zip)
+          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then echo "::error::expected one package zip, found: ${zips[*]}"; exit 1; fi
+          bash repo/scripts/fv-server.sh deploy "${zips[0]}" "$SERVER_DIR" "$SITE_URL" repo

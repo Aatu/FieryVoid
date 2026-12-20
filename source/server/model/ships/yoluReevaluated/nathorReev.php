@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class NathorReev extends FighterFlight{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 	        
 		$this->unofficial = true;     //official design with unffofficial price change, to get the faction to proper Tier 1 power
@@ -29,7 +29,7 @@ class NathorReev extends FighterFlight{
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;

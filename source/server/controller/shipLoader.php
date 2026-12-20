@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 	class ShipLoader{
 	
@@ -13,7 +13,7 @@
 		   other user then gets "Permission denied" on every write forever after - which is not just
 		   a lost cache, it is a fatal (see writeCacheFile). Scoping the directory rather than the
 		   file means each user owns its own and both get a working cache. */
-		private static function getCacheFile($name){
+		private static function getCacheFile(string $name): ?string{
 			$scope = function_exists('posix_getuid') ? posix_getuid() : (php_sapi_name() === 'cli' ? 'cli' : 'web');
 			$cacheDir = sys_get_temp_dir() . '/fv_cache_' . $scope;
 			if (!is_dir($cacheDir)) {
@@ -30,7 +30,7 @@
 		   error handler that throws ErrorException for every warning WITHOUT checking
 		   error_reporting(), so a suppressed warning still becomes a fatal in any request that has
 		   loaded Manager - which is every game and lobby page. Check before writing. */
-		private static function writeCacheFile($cacheFile, $data){
+		private static function writeCacheFile(string $cacheFile, string $data): bool{
 			if ($cacheFile === null) return false;
 			$isNew = !file_exists($cacheFile);
 			if ($isNew ? !is_writable(dirname($cacheFile)) : !is_writable($cacheFile)) return false;
@@ -45,7 +45,7 @@
 		 * EXPENSIVE - this constructs every ship class in the tree (~6s, ~170MB). Never call it on
 		 * a page-load path that is not already paying for a full faction list.
 		 */
-		public static function getFactionDirMap(){
+		public static function getFactionDirMap(): array{
 			if (self::$factionDirMap !== null) return self::$factionDirMap;
 
 			$cacheFile = self::getCacheFile('faction_dir_map');
@@ -108,7 +108,7 @@
 		/**
 		 * Get ship class names, optionally filtered by faction for performance.
 		 */
-		public static function getShipClassnames($faction = null){
+		public static function getShipClassnames(?string $faction = null): array{
 			$dir = dirname(__DIR__) . "/model/ships/";
 			$list = [];
 			
@@ -137,6 +137,7 @@
 			}
 			if ($handle !== false) closedir($handle);
 			
+			sort($list, SORT_STRING); //readdir lists in the filesystem's order: sorted, every server and test machine gives the same (the lobby sorts by name anyway)
 			return $list;
 		}
 		
@@ -214,11 +215,11 @@
 		   ⚠️ Adding a class here shifts the stored INDEX of every later entry (the list is ksorted).*/
 		private static $crossFactionDisguises = array('CivilianFreighter', 'CentauriCivilianFreighter');
 
-		private static function isCrossFactionDisguise($phpclass){
+		private static function isCrossFactionDisguise(string $phpclass): bool{
 			return in_array($phpclass, self::$crossFactionDisguises, true);
 		}
 
-		public static function getDisguiseCandidates($faction, $excludePhpclass = null){
+		public static function getDisguiseCandidates(?string $faction, ?string $excludePhpclass = null): array{
 			static $memo = array(); //per-request; the underlying construction is the expensive part
 
 			$key = (string)$faction;
@@ -249,7 +250,7 @@
 		  so it is cheap enough to run on every in-game load of a disguised ship - which is where the
 		  choice list itself is not available. Shares isLegalDisguiseTarget() with
 		  getDisguiseCandidates() so the offered set and the accepted set can never drift.*/
-		public static function getDisguiseLabel($faction, $phpclass, $excludePhpclass = null){
+		public static function getDisguiseLabel(?string $faction, $phpclass, ?string $excludePhpclass = null){
 			static $memo = array();
 
 			if (empty($phpclass)) return null;                       //"None"
@@ -270,13 +271,13 @@
 			return $memo[$key];
 		}
 
-		public static function isLegalDisguise($faction, $phpclass, $excludePhpclass = null){
+		public static function isLegalDisguise(?string $faction, $phpclass, ?string $excludePhpclass = null): bool{
 			return self::getDisguiseLabel($faction, $phpclass, $excludePhpclass) !== null;
 		}
 
 		/*The shared predicate. A simulacrum must be a real, currently-buildable ship of a size the
 		  disguising hull could plausibly be mistaken for.*/
-		private static function isLegalDisguiseTarget($ship){
+		private static function isLegalDisguiseTarget(BaseShip $ship): bool{
 			if ($ship instanceof FighterFlight) return false;        //"not a fighter"
 			if ($ship instanceof Terrain) return false;
 			if ($ship->base || $ship->smallBase) return false;       //"not a base"
@@ -289,7 +290,7 @@
 			return true;
 		}
 
-		public static function getAllFactions(){
+		public static function getAllFactions(): array{
 			$names = self::getShipClassnames();
 			$factions = array();
 			$factionSet = array();
@@ -314,7 +315,7 @@
 	//class ShipLoader{
 	
 	
-		public static function getShipClassnamesStatic(){
+		public static function getShipClassnamesStatic(): array{
 			$dir = dirname(__DIR__) ."/model/ships/";
 			$handle = opendir($dir);
 			$list = array();
@@ -333,10 +334,11 @@
 			}
 			if ($handle !== false) { closedir($handle); }
 			
+			sort($list, SORT_STRING); //readdir lists in the filesystem's order: sorted, every server and test machine gives the same (the lobby sorts by name anyway)
 			return $list;
 		}
 		
-		public static function getAllShipsStatic($faction){
+		public static function getAllShipsStatic($faction): array{
 			$names = self::getShipClassnamesStatic();
 			$ships = array();
             		$count = 0;
@@ -367,7 +369,7 @@
 			return $ships;
 		}
 		
-		public static function getAllFactionsStatic(){
+		public static function getAllFactionsStatic(): array{
 			$names = self::getShipClassnamesStatic();
 			$factions = array();
 			$factionSet = array();
@@ -388,7 +390,7 @@
 		}
 		    
 		//New function to suppoort new method for how staticships are loaded to help with HTTP Protocol errors - DK Dec 2025
-		public static function getShipsByClass($classNames){
+		public static function getShipsByClass(array $classNames): array{
 			$ships = array();
             $classNames = array_unique($classNames);
 

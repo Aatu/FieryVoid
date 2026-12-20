@@ -35,7 +35,7 @@ class AIBenchmark
 
     /* One decision timed: array('cpu', 'wall', 'ships' (ship decisions), 'slowest', 'cut', 'units', 'error' or null). $phase 1 =
        Initial Orders, 2 = Movement, 3 = Firing; $board 0-2 (the distance); $budget null = the game's budgets, 0 = none. */
-    public static function run($fleet, $size, $level, $phase, $board, $budget = null)
+    public static function run($fleet, $size, $level, $phase, $board, $budget = null): array
     {
         if (!isset(self::FLEETS[$fleet][$size])) throw new Exception("Unknown fleet or size: $fleet / $size");
         if (!isset(AIConfig::SKILLS[$level])) throw new Exception("Unknown level: $level");
@@ -69,7 +69,7 @@ class AIBenchmark
     }
 
     //What the host is: PHP and its SAPI, the limits a request runs under, and the memory this process holds (PHP's peak, and VmRSS).
-    public static function host()
+    public static function host(): array
     {
         $rss = null;
         $status = @file_get_contents('/proc/self/status');
@@ -78,7 +78,7 @@ class AIBenchmark
             'peakMB' => round(memory_get_peak_usage(true) / 1048576, 1), 'rssMB' => $rss, 'opcache' => function_exists('opcache_get_status') ? 'yes' : 'no');
     }
 
-    private static function row($type, OffsetCoordinate $pos, $speed, $heading, $preturn, $turn)
+    private static function row($type, OffsetCoordinate $pos, $speed, $heading, $preturn, $turn): MovementOrder
     {
         $move = new MovementOrder(-1, $type, new OffsetCoordinate($pos->q, $pos->r), 0, 0, $speed, $heading, $heading, $preturn, $turn, 0, 0);
         $move->requiredThrust = array(null, null, null, null, null);
@@ -114,7 +114,7 @@ class AIBenchmark
         return $unit;
     }
 
-    private static function board(array $classes, $distance, $seed, $phase)
+    private static function board(array $classes, $distance, $seed, $phase): TacGamedata
     {
         mt_srand($seed);
         $units = array();

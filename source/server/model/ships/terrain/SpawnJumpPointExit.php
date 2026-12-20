@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* ============================ THE TWO WORDS, AND WHICH IS WHICH ============================
  *
  * ⭐⭐ NAMED FROM HYPERSPACE'S POINT OF VIEW, NOT THE BATTLE'S (user ruling 2026-08-29, Stage 9).
@@ -66,9 +66,9 @@ class SpawnJumpPointExit extends SpawnJumpPoint{
        ShipIcon.FACING_ARROW_SCALE with the yellow one instead of needing a hand-synced twin of it.
        (Plan §3.7 anticipated three more constants; identical glyph geometry makes them unnecessary,
        and trap 7 is the reason not to add numbers that must be kept in step by eye.) */
-    public $facingArrow = "img/directionOfVortexEntry.png";
+    public string $facingArrow = "img/directionOfVortexEntry.png";
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
         //THE PERSISTED IDENTITY - see the ⚠️ in the class comment. Everything else here is

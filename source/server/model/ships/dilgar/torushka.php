@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class Torushka extends FighterFlight{
 	/*old Dilgar fighter, unofficial - Showdowns-10*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 37*6;
@@ -28,7 +28,7 @@ class Torushka extends FighterFlight{
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -57,7 +57,7 @@ class Torushka extends FighterFlight{
         }
     }
 
-    public function getInitiativebonus($gamedata){
+    public function getInitiativebonus(?TacGamedata $gamedata): int|float{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         // Check if flightleader is still uninjured and alive

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - Movement (TACTICAL_AI_PLAN.md sections 3.3 and 5.4).
  *
@@ -40,7 +40,7 @@ class MoveDecider
        Stage T8: $resume - unit id => rows decided by an earlier request in this same activation (stood where they go, not decided
        again); $deadline - a microtime() past which no further unit is begun once one has been decided in this call (null = none).
        Units are given CPU time out of the submission's AIConfig::MOVE_SUBMISSION_SECONDS as they come (ShipDecider::$share). */
-    public static function orders(TacGamedata $gamedata, $botId, array $seat, array $resume = array(), $deadline = null)
+    public static function orders(TacGamedata $gamedata, int $botId, array $seat, array $resume = array(), int|float|null $deadline = null): array
     {
         $gamedata->prepareForPlayer(); //the mask a human in this seat plays behind
         self::$lastSummary = null;
@@ -137,7 +137,7 @@ class MoveDecider
     }
 
     //One active unit's rows (orders()' loop): a flight by FlightDecider, a ship by ShipDecider - or JumpDecider when it is leaving.
-    private static function unitRows(AIView $view, TacGamedata $gamedata, $botId, $ship, Hazards $hazards, &$flights)
+    private static function unitRows(AIView $view, TacGamedata $gamedata, int $botId, BaseShip $ship, Hazards $hazards, &$flights): ?array
     {
         /* Stage T9, M2 (the user, 2026-11-24): an Uncontrolled Hunter-Killer flight (ELINT jamming, a control-node shortfall) is the
            server's - AutomatedMovement plots its seek when this activation is committed, whatever is posted for it - so the bot posts
@@ -174,7 +174,7 @@ class MoveDecider
        nearly finish where the units stand - every heavy gun's expected damage at it, arcs not asked (facings change in
        Movement), over what finishing it takes, no more than all of it, times what it is worth. As damage goes in, the same
        target scores higher, so the choice holds from turn to turn. Null when no heavy gun reaches an enemy ship. */
-    private static function focusTarget(AIView $view)
+    private static function focusTarget(AIView $view): ?int
     {
         $heavy = array();
         foreach ($view->myUnits() as $unit) {
@@ -200,7 +200,7 @@ class MoveDecider
     }
 
     //Put a unit at the end of the rows just decided for it, for the decisions that follow (the load is thrown away after).
-    private static function standAtEnd($ship, array $rows, $turn)
+    private static function standAtEnd(BaseShip $ship, array $rows, int|float|null $turn): void
     {
         if (count($rows) == 0) return;
         $last = $rows[count($rows) - 1];
@@ -212,7 +212,7 @@ class MoveDecider
        ending off the map, and the same on next turn's straight continuation. 0 = nothing wrong. The T1b
        rule's own (choose()); the T5 deciders ask Hazards, which reproduces this and prices what else is
        on the board. */
-    public static function hazard(array $path, OffsetCoordinate $end, $heading, $speed, array $blocked, $bounds)
+    public static function hazard(array $path, OffsetCoordinate $end, int $heading, int $speed, array $blocked, ?array $bounds): int
     {
         $score = 0;
         foreach ($path as $hex) {
@@ -234,7 +234,7 @@ class MoveDecider
 
     /* The rows for one ship. $blocked: "q,r" => true for every hex not to be entered. $bounds:
        array(halfWidth, halfHeight) of the map, or null when it has no edge. */
-    public static function choose(ShipMover $mover, array $blocked, $bounds, $limit = AIConfig::MOVE_PLANS)
+    public static function choose(ShipMover $mover, array $blocked, ?array $bounds, $limit = AIConfig::MOVE_PLANS)
     {
         $straight = clone $mover;
         if (!$straight->finish()) return array(); //cannot happen: a straight move needs nothing
@@ -263,7 +263,7 @@ class MoveDecider
        Losing speed costs: a ship that can turn away keeps its way on rather than braking to a
        halt at the edge. Each order costs a little, so the plainest plan among equals wins, and a
        ship in open space never manoeuvres at all. */
-    private static function score(array $path, OffsetCoordinate $end, $heading, $speed, $cruise, array $actions, array $blocked, $bounds)
+    private static function score(array $path, OffsetCoordinate $end, int $heading, int $speed, $cruise, array $actions, array $blocked, ?array $bounds)
     {
         $score = self::hazard($path, $end, $heading, $speed, $blocked, $bounds);
         if ($score == 0) return 0;

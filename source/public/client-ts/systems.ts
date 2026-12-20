@@ -10,6 +10,7 @@ import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import { getFighters, getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { FireOrder } from './types/entries';
+import { nullAsZero } from './serverNumbers';
 type Any = any;
 
 /** getReservedFighterComposition: one row per restricted hangar bay. */
@@ -340,12 +341,14 @@ export function createShipSystems() {
        mirror onto themselves correctly. */
     getArcs: function getArcs(ship: Ship, weapon: ShipSystem) { // any arc-bearing system (ShipIcon passes structures)
 
-        let isFullCircle = weapon.startArc === weapon.endArc || window.mathlib.getArcLength(weapon.startArc, weapon.endArc) >= 360;
+        // A system without an arc sends null for both: that was 0 in every reader's arithmetic, and a full circle here.
+        let startArc = nullAsZero(weapon.startArc), endArc = nullAsZero(weapon.endArc);
+        let isFullCircle = startArc === endArc || window.mathlib.getArcLength(startArc, endArc) >= 360;
 
         if (window.shipManager.movement.isRolled(ship) && !isFullCircle) {
-            return { start: window.mathlib.addToDirection(weapon.endArc, weapon.endArc * -2), end: window.mathlib.addToDirection(weapon.startArc, weapon.startArc * -2) };
+            return { start: window.mathlib.addToDirection(endArc, endArc * -2), end: window.mathlib.addToDirection(startArc, startArc * -2) };
         } else {
-            return { start: weapon.startArc, end: weapon.endArc };
+            return { start: startArc, end: endArc };
         }
     },
 

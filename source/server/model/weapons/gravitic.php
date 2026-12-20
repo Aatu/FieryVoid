@@ -1,15 +1,15 @@
-<?php
+<?php declare(strict_types=1);
 
     class Gravitic extends Weapon{
-    	public $damageType = "Raking"; 
-    	public $weaponClass = "Gravitic"; 
+    	public string $damageType = "Raking"; 
+    	public string $weaponClass = "Gravitic"; 
 
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
@@ -21,34 +21,34 @@
 /*30.09.2020: I have looked at original wording of Pulsar, and it says cooldown. So NO +1 turn! */
     class GravitonPulsar extends Pulse
     {
-        public $name = "gravitonPulsar";
-        public $displayName = "Graviton Pulsar";
-        public $animation = "bolt";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "gravitonPulsar";
+        public int|string|null $displayName = "Graviton Pulsar";
+        public string $animation = "bolt";
+        public array $animationColor = array(99, 255, 00);
 	    
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 2;
-        public $maxBoostLevel = 2;
-        public $loadingtime = 1;
-        public $maxpulses = 3;
-        public $priority = 4;
+        public ?int $maxBoostLevel = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $maxpulses = 3;
+        public int $priority = 4;
 		
-        public $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public int|float $intercept = 1;
 	    
-        public $grouping = 20;
+        public int|float $grouping = 20;
 
 	    //private $useDie = 3; //die used for base number of hits - here it will not be used!
-	public $damageType = 'Pulse'; 
-    	public $weaponClass = "Gravitic"; 
+	public string $damageType = 'Pulse'; 
+    	public string $weaponClass = "Gravitic"; 
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = "Standard power: D2 pulses, +1/20%, max 3; intercept -5; 1/turn";
 	    $this->data["Special"] .= "<br>Double power: D3+1 pulses, +1/20%, max 4; intercept -10; cooldown 1 turns";
@@ -72,21 +72,21 @@
             }            
         }
         
-        public function getLoadingTime(){
+        public function getLoadingTime(): int|float|null{
 			return $this->loadingtime;
         }
 
-        public function getTurnsloaded(){
+        public function getTurnsloaded(): ?int{
 			return $this->turnsloaded;
         }
         
-        public function setTimes(){
+        public function setTimes(): void{
 			$this->loadingtime = 1;
 			$this->turnsloaded = 1;
 			$this->normalload = 1;
         }
         
-        protected function getPulses($turn)
+        protected function getPulses(int|float|null $turn): int|float|null
         {
             switch($this->getBoostLevel($turn)){
                 case 0:
@@ -99,9 +99,9 @@
                     return (Dice::d(3)+2);
                     break;
             }            
-        }
+        return null; }
 
-	protected function applyCooldown($gamedata){
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 or 2 tuns)
 		if($currBoostlevel > 0){
@@ -113,7 +113,7 @@
 		} 
 	}
     
-	public function fire($gamedata, $fireOrder){
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 	    $currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		$this->maxpulses = $this->getMaxPulses($gamedata->turn);
 		$this->setTimes();
@@ -130,7 +130,7 @@
 	    
 	/* applying cooldown when firing defensively, too
 	*/
-	public function fireDefensively($gamedata, $interceptedWeapon)
+	public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	{
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -138,11 +138,11 @@
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 	}
 
-	public function getNormalLoad(){
+	public function getNormalLoad(): int|float{
 		return $this->loadingtime + $this->maxBoostLevel;
 	}
 	
-	private function getBoostLevel($turn){
+	private function getBoostLevel(int|float|null $turn): int|float{
 		$boostLevel = 0;
 		foreach ($this->power as $i){
 				if ($i->turn != $turn)
@@ -156,17 +156,17 @@
 		return $boostLevel;
 	}
 
-	private function getMaxPulses($turn){
+	private function getMaxPulses(int|float|null $turn): int|float{
 		return 3 + $this->getBoostLevel($turn);
 	}
 
-	public function getInterceptRating($turn){
+	public function getInterceptRating(int|float|null $turn): int|float{
 		return 1 + $this->getBoostLevel($turn);            
 	}
 	
-	public function getDamage($fireOrder){        return 10;   }
-	public function setMinDamage(){     $this->minDamage = 10 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 10 ;      }
+	public function getDamage(?FireOrder $fireOrder): int{        return 10;   }
+	public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
 } //endof class GravitonPulsar
 
 
@@ -174,31 +174,31 @@
 /*30.09.2020: I have looked at original wording of Pulsar, and it says cooldown. So NO +1 turn! */
 class GraviticBolt extends Gravitic
     {
-        public $name = "graviticBolt";
-        public $displayName = "Gravitic Bolt";
-        public $animation = "bolt";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "graviticBolt";
+        public int|string|null $displayName = "Gravitic Bolt";
+        public string $animation = "bolt";
+        public array $animationColor = array(99, 255, 00);
 
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 2;
-        public $maxBoostLevel = 2;
-        public $loadingtime = 1;
-        public $curDamage = 9;
-        public $priority = 4;
+        public ?int $maxBoostLevel = 2;
+        public int|float|null $loadingtime = 1;
+        public int $curDamage = 9;
+        public int $priority = 4;
 		
-        public $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals 
+        public int|float $intercept = 1;
         
-	public $damageType = 'Standard'; 
-    	public $weaponClass = "Gravitic"; 
+	public string $damageType = 'Standard'; 
+    	public string $weaponClass = "Gravitic"; 
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 	    $this->data["Special"] = "Standard power: 9 damage, intercept -5,  no cooldown";
 	    $this->data["Special"] .= "<br>Double power: 12 damage, intercept -10, cooldown 1 turns";
 	    $this->data["Special"] .= "<br>Triple power: 15 damage, intercept -15, cooldown 2 turns and forced critical";
@@ -224,7 +224,7 @@ class GraviticBolt extends Gravitic
             parent::setSystemDataWindow($turn);
         }
 
-        private function getBoostLevel($turn){
+        private function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -238,7 +238,7 @@ class GraviticBolt extends Gravitic
             return $boostLevel;
         }
         
-        private function getCurDamage($turn){
+        private function getCurDamage(int|float|string|null $turn): int{
             $dam = 9;
             
             switch($this->getBoostLevel($turn)){
@@ -255,23 +255,23 @@ class GraviticBolt extends Gravitic
             return $dam;
         }
 
-        public function getInterceptRating($turn){
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
         
-        public function getNormalLoad(){
+        public function getNormalLoad(): int|float{
             return $this->loadingtime + $this->maxBoostLevel;
         }
         
-        public function getLoadingTime(){
+        public function getLoadingTime(): int|float|null{
 			return $this->loadingtime;
         }
 
-        public function getTurnsloaded(){
+        public function getTurnsloaded(): ?int{
 			return $this->turnsloaded;
         }        
 
-	protected function applyCooldown($gamedata){
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		
 		if($currBoostlevel > 0){
@@ -283,7 +283,7 @@ class GraviticBolt extends Gravitic
 		}
 	}	
 	    
-        public function fire($gamedata, $fireOrder){
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
             $this->setTimes();
                         
@@ -299,7 +299,7 @@ class GraviticBolt extends Gravitic
 	    
 	    /* applying cooldown when firing defensively, too
 	    */
-	    public function fireDefensively($gamedata, $interceptedWeapon)
+	    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
 	    {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -307,104 +307,104 @@ class GraviticBolt extends Gravitic
 		parent::fireDefensively($gamedata, $interceptedWeapon);
 	    }
 
-        public function setTimes(){		
+        public function setTimes(): void{		
                 $this->loadingtime = 1;
                 $this->turnsloaded = 1;
                 $this->normalload = 1;
         }
         
-        public function getDamage($fireOrder){        return $this->getCurDamage($fireOrder->turn);   }
-        public function setMinDamage(){  $this->minDamage = $this->curDamage ;      }
-        public function setMaxDamage(){  $this->maxDamage = $this->curDamage ;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return $this->getCurDamage($fireOrder->turn);   }
+        public function setMinDamage(): void{  $this->minDamage = $this->curDamage ;      }
+        public function setMaxDamage(): void{  $this->maxDamage = $this->curDamage ;      }
     }//endof GraviticBolt
     
 
 
     class GravitonBeam extends Raking{
-        public $name = "gravitonBeam";
-        public $displayName = "Graviton Beam";
-        public $animation = "laser";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "gravitonBeam";
+        public int|string|null $displayName = "Graviton Beam";
+        public string $animation = "laser";
+        public array $animationColor = array(99, 255, 00);
         //public $animationWidth = 4;
         //public $animationWidth2 = 0.4;
-        public $priority = 7;
+        public int $priority = 7;
         
-        public $loadingtime = 4;
-        public $raking = 10;
+        public int|float|null $loadingtime = 4;
+        public int $raking = 10;
         
-        public $rangePenalty = 0.25;
-        public $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 0.25;
+        public array $fireControl = array(-5, 2, 3); // fighters, <mediums, <capitals 
 	    
-	public $damageType = 'Raking'; 
-    	public $weaponClass = "Gravitic"; 	    
+	public string $damageType = 'Raking'; 
+    	public string $weaponClass = "Gravitic"; 	    
     
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
         
-        public function getDamage($fireOrder){   return Dice::d(10, 5)+12;   }
-        public function setMinDamage(){   return  $this->minDamage = 17 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 62 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{   return Dice::d(10, 5)+12;   }
+        public function setMinDamage(): int{   return  $this->minDamage = 17 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 62 ;      }
     }
 
 
 
     class GraviticCannon extends Gravitic
     {
-        public $name = "graviticCannon";
-        public $displayName = "Gravitic Cannon";
-        public $animation = "bolt";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "graviticCannon";
+        public int|string|null $displayName = "Gravitic Cannon";
+        public string $animation = "bolt";
+        public array $animationColor = array(99, 255, 00);
 
-        public $loadingtime = 1;
-        public $priority = 5;
+        public int|float|null $loadingtime = 1;
+        public int $priority = 5;
 
-	public $damageType = 'Standard'; 
-    	public $weaponClass = "Gravitic"; 
+	public string $damageType = 'Standard'; 
+    	public string $weaponClass = "Gravitic"; 
 		
-        public $rangePenalty = 0.33;
-        public $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
-        public $intercept = 1;
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(-1, 2, 2); // fighters, <mediums, <capitals 
+        public int|float $intercept = 1;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10)+6;;   }
-        public function setMinDamage(){  $this->minDamage = 7 ;      }
-        public function setMaxDamage(){  $this->maxDamage = 16 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+6;;   }
+        public function setMinDamage(): void{  $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{  $this->maxDamage = 16 ;      }
     }
 
 
 
 /*fighter weapon*/
     class LightGraviticBolt extends LinkedWeapon{
-        public $name = "lightGraviticBolt";
-        public $displayName = "Light Gravitic Bolt";
-        public $iconPath = "lightGraviticBolt.png";
-        public $animation = "bolt";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "lightGraviticBolt";
+        public int|string|null $displayName = "Light Gravitic Bolt";
+        public ?string $iconPath = "lightGraviticBolt.png";
+        public string $animation = "bolt";
+        public array $animationColor = array(99, 255, 00);
 
-        public $intercept = 2;
-        public $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
         
-        public $priority = 4; //fixed 7 damage is more or less equivalent of standard d6+4
+        public int $priority = 4; //fixed 7 damage is more or less equivalent of standard d6+4
 
-	public $damageType = 'Standard'; 
-    	public $weaponClass = "Gravitic"; 
+	public string $damageType = 'Standard'; 
+    	public string $weaponClass = "Gravitic"; 
 
-        function __construct($startArc, $endArc, $damagebonus, $shots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $shots = 2){
             $this->shots = $shots;
             $this->defaultShots = $shots;
 		$this->intercept = $shots;
@@ -413,36 +413,36 @@ class GraviticBolt extends Gravitic
         }
         
 
-        public function getDamage($fireOrder){        return 7;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 7 ;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 7;   }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 7 ;      }
 
     }
 
 
 
     class UltraLightGraviticBolt extends LinkedWeapon{
-        public $name = "ultraLightGraviticBolt";
-        public $displayName = "Ultra Light Gravitic Bolt";
-        public $iconPath = "lightGraviticBolt.png";
-        public $animation = "bolt";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "ultraLightGraviticBolt";
+        public int|string|null $displayName = "Ultra Light Gravitic Bolt";
+        public ?string $iconPath = "lightGraviticBolt.png";
+        public string $animation = "bolt";
+        public array $animationColor = array(99, 255, 00);
 	    
-        public $intercept = 2;
-        public $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
         
-        public $priority = 3; //definitely light!
+        public int $priority = 3; //definitely light!
 
-		public $damageType = 'Standard'; 
-    	public $weaponClass = "Gravitic"; 
+		public string $damageType = 'Standard'; 
+    	public string $weaponClass = "Gravitic"; 
 
-        function __construct($startArc, $endArc, $damagebonus, $shots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $shots = 2){
             $this->shots = $shots;
             $this->defaultShots = $shots;
 			$this->intercept = $shots;
@@ -450,54 +450,54 @@ class GraviticBolt extends Gravitic
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }        
 
-        public function getDamage($fireOrder){        return 5;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 5 ;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 5;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 5 ;      }
 
     }
 
 
 /*heavy fighter weapon*/
     class LightGravitonBeam extends Weapon{
-        public $name = "lightGravitonBeam";
-        public $displayName = "Light Graviton Beam";
-        public $animation = "laser";
-        public $animationColor = array(99, 255, 00);
+        public ?string $name = "lightGravitonBeam";
+        public int|string|null $displayName = "Light Graviton Beam";
+        public string $animation = "laser";
+        public array $animationColor = array(99, 255, 00);
         //public $animationWidth = 1;
         //public $animationWidth2 = 0;
         
-        public $loadingtime = 3;
-        public $raking = 10;
-        public $exclusive = true;
-        public $priority = 8; //Raking weapon
+        public int|float|null $loadingtime = 3;
+        public int $raking = 10;
+        public bool $exclusive = true;
+        public int $priority = 8; //Raking weapon
         
-        public $rangePenalty = 1;
-        public $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(-5, 0, 0); // fighters, <mediums, <capitals 
  
-		public $damageType = 'Raking'; 
-		public $weaponClass = "Gravitic"; 
+		public string $damageType = 'Raking'; 
+		public string $weaponClass = "Gravitic"; 
 	    
 	    
-        function __construct($startArc, $endArc, $damagebonus){
+        function __construct(int $startArc, int $endArc, int $damagebonus){
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
         
         
-        public function getDamage($fireOrder){        return Dice::d(6, 5);   }
-        public function setMinDamage(){   return  $this->minDamage = 5 ;      }
-        public function setMaxDamage(){   return  $this->maxDamage = 30 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6, 5);   }
+        public function setMinDamage(): int{   return  $this->minDamage = 5 ;      }
+        public function setMaxDamage(): int{   return  $this->maxDamage = 30 ;      }
     }
     
 
 /*new approach to Gravitic Lance, using new mode mechanism...*/
 class GraviticLance extends Raking{
-        public $name = "GraviticLance";
-        public $displayName = "Gravitic Lance";
-	    public $iconPath = "graviticLance.png";
+        public ?string $name = "GraviticLance";
+        public int|string|null $displayName = "Gravitic Lance";
+	    public ?string $iconPath = "graviticLance.png";
 	
 	//visual display - will it be enough to ensure correct animations?...
-	    public $animationArray = array(1=>'laser', 2=>'laser', 3=>'laser');
-        public $animationColor = array(99, 255, 00);
+	    public array $animationArray = array(1=>'laser', 2=>'laser', 3=>'laser');
+        public array $animationColor = array(99, 255, 00);
 	/*
         public $animationWidthArray = array(1=>6, 2=>4);
         public $animationWidth2 = 0.5;
@@ -505,35 +505,35 @@ class GraviticLance extends Raking{
 	*/
 	
 	//actual weapons data
-	    public $raking = 10; 
-        public $priorityArray = array(1=>7, 2=>7, 3=>7);
-        public $gunsArray = array(1=>1, 2=>2, 3=>2); //one Lance, but two Beam shots!
-	    public $uninterceptableArray = array(1=>false, 2=>false, 3=>false);
+	    public int $raking = 10; 
+        public array $priorityArray = array(1=>7, 2=>7, 3=>7);
+        public array $gunsArray = array(1=>1, 2=>2, 3=>2); //one Lance, but two Beam shots!
+	    public array $uninterceptableArray = array(1=>false, 2=>false, 3=>false);
 	
-        public $loadingtimeArray = array(1=>4, 2=>4, 3=>4); //mode 1 should be the one with longest loading time
-        public $rangePenaltyArray = array(1=>0.2, 2=>0.25, 3=>0.25); //Lance -1/5 hexes, Beams -1/4 hexes
-        public $fireControlArray = array( 1=>array(-5, 2, 3), 2=>array(-5, 2, 3), 3=>array(-5, 2, 3) ); // fighters, <mediums, <capitals 
+        public array $loadingtimeArray = array(1=>4, 2=>4, 3=>4); //mode 1 should be the one with longest loading time
+        public array $rangePenaltyArray = array(1=>0.2, 2=>0.25, 3=>0.25); //Lance -1/5 hexes, Beams -1/4 hexes
+        public array $fireControlArray = array( 1=>array(-5, 2, 3), 2=>array(-5, 2, 3), 3=>array(-5, 2, 3) ); // fighters, <mediums, <capitals 
 	
-	    public $firingModes = array(1=>'Lance (Sustained)', 2=>'Beams', 3=>'Split Beams');
-	    public $damageTypeArray = array(1=>'Raking', 2=>'Raking', 3=>'Raking'); //indicates that this weapon does damage in Pulse mode
-    	public $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic', 3=>'Gravitic'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
+	    public array $firingModes = array(1=>'Lance (Sustained)', 2=>'Beams', 3=>'Split Beams');
+	    public array $damageTypeArray = array(1=>'Raking', 2=>'Raking', 3=>'Raking'); //indicates that this weapon does damage in Pulse mode
+    	public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic', 3=>'Gravitic'); //(first letter upcase) weapon class - overrides $this->data["Weapon type"] if set!	
 	
-	    public $intercept = 0; 
+	    public int|float $intercept = 0; 
 	
-        public $overloadable = false; //Not actually required and messes with stop overload button.
-        public $alwaysoverloading = true;
-        public $extraoverloadshots = 2;
-        public $extraoverloadshotsArray = array(1=>2, 2=>0, 3=>0);       
-        public $overloadturns = 4;
-        public $overloadshots = 2;
+        public bool $overloadable = false; //Not actually required and messes with stop overload button.
+        public bool $alwaysoverloading = true;
+        public int $extraoverloadshots = 2;
+        public array $extraoverloadshotsArray = array(1=>2, 2=>0, 3=>0);       
+        public ?int $overloadturns = 4;
+        public ?int $overloadshots = 2;
 
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-		public $canSplitShotsArray = array(1=>false, 2=>false, 3=>true );
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+		public array $canSplitShotsArray = array(1=>false, 2=>false, 3=>true );
 
-        private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-        private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
+        private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+        private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again.         
 		
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
 			//maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ){
@@ -545,7 +545,7 @@ class GraviticLance extends Raking{
 			parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 	
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = 'Can fire as either a Gravitic Lance (Sustained) or two Graviton Beams. ';
             $this->data["Special"] .= '<br>When firing in Sustained mode, if the first shot hits, the shot next turn hits automatically.';
@@ -553,7 +553,7 @@ class GraviticLance extends Raking{
             $this->data["Special"] .= "<br>Can use 'Split Beams' Firing Mode to target different enemy units with Graviton Beams.";                                          
         }
 	
-        public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder) {
+        public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder): void {
             //Check if this is a Sustained weapon firing, and therefore possible automatic hit. 
             // We only care if the overloaded weapon fired last turn and therefore has a targetid stored in sustainedTarget variable.
             if (
@@ -574,7 +574,7 @@ class GraviticLance extends Raking{
         }   
  
 
-        public function generateIndividualNotes($gameData, $dbManager) {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -655,7 +655,7 @@ class GraviticLance extends Raking{
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata)
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -687,7 +687,7 @@ class GraviticLance extends Raking{
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 
@@ -697,7 +697,7 @@ class GraviticLance extends Raking{
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
             
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -708,7 +708,7 @@ class GraviticLance extends Raking{
             return $toReturn;
         }
 
-        public function stripForJson(){
+        public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
             if (isset($this->sustainedTarget) && !empty($this->sustainedTarget)) {
                 $strippedSystem->sustainedTarget = $this->sustainedTarget;
@@ -717,11 +717,11 @@ class GraviticLance extends Raking{
 		}  
 
         
-        public function isOverloadingOnTurn($turn = null){
+        public function isOverloadingOnTurn(int|float|null $turn = null): bool{
             return true;
         }
 	
-        public function getDamage($fireOrder){ 
+        public function getDamage(?FireOrder $fireOrder): int|float|null{ 
 		switch($this->firingMode){
 			case 1:
 				return Dice::d(10, 6)+24; //Lance
@@ -733,8 +733,8 @@ class GraviticLance extends Raking{
 				return Dice::d(10, 5)+12; //Beam
 				break;	                	
 		}
-	}
-        public function setMinDamage(){ 
+	return null; }
+        public function setMinDamage(): void{ 
 		switch($this->firingMode){
 			case 1:
 				$this->minDamage = 30; //Lance
@@ -748,7 +748,7 @@ class GraviticLance extends Raking{
 		}
 		$this->minDamageArray[$this->firingMode] = $this->minDamage;
 	}
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
 		switch($this->firingMode){
 			case 1:
 				$this->maxDamage = 84; //Gravitic Lance
@@ -768,33 +768,33 @@ class GraviticLance extends Raking{
 
 class GraviticCutter extends Raking
     {
-        public $name = "graviticCutter";
-        public $displayName = "Gravitic Cutter";
-        public $animation = "laser";
-        public $animationColor = array(99, 255, 00);	
+        public ?string $name = "graviticCutter";
+        public int|string|null $displayName = "Gravitic Cutter";
+        public string $animation = "laser";
+        public array $animationColor = array(99, 255, 00);	
         //public $animationWidth = 2;
         //public $animationWidth2 = 0.2;
-        public $priority = 8;
+        public int $priority = 8;
         
-        public $raking = 6;
+        public int $raking = 6;
 
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 5;
-        public $maxBoostLevel = 1;
-        public $loadingtime = 2;
+        public ?int $maxBoostLevel = 1;
+        public int|float|null $loadingtime = 2;
 		
-        public $rangePenalty = 0.5;
-        public $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(-4, 2, 4); // fighters, <mediums, <capitals 
         
-		public $damageType = 'Raking'; 
-    	public $weaponClass = "Gravitic"; 
+		public string $damageType = 'Raking'; 
+    	public string $weaponClass = "Gravitic"; 
 	    
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
         {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){            
+        public function setSystemDataWindow(int|float|null $turn): void{            
             if($this->getBoostLevel($turn)==0){
                 $this->raking = 6;
             }
@@ -811,7 +811,7 @@ class GraviticCutter extends Raking
         }
         
         
-        public function fire($gamedata, $fireOrder){
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 	    $currBoostlevel = $this->getBoostLevel($gamedata->turn);
             if($this->getBoostLevel($fireOrder->turn)==0){
                 $this->raking = 6;
@@ -829,11 +829,11 @@ class GraviticCutter extends Raking
 	     }
         }
 
-        public function getNormalLoad(){
+        public function getNormalLoad(): int|float{
             return $this->loadingtime + $this->maxBoostLevel;
         }
         
-        private function getBoostLevel($turn){
+        private function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -846,7 +846,7 @@ class GraviticCutter extends Raking
             return $boostLevel;
         }
 
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float{
             if($this->getBoostLevel($fireOrder->turn)==0){
                 $this->raking = 6;
                 return (Dice::d(10, 2)+8);
@@ -857,7 +857,7 @@ class GraviticCutter extends Raking
             }
         }
         
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             if($this->getBoostLevel(TacGameData::$currentTurn)==0){
                 $this->minDamage = 10 ;
             }
@@ -866,7 +866,7 @@ class GraviticCutter extends Raking
             }
         }
         
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             if($this->getBoostLevel(TacGameData::$currentTurn)==0){
                 $this->maxDamage = 28 ;
             }
@@ -878,38 +878,38 @@ class GraviticCutter extends Raking
 
 
 class GraviticShifter extends Weapon implements SpecialAbility{
-    public $name = "GraviticShifter";
-    public $displayName = "Gravitic Shifter";
-    public $animation = "bolt";
-    public $animationColor = array(99, 255, 00);	
-    public $animationExplosionScale = 0.3; //single hex explosion
-    public $priority = 1;    
-	public $specialAbilities = array("PreFiring", "alliedEW");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
-	public $damageType = "Standard"; //irrelevant, really
-	public $weaponClass = "Gravitic";
-	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $loadingtime = 3;
-    public $rangePenalty = 1;
-    public $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
-	public $firingModes = array(
+    public ?string $name = "GraviticShifter";
+    public int|string|null $displayName = "Gravitic Shifter";
+    public string $animation = "bolt";
+    public array $animationColor = array(99, 255, 00);	
+    public int|float $animationExplosionScale = 0.3; //single hex explosion
+    public int $priority = 1;    
+	public array $specialAbilities = array("PreFiring", "alliedEW");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public string $damageType = "Standard"; //irrelevant, really
+	public string $weaponClass = "Gravitic";
+	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public int|float|null $loadingtime = 3;
+    public int|float $rangePenalty = 1;
+    public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()
+	public array $firingModes = array(
 		1 => "Clockwise",
         2 => "Anti-Clockwise"
 	);
-    public $fireControl = array(-3, 3, 5); // fighters, <mediums, <capitals 
-	public $preFires = true;
-    public $specialHitChanceCalculation = true;			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+    public array $fireControl = array(-3, 3, 5); // fighters, <mediums, <capitals 
+	public bool $preFires = true;
+    public bool $specialHitChanceCalculation = true;			
+	public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 	    
-    protected $possibleCriticals = array(14 => "ReducedRange");
+    protected array $possibleCriticals = array(14 => "ReducedRange");
 	/* "gameid:turn" => target id => true: the units a Shifter has been tried at this turn (only the first counts). Keyed by game
 	   and turn, and only the current one kept, because one PHP process may resolve several turns - the CPU opponent's driver
 	   plays a game on (AIDriver, several turns a request when no human is owed a phase), and self-play - and a target id alone
 	   made every later turn's shift at a unit shifted once auto-miss (TACTICAL_AI_PLAN.md 10.10, W10). */
 	private static $alreadyShifted = array();	
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -922,12 +922,12 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     }
 	
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow(int|float|null $turn): void{
         $this->data["Special"] = "Turns a target ship's facing in Pre-Firing orders: pick the firing mode for the direction, then target a unit.";
         $this->data["Special"] .= "<br>Only ONE Gravitic Shifter can affect a ship per turn; any others automatically miss.";
         $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives.";
@@ -936,7 +936,7 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);     
     }
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{       
 		$turnKey = $gamedata->id . ':' . $gamedata->turn;
 		if (!isset(GraviticShifter::$alreadyShifted[$turnKey])) GraviticShifter::$alreadyShifted = array($turnKey => array()); //a new turn (or game): start clean
@@ -959,11 +959,11 @@ class GraviticShifter extends Weapon implements SpecialAbility{
         }      
 	}    
         
-    public function fire($gamedata, $fireOrder){                   
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{                   
         parent::fire($gamedata, $fireOrder); 
     }
 
-    protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+    protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void{
         if ($ship->Enormous) return; //No effect on Enormous units
         if ($ship instanceof Mine){
             $fireOrder->pubnotes = "<br>Mines are not affected by Gravitic Shifters.";
@@ -1002,11 +1002,11 @@ class GraviticShifter extends Weapon implements SpecialAbility{
 		parent::onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder);        
     }    
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();    
         //$strippedSystem->canTargetAll = $this->canTargetAll;	        											                                        
         return $strippedSystem;
@@ -1015,39 +1015,39 @@ class GraviticShifter extends Weapon implements SpecialAbility{
     } //endof GraviticShifter    
 
 class GravityNet extends Weapon implements SpecialAbility{
-    public $name = "GravityNet";
-    public $displayName = "Gravity Net";
-    public $animation = "laser";
-    public $animationColor = array(102, 255, 00);	
-    public $animationExplosionScale = 1.0; //single hex explosion
-    public $priority = 1; 
-	public $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
-	public $hidetarget = true;   
-	public $specialAbilities = array("PreFiring", "alliedEW");
-	public $specialAbilityValue = true; //so it is actually recognized as special ability!  		
-	public $damageType = "Standard"; //irrelevant, really
-	public $weaponClass = "Gravitic";
-	public $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
-	public $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
-	public $loadingtime = 2;
-    public $rangePenalty = 1;
-    public $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
-    public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
-	public $preFires = true;
-    public $canSplitShots = true;
-    public $moveDistance = "";
-    public $showHexagonArc = true; 
-    public $specialHitChanceCalculation = true;			
-	public $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
+    public ?string $name = "GravityNet";
+    public int|string|null $displayName = "Gravity Net";
+    public string $animation = "laser";
+    public array $animationColor = array(102, 255, 00);	
+    public int|float $animationExplosionScale = 1.0; //single hex explosion
+    public int $priority = 1; 
+	public bool $hextarget = false; //Toggle to switch between hexTarget and normalTarget modes
+	public bool $hidetarget = true;   
+	public array $specialAbilities = array("PreFiring", "alliedEW");
+	public int|bool|null $specialAbilityValue = true; //so it is actually recognized as special ability!  		
+	public string $damageType = "Standard"; //irrelevant, really
+	public string $weaponClass = "Gravitic";
+	public bool $uninterceptable = true; //although I don't think a weapon exists that could intercept it...
+	public bool $doNotIntercept = true; //although I don't think a weapon exists that could intercept it...
+	public int|float|null $loadingtime = 2;
+    public int|float $rangePenalty = 1;
+    public bool $canTargetAll = true; //Allows weapon to target allies AND enemies, pass to Front End in strpForJson()	
+    public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals 
+	public bool $preFires = true;
+    public bool $canSplitShots = true;
+    public int|float|string|null $moveDistance = "";
+    public bool $showHexagonArc = true; 
+    public bool $specialHitChanceCalculation = true;			
+	public int|float $repairPriority = 6;//priority at which system is repaired (by self repair system); higher = sooner, default 4; 0 indicates that system cannot be repaired
 
-    public $firingModes = array(
+    public array $firingModes = array(
 		1 => "Standard - GN",
         2 => "Priority - GN"
 	);
 	    
-    protected $possibleCriticals = array(14 => "ReducedRange");
+    protected array $possibleCriticals = array(14 => "ReducedRange");
 
-    function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+    function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ){
@@ -1060,12 +1060,12 @@ class GravityNet extends Weapon implements SpecialAbility{
 		//(no longer registered with GravityNetHandler: it finds the nets of the game being resolved - see GravityNetHandler::netsOf)
     }
 
-	public function getSpecialAbilityValue($args)
+	public function getSpecialAbilityValue(?array $args): int|bool|null
     {
 		return $this->specialAbilityValue;
 	}
 
-     public function setSystemDataWindow($turn){
+     public function setSystemDataWindow(int|float|null $turn): void{
         $this->data["Special"] = "Move Distance: each Gravity Net rolls D6 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
         $this->data["Special"] .= "<br>Only ONE Gravity Net may affect a ship per turn, though more may be fired at it.";
         $this->data["Special"] .= "<br>Standard (S) mode: the net with the largest Move Distance takes priority.";
@@ -1075,7 +1075,7 @@ class GravityNet extends Weapon implements SpecialAbility{
 		parent::setSystemDataWindow($turn);  
     }   
 
-	public function calculateHitBase($gamedata, $fireOrder){            
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{            
         if($fireOrder->damageclass == 'gravNetMoveHex'){
 				$fireOrder->needed = 100; //always true
 				$fireOrder->updated = true;
@@ -1093,7 +1093,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
 	}    
 
-    public function fire($gamedata, $fireOrder){   
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{   
 		if($fireOrder->damageclass == 'gravNetMoveHex'){		
 			return; //Don't roll targeting shots, to remove them from animations.
 		}else{	                        
@@ -1101,7 +1101,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }        
     }
     
-    protected function beforeDamage($target, $shooter, $fireOrder, $pos, $gamedata){   
+    protected function beforeDamage(?BaseShip $target, ?BaseShip $shooter, FireOrder $fireOrder, ?OffsetCoordinate $pos, TacGamedata $gamedata): void{   
         if($fireOrder->damageclass == 'gravitic'){ //should only process the grav net's first fireOrder (pertains to actual shot) and then get gravNetPos from 2nd hexTarget order         
             $targetSize = null;
             $shooterSize = null;
@@ -1128,7 +1128,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }  
 
-    private function doGravityNetMove($target, $graviticOrderID, $gamedata){
+    private function doGravityNetMove(?BaseShip $target, int $graviticOrderID, TacGamedata $gamedata): void{
         $allFireOrders = $this->getFireOrders($gamedata->turn);
         $gravNetMovePosOrder = null; //var to hold grav net move position order, ie the hexTarget order.
         //$gravNetMovePos = null; //var to hold grav net move target hex.
@@ -1146,16 +1146,30 @@ class GravityNet extends Weapon implements SpecialAbility{
                 //$id, $type, OffsetCoordinate $position, $xOffset, $yOffset, $speed, $heading, $facing, $pre, $turn, $value, $at_initiative)
                 $gravNetMove = new MovementOrder(null, "prefire", new OffsetCoordinate($xpos, $ypos), 0, 0, $lastMove->speed, $lastMove->heading, $lastMove->facing, false, $gamedata->turn, $graviticOrderID, 0);
 
-                //Add shifted movement order to database and in-memory movement array
-                //so subsequent prefire weapons see the updated position.
-                Manager::insertSingleMovement($gamedata->id, $target->id, $gravNetMove);
-                $target->setMovement($gravNetMove);				
+                //Only ONE Gravity Net may affect a ship per turn: a net that hit earlier and moved it was the best one SO FAR
+                //(the later shots were not rolled yet) - this one supersedes it, so its move REPLACES that one, not adds a second.
+                $earlierKey = GravityNetHandler::earlierNetMoveKey($target, $graviticOrderID, $gamedata);
+                if ($earlierKey !== null) {
+                    $earlierValue = (string)$target->movement[$earlierKey]->value;
+                    Manager::replacePrefireMovement($gamedata->id, $target->id, $gamedata->turn, $earlierValue, $gravNetMove);
+                    $target->movement[$earlierKey] = $gravNetMove;
+                    $earlierOrder = GravityNetHandler::netOrderById($earlierValue, $gamedata);
+                    if ($earlierOrder) {
+                        $earlierOrder->pubnotes = "<br>Superseded by a stronger Gravity Net: only one may move a ship per turn.";
+                        $earlierOrder->updated = true;
+                    }
+                } else {
+                    //Add shifted movement order to database and in-memory movement array
+                    //so subsequent prefire weapons see the updated position.
+                    Manager::insertSingleMovement($gamedata->id, $target->id, $gravNetMove);
+                    $target->setMovement($gravNetMove);
+                }
                 break;
             }
         }         
     }    
     
-    public function generateIndividualNotes($gameData, $dbManager){ //dbManager is necessary for Initial phase only
+    public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void{ //dbManager is necessary for Initial phase only
 		$ship = $this->getUnit();
 
         switch($gameData->phase){
@@ -1175,7 +1189,7 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-    public function onIndividualNotesLoaded($gameData){     
+    public function onIndividualNotesLoaded(TacGamedata $gameData): void{     
         switch($gameData->phase){
             case 1:
                 $this->moveDistance = "TBD: PreFirePhase"; //set moveDistance back to TBD: PreFirePhase until next prefire phase, then display newly rolled value.
@@ -1192,11 +1206,11 @@ class GravityNet extends Weapon implements SpecialAbility{
         }
     }
 
-	public function getDamage($fireOrder){       return 0;   } //no actual damage
-	public function setMinDamage(){     $this->minDamage = 0 ;      }
-	public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+	public function getDamage(?FireOrder $fireOrder): int{       return 0;   } //no actual damage
+	public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+	public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson(); 
         $strippedSystem->showHexagonArc = $this->showHexagonArc;  
         //$strippedSystem->canTargetAll = $this->canTargetAll;
@@ -1207,13 +1221,13 @@ class GravityNet extends Weapon implements SpecialAbility{
 }
 
 class GravityNetHandler{
-	public $name = "GravityNetHandler";
+	public string $name = "GravityNetHandler";
 
 	/* The Gravity Nets of $gamedata's units, in its order (ships, then their systems - the order they were built in). Until 2026-11-23 a
 	   static list every Gravity Net joined when it was CONSTRUCTED, never emptied: every game load, AI view and lobby probe of the process
 	   added its nets, which kept their ships alive (a self-play process grew 13-27 MB a turn), and a target's nets were sought among all of
 	   them - an earlier load's could win the "largest move" and leave the resolving game's net with nothing to move (tests/ai/registryHarness.php B). */
-	private static function netsOf($gamedata){
+	private static function netsOf(TacGamedata $gamedata): array{
 		$nets = array();
 		foreach ($gamedata->ships as $ship){
 			foreach ($ship->systems as $system){
@@ -1223,7 +1237,32 @@ class GravityNetHandler{
 		return $nets;
 	}
 
-    public static function getPrimaryGravNetPerTarget($target, $gamedata){//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
+    /* The key in $target->movement of a move another Gravity Net made this turn (a 'prefire' order whose value is that net's
+       gravitic fire order id), or null. */
+    public static function earlierNetMoveKey(BaseShip $target, int $graviticOrderID, TacGamedata $gamedata): int|string|null{
+        $netOrderIds = array();
+        foreach(self::netsOf($gamedata) as $gravityNet){
+            foreach($gravityNet->fireOrders as $fireOrder){
+                if ($fireOrder->turn == $gamedata->turn && $fireOrder->damageclass == 'gravitic' && $fireOrder->id != $graviticOrderID) $netOrderIds[] = (string)$fireOrder->id;
+            }
+        }
+        foreach($target->movement as $key => $move){
+            if ($move->type == 'prefire' && $move->turn == $gamedata->turn && in_array((string)$move->value, $netOrderIds, true)) return $key;
+        }
+        return null;
+    }
+
+    /* A Gravity Net's fire order this game, by id (null: none). */
+    public static function netOrderById(string $id, TacGamedata $gamedata): ?FireOrder{
+        foreach(self::netsOf($gamedata) as $gravityNet){
+            foreach($gravityNet->fireOrders as $fireOrder){
+                if ((string)$fireOrder->id === $id) return $fireOrder;
+            }
+        }
+        return null;
+    }
+
+    public static function getPrimaryGravNetPerTarget(?BaseShip $target, TacGamedata $gamedata): ShipSystem{//returns the primary gravity net, highest priorty, highest movement and hitting grav net, per target - of the nets of $gamedata
         $hittingGravNetsOnTarget = self::getHittingGravNetsOnTarget($target, $gamedata); //get all hitting gravity nets on the same target.
         $priortyGravNets = self::getPriortyGravNets($hittingGravNetsOnTarget); //see if any priority mode grav nets exist
 
@@ -1235,7 +1274,7 @@ class GravityNetHandler{
         return $primaryGravityNet;
     }
 
-    private static function getHittingGravNetsOnTarget($target, $gamedata){//get all gravity nets that target same target and hit.
+    private static function getHittingGravNetsOnTarget(?BaseShip $target, TacGamedata $gamedata): array{//get all gravity nets that target same target and hit.
         $hittingGravNetsOnTarget = array();
         foreach(self::netsOf($gamedata) as $gravityNet){
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1252,7 +1291,7 @@ class GravityNetHandler{
         return $hittingGravNetsOnTarget;
     }
 
-    private static function getPriortyGravNets($gravityNets){//find all grav nets firing in Priority mode
+    private static function getPriortyGravNets(array $gravityNets): array{//find all grav nets firing in Priority mode
         $priortyGravNets = array();
         foreach($gravityNets as $gravityNet){ 
             foreach($gravityNet->fireOrders as $fireOrder){                
@@ -1264,7 +1303,7 @@ class GravityNetHandler{
         return $priortyGravNets; 
     }
 
-	private static function getLargestMovement($gravityNets){ //get Gravity Net with largest movement potential
+	private static function getLargestMovement(array $gravityNets): ?ShipSystem{ //get Gravity Net with largest movement potential
         $largestMovementValue = 0; //set inital movement range to 0;
         $largestGravityNet = null;        
         foreach($gravityNets as $gravityNet){ 
@@ -1280,35 +1319,35 @@ class GravityNetHandler{
 }
 
 class HypergravitonBlaster extends Weapon {
-        public $name = "HypergravitonBlaster";
-        public $displayName = "Hypergraviton Blaster";
-        public $iconPath = "HypergravitonBlaster.png";         
+        public ?string $name = "HypergravitonBlaster";
+        public int|string|null $displayName = "Hypergraviton Blaster";
+        public ?string $iconPath = "HypergravitonBlaster.png";         
 
-        public $animation = "laser";
-        public $animationColor = array(250, 251, 196);
+        public string $animation = "laser";
+        public array $animationColor = array(250, 251, 196);
 
-        public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+        public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 0;//Weapon is boosted by Thrust, not power.  Handled in Front-End in getRemainingEngineThrust
-        public $loadingtime = 1;
-        public $normalload = 2;
-        public $priority = 7;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $normalload = 2;
+        public int $priority = 7;
 		
-        public $rangePenalty = 0.25;
-        public $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 0.25;
+        public array $fireControl = array(6, 6, 6); // fighters, <mediums, <capitals 
         
-		public $raking = 20;
-		public $damageType = 'Raking'; 
-    	public $weaponClass = "Gravitic";
-		public $firingModes = array(1=>"Raking");
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		public int $raking = 20;
+		public string $damageType = 'Raking'; 
+    	public string $weaponClass = "Gravitic";
+		public array $firingModes = array(1=>"Raking");
+		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
-		protected $thrustBoosted = true;//Variable Front End looks for to use thrust as boost. 
-	    protected $thrustPerBoost = 6; //Variable showing how much thrust is used per boost.
+		protected bool $thrustBoosted = true;//Variable Front End looks for to use thrust as boost. 
+	    protected int $thrustPerBoost = 6; //Variable showing how much thrust is used per boost.
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null)
         {
 			$this->pairing = $pairing;
 			if ($pairing !== null) $this->displayName = 'Hypergraviton Blaster ' . $pairing;            
@@ -1322,21 +1361,21 @@ class HypergravitonBlaster extends Weapon {
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setThrustPerBoost($setting){
+        public function setThrustPerBoost(int $setting): void{
             $this->thrustPerBoost = $setting;
         }
 
 		/*paired-weapon overkill (Kirishiac Citadel Heavy Orbitals) - as HypergravitonBeam: while the
 		orbital is deployed, excess damage passes into it; if the orbital is already gone the excess is
 		lost. Docked, overkill follows the normal ship flow. Standalone mounts behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
 			return $this->linkedOrbital;
 		}
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "20-point rakes. In Initial Orders, may apply " . $this->thrustPerBoost . " thrust to boost damage by 10.";
 			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
@@ -1370,7 +1409,7 @@ class HypergravitonBlaster extends Weapon {
          * $this->firstShotMissed is recorded for later stages (a missed FIRST shot bars
          * any target transfer for the rest of the volley).
          */
-        public $firstShotMissed = false; //set true if the opening to-hit roll missed - blocks transfer in later stages
+        public bool $firstShotMissed = false; //set true if the opening to-hit roll missed - blocks transfer in later stages
 
         /* STAGE 2 - transfer-target carrier.
          * The client encodes the player's ordered transfer-target list into the fire
@@ -1383,7 +1422,7 @@ class HypergravitonBlaster extends Weapon {
          * string into $this->transferQueue, then CLEARS notes so the stored fire order ends
          * up holding only the human-readable firing log, not the encoded payload.
          */
-        public $transferQueue = array(); //ordered list of ['shipid'=>int,'transferOnStructure'=>bool] for the current shot
+        public array $transferQueue = array(); //ordered list of ['shipid'=>int,'transferOnStructure'=>bool] for the current shot
 
         //One Blaster per ship may transfer damage per turn (the ship can't optimise more than
         //one beam at once). Keyed "shipid|turn" -> weaponid that claimed the transfer. Static so
@@ -1393,7 +1432,7 @@ class HypergravitonBlaster extends Weapon {
         /* Returns true if THIS Blaster may transfer this turn: true if no Blaster on the ship has
          * claimed yet, or if this same weapon already holds the claim (so a multi-hop chain by the
          * same weapon keeps working). False if a DIFFERENT Blaster on the ship already transferred. */
-        protected function claimTransferForTurn($shooter, $gamedata)
+        protected function claimTransferForTurn($shooter, $gamedata): bool
         {
             $key = $shooter->id . '|' . $gamedata->turn;
             if (!isset(self::$transferClaimedByShipTurn[$key])) {
@@ -1403,7 +1442,7 @@ class HypergravitonBlaster extends Weapon {
             return self::$transferClaimedByShipTurn[$key] === $this->id;
         }
 
-        public function beforeFiringOrderResolution($gamedata)
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void
         {
             $this->transferQueue = array();
 
@@ -1434,7 +1473,7 @@ class HypergravitonBlaster extends Weapon {
             }
         }
 
-        public function fire($gamedata, $fireOrder)
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
         {
             $shooter = $gamedata->getShipById($fireOrder->shooterid);
             $target  = $gamedata->getShipById($fireOrder->targetid);
@@ -1535,7 +1574,7 @@ class HypergravitonBlaster extends Weapon {
          * the first gets its own synthetic addToDB FireOrder so the combat log reads as a
          * sequence of distinct shots.
          */
-        protected function resolveRakingWithTransfer($shooter, $target, $fireOrder, $gamedata, $damageRemaining, $rakeSize)
+        protected function resolveRakingWithTransfer($shooter, $target, FireOrder $fireOrder, $gamedata, $damageRemaining, int $rakeSize): void
         {
             $queueIndex    = 0;
             $currentTarget = $target;
@@ -1638,7 +1677,7 @@ class HypergravitonBlaster extends Weapon {
          * reporting a structure-transfer opportunity (used to dump leftover damage when no
          * transfer is possible).
          */
-        protected function rakeOneVictim($shooter, $victim, $order, $gamedata, &$damageRemaining, $rakeSize, $noTransfer = false)
+        protected function rakeOneVictim($shooter, $victim, FireOrder $order, $gamedata, &$damageRemaining, int $rakeSize, bool $noTransfer = false): string
         {
             if ($victim instanceof FighterFlight) {
                 //A flight reached as a transfer hop is never the volley's opening shot.
@@ -1688,7 +1727,7 @@ class HypergravitonBlaster extends Weapon {
          * e.g. 3/3 when three fighters die (rather than a misleading 1/1 from a single increment
          * in fire()). $isOpeningShot=true means this routine's very first roll is the volley's
          * opening shot, so a first-roll miss must set firstShotMissed (which bars transfer). */
-        protected function rakeFighterFlight($shooter, $flight, $order, $gamedata, &$damageRemaining, $rakeSize, $isOpeningShot = true)
+        protected function rakeFighterFlight(BaseShip $shooter, BaseShip $flight, FireOrder $order, TacGamedata $gamedata, &$damageRemaining, int $rakeSize, bool $isOpeningShot = true): string
         {
             $launchPos = null;
             $firstRoll = $isOpeningShot;
@@ -1725,7 +1764,7 @@ class HypergravitonBlaster extends Weapon {
 
         /* Returns the transferOnStructure flag for a given ship id from the parsed queue
          * (false if the ship isn't in the queue). */
-        protected function getTransferFlagForShip($shipid)
+        protected function getTransferFlagForShip($shipid): bool
         {
             foreach ($this->transferQueue as $entry) {
                 if ($entry['shipid'] == $shipid) {
@@ -1764,7 +1803,7 @@ class HypergravitonBlaster extends Weapon {
 
         /* A transfer hop is legal only if the candidate is within 1 hex of the previous
          * recipient AND in the weapon's firing arc (relative to the shooter). */
-        protected function isLegalTransferTarget($shooter, $fromVictim, $candidate)
+        protected function isLegalTransferTarget($shooter, BaseShip|OffsetCoordinate|null $fromVictim, $candidate): bool
         {
             //Within one hex of the previous recipient.
             if (mathlib::getDistanceHex($fromVictim, $candidate) > 1) {
@@ -1783,7 +1822,7 @@ class HypergravitonBlaster extends Weapon {
         /* Creates and registers a synthetic addToDB fire order for a transfer victim, so the
          * transfer shot appears as its own line in the combat log. Hit chance is computed via
          * the standard calculateHitBase against the new target. */
-        protected function buildTransferFireOrder($shooter, $newTarget, $originalOrder, $gamedata)
+        protected function buildTransferFireOrder($shooter, $newTarget, FireOrder $originalOrder, TacGamedata $gamedata): FireOrder
         {
             $transferOrder = new FireOrder(
                 -1, "normal", $shooter->id, $newTarget->id, $this->id, -1,
@@ -1809,7 +1848,7 @@ class HypergravitonBlaster extends Weapon {
          * $isFirstShot only matters for setting $this->firstShotMissed (later stages).
          * $attempts is filled (by reference) with the number of to-hit rolls actually made.
          */
-        protected function rollToHitWithRakeReroll($gamedata, $fireOrder, $target, &$damageRemaining, $rakeSize, $isFirstShot = false, &$attempts = 0)
+        protected function rollToHitWithRakeReroll(TacGamedata $gamedata, FireOrder $fireOrder, ?BaseShip $target, &$damageRemaining, int $rakeSize, bool $isFirstShot = false, &$attempts = 0): bool
         {
             $needed   = $fireOrder->needed;
             $attempts = 0;
@@ -1849,7 +1888,7 @@ class HypergravitonBlaster extends Weapon {
             return false;
         }
 
-        protected function getBoostLevel($turn){
+        protected function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -1861,7 +1900,7 @@ class HypergravitonBlaster extends Weapon {
             return $boostLevel;
         }
 	
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             $add = $this->getBoostLevel($fireOrder->turn);
 			switch($this->turnsloaded){
 				case 0:
@@ -1874,9 +1913,9 @@ class HypergravitonBlaster extends Weapon {
 					return $dmg;
 					break;
 			}
-        }
+        return null; }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -1886,7 +1925,7 @@ class HypergravitonBlaster extends Weapon {
             return $avg;
         }
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
 			switch($this->turnsloaded){
@@ -1899,7 +1938,7 @@ class HypergravitonBlaster extends Weapon {
 			}
         }   
 
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
 			switch($this->turnsloaded){
@@ -1913,7 +1952,7 @@ class HypergravitonBlaster extends Weapon {
 				
         }  
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->thrustBoosted = $this->thrustBoosted;
 			$strippedSystem->thrustPerBoost = $this->thrustPerBoost;
@@ -1938,34 +1977,34 @@ class HypergravitonBlaster extends Weapon {
 
 
 class HypergravitonBeam extends Weapon {
-        public $name = "HypergravitonBeam";
-        public $displayName = "Hypergraviton Beam";
-        public $iconPath = "HypergravitonBeam.png";
+        public ?string $name = "HypergravitonBeam";
+        public int|string|null $displayName = "Hypergraviton Beam";
+        public ?string $iconPath = "HypergravitonBeam.png";
 
-        public $animation = "laser";
-        public $animationColor = array(250, 251, 196);
+        public string $animation = "laser";
+        public array $animationColor = array(250, 251, 196);
 
-        public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+        public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-        public $boostable = true;
+        public int|bool $boostable = true;
         public $boostEfficiency = 0;//Weapon is boosted by Thrust, not power.  Handled in Front-End in getRemainingEngineThrust
-        public $loadingtime = 1;
-        public $priority = 6;
+        public int|float|null $loadingtime = 1;
+        public int $priority = 6;
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(3, 4, 5); // fighters, <mediums, <capitals
 
-		public $raking = 15;
-		public $damageType = 'Raking';
-    	public $weaponClass = "Gravitic";
+		public int $raking = 15;
+		public string $damageType = 'Raking';
+    	public string $weaponClass = "Gravitic";
 
-		protected $thrustBoosted = true;//Variable FRont End looks for to use thrust as boost.
-	    protected $thrustPerBoost = 4; //Variable showing how much thrust is used per boost.
+		protected bool $thrustBoosted = true;//Variable FRont End looks for to use thrust as boost.
+	    protected int $thrustPerBoost = 4; //Variable showing how much thrust is used per boost.
 
-		private $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private int|float|string|null $pairing = null;	//Which Heavy Orbital is it paired with? (null on standalone mounts - Conqueror)
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null)
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null)
         {
 			$this->pairing = $pairing;
 			if ($pairing !== null) $this->displayName = 'Hypergraviton Beam ' . $pairing;
@@ -1984,7 +2023,7 @@ class HypergravitonBeam extends Weapon {
 		the beam is still hittable (docked sub-chart) but the orbital is part of the hull, so
 		overkill follows the normal ship flow (section = combined Structure). Standalone mounts
 		(Conqueror) behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - overkill returns to the ship (combined Structure)
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
@@ -1993,7 +2032,7 @@ class HypergravitonBeam extends Weapon {
 
 		/*a Heavy Orbital's beam normally stays OPERATIONAL while docked (with its stowed arcs);
 		this guard only fires if a paired beam was never given stowed arcs in the blueprint*/
-		public function calculateHitBase($gamedata, $fireOrder){
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed && $this->stowedArcStart === null){
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2004,7 +2043,7 @@ class HypergravitonBeam extends Weapon {
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "15-point rakes.";
 			$this->data["Special"] .= "<br>Thrust boost: every 4 thrust applied adds 5 damage.";
@@ -2018,7 +2057,7 @@ class HypergravitonBeam extends Weapon {
             parent::setSystemDataWindow($turn);
         }
 
-        protected function getBoostLevel($turn){
+        protected function getBoostLevel(int|float|string|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -2030,13 +2069,13 @@ class HypergravitonBeam extends Weapon {
             return $boostLevel;
         }
 	
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float{
             $add = $this->getBoostLevel($fireOrder->turn);
 			$dmg = Dice::d(10, 4) + 20 + ($add * 5);
             return $dmg;
         }
 
-        public function getAvgDamage(){
+        public function getAvgDamage(): int|float{
             $this->setMinDamage();
             $this->setMaxDamage();
 
@@ -2046,19 +2085,19 @@ class HypergravitonBeam extends Weapon {
             return $avg;
         }
 
-        public function setMinDamage(){
+        public function setMinDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->minDamage = 24 + ($boost * 5);
         }   
 
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             $turn = TacGamedata::$currentTurn;
             $boost = $this->getBoostLevel($turn);
             $this->maxDamage = 60 + ($boost * 5);
         }  
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->thrustBoosted = $this->thrustBoosted;
 			$strippedSystem->thrustPerBoost = $this->thrustPerBoost;
@@ -2082,36 +2121,36 @@ class HypergravitonBeam extends Weapon {
 
 
 class MedAntigravityBeam extends Gravitic{
-		public $name = "MedAntigravityBeam";
+		public ?string $name = "MedAntigravityBeam";
 //        public $displayName = "Medium Antigravity Beam";
-        public $iconPath = "MedAntigravityBeam.png";
-        public $animation = "laser";
-        public $animationColor = array(250, 251, 196);
+        public ?string $iconPath = "MedAntigravityBeam.png";
+        public string $animation = "laser";
+        public array $animationColor = array(250, 251, 196);
 
-        public $factionAge = 4;//Primordial weapon, which sometimes has consequences!
+        public int $factionAge = 4;//Primordial weapon, which sometimes has consequences!
 
-		private $pairing = null;	//Which orbital is it paired with?
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
+		private int|float|string|null $pairing = null;	//Which orbital is it paired with?
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts
 
-        public $intercept = 2;
-		public $priority = 5; 		
-    	public $gunsArray = array(1=>1, 2=>2); //one mount, but two Beam shots!
+        public int|float $intercept = 2;
+		public int $priority = 5; 		
+    	public array $gunsArray = array(1=>1, 2=>2); //one mount, but two Beam shots!
 		
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		
-        public $rangePenaltyArray = array(1=>0.5, 2=>0.5);
-        public $fireControlArray = array( 1=>array(4, 3, 1), 2=>array(4, 3, 1) ); 
+        public array $rangePenaltyArray = array(1=>0.5, 2=>0.5);
+        public array $fireControlArray = array( 1=>array(4, 3, 1), 2=>array(4, 3, 1) ); 
 
-        public $damageType = "Standard";
-		public $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
-		public $weaponClass = "Gravitic";
-		public $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
-		public $firingModes = array( 1 => "Single", 2=> "Dual Beams");
-		public $firingMode = 1;
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );          
+        public string $damageType = "Standard";
+		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
+		public string $weaponClass = "Gravitic";
+		public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
+		public array $firingModes = array( 1 => "Single", 2=> "Dual Beams");
+		public int|string|null $firingMode = 1;
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );          
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			$this->pairing = $pairing;
 			$this->displayName = ($pairing !== null) ? 'Medium Antigravity Beam ' . $pairing : 'Medium Antigravity Beam';
 			if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -2122,14 +2161,14 @@ class MedAntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
 			return $this->linkedOrbital;
 		}
 
-		public function calculateHitBase($gamedata, $fireOrder){
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed){ //docked with its Orbital - cannot fire (D4 ruling)
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2140,7 +2179,7 @@ class MedAntigravityBeam extends Gravitic{
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			if ($this->linkedOrbital !== null){ //paired with an Orbital - dynamic state the client needs on every load
 				$strippedSystem->stowed = (bool)$this->stowed;
@@ -2153,7 +2192,7 @@ class MedAntigravityBeam extends Gravitic{
 			return $strippedSystem;
 		}
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2169,7 +2208,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 2)+4; //Medium Antigravity Beam
@@ -2178,9 +2217,9 @@ class MedAntigravityBeam extends Gravitic{
 					return Dice::d(10, 1)+2; //Split Beam
 					break;	
 			}
-		}
+		return null; }
 
- 		public function setMinDamage(){
+ 		public function setMinDamage(): void{
 			switch($this->firingMode){
 				case 1:
 					$this->minDamage = 6; //Medium Antigravity Beam
@@ -2191,7 +2230,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
 			switch($this->firingMode){
 				case 1:
 					$this->maxDamage = 24; //Medium Antigravity Beam
@@ -2202,7 +2241,7 @@ class MedAntigravityBeam extends Gravitic{
 			}
 		}
 
-	public function getPairing(){ //getter for pairing, allows to get attached/paired systems/weps
+	public function getPairing(): int|float|string|null{ //getter for pairing, allows to get attached/paired systems/weps
 				return $this->pairing;
 		}
 		
@@ -2211,36 +2250,36 @@ class MedAntigravityBeam extends Gravitic{
 
 
 class AntigravityBeam extends Gravitic{
-		public $name = "AntigravityBeam";
+		public ?string $name = "AntigravityBeam";
 //        public $displayName = "Antigravity Beam";
-        public $iconPath = "AntigravityBeam.png";
-        public $animation = "laser";
-        public $animationColor = array(250, 251, 196);
+        public ?string $iconPath = "AntigravityBeam.png";
+        public string $animation = "laser";
+        public array $animationColor = array(250, 251, 196);
 
-        public $factionAge = 3;//Primordial weapon, which sometimes has consequences!
+        public int $factionAge = 3;//Primordial weapon, which sometimes has consequences!
 
-		private $pairing = null;	//Which orbital is it paired with?
-		public $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Mastership, Kingship)
+		private int|float|string|null $pairing = null;	//Which orbital is it paired with?
+		public ?ShipSystem $linkedOrbital = null; //set by KirishiacOrbital::addOrbitalWeapon - null on standalone mounts (Mastership, Kingship)
 
-        public $intercept = 3;
-		public $priority = 5; 		
-    	public $gunsArray = array(1=>1, 2=>3); //one mount, but three Beam shots!
+        public int|float $intercept = 3;
+		public int $priority = 5; 		
+    	public array $gunsArray = array(1=>1, 2=>3); //one mount, but three Beam shots!
 		
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 		
-        public $rangePenaltyArray = array(1=>0.5, 2=>0.5);
-        public $fireControlArray = array( 1=>array(5, 3, 1), 2=>array(5, 3, 1) ); 
+        public array $rangePenaltyArray = array(1=>0.5, 2=>0.5);
+        public array $fireControlArray = array( 1=>array(5, 3, 1), 2=>array(5, 3, 1) ); 
 
-        public $damageType = "Standard";
-		public $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
-		public $weaponClass = "Gravitic";
-		public $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
-		public $firingModes = array( 1 => "Single", 2=> "Triple Beams");
-		public $firingMode = 1;
-        public $canSplitShots = false; //Allows Firing Mode 3 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );          
+        public string $damageType = "Standard";
+		public array $damageTypeArray = array(1=>'Standard', 2=>'Standard'); 
+		public string $weaponClass = "Gravitic";
+		public array $weaponClassArray = array(1=>'Gravitic', 2=>'Gravitic');
+		public array $firingModes = array( 1 => "Single", 2=> "Triple Beams");
+		public int|string|null $firingMode = 1;
+        public bool $canSplitShots = false; //Allows Firing Mode 3 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );          
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $pairing = null){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?string $pairing = null){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			$this->pairing = $pairing;
 			$this->displayName = ($pairing !== null) ? 'Antigravity Beam ' . $pairing : 'Antigravity Beam';
 			if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -2251,14 +2290,14 @@ class AntigravityBeam extends Gravitic{
 		/*paired-beam overkill: while the Orbital is deployed, excess damage passes into the
 		Orbital's structure; if the Orbital is already gone the excess is lost. Standalone
 		mounts (Mastership, Kingship) behave normally.*/
-		public function getOverkillDestination($target){
+		public function getOverkillDestination(?BaseShip $target): bool|ShipSystem|null{
 			if ($this->linkedOrbital === null) return null; //standalone mount - normal flow
 			if ($this->linkedOrbital->activeEffective) return null; //docked - beam cannot be hit anyway
 			if ($this->linkedOrbital->isDestroyed() || ($this->linkedOrbital->getRemainingHealth() == 0)) return false; //orbital gone - overkill lost
 			return $this->linkedOrbital;
 		}
 
-		public function calculateHitBase($gamedata, $fireOrder){
+		public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void{
 			if ($this->stowed){ //docked with its Orbital - cannot fire (D4 ruling)
 				$fireOrder->needed = 0;
 				$fireOrder->shotshit = 0;
@@ -2269,7 +2308,7 @@ class AntigravityBeam extends Gravitic{
 			parent::calculateHitBase($gamedata, $fireOrder);
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			if ($this->linkedOrbital !== null){ //paired with an Orbital - dynamic state the client needs on every load
 				$strippedSystem->stowed = (bool)$this->stowed;
@@ -2282,7 +2321,7 @@ class AntigravityBeam extends Gravitic{
 			return $strippedSystem;
 		}
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2298,7 +2337,7 @@ class AntigravityBeam extends Gravitic{
 			}
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
 			switch($this->firingMode){
 				case 1:
 					return Dice::d(10, 3)+6; //Antigravity Beam
@@ -2307,9 +2346,9 @@ class AntigravityBeam extends Gravitic{
 					return Dice::d(10, 1)+2; //Split Beam
 					break;	
 			}
-		}
+		return null; }
 
- 		public function setMinDamage(){
+ 		public function setMinDamage(): void{
 			switch($this->firingMode){
 				case 1:
 					$this->minDamage = 9; //Antigravity Beam
@@ -2320,7 +2359,7 @@ class AntigravityBeam extends Gravitic{
 			}
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
 			switch($this->firingMode){
 				case 1:
 					$this->maxDamage = 36; //Antigravity Beam
@@ -2336,34 +2375,33 @@ class AntigravityBeam extends Gravitic{
 
 
 class GraviticMine extends Weapon{
-	public $name = "GraviticMine";
-	public $displayName = "Gravitic Mine";
-	public $iconPath = "graviticMine.png";
+	public ?string $name = "GraviticMine";
+	public int|string|null $displayName = "Gravitic Mine";
+	public ?string $iconPath = "graviticMine.png";
 	
-	public $damageType = "Flash"; //But no collateral damage
-    protected $noCollateral = true;
+	public string $damageType = "Flash"; //But no collateral damage
+    protected bool $noCollateral = true;
     //public $noPrimaryHits = true; //To replicate flash with no collateral 
-	public $weaponClass = "Gravitic";
-	public $hextarget = true;
-	public $hidetarget = true;
-	public $revealAfterPreFire = true; //Mine detonates at end of phase 5; reveal target to opponents from phase 3 onward.
-	public $ballistic = true;
-	public $uninterceptable = true;
-	public $doNotIntercept = true; //just in case
-	public $priority = 1;
-	public $range = 40;
-	public $loadingtime = 2;
-	public $animation = "ball";
-    public $animationColor = array(250, 251, 196);
-	public $animationExplosionScale = 1;
-	public $firingModes = array(
+	public string $weaponClass = "Gravitic";
+	public bool $hextarget = true;
+	public bool $hidetarget = true;
+	public bool $revealAfterPreFire = true; //Mine detonates at end of phase 5; reveal target to opponents from phase 3 onward.
+	public bool $ballistic = true;
+	public bool $uninterceptable = true;
+	public bool $doNotIntercept = true; //just in case
+	public int $priority = 1;
+	public int|float $range = 40;
+	public int|float|null $loadingtime = 2;
+	public string $animation = "ball";
+    public array $animationColor = array(250, 251, 196);
+	public int|float $animationExplosionScale = 1;
+	public array $firingModes = array(
 		1 => "Gravitic Mine"
 	);
 		
-	protected static $alreadyGravMined = array(); //list of IDs of units already affected in this firing phase - to avoid multiplying effects on overlap
 	
 		
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);  
 		$this->data["Special"] = "Ballistic weapon that targets a hex.";      
 		$this->data["Special"] .= "<br>In Prefiring Phase, units within 5 hexes are pulled one hex toward the closest mine.";
@@ -2371,7 +2409,7 @@ class GraviticMine extends Weapon{
 		$this->data["Special"] .= "<br>Terrain, fixed Enormous bases, and other mines are unaffected.";
 	}	
 	
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc)
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc)
 	{
 		//maxhealth and power reqirement are fixed; left option to override with hand-written values
 		if ( $maxhealth == 0 ) $maxhealth = 6;
@@ -2380,14 +2418,14 @@ class GraviticMine extends Weapon{
 		//(no longer registered with GraviticMineHandler: it finds the mines of the game being resolved - getAllMines($gamedata))
 	}
 
-	public function calculateHitBase($gamedata, $fireOrder)
+	public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): void
 	{
 		//Debug::log("GraviticMine calculateHitBase called: id={$fireOrder->id} type={$fireOrder->type} target={$fireOrder->targetid} turn={$fireOrder->turn} dc=" . ($fireOrder->damageclass ?? 'null'));
 		$fireOrder->needed = 100; //always true
 		$fireOrder->updated = true;
 	}
 
-    public function fire($gamedata, $fireOrder)
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void
     {
         //Debug::log("GraviticMine fire called: id={$fireOrder->id} type={$fireOrder->type} target={$fireOrder->targetid} turn={$fireOrder->turn} dc=" . ($fireOrder->damageclass ?? 'null'));
         if ($fireOrder->damageclass === 'graviticShear') {
@@ -2426,7 +2464,7 @@ class GraviticMine extends Weapon{
     } //endof function fire
 
 
-    public function beforePreFiringOrderResolution($gamedata){
+    public function beforePreFiringOrderResolution(TacGamedata $gamedata): void{
         if ($this->isDestroyed($gamedata->turn)) return;
         if ($this->isOfflineOnTurn($gamedata->turn)) return;
 
@@ -2570,7 +2608,7 @@ class GraviticMine extends Weapon{
     }
 
 
-    private function isImmuneTarget($unit, $gamedata){
+    private function isImmuneTarget($unit, TacGamedata $gamedata): bool{
         if ($unit instanceof Terrain) return true;
         if ($unit instanceof Mine) return true;        
         if ($unit->base && $unit->Enormous) return true; // fixed bases throw off the field     
@@ -2580,7 +2618,7 @@ class GraviticMine extends Weapon{
         return false;
     }
 
-    private function isImmovableHex(OffsetCoordinate $hex, $gamedata){
+    private function isImmovableHex(OffsetCoordinate $hex, TacGamedata $gamedata): bool{
         $here = $gamedata->getShipsInDistance($hex, 0);
         foreach ($here as $ship) {
             if ($ship instanceof Terrain) return true;
@@ -2589,7 +2627,7 @@ class GraviticMine extends Weapon{
         return false;
     }
 
-    private function getShearingFactor($unit){
+    private function getShearingFactor($unit): ?int{
         if ($unit instanceof Mine) return 0;
         if ($unit instanceof FighterFlight) return 1;
         if ($unit instanceof OSAT) return 1;
@@ -2603,9 +2641,9 @@ class GraviticMine extends Weapon{
             case 3: return 5; // Capital ships
             default: return 0;
         }
-    }
+    return null; }
 
-    private function pickMoveHex(OffsetCoordinate $unitPos, OffsetCoordinate $minePos, $gamedata){
+    private function pickMoveHex(OffsetCoordinate $unitPos, OffsetCoordinate $minePos, TacGamedata $gamedata){
         $currDist = $unitPos->distanceTo($minePos);
         //Debug::log("  pickMoveHex: unit=({$unitPos->q},{$unitPos->r}) mine=({$minePos->q},{$minePos->r}) currDist={$currDist}");
         if ($currDist <= 0) {
@@ -2627,7 +2665,7 @@ class GraviticMine extends Weapon{
         return $candidates[array_rand($candidates)];
     }
 
-    private function applyMovement($unit, OffsetCoordinate $newHex, $gamedata){
+    private function applyMovement($unit, OffsetCoordinate $newHex, TacGamedata $gamedata): void{
         $lastMove = $unit->getLastMovement();
         if ($lastMove === null) return;
 
@@ -2661,7 +2699,7 @@ class GraviticMine extends Weapon{
         GraviticMineHandler::$alreadyMovedTargetIds[$unit->id] = true;
     }
 
-    private function applyShearing($unit, OffsetCoordinate $unitPos, array $minesInRange, $gamedata){
+    private function applyShearing($unit, OffsetCoordinate $unitPos, array $minesInRange, TacGamedata $gamedata): void{
         $factor = $this->getShearingFactor($unit);
         //Debug::log("  applyShearing: unit={$unit->name} shearingFactor={$factor}");
         if ($factor <= 0) {
@@ -2725,7 +2763,7 @@ class GraviticMine extends Weapon{
         GraviticMineHandler::$alreadyShearedTargetIds[$unit->id] = true;
     }
 
-    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, $unit, $facing){
+    private function computeRelativeBearing(OffsetCoordinate $unitPos, OffsetCoordinate $sourceHex, BaseShip $unit, $facing): int|float{
         $oPos = Mathlib::hexCoToPixel($unitPos);
         $tPos = Mathlib::hexCoToPixel($sourceHex);
         $compassHeading = Mathlib::getCompassHeadingOfPoint($oPos, $tPos);
@@ -2736,7 +2774,7 @@ class GraviticMine extends Weapon{
         return round($relativeBearing);
     }
 
-    private function getHitLocation($relativeBearing, $target){
+    private function getHitLocation(int|float $relativeBearing, $target){
         if (!method_exists($target, 'getLocations')) return 0;
         foreach ($target->getLocations() as $location) {
             $min = $location["min"];
@@ -2751,26 +2789,26 @@ class GraviticMine extends Weapon{
        zone test (pairwise corridors and closed-area fill), and the geometry was never
        about mines. The convex hull, point-in-polygon, per-angle touch tolerance and
        point-to-segment helpers went with it, unchanged. See WALKERS_OF_SIGMA_PLAN.md 2.3. */
-    private function isUnitInShearingZone(OffsetCoordinate $unitPos, array $minePositions){
+    private function isUnitInShearingZone(OffsetCoordinate $unitPos, array $minePositions): bool{
         return HexZone::containsUnit($unitPos, $minePositions);
     }
 
-    public function getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos = null){
+    public function getSystemArmourBase(?BaseShip $target, ?ShipSystem $system, ?TacGamedata $gamedata, FireOrder $fireOrder, array|OffsetCoordinate|null $pos = null){
         if ($fireOrder->damageclass === 'graviticShear') return 0; // Shearing ignores armor (Molecular Slicer pattern).
         return parent::getSystemArmourBase($target, $system, $gamedata, $fireOrder, $pos);
     }
 
 
-        public function getDamage($fireOrder){
+        public function getDamage(?FireOrder $fireOrder): int|float|null{
             if ($fireOrder->damageclass === 'graviticShear') {
                 $dmg = GraviticMineHandler::$shearDamageByTargetId[$fireOrder->targetid] ?? 0;
                 //Debug::log("GraviticMine getDamage: shear order target={$fireOrder->targetid} returning dmg={$dmg} (registry keys: " . implode(',', array_keys(GraviticMineHandler::$shearDamageByTargetId)) . ")");
                 return $dmg;
             }
             return 0; /*no actual damage, just various effects*/
-        }
-        public function setMinDamage(){     $this->minDamage = 0 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 0 ;      }
+        return null; }
+        public function setMinDamage(): void{     $this->minDamage = 0 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 0 ;      }
 
 }//endof class GraviticMine
 
@@ -2786,7 +2824,7 @@ class GraviticMineHandler {
     /* The Gravitic Mines of $gamedata's units, in its order. Until 2026-11-23 a static list every mine joined when it was CONSTRUCTED,
        never emptied: it kept every game load's ships alive and handed the resolver the mines of every load of the process (only the
        fire-order de-duplication below kept that harmless). tests/ai/registryHarness.php G. */
-    public static function getAllMines($gamedata){
+    public static function getAllMines(TacGamedata $gamedata): array{
         $mines = array();
         foreach ($gamedata->ships as $ship){
             foreach ($ship->systems as $system){

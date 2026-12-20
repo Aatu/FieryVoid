@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class Thorun extends FighterFlight{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 300;
@@ -26,7 +26,7 @@ class Thorun extends FighterFlight{
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -57,7 +57,7 @@ class Thorun extends FighterFlight{
         }
     }
 
-    public function getInitiativebonus($gamedata){
+    public function getInitiativebonus(?TacGamedata $gamedata): int|float{
         $initiativeBonusRet = parent::getInitiativebonus($gamedata);
         
         // Check if flightleader is still uninjured and alive

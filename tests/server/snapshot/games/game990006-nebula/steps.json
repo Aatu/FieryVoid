@@ -1,0 +1,325 @@
+[
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878275,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic\",\"Basic\",\"Basic\",\"Basic\"]},\"16\":{\"id\":16,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878275,\"weaponid\":16,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"28\":{\"id\":28,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878275,\"weaponid\":28,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"24\":{\"id\":24,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":24,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"23\":{\"id\":23,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":-1,\"weaponid\":23,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":5,\"y\":-3,\"damageclass\":\"Targeter\",\"notes\":\"split\"},{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878275,\"weaponid\":23,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"Laser\",\"notes\":\"Split\"}]},\"27\":{\"id\":27,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":-1,\"weaponid\":27,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":5,\"y\":-3,\"damageclass\":\"Targeter\",\"notes\":\"split\"},{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878275,\"weaponid\":27,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"Laser\",\"notes\":\"Split\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878272,\"targetid\":878274,\"weaponid\":10,\"calledid\":8,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878272,\"targetid\":878274,\"weaponid\":12,\"calledid\":12,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878274,\"targetid\":878271,\"weaponid\":7,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic\"]}},\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"4\":{\"id\":4,\"power\":[{\"id\":null,\"shipid\":878275,\"systemid\":4,\"type\":2,\"turn\":1,\"amount\":1}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878275,\"targetid\":878271,\"weaponid\":8,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic\",\"Basic\",\"Basic\"]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878275,\"targetid\":878271,\"weaponid\":9,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878275,\"targetid\":878271,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878271,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-6,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878274,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":7,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":6,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878275,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,1,null,null,null,null,null,null,null,null,1,1],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,1,null,null,null,null,null,null,null,null,null,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":9,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,2,1,null,null,null,null,null,null,null,null,1,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878272,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":4,\"requiredThrust\":[null,null,1,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[0,null,1,1,null],\"assignedThrust\":[null,null,null,null,null,null,1,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-5,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[0,null,1,1,null],\"assignedThrust\":[null,null,null,null,null,null,1,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878276,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":13,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":14,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"pivotleft\",\"position\":{\"q\":-3,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":2,\"preturn\":false,\"turn\":1,\"value\":\"combatpivot\",\"at_initiative\":5,\"requiredThrust\":[2],\"assignedThrust\":[2],\"forced\":false}],\"EW\":[],\"systems\":{\"1\":{\"id\":1,\"systems\":[{\"id\":2,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":2,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"4\":{\"id\":4,\"systems\":[{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":5,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"7\":{\"id\":7,\"systems\":[{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":8,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"10\":{\"id\":10,\"systems\":[{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":11,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"13\":{\"id\":13,\"systems\":[{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":14,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"16\":{\"id\":16,\"systems\":[{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":17,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]}},\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":12,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic\",\"Basic\",\"Basic\"]},\"16\":{\"id\":16,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":16,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"24\":{\"id\":24,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":24,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878271,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-5,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,null,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-6},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":-7},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-3,\"r\":-8},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[1,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,null,null,null,null,null,null,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878274,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[1,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":2,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":1,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"extendTurnLeft\",\"position\":{\"q\":1,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":\"{\\\"any\\\":1,\\\"rear\\\":0,\\\"side\\\":2}\",\"at_initiative\":2,\"requiredThrust\":[1,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878276,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-3,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-5,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":3,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-6,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[4,null,null,null,null],\"assignedThrust\":[4],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-6,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[4,null,null,null,null],\"assignedThrust\":[4],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":10,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878272,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-6,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,1,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-6,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-6,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[0,null,1,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,1,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-2,\"r\":-5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":4,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"KoskovaAMNew\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878271,\"name\":\"Koskova Battlecruiser 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"15\":{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":15,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":7,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878271,\"targetid\":878274,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Lekra\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878272,\"name\":\"Lekra Torpedo Frigate 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878272,\"targetid\":878274,\"weaponid\":9,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878272,\"targetid\":878274,\"weaponid\":13,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"BenevolentAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878274,\"name\":\"Benevolent Heavy Scout 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878274,\"targetid\":878271,\"weaponid\":12,\"calledid\":-1,\"turn\":2,\"firingMode\":2,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"StormFront1874AM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878275,\"name\":\"Storm Front Missile Corvette (early) 1 1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Templar\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878276,\"name\":\"Templar Interceptor flight 1 2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"1\":{\"id\":1,\"systems\":[{\"id\":2,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":2,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"4\":{\"id\":4,\"systems\":[{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":5,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"7\":{\"id\":7,\"systems\":[{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"10\":{\"id\":10,\"systems\":[{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":11,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"13\":{\"id\":13,\"systems\":[{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":14,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]},\"16\":{\"id\":16,\"systems\":[{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878276,\"targetid\":878271,\"weaponid\":17,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]}]}},\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    }
+]

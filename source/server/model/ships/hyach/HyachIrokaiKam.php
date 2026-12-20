@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class HyachIrokaiKam extends BaseShip{
-	public $HyachSpecialists;    
-    function __construct($id, $userid, $name,  $slot){
+	public ?ShipSystem $HyachSpecialists = null;    
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 	$this->pointCost = 1025;

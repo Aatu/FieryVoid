@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - ballistic weapons, in Initial Orders (TACTICAL_AI_PLAN.md section 5.3, stage T4).
  *
@@ -62,7 +62,7 @@ class BallisticDecider
        calculateHitBase: "ballistics always affected by jinking"). Every launch at a flight is priced with the flight jinking
        BALLISTIC_FLIGHT_JINK of what it can (its jinking limit, within its free thrust): a 'jink' row stood on it for the plan. Until
        then a launch at a flight was priced as if it would not jink at all. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): ?array
     {
         $jinked = array();
         if ($view->ballistics) {
@@ -81,9 +81,9 @@ class BallisticDecider
         } finally {
             foreach ($jinked as $enemy) array_pop($enemy->movement);
         }
-    }
+    return null; }
 
-    private static function planJinked(AIView $view)
+    private static function planJinked(AIView $view): array
     {
         self::$last = array('launches' => 0, 'targets' => 0);
         $plan = array();
@@ -211,7 +211,7 @@ class BallisticDecider
        Limits: what the launcher holds; AIConfig::TORPEDO_SHIP_VOLLEY at ships, the level's torpedoFlightVolley at a flight - and no launcher more
        than the flight's live craft (AIView::torpedoCap; the user, 2026-11-23: each launcher on its own - launchers do not work together). $volleys / $state: plan()'s - the salvos' entries and booked damage, brought up to date.
        Returns plan rows, one per launcher and unit ('orders' = its torpedoes there, one shot each, as the page's clicks make them). */
-    private static function torpedoes(AIView $view, InterceptModel $model, array $launchers, array $enemies, array &$volleys, array &$state, $maxThreat)
+    private static function torpedoes(AIView $view, InterceptModel $model, array $launchers, array $enemies, array &$volleys, array &$state, int|float $maxThreat): array
     {
         $rows = array();
         $own = array(); //target id => the volley entries of the launchers already planned
@@ -245,7 +245,7 @@ class BallisticDecider
 
     /* One torpedo launcher's launches, those already planned counted (torpedoes()): array('score', 'targets' => target id =>
        array('count', 'entry', 'gain', 'score')), or null when it launches nothing. */
-    private static function torpedoPlan(AIView $view, InterceptModel $model, array $launcher, array $enemies, array $volleys, array $state, array $own, $maxThreat)
+    private static function torpedoPlan(AIView $view, InterceptModel $model, array $launcher, array $enemies, array $volleys, array $state, array $own, int|float $maxThreat): ?array
     {
         $held = $view->torpedoes($launcher['weapon']);
         if ($held < 1) return null;
@@ -273,7 +273,7 @@ class BallisticDecider
     }
 
     //torpedoPlan's choice by what each torpedo ADDS, interception counted - Easy and Normal one unit, Hard a torpedo at a time over two.
-    private static function torpedoChoice(AIView $view, InterceptModel $model, array $launcher, array $enemies, array $volleys, array $state, array $own, $maxThreat, $held)
+    private static function torpedoChoice(AIView $view, InterceptModel $model, array $launcher, array $enemies, array $volleys, array $state, array $own, int|float $maxThreat, int $held): ?array
     {
         if ((int)$view->skill('torpedoTargets') <= 1) {
             //Easy and Normal: the one unit whose whole volley is worth most
@@ -324,7 +324,7 @@ class BallisticDecider
     /* One more torpedo of $launcher at $enemy, where it has $has already (worth $had): array('entry' => the launcher's volley there with
        it, 'gain' => what that volley adds to the unit's, interception counted) - or null when the page would not launch it, it adds
        nothing, or what it adds is under the launch floor of what one torpedo would do unintercepted. */
-    private static function torpedoStep(AIView $view, InterceptModel $model, array $launcher, $enemy, $has, $had, array $volleys, array $own)
+    private static function torpedoStep(AIView $view, InterceptModel $model, array $launcher, BaseShip $enemy, int $has, int|float $had, array $volleys, array $own): ?array
     {
         $shot = $view->torpedoShot($launcher['unit'], $launcher['weapon'], $enemy, $has + 1);
         if ($shot === null) return null;
@@ -339,7 +339,7 @@ class BallisticDecider
 
     /* The least chance a launch at $target needs: BALLISTIC_MIN_CHANCE, or _FLIGHT at a flight - or, at a level without the
        skill 'ballisticFloor' (Easy, stage T5f: "fires ballistics whenever legal"), only the least any order is given at. */
-    public static function floor(AIView $view, $target) //(public since W7: ProximityLaserDecider launches to the same floor)
+    public static function floor(AIView $view, BaseShip $target): int //(public since W7: ProximityLaserDecider launches to the same floor)
     {
         if (!$view->skill('ballisticFloor')) return AIConfig::FIRE_MIN_CHANCE;
         return ($target instanceof FighterFlight) ? AIConfig::BALLISTIC_MIN_CHANCE_FLIGHT : AIConfig::BALLISTIC_MIN_CHANCE;
@@ -349,7 +349,7 @@ class BallisticDecider
        shot), 'gain', 'perLaunch'). Candidates are the launchers that can reach the target, each
        with the best round its magazine can still give, best first; a salvo is the first k of them
        that the magazines can all supply together. */
-    private static function bestSalvo(InterceptModel $model, AIView $view, $target, array $guns, array $ledger, array $volley, array $state, $maxThreat, array $linked = array())
+    private static function bestSalvo(InterceptModel $model, AIView $view, BaseShip $target, array $guns, array $ledger, array $volley, array $state, int|float $maxThreat, array $linked = array()): ?array
     {
         $targetId = (int)$target->id;
         $candidates = array();
@@ -406,7 +406,7 @@ class BallisticDecider
     /* The plan as what goes on each unit's entry: unit id => the entry's 'systems' rows to add.
        A ship: its launchers' fire orders, and one mode name per launch on its magazine. A flight:
        the same, nested under each fighter (the shape FireDecider::entries posts). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $shot) {
@@ -454,7 +454,7 @@ class BallisticDecider
     /* The firing link a launcher shares with its twins, or null: the craft (a flight's - each fighter's group is its own) or
        the ship, and the group's name - weaponManager.getLinkedFiringBlock's scope. Only the same-target kind gets this far
        (AIView::rackBlock): every launch of one link goes at one unit. */
-    private static function linkKey($unit, Weapon $weapon, $fighter)
+    private static function linkKey(BaseShip $unit, Weapon $weapon, ?ShipSystem $fighter): ?string
     {
         if ($weapon->linkedFiringGroup === null) return null;
         return ($fighter !== null ? 'craft ' . spl_object_id($fighter) : 'unit ' . (int)$unit->id) . ':' . $weapon->linkedFiringGroup;
@@ -464,7 +464,7 @@ class BallisticDecider
 
     /* A magazine as the page counts it at commit (AmmoMagazine.doVerifyAmmoUsage): the rounds of
        each kind, their sizes, and the room left in total - less whatever share is kept back. */
-    private static function open(array &$ledger, AmmoMagazine $magazine)
+    private static function open(array &$ledger, AmmoMagazine $magazine): void
     {
         $key = spl_object_id($magazine);
         if (isset($ledger[$key])) return;
@@ -475,13 +475,13 @@ class BallisticDecider
         $ledger[$key] = array('rounds' => $rounds, 'sizes' => $magazine->ammoSizeArray, 'room' => (int)$magazine->remainingAmmo);
     }
 
-    private static function need(array $entry, array $shot)
+    private static function need(array $entry, array $shot): array
     {
         $size = isset($entry['sizes'][$shot['round']]) ? (int)$entry['sizes'][$shot['round']] : 1;
         return array((int)$shot['orders'], (int)$shot['orders'] * $size);
     }
 
-    private static function canDraw(array $ledger, $magazine, array $shot)
+    private static function canDraw(array $ledger, ?ShipSystem $magazine, array $shot): bool
     {
         if ($magazine === null) return true;
         $entry = $ledger[spl_object_id($magazine)];
@@ -490,7 +490,7 @@ class BallisticDecider
         return $entry['rounds'][$shot['round']] >= $rounds && $entry['room'] >= $room;
     }
 
-    private static function draw(array &$ledger, $magazine, array $shot)
+    private static function draw(array &$ledger, ?ShipSystem $magazine, array $shot): void
     {
         if ($magazine === null) return;
         $key = spl_object_id($magazine);

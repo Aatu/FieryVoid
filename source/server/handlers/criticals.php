@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 class Criticals{
 
 
-    public static function setCriticals($gamedata){
+    public static function setCriticals(TacGamedata $gamedata): array{
 
         $crits = array();
 

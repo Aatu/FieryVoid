@@ -42,7 +42,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	$gameid = null;
 	
 	if (isset($_GET["gameid"])){
-		$gameid = $_GET["gameid"];
+		$gameid = (int)$_GET["gameid"];
 	}
 
 	/* ── Private game (CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md §3.2, Stage 8) ───────────────────────

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * Discord turn notifications (design: TURN_NOTIFICATIONS_PLAN.md).
@@ -23,7 +23,7 @@ class DiscordNotifier
     private static $suppressed = array(); // gameid => true; game ended mid-request, never ping
     private static $deadline = null;      // request-level time budget for HTTP calls
 
-    public static function isEnabled()
+    public static function isEnabled(): bool
     {
         global $discord_bot_token, $discord_webhook_url;
         return !empty($discord_bot_token) || !empty($discord_webhook_url);
@@ -32,7 +32,7 @@ class DiscordNotifier
     // Called from DBManager::setPlayerWaitingStatus / setPlayersWaitingStatusInGame.
     // $playerid === 'ALL' means every player in the game. $waiting mirrors the DB
     // column: waiting = 0 <=> the game needs this player's input.
-    public static function recordWaiting($gameid, $playerid, $waiting)
+    public static function recordWaiting(?int $gameid, int|string|null $playerid, bool $waiting): void
     {
         if (!self::isEnabled()) return;
         self::$ops[$gameid][] = array($playerid, !$waiting);
@@ -40,13 +40,13 @@ class DiscordNotifier
 
     // The in-memory gamedata's status can lag a direct DB status write (e.g. the
     // surrender branch in submitTacGamedata) — callers flag such games explicitly.
-    public static function suppressGame($gameid)
+    public static function suppressGame(int $gameid): void
     {
         self::$suppressed[$gameid] = true;
     }
 
     // Called on transaction rollback paths — state that never committed must not ping.
-    public static function clear()
+    public static function clear(): void
     {
         self::$ops = array();
         self::$suppressed = array();
@@ -55,7 +55,7 @@ class DiscordNotifier
     // Called AFTER endTransaction(false). $gamedata is the request's (post-process/
     // post-advance) in-memory TacGamedata; $triggeringUserid is the submitter or
     // the poller whose request performed the advance — they're online, never pinged.
-    public static function flush($dbManager, $gamedata, $triggeringUserid)
+    public static function flush(DBManager $dbManager, TacGamedata $gamedata, ?int $triggeringUserid): void
     {
         if (empty(self::$ops) || !self::isEnabled()) return;
         if (!is_object($gamedata)) { self::clear(); return; }
@@ -125,7 +125,7 @@ class DiscordNotifier
 
     // True when the player's client polled this game within the idle window —
     // the stamp is written at the top of gamedata.php, above the fast-poll exit.
-    private static function seenRecently($gameid, $playerid)
+    private static function seenRecently($gameid, $playerid): bool
     {
         global $database_name, $discord_notify_idle_secs;
         if (!function_exists('apcu_fetch')) return false;   // no APCu -> just ping
@@ -134,7 +134,7 @@ class DiscordNotifier
         return $t !== false && (time() - $t) < $window;
     }
 
-    private static function buildMessage($gamedata, $gameid, $forChannel)
+    private static function buildMessage(TacGamedata $gamedata, $gameid, bool $forChannel): string
     {
         global $game_base_url;
         $phaseNames = array(-2 => 'Fleet selection', -1 => 'Deployment', 1 => 'Initial orders',
@@ -152,7 +152,7 @@ class DiscordNotifier
     // player.dm_channel_id) + send. Returns false on any failure incl. Discord
     // error 50007 "Cannot send messages to this user" (DMs from server members
     // disabled — the main, silent failure mode).
-    private static function sendDm($dbManager, $playerid, $row, $content)
+    private static function sendDm($dbManager, $playerid, $row, $content): bool
     {
         global $discord_bot_token;
         if (empty($discord_bot_token)) return false;
@@ -170,7 +170,7 @@ class DiscordNotifier
     // never fall back to a public channel, and the whole point is that only the
     // account that owns the ID can read it. No dm_channel_id caching (the ID isn't
     // bound yet). Returns true only if the DM was delivered.
-    public static function sendVerificationCode($discordId, $code)
+    public static function sendVerificationCode($discordId, string $code): bool
     {
         $msg = "🔐 Your Fiery Void verification code is: **{$code}**\n"
              . "Enter it on the Notifications page to link this Discord account to your "
@@ -181,7 +181,7 @@ class DiscordNotifier
 
     // One-shot DM to a raw Discord ID (create channel + send, no caching).
     // Returns false on any failure, incl. 50007 when the user's DMs are closed.
-    private static function sendDmToId($discordId, $content)
+    private static function sendDmToId($discordId, string $content): bool
     {
         global $discord_bot_token;
         if (empty($discord_bot_token) || empty($discordId)) return false;
@@ -192,7 +192,7 @@ class DiscordNotifier
 
     // Profile-page test. Returns 'dm', 'channel', or false so the page can tell
     // the player whether DMs work or their privacy settings block them.
-    public static function sendTestPing($dbManager, $playerid, $row)
+    public static function sendTestPing($dbManager, int $playerid, $row): string|bool
     {
         $msg = "✅ Test ping from Fiery Void — you will be DM'd here when it's your turn.";
         if (self::sendDm($dbManager, $playerid, $row, $msg)) return 'dm';
@@ -203,14 +203,14 @@ class DiscordNotifier
     }
 
     // Authenticated bot REST call. Decoded object on 2xx, false otherwise.
-    private static function api($route, $body)
+    private static function api(string $route, array $body)
     {
         global $discord_bot_token;
         if (empty($discord_bot_token)) return false;
         return self::httpPostJson('https://discord.com/api/v10/' . $route, $body, $discord_bot_token);
     }
 
-    private static function postWebhook($content)
+    private static function postWebhook(string $content): bool
     {
         global $discord_webhook_url;
         if (empty($discord_webhook_url)) return false;
@@ -221,7 +221,7 @@ class DiscordNotifier
         )) !== false;
     }
 
-    private static function httpPostJson($url, $body, $botToken = null)
+    private static function httpPostJson($url, array $body, $botToken = null)
     {
         // $deadline is only armed inside flush(); test pings run without a budget.
         if (self::$deadline !== null && microtime(true) > self::$deadline) return false;

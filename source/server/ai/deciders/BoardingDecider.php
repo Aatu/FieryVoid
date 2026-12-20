@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - BOARDING (M1 Marines / M14 Grappling Claw - plans/M1_M14_BOARDING_DESIGN.md 6.1, plans/M1_M14_BOARDING_IMPL.md Task 4).
  *
@@ -32,7 +32,7 @@ class BoardingDecider
     private static $ledger = null; //WeakMap: TacGamedata => array('turn', 'phase', 'targets' => target id => unit id => claim)
     private static $fireCache = null; //WeakMap: AIView => target id => system id => fire
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$ledger = null;
         self::$fireCache = null;
@@ -42,7 +42,7 @@ class BoardingDecider
     // ------------------------------------------------------------------ who boards whom
 
     //A unit's boarding mounts with marines left: array('weapon', 'fighter') - Marines on live craft, a Grappling Claw not destroyed.
-    public static function boarders(AIView $view, $unit)
+    public static function boarders(AIView $view, BaseShip $unit): array
     {
         $list = array();
         foreach ($view->mounts($unit) as $mount) {
@@ -56,7 +56,7 @@ class BoardingDecider
     }
 
     //A ship its crew has lost (ShipDisabled on the C&C, in force this turn): nothing left to board.
-    public static function captured($unit, $turn)
+    public static function captured(BaseShip $unit, ?int $turn): bool
     {
         $cnc = $unit->getSystemByName('CnC');
         if (!$cnc) return false;
@@ -70,7 +70,7 @@ class BoardingDecider
     /* The enemy ships $unit may board: no flight, mine or terrain (BoardingRules::boardable), none destroyed or captured; pods: no Advanced
        Armour; claws: no factionAge > 2, and only a ship that has moved this turn with initiative strictly below the claw ship's (the ruling -
        the server refuses a higher one). (Enormous targets: the place decides - fireRows / the movement's checks.) */
-    public static function quarries(AIView $view, $unit)
+    public static function quarries(AIView $view, BaseShip $unit): array
     {
         $claw = !($unit instanceof FighterFlight);
         $list = array();
@@ -90,7 +90,7 @@ class BoardingDecider
     // ------------------------------------------------------------------ the value
 
     //Is a capture critical's party the bot's team's (its param, as Marines writes it: id, userid, team)?
-    private static function ours(AIView $view, $param)
+    private static function ours(AIView $view, $param): bool
     {
         if (is_array($param) && isset($param['team'])) return (int)$param['team'] === (int)$view->team;
         if (is_object($param) && isset($param->team)) return (int)$param->team === (int)$view->team;
@@ -100,7 +100,7 @@ class BoardingDecider
     /* The team's marines on and bound for $target, $skip's left out: array('aboard' => capture parties fighting (CaptureShip /
        CaptureShipElite on its C&C, not ended), 'pending' => marines left in the team's units attached to it and in the ledger's claims on
        it (a claim noted as Sabotage left out), 'perTurn' => their deliveries a turn - a boarder with marines each). */
-    public static function committed(AIView $view, $target, $skip = null)
+    public static function committed(AIView $view, BaseShip $target, ?int $skip = null): array
     {
         $aboard = 0;
         $cnc = $target->getSystemByName('CnC');
@@ -137,7 +137,7 @@ class BoardingDecider
     }
 
     //The fire each gun of $target takes away (LimpetBoreDecider::fires), by system id - every gun of it, asked once a view.
-    private static function fires(AIView $view, $target)
+    private static function fires(AIView $view, BaseShip $target): array
     {
         if (self::$fireCache === null) self::$fireCache = new WeakMap();
         $cache = isset(self::$fireCache[$view]) ? self::$fireCache[$view] : array();
@@ -156,7 +156,7 @@ class BoardingDecider
 
     /* The mission $unit's boarders should fly at $target, boarding at raw location $section (null: a tie, the server rolls):
        array('mode' => 1 Capture | 2 Sabotage, 'system' => the gun called (Sabotage) or null, 'value' => what it is worth). */
-    public static function mission(AIView $view, $unit, $target, $section, $boarders = null)
+    public static function mission(AIView $view, BaseShip $unit, BaseShip $target, ?int $section, ?array $boarders = null): ?array
     {
         if ($boarders === null) $boarders = self::boarders($view, $unit);
         $none = array('mode' => 1, 'system' => null, 'value' => 0.0);
@@ -207,7 +207,7 @@ class BoardingDecider
        target; an Enormous target only at 100% with a free section; pod missions at a target capped at Marines::getMissionCap (the bot's
        earlier ones this turn counted). Rows: FireDecider's ('damage' 0, 'score' the mission's worth) + 'calledid' and 'boarding'
        ('attaching' | 'delivering'). $state: FireDecider's per-target state (its 'value' is used when there). */
-    public static function fireRows(AIView $view, array $state = array())
+    public static function fireRows(AIView $view, array $state = array()): array
     {
         self::$last = array('rows' => 0, 'attaching' => 0, 'delivering' => 0);
         if ((int)$view->gamedata->phase !== 3 || $view->ballistics) return array();
@@ -292,7 +292,7 @@ class BoardingDecider
 
     // ------------------------------------------------------------------ the ledger
 
-    private static function book(AIView $view)
+    private static function book(AIView $view): array
     {
         if (self::$ledger === null) self::$ledger = new WeakMap();
         $g = $view->gamedata;
@@ -307,14 +307,14 @@ class BoardingDecider
        and the fire of $targets' guns priced, where the units really stand. Neither may be FIRST asked from a place being judged - the seed
        would read the judged unit's own plan row as a move into a quarry's hex and claim it, and the fire would be cached as priced from
        there (Task 5 - FlightDecider::context). */
-    public static function prime(AIView $view, array $targets)
+    public static function prime(AIView $view, array $targets): void
     {
         self::book($view);
         foreach ($targets as $target) self::fires($view, $target);
     }
 
     //The claims on $target, by unit id.
-    private static function claims(AIView $view, $target)
+    private static function claims(AIView $view, BaseShip $target): array
     {
         $book = self::book($view);
         return isset($book['targets'][(int)$target->id]) ? $book['targets'][(int)$target->id] : array();
@@ -323,7 +323,7 @@ class BoardingDecider
     /* $unit claims $target this turn: boarding at raw location $section (null: attached already, or a tie), $contingents marines,
        $perTurn deliveries a turn, mission $mode (null: not chosen yet - counted as Capture), $missions pod orders filed. A unit holds one
        claim: a new one replaces it, wherever it was. */
-    public static function note(AIView $view, $unit, $target, $section, $contingents, $perTurn = 1, $mode = null, $missions = 0)
+    public static function note(AIView $view, BaseShip $unit, ?BaseShip $target, ?int $section, int $contingents, int $perTurn = 1, ?int $mode = null, int $missions = 0): void
     {
         self::book($view);
         $g = $view->gamedata;
@@ -335,7 +335,7 @@ class BoardingDecider
     }
 
     //The pod missions the bot has filed or planned at $target this turn, $skip's left out.
-    private static function missions(AIView $view, $target, $skip)
+    private static function missions(AIView $view, BaseShip $target, ?int $skip): int
     {
         $n = 0;
         foreach (self::claims($view, $target) as $id => $claim) if ((int)$id !== (int)$skip) $n += $claim['missions'];
@@ -344,7 +344,7 @@ class BoardingDecider
 
     /* Why $unit may not attach to $target at raw location $location once this turn's claims are counted (the server's limits -
        BoardingRules::blockedReason - with the other claimants standing where they claim), or null. */
-    public static function blocked(AIView $view, $unit, $target, $location)
+    public static function blocked(AIView $view, BaseShip $unit, BaseShip $target, ?int $location): ?string
     {
         $saved = $target->hasAttached;
         try {
@@ -356,11 +356,11 @@ class BoardingDecider
         } finally {
             $target->hasAttached = $saved;
         }
-    }
+    return null; }
 
     /* The claims a new gamedata shows: the bot's boarding orders filed this turn (an earlier slice), and its units with marines that have
        moved this turn into a quarry's hex, unattached (the most valuable quarry there). */
-    private static function seed(AIView $view)
+    private static function seed(AIView $view): void
     {
         $g = $view->gamedata;
         foreach ($view->myUnits() as $unit) {

@@ -25,12 +25,17 @@ nano*
 # ...and the TypeScript client's tests (.claude/skills/ts-port/SKILL.md). Generated fixtures stay ignored.
 !/tests/client/
 /tests/client/fixtures/
+# ...and the server's tests, the snapshot tests' recorded games included (tests/server/snapshot/README.md).
+!/tests/server/
+# ...and the wire contract test (tests/wire/README.md); its corpus stays ignored (tests/wire/.gitignore).
+!/tests/wire/
 .claude/*
-# ...except the shared skills (ts-port, lab-instance); other skills stay local.
+# ...except the shared skills (ts-port, lab-instance, server-tests); other skills stay local.
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/ts-port/
 !.claude/skills/lab-instance/
+!.claude/skills/server-tests/
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
@@ -42,5 +47,13 @@ docker/php/varconfig.local.php
 # built client's size in git history, and the live site doesn't need them.
 /source/public/client-ts/dist/**/*.map
 
-# Personal Claude Code rules, never committed
+# Dead-code scan outputs (tools/dead-code/README.md: regenerate) and snapdiff.php scratch copies
+/tools/dead-code/DEAD_CODE.md
+/tools/dead-code/dead-code.json
+/tools/dead-code/old/
+
+# Line coverage outputs (tools/coverage/run.sh regenerates them)
+tools/coverage/out/
+
+# Personal Claude Code rules (each developer keeps their own)
 CLAUDE.local.md

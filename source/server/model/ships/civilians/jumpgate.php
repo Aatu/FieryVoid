@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class Jumpgate  extends BaseShip{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 1000;//well, it IS a very important and costly structure, even if with zero actual combat value!

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Extra-Dimensional Jump Drive abductions — the Walkers of Sigma-957 hyperspace kidnap.
  * WALKERS_OF_SIGMA_PLAN.md section 3.18 (Stage 20), extended to TERRAIN by section 3.18b (2026-09-20).
@@ -54,7 +54,7 @@ class EdjdAbduction
 
     /* Called from the end of Firing::fireWeapons, before the boost-jump sweep, behind the
        TacGamedata::$abductionCapable gate. */
-    public static function resolve($gamedata)
+    public static function resolve(TacGamedata $gamedata): void
     {
         $turn = (int)$gamedata->turn;
 
@@ -92,7 +92,7 @@ class EdjdAbduction
         }
     }
 
-    private static function resolveTarget($target, $declarations, $prior, $gamedata)
+    private static function resolveTarget($target, $declarations, $prior, TacGamedata $gamedata): void
     {
         $turn = (int)$gamedata->turn;
 
@@ -203,7 +203,7 @@ class EdjdAbduction
        destroyed as a HyperspaceJump), which is the rule's "as if it had left the game of its own accord".
        Units stowed INSIDE it go with their carrier by the existing carrier-jump handling; attached ones
        have to be taken explicitly, exactly as Movement::resolveJumpOuts takes them. */
-    private static function abduct($target, $shooter, $gamedata)
+    private static function abduct(BaseShip $target, $shooter, TacGamedata $gamedata): void
     {
         Movement::applyJumpOut($target, $gamedata,
             " is dragged into hyperspace by " . self::link($shooter) . "'s Extra-Dimensional Jump Drive.");
@@ -217,7 +217,7 @@ class EdjdAbduction
         }
     }
 
-    private static function writeNote($declaration, $target, $halves, $cost, $since, $anchor, $gamedata)
+    private static function writeNote($declaration, $target, $halves, $cost, $since, bool $anchor, TacGamedata $gamedata): void
     {
         $engine = $declaration['engine'];
         $engine->addIndividualNote(new IndividualNote(
@@ -233,7 +233,7 @@ class EdjdAbduction
     /* Every chain still standing after $asOfTurn's resolution, keyed by target id:
        array(since, total (halves), cost, anchors => array("shipId:systemId" => true)).
        Gated on TacGamedata::$abductionPresent - no note restored this load, no chain anywhere. */
-    public static function getChains($gamedata, $asOfTurn)
+    public static function getChains(TacGamedata $gamedata, int $asOfTurn): array
     {
         $chains = array();
         if (!TacGamedata::$abductionPresent) return $chains;
@@ -285,7 +285,7 @@ class EdjdAbduction
        intact (its own boxes and its section, this turn) and powered, and the unit is not jumping out -
        a Walker drive's boost IS its jump, and it cannot pour the same power into two things. Shared with
        JumpEngine::rollAbductionJumpFailure, which is what defines "active" for the detonation roll. */
-    public static function isDriveWorking($ship, $engine, $gamedata)
+    public static function isDriveWorking($ship, $engine, TacGamedata $gamedata): bool
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship instanceof FighterFlight) return false;
@@ -302,7 +302,7 @@ class EdjdAbduction
     /* Why a declaration is CANCELLED, or null: its drive was destroyed (its own boxes, or its section this
        turn) or is offline. A whole ship destroyed is not reported here - its wreck says enough - and a unit
        jumping out is simply not working (isDriveWorking), the client having withdrawn the order already. */
-    private static function getCancellationReason($ship, $engine, $gamedata)
+    private static function getCancellationReason($ship, $engine, TacGamedata $gamedata): ?string
     {
         $turn = (int)$gamedata->turn;
         if (!$ship || $ship->isDestroyed()) return null;
@@ -320,7 +320,7 @@ class EdjdAbduction
        on terrain) and which is a real price, since a Walker's EW is a real budget. The field condition
        is where terrain actually differs, and the difference lives in isInConnectedField: a multi-hex
        unit needs its WHOLE footprint covered, not its centre hex. */
-    private static function getConditionBlock($ship, $target, $gamedata)
+    private static function getConditionBlock($ship, $target, TacGamedata $gamedata): ?string
     {
         if (!self::isInConnectedField($ship, $target, $gamedata)){
             //"end its movement" is meaningless for a rock, and a moon fails this on ONE uncovered hex.
@@ -355,7 +355,7 @@ class EdjdAbduction
        the same answer as before for every single-hex target (the old early exit was an optimisation, not
        a rule) and the whole of the multi-hex rule for terrain. A footprint hex inside a DISCONNECTED field
        of the same team is still a miss: only popped hexes count, and only reachable hexes are popped. */
-    public static function isInConnectedField($ship, $target, $gamedata)
+    public static function isInConnectedField($ship, $target, TacGamedata $gamedata): bool
     {
         $hexes   = $gamedata->edfHexes;
         $sources = $gamedata->edfSources;
@@ -397,7 +397,7 @@ class EdjdAbduction
        all read it or mirror it), so this only keys what it returns.
        ⚠️ The centre is checked FIRST: getTerrainOccupiedHexes hands its centre hex to Mathlib on the
        irregular path, and a unit with no position at all would take it a null. */
-    private static function getFootprintKeys($target)
+    private static function getFootprintKeys($target): array
     {
         $keys = array();
         $pos = $target->getHexPos();
@@ -419,7 +419,7 @@ class EdjdAbduction
        ⭐ TERRAIN IS NOT REFUSED HERE ANY MORE (§3.18b, user request 2026-09-20). This asks only "is it a
        unit standing on the map"; WHAT may be dragged off it is isAbductableTerrain's question, and the
        two are asked separately so a vortex is refused with its own reason rather than as an absence. */
-    private static function isOnBoard($unit, $gamedata)
+    private static function isOnBoard(?BaseShip $unit, TacGamedata $gamedata): bool
     {
         if (!$unit) return false;
         if ($unit->isDestroyed()) return false;
@@ -443,7 +443,7 @@ class EdjdAbduction
        ⚠️ The Energy Draining Mine's orb gets no line of its own: it is unTargetable, and that is the
        test. Asked with no arguments, which is all $unTargetable amounts to today (ShipClasses.php), so
        the orb stays out of the published cost list as well as out of a declaration. */
-    public static function isAbductableTerrain($unit)
+    public static function isAbductableTerrain(BaseShip $unit): bool
     {
         if (!$unit) return false;
         if ($unit instanceof SpawnJumpPoint) return false;   //covers SpawnJumpPointExit and ...PhaseIn
@@ -461,7 +461,7 @@ class EdjdAbduction
        Bay ship, no rail LCV - only units ATTACHED to its hull. That is also what lets the published preview
        and the locked cost be ONE figure: bay contents are private logistics, and a cost that summed them
        would disclose a load the moment an abduction began. */
-    public static function getCost($target, $gamedata)
+    public static function getCost(BaseShip $target, TacGamedata $gamedata): int
     {
         $rf = self::unitRammingFactor($target);
         foreach (self::getAttachedUnits($target, $gamedata) as $unit){
@@ -472,7 +472,7 @@ class EdjdAbduction
     }
 
     //A flight's ramming factor is per craft (FighterFlight::getRammingFactor), so a flight is its live craft.
-    private static function unitRammingFactor($unit)
+    private static function unitRammingFactor(BaseShip $unit): int|float
     {
         if ($unit instanceof FighterFlight){
             $craft = 0;
@@ -485,7 +485,7 @@ class EdjdAbduction
     }
 
     //Units attached to $target's hull (hasAttached) - the only "connected" units the cost counts.
-    private static function getAttachedUnits($target, $gamedata)
+    private static function getAttachedUnits(BaseShip $target, TacGamedata $gamedata): array
     {
         $ids = array();
         if (!empty($target->hasAttached)){
@@ -508,7 +508,7 @@ class EdjdAbduction
        legal, otherwise a reason for the log - the order is then rejected and the rest of the submission
        stands. The two CONDITIONS are deliberately not judged here: they are about where the target ENDS
        its movement and the EW standing then, neither of which exists yet. */
-    public static function getDeclarationBlock($fire, $weapon, $shooter, $gamedata, $fireOrders)
+    public static function getDeclarationBlock(FireOrder $fire, ?ShipSystem $weapon, BaseShip $shooter, TacGamedata $gamedata, ?array $fireOrders): ?string
     {
         if (!$weapon->canJoinAbduction()) return "only a Walker ship's jump drive can take part in an abduction";
         if ($fire->type !== 'ballistic') return "an abduction is declared in Initial Orders";
@@ -560,7 +560,7 @@ class EdjdAbduction
     /* D64 - does a chain against $targetId stand as of LAST turn, anchored by a drive on $team? That is
        "the target has been successfully targeted by a friendly EDJD", which is what lets a supporting
        drive join. The anchors are "shipId:systemId" keys, and only an EDJD can be one. */
-    public static function isHeldByTeam($targetId, $team, $gamedata)
+    public static function isHeldByTeam($targetId, $team, TacGamedata $gamedata): bool
     {
         $chains = self::getChains($gamedata, (int)$gamedata->turn - 1);
         if (!isset($chains[(int)$targetId])) return false;
@@ -577,7 +577,7 @@ class EdjdAbduction
        viewer: a declaration is announced (it is a ballistic marker from Movement on), and what a chain
        has delivered is the resolution's own record. `costs` is exactly the figure a chain would lock this
        turn - getCost reads nothing a viewer may not see. */
-    public static function publish($gamedata)
+    public static function publish(TacGamedata $gamedata): array
     {
         $costs = array();
         foreach ($gamedata->ships as $unit){
@@ -605,7 +605,7 @@ class EdjdAbduction
     /* One combat-log row per target per turn, in EdfExposure's shape: Walker -> target, hosted on the
        Walker's RammingAttack, rolled 1 so the log prints it, shots 0 so it can never steal a real shot's
        damage, and damageclass 'Abduction', which weaponManager.doShortLogText prints as its sentence alone. */
-    private static function log($shooter, $target, $text, $gamedata)
+    private static function log($shooter, $target, $text, TacGamedata $gamedata): void
     {
         $host = $shooter->getSystemByName("RammingAttack");
         if (!$host){
@@ -628,12 +628,12 @@ class EdjdAbduction
     }
 
     //A bare shiplink span - combatLog.colourShipLinksInNotes paints it in the READER's colours.
-    private static function link($unit)
+    private static function link($unit): string
     {
         return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
     }
 
-    private static function formatHalves($halves)
+    private static function formatHalves($halves): string
     {
         $halves = (int)$halves;
         return ($halves % 2 === 0) ? (string)($halves / 2) : (intdiv($halves, 2) . '.5');

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - can the bot's side still fight, and does it give up (TACTICAL_AI_PLAN.md section 10.8, stage T6b).
  *
@@ -25,7 +25,7 @@ class Posture
 
     /* The side's assessment, on the bot's masked view. Mines are not counted either way: they fire by themselves and decide
        nothing. */
-    public static function assess(AIView $view)
+    public static function assess(AIView $view): array
     {
         $enemies = array();
         $enemyValue = 0;
@@ -65,7 +65,7 @@ class Posture
        The ruling: this is the second such turn (or later), it is behind on value, and it is turn 3 or later. A turn with no enemy in
        sight says nothing either way (a cloaked enemy is not a beaten one) - see run(). G3 (the user, 2026-12-11): "a CPU player with an
        undestroyed base should never surrender". */
-    public static function surrender(array $assessment, $turn, $run)
+    public static function surrender(array $assessment, int|float|null $turn, int $run): bool
     {
         if (!empty($assessment['base'])) return false;
         if (!empty($assessment['escorted'])) return false; //plan 10.17: a convoy whose escort is a teammate's - it holds while the escort fights
@@ -76,14 +76,14 @@ class Posture
     }
 
     /* The count after this turn: one more turn the side could not fight, or none - unchanged by a turn with no enemy in sight. */
-    public static function run(array $assessment, $run)
+    public static function run(array $assessment, int $run): int
     {
         if ($assessment['seen'] == 0) return (int)$run;
         return $assessment['fight'] ? 0 : (int)$run + 1;
     }
 
     //One line for tac_ai_log.
-    public static function describe(array $assessment)
+    public static function describe(array $assessment): string
     {
         return sprintf('%d of %d units can damage an enemy; fleet value %.0f against %.0f', $assessment['able'], $assessment['units'], $assessment['own'], $assessment['enemy']);
     }
@@ -91,7 +91,7 @@ class Posture
     /* Can $unit damage any of $enemies this turn - "no usable weapon, or nothing can get within reach"? See the header.
        $turns (stage T9, M2 - the user's ruling of 2026-11-24): the reach over that many turns, both flying their hardest each turn - JumpDecider's
        "cannot get back into the fight" asks AIConfig::JUMP_REACH_TURNS; surrender, the last stand and the rest ask this turn's. */
-    public static function canFight(AIView $view, $unit, array $enemies, $turns = 1)
+    public static function canFight(AIView $view, BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if ($unit->isDestroyed()) return false;
         if (!($unit instanceof FighterFlight) && $unit->isDisabled()) return false;
@@ -128,7 +128,7 @@ class Posture
     /* Stage T9, M2: a flight DESIGNED to ram (the Hunter-Killers - its rams are its only weapons) can fight while a live craft still
        carries its Ramming Attack and an enemy could be in its hex this turn, both closing as hard as they can (the reach above). An
        Uncontrolled one counts too: the server flies it at the enemy and rams for it. */
-    private static function canRam($unit, array $enemies, $turns = 1)
+    private static function canRam(BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if (!($unit instanceof FighterFlight)) return false;
         $rams = false;
@@ -150,7 +150,7 @@ class Posture
        (BoardingDecider::boarders) - can fight while an enemy SHIP it may board could be in its hex this turn, both closing as hard as they
        can (canRam's reach). The ship as BoardingDecider::quarries takes it, less this turn's who-moved-first test of a claw ship (a reach over
        turns): boardable (no flight, mine or terrain), not destroyed or captured, no Advanced Armour; a claw ship's no factionAge > 2. */
-    private static function canBoard(AIView $view, $unit, array $enemies, $turns = 1)
+    private static function canBoard(AIView $view, BaseShip $unit, array $enemies, int $turns = 1): bool
     {
         if (count(BoardingDecider::boarders($view, $unit)) == 0) return false;
         $claw = !($unit instanceof FighterFlight);
@@ -174,7 +174,7 @@ class Posture
     /* The weapons of $unit that could still do damage some turn: not destroyed (nor their craft), not forced off by the game
        (a gun the bot itself switches off for a power deficit is still a gun), with ammunition left; no jump engine, ram, support
        or effect-only weapon, nor one the bot never fires (a hex-targeted one). */
-    public static function usableGuns(AIView $view, $unit)
+    public static function usableGuns(AIView $view, BaseShip $unit): array
     {
         $turn = $view->turn;
         $guns = array();
@@ -211,7 +211,7 @@ class Posture
        25% - and only at a target it can reach this turn" (the target is ShipDecider's and FireDecider's to find). The Desperate rule is
        honour-based - nothing in the engine stops a ram - so this is the bot keeping it. A SHIP only (a ship cannot ram a fighter, and a
        flight's ram is not built); not a base, OSAT, mine or terrain, whose ram is there "for technical purposes" (autoFireOnly). */
-    public static function rammer(AIView $view, $unit)
+    public static function rammer(AIView $view, BaseShip $unit): ?ShipSystem
     {
         if ($unit instanceof FighterFlight || !empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine)) return null;
         if ($unit->isTerrain() || $unit->isDestroyed() || $unit->isDisabled()) return null;
@@ -242,7 +242,7 @@ class Posture
     }
 
     //Does the game's Desperate rule cover $team? Its value is one team, or -1 for every team (Create Game's Desperate Rules box).
-    public static function desperate(TacGamedata $gamedata, $team)
+    public static function desperate(TacGamedata $gamedata, ?int $team): bool
     {
         $rule = $gamedata->rules->getRuleByName('desperate');
         if ($rule === null) return false;
@@ -255,7 +255,7 @@ class Posture
        worth, less what the ram does back to $unit (the target's ramming factor, on a hit) times $unit's own worth and the danger weight.
        0 when there is no ram to be had (a fighter, another hex, no chance). $worth: array(target health, target worth, own health,
        own worth, danger weight). */
-    public static function ramValue(AIView $view, $unit, RammingAttack $ram, $target, array $worth)
+    public static function ramValue(AIView $view, BaseShip $unit, RammingAttack $ram, BaseShip $target, array $worth): int|float
     {
         if ($target instanceof FighterFlight) return 0;
         if ($unit->getHexPos()->distanceTo($target->getHexPos()) != 0) return 0;
@@ -275,7 +275,7 @@ class Posture
        unit, and for a flight the server flies this turn (Uncontrolled - AutomatedMovement plots its seek and declares its rams, and
        Firing::validateFireOrders refuses a player's). Each craft rams with its own Ramming Attack, one order each, as the page orders a
        flight's ram. */
-    public static function flightRams(AIView $view, $unit)
+    public static function flightRams(AIView $view, BaseShip $unit): array
     {
         if (!($unit instanceof FighterFlight) || $unit->isDestroyed()) return array();
         if (!empty($unit->remoteControl) && AutomatedMovement::isUnderAutomatedControl($unit, $view->gamedata)) return array();
@@ -298,7 +298,7 @@ class Posture
        within reach: the largest size class (Enormous, capital, HCV, MCV, LCV) with a unit the flight could reach within
        AIConfig::RAM_QUARRY_TURNS turns (both flying their hardest - PowerDecider::maxMove), or the largest there is when none is that
        near. The units of that class; mines and terrain are never quarry. */
-    public static function ramQuarry($flight, array $enemies)
+    public static function ramQuarry(BaseShip $flight, array $enemies)
     {
         $ships = array();
         $flights = array();
@@ -327,7 +327,7 @@ class Posture
 
     /* A ship's size class for ramQuarry: an Enormous unit above a capital ship, then shipSizeClass (capital 3, HCV 2, MCV 1) - and an LCV
        below an MCV: FV's LCVs are medium ships to the engine (class LCV extends MediumShip, shipSizeClass 1; hangarRequired 'LCVs'). */
-    public static function ramClass($ship)
+    public static function ramClass($ship): int
     {
         if (!empty($ship->Enormous)) return 4;
         if ($ship instanceof LCV || (string)($ship->hangarRequired ?? '') === 'LCVs') return 0;
@@ -359,7 +359,7 @@ class Posture
        flight and by FireDecider: once a view (a WeakMap - a view's object id is reused once it is gone). */
     private static $stands = null;
 
-    public static function lastStand(AIView $view)
+    public static function lastStand(AIView $view): bool
     {
         if (self::$stands === null) self::$stands = new WeakMap();
         if (isset(self::$stands[$view])) return self::$stands[$view];
@@ -379,7 +379,7 @@ class Posture
     }
 
     //The ids of the units with an order to fire in $entries - a gun's or a launcher's, on a ship or on one of a flight's fighters.
-    public static function firing(array $entries)
+    public static function firing(array $entries): array
     {
         $ids = array();
         foreach ($entries as $entry) {
@@ -388,7 +388,7 @@ class Posture
         return $ids;
     }
 
-    private static function hasFireOrder(array $systems)
+    private static function hasFireOrder(array $systems): bool
     {
         foreach ($systems as $system) {
             if (!empty($system['fireOrders'])) return true;
@@ -400,7 +400,7 @@ class Posture
     /* The turn each of the bot's flights last fired (tac_ai_state 'shots'), brought up to date: $flights the ids of its flights on
        the board now (one gone is forgotten), $firing the units firing in this phase's orders. A flight not seen before counts from
        the turn before this one - its turns without a shot start now. */
-    public static function shots(array $shots, array $flights, array $firing, $turn)
+    public static function shots(array $shots, array $flights, array $firing, int|float|null $turn): array
     {
         $out = array();
         foreach ($flights as $id) $out[(int)$id] = isset($shots[$id]) ? (int)$shots[$id] : (int)$turn - 1;
@@ -412,7 +412,7 @@ class Posture
 
     /* The flights that have fired nothing for FLIGHT_MAX_IDLE_TURNS - 1 turns: this turn must not be one more ("can't go three
        turns without firing a shot"). */
-    public static function mustShoot(array $shots, $turn)
+    public static function mustShoot(array $shots, int|float|null $turn): array
     {
         $out = array();
         foreach ($shots as $id => $last) {
@@ -422,7 +422,7 @@ class Posture
     }
 
     //Could $launcher launch at $target from $distance (fire control for its size, the launch range - none is any)?
-    private static function launchable(Weapon $launcher, $target, $distance)
+    private static function launchable(Weapon $launcher, BaseShip $target, int|float $distance): bool
     {
         $fc = $launcher->fireControl;
         $index = ($target instanceof FighterFlight) ? 0 : (($target->shipSizeClass < 2) ? 1 : 2);

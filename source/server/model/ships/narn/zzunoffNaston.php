@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffNaSton extends BaseShip{
     	/*Narn Na'Ston Explorer, Showdowns-10 (unofficial)*/
 	/*it's not a T'Loth variant, but is based on T'Loth hull elements - so I used T'Loth image*/
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 900;

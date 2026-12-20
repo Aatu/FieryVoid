@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class AssetLoader {
     /**
      * Appends a filemtime-based version string to the asset URL
@@ -32,7 +32,7 @@ class AssetLoader {
      * @param string $entryFile The entry's file name in client-ts/dist ('game.js', 'lobby.js', 'shipEditor.js')
      * @return string
      */
-    public static function modulePreloadTags($entryFile) {
+    public static function modulePreloadTags($entryFile): string {
         $distDir = dirname(__DIR__, 2) . '/public/client-ts/dist/';
         $json = @file_get_contents($distDir . 'manifest.json');
         $manifest = $json === false ? null : json_decode($json, true);
@@ -83,7 +83,7 @@ class AssetLoader {
      *
      * @return string e.g. "v1718900000" (or "v0" if no entry file is found)
      */
-    public static function getDeployVersion() {
+    public static function getDeployVersion(): string {
         static $deployVersion = null;
         if ($deployVersion !== null) {
             return $deployVersion;

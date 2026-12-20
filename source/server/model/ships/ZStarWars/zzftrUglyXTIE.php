@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class zzftrUglyXTIE extends FighterFlight{
     /*StarWars X-Wing Cockpit and Tie Fighter Wings Ugly ...*/
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 18*6; //with torpedo launcher it's supposed to be 20*6;
@@ -39,7 +39,7 @@ class zzftrUglyXTIE extends FighterFlight{
     }
     
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;

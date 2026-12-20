@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * MineSweep - LIVE SWEEPING (MINE_DETECTION_PLAN.md §1.4, Stage 2).
  *
@@ -49,21 +49,21 @@ class MineSweep
     /** How long a context lives unused, in seconds. A rebuild costs one gamedata load. */
     const CONTEXT_TTL = 7200;
 
-    private static function cacheAvailable(){
+    private static function cacheAvailable(): bool{
         return function_exists('apcu_enabled') && apcu_enabled();
     }
 
-    private static function contextKey($gameid, $turn){
+    private static function contextKey(?int $gameid, int|float|null $turn): string{
         return Manager::getCachePrefix() . 'minesweep_ctx_' . (int)$gameid . '_' . (int)$turn;
     }
 
-    private static function generationKey($gameid, $turn){
+    private static function generationKey(?int $gameid, int|float|null $turn): string{
         return Manager::getCachePrefix() . 'minesweep_gen_' . (int)$gameid . '_' . (int)$turn;
     }
 
     /* The turn context, from a real gamedata load - never from ships rebuilt from a POST, which
        have no earlier movement and no loaded notes. Plain arrays only: it lives in APCu. */
-    public static function buildContext(TacGamedata $gamedata){
+    public static function buildContext(TacGamedata $gamedata): array{
         $context = array(
             'gameid' => (int)$gamedata->id,
             'turn' => (int)$gamedata->turn,
@@ -130,7 +130,7 @@ class MineSweep
     /* Movement has just begun: store the context built from the load the advance already holds,
        so the first question of the phase does not pay for a load. Must never break the advance -
        if it fails, the first request builds the context instead. */
-    public static function primeContext(TacGamedata $gamedata){
+    public static function primeContext(TacGamedata $gamedata): void{
         if (!self::$liveSweeping || !self::cacheAvailable()) return;
 
         try {
@@ -147,7 +147,7 @@ class MineSweep
        transaction: a request that read the generation before this ran may have loaded the game
        before the commit was visible, and it stores its context under the generation it read - the
        old one, which no longer matches. */
-    public static function onMovementCommitted($gameid, $turn){
+    public static function onMovementCommitted(int $gameid, int|float|null $turn): void{
         if (!self::cacheAvailable()) return;
         apcu_store(self::generationKey($gameid, $turn), uniqid('', true), self::CONTEXT_TTL);
     }
@@ -187,7 +187,7 @@ class MineSweep
         return self::loadContext($dbManager, $gameid, $turn, $playerid);
     }
 
-    private static function loadContext(DBManager $dbManager, $gameid, $turn, $playerid){
+    private static function loadContext(DBManager $dbManager, $gameid, $turn, $playerid): ?array{
         $gamedata = $dbManager->getTacGamedata($playerid, $gameid);
         if (!$gamedata || (int)$gamedata->turn !== (int)$turn || (int)$gamedata->phase !== 2) return null;
 
@@ -199,7 +199,7 @@ class MineSweep
        tested from each hex (MineStealth::canDetectAt - distance first, line of sight only in range),
        and the walk STOPS after the first hex with a find: the client interrupts the move there (D13).
        Returns [index into $hexes of that hex, or null; the mines found from it (context entries)]. */
-    public static function walk(array $context, array $unit, array $hexes, array $foundIds){
+    public static function walk(array $context, array $unit, array $hexes, array $foundIds): array{
         $candidates = array();
         foreach ($context['mines'] as $mine){
             if ($mine['team'] === $unit['team']) continue;
@@ -226,7 +226,7 @@ class MineSweep
 
     /* What a reply says about each mine just found: where it is, so the client can draw it (§1.4.5).
        Only mines the requesting team has now found - nothing else from the context leaves here. */
-    public static function describeFound(array $context, array $mineIds){
+    public static function describeFound(array $context, array $mineIds): array{
         $out = array();
         foreach ($context['mines'] as $mine){
             if (!in_array($mine['id'], $mineIds, true)) continue;
@@ -239,7 +239,7 @@ class MineSweep
        unit id. Never throws - a database without the table (db/mineSweep.sql not applied yet) has
        nothing to verify, and must not cost anyone their commit. Nothing at all with the switch off:
        a hex swept before it was flipped binds no one. */
-    public static function getFinalHexesForCommit(DBManager $dbManager, $gameid, $turn){
+    public static function getFinalHexesForCommit(DBManager $dbManager, ?int $gameid, int|float|null $turn): ?array{
         if (!self::$liveSweeping) return array();
 
         try {
@@ -248,11 +248,11 @@ class MineSweep
             Debug::error($e);
             return array();
         }
-    }
+    return null; }
 
     /* Does the committed path begin with the unit's final hexes, in order? $final is the list the
        sweep stored ([[q, r], ...], start hex excluded), $start the unit's authoritative start hex. */
-    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, $rows, $turn){
+    public static function pathKeepsFinalHexes($final, OffsetCoordinate $start, array $rows, int|float|null $turn): bool{
         $entered = Movement::getHexesEnteredFrom($start, $rows, $turn);
         array_shift($entered); //the start hex
 
@@ -266,7 +266,7 @@ class MineSweep
 
     /* Movement is over: nobody's swept hexes mean anything now (T16 - also cleared by
        DBManager::deleteGames and leaveSlot). Never throws: it runs inside the advance. */
-    public static function forgetGame(DBManager $dbManager, $gameid){
+    public static function forgetGame(DBManager $dbManager, ?int $gameid): void{
         try {
             $dbManager->deleteMineSweeps($gameid);
         } catch (Throwable $e) {

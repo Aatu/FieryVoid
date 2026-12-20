@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - ADAPTIVE ARMOUR, in Initial Orders (stage T9 - TACTICAL_AI_PLAN.md 10.10 "Missing systems", M13).
  *
@@ -31,7 +31,7 @@ class AdaptiveArmourDecider
     /* The bot's points this Initial Orders: unit id => the entry's 'systems' rows to add, shaped as BallisticDecider::systems shapes
        them - a ship's controller array('id', 'individualNotesTransfer' => class names, one per point), a craft's nested under the craft:
        craft id => array('id' => craft id, 'systems' => array(array('id', 'individualNotesTransfer'))). */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('controllers' => 0, 'points' => 0);
         $out = array();
@@ -59,7 +59,7 @@ class AdaptiveArmourDecider
     }
 
     //A unit's controllers: array(controller, craft or null) - a ship's among its systems, a flight's one per live craft.
-    public static function controllers($unit)
+    public static function controllers(BaseShip $unit): array
     {
         $found = array();
         if ($unit instanceof FighterFlight) {
@@ -79,7 +79,7 @@ class AdaptiveArmourDecider
 
     /* The enemy's damage classes, most live weapon mounts first (a tie by name, so a decision never depends on the order units load):
        class => mounts. Ramming and Boarding left out; a jump engine is no weapon here. */
-    public static function ranking(AIView $view)
+    public static function ranking(AIView $view): array
     {
         $counts = array();
         foreach ($view->enemies() as $enemy) {
@@ -95,7 +95,7 @@ class AdaptiveArmourDecider
     }
 
     //The classes a mount can do damage as (AdaptiveArmorController::markWpnDmgClass: weaponClassArray and weaponClass), each once.
-    public static function classesOf(Weapon $weapon)
+    public static function classesOf(Weapon $weapon): array
     {
         $classes = array();
         foreach (array_merge(array_values((array)$weapon->weaponClassArray), array($weapon->weaponClass)) as $class) {
@@ -108,7 +108,7 @@ class AdaptiveArmourDecider
 
     /* The points one controller takes this turn, in the order a player would click them: the class names, one per point. The page's
        canIncrease before each, on the controller's own state (availableAA, allocatedAA, AAtotal_used) - it is not changed here. */
-    public static function points(AdaptiveArmorController $controller, array $ranking, $turn)
+    public static function points(AdaptiveArmorController $controller, array $ranking, int $turn): array
     {
         $allocated = (array)$controller->allocatedAA;
         $available = (array)$controller->availableAA;

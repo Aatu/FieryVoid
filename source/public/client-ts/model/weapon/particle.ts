@@ -36,7 +36,7 @@ export function createParticleClasses(target: Window) {
                 delete this.data["Shots Remaining"];
             }
 
-            if (this.startArcArray.length > 0) { //More than one arc e.g. Battlecruiser
+            if ((this.startArcArray.length ?? 0) > 0) { // an object (keyed by mode) has no length: skipped, as before //More than one arc e.g. Battlecruiser
                 this.data["Arc"] = this.startArcArray[0] + "..." + this.endArcArray[0] + ", " + this.startArcArray[1] + "..." + this.endArcArray[1];
             }
 
@@ -600,7 +600,7 @@ export function createParticleClasses(target: Window) {
 
                 // Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
                 if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-                    (fireOrder.chance as number) += fireOrder.hitmod; // chance is optional on FireOrder; set on every order here
+                    (fireOrder.chance as number) += fireOrder.hitmod as number; // chance is optional on FireOrder; set on every order here
                 }
             }
 

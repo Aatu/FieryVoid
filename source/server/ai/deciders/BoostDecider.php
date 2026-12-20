@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - W11 (TACTICAL_AI_PLAN.md 10.10, "W11 as built"): what a BOOST is worth, for PowerDecider, in Initial Orders.
  *
@@ -31,7 +31,7 @@ class BoostDecider
 {
     /* A Gravitic Bolt's / Graviton Pulsar's / Gravitic Cutter's getNormalLoad is its loading time PLUS its boost levels (an old rule of
        longer recharges, a cooldown since 2020 - "NO +1 turn"): it charges nothing past its loading time. */
-    public static function loadQuirk(Weapon $weapon)
+    public static function loadQuirk(Weapon $weapon): bool
     {
         if (!isset(AIConfig::BOOST_WEAPONS[get_class($weapon)])) return false;
         return (int)$weapon->getNormalLoad() === (int)$weapon->getLoadingTime() + (int)$weapon->maxBoostLevel;
@@ -42,7 +42,7 @@ class BoostDecider
     /* $ship's weapons worth boosting this turn: a list of array('weapon', 'levels', 'gain', 'price', 'gains' => level => gain above 0, 'unit'
        => the price of a level) - 'levels' / 'gain' / 'price' the weapon's best level (expected damage, net of what the cooldown loses), the
        best gain for its power first; PowerDecider::boost buys the best level it can pay for. $enemies: the visible enemy units. */
-    public static function weaponOptions(AIView $view, $ship, array $enemies)
+    public static function weaponOptions(AIView $view, BaseShip $ship, array $enemies): array
     {
         $turn = $view->turn;
         $lock = (int)floor(EWDecider::points($ship, $turn) * AIConfig::BOOST_OEW_SHARE);
@@ -93,7 +93,7 @@ class BoostDecider
        cooldown forces it off), LOADED (the page's initBoostableInfo takes the boost of an unloaded gun back off), no order and no boost or
        overload of its own yet, not locked; up to its maxBoostLevel where the class has a limit (hasMaxBoost - the Bolt, Pulsar, Cutter,
        Agitator), else AIConfig::BOOST_OPEN_LIMIT (the Repeaters and the EM-Wave Disruptor have none). */
-    private static function limit(AIView $view, Weapon $weapon, $turn)
+    private static function limit(AIView $view, Weapon $weapon, ?int $turn): int
     {
         if ($weapon->isDestroyed() || empty($weapon->boostable) || PowerDecider::isOff($weapon, $turn) || !$view->loaded($weapon)) return 0;
         foreach ($weapon->power as $power) {
@@ -112,7 +112,7 @@ class BoostDecider
        null when no enemy gives it a GOOD plain shot (FireDecider::minimumChance). Each enemy is asked with both closing at the speeds they
        have now (PowerDecider::nearer), $lock points of the ship's OEW on it, and a target out of arc as the ship stands at
        AIConfig::BOOST_TURN_SHARE. */
-    private static function shotValues(AIView $view, $ship, Weapon $weapon, array $enemies, $limit, $lock)
+    private static function shotValues(AIView $view, BaseShip $ship, Weapon $weapon, array $enemies, int $limit, int $lock): int|float|array|null
     {
         $turn = $view->turn;
         $floor = FireDecider::minimumChance($weapon);
@@ -145,7 +145,7 @@ class BoostDecider
     /* The turns a boost of $levels keeps $weapon off after it fires (its own applyCooldown): a Bolt's / Pulsar's a turn a level
        (ForcedOfflineForTurns to turn + levels), a Cutter's one, a Particle Repeater's a turn for each pair of shots past two (rounded up), a
        Repeater Gun's a turn an extra shot; the Fusion Agitator and the EM-Wave Disruptor none. */
-    public static function cooldown(Weapon $weapon, $levels)
+    public static function cooldown(Weapon $weapon, int $levels): int
     {
         if ($levels <= 0) return 0;
         $class = get_class($weapon);
@@ -156,14 +156,14 @@ class BoostDecider
     }
 
     //A Bolt or Pulsar boosted to its full maxBoostLevel rolls a critical when it fires (GraviticBolt forceCriticalRoll, GravitonPulsar testCritical).
-    private static function forcedCritical(Weapon $weapon, $levels)
+    private static function forcedCritical(Weapon $weapon, int $levels): bool
     {
         $class = get_class($weapon);
         return ($class === 'GraviticBolt' || $class === 'GravitonPulsar') && (int)$levels >= (int)$weapon->maxBoostLevel;
     }
 
     //What the cooldown of a boost of $levels costs: the plain shot $plain each turn it is off, FIRE_HOLD_CONFIDENCE a turn ahead, a loading gun's share of it.
-    private static function lostShots(Weapon $weapon, $levels, $plain)
+    private static function lostShots(Weapon $weapon, int $levels, int|float $plain): int|float
     {
         $lost = 0;
         $weight = 1;
@@ -176,7 +176,7 @@ class BoostDecider
 
     /* The enemy's interceptable shots that could reach $ship this turn, each its expected damage, largest first: every loaded plain gun
        that can be intercepted (FireDecider::interceptable), a gun at a time, the two closing at the speeds they have now. */
-    private static function incoming(AIView $view, $ship, array $enemies)
+    private static function incoming(AIView $view, $ship, array $enemies): array
     {
         $turn = $view->turn;
         $shots = array();
@@ -201,7 +201,7 @@ class BoostDecider
     }
 
     //The EM-Wave Disruptor's option: a level a shot past the ship's intercepting guns, worth its rating off each such shot (see the head).
-    private static function interceptOption($ship, Weapon $weapon, $limit, array $incoming, $turn)
+    private static function interceptOption(BaseShip $ship, Weapon $weapon, int $limit, array $incoming, ?int $turn): ?array
     {
         $capacity = 0;
         foreach ($ship->systems as $system) {
@@ -223,7 +223,7 @@ class BoostDecider
 
     /* The live weapon as the server will load it boosted (W11): the figures its setSystemDataWindow sets, copied from its boosted copy - so
        what is decided next this phase (EW) sees the boosted gun. Public properties only. */
-    public static function refresh(AIView $view, Weapon $weapon)
+    public static function refresh(AIView $view, Weapon $weapon): void
     {
         $copy = $view->boosted($weapon, AIView::boostLevel($weapon, $view->turn));
         $public = get_object_vars($weapon);
@@ -235,7 +235,7 @@ class BoostDecider
     // ------------------------------------------------------------------ the Plasma Batteries (Hard - PowerDecider::boost)
 
     //What $ship's Plasma Batteries hold, as the page reads them (shipManager.systems.getOutput of each that stands).
-    public static function batteryCharge($ship)
+    public static function batteryCharge(BaseShip $ship): int
     {
         $charge = 0;
         foreach ($ship->systems as $system) {
@@ -247,7 +247,7 @@ class BoostDecider
     /* The charge a boost must leave in $ship's batteries (the user, 2026-11-28: "Keep what webs need"): a point for each Plasma Web of the
        ship that could fire Anti-Fighter this turn - whole, switched on, loaded, and an enemy flight that could come within its Anti-Fighter
        range (AIView::webRange, mode 2), both moving as far as they can - no more than the batteries hold. 0 on a ship without a battery. */
-    public static function webReserve(AIView $view, $ship, array $enemies)
+    public static function webReserve(AIView $view, BaseShip $ship, array $enemies): int
     {
         $charge = self::batteryCharge($ship);
         if ($charge <= 0) return 0;
@@ -271,7 +271,7 @@ class BoostDecider
     /* power.js checkBoostValid, for a level of $scanner to be clicked when $levels are already bought and the ship's balance stands at
        $surplus: on a Pak'ma'ra ship with charge in its batteries the reactor's surplus WITHOUT that charge must pay the scanner's rating
        (as boosted so far) plus one - "Power from Plasma Batteries cannot be used to boost sensors". */
-    public static function scannerBoostValid($ship, $scanner, $turn, $levels, $surplus)
+    public static function scannerBoostValid(BaseShip $ship, ShipSystem $scanner, ?int $turn, int $levels, int|float $surplus): bool
     {
         if ($ship->faction !== "Pak'ma'ra Confederacy") return true;
         $battery = self::batteryCharge($ship);
@@ -286,7 +286,7 @@ class BoostDecider
     // ------------------------------------------------------------------ the Spark Field (every level - PowerDecider::sparkFields)
 
     //$ship's Spark Fields a decision is made for: whole and not forced off by the game (the deficit's own "off" rows do not count).
-    public static function sparkFields($ship, $turn)
+    public static function sparkFields(BaseShip $ship, ?int $turn): array
     {
         $list = array();
         foreach ($ship->systems as $system) {
@@ -296,7 +296,7 @@ class BoostDecider
     }
 
     //The most levels the page's plus button lets $field take (0 for a field that cannot be boosted - a mine's - or is not loaded).
-    public static function sparkLimit(AIView $view, SparkField $field)
+    public static function sparkLimit(AIView $view, SparkField $field): int
     {
         $sent = $field->stripForJson();
         if (empty($sent->boostable) && empty($field->boostable)) return 0;
@@ -307,7 +307,7 @@ class BoostDecider
     /* The board a Spark Field of $ship meets this turn (see the head): array('centre' => the ship's straight-on end, 'units' => list of
        array('unit', 'enemy' => bool, 'ends' => list of array(hex, odds), 'strike' => odds of ending within a hex of the ship)). Every unit
        on the board that a field touches (not terrain, not a mine, not the ship itself), the bot's and its allies' too. */
-    public static function sparkBoard(AIView $view, $ship)
+    public static function sparkBoard(AIView $view, BaseShip $ship): array
     {
         $turn = $view->turn;
         $guess = function ($unit) use ($turn) {
@@ -337,7 +337,7 @@ class BoostDecider
     }
 
     //The odds that board unit $u ends within $radius of the field's centre.
-    private static function oddsWithin(array $board, array $u, $radius)
+    private static function oddsWithin(array $board, array $u, int $radius): int|float
     {
         if ($radius < 0) return 0;
         $odds = 0;
@@ -349,7 +349,7 @@ class BoostDecider
 
     /* What $field boosted $level should land, net (enemies less friends), in value - over what the fields already planned cover ($claimed:
        unit id => the radius covered). $boxes (by reference): the same in boxes, enemies only - sparkReach's measure. */
-    public static function sparkValue(AIView $view, array &$board, SparkField $field, $level, array $claimed, &$boxes = null)
+    public static function sparkValue(AIView $view, array &$board, SparkField $field, int $level, array $claimed, &$boxes = null): int|float
     {
         $radius = (int)$field->baseOutput + 2 * (int)$level;
         $value = 0;
@@ -375,7 +375,7 @@ class BoostDecider
        below 0 (SparkField::getDamage), armour ignored (an advanced-armoured craft keeps half of it - getSystemArmourBase); a flight takes it
        on every craft (each no more than the craft has left), a ship once, at AIConfig::SPARK_SHIP_SHARE (structure is never harmed). Value
        = boxes x the unit's worth a box (AoEDecider::harm's measure). */
-    private static function sparkHarm(AIView $view, $unit, SparkField $field, $level)
+    private static function sparkHarm(AIView $view, BaseShip $unit, SparkField $field, int $level): array
     {
         $health = $view->healthLeft($unit);
         if ($health <= 0) return array(0, 0);
@@ -406,7 +406,7 @@ class BoostDecider
 
     /* replan(): what each of $ship's Spark Fields should do this turn UNBOOSTED, in boxes on the enemy (field id => boxes) - 0 when no enemy
        is likely in its radius. The deficit's order (PowerDecider::sheddable) reads it as it reads a gun's damage. */
-    public static function sparkReach(AIView $view, $ship)
+    public static function sparkReach(AIView $view, BaseShip $ship): array
     {
         $fields = self::sparkFields($ship, $view->turn);
         if (count($fields) == 0) return array();
@@ -421,13 +421,13 @@ class BoostDecider
     }
 
     //The radius $field reaches at $level (SparkField::getAoE).
-    public static function sparkRadius(SparkField $field, $level)
+    public static function sparkRadius(SparkField $field, int $level): int
     {
         return (int)$field->baseOutput + 2 * (int)$level;
     }
 
     //Every hex within $radius of $centre (AoEDecider's ring walk).
-    private static function within(OffsetCoordinate $centre, $radius)
+    private static function within(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array($centre->q . ',' . $centre->r => $centre);
         $frontier = array($centre);

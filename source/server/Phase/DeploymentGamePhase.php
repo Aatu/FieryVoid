@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 
 class DeploymentGamePhase implements Phase
 {
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         $gameData->setPhase(1);
 
@@ -49,7 +49,7 @@ class DeploymentGamePhase implements Phase
         }
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): void
     {
         //Stage 7: flights queued for hangar deploy-start dock skip the
         //"must have a deploy movement" check below — they don't get placed on
@@ -170,8 +170,8 @@ class DeploymentGamePhase implements Phase
      * $dbManager is deliberately UNTYPED, matching JumpEngine::spawnExitVortices - it is what
      * lets the Stage 7 harness drive this with a write-capturing stub and prove the release against
      * real recorded games with zero database writes. */
-    private static function releaseUnplacedReinforcements(TacGamedata $gamedata, $dbManager,
-                                                          array $dockedFlightIds = array())
+    private static function releaseUnplacedReinforcements(TacGamedata $gamedata, DBManager $dbManager,
+                                                          array $dockedFlightIds = array()): void
     {
         foreach ($gamedata->ships as $unit)
         {
@@ -199,7 +199,7 @@ class DeploymentGamePhase implements Phase
 
     //Public so that server code which CHOOSES a hex (the CPU opponent's deployment, TACTICAL_AI_PLAN.md
     //section 3.3) asks the same rule that later judges it, instead of keeping a copy of it.
-    public static function validateDeploymentArea($gamedata, $ship, $move){
+    public static function validateDeploymentArea(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move): bool{
         if($ship->isTerrain()) return true; //When manually placing Terrain, they can go anywhere.
 
         /* REINFORCEMENTS_PLAN.md STAGE 7 - a unit coming out of hyperspace ignores its slot's
@@ -289,7 +289,7 @@ class DeploymentGamePhase implements Phase
      * ⚠️ COMPARE THE ORDINATES, never a distance. OffsetCoordinate::distanceTo returns a FLOAT
      * (CubeCoordinate rounds, and round() returns float in PHP), so `$d === 0` is false for a unit
      * standing exactly on the spot - the trap Stage 6 recorded and the shape of rule this is. */
-    private static function validateReinforcementArrival($gamedata, $ship, $move) {
+    private static function validateReinforcementArrival(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move): bool {
         /* ⭐ A FIGHTER RIDING A LEGACY DRIVE HAS NO HEX OF ITS OWN (user ruling 2026-09-11). The drive
            phased its own ship in and opened no jump point, so the flight is aboard it: the client
            queues its deploy-start dock automatically and never places it. Only a stale or tampered POST
@@ -314,7 +314,7 @@ class DeploymentGamePhase implements Phase
         return true;
     }
 
-    private static function validateMineDeploymentArea($gamedata, $ship, $move, $hexpos, $hexWidth, $hexHeight) {
+    private static function validateMineDeploymentArea(TacGamedata $gamedata, BaseShip $ship, MovementOrder $move, array $hexpos, int|float $hexWidth, int|float $hexHeight): bool {
         $myTeam = $gamedata->slots[$ship->slot]->team;
 
         // 9.5 hex buffer required around enemy deployment zones
@@ -348,7 +348,7 @@ class DeploymentGamePhase implements Phase
         return true;
     }
 
-    private static function validateDeployment(TacGamedata $gamedata, $ships, array $dockedFlightIds = array())
+    private static function validateDeployment(TacGamedata $gamedata, array $ships, array $dockedFlightIds = array()): array
     {
         $shipIdMoves = array();
         foreach ($ships as $ship)

@@ -7,6 +7,7 @@ import type { EnhancementOption } from './types/enhancements';
 import type { LobbyWindow } from './types/gamedata';
 import { getFighters, getSystemArray } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
+import { nullAsZero } from './serverNumbers';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -662,8 +663,8 @@ export function createLobbyEnhancements() {
 						if (!ship.mineDmgEnh) {
 							for (let system of getSystemArray(ship)) {
 								if (system.name === "ProximityMine" || system.name === "CaptorMine") {
-									system.minDamage += enhCount;
-									system.maxDamage += enhCount;
+									system.minDamage = nullAsZero(system.minDamage) + enhCount; // null added as 0
+									system.maxDamage = nullAsZero(system.maxDamage) + enhCount;
 									if (system.data && system.data["Damage"] !== undefined) {
 										if (system.minDamage === system.maxDamage) {
 											system.data["Damage"] = system.maxDamage;

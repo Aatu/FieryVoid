@@ -951,7 +951,7 @@ export const getText = (ship: Ship, system: IconSystem) => {
                 loadingtime = (system as Weapon).normalload; // as above
             }
 
-            if (load > loadingtime) {
+            if (load !== null && load > loadingtime) { // null (not loaded) is shown as before
                 load = loadingtime;
             }
 

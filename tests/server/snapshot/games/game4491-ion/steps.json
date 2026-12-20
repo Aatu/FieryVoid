@@ -1,0 +1,110 @@
+[
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 4,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877734,\"name\":\"Norsca Battlecruiser #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877734,\"turn\":4,\"type\":\"OEW\",\"amount\":1,\"targetid\":877736},{\"shipid\":877734,\"turn\":4,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":5,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":6,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877735,\"name\":\"Norsca Battlecruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877735,\"turn\":4,\"type\":\"OEW\",\"amount\":1,\"targetid\":877736},{\"shipid\":877735,\"turn\":4,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":5,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":6,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 4,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Bintak\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877736,\"name\":\"Bin'Tak Dreadnought #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":877736,\"turn\":4,\"type\":\"OEW\",\"amount\":2,\"targetid\":877734},{\"shipid\":877736,\"turn\":4,\"type\":\"OEW\",\"amount\":1,\"targetid\":877735},{\"shipid\":877736,\"turn\":4,\"type\":\"DEW\",\"amount\":7,\"targetid\":-1}],\"systems\":{\"33\":{\"id\":33,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":33,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ballistic\"}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877736,\"targetid\":-1,\"weaponid\":12,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":-2,\"y\":2,\"damageclass\":\"ballistic\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":877736,\"targetid\":-1,\"weaponid\":13,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":-2,\"y\":0,\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 4,
+        "phase": 2,
+        "activeship": [
+            877734,
+            877735,
+            877736
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877734,\"name\":\"Norsca Battlecruiser #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,6,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,2,2,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,6,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,1,1,2,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877735,\"name\":\"Norsca Battlecruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,6,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,2,2,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,6,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,1,1,2,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 4,
+        "phase": 2,
+        "activeship": [
+            877736
+        ],
+        "status": "",
+        "ships": "[{\"phpclass\":\"Bintak\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877736,\"name\":\"Bin'Tak Dreadnought #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":1,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":4,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,4,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":2,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":4,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 4,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877734,\"name\":\"Norsca Battlecruiser #3\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"18\":{\"id\":18,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":18,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":18,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"26\":{\"id\":26,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877734,\"targetid\":877736,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Norsca\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":877735,\"name\":\"Norsca Battlecruiser #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"20\":{\"id\":20,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":20,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"21\":{\"id\":21,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":21,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":9,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"17\":{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":17,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":17,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"22\":{\"id\":22,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":22,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":22,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"26\":{\"id\":26,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877735,\"targetid\":877736,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 4,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Bintak\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":877736,\"name\":\"Bin'Tak Dreadnought #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":7,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"plasma\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":8,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":11,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":14,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"23\":{\"id\":23,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":23,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"15\":{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":15,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"29\":{\"id\":29,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":29,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"24\":{\"id\":24,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":24,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":6,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"30\":{\"id\":30,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":30,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":6,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"25\":{\"id\":25,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":25,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":25,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"26\":{\"id\":26,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877735,\"weaponid\":26,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"16\":{\"id\":16,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":16,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":6,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"17\":{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":17,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":6,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"18\":{\"id\":18,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":18,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":18,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"31\":{\"id\":31,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":31,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":31,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"32\":{\"id\":32,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":32,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":877736,\"targetid\":877734,\"weaponid\":32,\"calledid\":-1,\"turn\":4,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

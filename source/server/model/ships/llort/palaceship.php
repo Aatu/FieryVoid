@@ -1,10 +1,10 @@
-<?php
+<?php declare(strict_types=1);
 class PalaceShip extends BaseShip{
 /*Wolfgang Lackner's ongoing campaign*/
 /*MiMaTau Palace Ship, refit ISD 2255*/
 /*enormous ship implemented as a capital*/
     
-    	function __construct($id, $userid, $name,  $slot){
+    	function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 1100;

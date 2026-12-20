@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - where an enemy SHIP yet to move this turn will END (TACTICAL_AI_PLAN.md section 10.7, stage T5f-7).
  *
@@ -47,7 +47,7 @@ class EnemyForecast
     /* unit id => MovementOrder (the predicted end, a row of this turn) for every enemy ship of the bot's MASKED view that has yet to
        move this turn and that ShipMover plots. Empty at a level without the skill. Nearest to the bot's units first: once Hard has
        spent MOVE_FORECAST_SECONDS the rest get Normal's forecast (the first always gets the level's own). */
-    public static function forView(AIView $view, Hazards $hazards)
+    public static function forView(AIView $view, Hazards $hazards): array
     {
         self::$last = array();
         $mode = $view->skill('forecast');
@@ -92,13 +92,13 @@ class EnemyForecast
         return $out;
     }
 
-    private static function budgetSeconds()
+    private static function budgetSeconds(): int|float
     {
         return (self::$budget === null) ? AIConfig::MOVE_FORECAST_SECONDS : max(0, (float)self::$budget);
     }
 
     //Hexes from $unit to the nearest of $units (PHP_INT_MAX when there are none).
-    private static function rangeTo($unit, array $units)
+    private static function rangeTo(BaseShip $unit, array $units): int|float
     {
         $nearest = PHP_INT_MAX;
         foreach ($units as $other) $nearest = min($nearest, $unit->getHexPos()->distanceTo($other->getHexPos()));
@@ -106,7 +106,7 @@ class EnemyForecast
     }
 
     //One enemy ship's forecast end, or null when it has no plan.
-    private static function predict(AIView $view, $enemy, $mode, Hazards $hazards)
+    private static function predict(AIView $view, BaseShip $enemy, string $mode, Hazards $hazards): ?MovementOrder
     {
         $mover = ShipMover::forShip($enemy, $view->gamedata);
         if ($mover === null) return null;
@@ -136,7 +136,7 @@ class EnemyForecast
        the same measure as predict() - its loaded guns' fire on the bot's units, which stand a turn straight on (AIView::ahead). A row
        dated this turn, as ahead()'s are (AIView::ahead($work, $rows) stands the enemy on it). Null for a flight, a mine, a hull
        ShipMover does not plot, and any it throws on - straight on, for the caller. */
-    public static function nextTurn(AIView $view, $enemy, Hazards $hazards)
+    public static function nextTurn(AIView $view, BaseShip $enemy, Hazards $hazards): ?MovementOrder
     {
         if ($enemy instanceof FighterFlight || !empty($enemy->mine)) return null;
         try {
@@ -156,7 +156,7 @@ class EnemyForecast
 
     /* The plan of $plans that brings most of $enemy's fire on the bot's units where they stand (straight on first on a tie; hazards
        taken off): array(plan or null, its value, how many were weighed). predict()'s measure, shared with nextTurn(). */
-    private static function choose(AIView $view, $enemy, array $plans, Hazards $hazards)
+    private static function choose(AIView $view, BaseShip $enemy, array $plans, Hazards $hazards): array
     {
         $targets = $view->myUnits();
         $theirGuns = self::guns($view, $enemy);
@@ -193,7 +193,7 @@ class EnemyForecast
     }
 
     //A unit's direct-fire guns loaded this turn, by kind (class, mode, arc): array('weapon', 'count').
-    private static function guns(AIView $view, $unit)
+    private static function guns(AIView $view, BaseShip $unit): array
     {
         $kinds = array();
         foreach ($view->mounts($unit) as $mount) {
@@ -209,7 +209,7 @@ class EnemyForecast
     /* Straight on, and one turn to either side after each hex of the move (none, one, ... all of them) and straight on after it -
        every plan the page allows of them; an extended turn the enemy owes from last turn is made first in each (it can do nothing
        before it). */
-    private static function oneTurnPlans(ShipMover $mover)
+    private static function oneTurnPlans(ShipMover $mover): array
     {
         $start = clone $mover;
         if (in_array(ShipMover::COMPLETE_EXTENDED, $start->options(), true)) $start->apply(ShipMover::COMPLETE_EXTENDED);
@@ -227,7 +227,7 @@ class EnemyForecast
         return $plans;
     }
 
-    private static function endKey(array $plan)
+    private static function endKey(array $plan): string
     {
         return $plan['position']->q . ',' . $plan['position']->r . ',' . $plan['heading'] . ',' . $plan['facing'] . ',' . $plan['speed'];
     }

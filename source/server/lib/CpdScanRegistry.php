@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CpdScanRegistry - fleet-wide shield adaptation earned by the Walkers' Chromatic Pulse Driver.
  *
@@ -65,7 +65,7 @@ class CpdScanRegistry
        no CPD scan this method is never reached and this file is never even read. It also clears the
        gate itself, but DBManager clears that unconditionally too, precisely because it cannot know
        whether this class is loaded. */
-    public static function resetPerLoadState(){
+    public static function resetPerLoadState(): void{
         self::$adaptation = array();
         TacGamedata::$cpdAdaptationPresent = false;
     }
@@ -74,7 +74,7 @@ class CpdScanRegistry
        aggregators, the client publication - is gated on TacGamedata::$cpdAdaptationPresent, so a
        recorded point of adaptation is what makes all of it live. Deliberately not keyed on "is
        there a CPD on a hull": an unfired driver changes nothing and should cost nothing. */
-    public static function record($teamId, $faction, $points){
+    public static function record($teamId, $faction, int $points): void{
         if ($teamId === null || $faction === null || $faction === '') return;
         $points = (int)$points;
         if ($points <= 0) return;
@@ -87,14 +87,14 @@ class CpdScanRegistry
     }
 
     /* Points team $teamId has accumulated against race $faction. 0 for everything unscanned. */
-    public static function get($teamId, $faction){
+    public static function get($teamId, $faction): int{
         if ($teamId === null || $faction === null) return 0;
         $teamId = (int)$teamId;
         if (!isset(self::$adaptation[$teamId][$faction])) return 0;
         return (int)self::$adaptation[$teamId][$faction];
     }
 
-    public static function isEmpty(){
+    public static function isEmpty(): bool{
         return empty(self::$adaptation);
     }
 
@@ -104,7 +104,7 @@ class CpdScanRegistry
        is also what lets a defender see why their shields are reading low.
        ⚠️ Returns null rather than array() when there is nothing: an empty PHP array encodes as
        JSON `[]`, not `{}`, and the client indexes this by team id (plan trap 9). */
-    public static function publishAll(){
+    public static function publishAll(): ?stdClass{
         if (empty(self::$adaptation)) return null;
         $out = new stdClass();
         foreach (self::$adaptation as $teamId => $byFaction){
@@ -134,7 +134,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Both may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToShieldBucket(array $affectingSystems, $target, $shooter){
+    public static function applyToShieldBucket(array $affectingSystems, BaseShip $target, ?BaseShip $shooter): array{
         if (empty(self::$adaptation)) return $affectingSystems;             //free for every ordinary game
         if (!isset($affectingSystems[self::SHIELD_TYPE])) return $affectingSystems;
         if ($affectingSystems[self::SHIELD_TYPE] <= 0) return $affectingSystems;
@@ -168,7 +168,7 @@ class CpdScanRegistry
      * $target is the unit being shot at; $shooter is whoever is shooting. Either may be null or
      * team-less (terrain, mines, unslotted units), in which case nothing happens.
      */
-    public static function applyToCapacity($capacity, $target, $shooter){
+    public static function applyToCapacity(int|float $capacity, ?BaseShip $target, ?BaseShip $shooter){
         if (empty(self::$adaptation)) return $capacity;                     //free for every ordinary game
         if ($capacity <= 0) return $capacity;
 
@@ -189,7 +189,7 @@ class CpdScanRegistry
        BaseShip::checkIsValidAffectingSystem gates the whole bucket on, and it is what lets
        the four Weapon subclasses in the list (Shield Projector, Flare Generator, Plasma Web,
        Water Caster) answer for themselves. */
-    public static function isShieldSystem($system){
+    public static function isShieldSystem(ShipSystem $system): bool{
         if (!($system instanceof DefensiveSystem)) return false;
         return ($system->getDefensiveType() === self::SHIELD_TYPE);
     }
@@ -222,7 +222,7 @@ class CpdScanRegistry
      * The magnitude is the largest any single team holds against that race - with one Walker
      * fleet in play, which is the only case the rules produce, that is simply its total.
      */
-    public static function applyScanMarkers($gamedata){
+    public static function applyScanMarkers(TacGamedata $gamedata): void{
         if (empty(self::$adaptation)) return;
 
         //Largest holding per race, collapsed once rather than per ship.
@@ -257,7 +257,7 @@ class CpdScanRegistry
     /* One system. Idempotent: a second call in the same request must not stack a second
        marker, because ShipSystem::setSystemDataWindow() counts criticals per class and a
        duplicate would read as "(2 x) Scanned by Walkers". */
-    private static function markSystem($ship, $system, $points, $turn){
+    private static function markSystem($ship, $system, $points, int $turn): void{
         if (!self::isShieldSystem($system)) return;
         foreach ($system->criticals as $existing){
             if ($existing->phpclass === "ScannedByWalkers") return;

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /*class responsible for unit enhancements
 Most enhancements made are based on official ones, but they're changed and/or repointed
 */
@@ -15,7 +15,7 @@ class Enhancements{
        so nothing there needs the list. */
     public static $offerChoiceLists = true;
 
-    public static function compareEnhancements($enhA, $enhB)//to set them in order
+    public static function compareEnhancements(array $enhA, array $enhB): int//to set them in order
 	//REVERSE order, as they're effectively reversed in front end too
     {
         if ($enhA[6] && (!$enhB[6])) { //Options first
@@ -34,7 +34,7 @@ class Enhancements{
   /*sets enhancement options for a given ship
   called by setEnhancements if database is empty
   */
-  public static function setEnhancementOptions($ship){
+  public static function setEnhancementOptions(BaseShip $ship): void{
 	  /* ALL ENHANCEMENT OPTIONS ARE DEFINED HERE 
 	  	(or rather in appropriate subroutines for fighters and ships)
 	  */
@@ -55,7 +55,7 @@ class Enhancements{
   
   /* block all available enhancements (those that are by default enabled) - ADD ANY NEW STANDARD ENHANCEMENTS HERE!
   */
-  public static function blockStandardEnhancements($unit){
+  public static function blockStandardEnhancements(BaseShip $unit): void{
 	  if($unit instanceOf FighterFlight){ //enhancements for fighters
 		$unit->enhancementOptionsDisabled[] = 'EXP_MOTIV'; 
 		$unit->enhancementOptionsDisabled[] = 'IMPR_OB'; 
@@ -87,7 +87,7 @@ class Enhancements{
   /*
   mark appropriate options if the set is other than generic (or enhances generic set)
   */
-  public static function nonstandardEnhancementSet($unit, $setName){
+  public static function nonstandardEnhancementSet(BaseShip $unit, string $setName): void{
 	switch($setName) {
 
 		case 'KirshiacFighter':
@@ -235,7 +235,7 @@ class Enhancements{
 	
 	/* all ship enhancement options - availability and cost calculation
 	*/
-  public static function setEnhancementOptionsShip($ship){
+  public static function setEnhancementOptionsShip(BaseShip $ship): void{
 
 	  //Elite Crew: +5 Initiative, +2 Engine, +1 Sensors, +2 Reactor power, +1 Thrusters, -1 Profile, -1 to critical results (per level)
 	  //cost: +50% of ship cost (second time: +75%, 125% for both)
@@ -1706,7 +1706,7 @@ class Enhancements{
 	
 	/* all fighter enhancement options - availability and cost calculation
 	*/
-  public static function setEnhancementOptionsFighter($flight){
+  public static function setEnhancementOptionsFighter(BaseShip $flight): void{
 
 	  //Elite Marines for Breaching Pods, cost: 40% craft price (round up), limit: 1	  	
 	  $enhID = 'ELT_MAR';	  
@@ -2046,7 +2046,7 @@ class Enhancements{
 
   /* Ramming Prow is "Fighters Only": not the shuttles, yachts, breaching pods and assault shuttles that take the standard
      fighter set too, nor mines or remotely-controlled Hunter-Killers. The Ancient sets block it (blockStandardEnhancements). */
-  private static function mayTakeRamProw($flight){
+  private static function mayTakeRamProw(BaseShip $flight): bool{
 	  if (!empty($flight->mine) || !empty($flight->remoteControl) || $flight instanceof Shuttle) return false;
 	  $hangar = (string)$flight->hangarRequired;
 	  if ($hangar === 'Breaching Pods' || stripos($hangar, 'shuttle') !== false || stripos($hangar, 'yacht') !== false) return false;
@@ -2054,7 +2054,7 @@ class Enhancements{
   }
 
   //how many Ramming Prows the flight bought - read off its rows, so it is right before setEnhancements too (BuyingGamePhase's commit)
-  public static function ramProwCount($flight){
+  public static function ramProwCount(BaseShip $flight): int{
 	  foreach ($flight->enhancementOptions as $entry){
 		  if ($entry[0] === 'RAM_PROW') return max(0, (int)$entry[2]);
 	  }
@@ -2062,7 +2062,7 @@ class Enhancements{
   }
 
   //the craft that carry a Ramming Prow: one per prow, from the first craft on
-  public static function ramProwCraft($flight){
+  public static function ramProwCraft(BaseShip $flight): array{
 	  $n = self::ramProwCount($flight);
 	  $prowed = array();
 	  foreach ($flight->systems as $craft){
@@ -2074,7 +2074,7 @@ class Enhancements{
 
   /* The craft that take the flight's bought ordnance (user, 2026-11-01): every craft but those with a Ramming Prow, whose ballistic
 	 weapons cannot be used. The lobby prices a missile row for these alone (lobbyEnhancements.ordnanceCraft). */
-  public static function ordnanceCraft($flight){
+  public static function ordnanceCraft(BaseShip $flight): array{
 	  $prowed = self::ramProwCraft($flight);
 	  $craft = array();
 	  foreach ($flight->systems as $ftr){
@@ -2104,7 +2104,7 @@ class Enhancements{
 	  New systems are APPENDED (BaseShip::addEnhancementSystem -> addSystem), so ids are stable in
 	  both directions: nothing already on the hull moves, and the new systems land on the same ids
 	  every load, because the same enhancement rows rebuild the same systems in the same order.*/
-	public static function addEnhancementSystems($ship){
+	public static function addEnhancementSystems(BaseShip $ship): void{
 		if($ship->enhancementSystemsAdded) return; //once per ship object - see the property
 		$ship->enhancementSystemsAdded = true;
 		if($ship instanceof FighterFlight) return; //no enhancement mounts systems on a flight
@@ -2138,7 +2138,7 @@ class Enhancements{
 	  (usually the Port/Stbd sections, but front/aft on some customs), and matching a sibling is the
 	  only rule that is correct on all of them. That section doubles as the "side" for the one-per-
 	  side rule above.*/
-	private static function addExtraTendrils($ship, $enhCount){
+	private static function addExtraTendrils(BaseShip $ship, int $enhCount): void{
 		$capacity = $enhCount * 5;
 
 		$bestRating = null;
@@ -2177,7 +2177,7 @@ class Enhancements{
 
 	/*actually enhances unit (sets enhancement options if enhancements themselves are empty)
 	*/
-	public static function setEnhancements($ship){
+	public static function setEnhancements(BaseShip $ship): void{
 		//actually implement enhancements - it's more convenient to divide fighters and ships here
 		if($ship instanceof FighterFlight){
 			Enhancements::setEnhancementsFighter($ship);
@@ -2201,7 +2201,7 @@ class Enhancements{
 	  (MINE_ACC/ARM/DMG/...), which are NOT ammo, so they are listed explicitly.
 	  To restore ammo in the list, drop the isAmmoEnhancement() guards in
 	  setEnhancementsFighter / setEnhancementsShip.*/
-	public static function isAmmoEnhancement($enhID){ //public since OFFICERS_PLAN.md Stage 29: Officers::hasMagazineOrdnance
+	public static function isAmmoEnhancement(string $enhID): bool{ //public since OFFICERS_PLAN.md Stage 29: Officers::hasMagazineOrdnance
 		if(strpos($enhID, 'AMMO_') === 0) return true;   //ship + fighter missiles
 		if(strpos($enhID, 'SHELL_') === 0) return true;  //direct-fire railgun shells
 		static $launcherMines = array('MINE_BLB','MINE_BLH','MINE_BLW','MINE_MLB','MINE_MLW','MINE_AML','MINE_BML','MINE_CML');
@@ -2216,7 +2216,7 @@ class Enhancements{
 	  Storing the name as well as the index is what makes the choice survive a saved-fleet reload -
 	  the candidate list is rebuilt from disk each time and could otherwise be silently renumbered by
 	  a ship being added to or retired from the faction.*/
-	public static function getStoredEnhancementName($ship, $enhancementEntry){
+	public static function getStoredEnhancementName(BaseShip $ship, array $enhancementEntry): string{
 		if($enhancementEntry[0] === 'CHAM_DISG'){
 			$choices = ShipLoader::getDisguiseCandidates($ship->faction, $ship->phpclass);
 			$index = (int)$enhancementEntry[2];
@@ -2237,7 +2237,7 @@ class Enhancements{
 	   the key: reword one and that result's existing rows stop resolving (no penalty; the stored
 	   label still shows). Result 5's number depends on the hull's size, which cannot change between
 	   the roll and a load. Keep labels within 50 characters (enhname is text(50)). */
-	public static function lowCrewTrainingLabel($ship, $roll){
+	public static function lowCrewTrainingLabel($ship, int|float $roll): string{
 		switch($roll){
 			case 1: return 'Low Training: -1 Sensors';
 			case 2: return 'Low Training: -1 Thrust';
@@ -2250,19 +2250,19 @@ class Enhancements{
 	}
 
 	//Result 5: -4 power, or -2 for medium ships or smaller (shipSizeClass 0 Light, 1 Medium).
-	private static function lowCrewTrainingPowerLoss($ship){
+	private static function lowCrewTrainingPowerLoss($ship): int{
 		return ($ship->shipSizeClass <= 1) ? 2 : 4;
 	}
 
 	//The d6 itself - returns the label BuyingGamePhase::process stores as the row's enhname.
-	public static function rollLowCrewTraining($ship){
+	public static function rollLowCrewTraining($ship): string{
 		return self::lowCrewTrainingLabel($ship, Dice::d(6));
 	}
 
 	/* A LOW_TRAIN row back to its roll (1-6), or 0 when its enhname names no result - the lobby's
 	   plain 'Low Crew Training' label, or a row never rolled. 0 means NO penalty. Never roll here:
 	   this runs on every load and must give the same answer every time. */
-	private static function lowCrewTrainingRoll($ship, $entry){
+	private static function lowCrewTrainingRoll(BaseShip $ship, $entry): int{
 		$stored = isset($entry[1]) ? (string)$entry[1] : '';
 		for($roll = 1; $roll <= 6; $roll++){
 			if(self::lowCrewTrainingLabel($ship, $roll) === $stored) return $roll;
@@ -2273,7 +2273,7 @@ class Enhancements{
 	/* Stealth Coating's coverage choices, [key, label], index 0 = None. The ONE list the offer, the
 	   stored-name resolver and the tooltip all read (§2.2.1); its order is the numberTaken index.
 	   Keys are words, so JSON_NUMERIC_CHECK leaves them alone. */
-	public static function profileCoatingChoices(){
+	public static function profileCoatingChoices(): array{
 		return array(array('', 'None'), array('all', 'All Sides'), array('fs', 'Front & Sides'), array('front', 'Front Only'));
 	}
 
@@ -2289,7 +2289,7 @@ class Enhancements{
 	   division - so an exact answer is never pushed up a point by a float (1000/15 x 0.75 is
 	   50.000000000000007 in floats).
 	   ⚠️ The lobby never recomputes it: the buy dialog reads the list from the offer tuple (index 8). */
-	public static function profileCoatingPrices($unitCost, $forwardDefense, $sideDefense){
+	public static function profileCoatingPrices(int|float $unitCost, int|float|null $forwardDefense, int|float|null $sideDefense): ?array{
 		$sumHalves = (int)round(($forwardDefense + $sideDefense) * 2);
 		if($sumHalves <= 0) return null;
 		$cents = max(0, (int)round($unitCost * 100));
@@ -2333,7 +2333,7 @@ class Enhancements{
 	  Prefer the NAME (it survives the list being rebuilt or reordered between sessions), fall back to
 	  the INDEX, and fall back to None rather than to an arbitrary ship if neither resolves - a choice
 	  that no longer exists must leave an ordinary working ship, not a randomly disguised one.*/
-	private static function resolveChameleonDisguise($ship, $entry){
+	private static function resolveChameleonDisguise(BaseShip $ship, $entry){
 		$byName = isset($entry[1]) ? (string)$entry[1] : '';
 		if(ShipLoader::isLegalDisguise($ship->faction, $byName, $ship->phpclass)) return $byName;
 
@@ -2351,7 +2351,7 @@ class Enhancements{
 	  BaseShip::getChameleonSensors(): this runs from BaseShip::onConstructed BEFORE the loop that
 	  fills the special-ability index that method reads, so the index is still empty here (the same
 	  trap a POST-side ship hits permanently).*/
-	private static function getChameleonSuite($ship){
+	private static function getChameleonSuite(BaseShip $ship){
 		foreach($ship->systems as $system){
 			if($system instanceof ChameleonSensors) return $system;
 		}
@@ -2360,7 +2360,7 @@ class Enhancements{
 
 	/*enhancements for fighters - actual applying of chosen enhancements
 	*/
-	private static function setEnhancementsFighter($flight){
+	private static function setEnhancementsFighter(BaseShip $flight): void{
 		//Ramming Prows first, whatever the row order: the ordnance rows load only the craft without one (ordnanceCraft)
 		foreach(self::ramProwCraft($flight) as $craft) $craft->fitRamProw();
 	   	foreach($flight->enhancementOptions as $entry){			
@@ -2523,7 +2523,7 @@ class Enhancements{
 	      ⚠ THROUGH getUnitJumpEngines(), NEVER a bare foreach over $ship->systems: on a hull whose
 	      drive is flight-mounted (the Walkers) the engines are systems of a CRAFT, and a direct
 	      sweep sees none of them. That helper is the one place that knows the difference. */
-	   private static function applyCrewJumpDelay($ship, $levels){
+	   private static function applyCrewJumpDelay(BaseShip $ship, int $levels): void{
 		   if ((int)$levels === 0) return;
 		   foreach (JumpEngine::getUnitJumpEngines($ship) as $engine){
 			   $engine->applyCrewJumpDelayModifier($levels);
@@ -2542,7 +2542,7 @@ class Enhancements{
 	      Crew quarters the rate. Bays already at 1 or 0 are left alone - a CATAPULT is a
 	      single-craft rail with no output budget at all (see HangarOps::effectiveCapacity), and
 	      max(1, ceil(0/2)) would hand it a budget it never had. */
-	   private static function halveHangarRate($ship, $levels){
+	   private static function halveHangarRate(BaseShip $ship, $levels): void{
 		   $levels = (int)$levels;
 		   if ($levels <= 0) return;
 		   foreach ($ship->systems as $system){
@@ -2564,7 +2564,7 @@ class Enhancements{
 	      field: with two equal scanners A and B, Poor Crew takes A down, so a later Improved Sensors
 	      picks B. A winner remembered from before the loop would still pick A.
 	      ⚠️ MIRROR PAIR with lobbyEnhancements.strongestOf (JS). */
-	   private static function strongestSystem($ship, $class, $field, $floor = -1){
+	   private static function strongestSystem(BaseShip $ship, string $class, string $field, int $floor = -1): ?ShipSystem{
 		   $best = null;
 		   $bestValue = $floor;
 		   foreach ($ship->systems as $system){
@@ -2585,7 +2585,7 @@ class Enhancements{
 	          to-hit          +1 / -1        biggest Reactor    +2 / -2
 	          every Thruster  +1 / -1
 	      ⚠️ MIRROR PAIR with lobbyEnhancements.applyCrewStats (JS). */
-	   private static function applyCrewStats($ship, $step, $critMod){
+	   private static function applyCrewStats(BaseShip $ship, int $step, int $critMod): void{
 		   $ship->forwardDefense -= $step;
 		   $ship->sideDefense -= $step;
 		   $ship->iniativebonus += $step*5;
@@ -2607,7 +2607,7 @@ class Enhancements{
 
 	   /*enhancements for ships - actual applying of chosen enhancements
 	   */
-	   private static function setEnhancementsShip($ship){
+	   private static function setEnhancementsShip(BaseShip $ship): void{
 		//ammo magazine is necessary for some options - looked for only when an ammunition row is
 		//bought, rather than swept on every ship on every load (§4.2 R4). isAmmoEnhancement matches
 		//every ID whose case below loads the magazine.
@@ -3355,7 +3355,7 @@ class Enhancements{
 		/*modifies data for stripForJSON method of fighter flight
 	     - for modifications that do require such additional modification (most do not! Essentially ship attributes do, system modifications do not or are handled separately)
 	   */
-	   private static function addFighterEnhancementsForJSON($ship, $strippedShip){
+	   private static function addFighterEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		   	foreach($ship->enhancementOptions as $entry){ //ID,readableName,numberTaken,limit,price,priceStep
 				$enhID = $entry[0];
 				$enhCount = $entry[2];
@@ -3448,7 +3448,7 @@ class Enhancements{
 		/*modifies data for stripForJSON method of ship 
 	     - for modifications that do require such additional modification (most do not! Essentially ship attributes do, system modifications do not or are handled separately)
 	   */
-	   private static function addShipEnhancementsForJSON($ship, $strippedShip){
+	   private static function addShipEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		   	foreach($ship->enhancementOptions as $entry){ //ID,readableName,numberTaken,limit,price,priceStep
 				$enhID = $entry[0];
 				$enhCount = $entry[2];
@@ -3543,7 +3543,7 @@ class Enhancements{
 	   
 	  /*modifies data for stripForJSON method of unit - splitting into separate methods for fighter and ship
 	  */
-	  public static function addUnitEnhancementsForJSON($ship, $strippedShip){
+	  public static function addUnitEnhancementsForJSON(BaseShip $ship, stdClass $strippedShip): stdClass{
 		if($ship instanceof FighterFlight){
 			$strippedShip = Enhancements::addFighterEnhancementsForJSON($ship, $strippedShip);
 		}else{
@@ -3555,7 +3555,7 @@ class Enhancements{
 	   /*modifies data for stripForJSON method of ship system 
 	     - for modifications that do require such additional modification (most do not!)
 	   */
-	   public static function addSystemEnhancementsForJSON($ship, $system, $strippedSystem ){
+	   public static function addSystemEnhancementsForJSON(?BaseShip $ship, ShipSystem $system, stdClass $strippedSystem ): stdClass{
 		   	/* PER-SYSTEM enhancements first, and it early-exits on an empty array before doing
 		   	   anything else: this whole method runs for EVERY system of EVERY ship on EVERY load
 		   	   (ShipSystem::stripForJson), so the new track must cost one empty() on the hot path
@@ -4032,15 +4032,12 @@ class Enhancements{
 	);
 
 	//a placed officer's row (Stage 8), not a refit: kept off the star and the summary count
-	public static function isSystemEnhancementOfficer($enhID){
+	public static function isSystemEnhancementOfficer(string $enhID): bool{
 		return !empty(self::$systemEnhancementRegistry[$enhID]['officer']);
 	}
 
 	/* The registry, for anything that needs to read it (the JSON fixups, the client label map
 	   emitter, the tests). Returned by value - callers must not mutate it. */
-	public static function getSystemEnhancementRegistry(){
-		return self::$systemEnhancementRegistry;
-	}
 
 	/* ⭐ THE one line this feature adds to a ship's Enhancements box, and - below - the one
 	   function that takes it back out again. Both live here so the string exists ONCE: the line is
@@ -4051,7 +4048,7 @@ class Enhancements{
 	   the lobby - so the lobby and the game agree. */
 	const SYS_ENH_SUMMARY_PREFIX = 'System Enhancements (';
 
-	public static function systemEnhancementSummaryLine($count){
+	public static function systemEnhancementSummaryLine(int $count): string{
 		return self::SYS_ENH_SUMMARY_PREFIX . $count . ')';
 	}
 
@@ -4061,7 +4058,7 @@ class Enhancements{
 	   above it stay public, exactly as they always were.
 	   ⚠️ This hides the LABEL, not the fact - §6.3 still applies. Several of the enhanced stat
 	   values must reach the enemy for their own hit-chance and damage previews to be right. */
-	public static function stripSystemEnhancementSummary($tooltip){
+	public static function stripSystemEnhancementSummary(string $tooltip): string{
 		if($tooltip === '' || strpos($tooltip, self::SYS_ENH_SUMMARY_PREFIX) === false) return $tooltip;
 		$kept = array();
 		foreach(explode('<br>', $tooltip) as $line){
@@ -4074,7 +4071,7 @@ class Enhancements{
 
 	/* The server-side label table. enhname NEVER comes from the client tuple's index 1 - it is
 	   interpolated into SQL by the writers and shown in tooltips. */
-	public static function systemEnhancementLabel($enhID){
+	public static function systemEnhancementLabel(string $enhID): string{
 		return isset(self::$systemEnhancementRegistry[$enhID]['label'])
 			? self::$systemEnhancementRegistry[$enhID]['label']
 			: '';
@@ -4083,7 +4080,7 @@ class Enhancements{
 	/* Dispatch one registry slot. call_user_func rather than `self::$fn()`: the latter parses as
 	   a variable static-method call and works, but it reads like a static PROPERTY access and one
 	   day somebody will "fix" it into one. */
-	private static function regCall($enhID, $slot, array $args){
+	private static function regCall(string $enhID, string $slot, array $args): int|bool|null{
 		if(!isset(self::$systemEnhancementRegistry[$enhID][$slot])) return null;
 		return call_user_func_array(array(__CLASS__, self::$systemEnhancementRegistry[$enhID][$slot]), $args);
 	}
@@ -4094,7 +4091,7 @@ class Enhancements{
 	   ⚠️ The DEFAULT IS THE OLD BLANKET RULE, array(1, 2), on purpose: a new entry that says
 	   nothing about age keeps the behaviour this file had before the slot existed, so forgetting
 	   the slot cannot silently hand an Ancient hull a refit it was never meant to have. */
-	public static function systemEnhancementAllowsAge($ship, $enhID){
+	public static function systemEnhancementAllowsAge(BaseShip $ship, string $enhID): bool{
 		if(!is_object($ship)) return false;
 		/* OFFICERS_PLAN.md Stage 38: a refit an officer GRANTS this faction ($factionRules `grants` - the Torvalus' Expert Gambler's free
 		   Hardened Armour) comes with him alone, whatever the hull's age: open where the hull is offered him, closed where it is not. */
@@ -4113,7 +4110,7 @@ class Enhancements{
 	   per-enhancement answer above. A young or middleborn hull short-circuits on the first entry;
 	   a Primordial hull (age 4, which nothing offers anything to) still exits before the
 	   per-system loop, which is the only reason the exit exists. */
-	private static function hullAgeHasAnySystemEnhancement($ship){
+	private static function hullAgeHasAnySystemEnhancement(BaseShip $ship): bool{
 		if(!is_object($ship)) return false;
 		foreach(self::$systemEnhancementRegistry as $enhID => $def){
 			if(self::systemEnhancementAllowsAge($ship, $enhID)) return true;
@@ -4126,7 +4123,7 @@ class Enhancements{
 	   ONE intended divergence: the client exempts orbitalMounted systems so they can take
 	   pre-battle DAMAGE; this gate does not, so they get no enhancement offers (user ruling
 	   2026-10-18). Do not "re-sync" either side. */
-	public static function systemMayBeEnhanced($ship, $system){
+	public static function systemMayBeEnhanced(BaseShip $ship, ?ShipSystem $system): bool{
 		if(!is_object($ship) || !is_object($system)) return false;
 		//D6 - hull age is still the primary gate, but it is now a PER-ENHANCEMENT question
 		//(WALKERS_OF_SIGMA_PLAN.md 3.3). This asks only "is anything at all open to this hull";
@@ -4161,7 +4158,7 @@ class Enhancements{
 	}
 
 	/* Every enhID this system may be OFFERED, or an empty array. Pure - no mutation, no DB. */
-	public static function systemEnhancementsFor($ship, $system){
+	public static function systemEnhancementsFor(BaseShip $ship, ?ShipSystem $system): array{
 		$out = array();
 		if(!self::systemMayBeEnhanced($ship, $system)) return $out;
 		foreach(self::$systemEnhancementRegistry as $enhID => $def){
@@ -4176,7 +4173,7 @@ class Enhancements{
 
 	/* Would this system be OFFERED this one enhancement? systemEnhancementsFor's question for a single id -
 	   Officers::pickPlacedPosts asks it of every bought officer row, so a doctored row buys nothing. */
-	public static function systemEnhancementOffered($ship, $system, $enhID){
+	public static function systemEnhancementOffered(BaseShip $ship, ?ShipSystem $system, ?string $enhID): bool{
 		if(!isset(self::$systemEnhancementRegistry[$enhID])) return false;
 		return in_array($enhID, self::systemEnhancementsFor($ship, $system), true);
 	}
@@ -4188,14 +4185,14 @@ class Enhancements{
 	   would retroactively change what a thruster refit costs and how many levels the cap allows.
 	   Offer generation runs on a freshly-constructed ship (setEnhancementOptions, before any
 	   applier), so "current" IS "blueprint" at every site that calls this. Keep it that way. */
-	public static function systemEnhancementPrice($ship, $system, $enhID, $level){
+	public static function systemEnhancementPrice(?BaseShip $ship, ShipSystem $system, string $enhID, int $level): int{
 		$p = self::regCall($enhID, 'price', array($ship, $system, (int)$level));
 		return $p === null ? 0 : (int)$p;
 	}
 
 	/* THE limit question. 0 means "not purchasable", which systemEnhancementsFor treats as
 	   not-offered (a weapon already at intercept 4 cannot buy SYS_ADT at all). */
-	public static function systemEnhancementLimit($ship, $system, $enhID){
+	public static function systemEnhancementLimit(BaseShip $ship, ?ShipSystem $system, string $enhID): int{
 		$l = self::regCall($enhID, 'limit', array($ship, $system));
 		return $l === null ? 0 : max(0, (int)$l);
 	}
@@ -4220,7 +4217,7 @@ class Enhancements{
 	       when it turns an offer into a purchase.
 	   Nothing else shares this shape; offersFor() in systemEnhancements.js is the only reader, and
 	   it hands the menu an object, not a tuple. ⚠️ MIRROR PAIR - change both. */
-	public static function setSystemEnhancementOptions($ship){
+	public static function setSystemEnhancementOptions(BaseShip $ship): void{
 		$ship->systemEnhancementOffers = array();
 		if(!self::$offerSystemEnhancements) return;
 		if(!is_object($ship) || empty($ship->systems)) return;
@@ -4254,7 +4251,7 @@ class Enhancements{
 	                never wired to the orbital, so the hull being described is not touched.
 	                linkedOrbital stays null: json_encode would otherwise walk into the orbital and
 	                the whole ship. */
-	private static function addSwapPreview($ship, $orbital, $enhID){
+	private static function addSwapPreview(BaseShip $ship, ShipSystem $orbital, string $enhID): void{
 		if(empty(self::$systemEnhancementRegistry[$enhID]['mount'])) return;
 		$old = $orbital->getOrbitalWeapon();
 		if($old === null) return;
@@ -4278,7 +4275,7 @@ class Enhancements{
 	   difference between consecutive levels. Every one of the five is linear in level, so this is
 	   just price(1) - price(0). Deriving it rather than declaring it means a formula and its step
 	   can never disagree. */
-	public static function systemEnhancementPriceStep($ship, $system, $enhID){
+	public static function systemEnhancementPriceStep(BaseShip $ship, ShipSystem $system, string $enhID): int|float{
 		if(self::systemEnhancementLimit($ship, $system, $enhID) < 2) return 0; //single-level refit: no step to take
 		return self::systemEnhancementPrice($ship, $system, $enhID, 1)
 			 - self::systemEnhancementPrice($ship, $system, $enhID, 0);
@@ -4291,7 +4288,7 @@ class Enhancements{
 	   counts) and by changeFiringMode, which re-reads gunsArray[$mode] straight over it.
 	   Price off the largest value the mount can ever present, so a mode switch cannot make a
 	   purchase retroactively cheap (§2.1). */
-	private static function sysEnhGuns($system){
+	private static function sysEnhGuns(ShipSystem $system): int{
 		$guns = isset($system->guns) ? (int)$system->guns : 1;
 		if(!empty($system->gunsArray) && is_array($system->gunsArray)){
 			foreach($system->gunsArray as $g) $guns = max($guns, (int)$g);
@@ -4306,7 +4303,7 @@ class Enhancements{
 	   fireControlArray. The plan's §2.1 says there is none; that was true when it was written and
 	   is not any more, so SYS_ADT carries the SAME mode-switch hazard §2.2 flags for Gunsights and
 	   sysEnhApplyADT bumps both. */
-	private static function sysEnhIntercept($system){
+	private static function sysEnhIntercept(ShipSystem $system): int{
 		$intercept = isset($system->intercept) ? (int)$system->intercept : 0;
 		if(!empty($system->interceptArray) && is_array($system->interceptArray)){
 			foreach($system->interceptArray as $v) $intercept = max($intercept, (int)$v);
@@ -4318,7 +4315,7 @@ class Enhancements{
 	   maxDamage is 0 on many weapons - variable-damage ones carry maxDamageArray and support
 	   weapons genuinely deal none - so take the largest of both before applying the price floor.
 	   ⚠️ On a Pulse mode maxDamage is ONE pulse: a Heavy Pulse Cannon is 15 x 6 pulses = 90, not 15. */
-	private static function sysEnhMaxDamage($system){
+	private static function sysEnhMaxDamage(ShipSystem $system): int|float{
 		$dmg = self::sysEnhVolleyDamage($system, isset($system->maxDamage) ? $system->maxDamage : 0, null);
 		if(!empty($system->maxDamageArray) && is_array($system->maxDamageArray)){
 			foreach($system->maxDamageArray as $mode => $d) $dmg = max($dmg, self::sysEnhVolleyDamage($system, $d, $mode));
@@ -4331,7 +4328,7 @@ class Enhancements{
 	   16x9 / 12x12), so every mode is 144, not 24x12. $mode null = the mount's current fields.
 	   changeFiringMode copies damageTypeArray / maxpulsesArray over the live fields only where an
 	   entry exists, so a missing entry falls back to the live field the same way. */
-	private static function sysEnhVolleyDamage($system, $damage, $mode){
+	private static function sysEnhVolleyDamage(ShipSystem $system, int|float|null $damage, ?int $mode): int|float{
 		$type = ($mode !== null && isset($system->damageTypeArray[$mode]))
 			? $system->damageTypeArray[$mode]
 			: (isset($system->damageType) ? $system->damageType : '');
@@ -4345,7 +4342,7 @@ class Enhancements{
 	/* Arcs a shield covers, in 60-degree steps.
 	   ⚠️ arcWidth 0 means a FULL CIRCLE, not "no arc". Getting this wrong makes an omni-shield
 	   free - it is the single easiest mistake in this file to make and the hardest to notice. */
-	private static function sysEnhArcCount($system){
+	private static function sysEnhArcCount(ShipSystem $system): int{
 		$start = isset($system->startArc) ? (int)$system->startArc : 0;
 		$end   = isset($system->endArc)   ? (int)$system->endArc   : 0;
 		$width = (($end - $start) % 360 + 360) % 360;
@@ -4355,12 +4352,12 @@ class Enhancements{
 
 	/* ------------------------------------------------------------------ SYS_ADT */
 
-	private static function sysEnhEligibleADT($ship, $system){
+	private static function sysEnhEligibleADT(BaseShip $ship, ShipSystem $system): bool{
 		return ($system instanceof Weapon) && self::sysEnhIntercept($system) > 0;
 	}
 
 	/* The resulting rating caps at 4. A weapon already at 4 gets limit 0, i.e. is not offered. */
-	private static function sysEnhLimitADT($ship, $system){
+	private static function sysEnhLimitADT(BaseShip $ship, ShipSystem $system): int{
 		return max(0, 4 - self::sysEnhIntercept($system));
 	}
 
@@ -4371,11 +4368,11 @@ class Enhancements{
 	   i.e. the current rating IS the tier index. Twin Array (intercept 2, guns 2):
 	       level 0 -> 8*2*2 = 32,  level 1 -> 8*2*3 = 48,  limit 4-2 = 2.   (§2.1 worked example)
 	   A single-gun weapon starting at 1 reproduces the requested 8 / 16 / 24. */
-	private static function sysEnhPriceADT($ship, $system, $level){
+	private static function sysEnhPriceADT(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return 8 * self::sysEnhGuns($system) * (self::sysEnhIntercept($system) + (int)$level);
 	}
 
-	private static function sysEnhApplyADT($ship, $system, $count){
+	private static function sysEnhApplyADT(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->intercept = (int)$system->intercept + (int)$count;
 		/* Mirror across firing modes, or the refit EVAPORATES on the first mode switch -
 		   changeFiringMode re-reads interceptArray[$mode] straight over ->intercept.
@@ -4413,7 +4410,7 @@ class Enhancements{
 		'NexusChaffLauncher',
 	);
 
-	private static function sysEnhEligibleGSGT($ship, $system){
+	private static function sysEnhEligibleGSGT(BaseShip $ship, ShipSystem $system): bool{
 		if(!($system instanceof Weapon)) return false;
 		/* ⭐ A JUMP ENGINE IS NOT A GUN, and since JUMP_POINTS_PLAN.md Stage 1 made JumpEngine a
 		   Weapon subclass it passes the instanceof gate above with fireControl [0,0,0] - so every
@@ -4435,11 +4432,11 @@ class Enhancements{
 	}
 
 	/* max(4, ceil(maxDamage * 0.25)) per gun, where a Pulse weapon's maxDamage is the full volley. */
-	private static function sysEnhPriceGSGT($ship, $system, $level){
+	private static function sysEnhPriceGSGT(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return (int)max(4, ceil(self::sysEnhMaxDamage($system) * 0.25)) * self::sysEnhGuns($system);
 	}
 
-	private static function sysEnhApplyGSGT($ship, $system, $count){
+	private static function sysEnhApplyGSGT(BaseShip $ship, ShipSystem $system, int $count): void{
 		//never a mode whose fire control is fixed (Weapon::hasFixedFireControl: the Antimatter Shredder's Shredder mode keeps its 0/0/0)
 		if(!self::sysEnhFixedFireControl($system, $system->firingMode)) self::sysEnhBumpFireControl($system->fireControl, $count);
 		/* ⚠️ THE single most important trap in this feature (§2.2). Weapon::changeFiringMode
@@ -4459,7 +4456,7 @@ class Enhancements{
 	}
 
 	//a stored row is applied without re-checking eligibility (setSystemEnhancements), so a non-weapon is possible here
-	private static function sysEnhFixedFireControl($system, $mode){
+	private static function sysEnhFixedFireControl(ShipSystem $system, int|string|null $mode): bool{
 		return ($system instanceof Weapon) && $system->hasFixedFireControl($mode);
 	}
 
@@ -4467,7 +4464,7 @@ class Enhancements{
 	   ⚠️ null means "cannot target this size class" and MUST stay null: `null + 1` is 1 in PHP,
 	   which would silently give a Piercing missile (fireControl [null,3,3]) a fighter-targeting
 	   capability it does not have. Guard with !== null, never with truthiness. */
-	private static function sysEnhBumpFireControl(&$fireControl, $count){
+	private static function sysEnhBumpFireControl(&$fireControl, int $count): void{
 		if(!is_array($fireControl)) return;
 		foreach($fireControl as $i => $fc){
 			if($fc === null) continue;
@@ -4480,18 +4477,18 @@ class Enhancements{
 	/* What the ship-level GUNSIGHT charged per repeater, and so what one costs here. */
 	const REPEATER_GUNSIGHT_PRICE = 12;
 
-	private static function sysEnhEligibleRGSGT($ship, $system){
+	private static function sysEnhEligibleRGSGT(BaseShip $ship, ShipSystem $system): bool{
 		return ($system instanceof ParticleRepeater);
 	}
 
-	private static function sysEnhPriceRGSGT($ship, $system, $level){
+	private static function sysEnhPriceRGSGT(BaseShip $ship, ShipSystem $system, int $level): int{
 		return self::REPEATER_GUNSIGHT_PRICE;
 	}
 
 	/* The ship-level rule, per repeater: one that has taken even a point of damage has lost its
 	   gunsights. Damage is there to read - setSystemEnhancements runs from BaseShip::onConstructed,
 	   after DBManager::getTacShips has loaded tac_damage (pre-battle damage included). */
-	private static function sysEnhApplyRGSGT($ship, $system, $count){
+	private static function sysEnhApplyRGSGT($ship, $system, $count): void{
 		if(!($system instanceof ParticleRepeater)) return;
 		if($system->getRemainingHealth() < $system->maxhealth) return;
 		$system->specialHitChanceCalculation = true;
@@ -4502,7 +4499,7 @@ class Enhancements{
 	   per Particle Repeater, each claimed at the 12 it cost inside the old whole-ship price, so
 	   Manager::loadSavedFleet moves exactly those points from the ship-level bucket to the system
 	   one and the fleet costs what it did. Purchase tuples, for sanitiseSystemEnhancements. */
-	public static function legacyRepeaterGunsightRows($ship){
+	public static function legacyRepeaterGunsightRows($ship): array{
 		$rows = array();
 		if(!is_object($ship) || empty($ship->systems)) return $rows;
 		foreach($ship->systems as $system){
@@ -4519,38 +4516,38 @@ class Enhancements{
 	   DefensiveSystem`, so it is not a Shield subclass and this instanceof already skips it.
 	   No special case needed - but there IS a test asserting it, so a future reparenting cannot
 	   quietly make it eligible. */
-	private static function sysEnhEligibleHSHLD($ship, $system){
+	private static function sysEnhEligibleHSHLD(BaseShip $ship, ShipSystem $system): bool{
 		return ($system instanceof EMShield) || ($system instanceof GraviticShield);
 	}
 
-	private static function sysEnhPriceHSHLD($ship, $system, $level){
+	private static function sysEnhPriceHSHLD(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return 10 * (int)$system->output * self::sysEnhArcCount($system);
 	}
 
 	/* ------------------------------------------------------------------ SYS_HARM */
 
-	private static function sysEnhEligibleHARM($ship, $system){
+	private static function sysEnhEligibleHARM(BaseShip $ship, ShipSystem $system): bool{
 		return isset($system->armour) && (int)$system->armour > 0;
 	}
 
-	private static function sysEnhPriceHARM($ship, $system, $level){
+	private static function sysEnhPriceHARM(BaseShip $ship, ShipSystem $system, int $level): int{
 		return (int)ceil((int)$system->maxhealth * max(2, (int)$system->armour) / 2);
 	}
 
 	/* ShipSystem::getArmourBase returns $this->armour verbatim, so a += 1 works generically for
 	   every system including Structure blocks (IPSH_ESSAN already does exactly this). */
-	private static function sysEnhApplyHARM($ship, $system, $count){
+	private static function sysEnhApplyHARM(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->armour = (int)$system->armour + (int)$count;
 	}
 
 	/* ------------------------------------------------------------------ SYS_THR */
 
-	private static function sysEnhEligibleTHR($ship, $system){
+	private static function sysEnhEligibleTHR(BaseShip $ship, ShipSystem $system): bool{
 		return ($system instanceof Thruster);
 	}
 
 	/* "Up to double the rating". */
-	private static function sysEnhLimitTHR($ship, $system){
+	private static function sysEnhLimitTHR(BaseShip $ship, ShipSystem $system): int{
 		return max(0, (int)$system->output);
 	}
 
@@ -4559,7 +4556,7 @@ class Enhancements{
 	   ⚠️ ELITE_CREW adds its count to EVERY thruster's output, server-side here and client-side in
 	   lobbyEnhancements.js. D10 pins this price and sysEnhLimitTHR to the BLUEPRINT, so the two are
 	   independent by design - do not "fix" one to follow the other. */
-	private static function sysEnhPriceTHR($ship, $system, $level){
+	private static function sysEnhPriceTHR(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		$directionTotal = 0;
 		foreach($ship->systems as $other){
 			if(!($other instanceof Thruster)) continue;
@@ -4577,7 +4574,7 @@ class Enhancements{
 	   one array to one price. Written as an explicit instanceof rather than a get_class() equality
 	   so that a future LightningArray subclass that is NOT a Medium still gets the full-array
 	   offer, which is the behaviour the rules describe ("a lightning array"). */
-	private static function sysEnhEligibleWBLA($ship, $system){
+	private static function sysEnhEligibleWBLA(BaseShip $ship, ShipSystem $system): bool{
 		if($ship instanceof FighterFlight) return false;   //"may not be used on fighters" - the caller
 		                                                   //already refuses flights; said out loud because
 		                                                   //it is a RULE here, not an implementation detail
@@ -4585,7 +4582,7 @@ class Enhancements{
 		return !($system instanceof MediumLightningArray);
 	}
 
-	private static function sysEnhEligibleWBMLA($ship, $system){
+	private static function sysEnhEligibleWBMLA(BaseShip $ship, ShipSystem $system): bool{
 		if($ship instanceof FighterFlight) return false;
 		return ($system instanceof MediumLightningArray);
 	}
@@ -4594,11 +4591,11 @@ class Enhancements{
 	   Not derived from the mount's damage or gun count, unlike the other five refits: the rules
 	   quote a number and this is it. $level is unused because the limit is 1 (priceStep is then 0
 	   by construction - systemEnhancementPriceStep short-circuits below a limit of 2). */
-	private static function sysEnhPriceWBLA($ship, $system, $level){
+	private static function sysEnhPriceWBLA(BaseShip $ship, ShipSystem $system, int $level): int{
 		return 300;
 	}
 
-	private static function sysEnhPriceWBMLA($ship, $system, $level){
+	private static function sysEnhPriceWBMLA(BaseShip $ship, ShipSystem $system, int $level): int{
 		return 200;
 	}
 
@@ -4610,7 +4607,7 @@ class Enhancements{
 	   field belongs to the class that resolves it, and the applier should not need to know its name.
 	   ⚠️ MIRROR PAIR with the SYS_WBLA / SYS_WBMLA case in systemEnhancements.apply() (JS), which
 	   does the same thing for the lobby preview - where there is no server round trip. */
-	private static function sysEnhApplyWIDEBEAM($ship, $system, $count){
+	private static function sysEnhApplyWIDEBEAM($ship, $system, $count): void{
 		if(!method_exists($system, 'enableWideBeam')) return;   //stale purchase on a re-statted hull
 		$system->enableWideBeam();
 	}
@@ -4623,30 +4620,30 @@ class Enhancements{
 	     two generators   a standard orbital only - a Light orbital takes exactly one (A7)
 	     ELINT module     a standard orbital whose mount is a Gravitic Augmenter (E8)
 	   ⚠️ get_class, not instanceof, for "standard": Light and Heavy both EXTEND KirishiacOrbital. */
-	private static function sysEnhEligibleAGS($ship, $system){
+	private static function sysEnhEligibleAGS(BaseShip $ship, ShipSystem $system): bool{
 		if(!($system instanceof KirishiacOrbital) || ($system instanceof KirishiacHeavyOrbital)) return false;
 		return $system->getOrbitalWeapon() !== null;
 	}
 
-	private static function sysEnhEligibleAGS2($ship, $system){
+	private static function sysEnhEligibleAGS2(BaseShip $ship, ShipSystem $system): bool{
 		return self::sysEnhEligibleAGS($ship, $system) && get_class($system) === 'KirishiacOrbital';
 	}
 
-	private static function sysEnhEligibleELINT($ship, $system){
+	private static function sysEnhEligibleELINT(BaseShip $ship, ShipSystem $system): bool{
 		return self::sysEnhEligibleAGS2($ship, $system) && ($system->getOrbitalWeapon() instanceof GraviticAugmenter);
 	}
 
 	//the shield RATING is the count: Primordial hulls to 3, Ancient to 5 (A8)
-	private static function sysEnhLimitAGS($ship, $system){
+	private static function sysEnhLimitAGS(BaseShip $ship, ShipSystem $system): int{
 		return ((int)$ship->factionAge >= 4) ? 3 : 5;
 	}
 
 	//"150 points per generator x shield rating" (A6) - each generator is its own row, SYS_AGS2 included
-	private static function sysEnhPriceAGS($ship, $system, $level){
+	private static function sysEnhPriceAGS(BaseShip $ship, ShipSystem $system, int $level): int{
 		return 150;
 	}
 
-	private static function sysEnhPriceELINT($ship, $system, $level){
+	private static function sysEnhPriceELINT(BaseShip $ship, ShipSystem $system, int $level): int{
 		return 700;
 	}
 
@@ -4654,7 +4651,7 @@ class Enhancements{
 	   ELINT module refuses an orbital whose weapon has already been swapped; a generator row on one
 	   only ever adds the SECOND generator. A row of a lower rank can reach here only from a stale
 	   list, and the higher rank has already won (mountSystemEnhancementSystems). */
-	private static function sysEnhOrbitalMountIsOriginal($orbital){
+	private static function sysEnhOrbitalMountIsOriginal($orbital): bool{
 		$old = $orbital->getOrbitalWeapon();
 		if($old === null) return false;
 		return !($old instanceof KirishiacAdvGravShield) && !($old instanceof KirishiacElintModule);
@@ -4665,7 +4662,7 @@ class Enhancements{
 	   the weapon's place; the second is APPENDED (D5) - the next free id, rebuilt identically on every
 	   load because the rows are mounted in ascending orbital id. Never a third, never on a Light
 	   orbital (A7 - eligibility already keeps SYS_AGS2 off one). */
-	private static function sysEnhMountAGS($ship, $orbital, $count){
+	private static function sysEnhMountAGS($ship, $orbital, $count): bool{
 		$rating = max(1, (int)$count);
 		if(self::sysEnhOrbitalMountIsOriginal($orbital)){
 			$old = $orbital->getOrbitalWeapon();
@@ -4683,7 +4680,7 @@ class Enhancements{
 		return true;
 	}
 
-	private static function sysEnhMountELINT($ship, $orbital, $count){
+	private static function sysEnhMountELINT($ship, $orbital, $count): bool{
 		if(!self::sysEnhOrbitalMountIsOriginal($orbital)) return false;
 		$old = $orbital->getOrbitalWeapon();
 		if(!($old instanceof GraviticAugmenter)) return false;
@@ -4698,7 +4695,7 @@ class Enhancements{
 	   Scanner and kept even after the module dies (R14). Only when the module was really mounted:
 	   a POST-side ship is never swapped (D7) and so never pays it either - it carries no EW anyone
 	   reads. ⚠️ MIRROR PAIR with systemEnhancements.apply (JS), the lobby preview. */
-	private static function sysEnhApplyELINT($ship, $orbital, $count){
+	private static function sysEnhApplyELINT($ship, $orbital, $count): void{
 		if(!($orbital instanceof KirishiacOrbital)) return;
 		if(!($orbital->getOrbitalWeapon() instanceof KirishiacElintModule)) return;
 		$scanner = self::strongestSystem($ship, 'Scanner', 'output');
@@ -4715,7 +4712,7 @@ class Enhancements{
 	   in enhID order - SYS_AGS in place, SYS_AGS2 appended.
 	   Once per object (BaseShip::claimSystemEnhancementMount), like Extra Tendrils' enhancementSystemsAdded.
 	   Every ship without a mounting refit leaves on the first line. */
-	public static function mountSystemEnhancementSystems($ship){
+	public static function mountSystemEnhancementSystems(BaseShip $ship): void{
 		if(empty($ship->systemEnhancements)) return;
 		if(!$ship->claimSystemEnhancementMount()) return;
 
@@ -4743,19 +4740,19 @@ class Enhancements{
 		}
 	}
 
-	private static function systemEnhancementGroupRank($enhID){
+	private static function systemEnhancementGroupRank($enhID): int{
 		return isset(self::$systemEnhancementRegistry[$enhID]['groupRank'])
 			? (int)self::$systemEnhancementRegistry[$enhID]['groupRank'] : 0;
 	}
 
-	private static function systemEnhancementGroup($enhID){
+	private static function systemEnhancementGroup($enhID): string{
 		return isset(self::$systemEnhancementRegistry[$enhID]['group'])
 			? (string)self::$systemEnhancementRegistry[$enhID]['group'] : '';
 	}
 
 	/* ------------------------------------------------------------------ shared appliers */
 
-	private static function sysEnhLimitOne($ship, $system){
+	private static function sysEnhLimitOne(BaseShip $ship, ShipSystem $system): int{
 		return 1;
 	}
 
@@ -4764,65 +4761,65 @@ class Enhancements{
 	/* "Any weapon Gunsights may be bought for" (user ruling 2026-10-16) - so a gun that rolls to hit, never a
 	   utility mount or a jump drive - and then Officers::mayHost: D9's unit test, his faction rules, and the
 	   Matter expert's Matter mode. */
-	private static function sysEnhEligibleOfficerGUN($ship, $system){
+	private static function sysEnhEligibleOfficerGUN(BaseShip $ship, ShipSystem $system): bool{
 		return self::sysEnhEligibleGSGT($ship, $system) && Officers::mayHost($ship, $system, 'OFF_GUN');
 	}
 
-	private static function sysEnhEligibleOfficerMWEW($ship, $system){
+	private static function sysEnhEligibleOfficerMWEW(BaseShip $ship, ShipSystem $system): bool{
 		return self::sysEnhEligibleGSGT($ship, $system) && Officers::mayHost($ship, $system, 'OFF_MWEW');
 	}
 
 	//an officer's price is a share of the HULL (Officers::rowPrice), whichever weapon he sits in
-	private static function sysEnhPriceOfficerGUN($ship, $system, $level){
+	private static function sysEnhPriceOfficerGUN(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_GUN');
 	}
 
-	private static function sysEnhPriceOfficerMWEW($ship, $system, $level){
+	private static function sysEnhPriceOfficerMWEW(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_MWEW');
 	}
 
 	//Stage 15: no Gunsights test in front - his posts are not weapons (Officers::mayHost, `nonWeapon`)
-	private static function sysEnhEligibleOfficerRELIP($ship, $system){
+	private static function sysEnhEligibleOfficerRELIP(BaseShip $ship, ShipSystem $system): bool{
 		return Officers::mayHost($ship, $system, 'OFF_RELIP');
 	}
 
-	private static function sysEnhPriceOfficerRELIP($ship, $system, $level){
+	private static function sysEnhPriceOfficerRELIP(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_RELIP');
 	}
 
 	//Stage 19: a Structure block (Officers::mayHost, `nonWeapon`; his `hosts` says which blocks)
-	private static function sysEnhEligibleOfficerTARG($ship, $system){
+	private static function sysEnhEligibleOfficerTARG(BaseShip $ship, ShipSystem $system): bool{
 		return Officers::mayHost($ship, $system, 'OFF_TARG');
 	}
 
-	private static function sysEnhPriceOfficerTARG($ship, $system, $level){
+	private static function sysEnhPriceOfficerTARG(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TARG');
 	}
 
-	private static function sysEnhEligibleOfficerTARG2($ship, $system){
+	private static function sysEnhEligibleOfficerTARG2(BaseShip $ship, ShipSystem $system): bool{
 		return Officers::mayHost($ship, $system, 'OFF_TARG2');
 	}
 
-	private static function sysEnhPriceOfficerTARG2($ship, $system, $level){
+	private static function sysEnhPriceOfficerTARG2(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TARG2');
 	}
 
 	//Stage 22: any turret-mounted weapon (Officers::mayHost; his `hosts` says which) - no Gunsights test, "one turret-mounted weapon"
-	private static function sysEnhEligibleOfficerTURR($ship, $system){
+	private static function sysEnhEligibleOfficerTURR(BaseShip $ship, ShipSystem $system): bool{
 		return Officers::mayHost($ship, $system, 'OFF_TURR');
 	}
 
-	private static function sysEnhPriceOfficerTURR($ship, $system, $level){
+	private static function sysEnhPriceOfficerTURR(BaseShip $ship, ShipSystem $system, int $level): int|float{
 		return Officers::rowPrice($ship, 'OFF_TURR');
 	}
 
 	//Stage 33: any system or Structure block that can be hit but his C&C (Officers::mayHost; his `hosts` says which) - no Gunsights test
-	private static function sysEnhEligibleOfficerEVANP($ship, $system){
+	private static function sysEnhEligibleOfficerEVANP(BaseShip $ship, ShipSystem $system): bool{
 		return Officers::mayHost($ship, $system, 'OFF_EVANP');
 	}
 
 	//an offer's price is 0 (no hull knows its fleet): the lobby prices him, and sanitiseSystemEnhancements keeps the row's own price
-	private static function sysEnhPriceOfficerEVANP($ship, $system, $level){
+	private static function sysEnhPriceOfficerEVANP(BaseShip $ship, ShipSystem $system, int $level): int{
 		return 0;
 	}
 
@@ -4832,7 +4829,7 @@ class Enhancements{
 	   BaseShip::onConstructed BEFORE the per-system onConstructed loop. If it ran later the shield
 	   would absorb the bonus damage but not confer the bonus to-hit penalty - a half-working
 	   shield, which is worse than a broken one because nobody notices. */
-	private static function sysEnhApplyOutput($ship, $system, $count){
+	private static function sysEnhApplyOutput(BaseShip $ship, ShipSystem $system, int $count): void{
 		$system->output = (int)$system->output + (int)$count;
 	}
 
@@ -4845,7 +4842,7 @@ class Enhancements{
 	   idempotent from a remembered blueprint value, because the player buys and un-buys from an
 	   open menu (§5.1).
 	   ⚠️ MIRROR PAIR with systemEnhancements.apply() in systemEnhancements.js - change both. */
-	public static function setSystemEnhancements($ship){
+	public static function setSystemEnhancements(BaseShip $ship): void{
 		if(empty($ship->systemEnhancements)) return;
 
 		/* ONE summary line in the ship's Enhancements box, last, after the ship-level ones
@@ -4909,7 +4906,7 @@ class Enhancements{
 	   tooltip.
 	   Called from the existing addSystemEnhancementsForJSON, which runs for EVERY system of EVERY
 	   ship on EVERY load - hence the early exit before anything else happens (D3). */
-	public static function addSystemEnhancementsOwnForJSON($ship, $system, $strippedSystem){
+	public static function addSystemEnhancementsOwnForJSON(?BaseShip $ship, ShipSystem $system, stdClass $strippedSystem): stdClass{
 		if(empty($ship->systemEnhancements)) return $strippedSystem;
 
 		$systemid = (int)$system->id;
@@ -4948,7 +4945,7 @@ class Enhancements{
 	     'total'   => the authoritative point total for pointCostSysEnh,
 	     'notices' => human-readable strings, one per row that was dropped / clamped / re-priced
 	   ). */
-	public static function sanitiseSystemEnhancements($ship, $raw, $cleanPreBattle = null){
+	public static function sanitiseSystemEnhancements(BaseShip $ship, array $raw, ?array $cleanPreBattle = null): array{
 		$out = array('rows' => array(), 'total' => 0, 'notices' => array());
 		if(!is_array($raw) || !is_object($ship)) return $out;
 
@@ -5030,7 +5027,7 @@ class Enhancements{
 	   row that was going to be dropped anyway cannot crowd out a valid one. The lobby refuses the same
 	   purchases as they are made (systemEnhancements.set); this is the guarantee for a doctored or stale list.
 	   Refits pass straight through, in their original order. */
-	private static function sanitisePlacedOfficers($ship, $out){
+	private static function sanitisePlacedOfficers(BaseShip $ship, array $out): array{
 		$pairs = array();
 		foreach($out['rows'] as $i => $row){
 			if(self::isSystemEnhancementOfficer($row[0])) $pairs[$i] = array($row[0], (int)$row[6]);
@@ -5061,7 +5058,7 @@ class Enhancements{
 	   ELINT module on a beam orbital) cannot knock out a valid one. The lobby zeroes the rest as the
 	   player buys; this is the guarantee for a doctored or stale list. Refits without a group pass
 	   straight through, in their original order. */
-	private static function sanitiseSystemEnhancementGroups($out){
+	private static function sanitiseSystemEnhancementGroups(array $out): array{
 		$winner = array();
 		foreach($out['rows'] as $i => $row){
 			$group = self::systemEnhancementGroup($row[0]);
@@ -5090,7 +5087,7 @@ class Enhancements{
 	}
 
 	/* Points for buying $count levels: the sum of the per-level prices, NOT count x price. */
-	public static function systemEnhancementTotalPrice($ship, $system, $enhID, $count){
+	public static function systemEnhancementTotalPrice(BaseShip $ship, ShipSystem $system, string $enhID, int $count): int{
 		$total = 0;
 		for($i = 0; $i < (int)$count; $i++){
 			$total += self::systemEnhancementPrice($ship, $system, $enhID, $i);
@@ -5108,7 +5105,7 @@ class Enhancements{
 	   have been through it ([[arch_post_side_ship_reconstruction]]). ->location and
 	   getStructureLocation() are set in the constructor and are always there.
 	   Public for Officers::placePoliticalPicks (OFFICERS_PLAN.md Stage 25), which places armour only where a refit could go. */
-	public static function sysEnhDestroyedSystemIds($ship, $cleanPreBattle){
+	public static function sysEnhDestroyedSystemIds(BaseShip $ship, ?array $cleanPreBattle): array{
 		$destroyed = array();
 		if(empty($cleanPreBattle['sys']) || !is_array($cleanPreBattle['sys'])) return $destroyed;
 

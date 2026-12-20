@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class WorthusNew extends SmallStarBaseFourSections{
 	/*two-section weapons are simply moved to PRIMARY. Hit chart modified to make PRIMARY weapons hittable from outer chart. */
-	function __construct($id, $userid, $name,  $slot){
+	function __construct(int $id, int $userid, string $name,  int $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
 		$this->pointCost = 2000;

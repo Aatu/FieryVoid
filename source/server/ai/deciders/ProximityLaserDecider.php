@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the PROXIMITY LASER (Kor-Lyan, Hyach), in Initial Orders (W7 - TACTICAL_AI_PLAN.md 10.10, "W7 as built").
  *
@@ -29,7 +29,7 @@ class ProximityLaserDecider
 
     /* The plan: a list of array('unit', 'weapon', 'target', 'hex' (the Targeter's), 'targeter' (AIView::laserHex's answer), 'shot'
        (AIView::laserShot's at the guessed end), 'score'). $view: Initial Orders. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('lasers' => 0, 'targets' => 0);
         if (!$view->ballistics) return array();
@@ -90,7 +90,7 @@ class ProximityLaserDecider
     /* The hex the laser should fire at $target from, guessed to end at $at: the legal hex within PROXIMITY_HEX_RINGS of it whose shot
        is worth most there, the nearest to $at among equals, then the first in ring order. array('hex', 'targeter', 'shot'), or null
        when no hex near it gives a shot at all. */
-    public static function bestHex(AIView $view, $unit, Weapon $laser, $target, OffsetCoordinate $at)
+    public static function bestHex(AIView $view, BaseShip $unit, Weapon $laser, BaseShip $target, OffsetCoordinate $at): ?array
     {
         $best = null;
         foreach (self::rings($at, AIConfig::PROXIMITY_HEX_RINGS) as $hex) {
@@ -105,7 +105,7 @@ class ProximityLaserDecider
     }
 
     //Every hex within $radius of $centre, ring by ring - the centre first, then each ring in its walk.
-    private static function rings(OffsetCoordinate $centre, $radius)
+    private static function rings(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array($centre->q . ',' . $centre->r => $centre);
         $frontier = array($centre);
@@ -129,7 +129,7 @@ class ProximityLaserDecider
        make them: the Targeter (ballistic, no unit, the hex in x / y, the note 'split' - doMultipleHexFireOrders), then the laser shot at
        the ship (one shot, damage class 'Laser', the note 'Split' - doMultipleFireOrders). The server reads the first as the hex to fire
        from (ProximityLaserNew::calculateHitBase: "First fire order is always hex target"). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

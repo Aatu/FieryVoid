@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class HkShiningStar extends FighterFlight{
     /*Orieni Hunter-Killer - remotely controlled suicide fighter*/
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 45*6;
@@ -29,7 +29,7 @@ class HkShiningStar extends FighterFlight{
         HkControlNodeOrieni::addHKFlight($this);
     }
     
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;
@@ -52,7 +52,7 @@ class HkShiningStar extends FighterFlight{
     }//endof function populate
     
     
-    public function getInitiativebonus($gamedata){
+    public function getInitiativebonus(?TacGamedata $gamedata): int|float{
         $iniBonus = parent::getInitiativebonus($gamedata);
 	    $iniBonus += HkControlNodeOrieni::getIniMod($this->userid,$gamedata, $this); //Applies -50 on Turn 1 if deployed outside hangar.
         return $iniBonus;
@@ -62,7 +62,7 @@ class HkShiningStar extends FighterFlight{
      * and rams it ('seek'). Jinks at its default level (2, fixed — no per-flight settings
      * UI); jinking costs thrust (1/level). AutomatedMovement falls back to drift if no
      * enemy is in play. */
-    public function getAutomatedMovementIntent($gamedata){
+    public function getAutomatedMovementIntent(?TacGamedata $gamedata): array{
         return array('type' => 'seek', 'jink' => 2);
     }
 

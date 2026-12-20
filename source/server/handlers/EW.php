@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 	class EW{
 
 		/* ORDER_VALIDATION_PLAN.md Stage 3 switch. true (the default, D4) = an illegal Initial Orders EW allocation
@@ -20,7 +20,7 @@
 		   model (ewUnmodelled) is allowed and logged. Otherwise every problem is logged; when enforcing, the first one
 		   refuses the submission (D1): a plain Exception rolls back Manager::submitForPlayer's transaction, and
 		   Debug::clientMessage hands its text to the player as it stands. */
-		public static function validateEW($ship, $gamedata){
+		public static function validateEW(BaseShip $ship, TacGamedata $gamedata): bool{
 			if ($ship instanceof FighterFlight) return true;
 
 			$real = $gamedata->getShipById((int)$ship->id);
@@ -48,7 +48,7 @@
 		/* Why the EW rules below cannot judge this unit, or null when they can.
 		   - Kirishiac ELINT Sensor Modules: a second EW pool beside the scanner (ew.getEwLeftFor).
 		   - a Jealous ELINT array (Triad): an ELINT only on a turn it is designated, which this same submission may do. */
-		public static function ewUnmodelled($real, $turn){
+		public static function ewUnmodelled(BaseShip $real, int $turn): ?string{
 			if (!empty($real->getElintModules())) return 'Kirishiac ELINT modules';
 			foreach ($real->systems as $system) {
 				if (method_exists($system, 'isJealousElint') && $system->isJealousElint()) return 'Jealous ELINT';
@@ -65,7 +65,7 @@
 		   - at most one row per type and target (the page raises the row it has - getEntryByTargetAndType).
 		   An EW Detector's held-back points need nothing here: holding back stays within the budget, and the late rows
 		   are written by submitLateEw under its own budget. */
-		public static function ewProblems($real, array $entries, $turn){
+		public static function ewProblems(BaseShip $real, array $entries, int $turn): array{
 			$problems = array();
 			$sum = 0;
 			$seen = array();
@@ -97,7 +97,7 @@
 			return $problems;
 		}
 		
-		public static function getScannerOutput($ship, $turn){
+		public static function getScannerOutput(BaseShip $ship, int|float|null $turn): int|float{
 		
             if ($ship->isDisabled())
                 return 0;
@@ -152,7 +152,7 @@
 
 		/* THE POOL, or 0 for every flight in the game but MapmakerProbes - and 0 for every SHIP, which
 		   is deliberate: a ship's pool is its scanner output and is asked for elsewhere. */
-		public static function getFlightEwCapacity($ship){
+		public static function getFlightEwCapacity(BaseShip $ship): int{
 			if (!($ship instanceof FighterFlight)) return 0;
 
 			return max(0, (int)$ship->ewCapacity);
@@ -162,7 +162,7 @@
 		   REMAINDER rather than an allocation (which is what makes convertUnusedToDEW idempotent).
 		   ⚠️ "Detect Mines" rows are NOT counted. They come out of the flight's Offensive Bonus, which
 		   is the other pool - see FighterFlight::$ewCapacity. */
-		public static function getFlightEwLeft($ship, $turn){
+		public static function getFlightEwLeft(BaseShip $ship, int|float|null $turn): int{
 			$capacity = self::getFlightEwCapacity($ship);
 			if ($capacity <= 0) return 0;
 
@@ -216,7 +216,7 @@
 		   Runs beside clampFlightEw for the same reason that one exists: EW::validateEW() returns
 		   true unconditionally, so a submission is otherwise trusted wholesale. The client refuses
 		   the allocation and hides the buttons; this is what makes it a rule. */
-		public static function stripDockingRiderEw($ship, $gamedata, $turn){
+		public static function stripDockingRiderEw(BaseShip $ship, TacGamedata $gamedata, int|float|null $turn): void{
 			if (!$gamedata) return;
 
 			$riders = self::collectDockingRiderIds($gamedata);
@@ -239,7 +239,7 @@
 		/* Every unit currently riding a Docking Bay, as a SET of ids. Collected once per submitting
 		 * ship rather than asked per EW row, and empty in every game that has no Docking Bay in it -
 		 * the isDockingBay test rejects the whole fleet before anything else happens. */
-		private static function collectDockingRiderIds($gamedata){
+		private static function collectDockingRiderIds(TacGamedata $gamedata): array{
 			$ids = array();
 			foreach ($gamedata->ships as $carrier){
 				if (!is_array($carrier->systems)) continue;
@@ -254,7 +254,7 @@
 			return $ids;
 		}
 
-		public static function clampFlightEw($ship, $turn){
+		public static function clampFlightEw(BaseShip $ship, int|float|null $turn): void{
 			if (!($ship instanceof FighterFlight)) return;
 
 			$remaining = self::getFlightEwCapacity($ship);
@@ -278,7 +278,7 @@
     /* $ballistic (Stage 20 of OFFICERS_PLAN.md): the blanket against a ballistic weapon, which an Expert ELINT Officer's ELINT
        divides by 3, not 4 (Officers::ballisticBlanket) - Weapon::calculateHitBase passes its own flag; anything else asks for the
        ordinary blanket. ⚠️ MIRROR PAIR with ew.getSupportedBDEW (JS). */
-    public static function getBlanketDEW($gamedata, $target, $ballistic = false)
+    public static function getBlanketDEW(TacGamedata $gamedata, BaseShip $target, bool $ballistic = false): int|float
         {
             $FDEW = 0;
             $officers = $ballistic && TacGamedata::$officersPresent;
@@ -305,7 +305,7 @@
             return $FDEW;
         }
         
-        public static function getSupportedOEW($gamedata, $ship, $target)
+        public static function getSupportedOEW(TacGamedata $gamedata, BaseShip $ship, BaseShip $target): int|float
         {
 			$jammerValue = $target->getSpecialAbilityValue("Jammer", array("shooter" => $ship, "target" => $target));
 			if ($jammerValue>0) {
@@ -378,7 +378,7 @@
             }
         }
 
-        public static function getSupportedDEW($gamedata, $ship)
+        public static function getSupportedDEW(TacGamedata $gamedata, BaseShip $ship): int|float
         {
             $amount = 0;
             foreach ($gamedata->ships as $elint)
@@ -412,7 +412,7 @@
         }
 
       
-        public static function getDistruptionEW($gamedata, $ship)
+        public static function getDistruptionEW(?TacGamedata $gamedata, BaseShip $ship): int|float
         {
             $num = $ship->getOEWTargetNum($gamedata->turn);
             $amount = 0;
@@ -470,7 +470,7 @@
 		   TacGamedata::setEdfHexes() records: in all but a handful of games NOTHING is an EWDetector,
 		   and `instanceof` is the cheapest question available - getHexPos(), isDestroyed() and
 		   isReinforcement() are not, and none is worth asking of a ship that carries no detector. */
-		public static function collectEwDetectors($gamedata, $turn = null){
+		public static function collectEwDetectors(TacGamedata $gamedata, int|float|null $turn = null): array{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$detectors = array();
@@ -523,7 +523,7 @@
 		   floor(x + 1/4) - i.e. (quarters + 1) intdiv 4. Worked through:
 		     1 -> 4q -> 1      4 -> 16q -> 4      5 -> 18q -> 4      8 -> 24q -> 6
 		     9 -> 25q -> 6    10 -> 26q -> 6     11 -> 27q -> 7     12 -> 28q -> 7   */
-		public static function savedEwAllowanceFromDetectors($count){
+		public static function savedEwAllowanceFromDetectors(int $count): int{
 			$count = (int)$count;
 			if ($count <= 0) return 0;
 
@@ -539,7 +539,7 @@
 		/* How many of $detectors cover $position for $team. Split out from the ship question below
 		   because the rule asks it TWICE of the same unit - once at Initial Orders and once at the
 		   end of Movement - and the second position is not one a BaseShip can be asked for. */
-		public static function countEwDetectorsCovering($detectors, $team, $position){
+		public static function countEwDetectorsCovering(?array $detectors, int $team, OffsetCoordinate $position): int{
 			if (empty($detectors) || $position === null) return 0;
 
 			$team = (int)$team;
@@ -574,7 +574,7 @@
 		   client's getEWLeft() performs.
 		   ⚠️ The fallback is for READING only. submitLateEw() refuses to spend without a real row,
 		   because a spend has to be DEBITED somewhere and there is nothing to debit. */
-		public static function getUnspentEw($ship, $turn){
+		public static function getUnspentEw(BaseShip $ship, int|float|null $turn): int{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn != $turn) continue;
 				if ($entry->type !== "DEW") continue;
@@ -593,7 +593,7 @@
 		/* Does this ship hold a committed DEW row for the turn? Distinguishes "no row yet" from
 		   "a row that reads 0", which getDEW() cannot - and the two mean opposite things to
 		   submitLateEw(). */
-		public static function hasCommittedDewRow($ship, $turn){
+		public static function hasCommittedDewRow(BaseShip $ship, int|float|null $turn): bool{
 			foreach ($ship->EW as $entry){
 				if ($entry->turn == $turn && $entry->type === "DEW") return true;
 			}
@@ -610,7 +610,7 @@
 		   "if a vessel declares that it is saving an EW point but ends its movement step out of
 		   range of the EW Detector, the point is lost": nothing declares, and the recomputation at
 		   the spending phase is the loss. */
-		public static function getDetectorAllowance($gamedata, $ship, $detectors = null, $turn = null){
+		public static function getDetectorAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, int|float|null $turn = null): int|float{
 			if ($turn === null) $turn = $gamedata->turn;
 			if ($detectors === null) $detectors = self::collectEwDetectors($gamedata, $turn);
 			/* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard is the detectors' rule carried by the
@@ -641,7 +641,7 @@
 		/* HOW MANY EW POINTS THIS SHIP MAY ACTUALLY HOLD BACK - the ladder, clamped by the unspent
 		   pool. This is the number the ship window shows and the number submitLateEw() budgets to.
 		   ⚠️ MIRROR PAIR with ew.getSavedEwAllowance (JS). */
-		public static function getSavedEwAllowance($gamedata, $ship, $detectors = null, $turn = null){
+		public static function getSavedEwAllowance(TacGamedata $gamedata, BaseShip $ship, ?array $detectors = null, int|float|null $turn = null): int|float{
 			if ($turn === null) $turn = $gamedata->turn;
 
 			$allowance = self::getDetectorAllowance($gamedata, $ship, $detectors, $turn);
@@ -659,7 +659,7 @@
 		   Initial Orders skipped straight to Firing (nothing to activate) never sees phase 5 at all,
 		   so gating on 5 alone would silently deny the allowance in exactly the games where a player
 		   has fewest units left. ⚠️ MIRROR PAIR with ew.isLateEwPhase (JS). */
-		public static function isLateEwPhase($phase){
+		public static function isLateEwPhase(?int $phase): bool{
 			return ((int)$phase === 5 || (int)$phase === 3);
 		}
 
@@ -683,7 +683,7 @@
 		   ⚠️ THE BUDGET IS RE-DERIVED SERVER-SIDE, from a fresh gamedata load - never from the POST.
 		   A POST-side ship carries whatever movement the client sent, so its getHexPos() is
 		   client-controlled, and its EW array is the thing being validated. */
-		public static function submitLateEw($gameData, $dbManager, Array $ships){
+		public static function submitLateEw(TacGamedata $gameData, DBManager $dbManager, Array $ships): void{
 			if (!self::isLateEwPhase($gameData->phase)) return;
 
 			/* ⭐ $gameData IS ALREADY THE AUTHORITATIVE SERVER-SIDE LOAD, so this reloads nothing.
@@ -760,7 +760,7 @@
 
 		   DEW is skipped on both sides: it is the pool, not an allocation, and submitLateEw() debits
 		   it itself rather than believing whatever the client sent. */
-		public static function diffLateEw($serverShip, $postShip, $turn){
+		public static function diffLateEw(BaseShip $serverShip, BaseShip $postShip, int|float|null $turn): array{
 			$stored = array();
 			foreach ($serverShip->EW as $entry){
 				if ($entry->turn != $turn) continue;

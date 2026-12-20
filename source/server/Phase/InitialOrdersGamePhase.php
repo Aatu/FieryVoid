@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 class InitialOrdersGamePhase implements Phase
 {
 
-public function advance(TacGamedata $gameData, DBManager $dbManager)
+public function advance(TacGamedata $gameData, DBManager $dbManager): void
 {
     // OFFICERS_PLAN.md Stage 37 - a Lucky Captain who took the best initiative die in the Initial Orders that just closed: his ship's total as a
     // d100 of 100 would have made it - FIRST, so every shift below (the Command Node, the fighter missions, the War Leader) lands on top of it, as
@@ -189,7 +189,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * the power loop above has submitted this POST's rows (submitPower runs before either reload), so
      * it has this turn's boost AND the notes. The POST-side ship is the fallback only if the lookup
      * finds nothing. */
-    private static function dropFireOfJumpingShip($ship, $orders, $turn, $gd = null)
+    private static function dropFireOfJumpingShip(BaseShip $ship, ?array $orders, int|float|null $turn, ?TacGamedata $gd = null): ?array
     {
         $source = ($gd && $gd->getShipById($ship->id)) ? $gd->getShipById($ship->id) : $ship;
         $engine = JumpEngine::getUnitJumpingEngine($source, $turn);
@@ -207,7 +207,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
         return $kept;
     }
 
-    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): void
     {
 
         foreach ($ships as $ship){
@@ -499,7 +499,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * dock (HangarOps::performDeployStartDockFromOrders) is, and a flight that fails there is simply
      * not placed and goes back to hyperspace. This only stops a berth being written that could
      * never be honoured. */
-    private static function legacyBerthFits($unit, $opener, array &$reserved)
+    private static function legacyBerthFits($unit, $opener, array &$reserved): bool
     {
         if (!($unit instanceof FighterFlight)){
             $boxes = HangarOps::bayShipBoxes($unit);
@@ -550,7 +550,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
         return true;
     }
 
-    private static function persistManifest(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+    private static function persistManifest(TacGamedata $gameData, DBManager $dbManager, Array $ships): void
     {
         /* ⚠️ THE RULE GATE IS AN EFFICIENCY GUARD AS WELL AS A CORRECTNESS ONE, and it must stay
            first. This method needs a fresh gamedata load to answer anything, and that would be a
@@ -631,7 +631,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      *
      * A LEGACY opener's riders are aboard it by rule and were fitted in persistManifest's own pass; their
      * carrier is written as the opener whatever the POST said. */
-    private static function persistArrivalOrders(TacGamedata $gd, TacGamedata $gameData, $dbManager, array $berths, array $orderClaims)
+    private static function persistArrivalOrders(TacGamedata $gd, TacGamedata $gameData, DBManager $dbManager, array $berths, array $orderClaims): void
     {
         if (empty($berths)) return;
 
@@ -676,7 +676,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * wanting a hangar of its own, and ARRIVING THROUGH THE SAME DOORWAY: either the doorway's opener
      * coming out of hyperspace (it booked itself - a gate or a ship holding its exit is on the board and
      * never books itself, so neither qualifies), or another rider accepted onto it in this pass. */
-    private static function canCarryRider($host, $unit, $door, array $berths, array $wantsHangar, TacGamedata $gameData)
+    private static function canCarryRider($host, $unit, $door, array $berths, array $wantsHangar, TacGamedata $gameData): bool
     {
         if (!$host || (int)$host->id === (int)$unit->id) return false;
         if ($host->userid != $gameData->forPlayer) return false;
@@ -695,7 +695,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * declaration was never found, and its own berth (with its Jump Manifest arrival speed) was written
      * NULL. A flight's declaration is normalised onto its sample fighter's engine at the wire
      * (Firing::validateVortexDeclaration), which is the one engine getUnitJumpEngines answers. */
-    private static function collectExitOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers)
+    private static function collectExitOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers): void
     {
         foreach ($gd->ships as $unit){
             if ($unit->userid != $gameData->forPlayer) continue;
@@ -751,7 +751,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * a leak: a gate is contested ground with no owner priority, ANY unit of ANY side may use an
      * open vortex (JUMP_GATES_PLAN.md §2.6), and the vortex is a public blue unit on the board by
      * the time this can matter. What stays concealed is who rides it, which is §3.6's job. */
-    private static function collectGateOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers)
+    private static function collectGateOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers): void
     {
         $turn = (int)$gameData->turn;
 
@@ -805,7 +805,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      * OWN UNITS ONLY. A gate belongs to nobody and anybody may ride it; a ship's exit is held by its
      * owner's drive, and a teammate's Maintain would arrive in a different POST - the ordering above
      * could not be kept. */
-    private static function collectHeldExitOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers)
+    private static function collectHeldExitOpeners(TacGamedata $gd, TacGamedata $gameData, Array &$openers): void
     {
         $turn = (int)$gameData->turn;
 
@@ -841,7 +841,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
      *
      * ⚠️ $gameData->turn is a STRING out of mysqli (Phase 1 trap 10) and a fire order's turn comes
      * off the POST, so both sides are cast. */
-    private static function getGateSignalOrders($ship, TacGamedata $gameData)
+    private static function getGateSignalOrders($ship, TacGamedata $gameData): ?array
     {
         if ((int)$gameData->phase !== 1) return null;   //a signal is declared in Initial Orders and nowhere else
         if (!$ship || !is_array($ship->systems)) return null;

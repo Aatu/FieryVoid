@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 require_once("FighterFlight.php");
 
 /* Generic single-craft shuttle. Used to auto-populate empty hangar slots
@@ -18,10 +18,10 @@ require_once("FighterFlight.php");
  */
 class Shuttle extends FighterFlight
 {
-    public $shuttle = true;       //distinguishes shuttles from non-combat freighters
-    public $maxFlightSize = 6;    //shuttles can launch in flights of 1-6 (stored 1-per-record in $hangarUsage)
+    public bool $shuttle = true;       //distinguishes shuttles from non-combat freighters
+    public int $maxFlightSize = 6;    //shuttles can launch in flights of 1-6 (stored 1-per-record in $hangarUsage)
 
-    function __construct($id, $userid, $name, $slot)
+    function __construct(int $id, int $userid, string $name, int $slot)
     {
         parent::__construct($id, $userid, $name, $slot);
         $this->setShuttleDefaults();   //subclass can override to change phpclass / faction / stats
@@ -35,7 +35,7 @@ class Shuttle extends FighterFlight
      * art automatically. Do NOT set $this->imagePath / $this->iconPath here
      * unless your subclass overrides getImage() to bypass the faction map.
      */
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         $this->pointCost = 0;                     //auto-populated, never bought
         $this->isCombatUnit = false;              //skipped by fleet builder / battlegroup checks
@@ -64,7 +64,7 @@ class Shuttle extends FighterFlight
      * this switch pick the right files.
      * You cna overwrite in shuttle class if you want to have a bespoke image, see CargoShuttle.
      */
-    public function getImage()
+    public function getImage(): ?array
     {
         switch ($this->faction) {
             case 'Abbai Matriarchate':  
@@ -131,9 +131,9 @@ class Shuttle extends FighterFlight
             default: //Also used by EA, Hurr etc.
                 return array('img/ships/shuttle.png', 'img/ships/shuttle_large.png');
         }
-    }
+    return null; }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -161,7 +161,7 @@ class Shuttle extends FighterFlight
  */
 class Flyer extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "Flyer";
@@ -174,7 +174,7 @@ class Flyer extends Shuttle
         $this->iniativebonus = 10 * 5;             //slow        
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -200,7 +200,7 @@ class Flyer extends Shuttle
 
 class FlyerProtectorate extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "FlyerProtectorate";
@@ -213,7 +213,7 @@ class FlyerProtectorate extends Shuttle
         $this->iniativebonus = 10 * 5;             //slow        
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -244,7 +244,7 @@ class FlyerProtectorate extends Shuttle
  */
 class MinesweepingShuttle extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "MinesweepingShuttle";
@@ -257,7 +257,7 @@ class MinesweepingShuttle extends Shuttle
 
 class CargoShuttle extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "CargoShuttle";
@@ -269,12 +269,12 @@ class CargoShuttle extends Shuttle
         $this->freethrust = 3;        
     }
 
-    public function getImage()
+    public function getImage(): array
     {
         return array('img/ships/shuttleCargo.png', 'img/ships/shuttleCargo_large.png');
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -298,7 +298,7 @@ class CargoShuttle extends Shuttle
 
 class MedicalShuttle extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "MedicalShuttle";
@@ -311,12 +311,12 @@ class MedicalShuttle extends Shuttle
         $this->freethrust = 3;        
     }
 
-    public function getImage()
+    public function getImage(): array
     {
         return array('img/ships/shuttleMedical.png', 'img/ships/shuttleMedical_large.png');
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -340,7 +340,7 @@ class MedicalShuttle extends Shuttle
 
 class Lifeboat extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "Lifeboat";
@@ -353,12 +353,12 @@ class Lifeboat extends Shuttle
         $this->freethrust = 1;        
     }
 
-    public function getImage()
+    public function getImage(): array
     {
         return array('img/ships/shuttleMedical.png', 'img/ships/shuttleMedical_large.png');
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -381,7 +381,7 @@ class Lifeboat extends Shuttle
 
 class PresidentialShuttle extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "PresidentialShuttle";
@@ -394,12 +394,12 @@ class PresidentialShuttle extends Shuttle
         $this->freethrust = 4;        
     }
 
-    public function getImage()
+    public function getImage(): array
     {
         return array('img/ships/shuttlePresident.png', 'img/ships/shuttlePresident_large.png');
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -425,7 +425,7 @@ class PresidentialShuttle extends Shuttle
 
 class EmperorsYacht extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "EmperorsYacht";
@@ -438,12 +438,12 @@ class EmperorsYacht extends Shuttle
         $this->freethrust = 6;        
     }
 
-    public function getImage()
+    public function getImage(): array
     {
         return array('img/ships/shuttleCentEmp.png', 'img/ships/ShuttleCentEmp_large.png');
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -467,7 +467,7 @@ class EmperorsYacht extends Shuttle
 
 class ShuttleAbbai extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleAbbai";
@@ -479,7 +479,7 @@ class ShuttleAbbai extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -503,7 +503,7 @@ class ShuttleAbbai extends Shuttle
 
 class ShuttleAlacan extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleAlacan";
@@ -515,7 +515,7 @@ class ShuttleAlacan extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -539,7 +539,7 @@ class ShuttleAlacan extends Shuttle
 
 class ShuttleBalosian extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBalosian";
@@ -551,7 +551,7 @@ class ShuttleBalosian extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -575,7 +575,7 @@ class ShuttleBalosian extends Shuttle
 
 class ShuttleBelt extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBelt";
@@ -587,7 +587,7 @@ class ShuttleBelt extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -611,7 +611,7 @@ class ShuttleBelt extends Shuttle
 
 class ShuttleBrakiri extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBrakiri";
@@ -624,7 +624,7 @@ class ShuttleBrakiri extends Shuttle
         $this->gravitic = true;                       
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -648,7 +648,7 @@ class ShuttleBrakiri extends Shuttle
 
 class ShuttleCascor extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleCascor";
@@ -660,7 +660,7 @@ class ShuttleCascor extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -683,7 +683,7 @@ class ShuttleCascor extends Shuttle
 
 class ShuttleCent extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleCent";
@@ -695,7 +695,7 @@ class ShuttleCent extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -719,7 +719,7 @@ class ShuttleCent extends Shuttle
 
 class ShuttleCentWotCR extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleCentWotCR";
@@ -731,7 +731,7 @@ class ShuttleCentWotCR extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -755,7 +755,7 @@ class ShuttleCentWotCR extends Shuttle
 
 class ShuttleCorillani extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleCorillani";
@@ -767,7 +767,7 @@ class ShuttleCorillani extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -791,7 +791,7 @@ class ShuttleCorillani extends Shuttle
 
 class ShuttleDeneth extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDeneth";
@@ -803,7 +803,7 @@ class ShuttleDeneth extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -827,7 +827,7 @@ class ShuttleDeneth extends Shuttle
 
 class ShuttleDescari extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDescari";
@@ -839,7 +839,7 @@ class ShuttleDescari extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -863,7 +863,7 @@ class ShuttleDescari extends Shuttle
 
 class ShuttleDilgar extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDilgar";
@@ -875,7 +875,7 @@ class ShuttleDilgar extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -899,7 +899,7 @@ class ShuttleDilgar extends Shuttle
 
 class ShuttleDrazi extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDrazi";
@@ -911,7 +911,7 @@ class ShuttleDrazi extends Shuttle
         $this->iniativebonus = 11 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -935,7 +935,7 @@ class ShuttleDrazi extends Shuttle
 
 class ShuttleDraziWotCR extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDraziWotCR";
@@ -947,7 +947,7 @@ class ShuttleDraziWotCR extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -971,7 +971,7 @@ class ShuttleDraziWotCR extends Shuttle
 
 class ShuttleEA extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleEA";
@@ -988,7 +988,7 @@ class ShuttleEA extends Shuttle
 
 class ShuttleGaim extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleGaim";
@@ -1000,7 +1000,7 @@ class ShuttleGaim extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1023,7 +1023,7 @@ class ShuttleGaim extends Shuttle
 
 class ShuttleGrome extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleGrome";
@@ -1035,7 +1035,7 @@ class ShuttleGrome extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1059,7 +1059,7 @@ class ShuttleGrome extends Shuttle
 
 class ShuttleHurr extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleHurr";
@@ -1071,7 +1071,7 @@ class ShuttleHurr extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1095,7 +1095,7 @@ class ShuttleHurr extends Shuttle
 
 class ShuttleHyach extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleHyach";
@@ -1107,7 +1107,7 @@ class ShuttleHyach extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1131,7 +1131,7 @@ class ShuttleHyach extends Shuttle
 
 class ShuttleIpsha extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleIpsha";
@@ -1143,7 +1143,7 @@ class ShuttleIpsha extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1167,7 +1167,7 @@ class ShuttleIpsha extends Shuttle
 
 class ShuttleKL extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleKL";
@@ -1179,7 +1179,7 @@ class ShuttleKL extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1203,7 +1203,7 @@ class ShuttleKL extends Shuttle
 
 class ShuttleLlort extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleLlort";
@@ -1215,7 +1215,7 @@ class ShuttleLlort extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1239,7 +1239,7 @@ class ShuttleLlort extends Shuttle
 
 class ShuttleMarkab extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleMarkab";
@@ -1251,7 +1251,7 @@ class ShuttleMarkab extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1275,7 +1275,7 @@ class ShuttleMarkab extends Shuttle
 
 class ShuttleNarn extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleNarn";
@@ -1287,7 +1287,7 @@ class ShuttleNarn extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1311,7 +1311,7 @@ class ShuttleNarn extends Shuttle
 
 class ShuttleOrieni extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleOrieni";
@@ -1323,7 +1323,7 @@ class ShuttleOrieni extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1346,7 +1346,7 @@ class ShuttleOrieni extends Shuttle
 
 class ShuttlePakMaRa extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttlePakMaRa";
@@ -1358,7 +1358,7 @@ class ShuttlePakMaRa extends Shuttle
         $this->iniativebonus = 8 * 5;          
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1381,7 +1381,7 @@ class ShuttlePakMaRa extends Shuttle
 
 class ShuttleRogolon extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleRogolon";
@@ -1393,7 +1393,7 @@ class ShuttleRogolon extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1418,7 +1418,7 @@ class ShuttleRogolon extends Shuttle
 
 class ShuttleTorata extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleTorata";
@@ -1430,7 +1430,7 @@ class ShuttleTorata extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1453,7 +1453,7 @@ class ShuttleTorata extends Shuttle
 
 class ShuttleUsuuth extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleUsuuth";
@@ -1465,7 +1465,7 @@ class ShuttleUsuuth extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1488,7 +1488,7 @@ class ShuttleUsuuth extends Shuttle
 
 class ShuttleVorlons extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleVorlons";
@@ -1500,7 +1500,7 @@ class ShuttleVorlons extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1523,7 +1523,7 @@ class ShuttleVorlons extends Shuttle
 
 class ShuttleVree extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleVree";
@@ -1536,7 +1536,7 @@ class ShuttleVree extends Shuttle
         $this->gravitic = true;                     
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1559,7 +1559,7 @@ class ShuttleVree extends Shuttle
 
 class ShuttleYolu extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleYolu";
@@ -1571,7 +1571,7 @@ class ShuttleYolu extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1597,7 +1597,7 @@ class ShuttleYolu extends Shuttle
 
 class ShuttleBrixadii extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBrixadii";
@@ -1609,7 +1609,7 @@ class ShuttleBrixadii extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1631,7 +1631,7 @@ class ShuttleBrixadii extends Shuttle
 
 class ShuttleBrixadiiEarly extends ShuttleBrixadii
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBrixadiiEarly";
@@ -1646,7 +1646,7 @@ class ShuttleBrixadiiEarly extends ShuttleBrixadii
 
 class ShuttleDalithorn extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDalithorn";
@@ -1658,7 +1658,7 @@ class ShuttleDalithorn extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1680,7 +1680,7 @@ class ShuttleDalithorn extends Shuttle
 
 class ShuttleDalithornEarly extends ShuttleDalithorn
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleDalithornEarly";
@@ -1695,7 +1695,7 @@ class ShuttleDalithornEarly extends ShuttleDalithorn
 
 class ShuttleMakar extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleMakar";
@@ -1707,7 +1707,7 @@ class ShuttleMakar extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1729,7 +1729,7 @@ class ShuttleMakar extends Shuttle
 
 class ShuttleMakarEarly extends ShuttleMakar
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleMakarEarly";
@@ -1744,7 +1744,7 @@ class ShuttleMakarEarly extends ShuttleMakar
 
 class ShuttlePolaren extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttlePolaren";
@@ -1756,7 +1756,7 @@ class ShuttlePolaren extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1778,7 +1778,7 @@ class ShuttlePolaren extends Shuttle
 
 class ShuttlePolarenEarly extends ShuttlePolaren
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttlePolarenEarly";
@@ -1793,7 +1793,7 @@ class ShuttlePolarenEarly extends ShuttlePolaren
 
 class ShuttleSalbez extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleSalbez";
@@ -1805,7 +1805,7 @@ class ShuttleSalbez extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1827,7 +1827,7 @@ class ShuttleSalbez extends Shuttle
 
 class ShuttleSalbezEarly extends ShuttleSalbez
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleSalbezEarly";
@@ -1842,7 +1842,7 @@ class ShuttleSalbezEarly extends ShuttleSalbez
 
 class ShuttleVelrax extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleVelrax";
@@ -1854,7 +1854,7 @@ class ShuttleVelrax extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1876,7 +1876,7 @@ class ShuttleVelrax extends Shuttle
 
 class ShuttleVelraxEarly extends ShuttleVelrax
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleVelraxEarly";
@@ -1891,7 +1891,7 @@ class ShuttleVelraxEarly extends ShuttleVelrax
 
 class ShuttleChouka extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleChouka";
@@ -1903,7 +1903,7 @@ class ShuttleChouka extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1925,7 +1925,7 @@ class ShuttleChouka extends Shuttle
 
 class ShuttleChoukaRaider extends ShuttleChouka
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleChoukaRaider";
@@ -1941,7 +1941,7 @@ class ShuttleChoukaRaider extends ShuttleChouka
 
 class ShuttleCircasian extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleCircasian";
@@ -1953,7 +1953,7 @@ class ShuttleCircasian extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -1975,7 +1975,7 @@ class ShuttleCircasian extends Shuttle
 
 class ShuttleKastan extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleKastan";
@@ -1987,7 +1987,7 @@ class ShuttleKastan extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -2009,7 +2009,7 @@ class ShuttleKastan extends Shuttle
 
 class ShuttleBloodSwords extends ShuttleKastan
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBloodSwords";
@@ -2025,7 +2025,7 @@ class ShuttleBloodSwords extends ShuttleKastan
 
 class ShuttleSshelath extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleSshelath";
@@ -2037,7 +2037,7 @@ class ShuttleSshelath extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -2059,7 +2059,7 @@ class ShuttleSshelath extends Shuttle
 
 class ShuttleGCOrieni extends ShuttleOrieni
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleOrieni";
@@ -2074,7 +2074,7 @@ class ShuttleGCOrieni extends ShuttleOrieni
 
 class ShuttleValheru extends ShuttleCent
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleSshelath";
@@ -2089,7 +2089,7 @@ class ShuttleValheru extends ShuttleCent
 
 class ShuttleBarada extends Shuttle
 {
-    protected function setShuttleDefaults()
+    protected function setShuttleDefaults(): void
     {
         parent::setShuttleDefaults();
         $this->phpclass = "ShuttleBarada";
@@ -2101,7 +2101,7 @@ class ShuttleBarada extends Shuttle
         $this->iniativebonus = 9 * 5;             
     }
 
-    public function populate()
+    public function populate(): void
     {
         $current = count($this->systems);
         $new = $this->flightSize;
@@ -2129,57 +2129,57 @@ class ShuttleBarada extends Shuttle
  * thrust, art and populate()) and layers on the minesweeping behaviour.
  * Resolved by HangarOps::factionMinesweepingShuttleClass(); generic
  * MinesweepingShuttle (above) is the fallback for unlisted factions. */
-class MinesweepingShuttleAbbai extends ShuttleAbbai { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleAbbai"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleAlacan extends ShuttleAlacan { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleAlacan"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBalosian extends ShuttleBalosian { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBalosian"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBelt extends ShuttleBelt { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBelt"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBrakiri extends ShuttleBrakiri { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrakiri"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleCascor extends ShuttleCascor { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCascor"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleCent extends ShuttleCent { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCent"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleCentWotCR extends ShuttleCentWotCR { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCentWotCR"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleCorillani extends ShuttleCorillani { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCorillani"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDeneth extends ShuttleDeneth { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDeneth"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDescari extends ShuttleDescari { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDescari"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDilgar extends ShuttleDilgar { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDilgar"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDrazi extends ShuttleDrazi { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDrazi"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDraziWotCR extends ShuttleDraziWotCR { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDraziWotCR"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleEA extends ShuttleEA { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleEA"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleGaim extends ShuttleGaim { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGaim"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleGrome extends ShuttleGrome { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGrome"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleHurr extends ShuttleHurr { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleHurr"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleHyach extends ShuttleHyach { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleHyach"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleKL extends ShuttleKL { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleKL"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleLlort extends ShuttleLlort { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleLlort"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleMarkab extends ShuttleMarkab { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMarkab"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingFlyer extends Flyer { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingFlyer"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingFlyerProtectorate extends FlyerProtectorate { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingFlyerProtectorate"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleNarn extends ShuttleNarn { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleNarn"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleOrieni extends ShuttleOrieni { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleOrieni"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttlePakMaRa extends ShuttlePakMaRa { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePakMaRa"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleRogolon extends ShuttleRogolon { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleRogolon"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleTorata extends ShuttleTorata { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleTorata"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleUsuuth extends ShuttleUsuuth { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleUsuuth"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleVorlons extends ShuttleVorlons { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVorlons"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleVree extends ShuttleVree { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVree"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleYolu extends ShuttleYolu { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleYolu"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBrixadii extends ShuttleBrixadii { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrixadii"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBrixadiiEarly extends ShuttleBrixadiiEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrixadiiEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDalithorn extends ShuttleDalithorn { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDalithorn"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleDalithornEarly extends ShuttleDalithornEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDalithornEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleMakar extends ShuttleMakar { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMakar"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleMakarEarly extends ShuttleMakarEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMakarEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttlePolaren extends ShuttlePolaren { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePolaren"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttlePolarenEarly extends ShuttlePolarenEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePolarenEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleSalbez extends ShuttleSalbez { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSalbez"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleSalbezEarly extends ShuttleSalbezEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSalbezEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleVelrax extends ShuttleVelrax { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVelrax"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleVelraxEarly extends ShuttleVelraxEarly { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVelraxEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleChouka extends ShuttleChouka { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleChouka"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleChoukaRaider extends ShuttleChoukaRaider { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleChoukaRaider"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleCircasian extends ShuttleCircasian { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCircasian"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleKastan extends ShuttleKastan { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleKastan"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBloodSwords extends ShuttleBloodSwords { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBloodSwords"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleSshelath extends ShuttleSshelath { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSshelath"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleGCOrieni extends ShuttleGCOrieni { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGCOrieni"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleValheru extends ShuttleValheru { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleValheru"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
-class MinesweepingShuttleBarada extends ShuttleBarada { protected function setShuttleDefaults(){ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBarada"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleAbbai extends ShuttleAbbai { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleAbbai"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleAlacan extends ShuttleAlacan { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleAlacan"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBalosian extends ShuttleBalosian { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBalosian"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBelt extends ShuttleBelt { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBelt"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBrakiri extends ShuttleBrakiri { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrakiri"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleCascor extends ShuttleCascor { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCascor"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleCent extends ShuttleCent { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCent"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleCentWotCR extends ShuttleCentWotCR { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCentWotCR"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleCorillani extends ShuttleCorillani { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCorillani"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDeneth extends ShuttleDeneth { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDeneth"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDescari extends ShuttleDescari { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDescari"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDilgar extends ShuttleDilgar { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDilgar"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDrazi extends ShuttleDrazi { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDrazi"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDraziWotCR extends ShuttleDraziWotCR { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDraziWotCR"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleEA extends ShuttleEA { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleEA"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleGaim extends ShuttleGaim { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGaim"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleGrome extends ShuttleGrome { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGrome"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleHurr extends ShuttleHurr { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleHurr"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleHyach extends ShuttleHyach { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleHyach"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleKL extends ShuttleKL { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleKL"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleLlort extends ShuttleLlort { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleLlort"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleMarkab extends ShuttleMarkab { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMarkab"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingFlyer extends Flyer { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingFlyer"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingFlyerProtectorate extends FlyerProtectorate { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingFlyerProtectorate"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleNarn extends ShuttleNarn { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleNarn"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleOrieni extends ShuttleOrieni { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleOrieni"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttlePakMaRa extends ShuttlePakMaRa { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePakMaRa"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleRogolon extends ShuttleRogolon { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleRogolon"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleTorata extends ShuttleTorata { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleTorata"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleUsuuth extends ShuttleUsuuth { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleUsuuth"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleVorlons extends ShuttleVorlons { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVorlons"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleVree extends ShuttleVree { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVree"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleYolu extends ShuttleYolu { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleYolu"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBrixadii extends ShuttleBrixadii { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrixadii"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBrixadiiEarly extends ShuttleBrixadiiEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBrixadiiEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDalithorn extends ShuttleDalithorn { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDalithorn"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleDalithornEarly extends ShuttleDalithornEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleDalithornEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleMakar extends ShuttleMakar { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMakar"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleMakarEarly extends ShuttleMakarEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleMakarEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttlePolaren extends ShuttlePolaren { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePolaren"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttlePolarenEarly extends ShuttlePolarenEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttlePolarenEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleSalbez extends ShuttleSalbez { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSalbez"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleSalbezEarly extends ShuttleSalbezEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSalbezEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleVelrax extends ShuttleVelrax { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVelrax"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleVelraxEarly extends ShuttleVelraxEarly { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleVelraxEarly"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleChouka extends ShuttleChouka { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleChouka"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleChoukaRaider extends ShuttleChoukaRaider { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleChoukaRaider"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleCircasian extends ShuttleCircasian { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleCircasian"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleKastan extends ShuttleKastan { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleKastan"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBloodSwords extends ShuttleBloodSwords { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBloodSwords"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleSshelath extends ShuttleSshelath { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleSshelath"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleGCOrieni extends ShuttleGCOrieni { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleGCOrieni"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleValheru extends ShuttleValheru { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleValheru"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }
+class MinesweepingShuttleBarada extends ShuttleBarada { protected function setShuttleDefaults(): void{ parent::setShuttleDefaults(); $this->phpclass="MinesweepingShuttleBarada"; $this->shipClass="Minesweeping Shuttle"; $this->hangarRequired='minesweeping shuttles'; $this->offensivebonus=4; $this->minesweeper=true; } }

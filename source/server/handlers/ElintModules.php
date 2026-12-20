@@ -33,12 +33,12 @@ class ElintModules{
 	//R10 - no single subject: any live module may pay, and the effect is arc-checked per unit where it is used
 	private static $subjectlessTypes = array('BDEW' => true, 'Detect Stealth' => true);
 
-	public static function isModuleOnlyType($type){
+	public static function isModuleOnlyType($type): bool{
 		return isset(self::$moduleOnlyTypes[$type]);
 	}
 
 	//the ship's modules that are alive and switched on, in system-id order
-	public static function liveModules($ship, $turn = null){
+	public static function liveModules($ship, $turn = null): array{
 		$live = array();
 		foreach ($ship->getElintModules() as $module){
 			if ($module->isDestroyed()) continue;
@@ -51,7 +51,7 @@ class ElintModules{
 	/* Does any live module of $ship cover $unit? (plan §8.3) The ship itself always counts - its own
 	   modules sit on it. Only meaningful for a ship that HAS modules; callers test getElintModules()
 	   first. */
-	public static function coversUnit($ship, $unit, $turn = null){
+	public static function coversUnit($ship, $unit, $turn = null): bool{
 		if ($unit === null) return false;
 		if ((int)$unit->id === (int)$ship->id) return true;
 		foreach (self::liveModules($ship, $turn) as $module){
@@ -62,7 +62,7 @@ class ElintModules{
 
 	/* The use-time gate for BDEW and Detect Stealth (D12, R10), in one place: does $elint's ELINT
 	   reach $unit? True for every ELINT ship without modules - their ELINT has no arc. */
-	public static function elintReaches($elint, $unit, $turn = null){
+	public static function elintReaches($elint, ?BaseShip $unit, $turn = null): bool{
 		if (empty($elint->getElintModules())) return true;
 		return self::coversUnit($elint, $unit, $turn);
 	}
@@ -70,7 +70,7 @@ class ElintModules{
 	/* ============================================================ validation after movement */
 
 	/* Hook: MovementGamePhase::advance, after every unit has moved and before Pre-Firing. */
-	public static function validateAfterMovement($gamedata, $dbManager){
+	public static function validateAfterMovement(?TacGamedata $gamedata, DBManager $dbManager): void{
 		foreach ($gamedata->ships as $ship){
 			if (empty($ship->getElintModules())) continue;
 			if ($ship->isDestroyed()) continue;
@@ -85,7 +85,7 @@ class ElintModules{
 	     'rows'      => array of array(EWentry, effective) for the rows that are cut,
 	     'lost'      => total points lost,
 	   ). A row is worth what route() can still carry of it. */
-	public static function computeEffective($ship, $gamedata){
+	public static function computeEffective($ship, ?TacGamedata $gamedata): array{
 		$out = array('rows' => array(), 'lost' => 0);
 		$routing = self::route($ship, $gamedata);
 		foreach ($routing['rows'] as $i => $entry){
@@ -107,7 +107,7 @@ class ElintModules{
 	   while it leaves module points unspent.
 	   ⚠️ MIRROR of ew.getElintAreaPointsReaching. Only for a ship WITH modules - callers test
 	   getElintModules() first. */
-	public static function areaPointsReaching($elint, $unit, $type, $gamedata){
+	public static function areaPointsReaching($elint, BaseShip $unit, string $type, TacGamedata $gamedata){
 		if ($unit === null) return 0;
 		if (!$elint->getEWbyType($type, $gamedata->turn)) return 0; //nothing of this type: no routing to run (every hit at a friendly asks)
 		$routing = self::route($elint, $gamedata);
@@ -140,7 +140,7 @@ class ElintModules{
 	   ⚠️ MIRROR of ew.routeElintModuleRows - the client splits BDEW with it.
 	   ⚠️ EW-boosted systems (Particle Impeders) also count against N on the client; no Kirishiac hull
 	   carries one, so they are not modelled here. */
-	private static function route($ship, $gamedata){
+	private static function route($ship, ?TacGamedata $gamedata): array{
 		$turn = $gamedata->turn;
 		$modules = self::liveModules($ship, $turn);
 
@@ -191,7 +191,7 @@ class ElintModules{
 	   points stay free for the rows after it. (Game 4452: DIST 6 on a unit only a 4-point module
 	   covered, then SOEW 1 on that module's side. Rounding DIST down AFTER the flow kept its stray 4th
 	   point on the module, so the SOEW was cut too - 4 lost where 3 was right.) */
-	private static function maxFlow($rows, $reach, $capacity, $steps){
+	private static function maxFlow(array $rows, array $reach, array $capacity, array $steps){
 		$sinkCount = count($capacity);
 		$flow = array();
 		foreach ($rows as $i => $entry) $flow[$i] = array_fill(0, $sinkCount, 0);
@@ -224,7 +224,7 @@ class ElintModules{
 	/* Breadth-first from row $start over sinks: a sink with spare capacity ends the search; a full
 	   sink hands the search on to every row already drawing on it (which may move a point to
 	   another of ITS sinks). Returns array('moves' => [row, sink, +1/-1]..., 'free' => sink), or null. */
-	private static function findPath($start, $reach, $flow, $capacity, $used){
+	private static function findPath($start, array $reach, $flow, array $capacity, $used): ?array{
 		$parent = array(); //sink => array(previous sink or -1, the row that moves a point onto this sink)
 		$queue = array();
 		foreach ($reach[$start] as $sink){
@@ -261,7 +261,7 @@ class ElintModules{
 	/* Cut each row to what is still carried (deleting it at 0 - the client counts an OEW row as a
 	   target whatever its amount, D11), in the database and in memory, and leave a note of the
 	   points lost on the ship's first module for the panel and the log. */
-	private static function writeResult($ship, $result, $gamedata, $dbManager){
+	private static function writeResult($ship, array $result, ?TacGamedata $gamedata, DBManager $dbManager): void{
 		$deleted = array();
 		foreach ($result['rows'] as $pair){
 			list($entry, $effective) = $pair;

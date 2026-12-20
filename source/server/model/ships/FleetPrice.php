@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* ORDER_VALIDATION_PLAN.md Stage 8 (D3) - WHAT A BUYING-PHASE FLEET COSTS, by the LOBBY's rule, from the SERVER's own numbers.
 
    BuyingGamePhase asks here before it writes anything - each unit's rows, flight size, bulk count and rack missiles judged against
@@ -40,7 +40,7 @@ class FleetPrice
          fleetPriced       [id => count] of officers fleet() prices (the Evangelist, the War Leader)
          preBattle         the pre-battle damage used
          problems          string[]: each a reason to refuse, naming the unit */
-    public static function unit($ship, $cleanPreBattle = null, $desperate = false)
+    public static function unit(BaseShip $ship, $cleanPreBattle = null, bool $desperate = false): array
     {
         $label = self::label($ship);
         $flight = $ship instanceof FighterFlight;
@@ -99,7 +99,7 @@ class FleetPrice
     /* The whole slot's fleet -> its total, every unit's price (fleet-priced officers included) and every reason to refuse: each unit's
        problems, and "Fleet too expensive" when a capped slot ($slotPoints > 0; -1 or 0 = Unlimited) is exceeded. $preBattle: the units'
        sanitised pre-battle damage, by the same keys (unit() computes any missing). $desperate: unit()'s - the slot's team is covered. */
-    public static function fleet(array $ships, $slotPoints, array $preBattle = array(), $desperate = false)
+    public static function fleet(array $ships, ?int $slotPoints, array $preBattle = array(), bool $desperate = false): array
     {
         //an officer of the fleet's bought IN A SYSTEM (the Evangelist's placed twin, OFF_EVANP): the refit sanitiser keeps his row's [4]
         //as posted - only the fleet knows his price - so it is 0 while the fleet is priced (his price never feeds the Unlimited 5%) and
@@ -152,7 +152,7 @@ class FleetPrice
        repriceFleet) and the refits at the ship's pointCostSysEnh. No game, so nothing is judged here: Ready does that. Returns:
          units   by the same keys, unit()'s result each ('enh' holding the fleet-priced officers' kept prices too)
          total   the fleet as gamedata.fleetCost totals it, the minefield premium included */
-    public static function saved(array $ships)
+    public static function saved(array $ships): array
     {
         $units = array();
         foreach ($ships as $k => $ship) {
@@ -167,7 +167,7 @@ class FleetPrice
     }
 
     //every per-system row of a fleet-priced officer (the Evangelist's placed twin) given $price; true when the unit has one
-    private static function pricePlaced($ship, $price)
+    private static function pricePlaced(BaseShip $ship, ?int $price): bool
     {
         if (empty($ship->systemEnhancements) || !is_array($ship->systemEnhancements)) return false;
         $found = false;
@@ -185,7 +185,7 @@ class FleetPrice
        counted twice, a count that is not a whole number, a row the hull is not offered, a count over its limit - the buy dialog's
        limit: the offer's, a Ballistic Officer's enlarged magazine (officers.ballisticRowLimit), the flight's craft for a row bought
        craft by craft or an officer bought as a count (officers.rowMax, mixesWith included). */
-    private static function bindRows($ship, $label, array &$problems)
+    private static function bindRows(BaseShip $ship, string $label, array &$problems): void
     {
         $posted = array();
         foreach ((array)$ship->enhancementOptions as $row) {
@@ -223,7 +223,7 @@ class FleetPrice
     /* The hull's own offer, built as the lobby's blueprint was: a fresh instance (a flight populated at the posted size), its magazines
        enlarged by a Ballistic Officer's slots when one is bought (Officers::placeBallisticPicks' way), a choice list only when a choice
        that needs one (the Chameleon disguise) is bought - building it scans the faction. */
-    private static function offers($ship, array $posted)
+    private static function offers(BaseShip $ship, array $posted): array
     {
         $class = get_class($ship);
         $blueprint = new $class(-1, -1, 'offers', -1);
@@ -247,7 +247,7 @@ class FleetPrice
     /* One bought row's points - confirm.enhRowCost: a row bought craft by craft costs its own sum; a flight's ordnance is x the craft
        without a Ramming Prow, anything else x the flight; an officer his Officers::rowPrice (a fighter officer scaled to the flight, the
        Political Officer's free expert 0); a choice its own price (index 8); otherwise the ladder, n x price + step x n(n-1)/2. */
-    private static function rowPrice($ship, array $row, $size)
+    private static function rowPrice(BaseShip $ship, array $row, int $size): int|float
     {
         $id = (string)$row[0];
         $count = (int)$row[2];
@@ -262,7 +262,7 @@ class FleetPrice
     /* The rounds an Expert Ballistic Officer and then an Expert Quartermaster make free, in points, by row id: officers.ballisticFreeRounds
        and quartermasterFreeRounds - each the hull's picks of its DEAREST rounds (each round at its own level's price), a tie to the lower id;
        the Ballistic Officer's never Basic nor a two-slot round, the Quartermaster's any priced round past the Ballistic Officer's. */
-    private static function freeRounds($ship)
+    private static function freeRounds(BaseShip $ship): array
     {
         $rows = array();
         foreach ($ship->enhancementOptions as $row) {
@@ -297,7 +297,7 @@ class FleetPrice
     }
 
     //every round of the rows $wanted keeps, each at its own level's price, dearest first and a tie to the lower id
-    private static function rounds(array $rows, callable $wanted)
+    private static function rounds(array $rows, callable $wanted): array
     {
         $rounds = array();
         foreach ($rows as $row) {
@@ -312,25 +312,25 @@ class FleetPrice
     }
 
     //officers.isBallisticPick: an AMMO_ row with a price on this hull, never Basic, never a two-slot round
-    private static function isBallisticPick($id, $price)
+    private static function isBallisticPick($id, $price): bool
     {
         return strpos($id, 'AMMO_') === 0 && $id !== 'AMMO_B' && !in_array($id, self::TWO_SLOT_ROUNDS, true) && $price > 0;
     }
 
     //officers.isQuartermasterPick: an AMMO_ row with a price on this hull, never Basic - any size
-    private static function isQuartermasterPick($id, $price)
+    private static function isQuartermasterPick(string $id, int|float $price): bool
     {
         return strpos($id, 'AMMO_') === 0 && $id !== 'AMMO_B' && $price > 0;
     }
 
     //lobbyEnhancements.isOrdnance: a flight's ballistic ordnance rows
-    private static function isOrdnance($id)
+    private static function isOrdnance(string $id): bool
     {
         return strpos($id, 'AMMO_') === 0 || strpos($id, 'MINE_') === 0;
     }
 
     //lobbyEnhancements.ordnanceCraft: the craft without a Ramming Prow (prows go on from the first craft)
-    private static function ordnanceCraft($ship, $size)
+    private static function ordnanceCraft(BaseShip $ship, int $size): int
     {
         $prows = 0;
         foreach ($ship->enhancementOptions as $row) if ($row[0] === 'RAM_PROW') $prows = (int)$row[2];
@@ -340,7 +340,7 @@ class FleetPrice
     /* A flight's rack missiles (FighterMissileRack - their rounds in missileArray, posted as each craft weapon's `ammo`): the first craft's
        load - BuyingGamePhase copies it to every craft without a Ramming Prow - priced amount x cost for each rack and mode, x those craft
        (ajaxInterface.construcGamedata). A rack loaded past its maxAmount, or with a count that is not a whole number, is a problem. */
-    private static function missiles($ship, $label, array &$problems)
+    private static function missiles(BaseShip $ship, string $label, array &$problems): int|float
     {
         $craft = null;
         foreach ($ship->systems as $system) if ($system instanceof Fighter) { $craft = $system; break; }
@@ -366,7 +366,7 @@ class FleetPrice
 
     /* One unit's lobby pointCost and its row: the buy dialog's total rounded up (confirm.getTotalCost - hull, rows, missiles), then the
        refits the ship window adds; a bulk row is not rounded (readBulkPurchase), and stands for `copies` units. */
-    private static function settle($ship, array $out)
+    private static function settle(BaseShip $ship, array $out): array
     {
         $base = $out['hull'] + $out['enh'] + $out['enh2'];
         $out['unit'] = ($ship->isBulkBought() ? $base : ceil($base - 1e-9)) + $out['sysEnh'];
@@ -375,7 +375,7 @@ class FleetPrice
     }
 
     //gamedata.fleetCost: every row, the mines as a minefield - 100 to lay one at all, +10% for each mine class past the first, rounded
-    private static function total(array $units)
+    private static function total(array $units): int|float
     {
         $points = 0;
         $mines = 0;
@@ -392,14 +392,14 @@ class FleetPrice
     /* ------------------------------------------------------------------ flight sizes */
 
     //confirm.maxFlightSizeOf: the design's own, else 9 - or 12 for a nimble fighter (jinking limit over 9)
-    public static function maxFlightSize($flight)
+    public static function maxFlightSize(BaseShip $flight): int
     {
         if ((int)$flight->maxFlightSize !== 0) return (int)$flight->maxFlightSize;
         return ((int)$flight->jinkinglimit > 9) ? 12 : 9;
     }
 
     //the sizes the buy dialog's spinner can reach: 1 to 6, then in threes, up to the flight's largest (a single superheavy: 1)
-    public static function validFlightSize($flight, $size)
+    public static function validFlightSize(BaseShip $flight, int $size): bool
     {
         $max = self::maxFlightSize($flight);
         if (!is_int($size) || $size < 1 || $size > $max) return false;
@@ -409,20 +409,20 @@ class FleetPrice
     /* ------------------------------------------------------------------ text */
 
     //the unit as a refusal names it: its class, the server's own text (a player-typed name never goes into the message)
-    private static function label($ship)
+    private static function label(BaseShip $ship): string
     {
         return (string)($ship->shipClass ?? get_class($ship));
     }
 
     /* A client's own string (a posted enhancement id) as a refusal quotes it: the text goes into the page and the error log, so letters,
        digits, _ and - only, 24 at most (OrderGuard's word() rule). */
-    private static function word($text)
+    private static function word(string $text): string
     {
         $word = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string)$text), 0, 24);
         return ($word === '') ? '?' : $word;
     }
 
-    private static function points($n)
+    private static function points(int|float $n): string
     {
         return (floor($n) == $n) ? number_format($n) : number_format($n, 1);
     }

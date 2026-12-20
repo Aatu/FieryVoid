@@ -1,0 +1,240 @@
+[
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878285,\"turn\":1,\"type\":\"OEW\",\"amount\":3,\"targetid\":878286},{\"shipid\":878285,\"turn\":1,\"type\":\"DEW\",\"amount\":4,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878286,\"turn\":1,\"type\":\"OEW\",\"amount\":1,\"targetid\":878285},{\"shipid\":878286,\"turn\":1,\"type\":\"DEW\",\"amount\":5,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878286,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878285,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":2,\"requiredThrust\":[null,null,6,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,2,2,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":5,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":6,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":9,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"21\":{\"id\":21,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":21,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"22\":{\"id\":22,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":22,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"25\":{\"id\":25,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":25,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"26\":{\"id\":26,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":26,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"23\":{\"id\":23,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":23,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":23,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"27\":{\"id\":27,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":27,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":27,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878286,\"targetid\":878285,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878286,\"targetid\":878285,\"weaponid\":13,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"matter\"}]},\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878286,\"targetid\":878285,\"weaponid\":5,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"14\":{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878286,\"targetid\":878285,\"weaponid\":14,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"15\":{\"id\":15,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878286,\"targetid\":878285,\"weaponid\":15,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"particle\"}]},\"0\":{\"id\":0,\"individualNotesTransfer\":[\"Basic Medium Shell\",\"Basic Medium Shell\"]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878285,\"turn\":2,\"type\":\"OEW\",\"amount\":2,\"targetid\":878286},{\"shipid\":878285,\"turn\":2,\"type\":\"DEW\",\"amount\":5,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878286,\"turn\":2,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878285,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":0,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,1,1,1,null,null,null,null,null,null,1,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":1,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[0,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,1,1,null,1,null,null,null,null,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878286,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[1,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1,null,null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":3,\"r\":5},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Norscator\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878285,\"name\":\"Norscator Gunship 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"19\":{\"id\":19,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":19,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":19,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]},\"27\":{\"id\":27,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":27,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"},{\"id\":-1,\"type\":\"normal\",\"shooterid\":878285,\"targetid\":878286,\"weaponid\":27,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"ion\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"GromeAdrinaAM\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878286,\"name\":\"Adrina War Escort 1 0\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    }
+]

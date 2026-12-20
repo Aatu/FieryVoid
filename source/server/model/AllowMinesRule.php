@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 
 class AllowMinesRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'allowMines';
     }
 

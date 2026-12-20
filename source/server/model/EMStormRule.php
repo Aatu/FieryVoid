@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* Create Game terrain: the ELECTROMAGNETIC STORM - EM_STORM_PLAN.md.
 
@@ -12,7 +12,7 @@
    TacGamedata::__construct assigns from this rule. The client reads gamedata.rules.emStorm. */
 class EMStormRule implements JsonSerializable {
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'emStorm';
     }
 

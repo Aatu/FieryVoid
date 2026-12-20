@@ -1,0 +1,4 @@
+{
+ "ship.movement.*.requiredThrust: got int": 7,
+ "ship.movement.*.assignedThrust: got object": 2
+}

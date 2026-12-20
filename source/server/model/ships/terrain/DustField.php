@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 class DustField extends Terrain {
-    public $isDustField = true;
-    public $terrainCollisionType = 'DustCollision';
+    public bool $isDustField = true;
+    public string $terrainCollisionType = 'DustCollision';
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(?int $id, int $userid, string $name, ?int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->pointCost = 1;
         $this->faction = "Terrain";
@@ -43,7 +43,7 @@ class DustField extends Terrain {
     }
 
     //Per hex entered, fractions dropped - see RammingAttack's DustCollision handling for where it lands.
-    public static function getDustDamage($speed, $isFlight = false) {
+    public static function getDustDamage(int $speed, bool $isFlight = false): int|float {
         if ($isFlight) return max(0, floor(($speed - 10) / 3));
         return max(0, floor($speed / 2));
     }

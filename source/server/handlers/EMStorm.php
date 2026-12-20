@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * THE ELECTROMAGNETIC STORM - EM_STORM_PLAN.md. The rule itself is EMStormRule; this rolls its effects.
  *
@@ -37,14 +37,14 @@ class EMStorm
 
     /* "Advanced races (factionAge 3 or more) subtract 1 from all effect rolls. They do not temporarily lose power
        and are immune to the attacks." Ask the UNIT - a weapon's factionAge is always 1. */
-    public static function isAdvanced($unit){
+    public static function isAdvanced(BaseShip $unit): bool{
         return $unit !== null && (int)$unit->factionAge >= 3;
     }
 
     /* ================================================================ the two sweeps ======= */
 
     //End of turn N (Criticals::setCriticals): every unit on the map, for turn N+1.
-    public static function resolveEndOfTurn($gamedata){
+    public static function resolveEndOfTurn(TacGamedata $gamedata): void{
         $stamp = (int)$gamedata->turn;
         if (self::$resolvedTurn === $stamp) return;
         self::$resolvedTurn = $stamp;
@@ -62,7 +62,7 @@ class EMStorm
        made through a copy of it whose turn is T-1, so every crit the storm causes - its own, a blackout's, and those
        a forced critical roll produces - is stamped exactly as the end-of-turn sweep would have stamped it.
        Saves what it made: its criticals, and its log lines (phase 2: submitFireorders keeps only ballistics in 1). */
-    public static function resolveDeployment($gamedata, $dbManager){
+    public static function resolveDeployment(TacGamedata $gamedata, DBManager $dbManager): void{
         $turn = (int)$gamedata->turn;
         $stamp = $turn - 1;
         $shifted = clone $gamedata; //shallow: the same ships, only `turn` differs
@@ -84,7 +84,7 @@ class EMStorm
     /* FireGamePhase::advance, straight after its own submitFireorders (so after reportForcedRolls has filled in the
        "+4" results): the end-of-turn sweep's log lines are filed under NEXT turn (logResult), and submitFireorders
        saves only the turn it is given - so this saves them, under that turn. Phase 3: a 'normal' order is kept there. */
-    public static function submitNextTurnLog($gamedata, $dbManager){
+    public static function submitNextTurnLog(TacGamedata $gamedata, DBManager $dbManager): void{
         $next = (int)$gamedata->turn + 1;
         $orders = array();
         foreach ($gamedata->getNewFireOrders() as $order){
@@ -96,7 +96,7 @@ class EMStorm
 
     /* Mines and terrain are immune (user). A destroyed unit, a docked flight (its craft read as destroyed) and a
        reinforcement still in hyperspace are not on the map. */
-    private static function isStormable($unit){
+    private static function isStormable(BaseShip $unit): bool{
         if ($unit->isDestroyed()) return false;
         if ($unit->isTerrain()) return false;
         if ($unit instanceof Mine) return false;
@@ -110,7 +110,7 @@ class EMStorm
        turn, the shifted copy at Deployment - see resolveDeployment). $declPhase is the phase whose Storm Defence
        declarations count: Initial Orders (1) for the end-of-turn storm, Deployment (-1) for the Deployment one.
        Returns true when it rolled the unit. */
-    private static function strikeUnit($unit, $gamedata, $critData, $stamp, $declPhase, $rollCriticalsNow){
+    private static function strikeUnit(BaseShip $unit, TacGamedata $gamedata, TacGamedata $critData, int $stamp, int $declPhase, bool $rollCriticalsNow): bool{
         $marker = self::markerSystem($unit);
         if (!$marker) return false;
         if (self::alreadyResolved($marker, $stamp)) return false;
@@ -177,14 +177,14 @@ class EMStorm
     }
 
     //"5 or less for enormous units, 3 or less for medium ships" - and 4 for everything between (D6).
-    private static function powerThreshold($unit){
+    private static function powerThreshold(BaseShip $unit): int{
         if (!empty($unit->Enormous)) return 5;
         if ((int)$unit->shipSizeClass <= 1) return 3;
         return 4;
     }
 
     //"Medium ships are attacked once, heavy combat vessels 1d2 times, capital ships 1d3 times, and enormous units 1d6 times."
-    private static function attackCount($unit){
+    private static function attackCount(BaseShip $unit): int|float{
         if (!empty($unit->Enormous)) return Dice::d(6);
         $size = (int)$unit->shipSizeClass;
         if ($size <= 1) return 1;
@@ -198,7 +198,7 @@ class EMStorm
        hits, so roll for location against the affected side. If structure is hit, there is no effect. However, any other
        system will be involuntarily deactivated exactly as if it had been hit by an electro-burst beam. Multiple hits on
        the same location in the same turn are not cumulative." Returns the log's account of each strike. */
-    private static function resolveAttacks($unit, $gamedata, $critData, $stamp, $declPhase, $rollCriticalsNow){
+    private static function resolveAttacks(BaseShip $unit, TacGamedata $gamedata, TacGamedata $critData, int $stamp, int $declPhase, bool $rollCriticalsNow): array{
         $sides = self::liveSides($unit);
         $count = self::attackCount($unit);
         if (empty($sides)) return array();
@@ -253,7 +253,7 @@ class EMStorm
     /* Burst Beam's table (BurstBeam::onDamagedSystem, specialWeapons.php) less its Structure line, which the storm
        replaces with "no effect" (user ruling R2: exactly as Burst Beam). Advanced Armor shrugs it off; EM hardening
        gets its tabletop saves (WeaponEM - arch_em_hardening_tabletop). */
-    private static function burstEffect($unit, $system, $critData, $stamp, $rollCriticalsNow){
+    private static function burstEffect(BaseShip $unit, ShipSystem $system, TacGamedata $critData, int $stamp, bool $rollCriticalsNow): string{
         $name = $system->displayName;
         if (WeaponEM::isTargetEMResistant($unit, $system)) return "$name unaffected (Advanced Armor)";
 
@@ -283,7 +283,7 @@ class EMStorm
        " - no critical". Criticals::setCriticals calls it straight after Pass 1 (which made the end-of-turn rolls), and
        before FireGamePhase saves the new fire orders; the Deployment sweep calls it per unit, having rolled already.
        The crits a roll added are the ones past the count recorded when it was forced. */
-    public static function reportForcedRolls(){
+    public static function reportForcedRolls(): void{
         foreach (self::$pendingRolls as $entry){
             if (!$entry['order']) continue; //a unit with no log host
             $names = array();
@@ -298,7 +298,7 @@ class EMStorm
 
     /* ForcedOfflineOneTurn stamped $stamp: isOfflineOnTurn() reports it on $stamp+1 only. Built directly rather than
        through addCritical(), which stamps the gamedata's turn and, on a Reactor, cascades a blackout. */
-    private static function forceOffline($unit, $system, $stamp){
+    private static function forceOffline(BaseShip $unit, ShipSystem $system, int $stamp): void{
         $crit = new ForcedOfflineOneTurn(-1, $unit->id, $system->id, "ForcedOfflineOneTurn", $stamp);
         $crit->updated = true;
         $crit->newCrit = true;
@@ -308,7 +308,7 @@ class EMStorm
     /* The unit's outer sections with Structure still standing, each with its direction (D16): the width-weighted
        circular mean of the arcs getLocations() gives it - so an MCV's fore is 0 and its aft 180, a capital's four
        sides 0 / 90 / 180 / 270. Primary is never a side. */
-    private static function liveSides($unit){
+    private static function liveSides(BaseShip $unit): array{
         $byLoc = array();
         foreach ($unit->getLocations() as $arc){
             $loc = (int)$arc['loc'];
@@ -334,7 +334,7 @@ class EMStorm
     }
 
     //⚠️ 0..359 only: isInArc(360, 0, 180) is false (arch_server_bearing_360).
-    private static function arcCovers($system, $bearing){
+    private static function arcCovers($system, int|float $bearing): bool{
         return mathlib::isInArc($bearing, $system->startArc, $system->endArc);
     }
 
@@ -342,7 +342,7 @@ class EMStorm
        prefer the systems that face the struck side, as a real shot from there would. getBearingOnPos's inverse:
        compass headings run clockwise from the facing (getCompassHeadingOfPoint negates atan2), and a rolled ship
        mirrors its relative bearings. */
-    private static function pointOnBearing($unit, $bearing){
+    private static function pointOnBearing(BaseShip $unit, int $bearing): array{
         $relative = Movement::isRolled($unit) ? (360 - $bearing) % 360 : $bearing;
         $heading = ($unit->getFacingAngle() + $relative) % 360;
         $pos = $unit->getCoPos();
@@ -352,7 +352,7 @@ class EMStorm
     /* The EM shields whose standing Storm Defence order is in force for the storm hitting $forTurn - as it stood when
        the last phase that could change it closed: Deployment of turn T for the Deployment storm, Initial Orders of
        turn N for the storm at the end of N. */
-    private static function declaredShields($unit, $forTurn, $declPhase){
+    private static function declaredShields(BaseShip $unit, int $forTurn, int $declPhase): array{
         $declTurn = ($declPhase === -1) ? $forTurn : $forTurn - 1;
         $list = array();
         foreach ($unit->systems as $system){
@@ -368,7 +368,7 @@ class EMStorm
     /* Where the unit's record lives: its CnC, or a flight's sample fighter - where getCommonIniModifiers reads
        initiative crits. A hull with neither keeps it on its first system (the initiative is then not read, but the
        sweep still knows the unit is done). */
-    private static function markerSystem($unit){
+    private static function markerSystem(BaseShip $unit): ?ShipSystem{
         if ($unit instanceof FighterFlight) return $unit->getSampleFighter();
         $cnc = $unit->getSystemByName("CnC");
         if ($cnc) return $cnc;
@@ -377,7 +377,7 @@ class EMStorm
     }
 
     //A DIRECT SCAN, not hasCritical(): a oneturn crit is reported only on turn+1 (EdfExposure::alreadyResolvedThisTurn).
-    private static function alreadyResolved($marker, $stamp){
+    private static function alreadyResolved(ShipSystem $marker, int $stamp): bool{
         foreach ($marker->criticals as $crit){
             if ($crit->phpclass === 'EMStormInitiative' && (int)$crit->turn === (int)$stamp) return true;
         }
@@ -385,14 +385,14 @@ class EMStorm
     }
 
     //The first system of a class (instanceof - Scanner takes ElintScanner too) that is still standing.
-    private static function liveSystem($unit, $class){
+    private static function liveSystem(BaseShip $unit, string $class): ?ShipSystem{
         foreach ($unit->systems as $system){
             if ($system instanceof $class && !$system->isDestroyed()) return $system;
         }
         return null;
     }
 
-    private static function addParamCrit($system, $unit, $phpclass, $amount, $stamp){
+    private static function addParamCrit(ShipSystem $system, BaseShip $unit, string $phpclass, int|float $amount, int $stamp): void{
         $crit = new $phpclass(-1, $unit->id, $system->id, $phpclass, $stamp, 0, false, (int)$amount);
         $crit->updated = true;
         $crit->newCrit = true; //force save: a oneturn crit is not "for the current turn"
@@ -405,7 +405,7 @@ class EMStorm
        (user 2026-12-13): the Deployment sweep's line under this turn, the end-of-turn sweep's under the NEXT one -
        which the Fire advance's own submitFireorders drops, so submitNextTurnLog() saves those.
        Returns the order (null with no host), so the unit's forced critical rolls can report into it. */
-    private static function logResult($unit, $gamedata, $stamp, $parts){
+    private static function logResult(BaseShip $unit, TacGamedata $gamedata, int $stamp, array $parts): ?FireOrder{
         $host = $unit->getSystemByName('RammingAttack');
         if (!$host) foreach ($unit->systems as $system) if ($system instanceof Weapon){ $host = $system; break; }
         if (!$host) return null;

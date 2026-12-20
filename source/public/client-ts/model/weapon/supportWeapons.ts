@@ -13,6 +13,7 @@ import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 import { valuesOf } from '../accessors';
+import { nullAsZero } from '../../serverNumbers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -29,7 +30,7 @@ export function createSupportWeaponsClasses(target: Window) {
             if (!weapon.ballistic) {
                 if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
             }
-            if(this.turnsloaded < 1) return 0;
+            if(nullAsZero(this.turnsloaded) < 1) return 0;
 
             return window.shipManager.systems.getOutput(target, this);
         }

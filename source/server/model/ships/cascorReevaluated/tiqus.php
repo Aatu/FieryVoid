@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class Tiqus extends FighterFlight{
 /*	
 Tiqus Attack fighter: CUSTOM Tiquincc variant for attack fighter role.
@@ -12,7 +12,7 @@ Intent: this fighter will retain Tiquincc drawbacks (large profile, flimsy) and 
 Against ships, Cascor agility plus 1/2turns weapon will mean it will make precision passes coming from weakly defended aspects, and its weapon should allow these passes to do reasonable damage - but its flimsiness would mean it cannot force its way, relying instead on harassing fighters (which Cascor should have plenty) to put cracks into targets' defensive coverage. WIll need to be escorted, but it should not be a problem for Cascor.
 */
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 45 *6;
@@ -39,7 +39,7 @@ Against ships, Cascor agility plus 1/2turns weapon will mean it will make precis
         $this->populate();
     }
 
-    public function populate(){
+    public function populate(): void{
 
         $current = count($this->systems);
         $new = $this->flightSize;

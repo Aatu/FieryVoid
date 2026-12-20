@@ -1,29 +1,29 @@
-<?php
+<?php declare(strict_types=1);
     class Particle extends Weapon{
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
 	    
-        public $animation = "bolt";
-        public $animationColor = array(255, 102, 0); 
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 102, 0); 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public $priority = 6;
+        public int $priority = 6;
 
     }
 
 
 
     class StdParticleBeam extends Particle{ 
-        public $name = "stdParticleBeam";
-        public $displayName = "Standard Particle Beam";
-        public $animation = "bolt";
+        public ?string $name = "stdParticleBeam";
+        public int|string|null $displayName = "Standard Particle Beam";
+        public string $animation = "bolt";
 	    /*
         public $animationColor = array(255, 102, 0);
         public $trailColor = array(255, 102, 0);
@@ -32,42 +32,42 @@
         public $animationWidth = 3;
         public $trailLength = 10;
 */
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
-        public $priority = 5; //it's medium weapon already
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
+        public int $priority = 5; //it's medium weapon already
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int|float $armour, int|float $maxhealth, int|float $powerReq, int|float $startArc, int|float $endArc){
 	    if ( $maxhealth == 0 ) $maxhealth = 4;
             if ( $powerReq == 0 ) $powerReq = 1;
             
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+6;   }
-        public function setMinDamage(){     $this->minDamage = 7 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 16 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 7 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 16 ;      }
     }
 
 
     class QuadParticleBeam extends StdParticleBeam {
-        public $name = "quadParticleBeam";
-        public $displayName = "Quad Particle Beam";
-	   public  $iconPath = "quadParticleBeam.png";
-        public $guns = 4;
+        public ?string $name = "quadParticleBeam";
+        public int|string|null $displayName = "Quad Particle Beam";
+	   public  ?string $iconPath = "quadParticleBeam.png";
+        public int|float $guns = 4;
 
-        public $firingModes = array( 1 => "Normal", 2=> "Split");
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );         
+        public array $firingModes = array( 1 => "Normal", 2=> "Split");
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );         
         
-        public function setSystemDataWindow($turn){			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 	    if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 4;            
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
@@ -77,9 +77,9 @@
 
     class ParticleBlaster extends Particle{
 
-        public $name = "particleBlaster";
-        public $displayName = "Particle Blaster";
-        public $animation = "bolt";
+        public ?string $name = "particleBlaster";
+        public int|string|null $displayName = "Particle Blaster";
+        public string $animation = "bolt";
 	    /*
         public $animationColor = array(255, 102, 0);
         public $trailColor = array(255, 102, 0);
@@ -88,22 +88,22 @@
         public $animationWidth = 5;
         public $trailLength = 10;
 	*/
-        public $priority = 6;
+        public int $priority = 6;
 
-        public $loadingtime = 2;
-
-
-        public $rangePenalty = 0.5;
-        public $fireControl = array(0, 4, 4); // fighters, <mediums, <capitals
+        public int|float|null $loadingtime = 2;
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(0, 4, 4); // fighters, <mediums, <capitals
+
+
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+12;   }
-        public function setMinDamage(){     $this->minDamage = 13 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 22 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+12;   }
+        public function setMinDamage(): void{     $this->minDamage = 13 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }
 
     }
     
@@ -111,10 +111,10 @@
 /*fighter-mounted variant*/
     class ParticleBlasterFtr extends Particle{
 
-        public $name = "particleBlasterFtr";
-        public $displayName = "Particle Blaster";
-        public $iconPath = "particleBlaster.png";
-        public $animation = "bolt";
+        public ?string $name = "particleBlasterFtr";
+        public int|string|null $displayName = "Particle Blaster";
+        public ?string $iconPath = "particleBlaster.png";
+        public string $animation = "bolt";
 	    /*
         public $animationColor = array(255, 102, 0);
         public $trailColor = array(255, 102, 0);
@@ -123,31 +123,31 @@
         public $animationWidth = 5;
         public $trailLength = 10;
 	*/
-        public $priority = 6;
+        public int $priority = 6;
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(-4, 0, 0); // fighters, <mediums, <capitals
 
-	function __construct($startArc, $endArc, $nrOfShots = 1){
+	function __construct(int $startArc, int $endArc, int $nrOfShots = 1){
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+12;   }
-        public function setMinDamage(){     $this->minDamage = 13 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 22 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+12;   }
+        public function setMinDamage(): void{     $this->minDamage = 13 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 22 ;      }
 
     }
 
 
     class AdvParticleBeam extends Particle{
-        public $name = "advParticleBeam";
-        public $displayName = "Advanced Particle Beam";
-        public $animation = "beam";
-        public $iconPath = "advParticleBeam.png";        
+        public ?string $name = "advParticleBeam";
+        public int|string|null $displayName = "Advanced Particle Beam";
+        public string $animation = "beam";
+        public ?string $iconPath = "advParticleBeam.png";        
 	    /*
         public $animationColor = array(255, 102, 0);
         public $trailColor = array(255, 102, 0);
@@ -157,28 +157,28 @@
         public $trailLength = 10;
         public $iconPath = "stdParticleBeam.png";
 	*/
-        public $priority = 5;
+        public int $priority = 5;
 
-        public $intercept = 2;
-        public $loadingtime = 1;
-        public $rangePenalty = 0.66;
-        public $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $rangePenalty = 0.66;
+        public array $fireControl = array(5, 5, 5); // fighters, <mediums, <capitals
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+8;   }
-        public function setMinDamage(){     $this->minDamage = 9 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 18 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+8;   }
+        public function setMinDamage(): void{     $this->minDamage = 9 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 18 ;      }
     }
 
 
 
     class TwinArray extends Particle{
-        public $name = "twinArray";
-        public $displayName = "Twin Array";
-        public $animation = "bolt";
+        public ?string $name = "twinArray";
+        public int|string|null $displayName = "Twin Array";
+        public string $animation = "bolt";
 	    /*
         public $animationColor = array(255, 163, 26);
         public $trailColor = array(255, 163, 26);
@@ -187,28 +187,28 @@
         public $animationWidth = 3;
         public $trailLength = 10;
 */
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $guns = 2;
-        protected $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
-        public $priority = 4;
+        public int|float|null $loadingtime = 1;
+        public int|float $guns = 2;
+        protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
+        public int $priority = 4;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
 
         //Twin Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
         //one of the two guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.
-        protected $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
+        protected array $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
 
-        public $firingModes = array( 1 => "Normal", 2=> "Split");
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );
-        public $startArcArray = array();
-        public $endArcArray = array();
-        public $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
+        public array $firingModes = array( 1 => "Normal", 2=> "Split");
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );
+        public array $startArcArray = array();
+        public array $endArcArray = array();
+        public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, ?int $startArc2 = null, ?int $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 2;
 
@@ -222,19 +222,19 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
         //Each GunLost critical destroys one of the two guns, so the Twin Array fires one
         //less shot for each. Runs via onConstructed (and setSystemDataWindow), translating
         //the GunLost crits into the actual reduced $guns count used when fire orders are built.
-        public function effectCriticals(){
+        public function effectCriticals(): void{
             parent::effectCriticals();//apply ReducedRange/ReducedDamage etc.
             $gunsLost = $this->hasCritical("GunLost", false);//count GunLost crits in effect up to the current turn
             $this->guns = max(0, $this->originalGuns - $gunsLost);
@@ -243,7 +243,7 @@
         //If every gun has been destroyed by GunLost crits, the whole weapon is destroyed.
         //Runs in Pass 2 of the crit phase (after Pass 1 has added all GunLost crits), so two
         //GunLost crits scored the same turn are both seen here.
-        public function criticalPhaseEffects($ship, $gamedata){
+        public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase.
 
             if($this->isDestroyed()) return;//already destroyed - also guards replay re-runs from adding a duplicate destroy entry.
@@ -257,7 +257,7 @@
             }
         }
 
-    public function stripForJson() {
+    public function stripForJson(): stdClass {
         $strippedSystem = parent::stripForJson();
         $strippedSystem->splitArcs = $this->splitArcs;
         if ($this->guns != $this->originalGuns) $strippedSystem->guns = $this->guns;//send reduced gun count (GunLost crit) so the client shows the right Split shot count.
@@ -267,48 +267,48 @@
     }
 
     class HeavyArray extends Particle{
-        public $name = "heavyArray";
-        public $displayName = "Heavy Array";
-        public $animation = "bolt";
+        public ?string $name = "heavyArray";
+        public int|string|null $displayName = "Heavy Array";
+        public string $animation = "bolt";
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $guns = 2;
-        protected $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
-        public $priority = 6;
+        public int|float|null $loadingtime = 1;
+        public int|float $guns = 2;
+        protected int $originalGuns = 2; //starting number of guns, before any GunLost crits; used to gate the "both guns lost = destroyed" check
+        public int $priority = 6;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
         //Heavy Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
         //one of the two guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.
-        protected $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
+        protected array $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
 
-        public $firingModes = array( 1 => "Normal", 2=> "Split");
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );           
+        public array $firingModes = array( 1 => "Normal", 2=> "Split");
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );           
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 8;
 		if ( $powerReq == 0 ) $powerReq = 4;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 26 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
 
         //Each GunLost critical destroys one of the two guns, so the Heavy Array fires one
         //less shot for each. Runs via onConstructed (and setSystemDataWindow), translating
         //the GunLost crits into the actual reduced $guns count used when fire orders are built.
-        public function effectCriticals(){
+        public function effectCriticals(): void{
             parent::effectCriticals();//apply ReducedRange/ReducedDamage etc.
             $gunsLost = $this->hasCritical("GunLost", false);//count GunLost crits in effect up to the current turn
             $this->guns = max(0, $this->originalGuns - $gunsLost);
@@ -317,7 +317,7 @@
         //If every gun has been destroyed by GunLost crits, the whole weapon is destroyed.
         //Runs in Pass 2 of the crit phase (after Pass 1 has added all GunLost crits), so two
         //GunLost crits scored the same turn are both seen here.
-        public function criticalPhaseEffects($ship, $gamedata){
+        public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void{
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase.
 
             if($this->isDestroyed()) return;//already destroyed - also guards replay re-runs from adding a duplicate destroy entry.
@@ -331,7 +331,7 @@
             }
         }
 
-		public function stripForJson() {
+		public function stripForJson(): stdClass {
 			$strippedSystem = parent::stripForJson();
 			if ($this->guns != $this->originalGuns) $strippedSystem->guns = $this->guns;//send reduced gun count (GunLost crit) so the client shows the right Split shot count.
 			return $strippedSystem;
@@ -343,186 +343,186 @@
 
 //half a Heavy Array ;)
     class HeavyParticleBeam extends Particle{
-        public $name = "HeavyParticleBeam";
-        public $displayName = "Heavy Particle Beam";
-        public $animation = "bolt";
-        public $iconPath = "HeavyParticleBeam.png";        
+        public ?string $name = "HeavyParticleBeam";
+        public int|string|null $displayName = "Heavy Particle Beam";
+        public string $animation = "bolt";
+        public ?string $iconPath = "HeavyParticleBeam.png";        
 
-        public $guns = 1; //main difference - single mount
+        public int|float $guns = 1; //main difference - single mount
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $priority = 6;
+        public int|float|null $loadingtime = 1;
+        public int $priority = 6;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 			if ( $maxhealth == 0 ) $maxhealth = 6;
 			if ( $powerReq == 0 ) $powerReq = 2;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+6;   }
-        public function setMinDamage(){     $this->minDamage = 8 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 26 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+6;   }
+        public function setMinDamage(): void{     $this->minDamage = 8 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 26 ;      }
 
     }
 
 
 
     class ParticleCannon extends Raking{
-        public $name = "particleCannon";
-        public $displayName = "Particle Cannon";
+        public ?string $name = "particleCannon";
+        public int|string|null $displayName = "Particle Cannon";
 	    
-	public $animation = "laser";
-        public $animationColor = array(255, 163, 26);
+	public string $animation = "laser";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.25;
         public $animationWidth = 4;
         public $animationWidth2 = 0.3;
 */
-        public $intercept = 1;
-        public $loadingtime = 2;
-        public $priority = 8;
+        public int|float $intercept = 1;
+        public int|float|null $loadingtime = 2;
+        public int $priority = 8;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(2, 4, 5); // fighters, <mediums, <capitals
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Particle";
-        public $firingModes = array( 1 => "Raking");
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Particle";
+        public array $firingModes = array( 1 => "Raking");
         
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+15;   }
-        public function setMinDamage(){     $this->minDamage = 17 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 35 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+15;   }
+        public function setMinDamage(): void{     $this->minDamage = 17 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 35 ;      }
     }
 
 
 
     class LightParticleCannon extends Raking{
 
-        public $name = "lightParticleCannon";
-        public $displayName = "Light Particle Cannon";
-	public $animation = "laser";
-        public $animationColor = array(255, 163, 26);
+        public ?string $name = "lightParticleCannon";
+        public int|string|null $displayName = "Light Particle Cannon";
+	public string $animation = "laser";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.2;
         public $animationWidth = 3;
         public $animationWidth2 = 0.3;
 */
-        public $intercept = 2;
-        public $loadingtime = 2;
-        public $priority = 8;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 2;
+        public int $priority = 8;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(0, 2, 4); // fighters, <mediums, <capitals
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Particle";
-        public $firingModes = array( 1 => "Raking");
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Particle";
+        public array $firingModes = array( 1 => "Raking");
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+8;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+8;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
     }
     
 
 
     class HvyParticleCannon extends Raking{
 
-        public $name = "hvyParticleCannon";
-        public $displayName = "Heavy Particle Cannon";
-        public $animation = "laser";
-        public $animationColor = array(255, 163, 26);
+        public ?string $name = "hvyParticleCannon";
+        public int|string|null $displayName = "Heavy Particle Cannon";
+        public string $animation = "laser";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $animationColor2 = array(255, 163, 26);
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.45;
         public $animationWidth = 7;
 	*/
-        public $priority = 7;
+        public int $priority = 7;
 
-        public $loadingtime = 6;
+        public int|float|null $loadingtime = 6;
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(0, 4, 6); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(0, 4, 6); // fighters, <mediums, <capitals
 
-        public $damageType = "Raking"; 
-        public $weaponClass = "Particle";
-        public $firingModes = array( 1 => "Raking");
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Particle";
+        public array $firingModes = array( 1 => "Raking");
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 6)+60;   }
-        public function setMinDamage(){     $this->minDamage = 66 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 120 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 6)+60;   }
+        public function setMinDamage(): void{     $this->minDamage = 66 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 120 ;      }
     }
 
 
 
     class ParticleCutter extends Raking{
-        public $name = "particleCutter";
-        public $displayName = "Particle Cutter";
+        public ?string $name = "particleCutter";
+        public int|string|null $displayName = "Particle Cutter";
 	    
-	public $animation = "laser";
-        public $animationColor = array(255, 153, 102);
+	public string $animation = "laser";
+        public array $animationColor = array(255, 153, 102);
 	    /*
         public $trailColor = array(255, 153, 102);
         public $animationExplosionScale = 0.45;
         public $animationWidth = 3;
         public $animationWidth2 = 0.3;
 	    */
-        public $firingModes = array( 1 => "Sustained");
+        public array $firingModes = array( 1 => "Sustained");
         
-        public $damageType = "Raking"; 
-        public $weaponClass = "Particle";
+        public string $damageType = "Raking"; 
+        public string $weaponClass = "Particle";
         
         // Set to make the weapon start already overloaded.
-        public $alwaysoverloading = true;
-        public $overloadturns = 2;
-        public $extraoverloadshots = 2;
-        public $overloadshots = 2;
-        public $loadingtime = 2;
-        public $priority = 8;
+        public bool $alwaysoverloading = true;
+        public ?int $overloadturns = 2;
+        public int $extraoverloadshots = 2;
+        public ?int $overloadshots = 2;
+        public int|float|null $loadingtime = 2;
+        public int $priority = 8;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(2, 3, 4); // fighters, <mediums, <capitals
 
-        private $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
-        private $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
+        private array $sustainedTarget = array(); //To track for next turn which ship was fired at in Sustained Mode and whether it was hit.
+        private array $sustainedSystemsHit = array(); //For tracking systems that were hit and how much armour they should be reduced by following turn if hit again. 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);        
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -535,7 +535,7 @@
 		}                            
 
 
-        public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder) {
+        public function calculateHitBase(TacGamedata $gamedata, FireOrder $fireOrder): void {
             if (
                 $this->isOverloadingOnTurn($gamedata->turn) &&
                 isset($this->sustainedTarget[$fireOrder->targetid]) &&
@@ -554,7 +554,7 @@
         }
  
 
-        public function generateIndividualNotes($gameData, $dbManager) {
+        public function generateIndividualNotes(TacGamedata $gameData, ?DBManager $dbManager): void {
             switch($gameData->phase) {
                 case 4: // Post-Firing phase
                     $firingOrders = $this->getFireOrders($gameData->turn); // Get fire orders for this turn
@@ -635,7 +635,7 @@
         } // end of function generateIndividualNotes
 
 
-        public function onIndividualNotesLoaded($gamedata)
+        public function onIndividualNotesLoaded(TacGamedata $gamedata): void
         {
             // Process rearrangements made by player					
             foreach ($this->individualNotes as $currNote) {
@@ -667,7 +667,7 @@
         }//endof onIndividualNotesLoaded               
 
         //Called from core firing routines to check if any armour should be bypassed by a sustained shot.
-        public function getsustainedSystemsHit()
+        public function getsustainedSystemsHit(): ?array
         {
             if(!empty($this->sustainedSystemsHit) && is_array($this->sustainedSystemsHit)){
                 return $this->sustainedSystemsHit; 
@@ -677,7 +677,7 @@
         }    
 
         // Sustained shots only apply shield damage reduction once.
-        public function shieldInteractionDamage($target, $shooter, $pos, $turn, $shield, $mod) {
+        public function shieldInteractionDamage(BaseShip $target, ?BaseShip $shooter, ?array $pos, int|float|null $turn, ShipSystem $shield, int|float $mod): int|float {
             $toReturn = max(0, $mod);
          
             // Ensure sustainedTarget is set and not an empty array before checking its keys
@@ -688,7 +688,7 @@
             return $toReturn;
         }
 
-        public function stripForJson(){
+        public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
             if (isset($this->sustainedTarget) && !empty($this->sustainedTarget)) {
                 $strippedSystem->sustainedTarget = $this->sustainedTarget;
@@ -696,44 +696,44 @@
 			return $strippedSystem;
 		}    
 
-        public function isOverloadingOnTurn($turn = null){
+        public function isOverloadingOnTurn(int|float|null $turn = null): bool{
             return true;
         }  
 
-        public function getDamage($fireOrder){ return Dice::d(10, 2)+12;   }
-        public function setMinDamage(){     $this->minDamage = 14 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 32 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2)+12;   }
+        public function setMinDamage(): void{     $this->minDamage = 14 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 32 ;      }
 
     }//endof ParticleCutter
 
 
 
     class ParticleRepeater extends Particle{
-        public $name = "particleRepeater";
-        public $displayName = "Particle Repeater";
+        public ?string $name = "particleRepeater";
+        public int|string|null $displayName = "Particle Repeater";
 	    
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 
-        public $loadingtime = 1;
-        public $boostable = true;
+        public int|float|null $loadingtime = 1;
+        public int|bool $boostable = true;
         public $boostEfficiency = 1;
-        public $priority = 5;
-	    public $intercept = 1;
-        public $rangePenalty = 1;
-        public $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
-        public $canSplitShots = false; //Defaults false without Gunsights
-        public $specialHitChanceCalculation = false;        
-        private $hitChanceMod = 0;
-        private $shotsFiredSoFar = 0;    
+        public int $priority = 5;
+	    public int|float $intercept = 1;
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(4, 2, 2); // fighters, <mediums, <capitals
+        public bool $canSplitShots = false; //Defaults false without Gunsights
+        public bool $specialHitChanceCalculation = false;        
+        private int|float $hitChanceMod = 0;
+        private int|float $shotsFiredSoFar = 0;    
        
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $baseGuns = 1){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, int $baseGuns = 1){
             $this->guns = $baseGuns; //Mine version needs to manually set 2 as it can't boost.
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Standard power: 1 shot, intercept -5.";
             $this->data["Special"] .= "<br>Each extra +1 power: -5 more intercept, or 1 more offensive shot (needs an OEW lock).";
@@ -743,7 +743,7 @@
             parent::setSystemDataWindow($turn);
         } 
                    
-	protected function applyCooldown($gamedata){
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 per 2 extra shots above first 2)
 		$turnToAdd = 0;
@@ -758,7 +758,7 @@
 		 }
 	}
         
-        public function beforeFiringOrderResolution($gamedata){
+        public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
             if(!$this->canSplitShots) return; //Only relevant for split shots.
         
             //Gather all valid fire orders for this turn
@@ -791,7 +791,7 @@
             }
         }
 
-        public function fire($gamedata, $fireOrder){ 
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
             // If this order was already handled (e.g. by a previous call in the same turn resolving the whole volley), skip it.
             if ($fireOrder->rolled > 0) return;
 
@@ -870,7 +870,7 @@
         }
 	    
     //applying cooldown when firing defensively, too
-    public function fireDefensively($gamedata, $interceptedWeapon)
+    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
     {
 		if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -880,7 +880,7 @@
         
         //if previous shot missed, next one misses automatically
         /*so if current mod is not equal to one of previous shot, then it's clearly a miss - return suitably high mod*/
-        public function getShotHitChanceMod($shotInSequence){ 
+        public function getShotHitChanceMod(int $shotInSequence): int|float{ 
             $effectiveShotIndex = $this->shotsFiredSoFar + $shotInSequence;
             $prevExpectedChance = $this->getPrevShotHitChanceMod($effectiveShotIndex-1);
             
@@ -900,7 +900,7 @@
             return $this->hitChanceMod - $baseMod;
         }
         
-        public function getPrevShotHitChanceMod($shotInSequence){ //just finds hit chance for a given shot - what it should be
+        public function getPrevShotHitChanceMod(int|float $shotInSequence): int|float{ //just finds hit chance for a given shot - what it should be
             if($shotInSequence <=0) return 0;
             // Formula: No mod (0) on 1st shot (index 0). -1 (5) on 2nd (index 1). -2 (10) more on each subsequent.
             // Index 0: 0
@@ -912,11 +912,11 @@
             return $mod;
         }                
         
-        protected function getWeaponHitChanceMod($turn){
+        protected function getWeaponHitChanceMod(int|float|null $turn): int|float{
             return $this->hitChanceMod;
         }
         
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){ 
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{ 
             //if target is fighter flight, ensure that the same fighter is hit every time if no Gunsights!
             if($target instanceof FighterFlight && !$this->canSplitShots){
                 $fireOrder->linkedHit = $system;
@@ -924,7 +924,7 @@
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
         }        
         
-        protected function getBoostLevel($turn){
+        protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -935,42 +935,41 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn){
+        protected function getMaxShots(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
-        public function getInterceptRating($turn){
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
-        public function getDamage($fireOrder){ return Dice::d(10, 2);   }
-        public function setMinDamage(){     $this->minDamage = 2 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 20 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 2);   }
+        public function setMinDamage(): void{     $this->minDamage = 2 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 20 ;      }
     } //endof class ParticleRepeater
     
 	
     class RepeaterGun extends Particle{
-        public $name = "repeaterGun";
-        public $displayName = "Repeater Gun";
+        public ?string $name = "repeaterGun";
+        public int|string|null $displayName = "Repeater Gun";
 	    
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 	    
-        public $loadingtime = 1;
-        public $boostable = true;
+        public int|float|null $loadingtime = 1;
+        public int|bool $boostable = true;
         public $boostEfficiency = 2;
-        public $priority = 4;
-	public $intercept = 1;
-        public $rangePenalty = 0.5; //-1/2 hexes
-        public $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
+        public int $priority = 4;
+	public int|float $intercept = 1;
+        public int|float $rangePenalty = 0.5; //-1/2 hexes
+        public array $fireControl = array(2, 2, 2); // fighters, <mediums, <capitals
         
-        private $hitChanceMod = 0;
-        private $previousHit = true;
+        private int|float $hitChanceMod = 0;
         
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 	    $this->data["Special"] = "Standard power: 1 shot, intercept -5.";
 	    $this->data["Special"] .= "<br>Each additional +2 Power adds -5 intercept or 1 shot in offensive mode.";
@@ -981,7 +980,7 @@
             parent::setSystemDataWindow($turn);
         } 
         
-	protected function applyCooldown($gamedata){
+	protected function applyCooldown(?TacGamedata $gamedata): void{
 		$currBoostlevel = $this->getBoostLevel($gamedata->turn);
 		//if boosted, cooldown (1 per extra shot)
 		$turnToAdd = 0;
@@ -996,7 +995,7 @@
 		 }
 	}
 	    
-        public function fire($gamedata, $fireOrder){ 
+        public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{ 
 	    $currBoostlevel = $this->getBoostLevel($gamedata->turn);
             $this->hitChanceMod = 0;
             $fireOrder->shots = 1 + $currBoostlevel;
@@ -1007,7 +1006,7 @@
         
     /* applying cooldown when firing defensively, too
     */
-    public function fireDefensively($gamedata, $interceptedWeapon)
+    public function fireDefensively(?TacGamedata $gamedata, ?FireOrder $interceptedWeapon): void
     {
     	if ($this->firedDefensivelyAlready==0){ //in case of multiple interceptions during one turn - suffer backlash only once
 			$this->applyCooldown($gamedata);	
@@ -1017,7 +1016,7 @@
 	    
         /*if previous shot missed, next one misses automatically*/
         /*so if current mod is not equal to one of previous shot, then it's clearly a miss - return suitably high mod*/
-        public function getShotHitChanceMod($shotInSequence){ 
+        public function getShotHitChanceMod(int $shotInSequence): int|float{ 
             $prevExpectedChance = $this->getPrevShotHitChanceMod($shotInSequence-1);
             if($prevExpectedChance != $this->hitChanceMod){ //something missed in between
                 $this->hitChanceMod = 10000; //clear miss!!!
@@ -1027,18 +1026,18 @@
             return $this->hitChanceMod;
         }
         
-        public function getPrevShotHitChanceMod($shotInSequence){ //just finds hit chance for a given shot - what it should be
+        public function getPrevShotHitChanceMod(int $shotInSequence): int{ //just finds hit chance for a given shot - what it should be
             if($shotInSequence <=0) return 0;
             if($shotInSequence ==1) return 5;
             $mod= 5+10*($shotInSequence-2);
             return $mod;
         }                
         
-        protected function getWeaponHitChanceMod($turn){
+        protected function getWeaponHitChanceMod(int|float|null $turn): int|float{
             return $this->hitChanceMod;
         }
         
-        protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null){ 
+        protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void{ 
             //if target is fighter flight, ensure that the same fighter is hit every time!
             if($target instanceof FighterFlight){
                 $fireOrder->linkedHit = $system;
@@ -1046,7 +1045,7 @@
             parent::doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location);
         }        
         
-        protected function getBoostLevel($turn){
+        protected function getBoostLevel(int|float|null $turn): int|float{
             $boostLevel = 0;
             foreach ($this->power as $i){
                     if ($i->turn != $turn)
@@ -1057,39 +1056,39 @@
             }
             return $boostLevel;
         }
-        protected function getMaxShots($turn){
+        protected function getMaxShots(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);
         }
-        public function getInterceptRating($turn){
+        public function getInterceptRating(int|float|null $turn): int|float{
             return 1 + $this->getBoostLevel($turn);            
         }
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+3;   }
-        public function setMinDamage(){     $this->minDamage = 4 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 13 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 1)+3;   }
+        public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
     } //endof class RepeaterGun
 
 
     class PairedParticleGun extends LinkedWeapon{
-        public $name = "pairedParticleGun";
-        public $displayName = "Particle Gun"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public ?string $name = "pairedParticleGun";
+        public int|string|null $displayName = "Particle Gun"; //it's not 'paired' in any way, except being usually mounted twin linked - like most fighter weapons...
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
-	public $priority = 3; //correct for d6+2 and lighter
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
+	public int $priority = 3; //correct for d6+2 and lighter
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle";         
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle";         
 
-        function __construct($startArc, $endArc, $damagebonus, $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -1109,44 +1108,44 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
-        public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-        public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
     } //endof PairedParticleGun
 
 
 
     class SolarCannon extends Particle{
-        public $name = "solarCannon";
-        public $displayName = "Solar Cannon";
+        public ?string $name = "solarCannon";
+        public int|string|null $displayName = "Solar Cannon";
 	    
-        public $animation = "bolt";
-        public $animationColor = array(204, 204, 0);
-	    public $animationExplosionScale = 0.5;//re-scaled automatically in constructor!
+        public string $animation = "bolt";
+        public array $animationColor = array(204, 204, 0);
+	    public int|float $animationExplosionScale = 0.5;//re-scaled automatically in constructor!
 	    /*
         public $animationExplosionScale = 0.45;
         public $projectilespeed = 15;
         public $animationWidth = 8;
         public $trailLength = 14;
 	*/
-        public $priority = 6;
+        public int $priority = 6;
 
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(0, 3, 5); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
-        public $noOverkill = true; // The damage of a solar cannon does not overkill.
-		public $firingModes = array( 1 => "Melt"); 
-        private $damageToRepeat = 0;
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
+        public bool $noOverkill = true; // The damage of a solar cannon does not overkill.
+		public array $firingModes = array( 1 => "Melt"); 
+        private int|float $damageToRepeat = 0;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);   	    
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -1160,7 +1159,7 @@
         }
 		
 		/*actually repeating damage scored on appropriate Structure*/
-		private function doRepeatDamageOnStructure($fireOrder,$target,$systemHit, $damage, $gamedata){
+		private function doRepeatDamageOnStructure(FireOrder $fireOrder,?BaseShip $target,?ShipSystem $systemHit, int|float|null $damage, ?TacGamedata $gamedata): void{
             //Debug::log(json_encode($damageToRepeat));
             $damageToRepeat = $this->damageToRepeat;
 
@@ -1203,13 +1202,13 @@
               for non-fighter targets
         */
 
-        protected function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+        protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null{
             //Debug::log(json_encode($damage));
             $this->damageToRepeat = $damage-$armour; //Saved damage amount before any protection from Diffusers/shields etc.
             return $damage;
         }
 
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$target = $ship;
 			if(!$target instanceof FighterFlight){
@@ -1230,7 +1229,7 @@
 		}//endof onDamagedSystem
 		
 		//overkill should return damaged system itself, even if it is destroyed! - necessary for redefined doDamage to work properly
-		protected function getOverkillSystem($target, $shooter, $system, $fireOrder, $gamedata, $damageWasDealt, $location = null)
+		protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null): ?ShipSystem
 		{
 			if($damageWasDealt){
 				if(!$target instanceof FighterFlight){
@@ -1244,7 +1243,7 @@
 		}//endof function getOverkillSystem
 		
 		//if damage was already dealt - proceed immediately to melting effect (of overkill) - else regular behavior
-		protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if($damageWasDealt){
 				$this->doRepeatDamageOnStructure($fireOrder,$target,$system,$damage, $gamedata);
@@ -1255,9 +1254,9 @@
 		
 		
         
-        public function getDamage($fireOrder){        return Dice::d(5)+12;   }
-        public function setMinDamage(){     $this->minDamage = 13 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 17 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(5)+12;   }
+        public function setMinDamage(): void{     $this->minDamage = 13 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 17 ;      }
 
     }//endof class SolarCannon
 
@@ -1265,10 +1264,10 @@
 
 
     class LightParticleBlaster extends LinkedWeapon{
-        public $name = "lightParticleBlaster";
-        public $displayName = "Light Particle Blaster";
-        public $animation = "bolt";
-        public $animationColor = array(230, 115, 0);
+        public ?string $name = "lightParticleBlaster";
+        public int|string|null $displayName = "Light Particle Blaster";
+        public string $animation = "bolt";
+        public array $animationColor = array(230, 115, 0);
 	    /*
         public $trailColor = array(230, 115, 0);
         public $animationExplosionScale = 0.10;
@@ -1276,22 +1275,22 @@
         public $animationWidth = 2;
         public $trailLength = 10;
 */
-        public $intercept = 2;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
-		public $priority = 3;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
+		public int $priority = 3;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
         
 
-        function __construct($startArc, $endArc, $damagebonus, $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -1310,7 +1309,7 @@
 
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 
             //$this->data["Weapon type"] = "Particle";
             //$this->data["Damage type"] = "Standard";
@@ -1318,20 +1317,20 @@
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(3)+$this->damagebonus;   }
-        public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-        public function setMaxDamage(){     $this->maxDamage = 3+$this->damagebonus ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(3)+$this->damagebonus;   }
+        public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 3+$this->damagebonus ;      }
 
     }
 
 
 
     class LightParticleBeam extends LinkedWeapon{
-        public $name = "lightParticleBeam";
-        public $iconPath = "lightParticleBeam.png";
-        public $displayName = "Light Particle Beam";
-        public $animation = "bolt";
-        public $animationColor = array(230, 115, 0);
+        public ?string $name = "lightParticleBeam";
+        public ?string $iconPath = "lightParticleBeam.png";
+        public int|string|null $displayName = "Light Particle Beam";
+        public string $animation = "bolt";
+        public array $animationColor = array(230, 115, 0);
 	    /*
         public $trailColor = array(230, 115, 0);
         public $animationExplosionScale = 0.10;
@@ -1340,21 +1339,21 @@
         public $trailLength = 10;
 	*/
 	    
-        public $priority = 3;
-        public $intercept = 2;
+        public int $priority = 3;
+        public int|float $intercept = 2;
 
-        public $loadingtime = 1;
-        public $shots = 2;
-        public $defaultShots = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float|null $shots = 2;
+        public int|float $defaultShots = 2;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-        private $damagebonus = 0;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+        private int|float $damagebonus = 0;
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
         
-        function __construct($startArc, $endArc, $damagebonus, $nrOfShots = 2){
+        function __construct(int $startArc, int $endArc, int $damagebonus, int $nrOfShots = 2){
             $this->damagebonus = $damagebonus;
             $this->defaultShots = $nrOfShots;
             $this->shots = $nrOfShots;
@@ -1374,23 +1373,23 @@
             parent::__construct(0, 1, 0, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
-        public function setMinDamage(){     $this->minDamage = 1+$this->damagebonus ;      }
-        public function setMaxDamage(){     $this->maxDamage = 6+$this->damagebonus ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+$this->damagebonus;   }
+        public function setMinDamage(): void{     $this->minDamage = 1+$this->damagebonus ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 6+$this->damagebonus ;      }
 
     }
 
 
 
     class HeavyBolter extends Particle{
-        public $name = "heavyBolter";
-        public $displayName = "Heavy Bolter";
-        public $animation = "bolt";
-        public $animationColor = array(204, 122, 0);
+        public ?string $name = "heavyBolter";
+        public int|string|null $displayName = "Heavy Bolter";
+        public string $animation = "bolt";
+        public array $animationColor = array(204, 122, 0);
 	    /*
         public $animationExplosionScale = 0.5;
         public $projectilespeed = 12;
@@ -1398,31 +1397,31 @@
         public $trailLength = 6;
 	*/
 	    
-        public $priority = 6;
-        public $loadingtime = 3;
+        public int $priority = 6;
+        public int|float|null $loadingtime = 3;
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){  
+        public function getDamage(?FireOrder $fireOrder): int{  
 			return 24;   		
 		}
-        public function setMinDamage(){     $this->minDamage = 24 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 24 ;      }
+        public function setMinDamage(): void{     $this->minDamage = 24 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 24 ;      }
     }
     
 
 
     class MediumBolter extends Particle{
-        public $name = "mediumBolter";
-        public $displayName = "Medium Bolter";
-        public $animation = "bolt";
-        public $animationColor = array(204, 122, 0);
+        public ?string $name = "mediumBolter";
+        public int|string|null $displayName = "Medium Bolter";
+        public string $animation = "bolt";
+        public array $animationColor = array(204, 122, 0);
 	    /*
         public $animationExplosionScale = 0.4;
         public $projectilespeed = 14;
@@ -1430,29 +1429,29 @@
         public $trailLength = 4;
 	*/
 
-	    public $priority = 6;
-        public $loadingtime = 2;
+	    public int $priority = 6;
+        public int|float|null $loadingtime = 2;
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(1, 2, 3); // fighters, <mediums, <capitals
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return 18;   }
-        public function setMinDamage(){     $this->minDamage = 18 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 18 ;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 18;   }
+        public function setMinDamage(): void{     $this->minDamage = 18 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 18 ;      }
     }
     
     class LightBolter extends Particle{
-        public $name = "lightBolter";
-        public $displayName = "Light Bolter";
-        public $animation = "bolt";
-        public $animationColor = array(204, 122, 0);
+        public ?string $name = "lightBolter";
+        public int|string|null $displayName = "Light Bolter";
+        public string $animation = "bolt";
+        public array $animationColor = array(204, 122, 0);
 	    /*
         public $animationExplosionScale = 0.3;
         public $projectilespeed = 16;
@@ -1460,28 +1459,28 @@
         public $trailLength = 3;
 	*/
 	    
-        public $priority = 5;  
-        public $loadingtime = 1;
-        public $intercept = 1;
+        public int $priority = 5;  
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 1;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return 12;   }
-        public function setMinDamage(){     $this->minDamage = 12 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 12 ;      }
+        public function getDamage(?FireOrder $fireOrder): int{        return 12;   }
+        public function setMinDamage(): void{     $this->minDamage = 12 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     }
     
 
     class LightParticleBeamShip extends StdParticleBeam{
-        public $name = "lightParticleBeamShip";
-        public $displayName = "Light Particle Beam";
-        public $iconPath = "lightParticleBeamShip.png";
+        public ?string $name = "lightParticleBeamShip";
+        public int|string|null $displayName = "Light Particle Beam";
+        public ?string $iconPath = "lightParticleBeamShip.png";
 	    /*inherited
         public $animation = "beam";
         public $animationColor = array(255, 153, 51);
@@ -1494,10 +1493,10 @@
         public $intercept = 2;
         public $loadingtime = 1;
 	*/
-        public $priority = 4;
+        public int $priority = 4;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(3, 3, 3); // fighters, <mediums, <capitals
 
 	    /*
         function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
@@ -1505,37 +1504,37 @@
         }
 	*/
 
-        public function getDamage($fireOrder){        return Dice::d(10)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
     }
 
 
         /*Belt Alliance version of Mk I Interceptor - identical to EA one, but without EWeb*/
     class BAInterceptorMkI extends Particle{
-        public $name = "BAInterceptorMkI";
-        public $displayName = "BA Interceptor I";
-        public $iconPath = "interceptor.png";
+        public ?string $name = "BAInterceptorMkI";
+        public int|string|null $displayName = "BA Interceptor I";
+        public ?string $iconPath = "interceptor.png";
         
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.15;
         public $animationWidth = 1;
             */
 	    
-        public $priority = 4;	    
-        public $intercept = 3;
-        public $loadingtime = 1;
+        public int $priority = 4;	    
+        public int|float $intercept = 3;
+        public int|float|null $loadingtime = 1;
   
-        public $rangePenalty = 2;
-        public $fireControl = array(6, null, null); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(6, null, null); // fighters, <mediums, <capitals 
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle";
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle";
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -1546,9 +1545,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10)+5;   }
-        public function setMinDamage(){     $this->minDamage = 6 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 15 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+5;   }
+        public function setMinDamage(): void{     $this->minDamage = 6 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 15 ;      }
         
     }
 
@@ -1556,29 +1555,29 @@
 
         /*Belt Alliance version of Interceptor Prototype - identical to EA one, but without EWeb*/
     class BAInterceptorPrototype extends Particle{
-        public $name = "BAInterceptorPrototype";
-        public $displayName = "BA Interceptor Prototype";
-        public $iconPath = "interceptor.png";
+        public ?string $name = "BAInterceptorPrototype";
+        public int|string|null $displayName = "BA Interceptor Prototype";
+        public ?string $iconPath = "interceptor.png";
         
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.15;
         public $animationWidth = 1;
             */
 	    
-        public $priority = 3;	    
-        public $intercept = 2;
-        public $loadingtime = 1;
+        public int $priority = 3;	    
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 1;
   
-        public $rangePenalty = 2;
-        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(4, null, null); // fighters, <mediums, <capitals 
         
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle";
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle";
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 4;
@@ -1589,9 +1588,9 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10)+3;   }
-        public function setMinDamage(){     $this->minDamage = 4 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 13 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+3;   }
+        public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 13 ;      }
         
     }
 
@@ -1599,34 +1598,34 @@
 
         /*Abbai weapon - Twin Array on steroids and with overheating problems*/
     class QuadArray extends Particle{
-        public $name = "quadArray";
-        public $displayName = "Quad Array";
-        public $iconPath = "quadArray.png";
-        public $animation = "bolt";
+        public ?string $name = "quadArray";
+        public int|string|null $displayName = "Quad Array";
+        public ?string $iconPath = "quadArray.png";
+        public string $animation = "bolt";
 
-        public $intercept = 2;
-        public $priority = 4;
+        public int|float $intercept = 2;
+        public int $priority = 4;
 
-        public $loadingtime = 1;
-        public $guns = 4;
-        protected $originalGuns = 4; //starting number of guns, before any GunLost crits; used to gate the "all guns lost = destroyed" check
-        public $rangePenalty = 2;
-        public $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
+        public int|float|null $loadingtime = 1;
+        public int|float $guns = 4;
+        protected int $originalGuns = 4; //starting number of guns, before any GunLost crits; used to gate the "all guns lost = destroyed" check
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(6, 5, 4); // fighters, <mediums, <capitals
 
-        public $firingModes = array(1=>'4Quad', 2=>'3Triple', 3=>'2Dual', 4=>'1Single', 5=>'Split');
+        public array $firingModes = array(1=>'4Quad', 2=>'3Triple', 3=>'2Dual', 4=>'1Single', 5=>'Split');
 
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>false, 3=>false, 4=>false, 5=>true  );
-        public $gunsArray = array(1=>4,2=>3,3=>2,4=>1,5=>4);
-        protected $originalGunsArray = array(1=>4,2=>3,3=>2,4=>1,5=>4); //pristine per-mode gun counts; GunLost crits cap gunsArray against this
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>false, 3=>false, 4=>false, 5=>true  );
+        public array $gunsArray = array(1=>4,2=>3,3=>2,4=>1,5=>4);
+        protected array $originalGunsArray = array(1=>4,2=>3,3=>2,4=>1,5=>4); //pristine per-mode gun counts; GunLost crits cap gunsArray against this
 
         //Quad Array uses the standard weapon crit chart PLUS a special 20+ result (GunLost):
         //one of the four guns is destroyed. 25+ adds GunLost on top of ReducedRange+ReducedDamage.
-        protected $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
+        protected array $possibleCriticals = array(14 => "ReducedRange", 19 => "ReducedDamage", 20 => "GunLost", 25 => array("ReducedRange", "ReducedDamage", "GunLost"));
 
-	    private $firedThisTurn = false; //to avoid re-rolling criticals!
+	    private bool $firedThisTurn = false; //to avoid re-rolling criticals!
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             //maxhealth and power reqirement are fixed; left option to override with hand-written values
             if ( $maxhealth == 0 ){
                 $maxhealth = 8;
@@ -1637,7 +1636,7 @@
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "'Split' firing mode can target different enemy units.";
             $this->data["Special"] .= "<br>Overheating: firing 3 or 4 shots gives May Overheat critical(s) next turn. Dual or single shots do not, nor does defensive fire unless 'Split' mode was used.";
@@ -1648,7 +1647,7 @@
         //mode can fire. Caps every gunsArray entry at (originalGuns - gunsLost); modes that already
         //fire fewer than the cap are unaffected. Runs via onConstructed (and setSystemDataWindow);
         //parent::effectCriticals re-derives $guns from the (now capped) gunsArray for the current mode.
-        public function effectCriticals(){
+        public function effectCriticals(): void{
             $gunsLost = $this->hasCritical("GunLost", false);//count GunLost crits in effect up to the current turn
             $maxGuns = max(0, $this->originalGuns - $gunsLost);
             foreach ($this->originalGunsArray as $mode => $modeGuns){
@@ -1658,7 +1657,7 @@
         }
 
 	//Fire function for Quad Array
-	public function fire($gamedata, $fireOrder){
+	public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
 	// If fires 3 or 4 shots, Quad Array might overheat next turn. Make a crit roll taking into account number of shots fired this turn and last.
 	 
 		parent::fire($gamedata, $fireOrder);
@@ -1682,7 +1681,7 @@
 
 		}//end of function Fire
 
-    public function criticalPhaseEffects($ship, $gamedata) {
+    public function criticalPhaseEffects(BaseShip $ship, TacGamedata $gamedata): void {
             parent::criticalPhaseEffects($ship, $gamedata);//Some critical effects like Limpet Bore might destroy weapon in this phase
 
             if($this->isDestroyed()) return;//Quad Array is destroyed, no further action.
@@ -1723,11 +1722,11 @@
         }  
     }    
                     
-        public function getDamage($fireOrder){        return Dice::d(10)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
 
-        public function stripForJson() {
+        public function stripForJson(): stdClass {
             $strippedSystem = parent::stripForJson();
             if ($this->gunsArray != $this->originalGunsArray) {
                 $strippedSystem->gunsArray = $this->gunsArray;//send capped per-mode gun counts (GunLost crit) so the client fires/displays the right shot count.
@@ -1741,36 +1740,36 @@
 
     class ParticleHammer extends Particle{     
         
-        public $name = "particleHammer";
-        public $displayName = "Particle Hammer";
-        public $iconPath = "ParticleHammer.png";
+        public ?string $name = "particleHammer";
+        public int|string|null $displayName = "Particle Hammer";
+        public ?string $iconPath = "ParticleHammer.png";
 
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);   
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);   
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.5;
         public $projectilespeed = 12;
         public $animationWidth = 10;
         */
-        public $loadingtime = 4;
+        public int|float|null $loadingtime = 4;
 	    
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
         
-        public $rangePenalty = 0.33;
-        public $fireControl = array(-2, 1, 3); // fighters, <mediums, <capitals
-        public $priority = 6;
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(-2, 1, 3); // fighters, <mediums, <capitals
+        public int $priority = 6;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 12;
             if ( $powerReq == 0 ) $powerReq = 5;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+15;   }
-        public function setMinDamage(){     $this->minDamage = 17 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 35 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function setMinDamage(): void{     $this->minDamage = 17 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 35 ;      }
         
     }//End of Particle Hammer
 	
@@ -1780,10 +1779,10 @@ EDIT: other weapons in the line do indeed exist, on Usuuth ships.
 Nonetheless two copies of Particle Projector lines now exist in FV, in customNexus and particle files. They should be have the same properties.
 */
     class ParticleProjector extends Particle{
-        public $name = "particleProjector";
-        public $displayName = "Particle Projector";
-        public $animation = "beam";
-        public $animationColor = array(255, 163, 26);
+        public ?string $name = "particleProjector";
+        public int|string|null $displayName = "Particle Projector";
+        public string $animation = "beam";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.15;
@@ -1791,63 +1790,63 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $animationWidth = 4;
         public $trailLength = 10;
 */
-        public $intercept = 2;
-        public $loadingtime = 2;
-        public $priority = 4;
+        public int|float $intercept = 2;
+        public int|float|null $loadingtime = 2;
+        public int $priority = 4;
 
-        public $rangePenalty = 1;
-        public $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 1;
+        public array $fireControl = array(1, 2, 2); // fighters, <mediums, <capitals
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 6;
             if ( $powerReq == 0 ) $powerReq = 1;		
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){ return Dice::d(10, 1)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 14 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 1)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 14 ;      }
     }
 
     class HvyParticleProjector extends Particle{        
-        public $name = "hvyParticleProjector";
-        public $displayName = "Heavy Particle Projector";
-        public $iconPath = "HeavyParticleProjector.png";
-        public $animation = "beam";
-        public $animationColor = array(255, 163, 26);    
+        public ?string $name = "hvyParticleProjector";
+        public int|string|null $displayName = "Heavy Particle Projector";
+        public ?string $iconPath = "HeavyParticleProjector.png";
+        public string $animation = "beam";
+        public array $animationColor = array(255, 163, 26);    
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.4;
         public $projectilespeed = 15;
         public $animationWidth = 4;
         */
-        public $intercept = 1;
+        public int|float $intercept = 1;
         
-        public $loadingtime = 3;
+        public int|float|null $loadingtime = 3;
         
-        public $rangePenalty = 0.5;
-        public $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
-        public $priority = 6;
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(-1, 2, 3); // fighters, <mediums, <capitals
+        public int $priority = 6;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 8;
             if ( $powerReq == 0 ) $powerReq = 3;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+8;   }
-        public function setMinDamage(){     $this->minDamage = 10 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 28 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+8;   }
+        public function setMinDamage(): void{     $this->minDamage = 10 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 28 ;      }
         
     }//End of Heavy Particle Projector
     
 	
     class LightParticleProjector extends Particle{        
-        public $name = "lightParticleProjector";
-        public $displayName = "Light Particle Projector";
-        public $iconPath = "LightParticleProjector.png";       
-        public $animation = "trail";
-        public $animationColor = array(255, 163, 26);  
+        public ?string $name = "lightParticleProjector";
+        public int|string|null $displayName = "Light Particle Projector";
+        public ?string $iconPath = "LightParticleProjector.png";       
+        public string $animation = "trail";
+        public array $animationColor = array(255, 163, 26);  
 	    /*
         public $trailColor = array(255, 163, 26);
         public $animationExplosionScale = 0.15;
@@ -1855,71 +1854,71 @@ Nonetheless two copies of Particle Projector lines now exist in FV, in customNex
         public $animationWidth = 1;
         public $trailLength = 5;
         */
-        public $loadingtime = 1;
-        public $intercept = 2;
+        public int|float|null $loadingtime = 1;
+        public int|float $intercept = 2;
         
-        public $rangePenalty = 2;
-        public $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
-        public $priority = 4;
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(3, 2, 2); // fighters, <mediums, <capitals
+        public int $priority = 4;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             if ( $maxhealth == 0 ) $maxhealth = 3;
             if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
         
-        public function getDamage($fireOrder){        return Dice::d(6)+4;   }
-        public function setMinDamage(){     $this->minDamage = 5 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 10 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(6)+4;   }
+        public function setMinDamage(): void{     $this->minDamage = 5 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 10 ;      }
         
     }//End of Light Particle Projector
 
     
  //New version that switches to Pulse damage against fighters - DK Dec 25  
 class PentagonArray extends Raking{
-	public $name = "PentagonArray";
-	public $displayName = "Pentagon Array";
-	public $iconPath = "PentagonArray.png";
-	public $animation = "bolt";
+	public ?string $name = "PentagonArray";
+	public int|string|null $displayName = "Pentagon Array";
+	public ?string $iconPath = "PentagonArray.png";
+	public string $animation = "bolt";
 	//public $animation = "laser"; //by the fluff it's five LPBs firing a hail of bolts, but damage is rolled and resolved as a single raking attack - so beam animation seems more appropriate
-	public $animationColor = array(255, 153, 51);
-    public $animationExplosionScale = 0.2; //The potential damage makes this a bit too big, set manually
+	public array $animationColor = array(255, 153, 51);
+    public int|float $animationExplosionScale = 0.2; //The potential damage makes this a bit too big, set manually
 
-	public $rakes = array();
-	public $priority = 6; //light Raking weapon, effectively
-	public $loadingtime = 1;
-	public $rangePenalty = 1; //-1 per hex
-	public $fireControl = array(3, 3, 3); // fighters, <mediums, capitals
-	public $intercept = 5; //interception of -5
+	public array $rakes = array();
+	public int $priority = 6; //light Raking weapon, effectively
+	public int|float|null $loadingtime = 1;
+	public int|float $rangePenalty = 1; //-1 per hex
+	public array $fireControl = array(3, 3, 3); // fighters, <mediums, capitals
+	public int|float $intercept = 5; //interception of -5
 		
-	public $firingModes = array(1=>'Raking'); //Actually switch to Pulse against fighters!
+	public array $firingModes = array(1=>'Raking'); //Actually switch to Pulse against fighters!
 
-	public $damageType = "Raking"; //Actually switch to Pulse against fighters!
-	public $weaponClass = "Particle";
+	public string $damageType = "Raking"; //Actually switch to Pulse against fighters!
+	public string $weaponClass = "Particle";
 
-    public $grouping = 0;
-    public $maxpulses = 5;
-    public $rof = 1;
-    private $targetedFighters = false; //tracks if fighters were targetd for damage roll.
-    private $fighterArmourIgnored = array(); //Tracks armour already dealt with when doing pulse damage to fighters
+    public int|float $grouping = 0;
+    public int|float $maxpulses = 5;
+    public int $rof = 1;
+    private bool $targetedFighters = false; //tracks if fighters were targetd for damage roll.
+    private array $fighterArmourIgnored = array(); //Tracks armour already dealt with when doing pulse damage to fighters
 
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 8;
 		if ( $powerReq == 0 ) $powerReq = 5;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-	public function getRakeSize(){
+	public function getRakeSize(): int{
 			$rakesize = array_shift($this->rakes);
 			$rakesize = max(1,$rakesize);//return 1 if no rakes remain
 			return $rakesize;
 	}
 
-	public function rollPulses($turn, $needed, $rolled){
+	public function rollPulses(int|float|null $turn, int|float|null $needed, int|float $rolled): int|float{
 		return 5; //Always 5 pulses/rakes against fighters
 	}
 
-    public function fire($gamedata, $fireOrder){
+    public function fire(TacGamedata $gamedata, FireOrder $fireOrder): void{
         $target = $gamedata->getShipById($fireOrder->targetid);        
         if($target instanceof FighterFlight){
             $this->damageType = 'Pulse';
@@ -1929,7 +1928,7 @@ class PentagonArray extends Raking{
         parent::fire($gamedata, $fireOrder);
     }    
 
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float{
         $damage = 0;
         if($this->targetedFighters){
             $damage = Dice::d(10);
@@ -1943,7 +1942,7 @@ class PentagonArray extends Raking{
 		return $damage;
 	}			
 
-	protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+	protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
     {
 		if ($system->getRemainingHealth() > 0) { //Vree Structure systems are considered not there despite not being formally destroyed
             $damage = floor($damage);//make sure damage is a whole number, without fractions!
@@ -1997,15 +1996,15 @@ class PentagonArray extends Raking{
     } //function doDamage
 
 		
-	public function setMinDamage(){
+	public function setMinDamage(): void{
 		$this->minDamage = 5;
 	}
 
-	public function setMaxDamage(){
+	public function setMaxDamage(): void{
 		$this->maxDamage = 50;
 	}
 
-	public function setSystemDataWindow($turn){
+	public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "Causes always 5 rakes, each dealing 1d10 damage.";
 		$this->data["Special"] .= "<br>Against fighters weapon deals damage in Pulse mode, with 5 pulses causing 1d10 damage each."; 
@@ -2127,31 +2126,31 @@ class PentagonArray extends Raking{
 	
 	
 class ParticleAccelerator extends Raking{
-		public $name = "ParticleAccelerator";
-        public $displayName = "Particle Accelerator";
-        public $iconPath = "ParticleAccelerator.png";
+		public ?string $name = "ParticleAccelerator";
+        public int|string|null $displayName = "Particle Accelerator";
+        public ?string $iconPath = "ParticleAccelerator.png";
 	
-        public $animation = "laser";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "laser";
+        public array $animationColor = array(255, 163, 26);
 	/*
 		public $animationExplosionScale = 0.25;
 		public $animationWidth = 4;
 		public $animationWidth2 = 0.3;
         */
-        public $intercept = 2;
-		public $priority = 8; //light Raking		
+        public int|float $intercept = 2;
+		public int $priority = 8; //light Raking		
 		
-        public $loadingtime = 1;
-		public $normalload = 2;
+        public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 2;
 		
-        public $rangePenalty = 0.5;
-        public $fireControl = array(2, 4, 4);
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(2, 4, 4);
 
-        public $damageType = "Raking";
-		public $weaponClass = "Particle";
-		public $firingModes = array( 1 => "Raking");
+        public string $damageType = "Raking";
+		public string $weaponClass = "Particle";
+		public array $firingModes = array( 1 => "Raking");
 
-	 	public function getInterceptRating($turn){
+	 	public function getInterceptRating(int|float|null $turn): int{
 			if ($this->turnsloaded == 1)
 			{
 				return 2;
@@ -2162,20 +2161,20 @@ class ParticleAccelerator extends Raking{
 			}
 		}
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 8;
 			if ( $powerReq == 0 ) $powerReq = 8;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can fire accelerated ROF for less damage:";  
 			$this->data["Special"] .= "<br> - 1 turn: 1d10+6, intercept -10"; 
 			$this->data["Special"] .= "<br> - 2 turns: 2d10+14, intercept -5"; 
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1:
@@ -2185,9 +2184,9 @@ class ParticleAccelerator extends Raking{
                 	return Dice::d(10,2)+14;
 			    	break;
         	}
-		}
+		return null; }
 
- 		public function setMinDamage(){
+ 		public function setMinDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->minDamage = 7 ;
@@ -2198,7 +2197,7 @@ class ParticleAccelerator extends Raking{
             }
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->maxDamage = 16 ;
@@ -2209,7 +2208,7 @@ class ParticleAccelerator extends Raking{
             }
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -2224,31 +2223,31 @@ class ParticleAccelerator extends Raking{
 
 //Custome weapon for Abraxas Gaim Campaign
 class BoltAccelerator extends Raking{
-		public $name = "BoltAccelerator";
-        public $displayName = "Bolt Accelerator";
-        public $iconPath = "BoltAccelerator.png";
+		public ?string $name = "BoltAccelerator";
+        public int|string|null $displayName = "Bolt Accelerator";
+        public ?string $iconPath = "BoltAccelerator.png";
 	
-        public $animation = "bolt";
-        public $animationColor = array(255, 163, 26);
+        public string $animation = "bolt";
+        public array $animationColor = array(255, 163, 26);
 	/*
 		public $animationExplosionScale = 0.25;
 		public $animationWidth = 4;
 		public $animationWidth2 = 0.3;
         */
-        public $intercept = 3;
-		public $priority = 8; //light Raking		
+        public int|float $intercept = 3;
+		public int $priority = 8; //light Raking		
 		
-        public $loadingtime = 1;
-		public $normalload = 3;
+        public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 3;
 		
-        public $rangePenalty = 0.33;
-        public $fireControl = array(1, 3, 5);
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(1, 3, 5);
 
-        public $damageType = "Standard";
-		public $weaponClass = "Particle";
-		public $firingModes = array( 1 => "Standard");
+        public string $damageType = "Standard";
+		public string $weaponClass = "Particle";
+		public array $firingModes = array( 1 => "Standard");
 
-	 	public function getInterceptRating($turn){
+	 	public function getInterceptRating(int|float|null $turn): int{
 			if ($this->turnsloaded == 1)
 			{
 				return 3;
@@ -2262,7 +2261,7 @@ class BoltAccelerator extends Raking{
 			}
 		}
 
-    public function calculateRangePenalty($distance)
+    public function calculateRangePenalty(int|float $distance): int|float
     {
 			if ($this->turnsloaded == 1)
 			{
@@ -2277,13 +2276,13 @@ class BoltAccelerator extends Raking{
 			}
     }
 
-		function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
+		function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){ //maxhealth and power reqirement are fixed; left option to override with hand-written values
 			if ( $maxhealth == 0 ) $maxhealth = 9;
 			if ( $powerReq == 0 ) $powerReq = 7;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){
+        public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "Can fire accelerated ROF for less damage:";  
 			$this->data["Special"] .= "<br> - 1 turn: 11 damage, intercept -5"; 
@@ -2291,7 +2290,7 @@ class BoltAccelerator extends Raking{
 			$this->data["Special"] .= "<br> - 3 turns: 23 damage, intercept -15"; 			 
 		}
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->turnsloaded){
             	case 0:
             	case 1:
@@ -2304,9 +2303,9 @@ class BoltAccelerator extends Raking{
                 	return 23;
 			    	break;
         	}
-		}
+		return null; }
 
- 		public function setMinDamage(){
+ 		public function setMinDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->minDamage = 11 ;
@@ -2320,7 +2319,7 @@ class BoltAccelerator extends Raking{
             }
 		}
              
-        public function setMaxDamage(){
+        public function setMaxDamage(): void{
             switch($this->turnsloaded){
                 case 1:
                     $this->maxDamage = 11 ;
@@ -2334,7 +2333,7 @@ class BoltAccelerator extends Raking{
             }
 		}
 
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -2348,11 +2347,11 @@ class BoltAccelerator extends Raking{
 	
 //Torata fighter weapon - with OPTIONAL ability of a powerful antiship shot if armed for two turns.	
 class LightParticleAccelerator extends LinkedWeapon{		
-		public $name = "LightParticleAccelerator";
-		public $displayName = "Light Particle Accelerator";
-		public $iconPath = "LightParticleAccelerator.png";
-		public $animation = "trail";
-		public $trailColor = array(255, 163, 26);
+		public ?string $name = "LightParticleAccelerator";
+		public int|string|null $displayName = "Light Particle Accelerator";
+		public ?string $iconPath = "LightParticleAccelerator.png";
+		public string $animation = "trail";
+		public array $trailColor = array(255, 163, 26);
 	/*
 		public $animationColor = array(255, 163, 26);
 		public $animationExplosionScaleArray = array(1=>0.10, 2=>0.15);
@@ -2360,31 +2359,31 @@ class LightParticleAccelerator extends LinkedWeapon{
 		public $trailLengthArray = array(1=>10, 2=>15);
         */
 		
-        public $loadingtime = 1;
-		public $normalload = 2;
+        public int|float|null $loadingtime = 1;
+		public int|float|null $normalload = 2;
 		
-        public $loadingtimeArray = array(1=>1, 2=>2);
-		public $shots = 2;
-		public $defaultShots = 2;
-		public $intercept = 2;
-		public $firingMode = 1;
-		public $firingModes = array(1 =>'Standard', 2=>'Charged');
+        public array $loadingtimeArray = array(1=>1, 2=>2);
+		public int|float|null $shots = 2;
+		public int|float $defaultShots = 2;
+		public int|float $intercept = 2;
+		public int|string|null $firingMode = 1;
+		public array $firingModes = array(1 =>'Standard', 2=>'Charged');
 		
-		public $priorityArray = array(1=>3, 2=>6); //standard shot is very light, but charged almost equals Gatling Pulse Cannon (and LPA is twin-linked...)
-	    public $rangePenalty = 2;
-        public $fireControlArray = array(1=>array(0, 0, 0), 2=>array(-4, 0, 2) );
+		public array $priorityArray = array(1=>3, 2=>6); //standard shot is very light, but charged almost equals Gatling Pulse Cannon (and LPA is twin-linked...)
+	    public int|float $rangePenalty = 2;
+        public array $fireControlArray = array(1=>array(0, 0, 0), 2=>array(-4, 0, 2) );
 		
-		public $damageType = "Standard";
-		public $weaponClass = "Particle";  
+		public string $damageType = "Standard";
+		public string $weaponClass = "Particle";  
 
-		function __construct($startArc, $endArc, $nrOfShots = 2){
+		function __construct(int $startArc, int $endArc, int $nrOfShots = 2){
 			$this->defaultShots = $nrOfShots;
 			$this->shots = $nrOfShots;
 			$this->intercept = $nrOfShots;
 			parent::__construct(0, 1, 0, $startArc, $endArc);
 		}	
 
-		public function setSystemDataWindow($turn){
+		public function setSystemDataWindow(int|float|null $turn): void{
 			parent::setSystemDataWindow($turn);   
 			$this->data["Special"] = "If not fired for one turn, can fire a charged shot:";  
 			$this->data["Special"] .= "<br> - Standard: 1d6+2"; 
@@ -2393,7 +2392,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 		}
 		
 	
-		public function getDamage($fireOrder){
+		public function getDamage(?FireOrder $fireOrder): int|float|null{
         	switch($this->firingMode){ 
             	case 1:
                 	return Dice::d(6)+2;
@@ -2402,9 +2401,9 @@ class LightParticleAccelerator extends LinkedWeapon{
             	   	return Dice::d(6,2)+4;
 			    			break;
         	}
-		}
+		return null; }
 
-		public function setMinDamage(){
+		public function setMinDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->minDamage = 3;
@@ -2416,7 +2415,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 				$this->minDamageArray[$this->firingMode] = $this->minDamage;
 		}							
 		
-		public function setMaxDamage(){
+		public function setMaxDamage(): void{
 				switch($this->firingMode){
 						case 1:
 								$this->maxDamage = 8;
@@ -2428,7 +2427,7 @@ class LightParticleAccelerator extends LinkedWeapon{
 				$this->maxDamageArray[$this->firingMode] = $this->maxDamage;
 		}
 		
-		public function stripForJson(){
+		public function stripForJson(): stdClass{
 			$strippedSystem = parent::stripForJson();
 			$strippedSystem->data = $this->data;
 			$strippedSystem->minDamage = $this->minDamage;
@@ -2441,54 +2440,54 @@ class LightParticleAccelerator extends LinkedWeapon{
 
 
     class LightParticleBolt extends Particle{
-        public $name = "LightParticleBolt";
-        public $displayName = "Light Particle Bolt";
-   		public $iconPath = "LightParticleBolt.png";
-        public $animation = "trail";
-        public $animationColor = array(255, 163, 26);
+        public ?string $name = "LightParticleBolt";
+        public int|string|null $displayName = "Light Particle Bolt";
+   		public ?string $iconPath = "LightParticleBolt.png";
+        public string $animation = "trail";
+        public array $animationColor = array(255, 163, 26);
 	    /*
         public $animationExplosionScale = 0.2;
         public $projectilespeed = 16;
         public $animationWidth = 2;
         public $trailLength = 2;
 	*/
-        public $priority = 5;
+        public int $priority = 5;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
-        public $intercept = 1;
+        public int|float $intercept = 1;
 
-        public $rangePenalty = 2;
-        public $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 2;
+        public array $fireControl = array(2, 2, 1); // fighters, <mediums, <capitals
 
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
         if ( $maxhealth == 0 ) $maxhealth = 3;
 		if ( $powerReq == 0 ) $powerReq = 1;
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10)+2;   }
-        public function setMinDamage(){     $this->minDamage = 3 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 12 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10)+2;   }
+        public function setMinDamage(): void{     $this->minDamage = 3 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 12 ;      }
     }	
 	
 
 class UnreliableTwinArray extends TwinArray{
 
-    public $name = "UnreliableTwinArray";
-    public $displayName = "Unreliable Twin Array";
-    public $iconPath = "twinArray.png";
+    public ?string $name = "UnreliableTwinArray";
+    public int|string|null $displayName = "Unreliable Twin Array";
+    public ?string $iconPath = "twinArray.png";
 
 	protected $misfire3;
 
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow(int|float|null $turn): void{
 		parent::setSystemDataWindow($turn);
 		$this->data["Special"] = "This Twin Array is prone to misfires."; 
 		$this->data["Special"] .= "<br>10% chance of misfire and doing no damage."; 
 	}
 	
-	public function getDamage($fireOrder){
+	public function getDamage(?FireOrder $fireOrder): int|float{
 		$misfire3 = Dice::d(10,1);
 		if ($misfire3 == 1) {
 			$fireOrder->pubnotes .= "<br> Weapon misfire! No damage.";
@@ -2497,86 +2496,86 @@ class UnreliableTwinArray extends TwinArray{
 			return Dice::d(10)+4;
 		}
 	}
-	public function setMinDamage(){		$this->minDamage = 5;	}
-	public function setMaxDamage(){		$this->maxDamage = 14;	}
+	public function setMinDamage(): void{		$this->minDamage = 5;	}
+	public function setMaxDamage(): void{		$this->maxDamage = 14;	}
 	
 } //endof class UnreliableTwinArray
 	
 
 class TelekineticCutter extends Raking{
-    public $name = "TelekineticCutter";
-    public $displayName = "Telekinetic Cutter";
-    public $iconPath = "TelekineticCutter.png";
+    public ?string $name = "TelekineticCutter";
+    public int|string|null $displayName = "Telekinetic Cutter";
+    public ?string $iconPath = "TelekineticCutter.png";
         	    
-	public $animation = "laser";
-    public $animationColor = array(204, 102, 0);
+	public string $animation = "laser";
+    public array $animationColor = array(204, 102, 0);
 
-    public $intercept = 4;
-    public $loadingtime = 1;
-    public $priority = 6;
-    public $guns = 2;
+    public int|float $intercept = 4;
+    public int|float|null $loadingtime = 1;
+    public int $priority = 6;
+    public int|float $guns = 2;
     
-    public $rangePenalty = 0.33;
-    public $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
+    public int|float $rangePenalty = 0.33;
+    public array $fireControl = array(4, 4, 4); // fighters, <mediums, <capitals
 
-    public $damageType = "Raking"; 
-    public $weaponClass = "Particle";
-    public $firingModes = array( 1 => "Normal", 2=> "Split");
-    public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-    public $canSplitShotsArray = array(1=>false, 2=>true );        
+    public string $damageType = "Raking"; 
+    public string $weaponClass = "Particle";
+    public array $firingModes = array( 1 => "Normal", 2=> "Split");
+    public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+    public array $canSplitShotsArray = array(1=>false, 2=>true );        
         
-	function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+	function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
 		if ( $maxhealth == 0 ) $maxhealth = 12;
 		if ( $powerReq == 0 ) $powerReq = 4;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
 	}
 
-    public function setSystemDataWindow($turn){			
+    public function setSystemDataWindow(int|float|null $turn): void{			
         parent::setSystemDataWindow($turn);   
         $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
     }
 
-    public function getDamage($fireOrder){ return Dice::d(10, 4);   }
-    public function setMinDamage(){     $this->minDamage = 4 ;      }
-    public function setMaxDamage(){     $this->maxDamage = 40 ;      }
+    public function getDamage(?FireOrder $fireOrder): int|float{ return Dice::d(10, 4);   }
+    public function setMinDamage(): void{     $this->minDamage = 4 ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 40 ;      }
 
 }//endof TelekineticCutter	
 
 
 class MinorThoughtPulsar extends LinkedWeapon{
-    public $name = "MinorThoughtPulsar";
-    public $displayName = "Minor Thought Pulsar";
-    public $iconPath = "MinorThoughtPulsar.png";
+    public ?string $name = "MinorThoughtPulsar";
+    public int|string|null $displayName = "Minor Thought Pulsar";
+    public ?string $iconPath = "MinorThoughtPulsar.png";
 
-    public $damageType = "Standard"; 
-    public $weaponClass = "Particle"; 
+    public string $damageType = "Standard"; 
+    public string $weaponClass = "Particle"; 
 	    
-    public $animation = "bolt";
-    public $animationColor = array(204, 102, 0);
+    public string $animation = "bolt";
+    public array $animationColor = array(204, 102, 0);
         
-	public $factionAge = 3;//Ancient weapon, which sometimes has consequences!
+	public int $factionAge = 3;//Ancient weapon, which sometimes has consequences!
 
-    public $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
-    public $loadingtime = 1;
-	public $guns = 2;
+    public int|float $intercept = 1; //weapon can (..probably...) intercept at default rules... probably intended as a single shot of -2/-3 - but in FV these shots are separate, so that's a lot of separate -1s
+    public int|float|null $loadingtime = 1;
+	public int|float $guns = 2;
 
-    public $rangePenalty = 2; //-2/hex
-    public $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
-    public $priority = 5; 
+    public int|float $rangePenalty = 2; //-2/hex
+    public array $fireControl = array(0, 0, 0); // fighters, <mediums, <capitals
+    public int $priority = 5; 
 
-	public $firingMode = 1;	
-    public $firingModes = array( 1 => "RoF", 2 => "Damage", 3 => "Hitchance", 4 => "1Combo1",  5 => "2Combo2");
+	public int|string|null $firingMode = 1;	
+    public array $firingModes = array( 1 => "RoF", 2 => "Damage", 3 => "Hitchance", 4 => "1Combo1",  5 => "2Combo2");
 
-	public $bonusDamageShots = 0;//Effectively a counter for shots.
-	public $specialHitChanceCalculation = true;    
+	public int|float $bonusDamageShots = 0;//Effectively a counter for shots.
+	public bool $specialHitChanceCalculation = true;    
 
-    function __construct($startArc, $endArc, $shots=1){
+    function __construct(int $startArc, int $endArc, int $shots=1){
         $this->shots = $shots;
         $this->defaultShots = $shots;
         parent::__construct(0, 1, 0, $startArc, $endArc);
     }
 
-	private function getSpareThrust($ship, $gamedata){
+	private function getSpareThrust(BaseShip $ship, TacGamedata $gamedata): int|float{
 		$thrustUsed = 0;
 		
 		foreach($ship->movement as $shipMove){ //Update position and facing. Assume handled in order.			
@@ -2596,7 +2595,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	}//endof getSpareThrust
 
 
-    public function beforeFiringOrderResolution($gamedata){
+    public function beforeFiringOrderResolution(TacGamedata $gamedata): void{
 
       $firingOrders = $this->getFireOrders($gamedata->turn);
     	
@@ -2668,7 +2667,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 
 	/* Parse the client's "MTP|<hit5>|<shots>|<dmg5>" notes payload into an allocation array.
 	 * Returns zeroed allocation if the notes are absent/foreign (e.g. an old client). */
-	private function parseBoostNotes($notes){
+	private function parseBoostNotes(string $notes): array{
 		$out = array('hit5' => 0, 'shots' => 0, 'dmg5' => 0);
 		if(!is_string($notes) || strpos($notes, 'MTP') !== 0) return $out;
 		$segs = explode('|', $notes);
@@ -2810,7 +2809,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 	--- end OLD firing-mode preset distribution --- */
 
-	public function createNewFireOrder($ship, $target, $gamedata, $originalFireOrder){
+	public function createNewFireOrder(?BaseShip $ship, ?BaseShip $target, TacGamedata $gamedata, $originalFireOrder): void{
 		
 		$newFireOrder = new FireOrder(
 		    -1, "normal", $ship->id, $target->id,
@@ -2824,7 +2823,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	}
 
         
-    public function setSystemDataWindow($turn){
+    public function setSystemDataWindow(int|float|null $turn): void{
             parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Spend Thrust left after Movement to improve it, 3 Thrust per step - allocate freely in the firing menu:";
 			$this->data["Special"] .= "<br> - Hit Chance: +2 OB (~+10% to hit) per 3 Thrust.";
@@ -2833,7 +2832,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			$this->data["Special"] .= "<br>Propagate to flight: copies the allocation to every Minor Thought Pulsar in the flight.";
     }
 
-    public function getDamage($fireOrder){
+    public function getDamage(?FireOrder $fireOrder): int|float{
 		$damage = Dice::d(6,1)+ 5;
 
 	    if($this->bonusDamageShots > 0){
@@ -2844,10 +2843,10 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	    return $damage;
     }
     
-    public function setMinDamage(){     $this->minDamage = 6 ;      }
-    public function setMaxDamage(){     $this->maxDamage = 11 ;      }
+    public function setMinDamage(): void{     $this->minDamage = 6 ;      }
+    public function setMaxDamage(): void{     $this->maxDamage = 11 ;      }
 
-	public function stripForJson(){
+	public function stripForJson(): stdClass{
 		$strippedSystem = parent::stripForJson();
 		$strippedSystem->data = $this->data;		
 		$strippedSystem->guns = $this->guns;		
@@ -2859,44 +2858,44 @@ class MinorThoughtPulsar extends LinkedWeapon{
 	
 	      
     class AdvParticleBlastGun extends Particle{
-        public $name = "AdvParticleBlastGun";
-        public $displayName = "Advanced Particle Blast Gun";
-        public $iconPath = "AdvPartBlastGun.png";
-        public $animation = "bolt";
+        public ?string $name = "AdvParticleBlastGun";
+        public int|string|null $displayName = "Advanced Particle Blast Gun";
+        public ?string $iconPath = "AdvPartBlastGun.png";
+        public string $animation = "bolt";
 
-		public $factionAge = 4;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 
-        public $intercept = 4;
+        public int|float $intercept = 4;
 
-        public $loadingtime = 1;
-        public $guns = 2;
-        public $priority = 6;
+        public int|float|null $loadingtime = 1;
+        public int|float $guns = 2;
+        public int $priority = 6;
 
-        public $rangePenalty = 0.33;
-        public $fireControl = array(2, 3, 5); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.33;
+        public array $fireControl = array(2, 3, 5); // fighters, <mediums, <capitals
 
-        public $firingModes = array( 1 => "Normal", 2=> "Split");
-        public $canSplitShots = false; //Allows Firing Mode 2 to split shots.
-        public $canSplitShotsArray = array(1=>false, 2=>true );
-        public $startArcArray = array();
-        public $endArcArray = array();
-        public $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
+        public array $firingModes = array( 1 => "Normal", 2=> "Split");
+        public bool $canSplitShots = false; //Allows Firing Mode 2 to split shots.
+        public array $canSplitShotsArray = array(1=>false, 2=>true );
+        public array $startArcArray = array();
+        public array $endArcArray = array();
+        public bool $splitArcs = false; //two arcs live at once when the ctor is given a second pair - see Weapon::$startArcArray
 
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc, $startArc2 = null, $endArc2 = null){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc, $startArc2 = null, $endArc2 = null){
             if ( $maxhealth == 0 ) $maxhealth = 16;
             if ( $powerReq == 0 ) $powerReq = 7;
 
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
         }
 
-        public function setSystemDataWindow($turn){			
+        public function setSystemDataWindow(int|float|null $turn): void{			
             parent::setSystemDataWindow($turn);   
             $this->data["Special"] = "Can use 'Split' Firing Mode to target different enemy units.";
         }
 
-        public function getDamage($fireOrder){        return Dice::d(10, 2)+15;   }
-        public function setMinDamage(){     $this->minDamage = 17 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 35 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 2)+15;   }
+        public function setMinDamage(): void{     $this->minDamage = 17 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 35 ;      }
 
     }
 
@@ -2904,30 +2903,30 @@ class MinorThoughtPulsar extends LinkedWeapon{
 
 
     class SolarBlaster extends Particle{
-        public $name = "SolarBlaster";
-        public $displayName = "Solar Blaster";
-        public $iconPath = "SolarBlaster.png";
+        public ?string $name = "SolarBlaster";
+        public int|string|null $displayName = "Solar Blaster";
+        public ?string $iconPath = "SolarBlaster.png";
 
-		public $factionAge = 4;//Ancient weapon, which sometimes has consequences!
+		public int $factionAge = 4;//Ancient weapon, which sometimes has consequences!
 	    
-        public $animation = "bolt";
-        public $animationColor = array(204, 204, 0);
-	    public $animationExplosionScale = 0.5;//re-scaled automatically in constructor!
+        public string $animation = "bolt";
+        public array $animationColor = array(204, 204, 0);
+	    public int|float $animationExplosionScale = 0.5;//re-scaled automatically in constructor!
 
-        public $priority = 6;
+        public int $priority = 6;
 
-        public $loadingtime = 1;
+        public int|float|null $loadingtime = 1;
 
-        public $rangePenalty = 0.5;
-        public $fireControl = array(2, 5, 5); // fighters, <mediums, <capitals
+        public int|float $rangePenalty = 0.5;
+        public array $fireControl = array(2, 5, 5); // fighters, <mediums, <capitals
 
-        public $damageType = "Standard"; 
-        public $weaponClass = "Particle"; 
-        public $noOverkill = true; // The damage of a solar cannon does not overkill.
-		public $firingModes = array( 1 => "Melt"); 
-        private $damageToRepeat = 0;
+        public string $damageType = "Standard"; 
+        public string $weaponClass = "Particle"; 
+        public bool $noOverkill = true; // The damage of a solar cannon does not overkill.
+		public array $firingModes = array( 1 => "Melt"); 
+        private int|float $damageToRepeat = 0;
         
-        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+        function __construct(int $armour, int $maxhealth, int $powerReq, int $startArc, int $endArc){
             parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);   	    
 			if (!isset($this->data["Special"])) {
 				$this->data["Special"] = '';
@@ -2940,7 +2939,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
         }
 		
 		/*actually repeating damage scored on appropriate Structure*/
-		private function doRepeatDamageOnStructure($fireOrder,$target,$systemHit, $damage, $gamedata){
+		private function doRepeatDamageOnStructure(FireOrder $fireOrder,?BaseShip $target,?ShipSystem $systemHit, int|float|null $damage, ?TacGamedata $gamedata): void{
             //Debug::log(json_encode($damageToRepeat));
             $damageToRepeat = $this->damageToRepeat;
 
@@ -2978,13 +2977,13 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}
 		}//endof function doRepeatDamageOnStructure
 		
-        protected function beforeDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder){
+        protected function beforeDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float|null $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): int|float|null{
             //Debug::log(json_encode($damage));
             $this->damageToRepeat = $damage-$armour; //Saved damage amount before any protection from Diffusers/shields etc.
             return $damage;
         }
 
-		protected function onDamagedSystem($ship, $system, $damage, $armour, $gamedata, $fireOrder)
+		protected function onDamagedSystem(?BaseShip $ship, ?ShipSystem $system, int|float $damage, int|float $armour, ?TacGamedata $gamedata, FireOrder $fireOrder): void
 		{
 			$target = $ship;
 			if(!$target instanceof FighterFlight){
@@ -2994,7 +2993,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 		}//endof onDamagedSystem
 		
 		//overkill should return damaged system itself, even if it is destroyed! - necessary for redefined doDamage to work properly
-		protected function getOverkillSystem($target, $shooter, $system, $fireOrder, $gamedata, $damageWasDealt, $location = null)
+		protected function getOverkillSystem(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, FireOrder $fireOrder, ?TacGamedata $gamedata, ?bool $damageWasDealt, ?int $location = null): ?ShipSystem
 		{
 			if($damageWasDealt){
 				return null;
@@ -3003,7 +3002,7 @@ class MinorThoughtPulsar extends LinkedWeapon{
 		}//endof function getOverkillSystem
 		
 		//if damage was already dealt - proceed immediately to melting effect (of overkill) - else regular behavior
-		protected function doDamage($target, $shooter, $system, $damage, $fireOrder, $pos, $gamedata, $damageWasDealt, $location = null)
+		protected function doDamage(?BaseShip $target, ?BaseShip $shooter, ?ShipSystem $system, int|float|null $damage, FireOrder $fireOrder, array|OffsetCoordinate|null $pos, ?TacGamedata $gamedata, int|bool|null $damageWasDealt, ?int $location = null): void
 		{
 			if($damageWasDealt){
 				$this->doRepeatDamageOnStructure($fireOrder,$target,$system,$damage, $gamedata);
@@ -3012,9 +3011,9 @@ class MinorThoughtPulsar extends LinkedWeapon{
 			}			
 		}//endof function doDamage
         
-        public function getDamage($fireOrder){        return Dice::d(10, 3)+20;   }
-        public function setMinDamage(){     $this->minDamage = 23 ;      }
-        public function setMaxDamage(){     $this->maxDamage = 50 ;      }
+        public function getDamage(?FireOrder $fireOrder): int|float{        return Dice::d(10, 3)+20;   }
+        public function setMinDamage(): void{     $this->minDamage = 23 ;      }
+        public function setMaxDamage(): void{     $this->maxDamage = 50 ;      }
 
     }//endof class SolarBlaster
 

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * One submitted unit -> the server-side ship object a Phase::process() works on.
  *
@@ -29,7 +29,7 @@ class ShipPayload
        Every unit a game can hold passed this on 2026-11-30 (all 2,737 static blueprint classes and every
        phpclass in the local tac_ship / tac_saved_ship), terrain, mines and jump points included - they
        are all BaseShip subclasses. A name that fails used to fatal on `new` anyway (class not found). */
-    public static function isShipClass($className)
+    public static function isShipClass(?string $className): bool
     {
         return is_string($className)
             && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $className) === 1
@@ -37,7 +37,7 @@ class ShipPayload
     }
 
     /** The whole posted list -> ships keyed by id (or a unique key where the entry has none). */
-    public static function buildShips($array)
+    public static function buildShips(array $array): array
     {
         $ships = array();
         if (!is_array($array)) return $ships;
@@ -53,7 +53,7 @@ class ShipPayload
     }
 
     /** One posted entry -> its ship, or null when the entry names no class. */
-    public static function buildShip($value)
+    public static function buildShip(array $value): ?BaseShip
     {
         $movements = array();
         if (isset($value["movement"]) && is_array($value["movement"])) {
@@ -72,8 +72,9 @@ class ShipPayload
                     $move["value"] ?? 0,
                     $move["at_initiative"] ?? false
                 );
-                $movement->requiredThrust = $move["requiredThrust"] ?? 0;
-                $movement->assignedThrust = $move["assignedThrust"] ?? 0;
+                //Defaults as MovementOrder's own (a posted move without them used to become int 0)
+                $movement->requiredThrust = $move["requiredThrust"] ?? array(0, 0, 0, 0, 0);
+                $movement->assignedThrust = $move["assignedThrust"] ?? array();
                 //Carry the 'forced' flag through the POST (Gravitic Augmenter free jinks are
                 //marked forced=true). submitMovement skips forced moves so they never persist -
                 //they are re-added transiently every load. Without this whitelist the flag is

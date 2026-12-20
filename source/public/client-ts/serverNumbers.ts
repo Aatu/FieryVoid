@@ -48,3 +48,12 @@ export function normaliseServerNumbers<T>(data: T): T {
     walk(data);
     return data;
 }
+
+/**
+ * A server field that PHP sends as null until it is set (`$turnsloaded = null`, an arc-less system's startArc...), read
+ * the way JS arithmetic and comparison read it: null is 0. undefined (a field the object lacks) is left alone, so it
+ * still makes NaN in arithmetic and fails comparisons, exactly as before the wire types admitted the null.
+ */
+export function nullAsZero<T>(value: T | null): T | 0 {
+    return value === null ? 0 : value;
+}

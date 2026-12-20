@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * AutomatedMovement — server-side movement generation for units the player does not
  * control this turn.
@@ -32,7 +32,7 @@ class AutomatedMovement
      * than taken from player input. Cheap-guarded on remoteControl so ordinary units
      * short-circuit immediately (remoteControl is very rare). Extend the condition here
      * (not at call sites) as new automated-control sources are added. */
-    public static function isUnderAutomatedControl($ship, $gamedata)
+    public static function isUnderAutomatedControl(BaseShip $ship, ?TacGamedata $gamedata): bool
     {
         if (!empty($ship->remoteControl) && self::isUncontrolled($ship, $gamedata)) {
             return true;
@@ -43,7 +43,7 @@ class AutomatedMovement
     /* A remoteControl flight is Uncontrolled this turn if its sample fighter carries an
      * Uncontrolled crit in effect now. The crit is a oneturn crit placed on turn T
      * (effect T+1); hasCritical's oneturn handling matches it on the effect turn. */
-    private static function isUncontrolled($flight, $gamedata)
+    private static function isUncontrolled($flight, ?TacGamedata $gamedata): bool
     {
         if (!($flight instanceof FighterFlight)) return false;
         $sample = $flight->getSampleFighter();
@@ -54,7 +54,7 @@ class AutomatedMovement
     /* Generate and SUBMIT this turn's movement for an automated unit. Returns the
      * MovementOrder array submitted (for the caller's in-memory sync), or null when the
      * unit has no prior movement to extrapolate from (shouldn't happen post-deployment). */
-    public static function generateAndSubmit($ship, $gamedata, $dbManager)
+    public static function generateAndSubmit($ship, ?TacGamedata $gamedata, DBManager $dbManager)
     {
         $intent = $ship->getAutomatedMovementIntent($gamedata);
 
@@ -84,7 +84,7 @@ class AutomatedMovement
      * uncontrolled. Jinking costs 1 thrust per level; FV models each level as its own
      * "jink" MovementOrder with value 1 and requiredThrust/assignedThrust [1,0,0,0,0]
      * (mirrors movement.js doJink for flights). getJinking sums the value across them. */
-    private static function buildDriftMove($ship, $gamedata, $intent)
+    private static function buildDriftMove($ship, ?TacGamedata $gamedata, $intent): array
     {
         $lastMove = $ship->getLastMovement();
         if (!$lastMove) return array();
@@ -122,7 +122,7 @@ class AutomatedMovement
 
     /* Advance an OffsetCoordinate by $steps hexes along heading direction (0-5).
      * Returns a fresh OffsetCoordinate. $steps 0 returns an equivalent position. */
-    public static function advanceHex($position, $heading, $steps)
+    public static function advanceHex($position, $heading, int $steps)
     {
         $offset = ($position instanceof OffsetCoordinate) ? $position : new OffsetCoordinate($position);
         if ($steps <= 0) return new OffsetCoordinate($offset->q, $offset->r);
@@ -149,7 +149,7 @@ class AutomatedMovement
      * the direction that most reduces distance to the target, if a turn is affordable.
      * Falls back to drift when there is no enemy to chase.
      * --------------------------------------------------------------------------- */
-    private static function buildSeekMove($ship, $gamedata, $intent)
+    private static function buildSeekMove($ship, ?TacGamedata $gamedata, $intent)
     {
         $lastMove = $ship->getLastMovement();
         if (!$lastMove) return array();
@@ -366,7 +366,7 @@ class AutomatedMovement
     }
 
     //Thrust a jink level costs: 1, or 2 in a nebula unless the unit is an Ancient's (NEBULA_PLAN.md #3).
-    private static function jinkCost($ship)
+    private static function jinkCost($ship): int
     {
         return TacGamedata::$nebulaPresent ? Nebula::jinkCostMultiplier($ship) : 1;
     }
@@ -385,7 +385,7 @@ class AutomatedMovement
      * final positions and compete at plain distance. Mirrors B5W initiative (moving
      * later means reacting to those who already moved) without blindly ignoring a
      * genuinely close slow threat. */
-    private static function findNearestEnemy($ship, $gamedata)
+    private static function findNearestEnemy($ship, ?TacGamedata $gamedata)
     {
         $best = null;
         $bestDist = PHP_INT_MAX;
@@ -422,7 +422,7 @@ class AutomatedMovement
      *     enemy's commit has reached the DB yet depends purely on click order, so it
      *     stays untrusted (deterministic + fair). Lower brackets are guaranteed
      *     complete when the HK's bracket is active; higher brackets have no rows yet. */
-    private static function positionUncertainty($other, $hk, $gamedata)
+    private static function positionUncertainty($other, $hk, ?TacGamedata $gamedata)
     {
         if ($other->base || $other->smallBase) return 0;
         if ($other->getLastTurnMoved() >= $gamedata->turn
@@ -441,7 +441,7 @@ class AutomatedMovement
      * turn). Without this bearing bias the old code took the first qualifying direction by
      * index (0..5), which on a hex grid is often a diagonal that slides the unit sideways
      * past the target at constant range — the lateral "fly-by" that made HKs look erratic. */
-    private static function bestProgressingDir($pos, $target, $curDist, $gamedata, $heading = 0)
+    private static function bestProgressingDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0): ?int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -471,7 +471,7 @@ class AutomatedMovement
      * to break out of a terrain pocket where every strictly-closer hex is blocked. Same
      * bearing/heading tie-break. Returns null if even an equal-distance clear step doesn't
      * exist (truly walled in). */
-    private static function bestLateralDir($pos, $target, $curDist, $gamedata, $heading = 0)
+    private static function bestLateralDir($pos, $target, $curDist, ?TacGamedata $gamedata, $heading = 0): ?int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -497,7 +497,7 @@ class AutomatedMovement
     }
 
     /* Smallest number of hex-sides between two facings (0..3). */
-    private static function facingGap($a, $b)
+    private static function facingGap(int $a, $b)
     {
         $diff = abs($a - $b) % 6;
         return min($diff, 6 - $diff);
@@ -506,7 +506,7 @@ class AutomatedMovement
     /* The hex-direction (0-5) toward the target IGNORING terrain — the true bearing. Used
      * when the HK is committed to ploughing through (no clear progressing route). Always
      * returns a direction (never null). */
-    private static function bestRawDir($pos, $target)
+    private static function bestRawDir($pos, $target): int
     {
         $targetCube = $target->getHexPos()->toCube();
         $fromCube   = (($pos instanceof OffsetCoordinate) ? $pos : new OffsetCoordinate($pos))->toCube();
@@ -526,7 +526,7 @@ class AutomatedMovement
     /* Rotate $heading toward $desiredDir by emitting up to 3 single-side turn orders,
      * paying turn cost from $turnThrust and stopping when out of thrust. Mutates $heading,
      * $facing, $turnThrust and appends to $moves (all by reference). */
-    private static function turnHeadingToward($desiredDir, $ship, $speed, $pos, &$heading, &$facing, &$turnThrust, &$moves, $gamedata, $iniative)
+    private static function turnHeadingToward($desiredDir, $ship, $speed, $pos, &$heading, &$facing, &$turnThrust, &$moves, ?TacGamedata $gamedata, $iniative): void
     {
         $guard = 0;
         while ($heading !== $desiredDir && $guard < 3) {
@@ -544,7 +544,7 @@ class AutomatedMovement
     /* True when $pos is a terrain / Enormous-unit hex (in $gamedata->blockedHexes).
      * blockedHexes entries are OffsetCoordinate objects (see TacGamedata::setBlockedHexes,
      * populated in onConstructed → available during the movement advance). */
-    private static function isHexBlocked($pos, $gamedata)
+    private static function isHexBlocked($pos, ?TacGamedata $gamedata): bool
     {
         if (empty($gamedata->blockedHexes)) return false;
         $q = ($pos instanceof OffsetCoordinate) ? $pos->q : $pos['q'];
@@ -559,7 +559,7 @@ class AutomatedMovement
 
     /* Shortest rotation side from $heading to $desired: +1 (right/CW) or -1 (left/CCW).
      * Returns +1 for an exact opposite (arbitrary but consistent). */
-    private static function turnSideToward($heading, $desired)
+    private static function turnSideToward($heading, $desired): int
     {
         $diff = (($desired - $heading) % 6 + 6) % 6; // 0..5 steps clockwise
         return ($diff <= 3) ? 1 : -1;
@@ -579,7 +579,7 @@ class AutomatedMovement
      * post-jink thrust for turning and pick the highest speed (within [MANEUVER_FLOOR, cap])
      * whose single-turn cost fits that reserve, so the unit can correct its heading at least
      * once en route. The other half of the thrust funds the accel itself. */
-    private static function maneuverSpeedCap($thrustAfterJink, $turncost)
+    private static function maneuverSpeedCap($thrustAfterJink, $turncost): int
     {
         if ($turncost <= 0) return self::SPEED_CAP; // no turn cost — never speed-limited
         $turnReserve = intdiv($thrustAfterJink, 2);
@@ -607,7 +607,7 @@ class AutomatedMovement
      * Returns [right, destPos] for the chosen slip (right = +1 slipright / -1 slipleft),
      * or null when no legal, terrain-clearing slip is available (or no thrust for it).
      * When both directions are open, prefers the one that ends nearer the target. */
-    private static function tryFindSlip($pos, $heading, $slipUsedDir, $lastWasSlip, $turnThrust, $target, $curDist, $gamedata)
+    private static function tryFindSlip($pos, $heading, $slipUsedDir, bool $lastWasSlip, $turnThrust, $target, $curDist, ?TacGamedata $gamedata): ?array
     {
         if ($turnThrust < 1) return null;  // flight slip costs 1 thrust
         if ($lastWasSlip)    return null;  // a 'move' must separate consecutive slips
@@ -640,7 +640,7 @@ class AutomatedMovement
 
     /* MovementOrder builders — keep the walk readable. All carry assignedThrust in slot 0
      * (flight thrust is undirected) so getRemainingEngineThrust accounts for them. */
-    private static function speedChangeOrder($pos, $speed, $heading, $facing, $delta, $gamedata, $iniative)
+    private static function speedChangeOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, int|float|string|null $delta, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         $order = new MovementOrder(null, 'speedchange', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, $delta, $iniative);
         $cost = abs($delta);
@@ -649,7 +649,7 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function turnOrder($pos, $speed, $heading, $facing, $right, $cost, $gamedata, $iniative)
+    private static function turnOrder(OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, int $right, $cost, ?TacGamedata $gamedata, int|float|string $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'turnright' : 'turnleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
@@ -658,12 +658,12 @@ class AutomatedMovement
         return $order;
     }
 
-    private static function moveOrder($pos, $speed, $heading, $facing, $gamedata, $iniative)
+    private static function moveOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         return new MovementOrder(null, 'move', $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
     }
 
-    private static function slipOrder($pos, $speed, $heading, $facing, $right, $gamedata, $iniative)
+    private static function slipOrder(?OffsetCoordinate $pos, int|float|null $speed, $heading, $facing, $right, ?TacGamedata $gamedata, int|float|string|null $iniative): MovementOrder
     {
         $type = ($right > 0) ? 'slipright' : 'slipleft';
         $order = new MovementOrder(null, $type, $pos, 0, 0, $speed, $heading, $facing, false, $gamedata->turn, 0, $iniative);
@@ -686,7 +686,7 @@ class AutomatedMovement
      * Player HKs ram via player-submitted fire orders; this is the no-player path.
      * Cheap-guarded on remoteControl so the scan skips ordinary ships immediately.
      * --------------------------------------------------------------------------- */
-    public static function createAutomatedRamOrders($gamedata, $dbManager = null)
+    public static function createAutomatedRamOrders(TacGamedata $gamedata, ?DBManager $dbManager = null): void
     {
         foreach ($gamedata->ships as $flight) {
             if (empty($flight->remoteControl)) continue;
@@ -743,7 +743,7 @@ class AutomatedMovement
 
     /* The nearest enemy ship sharing the flight's hex (range 0), or null. Same target
      * filters as findNearestEnemy; used so every fighter in the flight rams one ship. */
-    private static function firstCoLocatedEnemy($flight, $gamedata)
+    private static function firstCoLocatedEnemy($flight, TacGamedata $gamedata)
     {
         $best = null;
         $bestDist = PHP_INT_MAX;

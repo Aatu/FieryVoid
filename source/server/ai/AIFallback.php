@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the fallback orders (TACTICAL_AI_PLAN.md section 3.3, principle P3).
  *
@@ -30,7 +30,7 @@
 class AIFallback
 {
     //Entries for the game's current phase.
-    public static function orders(TacGamedata $gamedata, $botId)
+    public static function orders(TacGamedata $gamedata, int $botId): ?array
     {
         switch ((int)$gamedata->phase) {
             case -1: return self::deployment($gamedata, $botId);
@@ -38,10 +38,10 @@ class AIFallback
             case 2:  return self::movement($gamedata, $botId);
             default: return self::nothing($gamedata, $botId); //Pre-Firing, Firing
         }
-    }
+    return null; }
 
     //The bot's own units, in the game's order.
-    public static function ownUnits(TacGamedata $gamedata, $botId)
+    public static function ownUnits(TacGamedata $gamedata, ?int $botId): array
     {
         $units = array();
         foreach ($gamedata->ships as $ship) {
@@ -50,7 +50,7 @@ class AIFallback
         return $units;
     }
 
-    private static function nothing(TacGamedata $gamedata, $botId)
+    private static function nothing(TacGamedata $gamedata, int $botId): array
     {
         $entries = array();
         foreach (self::ownUnits($gamedata, $botId) as $ship) $entries[] = AIOrderBuilder::entry($ship);
@@ -70,7 +70,7 @@ class AIFallback
        ones. G3: a place may carry 'value' - a base's spin (FleetDeployer::staticPlan) - which goes into
        the deploy row; a rotating base placed here (no plan) spins -1, the page's rule for "rotating"
        (movement.js canRotate: base and not nonRotating). */
-    public static function deployment(TacGamedata $gamedata, $botId, array $planned = array())
+    public static function deployment(TacGamedata $gamedata, int $botId, array $planned = array()): array
     {
         $entries = array();
         $taken = array();
@@ -110,7 +110,7 @@ class AIFallback
     }
 
     //Must this unit supply a deploy row in this Deployment phase?
-    private static function placesNow($ship, TacGamedata $gamedata)
+    private static function placesNow(BaseShip $ship, TacGamedata $gamedata): bool
     {
         if ($ship->isDestroyed() || $ship->isTerrain()) return false;
         if ($ship->getTurnPlaced($gamedata) != $gamedata->turn) return false;
@@ -126,7 +126,7 @@ class AIFallback
         return true;
     }
 
-    private static function isImmobile($ship)
+    private static function isImmobile(BaseShip $ship): bool
     {
         return !empty($ship->base) || !empty($ship->smallBase) || !empty($ship->osat) || !empty($ship->mine);
     }
@@ -134,7 +134,7 @@ class AIFallback
     /* The first acceptable hex for $ship, nearest the zone's centre first, or null. A second pass
        allows a hex this fleet already uses: the server has no one-unit-per-hex rule for deployment,
        and a stacked fleet is better than a fleet that cannot be placed. */
-    private static function findDeploymentHex($ship, TacGamedata $gamedata, $start, array $taken)
+    private static function findDeploymentHex(BaseShip $ship, TacGamedata $gamedata, MovementOrder $start, array $taken): ?OffsetCoordinate
     {
         if (!$start) return null;
         $slot = $gamedata->getSlotById($ship->slot);
@@ -155,7 +155,7 @@ class AIFallback
     }
 
     //Every hex within $radius of ($q, $r), nearest first; ties in a fixed order (row, then column).
-    private static function hexesAround($q, $r, $radius)
+    private static function hexesAround(int $q, int $r, int $radius): array
     {
         $radius = max(1, min(40, (int)$radius));
         $centre = new OffsetCoordinate($q, $r);
@@ -181,7 +181,7 @@ class AIFallback
 
     /* INITIAL ORDERS. Every ship puts its whole sensor output into defensive EW; the client turns
        unspent EW into DEW at commit in the same way. Flights have no EW of their own to set. */
-    private static function initialOrders(TacGamedata $gamedata, $botId)
+    private static function initialOrders(TacGamedata $gamedata, int $botId): array
     {
         $entries = array();
         $view = null; //built only for an LCV's lock
@@ -223,7 +223,7 @@ class AIFallback
     /* W1 (the user, 2026-11-27): the page will not commit a ship with more active shields than its shield generator holds
        (ship.js checkShieldGenerator - PowerDecider::shields' rule). The plain answer: the lowest system ids keep their shields
        up to the generator's capacity, every other one is switched off. No ranking - this is the retry, not a decision. */
-    private static function shieldRows($ship, $turn)
+    private static function shieldRows(BaseShip $ship, int|float|null $turn): array
     {
         $active = PowerDecider::activeShields($ship, $turn);
         $capacity = PowerDecider::shieldCapacity($ship, $turn);
@@ -242,7 +242,7 @@ class AIFallback
        reactor or the C&C), switched off until the balance is 0 or more - outer sections' systems first in SYSTEM ID order, then
        the PRIMARY section's (deficitOrder). Only on a ship whose balance
        PowerDecider answers for (understands(): no base, capacitor or boost) and never on a mine - as PowerDecider::plan(). */
-    private static function deficitRows($ship, $turn)
+    private static function deficitRows(BaseShip $ship, int|float|null $turn): array
     {
         if (!empty($ship->mine) || !PowerDecider::understands($ship, $turn)) return array();
         $balance = PowerDecider::balance($ship, $turn);
@@ -265,7 +265,7 @@ class AIFallback
        unit, detected or not: the fallback may be reading an UNMASKED load (a retry runs before any mask), where an undetected one
        still stands at its real hex - and masking here a second time is not safe (the Chameleon disguise is applied per mask).
        The nearest ship, ties by id; a flight only when no ship may take it (EWDecider's LCV rule). */
-    private static function lcvTarget(AIView $view, $ship)
+    private static function lcvTarget(AIView $view, BaseShip $ship)
     {
         if (HangarOps::bayCarrierAttachedTo($ship, $view->gamedata) !== null) return null;
         $from = $ship->getHexPos();
@@ -286,7 +286,7 @@ class AIFallback
 
     /* deficitRows' order (the user, 2026-11-27): PRIMARY systems (location 0 - the scanner and the other core systems, which have
        the lowest ids) last; otherwise by system id. Public for ordersHarness, which checks the order. */
-    public static function deficitOrder($a, $b)
+    public static function deficitOrder($a, $b): int
     {
         $primaryA = ((int)$a->location === 0) ? 1 : 0;
         $primaryB = ((int)$b->location === 0) ? 1 : 0;
@@ -295,7 +295,7 @@ class AIFallback
     }
 
     //An "off" row for this turn, also written onto the loaded system (PowerDecider's way) so that what is read next sees it off.
-    private static function switchOff($ship, $system, $turn)
+    private static function switchOff(BaseShip $ship, $system, int|float|null $turn): array
     {
         $system->power[] = new PowerManagementEntry(-1, $ship->id, $system->id, 1, $turn, 0);
         return AIOrderBuilder::power($ship->id, $system->id, $turn, 1);
@@ -305,7 +305,7 @@ class AIFallback
        speed, along its heading. No thrust is needed for that, so there is nothing to pay.
        A unit that cannot move, or is riding another unit, sends no rows - the same empty list the
        client sends for it. */
-    private static function movement(TacGamedata $gamedata, $botId)
+    private static function movement(TacGamedata $gamedata, int $botId): array
     {
         $active = array();
         foreach ($gamedata->getMyActiveShips() as $ship) $active[$ship->id] = true;
@@ -324,7 +324,7 @@ class AIFallback
     }
 
     //One unit's "straight on" rows; none for a unit that cannot move or is riding another.
-    public static function straightRows($ship, TacGamedata $gamedata)
+    public static function straightRows(BaseShip $ship, TacGamedata $gamedata): array
     {
         $rows = array();
         if ($ship->isDestroyed() || self::isImmobile($ship) || !empty($ship->attached)) return $rows;

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - every number and list the AI is tuned by, in one place (TACTICAL_AI_PLAN.md
  * section 5). Stage T0 needs only the driver's limits; weights and thresholds join as the
@@ -501,7 +501,7 @@ class AIConfig
        blueprints; a drift shows as a refusal when the slot is readied, never as a CPU fleet the bot cannot fly.
        G3 (2026-12-11): a base and an OSAT (ShipMover::staticKind) may be fielded since - ShipMover::forStatic moves them; a MicroSAT,
        a mine, terrain and a Mindrider drive stay refused. (FleetComposer never BUYS one: its own catalogue filter, the user's ruling.) */
-    public static function cpuUnitBlock($unit)
+    public static function cpuUnitBlock(BaseShip $unit): ?string
     {
         if (!in_array($unit->faction, self::READY_FACTIONS, true)) return $unit->faction . ' is not a CPU faction yet';
         $hull = (ShipMover::staticKind($unit) !== null) ? null : ShipMover::unsupportedHullReason($unit);
@@ -534,7 +534,7 @@ class AIConfig
     );
 
     //Why a CPU player cannot field $unit for a system the AI does not use yet (CPU_MISSING_SYSTEMS), or null.
-    public static function missingSystemBlock($unit)
+    public static function missingSystemBlock(BaseShip $unit): ?string
     {
         $weapons = 0;   //weapons counted (not the Ramming Attack or the jump engine)
         $unused = 0;    //of them, on the list
@@ -935,21 +935,21 @@ class AIConfig
     const FLIGHT_LEASH = 11;
 
     //A seat's level (DBManager::getCpuSeats row): one SKILLS knows - a harness may seat 'legacy' - else the default.
-    public static function seatLevel(array $seat)
+    public static function seatLevel(array $seat): ?string
     {
         $level = isset($seat['cpu']['level']) ? $seat['cpu']['level'] : null;
         return (is_string($level) && isset(self::SKILLS[$level])) ? $level : self::DEFAULT_LEVEL;
     }
 
     //A seat's seed, which every random choice of its bot is drawn from (plan 5.8: a game is reproducible).
-    public static function seatSeed(array $seat)
+    public static function seatSeed(array $seat): int
     {
         return isset($seat['cpu']['seed']) ? (int)$seat['cpu']['seed'] : 0;
     }
 
     /* The CPU seconds this process has used (user + system) - the clock of a decision's budget (MOVE_DECISION_SECONDS, stage
        T5f-8): the same work however busy the machine is. Wall time where the platform has no getrusage(). */
-    public static function cpuSeconds()
+    public static function cpuSeconds(): int|float
     {
         $usage = function_exists('getrusage') ? getrusage() : false;
         if (!is_array($usage) || !isset($usage['ru_utime.tv_sec'])) return microtime(true);

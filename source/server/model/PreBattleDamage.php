@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /**
  * Pre-battle damage & fleet damage persistence — the single source of rules.
@@ -287,7 +287,7 @@ class PreBattleDamage
      * apply during turn 1 rather than expiring before it, and the client's summariser uses
      * the same rule to decide what the "save temporary critical effects" checkbox covers.
      */
-    public static function isTransientCriticalType($type)
+    public static function isTransientCriticalType($type): bool
     {
         $probe = self::critProbe($type);
         if ($probe === null) return false;
@@ -296,7 +296,7 @@ class PreBattleDamage
     }
 
     /** The turn a critical of this class should be stamped at. */
-    public static function criticalTurn($type)
+    public static function criticalTurn($type): int
     {
         return self::isTransientCriticalType($type) ? self::TRANSIENT_TURN : self::TURN;
     }
@@ -306,22 +306,17 @@ class PreBattleDamage
      * and the crits of that class on one system collapse to a single summed row)?
      * See $paramCriticals.
      */
-    public static function isParamCriticalType($type)
+    public static function isParamCriticalType($type): bool
     {
         return is_string($type) && in_array($type, self::$paramCriticals, true);
     }
 
-    /** {critClass => true} for the param-carrying classes, for the client's editor. */
-    public static function paramCriticalTypes()
-    {
-        return array_fill_keys(self::$paramCriticals, true);
-    }
 
     /**
      * How many of this critical one damage target may carry. See $critLimits.
      * MAX_CRIT_COUNT for anything not named there.
      */
-    public static function criticalLimit($type)
+    public static function criticalLimit($type): int
     {
         if (is_string($type) && isset(self::$critLimits[$type])) {
             return (int)self::$critLimits[$type];
@@ -330,14 +325,9 @@ class PreBattleDamage
         return self::MAX_CRIT_COUNT;
     }
 
-    /** The whole table, for the client's editor. */
-    public static function criticalLimits()
-    {
-        return self::$critLimits;
-    }
 
     /** A stored param: a positive integer within MAX_CRIT_PARAM, or null. */
-    private static function sanitiseParam($value)
+    private static function sanitiseParam($value): ?int
     {
         if (is_array($value) || is_object($value)) return null;   //never an array param
         if (!is_numeric($value)) return null;
@@ -380,7 +370,7 @@ class PreBattleDamage
      * Depends only on getSystemById / maxhealth / flightSize, none of which need notes
      * or enhancements — POST-side reconstructed ships carry neither.
      */
-    public static function sanitise($ship, $raw)
+    public static function sanitise(BaseShip $ship, array $raw): array
     {
         $clean = array();
         if (!is_array($raw) || !$ship) return $clean;
@@ -455,7 +445,7 @@ class PreBattleDamage
     }
 
     /** How many mines this one lobby object stands for (bulkBuy, floored at 1). */
-    public static function mineCount($ship)
+    public static function mineCount(BaseShip $ship): int
     {
         if (!$ship || empty($ship->mine)) return 0;
         $count = isset($ship->bulkBuy) ? (int)$ship->bulkBuy : 1;
@@ -487,7 +477,7 @@ class PreBattleDamage
      * @param array $critRows   [[kind, ref, type, amount, param], …] (param may be absent
      *                          on rows written before tac_saved_crit.param existed)
      */
-    public static function sanitiseSavedRows($ship, $damageRows, $critRows)
+    public static function sanitiseSavedRows(BaseShip $ship, $damageRows, $critRows): array
     {
         $raw = array('sys' => array(), 'ftr' => array(), 'mne' => array());
 
@@ -539,7 +529,7 @@ class PreBattleDamage
         'SubReactorUniversal',
     );
 
-    public static function isIndestructible($system)
+    public static function isIndestructible($system): bool
     {
         return $system && in_array($system->name, self::$indestructibleSystems, true);
     }
@@ -549,7 +539,7 @@ class PreBattleDamage
      * $damageOnly caps the damage one point short of destruction and drops `k` - see the
      * fighter branch of sanitise() and isIndestructible above.
      */
-    private static function sanitiseEntry($entry, $maxhealth, $damageOnly = false, $noCriticals = false)
+    private static function sanitiseEntry($entry, $maxhealth, bool $damageOnly = false, bool $noCriticals = false): ?array
     {
         if (!is_array($entry)) return null;
         if ($maxhealth < 1) return null;
@@ -605,13 +595,13 @@ class PreBattleDamage
         return $out ? $out : null;
     }
 
-    private static function isIntish($key)
+    private static function isIntish($key): bool
     {
         return is_int($key) || (is_string($key) && preg_match('/^\d+$/', $key));
     }
 
     /** The bucket a stored `kind` column belongs to; unknown kinds fall back to sys. */
-    private static function bucketForKind($kind)
+    private static function bucketForKind($kind): int|string|bool
     {
         $bucket = array_search((int)$kind, self::BUCKETS, true);
 
@@ -630,7 +620,7 @@ class PreBattleDamage
      * the client re-POSTs at buy time, so a declined kind left in it would still be
      * written to tac_damage / tac_critical and the toggle would be a lie.
      */
-    public static function filter($payload, $withDamage, $withCriticals)
+    public static function filter($payload, $withDamage, $withCriticals): array
     {
         $out = array();
         if (!is_array($payload)) return $out;
@@ -662,7 +652,7 @@ class PreBattleDamage
     }
 
     /** Does this payload contain each kind? Drives the two load checkboxes + messaging. */
-    public static function contents($payload)
+    public static function contents($payload): array
     {
         $has = array('damage' => false, 'criticals' => false);
         if (!is_array($payload)) return $has;
@@ -679,7 +669,7 @@ class PreBattleDamage
         return $has;
     }
 
-    public static function isEmpty($payload)
+    public static function isEmpty($payload): bool
     {
         if (!is_array($payload)) return true;
         foreach (array_keys(self::BUCKETS) as $bucket) {
@@ -726,7 +716,7 @@ class PreBattleDamage
      * the caller says which one it is writing and only that ordinal's entry is expanded.
      * Null (every other unit) skips the `mne` bucket entirely.
      */
-    public static function toEntries($ship, $clean, $gameid, $shipid, $mineOrdinal = null)
+    public static function toEntries($ship, $clean, ?int $gameid, $shipid, $mineOrdinal = null): array
     {
         $parts = array('damage' => array(), 'criticals' => array());
         if (!is_array($clean) || !$ship) return $parts;
@@ -801,7 +791,7 @@ class PreBattleDamage
      * one sample fighter, so ordinals beyond 1 have nothing to land on. The client
      * renders flights from the payload itself against its synthetic fighter rows.
      */
-    public static function applyToShip($ship, $clean)
+    public static function applyToShip($ship, $clean): void
     {
         if (!$ship || empty($clean['sys'])) return;
 
@@ -866,7 +856,7 @@ class PreBattleDamage
      * client builds their label from the payload's `p` value instead
      * (battleDamage.PARAM_CRITICALS, the mirror of $paramCriticals).
      */
-    public static function describeCriticals($clean)
+    public static function describeCriticals($clean): array
     {
         $out = array();
         foreach (self::criticalTypesIn($clean) as $type) {
@@ -884,7 +874,7 @@ class PreBattleDamage
      * effect as though it were a lasting wound. Same probe isTransientCriticalType uses,
      * so the label and the turn the row is written at can never disagree.
      */
-    public static function transientCriticals($clean)
+    public static function transientCriticals($clean): array
     {
         $out = array();
         foreach (self::criticalTypesIn($clean) as $type) {
@@ -910,7 +900,7 @@ class PreBattleDamage
      * in anyway. The editor's "All" switch WIDENS this with $generalCriticals; it never
      * replaces it.
      */
-    public static function offerableCriticalTypes($system)
+    public static function offerableCriticalTypes($system): array
     {
         if (!$system) return array();
 
@@ -998,7 +988,7 @@ class PreBattleDamage
      * param), but a picker still has to name them - so their label here is the wording
      * WITHOUT the number, which is exactly what the client shows beside the param ticker.
      */
-    public static function criticalCatalogueMeta($types)
+    public static function criticalCatalogueMeta(array $types): array
     {
         $out = array();
         foreach ((array)$types as $type) {
@@ -1016,7 +1006,7 @@ class PreBattleDamage
     }
 
     /** Every distinct critical class named anywhere in a payload. */
-    private static function criticalTypesIn($clean)
+    private static function criticalTypesIn($clean): array
     {
         $types = array();
         if (!is_array($clean)) return $types;

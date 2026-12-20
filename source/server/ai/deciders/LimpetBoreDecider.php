@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - the LIMPET BORE TORPEDO (Kor-Lyan), in Initial Orders (W9 - TACTICAL_AI_PLAN.md 10.10, "W9 as built").
  *
@@ -39,7 +39,7 @@ class LimpetBoreDecider
     /* The plan: a list of array('unit', 'weapon', 'target', 'system' (the gun called), 'shot' (AIView::limpetShot), 'chance' (after
        interception), 'fire', 'kill', 'score', 'facing'). $view: Initial Orders. $ballistics: BallisticDecider::plan's rows this turn - the
        launches whose interception the Limpets share. */
-    public static function plan(AIView $view, array $ballistics = array())
+    public static function plan(AIView $view, array $ballistics = array()): array
     {
         self::$last = array('limpets' => 0, 'targets' => 0, 'calls' => array());
         if (!$view->ballistics) return array();
@@ -111,7 +111,7 @@ class LimpetBoreDecider
 
     /* One launcher's best call at one enemy ship, those planned before it counted: array('system', 'shot', 'chance', 'fire', 'kill',
        'score', 'facing'), or null when it has no call there at the level's floor. */
-    private static function best(AIView $view, InterceptModel $model, array $launcher, array $target, array $volley, array $called)
+    private static function best(AIView $view, InterceptModel $model, array $launcher, array $target, array $volley, array $called): ?array
     {
         $enemy = $target['unit'];
         $floor = BallisticDecider::floor($view, $enemy);
@@ -135,7 +135,7 @@ class LimpetBoreDecider
     }
 
     //Is option $a better than $b: the score, then (a tie - the ruling) the gun on the section the launch meets, then the lower system id.
-    private static function better(array $a, array $b)
+    private static function better(array $a, array $b): bool
     {
         if (abs($a['score'] - $b['score']) > 1e-9) return $a['score'] > $b['score'];
         if ($a['facing'] !== $b['facing']) return $a['facing'];
@@ -143,7 +143,7 @@ class LimpetBoreDecider
     }
 
     //The Limpet's chance once the target's interceptors have had their say, this turn's other launches at it counted (InterceptModel).
-    private static function landing(InterceptModel $model, array $launcher, $enemy, array $shot, array $volley)
+    private static function landing(InterceptModel $model, array $launcher, BaseShip $enemy, array $shot, array $volley): int|float
     {
         $entries = $volley;
         $entries[] = array('unit' => $launcher['unit'], 'weapon' => $launcher['weapon'], 'shot' => $shot, 'ballistic' => true);
@@ -157,7 +157,7 @@ class LimpetBoreDecider
 
     /* BallisticDecider's planned launches as volley entries by target (InterceptModel's shape) - each row's shot as the view priced it
        (a torpedo row: its volley, torpedoShot). */
-    private static function volleys(AIView $view, array $ballistics)
+    private static function volleys(AIView $view, array $ballistics): array
     {
         $volleys = array();
         foreach ($ballistics as $row) {
@@ -173,7 +173,7 @@ class LimpetBoreDecider
 
     /* A weapon whose loss takes fire away from the enemy: a direct-fire gun with damage of its own (AIView::plainGun), or a launcher (a
        rack's missiles, a torpedo) - not a hex weapon, a ram, a jump engine, a support weapon, nor one out of ammunition. */
-    public static function isGun(AIView $view, Weapon $weapon)
+    public static function isGun(AIView $view, Weapon $weapon): bool
     {
         $vars = get_object_vars($weapon);
         if (array_key_exists('ammunition', $vars) && $vars['ammunition'] !== null && (int)$vars['ammunition'] <= 0) return false;
@@ -185,7 +185,7 @@ class LimpetBoreDecider
     /* The fire each of $weapons (of $enemy) takes away, in their order: the most the weapon could do to any one of the bot's units
        (AIView::estimate, arc-free, in its current mode) where they stand now or a turn straight on (AIView::ahead - one pass for the
        ship's guns), whichever is more, over its loading time. */
-    public static function fires(AIView $view, $enemy, array $weapons)
+    public static function fires(AIView $view, BaseShip $enemy, array $weapons): array
     {
         $mine = $view->myUnits();
         $most = function () use ($view, $enemy, $weapons, $mine) {
@@ -205,7 +205,7 @@ class LimpetBoreDecider
 
     /* The chance a Limpet's blast (2d10 + 10, armour ignored - ShipSystem::doLimpetBore) destroys a system with $left boxes: the blast
        destroys what it meets in full ("damageDealt >= maxDamage"). */
-    public static function killChance($left)
+    public static function killChance(int|float $left): int|float
     {
         $need = (int)$left - 10; //what the 2d10 must reach
         if ($need <= 2) return 1.0;
@@ -221,7 +221,7 @@ class LimpetBoreDecider
 
     /* Has $system a Limpet on it already - a LimpetBore critical (attached, still trying) or a LimpetBoreTravelling one (crossing the hull)
        that has not run out? (Both are shown in the ship window: nothing the page hides.) */
-    public static function attached($system, $turn)
+    public static function attached(ShipSystem $system, ?int $turn): bool
     {
         foreach ($system->criticals as $critical) {
             if ($critical->phpclass !== 'LimpetBore' && $critical->phpclass !== 'LimpetBoreTravelling') continue;
@@ -232,7 +232,7 @@ class LimpetBoreDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - the page's one order (targetShip's plain
        loop, the system clicked): 'ballistic', at the ship, calledid the gun, the weapon's mode and shots, its damage class. */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

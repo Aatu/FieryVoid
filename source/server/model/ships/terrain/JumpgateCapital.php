@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* THE FIXED JUMP GATE - the official AoG unit, and the ONLY gate JUMP_GATES_PLAN.md covers.
  *
  * ⚠️ JumpgateNew (terrain) and the civilian Jumpgate also mount a JumpEngine and will turn up in
@@ -32,7 +32,7 @@ class JumpgateCapital  extends BaseShip{
      * "facingArrow" to the lobby. */
 
     //This si the official Jump Gate unit from AoG
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 10;

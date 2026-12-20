@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* The DUST ZONE's unit (DustZoneRule). The dust itself is the rule's hexes - the whole map, or one
    clump - and this unit exists only to own the DustCollision orders RammingAttack makes in Pre-Firing,
    because a fire order needs a shooter and a weapon. One per game, made by BuyingGamePhase::process
@@ -13,7 +13,7 @@
    the Dust Field's once per hex entered. variantOf NONE keeps it out of the lobby's Terrain list. */
 class DustZone extends DustField {
 
-    function __construct($id, $userid, $name, $slot) {
+    function __construct(?int $id, int $userid, string $name, ?int $slot) {
         parent::__construct($id, $userid, $name, $slot);
         $this->phpclass = "DustZone";
         $this->shipClass = "Dust Zone";
@@ -26,7 +26,7 @@ class DustZone extends DustField {
     }
 
     //Where it stands: well off any map, so it is never in a hex anything can enter or aim at.
-    public static function getParkingHex() {
+    public static function getParkingHex(): OffsetCoordinate {
         return new OffsetCoordinate(0, -500);
     }
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - one bot makes one submission (TACTICAL_AI_PLAN.md section 3.2).
  *
@@ -31,7 +31,7 @@ class TacticalAI
          'surrendered'  the stall guard gave the seat up
          'pending'      stage T8: a Movement submission not finished by $deadline (a microtime(), null = none) - the units decided
                         so far are kept in tac_ai_state and the next play() of the same activation decides the rest and submits */
-    public static function play($gameid, array $seat, $deadline = null)
+    public static function play(int $gameid, array $seat, int|float|null $deadline = null): array
     {
         $gameid = (int)$gameid;
         $botId = (int)$seat['playerid'];
@@ -169,7 +169,7 @@ class TacticalAI
        masked view of the bot's (principle P2 - the mask is put on once: prepareForPlayer must never run twice on a load). No faction
        carries both, and neither prices the other's effect (a net moves a unit, a shifter turns one). Returns the entries, one per unit
        the bot owns, its nets' and shifters' orders on them; the line for tac_ai_log is left in $lastSummary (null when nothing fired). */
-    public static function preFiring(TacGamedata $gamedata, $botId, array $seat)
+    public static function preFiring(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $gamedata->prepareForPlayer();
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
@@ -203,7 +203,7 @@ class TacticalAI
        Power is decided on the bot's own ships, which no mask touches. EW is decided on the MASKED
        load (principle P2); the one thing taken from before the mask is the enemy's EW of LAST
        turn, which every player was shown then (EWDecider::remembered). */
-    public static function initialOrders(TacGamedata $gamedata, $botId, array $seat)
+    public static function initialOrders(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $remembered = EWDecider::remembered($gamedata, $botId);
         $power = PowerDecider::plan($gamedata, $botId);
@@ -339,7 +339,7 @@ class TacticalAI
     /* Does this bot owe the current phase a submission? The same tests the game itself applies to
        a human: in Movement, holding the activation; in every other phase, a slot that has not
        caught up with the game (TacGamedata::hasAlreadySubmitted). A surrendered seat owes nothing. */
-    public static function owes(TacGamedata $gamedata, $botId)
+    public static function owes(TacGamedata $gamedata, int $botId): ?bool
     {
         if ($gamedata->status !== 'ACTIVE') return false;
 
@@ -357,14 +357,14 @@ class TacticalAI
             default:
                 return false;
         }
-    }
+    return null; }
 
     /* Submit, and say what went wrong: null when accepted, otherwise the server's error text.
        Manager's own catch covers an Exception. An Error (a null dereference inside process(),
        say) is not caught there and would leave the transaction open and the bot's submit lock
        held for 15 minutes, so it is closed down here - a bot's failure must never take the
        request it rides in down with it. */
-    private static function submit($gameid, $botId, $turn, $phase, $activeship, array $ships, $status)
+    private static function submit(int $gameid, int $botId, int|float|null $turn, ?int $phase, int|array|null $activeship, array $ships, string $status): ?string
     {
         try {
             $reply = Manager::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $ships, $status, 0);
@@ -384,7 +384,7 @@ class TacticalAI
         return null;
     }
 
-    private static function result($status, $error = null)
+    private static function result(string $status, $error = null): array
     {
         return array('status' => $status, 'error' => $error);
     }

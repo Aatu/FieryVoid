@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* M1 MARINES / M14 GRAPPLING CLAW (plans/M1_M14_BOARDING_DESIGN.md section 3, plans/M1_M14_BOARDING_IMPL.md Task 1) - the boarding rules
    in ONE place, for BoardingDecider, AIView::boardShot, FlightDecider and ShipDecider.
@@ -19,20 +19,20 @@
    exact over AIConfig::BOARD_HORIZON_TURNS turns. */
 class BoardingRules
 {
-    public static function isBoarder($weapon)
+    public static function isBoarder(ShipSystem $weapon): bool
     {
         return $weapon instanceof Marines || $weapon instanceof GrapplingClaw;
     }
 
     //a hull a boarder may attach to at all, by the page's and the server's opening tests (not a fighter, a mine or terrain)
-    public static function boardable($target)
+    public static function boardable(BaseShip $target): bool
     {
         if ($target instanceof FighterFlight || !empty($target->mine) || $target instanceof Mine || $target instanceof Terrain) return false;
         return (int)$target->shipSizeClass !== 5;
     }
 
     //BaseShip::fillLocationsGUI's outerSections, built without writing them: the outer locations and whether their systems may be called
-    public static function outerSections($target)
+    public static function outerSections(?BaseShip $target): array
     {
         $call = ((int)$target->shipSizeClass > 1); //MCVs are one big PRIMARY
         $list = array();
@@ -45,7 +45,7 @@ class BoardingRules
 
     /* The raw location a boarder takes: the section whose arc is CENTRED nearest its bearing (BaseShip::doGetAttachSectionBearing, the
        page's getAttachLocation), null when two distinct sections tie (the server rolls), 0 on a hull with no outer section. */
-    public static function attachLocation($target, $shooter)
+    public static function attachLocation(?BaseShip $target, BaseShip $shooter): ?int
     {
         $outer = self::outerSections($target);
         if (count($outer) === 0) return 0;
@@ -71,7 +71,7 @@ class BoardingRules
 
     //The SERVER's chosen location (getAttachSection): attachLocation, then getHitSection's redirect - the Structure there destroyed as
     //of last turn -> Primary (0). Null on a tie.
-    public static function attachSection($target, $shooter, $turn)
+    public static function attachSection(?BaseShip $target, BaseShip $shooter, int|float|null $turn): ?int
     {
         $loc = self::attachLocation($target, $shooter);
         if ($loc === null) return null;
@@ -85,7 +85,7 @@ class BoardingRules
     /* The SERVER's refusal (Marines::isAttachBlocked - its occupancy counts hasAttached; approved orders of a resolution pass only exist
        during Firing), or null. $location null (a tie: the server rolls among the sections that contain the bearing): refused when ANY of
        them is - the bot never gambles a contingent on the roll. */
-    public static function blockedReason($target, TacGamedata $g, $shooter, $location)
+    public static function blockedReason(BaseShip $target, TacGamedata $g, BaseShip $shooter, ?int $location): ?string
     {
         if ($location !== null) {
             $reason = '';
@@ -113,7 +113,7 @@ class BoardingRules
     /* weaponManager.getBoardingAttachInfo: array('section' => the resolved section or null, 'reason' => why the attachment is refused or
        null, 'certain' => whether the section is known). A held attachment keeps its section and is never refused; a tie refuses only when
        EVERY reachable section is blocked. */
-    public static function pageAttach($target, $shooter, TacGamedata $g)
+    public static function pageAttach(BaseShip $target, BaseShip $shooter, TacGamedata $g): array
     {
         $unknown = array('section' => null, 'reason' => null, 'certain' => false);
         if (!self::boardable($target)) return $unknown;
@@ -154,7 +154,7 @@ class BoardingRules
     }
 
     //weaponManager.resolveAttachCandidate: the raw location, Primary (0) when it has no Structure of its own or that one is destroyed
-    private static function pageCandidate($target, $loc)
+    private static function pageCandidate(BaseShip $target, int $loc): int
     {
         $loc = (int)$loc;
         if ($loc === 0) return 0;
@@ -167,7 +167,7 @@ class BoardingRules
     }
 
     //weaponManager.getSectionOccupancy (hasAttached only - the page never sees this turn's declarations)
-    private static function pageOccupancy($target, TacGamedata $g, $skipId)
+    private static function pageOccupancy(BaseShip $target, TacGamedata $g, ?int $skipId): array
     {
         $occ = array('sections' => array(), 'podTotal' => 0, 'clawTotal' => 0, 'unitTotal' => 0, 'clawSections' => array());
         if (empty($target->hasAttached)) return $occ;
@@ -193,7 +193,7 @@ class BoardingRules
     }
 
     //weaponManager.getAttachBlockedReason for one section
-    private static function pageBlockedReason($target, $shooter, $section, array $occ)
+    private static function pageBlockedReason(BaseShip $target, BaseShip $shooter, int $section, array $occ): ?string
     {
         $here = isset($occ['sections'][$section]) ? $occ['sections'][$section] : array('pods' => 0, 'claws' => 0, 'units' => 0);
         $isClaw = !($shooter instanceof FighterFlight);
@@ -225,7 +225,7 @@ class BoardingRules
     }
 
     //weaponManager.getPrimaryPodCap: two per breached exterior section (the client's destroyed flag), two on a hull with none
-    private static function pagePrimaryPodCap($target)
+    private static function pagePrimaryPodCap(BaseShip $target): int
     {
         $exterior = 0;
         $breached = 0;
@@ -239,7 +239,7 @@ class BoardingRules
 
     /* weaponManager.calculateBoardingAction: the page's attach chance, 0-100 (the order's 'chance'; a click below 1 makes no order).
        Not the server's to-hit (Marines / GrapplingClaw::calculateHitBase) - the page's is what a player sees and what decides the click. */
-    public static function chance($shooter, $target, Weapon $weapon, TacGamedata $g)
+    public static function chance(BaseShip $shooter, BaseShip $target, Weapon $weapon, TacGamedata $g): int
     {
         if (!self::boardable($target)) return 0;
         $attach = self::pageAttach($target, $shooter, $g);
@@ -265,7 +265,7 @@ class BoardingRules
     }
 
     //weaponManager.getFireControl (a null fire control counts 0, as JavaScript adds it)
-    private static function fireControl($target, Weapon $weapon)
+    private static function fireControl(BaseShip $target, Weapon $weapon): int
     {
         $fc = $weapon->fireControl;
         if ((int)$target->shipSizeClass > 1) return isset($fc[2]) ? $fc[2] : 0;
@@ -277,7 +277,7 @@ class BoardingRules
        systems of the section it holds (its location's call flag) or primary-targetable ones; any other calls through the section arc that
        faces it (the compass heading, rolled arcs mirrored) or, for a Primary / MCV system, the system's own arc. Plus what the click needs:
        a system still standing, never a subsystem (the page calls one through its parent; the bot never names one). */
-    public static function callable($target, $system, $shooter)
+    public static function callable(BaseShip $target, ?ShipSystem $system, BaseShip $shooter): bool
     {
         if (!$shooter || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
         if (isset($system->parentId) && (int)$system->parentId > 0) return false;
@@ -323,13 +323,13 @@ class BoardingRules
     // ------------------------------------------------------------------ the odds
 
     //the defenders a capture party must beat (BaseShip::howManyMarines) - asked of the bot's masked view of the unit
-    public static function defenders($target)
+    public static function defenders(BaseShip $target): int
     {
         return (int)$target->howManyMarines();
     }
 
     //array(delivered, back in the pod, lost) for one contingent: d10 + $mod, floored at 0: <= 5 / 6-8 / 9+
-    public static function deliveryOdds($mod)
+    public static function deliveryOdds(int|float $mod): array
     {
         $odds = array(0.0, 0.0, 0.0);
         for ($roll = 1; $roll <= 10; $roll++) {
@@ -339,7 +339,7 @@ class BoardingRules
         return $odds;
     }
 
-    private static function enhancement($unit, $id)
+    private static function enhancement(BaseShip $unit, string $id): int
     {
         $count = 0;
         if (empty($unit->enhancementOptions)) return 0;
@@ -350,7 +350,7 @@ class BoardingRules
     }
 
     //the target's defending crew, as every boarding roll counts it: Elite Crew and Markab Fervor +, Poor Crew -, an Expert Security Officer
-    private static function crewMod($target)
+    private static function crewMod(BaseShip $target): int|float
     {
         return self::enhancement($target, 'ELITE_CREW') - self::enhancement($target, 'POOR_CREW') + self::enhancement($target, 'MARK_FERV')
             + Officers::boardingShift($target);
@@ -359,7 +359,7 @@ class BoardingRules
     /* The delivery roll's modifier (Marines / GrapplingClaw::getDeliveryRollMod) for a delivery to raw location $location: elite marines -1,
        a Narn / Gaim / Sshel'ath target +1 (pods), a Llort / Sshel'ath pod -1, a Yolu pod -2, Primary (not an OSAT) -1, the target's crew; and
        with $g, the pod's officers (read only - never a call that spends). */
-    public static function deliveryMod($shooter, Weapon $weapon, $target, $location, $g = null)
+    public static function deliveryMod(BaseShip $shooter, Weapon $weapon, BaseShip $target, int $location, ?TacGamedata $g = null): int|float
     {
         $mod = 0;
         if ($weapon instanceof Marines) {
@@ -379,7 +379,7 @@ class BoardingRules
     }
 
     //a capture party's attack roll modifier (ShipSystem::getMarineRollMod, Capture: no turns-aboard increase)
-    public static function attackMod($target, $elite)
+    public static function attackMod(BaseShip $target, bool $elite): int|float
     {
         $mod = $elite ? -1 : 0;
         if (in_array($target->faction, array('Narn Regime', 'Gaim Intelligence'), true)) $mod += 1;
@@ -387,20 +387,20 @@ class BoardingRules
     }
 
     //a defender's roll modifier (doCaptureMission: lower is better for them)
-    public static function defendMod($target)
+    public static function defendMod(BaseShip $target): int|float
     {
         $mod = in_array($target->faction, array('Narn Regime', 'Gaim Intelligence'), true) ? -1 : 0;
         return $mod - self::crewMod($target);
     }
 
     //a Sabotage party's roll modifier on its first turn aboard (getMarineRollMod without the +1 every two turns, which sabotageKill adds)
-    public static function sabotageMod($target, $elite)
+    public static function sabotageMod(BaseShip $target, bool $elite): int|float
     {
         return self::attackMod($target, $elite);
     }
 
     //P(d10 + $mod <= 5)
-    private static function hit($mod)
+    private static function hit(int|float $mod): int|float
     {
         return max(0, min(10, 5 - (int)$mod)) / 10;
     }
@@ -411,7 +411,7 @@ class BoardingRules
        trying each turn (delivered ones fight from the NEXT turn's fight - their critical starts a turn later), $aboard parties fighting
        already, $defenders. Each turn: the deliveries, then the fight - every party d10+$attackMod <= 5 kills a defender, every defender
        d10+$defendMod <= 5 kills a party, at once, hits capped at the other side - captured when no defender is left with a party aboard. */
-    public static function captureChance($pending, $perTurn, $aboard, $defenders, $deliverMod, $attackMod, $defendMod, $turns = null)
+    public static function captureChance(int $pending, int $perTurn, int $aboard, int $defenders, int|float $deliverMod, int|float $attackMod, int|float $defendMod, $turns = null): int|float
     {
         $turns = ($turns === null) ? AIConfig::BOARD_HORIZON_TURNS : (int)$turns;
         $ctx = 'c|' . (int)$perTurn . '|' . (int)$deliverMod . '|' . (int)$attackMod . '|' . (int)$defendMod . '|' . $turns;
@@ -420,7 +420,7 @@ class BoardingRules
             self::deliveryOdds($deliverMod), self::hit($attackMod), self::hit($defendMod), $turns);
     }
 
-    private static function captureStep($ctx, $t, $pending, $perTurn, $aboard, $defenders, array $odds, $pa, $pd, $turns)
+    private static function captureStep(string $ctx, int $t, int $pending, int $perTurn, int $aboard, int $defenders, array $odds, int|float $pa, int|float $pd, ?int $turns): int|float
     {
         if ($t >= $turns) return 0.0;
         if ($pending <= 0 && $aboard <= 0) return 0.0;
@@ -449,7 +449,7 @@ class BoardingRules
     }
 
     //the outcomes of $tries delivery rolls, as array(delivered, back, probability)
-    private static function deliveries($tries, array $odds)
+    private static function deliveries(int $tries, array $odds): array
     {
         $out = array();
         for ($in = 0; $in <= $tries; $in++) {
@@ -463,7 +463,7 @@ class BoardingRules
     }
 
     //one fight's outcomes, as array(defenders killed, parties killed, probability) - each side's hits capped at the other's number
-    private static function fights($attackers, $defenders, $pa, $pd)
+    private static function fights(int $attackers, int $defenders, int|float $pa, int|float $pd): array
     {
         $byKey = array();
         $a = self::binomial($attackers, $pa);
@@ -482,14 +482,14 @@ class BoardingRules
         return $out;
     }
 
-    private static function binomial($n, $p)
+    private static function binomial(int $n, int|float $p): array
     {
         $out = array();
         for ($k = 0; $k <= $n; $k++) $out[$k] = self::choose($n, $k) * pow($p, $k) * pow(1 - $p, $n - $k);
         return $out;
     }
 
-    private static function choose($n, $k)
+    private static function choose(int $n, int $k): int|float
     {
         if ($k < 0 || $k > $n) return 0;
         $r = 1.0;
@@ -501,7 +501,7 @@ class BoardingRules
        retried while it comes back to its pod), then from the next turn each turn d10 + $mod + floor(turns aboard / 2): <= 1 3d6+2 and it
        goes on, <= 3 d6+2 and on, <= 5 d6+2 and it is eliminated, 6-8 nothing, 9+ eliminated. (Design 6.1 words it as expected damage; a
        system works until it is destroyed, so the bot prices the chance it is - plans/M1_M14_BOARDING_IMPL.md Task 1.) */
-    public static function sabotageKill($health, $deliverMod, $mod, $turns = null)
+    public static function sabotageKill(int|float $health, int|float $deliverMod, int|float $mod, $turns = null): int|float
     {
         $turns = ($turns === null) ? AIConfig::BOARD_HORIZON_TURNS : (int)$turns;
         $health = max(1, (int)$health);
@@ -510,7 +510,7 @@ class BoardingRules
         return self::sabotageStep($ctx, 0, -1, 0, $health, self::deliveryOdds($deliverMod), (int)$mod, $turns);
     }
 
-    private static function sabotageStep($ctx, $t, $aboard, $damage, $health, array $odds, $mod, $turns)
+    private static function sabotageStep(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, ?int $turns): int|float
     {
         if ($t >= $turns) return 0.0;
         $key = $t . ':' . $aboard . ':' . $damage;
@@ -536,7 +536,7 @@ class BoardingRules
         return $p;
     }
 
-    private static function sabotageDamage($ctx, $t, $aboard, $damage, $health, array $odds, $mod, $turns, array $dist, $goesOn)
+    private static function sabotageDamage(string $ctx, int $t, int $aboard, int $damage, int|float $health, array $odds, int $mod, ?int $turns, array $dist, bool $goesOn): int|float
     {
         $p = 0.0;
         foreach ($dist as $amount => $chance) {
@@ -547,14 +547,14 @@ class BoardingRules
         return $p;
     }
 
-    private static function oneD6()
+    private static function oneD6(): array
     {
         $out = array();
         for ($i = 1; $i <= 6; $i++) $out[$i + 2] = 1 / 6;
         return $out;
     }
 
-    private static function threeD6()
+    private static function threeD6(): array
     {
         static $out = null;
         if ($out !== null) return $out;

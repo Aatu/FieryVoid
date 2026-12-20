@@ -16,7 +16,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	$thisplayer = -1;
 
 	if (isset($_GET["gameid"])){
-		$gameid = $_GET["gameid"];
+		$gameid = (int)$_GET["gameid"];
 	}else{
 		//header('Location: games.php');
 	}

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 class OsatStarsphere extends OSAT{
 	/*Showdowns-7 unit*/
     /*Ipsha general:
@@ -9,7 +9,7 @@ class OsatStarsphere extends OSAT{
      - add Sensor power demand to Reactor output (it's considered 'baseline' for tabletop!)
     */
   
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 200;

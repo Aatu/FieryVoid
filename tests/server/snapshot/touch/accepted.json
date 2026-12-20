@@ -1,0 +1,568 @@
+{
+ "Phase/InitialOrdersGamePhase.php InitialOrdersGamePhase::legacyBerthFits": {
+  "entry": {
+   "e": "TypeError: HangarOps::collectHangars(): Argument #1 ($ship) must be of type ?BaseShip, int given, called in source/server/Phase/InitialOrdersGamePhase.php on line 506"
+  },
+  "why": "made-up $opener 1 (no evidence); the caller passes the opening ship"
+ },
+ "handlers/movement.php Movement::getJumpOutVortex": {
+  "entry": {
+   "e": "TypeError: Movement::getJumpOutVortex(): Argument #1 ($movement) must be of type array, MovementOrder given"
+  },
+  "why": "made-up $movement (a MovementOrder by name evidence); the callers pass the ship's movement array; batch 30 passthrough.php: the same TypeError now at entry (it passes $movement straight to getJumpOutOrder(array))"
+ },
+ "model/DesperateRule.php DesperateRule::__construct": {
+  "entry": {
+   "e": "TypeError: DesperateRule::__construct(): Argument #1 ($appliesToTeams) must be of type int, array given"
+  },
+  "why": "made-up array; the only caller (GameRules::getDesperateRules) passes (int)$rules[\"desperate\"]; hand batch 31"
+ },
+ "model/DesperateRule.php DesperateRule::jsonSerialize": {
+  "entry": {
+   "r": -1
+  },
+  "why": "the receiver is built with a made-up value; the only caller passes an int (hand batch 31)"
+ },
+ "model/LadderRule.php LadderRule::jsonSerialize": {
+  "entry": {
+   "r": true
+  },
+  "why": "made-up int 1 now coerced to bool (coercive file); the only caller (GameRules::getLadderRules) passes (bool)$rules[\"ladder\"]; hand batch 31"
+ },
+ "model/LadderRule.php LadderRule::ladder": {
+  "entry": {
+   "r": true
+  },
+  "why": "as LadderRule::jsonSerialize (hand batch 31)"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isBallisticPick": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isOrdnance": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/FleetPrice.php FleetPrice::isQuartermasterPick": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $id 1 (name evidence of $id is int elsewhere); the ids here are strings ('AMMO_...')"
+ },
+ "model/ships/Officers.php Officers::firingSpentAbility": {
+  "entry": {
+   "e": "TypeError: Officers::firingSpentAbility(): Argument #4 ($fired) must be of type int, array given"
+  },
+  "why": "made-up array arguments reach $turn; made-up array for p3, every call site in source/server passes int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::fleetRowPrice": {
+  "entry": {
+   "e": "TypeError: Officers::isPlacedOfficer(): Argument #1 ($id) must be of type string, int given, called in source/server/model/ships/Officers.php on line 1230"
+  },
+  "why": "made-up $id 1; officer ids are strings"
+ },
+ "model/systems/ShipSystem.php ShipSystem::applyMarineDamage": {
+  "entry": {
+   "e": "TypeError: DamageEntry::__construct(): Argument #13 ($damageclass) must be of type ?string, int given, called in source/server/model/systems/ShipSystem.php on line 719"
+  },
+  "why": "made-up $missionName 1 (no evidence); mission names are strings"
+ },
+ "model/systems/baseSystems.php ChameleonSensors::addRevealedTeam": {
+  "entry": {
+   "e": "TypeError: strpos(): Argument #1 ($haystack) must be of type string, int given"
+  },
+  "why": "made-up $noteValue 1; note values are strings (strict file: strpos(int) throws)"
+ },
+ "model/systems/baseSystems.php ShadingField::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: ShadingField::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/systems/baseSystems.php ShadingField::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: ShadingField::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/ammo.php LightBallisticTorpedo::getDamage": {
+  "entry": {
+   "game": "TypeError: LightBallisticTorpedo::__construct(): Argument #3 ($fireControl) must be of type array, int given"
+  },
+  "why": "made-up receiver: the test builds the torpedo with fireControl 1; the only real caller (missile.php:599) passes the launcher's fireControl array"
+ },
+ "model/weapons/customNexus.php AmmoMag::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMag::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/customNexus.php LightGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LightGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/customNexus.php NexusWaterCaster::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: NexusWaterCaster::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customNexus.php NexusWaterCaster::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: NexusWaterCaster::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/customTrek.php TrekShieldFtr::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldFtr::doProtect(): Argument #3 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up $target array (no evidence; the base tree threw on it too); the callers (ShipSystem.php:1870, particle.php) pass the target ship"
+ },
+ "model/weapons/customTrek.php TrekShieldProjection::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjection::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::doProtect": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::doProtect(): Argument #3 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up $target (an array); ShipSystem::assignDamageReturnOverkill passes its BaseShip $target (the parent TrekShieldProjection's type)"
+ },
+ "model/weapons/customTrek.php TrekShieldProjectionKelly::setCritical": {
+  "entry": {
+   "e": "TypeError: TrekShieldProjectionKelly::setCritical(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the empty override now has ShipSystem::setCritical's Critical (batch 30 consensus.php), every caller passes a Critical it built"
+ },
+ "model/weapons/matter.php LtGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: LtGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/matter.php PairedGatlingGun::getSystemArmourStandard": {
+  "entry": {
+   "e": "TypeError: PairedGatlingGun::getSystemArmourStandard(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; dead method (nothing calls getSystemArmourStandard, KNOWN_BUGS), typed as Weapon::getSystemArmourBase in batch 30"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: AmmoMissileRackS::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/missile.php AmmoMissileRackS::setHomingState": {
+  "entry": {
+   "r": null,
+   "p": {
+    "homingStates": "array:1:1d9753d628ccfad5e8c5b89f916cc209"
+   }
+  },
+  "why": "the key is spl_object_id of the made-up order: the ammoExplosion targets before it in the same worker now throw at entry and allocate fewer objects, so the id shifts (same behaviour); hash re-taken after dead code deletion 1 (targets re-made, the base snapshot re-recorded)"
+ },
+ "model/weapons/missile.php ReloadRack::ammoExplosion": {
+  "entry": {
+   "e": "TypeError: ReloadRack::ammoExplosion(): Argument #4 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up $roll (a Closure; it threw before too); criticalPhaseEffects passes Dice::d(20)"
+ },
+ "model/weapons/specialWeapons.php SparkField::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: SparkField::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php FlareGenerator::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: FlareGenerator::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php FlareGenerator::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: FlareGenerator::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php TransverseDrive::getDefensiveDamageMod": {
+  "entry": {
+   "e": "TypeError: TransverseDrive::getDefensiveDamageMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/weapons/supportWeapons.php TransverseDrive::getDefensiveHitChangeMod": {
+  "entry": {
+   "e": "TypeError: TransverseDrive::getDefensiveHitChangeMod(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up $target array; every caller (BaseShip / FighterFlight getHitChanceMod / getDamageMod, Torpedo::applyPhasing) passes the target ship (hand batch 27)"
+ },
+ "model/ChatMessage.php ChatMessage::__construct": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up ints for the strings (coercive file, now cast to string); the only caller (DBManager::getChatMessages) passes bind_result values of the chat table: id, userid, gameid int; username, message, time (datetime) string; hand batch 31"
+ },
+ "model/LadderRule.php LadderRule::__construct": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int 1, coerced to bool; the only caller passes (bool); hand batch 31"
+ },
+ "ai/AIDriver.php AIDriver::advance": {
+  "entry": {
+   "e": "TypeError: AIDriver::advance(): Argument #1 ($db) must be of type DBManager, int given"
+  },
+  "why": "batch 32 (smoke evidence): made-up int $db; both callers (AIDriver::run) pass the DBManager"
+ },
+ "ai/AIView.php AIView::netShot": {
+  "entry": {
+   "e": "TypeError: AIView::netShot(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $target; the only caller (GravityNetDecider) passes a unit"
+ },
+ "ai/BoardingRules.php BoardingRules::captureChance": {
+  "entry": {
+   "e": "TypeError: BoardingRules::captureChance(): Argument #4 ($defenders) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $defenders; BoardingDecider passes the defender count"
+ },
+ "ai/BoardingRules.php BoardingRules::captureStep": {
+  "entry": {
+   "e": "TypeError: BoardingRules::captureStep(): Argument #6 ($defenders) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $defenders; the callers pass max(0, (int)..) or a computed int"
+ },
+ "ai/BoardingRules.php BoardingRules::pageOccupancy": {
+  "entry": {
+   "e": "TypeError: BoardingRules::pageOccupancy(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array $target; the only caller passes the target unit"
+ },
+ "ai/FleetComposer.php FleetComposer::draw": {
+  "entry": {
+   "e": "TypeError: FleetComposer::draw(): Return value must be of type array, false returned"
+  },
+  "why": "batch 32 (smoke evidence): made-up empty $options (end([]) is false); every caller checks count(\\$options) first (the comment: not empty)"
+ },
+ "handlers/movement.php Movement::hasEngineShortedThisTurn": {
+  "entry": {
+   "e": "TypeError: Movement::hasEngineShortedThisTurn(): Argument #1 ($movement) must be of type array, MovementOrder given"
+  },
+  "why": "batch 32 (smoke evidence): made-up MovementOrder; the callers pass the movement / history arrays (as getJumpOutVortex)"
+ },
+ "model/DustZoneRule.php DustZoneRule::generateDustHexes": {
+  "entry": {
+   "e": "TypeError: DustZoneRule::generateDustHexes(): Argument #1 ($gamespace) must be of type array, string given"
+  },
+  "why": "batch 32 (smoke evidence): made-up string; the only caller passes parseDustGamespace()'s array"
+ },
+ "model/ships/terrain/MeteorSwarm.php MeteorSwarm::rollMeteorChart": {
+  "entry": {
+   "e": "TypeError: MeteorSwarm::rollMeteorChart(): Argument #1 ($shipSizeClass) must be of type int, array given"
+  },
+  "why": "batch 32 (smoke evidence): made-up array; the caller passes the target's shipSizeClass"
+ },
+ "ai/AIView.php AIView::noise": {
+  "entry": {
+   "r": 0.15024362967610724
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $key, converted to a string by the coercive touch caller; the deciders pass 'flight|..' / 'move|..' strings"
+ },
+ "ai/BoardingRules.php BoardingRules::enhancement": {
+  "entry": {
+   "r": 0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the callers pass enhancement names ('ELITE_CREW', ...)"
+ },
+ "ai/BoardingRules.php BoardingRules::sabotageDamage": {
+  "entry": {
+   "r": 0.0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $ctx / $goesOn; the callers pass the context key string and true / false"
+ },
+ "ai/BoardingRules.php BoardingRules::sabotageStep": {
+  "entry": {
+   "r": 0.0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $ctx; the callers pass the context key string"
+ },
+ "model/ships/Officers.php Officers::quartermasterOfferPrice": {
+  "entry": {
+   "r": 0
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the caller passes the officer id string from the offer list"
+ },
+ "model/ships/Officers.php Officers::quartermasterPair": {
+  "entry": {
+   "r": null
+  },
+  "why": "batch 32 (smoke evidence), touchcheck: made-up int $id; the caller passes the officer id string from the offer list"
+ },
+ "ai/AIView.php AIView::boardWork": {
+  "entry": {
+   "e": "TypeError: AIView::boardWork(): Argument #3 ($target) must be of type BaseShip, array given"
+  },
+  "why": "batch 33 (smoke evidence): made-up array $target; the only caller (AIView, the shot loop) passes the target unit"
+ },
+ "handlers/EdfNetLinks.php EdfNetLinks::walk": {
+  "entry": {
+   "e": "TypeError: EdfNetLinks::walk(): Argument #1 ($current) must be of type OffsetCoordinate, float given"
+  },
+  "why": "batch 33 (smoke evidence): made-up float $current; corridorCandidates and walk itself pass hexes (OffsetCoordinate)"
+ },
+ "handlers/movement.php Movement::getEntryDirection": {
+  "entry": {
+   "e": "TypeError: Movement::getEntryDirection(): Argument #1 ($movement) must be of type array, MovementOrder given"
+  },
+  "why": "made-up $movement (a MovementOrder); the only caller (getEnteredVortex, movement.php:610) passes the $path array it builds; batch 37 scenarios evidence typed it array"
+ },
+ "model/systems/ShipSystem.php ShipSystem::doCaptureMission": {
+  "entry": {
+   "e": "TypeError: ShipSystem::doCaptureMission(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; the only caller (ShipSystem.php:573) passes the active CaptureShip critical; batch 37 scenarios evidence"
+ },
+ "model/systems/ShipSystem.php ShipSystem::initMarineMission": {
+  "entry": {
+   "e": "TypeError: ShipSystem::initMarineMission(): Argument #1 ($critical) must be of type Critical, null given"
+  },
+  "why": "made-up null $critical; every caller (ShipSystem.php:809/893/982/1025/1172) passes the marine mission's critical; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php CoopStructureSelfRepair::repairBlocks": {
+  "entry": {
+   "e": "TypeError: CoopStructureSelfRepair::repairBlocks(): Argument #2 ($availableRepairPoints) must be of type int|float, array given"
+  },
+  "why": "made-up array $availableRepairPoints; the only caller (baseSystems.php:20425) passes the running points total (compared < 1 just before); batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php JumpEngine::findLegalExitHex": {
+  "entry": {
+   "e": "ErrorException: Implicit conversion from float 1.5 to int loses precision"
+  },
+  "why": "made-up float 1.5; the only caller (openExitVortex) passes rollExitScatter's distance/direction, always Dice ints; batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNet::doGravityNetMove": {
+  "entry": {
+   "e": "TypeError: GravityNet::doGravityNetMove(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (gravitic.php:1123) passes the fire order's target ship; batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNetHandler::getHittingGravNetsOnTarget": {
+  "entry": {
+   "e": "TypeError: GravityNetHandler::getHittingGravNetsOnTarget(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (getPrimaryGravNetPerTarget) passes its own $target (a ship); batch 37 scenarios evidence"
+ },
+ "model/weapons/gravitic.php GravityNetHandler::getPrimaryGravNetPerTarget": {
+  "entry": {
+   "e": "TypeError: GravityNetHandler::getPrimaryGravNetPerTarget(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (gravitic.php:1120) passes the fire order's target ship; batch 37 scenarios evidence"
+ },
+ "model/weapons/specialWeapons.php RammingAttack::getSkinDancingResult": {
+  "entry": {
+   "e": "TypeError: RammingAttack::getSkinDancingResult(): Argument #2 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array $target; the only caller (specialWeapons.php:2708) passes a ship from the game's ship list; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php JumpEngine::getJumpFailureChance": {
+  "entry": {
+   "r": 0
+  },
+  "why": "made-up int 1 for $opening (coerced to true here); the three callers (baseSystems.php:9903/10665/11095) pass true / false / a comparison; batch 37 scenarios evidence"
+ },
+ "model/systems/baseSystems.php KirishiacOrbital::orbitalStructureResult": {
+  "entry": {
+   "r": "@Structure#26"
+  },
+  "why": "made-up int 1 for $docked; the callers (baseSystems.php:11758-11787) pass true or the bool $docked; batch 37 scenarios evidence"
+ },
+ "model/ships/Officers.php Officers::anticipationShift": {
+  "entry": {
+   "r": 0
+  },
+  "why": "made-up int 1 for $serving; the two callers (Officers.php:4073/4085) pass true / false; batch 37 scenarios evidence"
+ },
+ "ai/AIView.php AIView::clawBlindSpot": {
+  "entry": {
+   "e": "TypeError: AIView::clawBlindSpot(): Argument #2 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/ElintModules.php ElintModules::validateAfterMovement": {
+  "entry": {
+   "e": "TypeError: ElintModules::validateAfterMovement(): Argument #2 ($dbManager) must be of type DBManager, null given"
+  },
+  "why": "made-up null for p1, every call site in source/server passes DBManager (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/firing.php Firing::validateManualIntercept": {
+  "entry": {
+   "e": "TypeError: Firing::validateManualIntercept(): Argument #5 ($ordersById) must be of type array, int given"
+  },
+  "why": "made-up int for p4, every call site in source/server passes array; made-up int for p5, every call site in source/server passes array (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "lib/CpdScanRegistry.php CpdScanRegistry::applyToCapacity": {
+  "entry": {
+   "e": "TypeError: CpdScanRegistry::applyToCapacity(): Argument #2 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "lib/HexZone.php HexZone::pointInPolygon": {
+  "entry": {
+   "e": "TypeError: HexZone::pointInPolygon(): Argument #1 ($p) must be of type array, int given"
+  },
+  "why": "made-up int for p0, every call site in source/server passes array (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::addPiercingMode": {
+  "entry": {
+   "e": "TypeError: Officers::addPiercingMode(): Argument #2 ($fired) must be of type bool, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::holdsFiringBFCP": {
+  "entry": {
+   "e": "TypeError: Officers::holdsFiringBFCP(): Argument #2 ($computer) must be of type ShipSystem, int given"
+  },
+  "why": "made-up int for p1, every call site in source/server passes HyachComputer (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::planDodge": {
+  "entry": {
+   "e": "TypeError: Officers::planDodge(): Argument #5 ($rams) must be of type bool, array given"
+  },
+  "why": "made-up array for p4, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::sameOrder": {
+  "entry": {
+   "e": "TypeError: Officers::sameOrder(): Argument #2 ($b) must be of type FireOrder, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes FireOrder (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/ShipClasses.php BaseShip::recordAnalystScan": {
+  "entry": {
+   "e": "TypeError: BaseShip::recordAnalystScan(): Argument #4 ($post) must be of type ?int, string given"
+  },
+  "why": "made-up string for p3, every call site in source/server passes null|int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/ShipClasses.php Mine::setCommandControl": {
+  "entry": {
+   "r": null,
+   "p": {
+    "commandControl": true
+   }
+  },
+  "why": "made-up int for p0, every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::applyFighterStateCritical": {
+  "entry": {
+   "e": "TypeError: HangarOps::applyFighterStateCritical(): Argument #3 ($critClass) must be of type string, array given"
+  },
+  "why": "made-up array for p2, every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::spawnRailEscapeFlight": {
+  "entry": {
+   "e": "TypeError: HangarOps::spawnRailEscapeFlight(): Argument #4 ($sourceFlight) must be of type ?BaseShip, int given"
+  },
+  "why": "made-up int for p3, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/ShipSystem.php ShipSystem::criticalTier": {
+  "entry": {
+   "e": "TypeError: ShipSystem::criticalTier(): Argument #1 ($roll) must be of type int|float, Closure given"
+  },
+  "why": "made-up Closure for p0, every call site in source/server passes int|float (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/customEscalation.php EWGraviticTractingRod::doTractingRodMove": {
+  "entry": {
+   "e": "TypeError: EWGraviticTractingRod::doTractingRodMove(): Argument #1 ($target) must be of type ?BaseShip, array given"
+  },
+  "why": "made-up array for p0, every call site in source/server passes null|BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/specialWeapons.php Marines::isOppositeSection": {
+  "entry": {
+   "e": "TypeError: Marines::isOppositeSection(): Argument #2 ($b) must be of type int, array given"
+  },
+  "why": "made-up array for p1, every call site in source/server passes int (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/supportWeapons.php AbbaiShieldProjector::checkIsFighterUnderShield": {
+  "entry": {
+   "e": "TypeError: AbbaiShieldProjector::checkIsFighterUnderShield(): Argument #1 ($target) must be of type BaseShip, array given"
+  },
+  "why": "made-up array for p0, every call site in source/server passes BaseShip (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/HangarOps.php HangarOps::canApproachCarrier": {
+  "entry": {
+   "r": true
+  },
+  "why": "made-up int for p2 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/baseSystems.php ChameleonSensors::revealTo": {
+  "entry": {
+   "r": null,
+   "p": {
+    "revealedTeams": "array:1:d4745e82aecb406b29b31e88c9ff0e4a"
+   },
+   "w": 1
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/systems/baseSystems.php DockingBay::cleanShipOrders": {
+  "entry": {
+   "r": []
+  },
+  "why": "made-up int for p1 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/weapons/weapon.php Weapon::markAddedMode": {
+  "entry": {
+   "r": null,
+   "p": {
+    "addedMode": 1,
+    "addedModePublic": true
+   }
+  },
+  "why": "made-up int 1 for p2 $public (coerced to true here); every call site passes a bool (batch 37: typed from the certain call sites after the veto-lifted round)"
+ },
+ "handlers/AutomatedMovement.php AutomatedMovement::tryFindSlip": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "handlers/HkJamming.php HkJamming::logResult": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p1 (coerced here, the result unchanged); every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/FighterMissions.php FighterMissions::getLabel": {
+  "entry": {
+   "r": "1"
+  },
+  "why": "made-up int for p0 (coerced here, the result unchanged); every call site in source/server passes string (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/Officers.php Officers::troopEscape": {
+  "entry": {
+   "r": null
+  },
+  "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ }
+}

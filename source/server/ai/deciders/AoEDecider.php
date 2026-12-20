@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - AREA-EFFECT weapons, in Initial Orders (stage T9 - TACTICAL_AI_PLAN.md 10.10, the first family of enabler E5).
  *
@@ -31,7 +31,7 @@ class AoEDecider
     public static $last = array('launches' => 0, 'targets' => 0);
 
     //Is $weapon an area-effect weapon the bot aims (AIConfig::AOE_WEAPONS, subclasses included)?
-    public static function isAoe(Weapon $weapon)
+    public static function isAoe(Weapon $weapon): bool
     {
         foreach (AIConfig::AOE_WEAPONS as $class) {
             if ($weapon instanceof $class) return true;
@@ -40,7 +40,7 @@ class AoEDecider
     }
 
     /* The plan: a list of array('unit', 'weapon', 'hex', 'shot' (AIView::hexShot's answer), 'value'). $view: Initial Orders. */
-    public static function plan(AIView $view)
+    public static function plan(AIView $view): array
     {
         self::$last = array('launches' => 0, 'targets' => 0);
         if (!$view->ballistics) return array();
@@ -123,7 +123,7 @@ class AoEDecider
     }
 
     //What a mine at $hex adds over the mines already planned ('covered'), every enemy's ends by their odds, x AOE_LANDS.
-    private static function adds(AIView $view, array &$enemies, Weapon $weapon, OffsetCoordinate $hex)
+    private static function adds(AIView $view, array &$enemies, Weapon $weapon, OffsetCoordinate $hex): int|float
     {
         $value = 0;
         foreach ($enemies as $id => $e) {
@@ -139,14 +139,14 @@ class AoEDecider
     }
 
     //The damage a mine at $blast does to a unit ending at $hex: its full on the hex, its least next to it (AoE::fire), else none.
-    private static function damageAt(Weapon $weapon, OffsetCoordinate $blast, OffsetCoordinate $hex)
+    private static function damageAt(Weapon $weapon, OffsetCoordinate $blast, OffsetCoordinate $hex): int
     {
         $d = $blast->distanceTo($hex);
         return ($d == 0) ? (int)$weapon->maxDamage : (($d == 1) ? (int)$weapon->minDamage : 0);
     }
 
     //harm(), remembered per enemy and damage.
-    private static function harmOf(AIView $view, array &$e, $damage)
+    private static function harmOf(AIView $view, array &$e, int $damage): int|float
     {
         if ($damage <= 0) return 0;
         if (!isset($e['harm'][$damage])) $e['harm'][$damage] = self::harm($view, $e['unit'], $damage);
@@ -154,7 +154,7 @@ class AoEDecider
     }
 
     //Every hex within $radius of $centre: "q,r" => OffsetCoordinate, the centre first.
-    private static function within(OffsetCoordinate $centre, $radius)
+    private static function within(OffsetCoordinate $centre, int $radius): array
     {
         $hexes = array($centre->q . ',' . $centre->r => $centre);
         $frontier = array($centre);
@@ -176,7 +176,7 @@ class AoEDecider
 
     /* What $damage landing on $unit should be worth (the bot's measure: boxes x the unit's worth a box, as FireDecider counts it): a flight
        takes it on EVERY craft, each to what armour leaves of it and no more than the craft has left; a ship once, to what it has left. */
-    private static function harm(AIView $view, $unit, $damage)
+    private static function harm(AIView $view, BaseShip $unit, int $damage): int|float
     {
         $health = $view->healthLeft($unit);
         if ($health <= 0) return 0;
@@ -194,7 +194,7 @@ class AoEDecider
 
     /* The plan as the entries' systems: unit id => weapon id => array('id', 'fireOrders') - one order a gun, as weaponManager.targetHex
        builds it (ballistic, no unit, the hex in x / y). */
-    public static function systems(array $plan, $turn)
+    public static function systems(array $plan, int|float|null $turn): array
     {
         $out = array();
         foreach ($plan as $p) {

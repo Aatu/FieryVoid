@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /* JUMP_POINTS_PLAN.md STAGE 3 - THE VORTEX UNIT.
  *
  * A jump vortex projected into a hex by a ship's Jump Engine. It is spawned mid-game by
@@ -55,7 +55,7 @@ class SpawnJumpPoint extends Terrain{
 
        Same asset the Stage 2b facing control and the Forming marker use, so the arrow looks
        identical at all three points of a vortex's life: previewing, forming, open. */
-    public $facingArrow = "img/directionOfVortex.png";
+    public string $facingArrow = "img/directionOfVortex.png";
 
     /* JUMP_POINTS_PLAN.md STAGE 5 - the id of the SHIP whose Jump Engine holds this vortex open.
 
@@ -75,13 +75,13 @@ class SpawnJumpPoint extends Terrain{
     /* Emitted only when set, so a vortex that has somehow lost its note is byte-identical to
        before. The static blueprint carries vortexHolderId: null (the generator serialises public
        properties) and model/ship.js applies the blueprint FIRST, so the live value always wins. */
-    public function stripForJson(){
+    public function stripForJson(): stdClass{
         $strippedShip = parent::stripForJson();
         if ($this->vortexHolderId !== null) $strippedShip->vortexHolderId = (int)$this->vortexHolderId;
         return $strippedShip;
     }
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
 
         $this->pointCost = 0; //never bought, and must not disturb any fleet value it slips past

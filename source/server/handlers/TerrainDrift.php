@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* DRIFTING ASTEROIDS AND METEOR SWARMS - Create Game's "Drifts" tick boxes (TerrainDriftRule).
 
@@ -28,14 +28,14 @@ class TerrainDrift {
     //'asteroids' / 'meteors' for a unit under that kind's tick box, null for anything else - the Triad Asteroid
     //Salvo's spawns included. ONE-HEX asteroids only (user, 2026-11-08): the 2- and 3-hex rocks are rammed at full
     //ramming damage, like moons, and never drift. The client's mirror is gamedata.DRIFT_KINDS.
-    public static function getKind($ship){
+    public static function getKind(BaseShip $ship): ?string{
         if ($ship instanceof asteroidSNew || $ship instanceof asteroidMNew || $ship instanceof asteroidLNew) return 'asteroids';
         if ($ship instanceof MeteorSwarm) return 'meteors';
         return null;
     }
 
     /* Manager::changeTurn, on the new turn's freshly loaded gamedata: roll every drifting unit's drift. */
-    public static function resolve($gamedata, $dbManager){
+    public static function resolve(TacGamedata $gamedata, DBManager $dbManager): void{
         $rule = $gamedata->rules ? $gamedata->rules->getRuleByName('terrainDrift') : null;
         if (!$rule) return;
         if ($gamedata->turn < 2) return; //turn 1 starts with the terrain just placed
@@ -66,7 +66,7 @@ class TerrainDrift {
 
     /* The unit's drift row on $turn: array('from' => the row before it - where the field stood - , 'to' => the drift
        row), or null when it has none (not a drifting unit, or not rolled yet). A stay has 'from' and 'to' in one hex. */
-    public static function getDriftOnTurn($unit, $turn){
+    public static function getDriftOnTurn(BaseShip $unit, int|float|null $turn): ?array{
         $previous = null;
         foreach ($unit->movement as $move) {
             if ($move->type === self::MOVE_TYPE && $move->turn == $turn) return array('from' => $previous, 'to' => $move);

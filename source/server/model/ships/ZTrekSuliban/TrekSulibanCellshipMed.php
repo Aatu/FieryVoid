@@ -1,7 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 class TrekSulibanCellshipMed extends FighterFlight{
     
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
         $this->pointCost = 37 *6; //for 6; a bit add-on for not requiring carrier
@@ -23,7 +23,7 @@ class TrekSulibanCellshipMed extends FighterFlight{
 
         $this->populate();
     }
-    public function populate(){
+    public function populate(): void{
         $current = count($this->systems);
         $new = $this->flightSize;
         $toAdd = $new - $current;

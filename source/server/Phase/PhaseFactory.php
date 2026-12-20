@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * Created by PhpStorm.
  * User: aatur
@@ -8,7 +8,7 @@
 
 class PhaseFactory
 {
-    public static function get($phase) {
+    public static function get(?int $phase) {
         switch($phase) {
             case -2:
                 return new BuyingGamePhase();
@@ -25,5 +25,5 @@ class PhaseFactory
             default:
                 throw new Exception("Unrecognized phase '$phase'");
         }
-    }
+    return null; }
 }

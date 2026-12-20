@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 /**
  * CPU opponent - Deployment (TACTICAL_AI_PLAN.md section 5.2, "Caller 1").
  *
@@ -16,7 +16,7 @@
 class DeployDecider
 {
     //The bot's Deployment entries, one per unit it owns. $seat is its DBManager::getCpuSeats row.
-    public static function orders(TacGamedata $gamedata, $botId, array $seat)
+    public static function orders(TacGamedata $gamedata, int $botId, array $seat): array
     {
         $personality = isset($seat['cpu']['personality']) ? $seat['cpu']['personality'] : AIConfig::DEFAULT_PERSONALITY;
         $seed = isset($seat['cpu']['seed']) ? (int)$seat['cpu']['seed'] : 0;
@@ -69,7 +69,7 @@ class DeployDecider
        cover other AoE weapons) are present and deploy in a more spread out way"): does a unit of another team carry a weapon of
        AIConfig::AOE_WEAPONS - a ship's, or a fighter's? A fleet's make-up is on every player's screen (its ships and their systems), so
        no mask is broken by asking. */
-    public static function aoeThreat(TacGamedata $gamedata, $team)
+    public static function aoeThreat(TacGamedata $gamedata, ?int $team): bool
     {
         foreach ($gamedata->ships as $unit) {
             if ($unit->team == $team || $unit->isDestroyed() || $unit->isTerrain()) continue;

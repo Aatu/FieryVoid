@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 /* THE GRAVITY WELL'S PULL - GRAVITY_WELL_PLAN.md.
 
@@ -24,7 +24,7 @@ class GravityWells {
     const MOVE_TYPE = 'gravity';                     //the pull's movement rows (RammingAttack::isHexTransit spells it out)
 
     //Every well on the board this turn, lowest id first.
-    public static function getActiveWells($gamedata){
+    public static function getActiveWells(TacGamedata $gamedata): array{
         $wells = array();
         foreach ($gamedata->ships as $ship) {
             if (!($ship instanceof GravityWell)) continue;
@@ -37,7 +37,7 @@ class GravityWells {
         return $wells;
     }
 
-    public static function resolvePull($gamedata, $dbManager){
+    public static function resolvePull(TacGamedata $gamedata, DBManager $dbManager): void{
         $wells = self::getActiveWells($gamedata);
         if (empty($wells)) return;
 
@@ -85,7 +85,7 @@ class GravityWells {
 
     /* Not pulled at all: terrain (asteroids, moons, other wells - every terrain unit is a base too), bases, OSATs and
        mines, anything gone or not yet on the board - and a rider, which is moved with its host instead. */
-    public static function isUnmoved($unit, $gamedata){
+    public static function isUnmoved(BaseShip $unit, TacGamedata $gamedata): bool{
         if ($unit->isDestroyed()) return true;
         if ($unit->isTerrain()) return true;
         if ($unit->base || $unit->smallBase || !empty($unit->osat) || $unit->mine) return true;
@@ -95,7 +95,7 @@ class GravityWells {
     }
 
     //"Advanced races treat gravity sources as 1 point less than they actually are" - factionAge 3+, as the Nebula and EM Storm read it.
-    public static function getPullStrength($well, $unit){
+    public static function getPullStrength(BaseShip $well, BaseShip $unit): int{
         $strength = (int)$well->gravityStrength;
         if ((int)$unit->factionAge >= 3) $strength--;
         return max(0, $strength);
@@ -117,7 +117,7 @@ class GravityWells {
     /* One hex nearer the well. Off its six hex lines two neighbours are equally near, and the one nearer the unit's
        heading is taken (R3). Those two are always ADJACENT directions, so against a whole-number heading they can
        never be equally near it either - the rule's "last appropriate direction" fallback is never needed. */
-    public static function getPullStep(OffsetCoordinate $from, OffsetCoordinate $wellHex, $heading){
+    public static function getPullStep(OffsetCoordinate $from, OffsetCoordinate $wellHex, ?int $heading): ?OffsetCoordinate{
         $distance = $from->distanceTo($wellHex);
         if ($distance <= 0) return null;
         $heading = (((int)$heading % 6) + 6) % 6;
@@ -139,7 +139,7 @@ class GravityWells {
 
     /* The log order first (its id goes on every row), then the rows - into the database and onto the unit in memory,
        so whatever the Movement advance reads after this (ELINT arcs, missile detection) sees the pulled position. */
-    private static function applyPull($unit, $well, $weapon, $path, $gamedata, $dbManager, $host){
+    private static function applyPull(BaseShip $unit, BaseShip $well, ShipSystem $weapon, array $path, TacGamedata $gamedata, DBManager $dbManager, $host): void{
         $count = count($path);
         $end = $path[$count - 1];
         $wellHex = Movement::toOffset($well->getHexPos());
@@ -176,7 +176,7 @@ class GravityWells {
 
     /* Destroyed outright - a ship's primary structure, or every craft of a flight (which has no primary structure).
        Each entry names this weapon, so DBManager::submitDamages finds the collision order it belongs to. */
-    public static function destroyOutright($target, $weapon, $fireOrder, $gamedata){
+    public static function destroyOutright(?BaseShip $target, ShipSystem $weapon, FireOrder $fireOrder, TacGamedata $gamedata): void{
         $shooterId = $weapon->getUnit()->id;
         $systems = array();
         if ($target instanceof FighterFlight) {
@@ -197,7 +197,7 @@ class GravityWells {
     }
 
     //A unit's name for a log line. Bare: the client colours it for whoever is reading (combatLog.colourShipLinksInNotes).
-    public static function shipLink($unit){
+    public static function shipLink(?BaseShip $unit): string{
         return '<span class="shiplink" data-id="' . (int)$unit->id . '">' . $unit->name . '</span>';
     }
 }

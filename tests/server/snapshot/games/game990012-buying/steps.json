@@ -1,0 +1,410 @@
+[
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 0,
+        "phase": -2,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"id\":-1,\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"name\":\"HyachIrokaiKal -1\",\"slot\":1,\"team\":1,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[[\"STEALTH_CT\",\"Stealth Coating\",0,3,86,0,false,[[\"\",\"None\"],[\"all\",\"All Sides\"],[\"fs\",\"Front & Sides\"],[\"front\",\"Front Only\"]],[0,86,65,22]],[\"OFF_WLEAD\",\"Expert War Leader\",1,1,0,0,false],[\"OFF_TECH\",\"Expert Technician\",0,1,120,0,false],[\"OFF_SOFT\",\"Expert Software Engineer\",0,1,199,0,false],[\"OFF_SECU\",\"Expert Security Officer\",0,1,100,0,false],[\"OFF_SCAV\",\"Expert Scavenger\",0,1,332,0,false],[\"OFF_SCAN\",\"Expert Scanner\",0,1,93,0,false],[\"OFF_QM\",\"Expert Quartermaster\",0,1,265,0,false],[\"OFF_NAV\",\"Expert Navigator\",0,1,92,0,false],[\"OFF_LUCK\",\"Lucky Captain\",0,1,663,0,false],[\"OFF_LASR\",\"Expert Laser Technician\",0,1,133,0,false],[\"OFF_JUMP\",\"Expert Jump Officer\",0,1,67,0,false],[\"OFF_HELM\",\"Expert Helmsman\",0,1,67,0,false],[\"OFF_GRAV\",\"Expert Graviton Controller\",0,1,199,0,false],[\"OFF_ENG\",\"Expert Engineer\",0,1,67,0,false],[\"OFF_ANTI\",\"Expert Anticipator\",0,1,199,0,false],[\"JUMP_ACC\",\"Jump Accelerator\",1,1,133.0,0,false],[\"IMPR_SENS\",\"Improved Sensors\",1,1,65,0,false],[\"IMPR_REA\",\"Improved Reactor\",0,1,30,0,false],[\"IMPR_ENG\",\"Improved Engine\",0,6.0,16.0,0,false],[\"ELITE_CREW\",\"Elite Crew\",0,2,663.0,332.0,false],[\"ADV_ENG\",\"Advanced Engine Module\",0,1,133.0,0,false],[\"VULN_CRIT\",\"Vulnerable to Criticals\",0,4,-4,0,true],[\"SLUGGISH\",\"Sluggish\",0,7,-6,0,true],[\"POOR_CREW\",\"Poor Crew\",0,2,-332.0,132.0,true],[\"MAR_CONT\",\"Extra Marines\",0,14,10,0,true],[\"LOW_TRAIN\",\"Low Crew Training\",0,1,-67.0,0,true],[\"HANG_MSW\",\"Shuttle to Minesweeper\",0,2,10,0,true],[\"HANG_BP\",\"Shuttle to Breaching Pod\",0,2,10,0,true]],\"systems\":[]},{\"id\":-2,\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"name\":\"HyachAlichiTal -2\",\"slot\":1,\"team\":1,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[],\"systems\":[]},{\"id\":-3,\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"name\":\"proxMineEchaliVal -3\",\"slot\":1,\"team\":1,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[],\"systems\":[],\"bulkBuy\":2}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 0,
+        "phase": -2,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"id\":-1,\"phpclass\":\"shipWarsphere\",\"userid\":4,\"name\":\"shipWarsphere -1\",\"slot\":2,\"team\":2,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[[\"STEALTH_CT\",\"Stealth Coating\",0,3,59,0,false,[[\"\",\"None\"],[\"all\",\"All Sides\"],[\"fs\",\"Front & Sides\"],[\"front\",\"Front Only\"]],[0,59,45,15]],[\"SPARK_CURT\",\"Spark Curtain\",1,1,60,0,false],[\"OFF_WLEAD\",\"Expert War Leader\",1,1,0,0,false],[\"OFF_TECH\",\"Expert Technician\",0,1,90,0,false],[\"OFF_SURG\",\"Expert Surge Officer\",0,1,100,0,false],[\"OFF_SECU\",\"Expert Security Officer\",0,1,75,0,false],[\"OFF_SCAV\",\"Expert Scavenger\",0,1,250,0,false],[\"OFF_SCAN\",\"Expert Scanner\",0,1,70,0,false],[\"OFF_QM\",\"Expert Quartermaster\",0,1,200,0,false],[\"OFF_NAV\",\"Expert Navigator\",0,1,70,0,false],[\"OFF_LUCK\",\"Lucky Captain\",0,1,500,0,false],[\"OFF_HELM\",\"Expert Helmsman\",0,1,50,0,false],[\"OFF_GRAV\",\"Expert Graviton Controller\",0,1,150,0,false],[\"OFF_ENG\",\"Expert Engineer\",0,1,50,0,false],[\"OFF_ANTI\",\"Expert Anticipator\",0,1,150,0,false],[\"IMPR_SENS\",\"Improved Sensors\",1,1,45,0,false],[\"IMPR_REA\",\"Improved Reactor\",0,1,30,0,false],[\"IMPR_ENG\",\"Improved Engine\",0,4.0,16.0,0,false],[\"ELITE_CREW\",\"Elite Crew\",0,2,500.0,250.0,false],[\"ADV_ENG\",\"Advanced Engine Module\",0,1,100.0,0,false],[\"VULN_CRIT\",\"Vulnerable to Criticals\",0,4,-4,0,true],[\"SLUGGISH\",\"Sluggish\",0,7,-6,0,true],[\"POOR_CREW\",\"Poor Crew\",0,2,-250.0,100.0,true],[\"MAR_CONT\",\"Extra Marines\",0,10,10,0,true],[\"LOW_TRAIN\",\"Low Crew Training\",0,1,-50.0,0,true],[\"IPSH_ESSAN\",\"Essan Barony refit\",0,1,0,0,true],[\"IPSH_EETH\",\"Eethan Barony refit\",0,1,100.0,0,true],[\"HANG_AS\",\"Fighter to Assault Shuttle\",0,6,5,0,true]],\"systems\":[]},{\"id\":-2,\"phpclass\":\"ftrUrchin\",\"userid\":4,\"name\":\"ftrUrchin -2\",\"slot\":2,\"team\":2,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[],\"systems\":[],\"flightSize\":6},{\"id\":-3,\"phpclass\":\"osatStarsphere\",\"userid\":4,\"name\":\"osatStarsphere -3\",\"slot\":2,\"team\":2,\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"enhancementOptions\":[],\"systems\":[],\"bulkBuy\":2}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-12,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-12,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":11,\"r\":2},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":0,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878291,\"turn\":1,\"type\":\"DEW\",\"amount\":0,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878292,\"turn\":1,\"type\":\"DEW\",\"amount\":0,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878290,\"turn\":1,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878289,\"turn\":1,\"type\":\"OEW\",\"amount\":6,\"targetid\":878293},{\"shipid\":878289,\"turn\":1,\"type\":\"DEW\",\"amount\":7,\"targetid\":-1}],\"systems\":{\"17\":{\"id\":17,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":17,\"type\":1,\"turn\":1,\"amount\":0}]},\"21\":{\"id\":21,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":21,\"type\":1,\"turn\":1,\"amount\":0}]},\"13\":{\"id\":13,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":13,\"type\":1,\"turn\":1,\"amount\":0}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878293,\"turn\":1,\"type\":\"OEW\",\"amount\":1,\"targetid\":878289},{\"shipid\":878293,\"turn\":1,\"type\":\"DEW\",\"amount\":8,\"targetid\":-1}],\"systems\":{\"5\":{\"id\":5,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":5,\"type\":1,\"turn\":1,\"amount\":0}]},\"6\":{\"id\":6,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":6,\"type\":1,\"turn\":1,\"amount\":0}]},\"17\":{\"id\":17,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":17,\"type\":1,\"turn\":1,\"amount\":0}]},\"18\":{\"id\":18,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":18,\"type\":1,\"turn\":1,\"amount\":0}]},\"19\":{\"id\":19,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":19,\"type\":1,\"turn\":1,\"amount\":0}]},\"20\":{\"id\":20,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":20,\"type\":1,\"turn\":1,\"amount\":0}]},\"21\":{\"id\":21,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":21,\"type\":1,\"turn\":1,\"amount\":0}]},\"22\":{\"id\":22,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":22,\"type\":1,\"turn\":1,\"amount\":0}]},\"25\":{\"id\":25,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":25,\"type\":1,\"turn\":1,\"amount\":0}]},\"26\":{\"id\":26,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":26,\"type\":1,\"turn\":1,\"amount\":0}]},\"27\":{\"id\":27,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":27,\"type\":1,\"turn\":1,\"amount\":0}]},\"32\":{\"id\":32,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":32,\"type\":1,\"turn\":1,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878296,\"turn\":1,\"type\":\"OEW\",\"amount\":2,\"targetid\":878289},{\"shipid\":878296,\"turn\":1,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"4\":{\"id\":4,\"power\":[{\"id\":null,\"shipid\":878296,\"systemid\":4,\"type\":1,\"turn\":1,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878295,\"turn\":1,\"type\":\"OEW\",\"amount\":2,\"targetid\":878289},{\"shipid\":878295,\"turn\":1,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"4\":{\"id\":4,\"power\":[{\"id\":null,\"shipid\":878295,\"systemid\":4,\"type\":1,\"turn\":1,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878293,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,2,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":10,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878290,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-11,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-10,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878289,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-10,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-7,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"extendTurnLeft\",\"position\":{\"q\":-7,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":\"{\\\"any\\\":1,\\\"rear\\\":0,\\\"side\\\":0}\",\"at_initiative\":3,\"requiredThrust\":[1,null,2,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,null,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878296,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878295,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 878294,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":6,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":6,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":10,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":6,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":5,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":4,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":3,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":9,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":6,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":11,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"19\":{\"id\":19,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":19,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":7,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":8,\"calledid\":-1,\"turn\":1,\"firingMode\":5,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"9\":{\"id\":9,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":9,\"calledid\":-1,\"turn\":1,\"firingMode\":5,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":5,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":11,\"calledid\":-1,\"turn\":1,\"firingMode\":5,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878293,\"targetid\":878289,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":5,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878290,\"turn\":2,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878289,\"turn\":2,\"type\":\"OEW\",\"amount\":6,\"targetid\":878293},{\"shipid\":878289,\"turn\":2,\"type\":\"CCEW\",\"amount\":1,\"targetid\":-1},{\"shipid\":878289,\"turn\":2,\"type\":\"DEW\",\"amount\":6,\"targetid\":-1}],\"systems\":{\"17\":{\"id\":17,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":17,\"type\":1,\"turn\":2,\"amount\":0}]},\"21\":{\"id\":21,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":21,\"type\":1,\"turn\":2,\"amount\":0}]},\"13\":{\"id\":13,\"power\":[{\"id\":null,\"shipid\":878289,\"systemid\":13,\"type\":1,\"turn\":2,\"amount\":0}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878293,\"turn\":2,\"type\":\"DEW\",\"amount\":9,\"targetid\":-1}],\"systems\":{\"7\":{\"id\":7,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":7,\"type\":1,\"turn\":2,\"amount\":0}]},\"8\":{\"id\":8,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":8,\"type\":1,\"turn\":2,\"amount\":0}]},\"9\":{\"id\":9,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":9,\"type\":1,\"turn\":2,\"amount\":0}]},\"11\":{\"id\":11,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":11,\"type\":1,\"turn\":2,\"amount\":0}]},\"12\":{\"id\":12,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":12,\"type\":1,\"turn\":2,\"amount\":0}]},\"5\":{\"id\":5,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":5,\"type\":1,\"turn\":2,\"amount\":0}]},\"6\":{\"id\":6,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":6,\"type\":1,\"turn\":2,\"amount\":0}]},\"17\":{\"id\":17,\"power\":[{\"id\":null,\"shipid\":878293,\"systemid\":17,\"type\":1,\"turn\":2,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878296,\"turn\":2,\"type\":\"OEW\",\"amount\":2,\"targetid\":878289},{\"shipid\":878296,\"turn\":2,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"4\":{\"id\":4,\"power\":[{\"id\":null,\"shipid\":878296,\"systemid\":4,\"type\":1,\"turn\":2,\"amount\":0}]}},\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":878295,\"turn\":2,\"type\":\"OEW\",\"amount\":2,\"targetid\":878289},{\"shipid\":878295,\"turn\":2,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"4\":{\"id\":4,\"power\":[{\"id\":null,\"shipid\":878295,\"systemid\":4,\"type\":1,\"turn\":2,\"amount\":0}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878290,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-5,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":-2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878293,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[0,null,3,null,3],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1,null,null,null,null,null,null,null,null,null,null,null,null,null,3],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":8,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":8,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":4,\"heading\":2,\"facing\":2,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878289,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"turnleft\",\"position\":{\"q\":-7,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":\"extendedTurn\",\"at_initiative\":3,\"requiredThrust\":[1,null,0,null,0],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-6,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-5,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-3,\"r\":1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,1,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878296,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878294,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":2,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":1,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":0,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-1,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":-2,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[1,null,null,null,null],\"assignedThrust\":[1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-3,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":4,\"facing\":4,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[2,null,null,null,null],\"assignedThrust\":[2],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-4,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":5,\"facing\":5,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":5,\"requiredThrust\":[2,null,null,null,null],\"assignedThrust\":[2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 878295,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 3,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878291,\"name\":\"proxMineEchaliVal -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachAlichiTal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878290,\"name\":\"HyachAlichiTal -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"proxMineEchaliVal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878292,\"name\":\"proxMineEchaliVal -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"HyachIrokaiKal\",\"userid\":3,\"team\":1,\"slot\":1,\"id\":878289,\"name\":\"HyachIrokaiKal -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"22\":{\"id\":22,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":22,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"23\":{\"id\":23,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878289,\"targetid\":878293,\"weaponid\":23,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    },
+    {
+        "do": "submit",
+        "userid": 4,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"ShipWarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878293,\"name\":\"shipWarsphere -1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878296,\"name\":\"osatStarsphere -3 #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878296,\"targetid\":878289,\"weaponid\":5,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878296,\"targetid\":878289,\"weaponid\":6,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878296,\"targetid\":878289,\"weaponid\":7,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878296,\"targetid\":878289,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"FtrUrchin\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878294,\"name\":\"ftrUrchin -2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"1\":{\"id\":1,\"systems\":[{\"id\":2,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":2,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]},\"4\":{\"id\":4,\"systems\":[{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":5,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]},\"7\":{\"id\":7,\"systems\":[{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]},\"10\":{\"id\":10,\"systems\":[{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":11,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]},\"13\":{\"id\":13,\"systems\":[{\"id\":14,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":14,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]},\"16\":{\"id\":16,\"systems\":[{\"id\":17,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878294,\"targetid\":878289,\"weaponid\":17,\"calledid\":-1,\"turn\":2,\"firingMode\":1,\"shots\":2,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}]}},\"enhancementOptions\":[],\"flightSize\":6},{\"phpclass\":\"OsatStarsphere\",\"userid\":4,\"team\":2,\"slot\":2,\"id\":878295,\"name\":\"osatStarsphere -3 #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"5\":{\"id\":5,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878295,\"targetid\":878289,\"weaponid\":5,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878295,\"targetid\":878289,\"weaponid\":6,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"7\":{\"id\":7,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878295,\"targetid\":878289,\"weaponid\":7,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]},\"8\":{\"id\":8,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":878295,\"targetid\":878289,\"weaponid\":8,\"calledid\":-1,\"turn\":2,\"firingMode\":4,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"electromagnetic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 3
+    },
+    {
+        "do": "poll",
+        "userid": 4
+    }
+]

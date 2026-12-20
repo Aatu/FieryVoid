@@ -1,22 +1,22 @@
-<?php
+<?php declare(strict_types=1);
 
 class SimultaneousMovementRule implements JsonSerializable {
 
-    private $categories = [];
-    private $numberOfCategories = 0;
+    private array $categories = [];
+    private int $numberOfCategories = 0;
     
     //Initiative range being split into segments - anything below minimum will go to the first segment, above maximum to the last one
-    private $iniRangeMin = -20; //-20 - covers Enormous units, as well as those with some Ini penalty, still within range (so Capitals - Ini 0 - will have lowered chance of going into first segment, unless they slow down)
-    private $iniRangeMax = 220; //up to 220 - easily covers highest Ini in game (ultralight, 110) plus some bonuses
+    private int $iniRangeMin = -20; //-20 - covers Enormous units, as well as those with some Ini penalty, still within range (so Capitals - Ini 0 - will have lowered chance of going into first segment, unless they slow down)
+    private int $iniRangeMax = 220; //up to 220 - easily covers highest Ini in game (ultralight, 110) plus some bonuses
     public static $defaultNoOfCategories = 8; //8 categories means 30 points per category - which is equal to typical step of unit size difference
     
 
-    function __construct($numberOfCategories) {
+    function __construct(int $numberOfCategories) {
         $this->numberOfCategories = $numberOfCategories;
         $this->categories = $this->generateGategories($numberOfCategories);
     }
 
-    public function getRuleName() {
+    public function getRuleName(): string {
         return 'initiativeCategories';
     }
 
@@ -24,7 +24,7 @@ class SimultaneousMovementRule implements JsonSerializable {
         return $this->numberOfCategories;
     }
 
-    public function generateIniative($gameData) {
+    public function generateIniative(TacGamedata $gameData): void {
 
         foreach ($gameData->ships as $key=>$ship){
 
@@ -45,7 +45,7 @@ class SimultaneousMovementRule implements JsonSerializable {
 
     /* The category a raw initiative total falls into. Shared with anything that moves a total AFTER the
        roll - the Triad Command Node (CnC::applyTriadCommandNodes) - so it lands where a roll would. */
-    public function getIniativeCategory($iniative) {
+    public function getIniativeCategory(int|float|null $iniative): int {
         //$newInitiative = 0;
         $newInitiative = $this->iniRangeMin;
 
@@ -60,7 +60,7 @@ class SimultaneousMovementRule implements JsonSerializable {
         return $newInitiative;
     }
 
-    public function getNewActiveShip(TacGamedata $gameData, $lastShips = null) {
+    public function getNewActiveShip(TacGamedata $gameData, ?array $lastShips = null): array {
 
         $iniative = $this->categories[count($this->categories) - 1];
         $lastIndex = $this->getLastIniIndex($gameData, $lastShips);
@@ -97,7 +97,7 @@ class SimultaneousMovementRule implements JsonSerializable {
         return [];
     }
 
-    private function getLastIniIndex(TacGamedata $gameData, $lastShips = null) {
+    private function getLastIniIndex(TacGamedata $gameData, ?array $lastShips = null): ?int {
         if ($lastShips !== null) {
             $lastIni = $lastShips[0]->iniative;
 
@@ -113,7 +113,7 @@ class SimultaneousMovementRule implements JsonSerializable {
         }
     }
 
-private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
+private function hasShipsAtIniative(TacGamedata $gameData, int $iniative): bool {
     //isDestroyed() also covers Hangar Ops $removed flights — see BaseShip::isDestroyed
     return count(array_filter($gameData->ships, function($ship) use ($iniative, $gameData) {
         return $ship->iniative == $iniative
@@ -124,7 +124,7 @@ private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
     })) > 0;
 }
 
-    public function processMovement(TacGamedata $gameData, DBManager $dbManager, Array $ships) {
+    public function processMovement(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool {
         $myActiveShips = $this->mapShipsToIds($gameData->getMyActiveShips());
         $allActiveShips = $this->mapShipsToIds($gameData->getActiveShips());
         $newActiveShipIds = $this->objectToArray(array_diff($allActiveShips, $myActiveShips));
@@ -146,7 +146,7 @@ private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
         return true;
     }
 
-    public function setActiveShipPlayersNotWaiting($gameData, $dbManager) {
+    public function setActiveShipPlayersNotWaiting(TacGamedata $gameData, DBManager $dbManager): void {
         $activeUsers = [];
         foreach ( $gameData->getActiveShips() as $ship){
             if (!in_array($ship->userid, $activeUsers)) {
@@ -159,7 +159,7 @@ private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
         }
     }
 
-    private function objectToArray($object) {
+    private function objectToArray(array $object): array {
         $list = [];
 
         foreach($object as $entry) {
@@ -170,7 +170,7 @@ private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
     }
 
 
-    private function mapShipsToIds($ships) {
+    private function mapShipsToIds(array $ships): array {
         $list = [];
 
         foreach($ships as $ship) {
@@ -180,7 +180,7 @@ private function hasShipsAtIniative(TacGamedata $gameData, $iniative) {
         return $list;
     }
 
-    private function generateGategories() {
+    private function generateGategories(): array {
         $categories = [];
         //changing range to that indicatd by class variables:
         //$step = (int)floor(200 / $this->numberOfCategories);

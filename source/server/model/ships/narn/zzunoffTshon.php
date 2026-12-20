@@ -1,8 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 class zzunoffTShon extends BaseShip{
     	/*Narn T'Shon Early Explorer, Showdowns-10 (unofficial)*/
 
-    function __construct($id, $userid, $name,  $slot){
+    function __construct(int $id, int $userid, string $name,  int $slot){
         parent::__construct($id, $userid, $name,  $slot);
         
 		$this->pointCost = 600;

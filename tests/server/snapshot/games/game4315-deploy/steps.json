@@ -1,0 +1,274 @@
+[
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":-19,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": -1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":18,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"deploy\",\"position\":{\"q\":18,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":0,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876646,\"turn\":1,\"type\":\"OEW\",\"amount\":2,\"targetid\":876648},{\"shipid\":876646,\"turn\":1,\"type\":\"DEW\",\"amount\":8,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876649,\"turn\":1,\"type\":\"OEW\",\"amount\":7,\"targetid\":876646},{\"shipid\":876649,\"turn\":1,\"type\":\"DEW\",\"amount\":0,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876648,\"turn\":1,\"type\":\"OEW\",\"amount\":5,\"targetid\":876646},{\"shipid\":876648,\"turn\":1,\"type\":\"DEW\",\"amount\":3,\"targetid\":-1}],\"systems\":{\"10\":{\"id\":10,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":876648,\"targetid\":-1,\"weaponid\":10,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":-14,\"y\":0,\"damageclass\":\"ballistic\"}]},\"11\":{\"id\":11,\"fireOrders\":[{\"id\":-1,\"type\":\"ballistic\",\"shooterid\":876648,\"targetid\":-1,\"weaponid\":11,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":-13,\"y\":0,\"damageclass\":\"ballistic\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 876646,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-19,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-19,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":1,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-18,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-17,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-16,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-15,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-14,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-13,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 876649,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":18,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":2,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":18,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":2,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":17,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":16,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":15,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":14,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":14,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,2,null],\"assignedThrust\":[null,null,null,null,null,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":13,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipright\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,2,null],\"assignedThrust\":[null,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 2,
+        "activeship": 876648,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":18,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":3,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":18,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":3,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":18,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":1,\"at_initiative\":3,\"requiredThrust\":[null,null,3,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":17,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":16,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":15,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":14,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":13,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":8,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":1,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,2],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"21\":{\"id\":21,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876646,\"targetid\":876648,\"weaponid\":21,\"calledid\":-1,\"turn\":1,\"firingMode\":2,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"22\":{\"id\":22,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876646,\"targetid\":876648,\"weaponid\":22,\"calledid\":-1,\"turn\":1,\"firingMode\":2,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 1,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"12\":{\"id\":12,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876649,\"targetid\":876646,\"weaponid\":12,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]},\"13\":{\"id\":13,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876649,\"targetid\":876646,\"weaponid\":13,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]},{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":{\"6\":{\"id\":6,\"fireOrders\":[{\"id\":-1,\"type\":\"normal\",\"shooterid\":876648,\"targetid\":876646,\"weaponid\":6,\"calledid\":-1,\"turn\":1,\"firingMode\":1,\"shots\":1,\"x\":\"null\",\"y\":\"null\",\"damageclass\":\"laser\"}]}},\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876646,\"turn\":2,\"type\":\"OEW\",\"amount\":1,\"targetid\":876648},{\"shipid\":876646,\"turn\":2,\"type\":\"DEW\",\"amount\":9,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 2,
+        "phase": 1,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876648,\"turn\":2,\"type\":\"OEW\",\"amount\":1,\"targetid\":876646},{\"shipid\":876648,\"turn\":2,\"type\":\"DEW\",\"amount\":7,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[{\"shipid\":876649,\"turn\":2,\"type\":\"DEW\",\"amount\":7,\"targetid\":-1}],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 876648,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":7,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,1,2],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":11,\"r\":-1},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":10,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":-2},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":9,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":-3},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"slipleft\",\"position\":{\"q\":7,\"r\":-4},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":1,\"requiredThrust\":[null,null,null,null,1],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 876649,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,1,2],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":10,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":5,\"heading\":3,\"facing\":3,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":2,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 2,
+        "phase": 2,
+        "activeship": 876646,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[{\"id\":-1,\"type\":\"speedchange\",\"position\":{\"q\":-12,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,3,null,null,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,2,1],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-11,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-10,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-9,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-8,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-7,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"move\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":0,\"facing\":0,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[null,null,null,null,null],\"assignedThrust\":[],\"forced\":false},{\"id\":-1,\"type\":\"turnright\",\"position\":{\"q\":-6,\"r\":0},\"xOffset\":0,\"yOffset\":0,\"speed\":6,\"heading\":1,\"facing\":1,\"preturn\":false,\"turn\":2,\"value\":0,\"at_initiative\":3,\"requiredThrust\":[0,null,2,2,null],\"assignedThrust\":[null,null,null,null,null,null,null,null,null,null,null,null,1,null,2,null,null,null,null,null,2,null,null,null,null,2],\"forced\":false}],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 210,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Demos\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876647,\"name\":\"Demos Heavy Warship #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Primus\",\"userid\":210,\"team\":1,\"slot\":1,\"id\":876646,\"name\":\"Primus Battlecruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    },
+    {
+        "do": "submit",
+        "userid": 211,
+        "turn": 2,
+        "phase": 3,
+        "activeship": -1,
+        "status": "",
+        "ships": "[{\"phpclass\":\"Gquan\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876648,\"name\":\"G'Quan Heavy Cruiser #1\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]},{\"phpclass\":\"Katoc\",\"userid\":211,\"team\":2,\"slot\":2,\"id\":876649,\"name\":\"Ka'Toc Battle Destroyer #2\",\"pointCostEnh\":0,\"pointCostEnh2\":0,\"movement\":[],\"EW\":[],\"systems\":[],\"enhancementOptions\":[]}]"
+    },
+    {
+        "do": "poll",
+        "userid": 210
+    },
+    {
+        "do": "poll",
+        "userid": 211
+    }
+]

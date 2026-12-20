@@ -1,9 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 class MovementGamePhase implements Phase
 {
 
-    public function advance(TacGamedata $gameData, DBManager $dbManager)
+    public function advance(TacGamedata $gameData, DBManager $dbManager): void
     {
         // Store slots that have at least one ship ready to prefire
         $preFiringSlots = [];
@@ -198,7 +198,7 @@ class MovementGamePhase implements Phase
     }
     */
 
-	public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships)
+	public function process(TacGamedata $gameData, DBManager $dbManager, Array $ships): bool|array|null
 	{
 		/* ⚠️⚠️ WHICH SHIPS SUBMITTED A MOVE, NOT WHICH SHIPS ARE IN THE PAYLOAD - and the difference
 		   is a real bug (game 4351, WALKERS_OF_SIGMA_PLAN.md §3.14e). ajaxInterface sends an entry
@@ -531,7 +531,7 @@ class MovementGamePhase implements Phase
 
     //Public rather than private since Aug 2026: Manager::handOverMovementActivation calls it to
     //pass the activation on when the player holding it surrenders mid-phase.
-    public function setNextActiveShip(TacGamedata $gameData, DBManager $dbManager) {
+    public function setNextActiveShip(TacGamedata $gameData, DBManager $dbManager): bool {
         $next = false;
         $nextship = null;
         $firstship = null;
