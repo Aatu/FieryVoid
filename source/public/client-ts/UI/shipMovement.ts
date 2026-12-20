@@ -27,6 +27,7 @@ type ShipMovementUIInit = { [K in keyof ShipMovementUI]?: ShipMovementUI[K] | nu
 
 export interface ShipMovementUI extends MovementIconColours {
     extendedTurnColour: string;
+    extendedTurnArrowColour: string;
     extendedTurnOpacity: number;
     minesweepIcon: string;
     minesweepOffOpacity: number;
@@ -202,11 +203,13 @@ return {
         cancelColour: "#ff5a4a",
         emergencyMarkColour: "#ff4a3a",
 
-        /* ⭐ THE EXTENDED-TURN ARROW COLOUR (EXTENDED_TURNS_PLAN.md §5.1). Both the Begin and the Complete
-           Extended Turn icons are the turn arrows' own art painted in this colour; change it here.
-           Any CSS colour string works ("#ff8c00", "orange", "rgb(255, 140, 0)").
-           The thrust panel's "owed next turn" figures use this colour too (ShipThrust.js). */
+        /* ⭐ THE EXTENDED-TURN COLOURS (EXTENDED_TURNS_PLAN.md §5.1). extendedTurnColour is the thrust panel's
+           "owed next turn" figures (ShipThrust.tsx): text, so it stays bright. Any CSS colour string works
+           ("#ff8c00", "orange", "rgb(255, 140, 0)"). */
         extendedTurnColour: "#ff8c00",
+        /* The Begin and Complete Extended Turn icons: the turn arrows' own art painted in this colour. Darker than the
+           panel's (user 2026-12-20), so they stand apart from the plain yellow turn arrows beside them. */
+        extendedTurnArrowColour: "#a84400",
 
         /* ...and their opacity, 0 (invisible) to 1 (as drawn). 1 matches the other movement icons,
            whose art is itself slightly see-through. Applies to the icons only, not the panel text. */
@@ -1074,7 +1077,7 @@ return {
             let complete = right ? window.UI.shipMovement.completeExtendTurnRightElement : window.UI.shipMovement.completeExtendTurnLeftElement;
             let art = right ? "img/turnright.png" : "img/turnleft.png";
 
-            let colour = window.UI.shipMovement.extendedTurnColour;
+            let colour = window.UI.shipMovement.extendedTurnArrowColour;
             //Element opacity is safe here: the icon holds no text and nothing translucent is layered on it.
             begin.css("opacity", window.UI.shipMovement.extendedTurnOpacity);
             complete.css("opacity", window.UI.shipMovement.extendedTurnOpacity);
