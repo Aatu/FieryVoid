@@ -1,7 +1,8 @@
 /**
  * The weapon strip beside the pinned ship card (client-ts/UI/shipTooltipWeapons.ts), user 2026-12-20:
- * - a FLIGHT's guns are shown too: one entry per kind of gun, standing for that gun on every craft that can fire it,
- *   and a click declares (or withdraws) them all;
+ * - a FLIGHT's guns are shown too: every live craft's, one icon each (a flight of six shows its gun six times), the
+ *   same gun of every craft side by side; a click fires (or withdraws) that one gun;
+ * - a ramming attack is left out (too rare to clutter the strip), unless it already rams the unit;
  * - a right click opens the weapon's system menu (firing modes) through the ship window's SystemClicked.
  * The game rules the strip reads (arc, range, hit chance...) are stubbed: these tests pin the strip's own logic.
  */
@@ -52,15 +53,13 @@ const craft = (...systems: Any[]) => ({ systems });
 const flight = (...crafts: Any[]) => ({ id: 1, flight: true, systems: crafts });
 
 describe('stripWeapons on a flight', () => {
-    it('one entry per kind of gun, for every live craft: destroyed and dropped-out craft left out', () => {
-        const live = [craft(gun('Uni-Pulse Cannon'), gun('Ramming Attack')), craft(gun('Uni-Pulse Cannon'), gun('Ramming Attack'))];
-        const dead = { ...craft(gun('Uni-Pulse Cannon')), dead: true };
-        const gone = { ...craft(gun('Uni-Pulse Cannon')), gone: true };
-        const list = stripWeapons(flight(live[0], dead, live[1], gone) as Any, target as Any);
-        expect(list.map((e) => [e.weapon.displayName, e.weapons.length, e.chance])).toEqual([
-            ['Uni-Pulse Cannon', 2, 40], ['Ramming Attack', 2, 40]
-        ]);
-        expect(list[0]!.weapons).toEqual([live[0]!.systems[0], live[1]!.systems[0]]);
+    it('every live craft\'s guns, one entry each, the same gun of every craft together; destroyed and dropped-out craft left out', () => {
+        const a = craft(gun('Cannon'), gun('Missile')), b = craft(gun('Cannon'), gun('Missile')), c = craft(gun('Cannon'));
+        const dead = { ...craft(gun('Cannon')), dead: true };
+        const gone = { ...craft(gun('Cannon')), gone: true };
+        const list = stripWeapons(flight(a, dead, b, gone, c) as Any, target as Any);
+        expect(list.map((e) => e.weapon)).toEqual([a.systems[0], b.systems[0], c.systems[0], a.systems[1], b.systems[1]]);
+        expect(list.every((e) => e.chance === 40)).toBe(true);
     });
 
     it('a flight is not asked whether it is "disabled" (as targetShip; the real check fails on a flight)', () => {
@@ -70,43 +69,52 @@ describe('stripWeapons on a flight', () => {
 
     it('craft kept id-keyed are read too', () => {
         const f = { id: 1, flight: true, systems: { 7: craft(gun('Gun')), 8: craft(gun('Gun')) } };
-        expect(stripWeapons(f as Any, target as Any)[0]!.weapons).toHaveLength(2);
+        expect(stripWeapons(f as Any, target as Any)).toHaveLength(2);
     });
 
-    it('firing when any gun of the kind fires at the unit; elsewhere only when every one is busy at another target', () => {
-        const here = stripWeapons(flight(craft(ordered(gun('Gun'), 99)), craft(gun('Gun'))) as Any, target as Any)[0]!;
-        expect([here.firing, here.elsewhere]).toEqual([true, false]);
-        const mixed = stripWeapons(flight(craft(ordered(gun('Gun'), 5)), craft(gun('Gun'))) as Any, target as Any)[0]!;
-        expect([mixed.firing, mixed.elsewhere]).toEqual([false, false]);
-        const busy = stripWeapons(flight(craft(ordered(gun('Gun'), 5)), craft(ordered(gun('Gun'), 6))) as Any, target as Any)[0]!;
-        expect([busy.firing, busy.elsewhere]).toEqual([false, true]);
+    it('each gun its own order state', () => {
+        const list = stripWeapons(flight(craft(ordered(gun('Gun'), 99)), craft(ordered(gun('Gun'), 5)), craft(gun('Gun'))) as Any, target as Any);
+        expect(list.map((e) => [e.firing, e.elsewhere])).toEqual([[true, false], [false, true], [false, false]]);
     });
 
     it('a ship keeps one entry per weapon', () => {
         const ship = { id: 2, systems: [gun('Laser'), gun('Laser'), { id: 50, name: 'reactor' }] };
-        const list = stripWeapons(ship as Any, target as Any);
-        expect(list.map((e) => e.weapons.length)).toEqual([1, 1]);
+        expect(stripWeapons(ship as Any, target as Any)).toHaveLength(2);
+    });
+});
+
+describe('ramming attacks', () => {
+    it('are left out, ship or flight', () => {
+        const ram = () => gun('Ramming Attack', { isRammingAttack: true });
+        expect(stripWeapons(flight(craft(gun('Gun'), ram()), craft(gun('Gun'), ram())) as Any, target as Any).map((e) => e.weapon.displayName))
+            .toEqual(['Gun', 'Gun']);
+        expect(stripWeapons({ id: 2, systems: [gun('Laser'), ram()] } as Any, target as Any)).toHaveLength(1);
+    });
+
+    it('stay when one already rams this unit, so it can be withdrawn here', () => {
+        const ramming = ordered(gun('Ramming Attack', { isRammingAttack: true }), 99);
+        const list = stripWeapons({ id: 2, systems: [ramming, gun('Ramming Attack', { isRammingAttack: true })] } as Any, target as Any);
+        expect(list.map((e) => [e.weapon, e.firing])).toEqual([[ramming, true]]);
     });
 });
 
 describe('toggleStripWeapon on a flight', () => {
-    it('declares every gun of the kind at the unit, and puts the player\'s own selection back', () => {
-        const f = flight(craft(gun('Gun')), craft(gun('Gun')), craft(gun('Gun')));
+    it('declares that one craft\'s gun at the unit, and puts the player\'s own selection back', () => {
+        const f = flight(craft(gun('Gun')), craft(gun('Gun')));
         const own = gun('Other');
         w.gamedata.selectedSystems.push(own);
-        const entry = stripWeapons(f as Any, target as Any)[0]!;
-        toggleStripWeapon(f as Any, target as Any, entry);
-        expect(entry.weapons.map((x: Any) => x.fireOrders.map((o: Any) => o.targetid))).toEqual([[99], [99], [99]]);
+        const [first, second] = stripWeapons(f as Any, target as Any);
+        toggleStripWeapon(f as Any, target as Any, first!.weapon);
+        expect([first!.weapon.fireOrders.length, second!.weapon.fireOrders.length]).toEqual([1, 0]);
         expect(w.gamedata.selectedSystems).toEqual([own]);
     });
 
-    it('a click on a kind firing at the unit withdraws them all', () => {
+    it('a click on a gun firing at the unit withdraws its order', () => {
         const f = flight(craft(ordered(gun('Gun'), 99)), craft(ordered(gun('Gun'), 99)));
-        const entry = stripWeapons(f as Any, target as Any)[0]!;
-        toggleStripWeapon(f as Any, target as Any, entry);
-        expect(w.weaponManager.removeFiringOrder).toHaveBeenCalledTimes(2);
+        const [first, second] = stripWeapons(f as Any, target as Any);
+        toggleStripWeapon(f as Any, target as Any, first!.weapon);
+        expect([first!.weapon.fireOrders.length, second!.weapon.fireOrders.length]).toEqual([0, 1]);
         expect(w.weaponManager.targetShip).not.toHaveBeenCalled();
-        expect(entry.weapons.every((x: Any) => x.fireOrders.length === 0)).toBe(true);
     });
 });
 

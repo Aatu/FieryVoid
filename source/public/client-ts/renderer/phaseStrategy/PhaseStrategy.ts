@@ -35,6 +35,7 @@ import type { ShipMovementUI } from '../../UI/shipMovement';
 import type { BoardPayload, EwRangeHoverPayload, HexTargetedPayload, KeyPayload, OpenShipWindowPayload, ScrollToShipPayload, ShipPayload, ShipTargetedPayload, SplitOrderRemovedPayload, StructurePayload, SystemPayload, SystemDataChangedPayload, ZoomPayload } from '../../types/events';
 import type { EdfNet } from '../../model/EdfNetLinks';
 import type { GateSignalPending } from '../../UI/gateSignal';
+import { currentStripIcon } from '../../UI/shipTooltipWeapons';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -2068,8 +2069,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (this.shipTooltip && this.selectedShip === ship) {
             this.shipTooltip.refreshWeapons();
             let opened = this.systemInfoState && this.systemInfoState.element;
-            if (opened instanceof HTMLElement && !opened.isConnected && opened.matches('.fv-shipcard__weapon')) {
-                let again = document.querySelector('.fv-shipcard__weapon[data-weapon-id="' + opened.getAttribute('data-weapon-id') + '"]');
+            if (opened instanceof HTMLElement && !opened.isConnected) {
+                let again = currentStripIcon(opened);
                 if (again && this.systemInfoState) this.systemInfoState.element = again;
             }
         }

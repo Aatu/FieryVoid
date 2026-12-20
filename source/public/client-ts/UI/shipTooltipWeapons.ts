@@ -10,9 +10,10 @@
    rules (skin dancing, boarding attachment, linked firing, ramming) still speak when the icon is clicked:
    the click IS targetShip.
 
-   A FLIGHT (user 2026-12-20): one icon per kind of gun - grouped as the ship window's "all similar weapons"
-   (weaponManager.selectAllWeapons: the base display name) - standing for that gun on every craft that can
-   fire it. A click declares them all at the unit, or withdraws them all when any is firing at it. */
+   A FLIGHT (user 2026-12-20): every live craft's guns, one icon each (a flight of six shows its gun six
+   times), the same gun of every craft side by side. A RAMMING ATTACK is left out, ship or flight (user
+   2026-12-20: so rare it would only clutter the strip) - unless it already rams this unit, so the order
+   can be withdrawn. */
 
 import type { Ship } from '../model/ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
@@ -20,10 +21,7 @@ import { getFighters, getSystemArray, valuesOf } from '../model/accessors';
 import { getText as systemIconText, type IconSystem } from './reactJs/system/SystemIcon';
 
 export interface StripWeapon {
-    /** the icon's weapon: for a flight, the first of `weapons` */
     weapon: Weapon;
-    /** what a click acts on: the weapon alone on a ship; on a flight, that gun on every craft that can fire it (or is firing at the unit) */
-    weapons: Weapon[];
     /** the hit chance against the unit, in % (a ballistic may show 0 or less: it launches anyway) */
     chance: number;
     /** firing at this unit already; `elsewhere`: at another target or a hex */
@@ -112,74 +110,53 @@ export function stripWeapons(shooter: Ship, target: Ship): StripWeapon[] {
     if (blocked && blocked.length > 0) {
         losBlocked = window.mathlib.isLoSBlocked(window.shipManager.getShipPosition(shooter), window.shipManager.getShipPosition(target), blocked);
     }
-    //each weapon with what it may do here: null when it is not shown
-    let judge = function (weapon: Weapon) {
-        let order = orderAt(shooter, weapon, target);
-        if (order !== 'here' && !canFire(shooter, target, weapon, losBlocked)) return null;
-        let chance = hitChance(shooter, target, weapon);
-        if (order !== 'here' && !weapon.ballistic && !(chance >= 1)) return null; //targetShip declares nothing below 1%
-        return { chance: chance, order: order };
-    };
     let list: StripWeapon[] = [];
-    if (!shooter.flight) {
-        for (const system of getSystemArray(shooter)) {
-            if (!system || !system.weapon) continue;
-            let weapon = system as Weapon;
-            let seen = judge(weapon);
-            if (!seen) continue;
-            list.push({ weapon: weapon, weapons: [weapon], chance: seen.chance, firing: seen.order === 'here', elsewhere: seen.order === 'elsewhere' });
-        }
-        return list;
-    }
-    let groups = new Map<string, { weapons: Weapon[]; chance: number; here: boolean; free: boolean }>();
-    for (const craft of valuesOf(getFighters(shooter))) { //valuesOf: some flights keep their craft id-keyed
-        if (!craft || window.shipManager.systems.isDestroyed(shooter, craft) || window.shipManager.criticals.isDisengagedFighter(craft)) continue;
-        for (const system of valuesOf(craft.systems)) {
-            if (!system || !system.weapon) continue;
-            let weapon = system as Weapon;
-            let seen = judge(weapon);
-            if (!seen) continue;
-            let name = String(window.weaponManager.stripPairingSuffix(weapon.displayName) ?? "");
-            let group = groups.get(name);
-            if (!group) groups.set(name, group = { weapons: [], chance: seen.chance, here: false, free: false });
-            group.weapons.push(weapon);
-            if (seen.order === 'here') group.here = true;
-            if (seen.order === null) group.free = true;
-        }
-    }
-    for (const group of groups.values()) {
-        //firing here when any is (a click withdraws them); elsewhere only when every one is busy at another target
-        list.push({
-            weapon: group.weapons[0] as Weapon, weapons: group.weapons, chance: group.chance,
-            firing: group.here, elsewhere: !group.here && !group.free
-        });
+    for (const weapon of candidates(shooter)) {
+        let order = orderAt(shooter, weapon, target);
+        if (order !== 'here' && (weapon.isRammingAttack || !canFire(shooter, target, weapon, losBlocked))) continue;
+        let chance = hitChance(shooter, target, weapon);
+        if (order !== 'here' && !weapon.ballistic && !(chance >= 1)) continue; //targetShip declares nothing below 1%
+        list.push({ weapon: weapon, chance: chance, firing: order === 'here', elsewhere: order === 'elsewhere' });
     }
     return list;
 }
 
-/** The click: withdraw the entry's orders at the target, or declare them - targetShip with its weapons alone
-    selected, the player's own selection put back afterwards. */
-export function toggleStripWeapon(shooter: Ship, target: Ship, entry: StripWeapon): void {
-    let here = entry.weapons.filter(w => orderAt(shooter, w, target) === 'here' && !w.canSplitShots);
-    if (here.length) {
-        for (const weapon of here) {
-            window.weaponManager.removeFiringOrder(shooter, weapon);
-            window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
-        }
+/** A ship's weapons in its system order; a flight's live craft's, the first gun of every craft, then the second... */
+function candidates(shooter: Ship): Weapon[] {
+    if (!shooter.flight) return getSystemArray(shooter).filter((system): system is Weapon => !!system && !!system.weapon);
+    let perCraft: Weapon[][] = [];
+    for (const craft of valuesOf(getFighters(shooter))) { //valuesOf: some flights keep their craft id-keyed
+        if (!craft || window.shipManager.systems.isDestroyed(shooter, craft) || window.shipManager.criticals.isDisengagedFighter(craft)) continue;
+        perCraft.push(valuesOf(craft.systems).filter((system): system is Weapon => !!system && !!system.weapon));
+    }
+    let list: Weapon[] = [];
+    let most = Math.max(0, ...perCraft.map(guns => guns.length));
+    for (let i = 0; i < most; i++) {
+        for (const guns of perCraft) if (guns[i]) list.push(guns[i] as Weapon);
+    }
+    return list;
+}
+
+/** The click: withdraw the weapon's order at the target, or declare it - targetShip with this weapon
+    alone selected, the player's own selection put back afterwards. */
+export function toggleStripWeapon(shooter: Ship, target: Ship, weapon: Weapon): void {
+    if (orderAt(shooter, weapon, target) === 'here' && !weapon.canSplitShots) {
+        window.weaponManager.removeFiringOrder(shooter, weapon);
+        window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
         window.gamedata.shipStatusChanged(shooter);
         return;
     }
     let selection = window.gamedata.selectedSystems;
     let saved = selection.slice();
     selection.length = 0;
-    for (const weapon of entry.weapons) selection.push(weapon);
+    selection.push(weapon);
     window.weaponManager.targetShip(shooter, target);
     //a split weapon with shots left stays selected (targetShip's own rule); the rest of the selection comes back
-    let kept = entry.weapons.filter(w => selection.includes(w));
+    let keep = selection.includes(weapon);
     selection.length = 0;
-    for (const w of saved) if (!entry.weapons.includes(w)) selection.push(w);
-    for (const w of kept) selection.push(w);
-    window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: entry.weapon });
+    for (const w of saved) if (w !== weapon) selection.push(w);
+    if (keep) selection.push(weapon);
+    window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
 }
 
 function iconUrl(system: ShipSystem): string {
@@ -229,21 +206,34 @@ export function openWeaponMenu(shooter: Ship, weapon: Weapon, element: HTMLEleme
     });
 }
 
+/* Each icon's weapon. Not looked up by id: a fighter's gun has the same id on every craft of its flight. */
+const iconWeapon = new WeakMap<Element, Weapon>();
+
+/** The strip's icon now showing the weapon of `icon` - an icon of a strip since rebuilt (a menu opened from it
+    follows it, PhaseStrategy.onSystemDataChanged). null: none, or `icon` is no strip icon. */
+export function currentStripIcon(icon: Element): HTMLElement | null {
+    let weapon = iconWeapon.get(icon);
+    if (!weapon) return null;
+    for (const other of Array.from(document.querySelectorAll('.fv-shipcard__weapon'))) {
+        if (iconWeapon.get(other) === weapon) return other as HTMLElement;
+    }
+    return null;
+}
+
 /** Builds the strip's element (empty when there is nothing to show). */
 export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => void): JQuery<HTMLElement> | null {
     let weapons = stripWeapons(shooter, target);
     if (!weapons.length) return null;
     let $ = window.jQuery;
     let strip = $('<div class="fv-shipcard__weapons"></div>');
-    for (const entry of weapons) {
+    weapons.forEach(function (entry) {
         let weapon = entry.weapon;
         //aria-label, not title: the hover card replaces the browser's tooltip
-        let label = weapon.displayName + (entry.weapons.length > 1 ? ' x' + entry.weapons.length : '') + (entry.firing ? ' - firing at this unit (click to withdraw)'
+        let label = weapon.displayName + (entry.firing ? ' - firing at this unit (click to withdraw)'
             : entry.elsewhere ? ' - firing at another target (click to fire here instead)' : ' - click to fire')
             + '; right click for its menu and firing modes';
         let button = $('<button type="button" class="fv-shipcard__weapon"></button>')
             .attr('aria-label', label)
-            .attr('data-weapon-id', String(weapon.id))
             .toggleClass('fv-shipcard__weapon--firing', entry.firing)
             .toggleClass('fv-shipcard__weapon--elsewhere', entry.elsewhere);
         //the url twice: as the picture, and as --fv-weapon-icon for the firing state's orange silhouette (shipTooltip.css)
@@ -268,19 +258,18 @@ export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => 
         button.on('click', function (e: JQuery.TriggeredEvent) {
             e.preventDefault();
             e.stopPropagation();
-            toggleStripWeapon(shooter, target, entry);
+            toggleStripWeapon(shooter, target, weapon);
             onChanged();
             //the card was rebuilt (and may have moved): show the system card again on the icon now under the pointer
             //(:hover is not updated until the pointer moves), or close it when no icon is there
             let under = document.elementFromPoint(Number(e.clientX), Number(e.clientY));
             let again = under ? under.closest('.fv-shipcard__weapon') as HTMLElement | null : null;
-            let id = again ? Number(again.getAttribute('data-weapon-id')) : NaN;
-            let all = shooter.flight ? valuesOf(getFighters(shooter)).flatMap(craft => valuesOf(craft.systems)) : getSystemArray(shooter);
-            let system = isFinite(id) ? all.find(w => w && w.id == id) : undefined;
-            if (again && system) relayOver(shooter, system as Weapon, again);
+            let system = again ? iconWeapon.get(again) : undefined;
+            if (again && system) relayOver(shooter, system, again);
             else relayOut();
         });
+        iconWeapon.set(button[0] as HTMLElement, weapon);
         strip.append(button);
-    }
+    });
     return strip;
 }
