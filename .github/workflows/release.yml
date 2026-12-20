@@ -99,6 +99,9 @@ jobs:
           php-version: '8.4'
           # the server tests load DBManager (mysqli, though they never connect); apcu as on the dev containers
           extensions: mysqli, apcu
+          # no OPcache/JIT on the command line: the snapshot suites compare int and float exactly (20 vs 20.0), and on
+          # the runner 4 ship classes' ammo magazine output came out as a float while no machine here reproduced it
+          ini-values: opcache.enable_cli=0, opcache.jit=disable
           # no brotli extension (on a Mac runner it built for ~14 minutes): the .br files come from Node below
           tools: composer
 
@@ -115,6 +118,7 @@ jobs:
         # running site and database and is not run here.
         if: ${{ !inputs.skip_tests }}
         run: |
+          php -r 'echo "PHP ", PHP_VERSION, ", opcache.enable_cli=", var_export(ini_get("opcache.enable_cli"), true), ", jit=", var_export(ini_get("opcache.jit"), true), PHP_EOL;'
           for suite in run classes firing gamedata touch scenarios; do
             echo "::group::$suite"
             php -d memory_limit=2G tests/server/snapshot/$suite.php || { echo "::error::server snapshot suite $suite failed"; exit 1; }
