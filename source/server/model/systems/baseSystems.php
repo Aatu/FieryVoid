@@ -18061,7 +18061,10 @@ class AmmoMagazine extends ShipSystem {
         }
         
         if ($excess > 0) {
-            $fitCount = floor(($this->capacity - $this->remainingAmmo) / $ammoClass->size);
+            //(int): floor() returns a float, and a float round count made remainingAmmo 20.0 against a capacity of 20;
+            //min() of two equal int/float values returns either one depending on the PHP build (the GitHub runner's
+            //returned the float, Docker's official image the int), so the snapshots differed between machines
+            $fitCount = (int)floor(($this->capacity - $this->remainingAmmo) / $ammoClass->size);
             if ($fitCount < 0) $fitCount = 0;
             $ammoCount = $fitCount;
             // Also adjust the array count since we had already added the un-capped $ammoCount
