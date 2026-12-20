@@ -16407,7 +16407,11 @@ class PlasmaBattery extends ShipSystem{
 	}
  
  public function getOutput(){
-        $output = min($this->powerCurr, $this->getMaxCapacity()); //output cannot be higher than capacity
+        //output cannot be higher than capacity. Not min(): powerCurr can be a string from the notes ("0"), and min() of
+        //two equal values of different types returns either one depending on the PHP build (the GitHub runner's gave
+        //"0", Docker's official image 0). A tie gives the capacity, as the recordings have it.
+        $capacity = $this->getMaxCapacity();
+        $output = $this->powerCurr < $capacity ? $this->powerCurr : $capacity;
         return $output;
     }
 
