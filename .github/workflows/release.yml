@@ -51,6 +51,11 @@ on:
         type: boolean
         required: false
         default: false
+      skip_client_tests:
+        description: 'Skip only the client tests (about 5 minutes), e.g. while trying out the server test steps'
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
   actions: read # downloading an earlier run's package
@@ -84,7 +89,7 @@ jobs:
 
       - name: Client tests
         # TEMPORARY: the skip_tests input is only for trying out the deploy; remove it with this line
-        if: ${{ !inputs.skip_tests }}
+        if: ${{ !inputs.skip_tests && !inputs.skip_client_tests }}
         # a runner is several times slower than a dev machine: movement.thrust ran out of the default heap and took
         # over the 20 s test limit (2026-12-15). Linux runners have 4 cores and 16 GB: 3 workers of 3 GB.
         env:
