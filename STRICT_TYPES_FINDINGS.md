@@ -1940,3 +1940,9 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Test: tests/server/endpoints/extendedturn.php (run by the endpoint suite): a Salbez Avrtz at speed 12 can begin an
   extended turn it cannot complete, and no candidate plan begins one; an Omega at 12 (the control) gets extending plans.
   With the filter removed the check fails (6 doomed plans).
+
+## Removed from KNOWN_BUGS: NexusChargedPlasmaGun's boost (2026-12-20)
+- getBoostLevel's sum is commented out, so a boost would buy no dice and no cooldown - but no ship carries the gun: the
+  only one that did, the playtest Velrax Jump Carrier, swapped it out in 2021-03 (dff31d40a); the class was last touched
+  in 2023-01 ("temp"). NexusHeavyChargedPlasmaGun (its sum intact) is on no ship either. Nothing for players to notice;
+  left to Geoff (the Nexus author). Nothing changed in the code.

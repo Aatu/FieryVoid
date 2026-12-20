@@ -4,12 +4,6 @@ Bugs in the original server code, found by the tests, the smoke games and the ty
 conversion, which keeps behaviour identical. Each line says where it is and how it shows. Details are in
 STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. When one gets fixed, delete its line.
 
-## Gameplay (players could notice)
-- **NexusChargedPlasmaGun::getBoostLevel** (customNexus.php:6557) always returns 0: the `+= $i->amount` sum is commented
-  out, yet the gun is boostable (maxBoostLevel 1). A boost buys no extra dice and no cooldown. (batch 32) Referred to Geoff
-  (Nexus author), 2026-12-19: the feature may still be under development; leave it to him.
-
-
 ## Logic that does nothing
 - **JumpEngine::destroyGateOnReactorLoss** (baseSystems.php:7496) never gets past its "already gone" guard: Criticals'
   pass 2 runs the gate's Reactor (added first, JumpgateCapital.php:71) before its JumpEngine (line 83), and
