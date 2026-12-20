@@ -30,11 +30,12 @@ nano*
 # ...and the wire contract test (tests/wire/README.md); its corpus stays ignored (tests/wire/.gitignore).
 !/tests/wire/
 .claude/*
-# ...except the shared skills (ts-port, lab-instance); other skills stay local.
+# ...except the shared skills (ts-port, lab-instance, server-tests); other skills stay local.
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/ts-port/
 !.claude/skills/lab-instance/
+!.claude/skills/server-tests/
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php

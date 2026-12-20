@@ -28,7 +28,8 @@ the base of `fvlab-php`), so build the main images once first (`docker compose b
 - `FV_LAB_SRC` is the tree the lab serves and runs. Give an ABSOLUTE path (a relative one is read from
   docker/lab/). The default is the repo root (the main checkout).
 - To serve another worktree, run the same command with another `FV_LAB_SRC`. The containers are recreated;
-  the database volume stays.
+  the database volume stays, but the container's /tmp is WIPED. Copy anything you want to keep (e.g. type
+  evidence in /tmp/fvtypes*) to the host first with `docker cp`, and put it back afterwards.
 - The first `up` builds `fvlab-php` (the main PHP image plus PCOV) and creates an empty database from
   db/emptyDatabase.sql (the MariaDB image's first-start init). The init comes from the SERVED tree's
   db/emptyDatabase.sql.

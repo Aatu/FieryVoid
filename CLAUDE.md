@@ -31,6 +31,9 @@
   - client: `npm test` and `npm run typecheck`;
   - server: the snapshot suites (run, classes, firing, gamedata, touch, scenarios); see tests/server/snapshot/README.md;
   - when changing pages or the JSON sent to the client: the endpoint suite and `npm run test:wire`.
+- How to run them, read a failure, re-record and add a scenario: the server-tests skill
+  (.claude/skills/server-tests/SKILL.md). The release workflow (.github/workflows/release.yml) runs the client tests,
+  the six snapshot suites and the wire test, and builds no package when one fails; the endpoint suite is run by hand.
 - Keep the tests up to date. When a change alters behaviour on purpose, update the test or re-record the snapshot
   in the same commit and say why in the commit message. Never re-record a snapshot to hide a difference you did
   not expect: find out why it changed first.
