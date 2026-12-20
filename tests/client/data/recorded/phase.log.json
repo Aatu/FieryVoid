@@ -799,5 +799,5 @@
 {"ok":["call","icon6.setHighlighted",[false]]},
 {"ok":["call","icon7.showSideSprite",[false]]},
 {"ok":["call","icon7.setHighlighted",[false]]},
-{"rest":15954,"sha256":"23f62beb8162fa783a31792577a8bad6de9efe4d719ec3bdbce1aa21e66d9a4d"}
+{"rest":15956,"sha256":"78a5689238602702adb3e745568c8e8f69703dcfbfa58eb05353d8db28d14d9f"}
 ]

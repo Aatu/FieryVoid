@@ -2062,6 +2062,18 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             this.uiManager.showWeaponList({ ship: ship, gamePhase: window.gamedata.gamephase })
         }
 
+        /* The pinned card's weapon strip follows the selected ship's weapons (a firing mode changed in the menu its
+           right click opened: the hit chances change). The strip is rebuilt, so a menu opened from one of its icons
+           is handed the new icon of the same weapon - the old one is gone and would place the menu at 0,0. */
+        if (this.shipTooltip && this.selectedShip === ship) {
+            this.shipTooltip.refreshWeapons();
+            let opened = this.systemInfoState && this.systemInfoState.element;
+            if (opened instanceof HTMLElement && !opened.isConnected && opened.matches('.fv-shipcard__weapon')) {
+                let again = document.querySelector('.fv-shipcard__weapon[data-weapon-id="' + opened.getAttribute('data-weapon-id') + '"]');
+                if (again && this.systemInfoState) this.systemInfoState.element = again;
+            }
+        }
+
         if (this.systemInfoState) {
             this.showSystemInfo(ship, this.systemInfoState.system, this.systemInfoState.element, this.systemInfoState.menu, this.systemInfoState.structureBar, this.systemInfoState.craft);
         }

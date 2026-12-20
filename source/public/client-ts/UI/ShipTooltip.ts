@@ -114,6 +114,7 @@ export interface ShipTooltip {
     update(ship?: Ship, selectedShip?: Ship): void; // ship is unused; the menus call update() bare
     refreshTargeting(): void;
     refreshButtons(): void;
+    refreshWeapons(): void;
     isForAnyOf(ships: Ship | Ship[]): boolean;
 }
 
@@ -753,6 +754,12 @@ export function createShipTooltip(): ShipTooltipConstructor {
         alignEwRows.call(this);
         //The ORDERS panel can come or go here (round 12), which changes the row's width.
         if (this.dock) this.place(); else this.keepInView();
+    };
+
+    /* Rebuild the weapon strip alone (a firing mode changed: its hit chances and numbers follow, user 2026-12-20). */
+    ShipTooltip.prototype.refreshWeapons = function (this: ShipTooltip) {
+        if (!this.menu || this.ships.length !== 1) return;
+        renderWeapons.call(this, this.ships[0] as Ship);
     };
 
     ShipTooltip.prototype.isForAnyOf = function (this: ShipTooltip, ships: Ship | Ship[]) {
