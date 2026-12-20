@@ -137,6 +137,7 @@
 			}
 			if ($handle !== false) closedir($handle);
 			
+			sort($list, SORT_STRING); //readdir lists in the filesystem's order: sorted, every server and test machine gives the same (the lobby sorts by name anyway)
 			return $list;
 		}
 		
@@ -333,6 +334,7 @@
 			}
 			if ($handle !== false) { closedir($handle); }
 			
+			sort($list, SORT_STRING); //readdir lists in the filesystem's order: sorted, every server and test machine gives the same (the lobby sorts by name anyway)
 			return $list;
 		}
 		
