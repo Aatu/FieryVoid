@@ -91,6 +91,30 @@ class FireDecider
         $line = PlasmaWebDecider::describe();
         if ($line !== '') self::$lastSummary .= '; ' . $line;
 
+        /* N4 (plan 10.10 NEXUS): the Chaff Launchers (ChaffDecider) - hex orders of their own, at the hex the enemy fires at the launcher's
+           ship from, when that saves more than the one shot the launcher would intercept held. Decided after the guns, as the webs. */
+        $chaff = ChaffDecider::systems(ChaffDecider::plan($view), $gamedata->turn);
+        if (count($chaff) > 0) {
+            foreach ($entries as $index => $entry) {
+                if (!isset($chaff[(int)$entry['id']])) continue;
+                foreach ($chaff[(int)$entry['id']] as $launcherId => $system) $entries[$index]['systems'][$launcherId] = $system;
+            }
+        }
+        $line = ChaffDecider::describe();
+        if ($line !== '') self::$lastSummary .= '; ' . $line;
+
+        /* N5 (plan 10.10 NEXUS): the Water Casters (WaterCasterDecider) - hex orders of their own, at the hex the enemy fires at the caster's
+           ship from (-10 to hit, -2 damage for most classes), the Plasma Web's Defensive measure. Decided after the guns, as the webs. */
+        $casters = WaterCasterDecider::systems(WaterCasterDecider::plan($view), $gamedata->turn);
+        if (count($casters) > 0) {
+            foreach ($entries as $index => $entry) {
+                if (!isset($casters[(int)$entry['id']])) continue;
+                foreach ($casters[(int)$entry['id']] as $casterId => $system) $entries[$index]['systems'][$casterId] = $system;
+            }
+        }
+        $line = WaterCasterDecider::describe();
+        if ($line !== '') self::$lastSummary .= '; ' . $line;
+
         /* Stage T9, M2: the flights that started the battle in a hangar (the Orieni Hunter-Killers) are launched, as far as the bays'
            launch rates allow (HangarDecider) - a Fire-phase order, resolved at the end of the turn. */
         $launches = HangarDecider::launches($view);

@@ -134,5 +134,5 @@
 {"ok":["call","officers.dropDestroyedPosts",["#902"]]},
 {"ok":["call","gamedata.updateFleet",["#902"]]},
 {"ok":["call","confirm.fleetNotice",["Fleet loaded. Saved critical effects were not applied."]]},
-{"rest":34,"sha256":"eb9f201ac3db9922a4a2b24276a470ceb2b5f50a0c56e800a56f2ecf20d7221a"}
+{"rest":34,"sha256":"8c0c0caedf4a6f0a42e423f5546d598145baa5c564f5c2a8bb404bd37d49fcd6"}
 ]

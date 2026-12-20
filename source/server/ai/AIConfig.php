@@ -505,7 +505,15 @@ class AIConfig
        The Grome Autocracy joined 2026-12-06 after W6 (the rail guns' shells drawn from the magazine - FireDecider's shell ledger; the
        Targeting Arrays aimed at the guns' target - TargetingArrayDecider) - the user: "enabled the Grome faction when it's built".
        The Civilians joined 2026-12-15 with plan 10.17 (non-combatants - the user: "activate Civilian factions as a viable CPU faction
-       (but never include this faction in the FleetComposer)"), lifting D5 for them: bought by hand only (NEVER_COMPOSED_FACTIONS). */
+       (but never include this faction in the FleetComposer)"), lifting D5 for them: bought by hand only (NEVER_COMPOSED_FACTIONS).
+       The first Nexus batch joined 2026-12-20 after plan 10.10 NEXUS N0-N2 (the oracles on the TS client, the composer's custom factions -
+       CUSTOM_COMPOSED_FACTIONS, ruling R1 - and the gate over the 13 Nexus directories at every level); the user's rulings R2-R6: Brixadii
+       Clans held for N4 (Chaff Launcher), both Makar factions for N5 (Water Caster; the Federation also N3), Polaren (early) released,
+       Nexus Support Units as the Civilians (bought by hand only - NEVER_COMPOSED_FACTIONS).
+       The Nexus Brixadii Clans joined 2026-12-20 after N4 (the Chaff Launcher - ChaffDecider; ruling R2: "Hold Brixadii back until N4 is
+       complete").
+       Both Nexus Makar factions joined 2026-12-21 after N3 (the RAM Launcher's range rule - PORTED_SPECIAL) and N5 (the Water Caster -
+       WaterCasterDecider); ruling R3: "Hold Makar until N5 is complete". */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -524,13 +532,31 @@ class AIConfig
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
         //Other Factions
         'Streib',
+        //Nexus (custom factions - composed by ruling R1, CUSTOM_COMPOSED_FACTIONS) - 2026-12-20, batch 1 of plan 10.10 NEXUS
+        'Nexus Craytan Union', 'Nexus Craytan Union (early)', 'Nexus Dalithorn Commonwealth', 'Nexus Dalithorn Commonwealth (early)',
+        'Nexus Sal-bez Coalition', 'Nexus Sal-bez Coalition (early)', 'Nexus Velrax Republic', 'Nexus Velrax Republic (early)',
+        'Nexus Brixadii Clans (early)', 'Nexus Polaren Confederacy (early)',
+        'Nexus Brixadii Clans', //2026-12-20 after N4 (the Chaff Launcher - ChaffDecider), ruling R2
+        'Nexus Makar Federation', 'Nexus Makar Federation (early)', //2026-12-21 after N3 + N5 (the RAM Launcher, the Water Caster), ruling R3
+        'Nexus Support Units', //R5: as the Civilians - never composed (NEVER_COMPOSED_FACTIONS)
         'Civilians'); //2026-12-15 with plan 10.17 (non-combatants) - never composed (NEVER_COMPOSED_FACTIONS); keep it LAST (factionFor's draws)
 
     /* Plan 10.17 (the user, 2026-12-15: Civilians a CPU faction "but never include this faction in the FleetComposer"): factions a CPU
        player may field but FleetComposer never composes - compose() refuses them, factionFor() never draws them, Manager::autoComposeCpuSlot
        neither falls back to one nor composes one asked for. A player buys such a fleet by hand.
        ⚠️ MIRROR PAIR with gamelobby.ts NEVER_COMPOSED_FACTIONS (cpuComposeBlock, randomFleetOffered) - nonCombatHarness C3 compares them. */
-    const NEVER_COMPOSED_FACTIONS = array('Civilians');
+    const NEVER_COMPOSED_FACTIONS = array('Civilians', 'Nexus Support Units'); //Nexus Support Units: ruling R5 (2026-12-20), "treat the same as Civilians"
+
+    /* Plan 10.10 NEXUS, ruling R1 (the user, 2026-12-20: "these are the first custom factions being added to the CPU player, so the
+       previous no-Custom rule does not apply here, or to future custom factions I specify. It is however just the Nexus factions for now,
+       but these should be in the random draw and when someone picks that slot"): CUSTOM factions whose own custom units (`unofficial`
+       true) FleetComposer composes. The 2026-11-23 rule ("Prevent the AI FleetComposer from auto-picking any ships marked as custom")
+       still holds for custom units in every other faction. Being listed here is not being a CPU faction: that is READY_FACTIONS. Add a
+       faction only when the user names it. */
+    const CUSTOM_COMPOSED_FACTIONS = array('Nexus Brixadii Clans', 'Nexus Brixadii Clans (early)', 'Nexus Craytan Union',
+        'Nexus Craytan Union (early)', 'Nexus Dalithorn Commonwealth', 'Nexus Dalithorn Commonwealth (early)', 'Nexus Makar Federation',
+        'Nexus Makar Federation (early)', 'Nexus Polaren Confederacy (early)', 'Nexus Sal-bez Coalition', 'Nexus Sal-bez Coalition (early)',
+        'Nexus Support Units', 'Nexus Velrax Republic', 'Nexus Velrax Republic (early)');
 
     /* Why a CPU player cannot field $unit (a ship or a blueprint), or null when it can: its faction is not on READY_FACTIONS, or it is
        a kind of unit ShipMover never plots for (ShipMover::unsupportedHullReason - "Hide any ships that are currently listed in

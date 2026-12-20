@@ -394,8 +394,11 @@ class AIView
          - PacketTorpedo (W4, the Gaim): its RANGE penalty skips the first 10 hexes, then 1/2 a hex (no lock doubles the penalty, as for any
            gun). PacketTorpedo::calculateRangePenalty (server) and torpedo.js calculateSpecialRangePenalty (page) are a mirror pair; the bot
            prices with the server's calculateHitBase, as above. NOT FlexPacketTorpedo (a custom-campaign launcher on no ship): its free
-           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none. */
-    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range');
+           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none.
+         - NexusRAMLauncher (plan 10.10 NEXUS, N3 - the Makar Federation's main missile): the Packet Torpedo's rule with 20 free hexes, then
+           its full rangePenalty (1) a hex. NexusRAMLauncher::calculateRangePenalty (server) and customNexus.ts calculateSpecialRangePenalty
+           (page) are a mirror pair, priced by calculateHitBase as above. */
+    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range', 'NexusRAMLauncher' => 'range');
 
     //No special calculation the page asks of $weapon (the flags as the page has them - flag()), or only the kind PORTED_SPECIAL names for its class.
     private function portedSpecial(Weapon $weapon)
@@ -873,17 +876,43 @@ class AIView
     public function webShot($unit, Weapon $web, OffsetCoordinate $hex, $mode)
     {
         if ($this->ballistics || !($web instanceof PakmaraPlasmaWeb) || !isset($web->firingModes[(int)$mode])) return null;
+        return $this->fireHexShot($unit, $web, $hex, (int)$mode, self::webRange($web, $mode, $this->turn));
+    }
+
+    /* N4 (TACTICAL_AI_PLAN.md 10.10 NEXUS) - the CHAFF LAUNCHER (NexusChaffLauncher, the Brixadii's): a Fire-phase weapon aimed at a HEX,
+       one mode, range 100 - every shot fired from that hex at the launcher's own ship this turn loses its interception (ChaffDecider).
+       Can $launcher of $unit be fired at $hex now, as weaponManager.targetHex takes it? The page's tests are the Plasma Web's (webShot -
+       the same plain loop of targetHex), with the weapon's own range. Null when the page would make no order; else array('mode',
+       'orders', 'shots', 'damageclass'). */
+    public function chaffShot($unit, Weapon $launcher, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($launcher instanceof NexusChaffLauncher)) return null;
+        return $this->fireHexShot($unit, $launcher, $hex, (int)$launcher->firingMode, (int)$launcher->range);
+    }
+
+    /* N5 (TACTICAL_AI_PLAN.md 10.10 NEXUS) - the WATER CASTER (NexusWaterCaster, the Makar's and the Qom Yomin Hauler's): a Fire-phase
+       weapon aimed at a HEX, one live mode (1, "Water Caster" - the boosted anti-fighter mode is commented out of the server class), range
+       100 - every shot fired from that hex at the caster's own ship this turn is -10 to hit, and -2 damage for most weapon classes
+       (WaterCasterDecider). The client class adds nothing to Weapon, so the page's tests are the Chaff Launcher's (fireHexShot). */
+    public function casterShot($unit, Weapon $caster, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($caster instanceof NexusWaterCaster)) return null;
+        return $this->fireHexShot($unit, $caster, $hex, 1, (int)$caster->range);
+    }
+
+    //webShot's, chaffShot's and casterShot's tests (the Fire phase's plain hex loop of weaponManager.targetHex) for $weapon in $mode, $range 0 = any. The weapon is LEFT IN $mode.
+    private function fireHexShot($unit, Weapon $weapon, OffsetCoordinate $hex, $mode, $range)
+    {
         if ((int)$this->gamedata->phase !== 3 || $this->unitBlock($unit) !== null) return null;
-        if ($web->isDestroyed() || $web->isOfflineOnTurn($this->turn) || $web->stowed || !$this->loaded($web)) return null;
-        if ($web->firedOnTurn($this->turn) || count($this->ordersThisTurn($web)) > 0) return null;
-        if ((int)$web->firingMode !== (int)$mode) $web->changeFiringMode((int)$mode);
-        if (!$this->onArcHex($unit, $web, $hex)) return null;
+        if ($weapon->isDestroyed() || $weapon->isOfflineOnTurn($this->turn) || $weapon->stowed || !$this->loaded($weapon)) return null;
+        if ($weapon->firedOnTurn($this->turn) || count($this->ordersThisTurn($weapon)) > 0) return null;
+        if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
+        if (!$this->onArcHex($unit, $weapon, $hex)) return null;
         $from = $unit->getHexPos();
-        if (!$web->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
-        $range = self::webRange($web, $mode, $this->turn);
+        if (!$weapon->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
         if ($range != 0 && $from->distanceTo($hex) > $range) return null;
-        $type = isset($web->data['Weapon type']) ? (string)$web->data['Weapon type'] : (string)$web->weaponClass;
-        return array('mode' => (int)$mode, 'orders' => max(1, (int)$web->guns), 'shots' => (int)$web->defaultShots, 'damageclass' => strtolower($type));
+        $type = isset($weapon->data['Weapon type']) ? (string)$weapon->data['Weapon type'] : (string)$weapon->weaponClass;
+        return array('mode' => (int)$mode, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
     }
 
     //A Plasma Web's range in $mode as the page has it (webShot): the mode's, and for Anti-Fighter a ReducedRangeValue critical's 2 off (at least 1).
