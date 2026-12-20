@@ -29,6 +29,18 @@ class DBManager
     }
 
 
+    /* The player-typed text columns (names, descriptions) are utf8mb3: a 4-byte UTF-8 character - an emoji,
+       U+10000 and up - fails the INSERT (MariaDB 1366, "Incorrect string value") and the whole save with it. Such
+       characters are stripped, and the text trimmed when something was. Called at every write of such a column.
+       Chat needs none: chatdata.php stores an emoji as an HTML entity (&#128640;). */
+    public static function fitUtf8mb3(?string $text): ?string
+    {
+        if ($text === null) return null;
+        $fit = preg_replace('/ ?[\x{10000}-\x{10FFFF}]+/u', '', $text); //with one space before it: "Ship 🚀 one" -> "Ship one"
+        if ($fit === null) $fit = mb_scrub($text, 'UTF-8'); //not valid UTF-8: the regex refuses it
+        return $fit === $text ? $text : trim($fit);
+    }
+
     private function DBEscape(int|string|null $string): string
     {
 
@@ -202,6 +214,7 @@ class DBManager
 
     public function submitShip(?int $gameid, ?BaseShip $ship, ?int $userid): ?int
     {
+		$ship->name = self::fitUtf8mb3((string)$ship->name); //no emoji in tac_ship.name (utf8mb3)
 		/*it turned out that empty ship name is plain problematic... force change it to SOMETHING!*/
 		if($ship->name == ''){
 				$ship->name = 'NAMELESS UNIT' ;
@@ -413,6 +426,7 @@ class DBManager
     public function submitSavedList(string $name, int $userid, ?int $points, int|string $isPublic) {
         // ✅ Force $isPublic into 0 or 1
         $isPublic = !empty($isPublic) ? 1 : 0;
+        $name = self::fitUtf8mb3($name); //no emoji (utf8mb3)
 
         $sql = "INSERT INTO tac_saved_list (name, userid, points, isPublic) VALUES (?, ?, ?, ?)";
         $stmt = $this->connection->prepare($sql);
@@ -439,7 +453,7 @@ class DBManager
     public function submitSavedShip($listId, int $userid, $ship) 
     {
         // Ensure the ship has a valid name
-        $shipName = $ship->name ?: 'NAMELESS UNIT';
+        $shipName = self::fitUtf8mb3((string)$ship->name) ?: 'NAMELESS UNIT'; //no emoji (utf8mb3)
         $flightsize = $ship->flightSize ?? 1;
         //Bulk purchases (mines) are ONE row carrying a count, exactly as the lobby buys
         //them. Before this column existed the count was silently dropped and a saved
@@ -1426,6 +1440,7 @@ class DBManager
 
         if ($stmt) {
             foreach ($slots as $slot) {
+                $slot->name = self::fitUtf8mb3($slot->name); //no emoji (utf8mb3)
                 $stmt->bind_param(
                     'iiiiiisiiisiiii', // ✅ added an extra 'i' for status at the end
                     $gameid,
@@ -1487,6 +1502,7 @@ class DBManager
 
         if ($stmt) {
             foreach ($slots as $slot) {
+                $slot->name = self::fitUtf8mb3($slot->name); //no emoji (utf8mb3)
                 $stmt->bind_param(
                     'iiiiiisiiisiii',
                     $gameid,
@@ -1553,6 +1569,8 @@ class DBManager
         $gameid = null;
         if ($stmt) {
             //$gamename = $this->DBEscape($gamename);
+            $gamename = self::fitUtf8mb3($gamename);       //no emoji (utf8mb3)
+            $description = self::fitUtf8mb3($description);
             $background = $this->DBEscape($background);
             $slotnum = count($slots);
             $gamespace = $this->DBEscape($gamespace);

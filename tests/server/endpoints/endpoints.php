@@ -83,6 +83,13 @@ function call(Client $c, string $label, string $method, string $path, $body = nu
 
 function fail(string $msg): void { global $fails; $fails[] = $msg; }
 
+/** Player text as the server stores it: no emoji (4-byte UTF-8), as DBManager::fitUtf8mb3 strips them, utf8mb3 columns. */
+function stored(string $text): string
+{
+    $fit = preg_replace('/ ?[\x{10000}-\x{10FFFF}]+/u', '', $text);
+    return $fit === $text ? $text : trim($fit);
+}
+
 function login(string $user, string $tmp): Client
 {
     $c = new Client($user, $tmp);
@@ -127,7 +134,7 @@ function hyperion(Client $c, int $slot, int $team, int $n = 1): string
 {
     $rows = [];
     //ids as the lobby makes them for a bought unit (gamelobby.ts: Date.now() + 5 random letters), text
-    for ($i = 1; $i <= $n; $i++) $rows[] = ['id' => (int)(microtime(true) * 1000) . substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 5), 'phpclass' => 'Hyperion', 'userid' => $c->userid, 'name' => "Hyperion -$i", 'slot' => $slot,
+    for ($i = 1; $i <= $n; $i++) $rows[] = ['id' => (int)(microtime(true) * 1000) . substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 5), 'phpclass' => 'Hyperion', 'userid' => $c->userid, 'name' => "Hyperion 🚀 -$i", 'slot' => $slot,
         'team' => $team, 'pointCostEnh' => 0, 'pointCostEnh2' => 0, 'movement' => [], 'EW' => [], 'enhancementOptions' => [], 'systems' => []];
     return json_encode($rows);
 }
@@ -177,8 +184,10 @@ if ($ga) {
 
 /* Chat (the game chat and the global one, single and batched polls). */
 if ($ga) {
-    call($p1, 'chat post', 'POST', 'chatdata.php', ['gameid' => $ga, 'message' => 'endpoint suite'], 'json', false);
-    call($p2, 'chat poll', 'GET', "chatdata.php?gameid=$ga&lastid=0");
+    call($p1, 'chat post', 'POST', 'chatdata.php', ['gameid' => $ga, 'message' => 'endpoint 🚀 suite'], 'json', false);
+    $chat = call($p2, 'chat poll', 'GET', "chatdata.php?gameid=$ga&lastid=0");
+    // chatdata.php keeps an emoji as an HTML entity, so chat needs no stripping (DBManager::fitUtf8mb3)
+    if (strpos((string)json_encode($chat, JSON_UNESCAPED_UNICODE), 'endpoint &#128640; suite') === false) fail('chat: the message with an emoji is not in the poll as an entity: ' . substr((string)json_encode($chat, JSON_UNESCAPED_UNICODE), 0, 300));
     call($p2, 'chat batched poll', 'GET', "chatdata.php?chats=0:0,$ga:0");
     call($p2, 'chat seen (POST)', 'POST', 'playerChatInfo.php', ['gameid' => $ga], 'json', false);
     call($p2, 'chat seen (GET)', 'GET', "playerChatInfo.php?gameid=$ga");
@@ -249,6 +258,7 @@ function createVariant(Client $c, string $label, array $data): int
     call($c, "lobby page: $label", 'GET', "gamelobby.php?gameid=$gid", null, 'html');
     $gd = poll($c, $gid, "lobby poll: $label");
     if (!is_array($gd)) return $gid;
+    if ((string)($gd['name'] ?? '') !== stored($data['gamename'])) fail("create game: $label: game name " . json_encode($gd['name'] ?? null) . ', sent ' . json_encode($data['gamename']));
     // every slot back as the numbers that were meant, whatever type the page sent them as
     foreach ($data['slots'] as $sent) {
         $got = null;
@@ -259,7 +269,7 @@ function createVariant(Client $c, string $label, array $data): int
             if (!is_int($got[$f] ?? null) || $got[$f] !== $want) fail("create game: $label: slot {$sent['id']} $f is " . json_encode($got[$f] ?? null) . ", sent " . json_encode($sent[$f]));
         }
         foreach (['depx', 'depy'] as $f) if ((int)($got[$f] ?? 'x') !== (int)$sent[$f]) fail("create game: $label: slot {$sent['id']} $f is " . json_encode($got[$f] ?? null) . ", sent " . json_encode($sent[$f]));
-        if ((string)($got['name'] ?? '') !== (string)$sent['name']) fail("create game: $label: slot {$sent['id']} name is " . json_encode($got['name'] ?? null));
+        if ((string)($got['name'] ?? '') !== stored((string)$sent['name'])) fail("create game: $label: slot {$sent['id']} name is " . json_encode($got['name'] ?? null));
     }
     return $gid;
 }
@@ -280,7 +290,13 @@ function startAgainstCpu(Client $c, int $gid, array $data, string $label): void
     for ($i = 0; $i < 30; $i++) {
         $gd = poll($c, $gid, "start poll: $label");
         if (!is_array($gd)) return;
-        if (($gd['status'] ?? '') === 'ACTIVE') { call($c, "game.php: $label", 'GET', "game.php?gameid=$gid", null, 'html'); return; }
+        if (($gd['status'] ?? '') === 'ACTIVE') {
+            call($c, "game.php: $label", 'GET', "game.php?gameid=$gid", null, 'html');
+            // the bought units' names ("Hyperion 🚀 -1") are stored without the emoji
+            foreach (($gd['ships'] ?? []) as $ship) if ((int)($ship['slot'] ?? 0) === 1 && ($ship['phpclass'] ?? '') === 'Hyperion'
+                && !preg_match('/^Hyperion -\d+$/', (string)($ship['name'] ?? ''))) fail("create game: $label: a bought Hyperion is named " . json_encode($ship['name'] ?? null));
+            return;
+        }
         usleep(300000);
     }
     fail("create game: $label never started (status " . json_encode($gd['status'] ?? null) . ')');
@@ -290,8 +306,8 @@ $cpu = ['cpu' => true, 'cpuLevel' => 'normal'];
 $stamp = date('His');
 
 // every slot field edited on the page: the input's text, a cleared number input ("" = 0), a late arrival, a renamed slot
-$v = pageGame("EP edited slots $stamp", [
-    pageSlot(1, 1, '-15', ['name' => 'Héros "1" <b>', 'points' => '4000', 'depy' => '3', 'depwidth' => '8', 'depheight' => '20']),
+$v = pageGame("EP edited 🚀 slots $stamp", [
+    pageSlot(1, 1, '-15', ['name' => 'Héros 🚀 "1" <b>', 'points' => '4000', 'depy' => '3', 'depwidth' => '8', 'depheight' => '20']),
     pageSlot(2, 2, '21', $cpu + ['points' => '4000', 'depy' => '', 'depavailable' => '2', 'buyByHand' => true]),
 ]);
 if ($g = createVariant($p1, 'edited slots (text)', $v)) startAgainstCpu($p1, $g, $v, 'edited slots (text)');
