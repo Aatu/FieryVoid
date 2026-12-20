@@ -44,6 +44,9 @@ function line(d: string, w: number = W): string {
     return `<path d="${d}" fill="none" stroke-width="${w}"/>`;
 }
 
+/** The jink art: a filled zigzag (80 box). */
+const jinkZigzag = `<path d="M3 30 L25 7 L37 35 L51 19 L78 46 L71 50 L50 34 L30 63 L21 35 L3 57 Z" stroke="none"/>`;
+
 const FLIP_Y = (size: number) => `matrix(1 0 0 -1 0 ${size})`;
 
 function svg(size: number, outline: string, layers: Layer[], transform?: string): string {
@@ -112,9 +115,12 @@ function art(path: string, c: MovementIconColours, fill?: string | null): string
                 colour: fill || c.detachColour,
                 body: `<path d="M4 40 L36 9 L36 71 Z"/><path d="M40 25 h6 v30 h-6 Z M50 25 h5 v30 h-5 Z M59 25 h5 v30 h-5 Z M68 25 h5 v30 h-5 Z"/>`
             }]);
-        case "img/jink.png":
-            //filled, like the PNG: the jink value is written over its middle
-            return svg(80, c.iconOutline, [{ colour: main, body: `<path d="M3 30 L25 7 L37 35 L51 19 L78 46 L71 50 L50 34 L30 63 L21 35 L3 57 Z" stroke="none"/>` }]);
+        case "img/jink.png": //Evade: the zigzag alone
+            return svg(80, c.iconOutline, [{ colour: main, body: jinkZigzag }]);
+        case "img/jinkValue.png":
+            //the jink button: the zigzag with a solid disc at its middle, where the jink value is written (black, tactical.css) -
+            //over the bare zigzag the number had only a thin stroke behind it and was hard to read
+            return svg(80, c.iconOutline, [{ colour: main, body: jinkZigzag + `<circle cx="40" cy="38" r="22" stroke="none"/>` }]);
         case "img/HalfPhase.png": //was a green burst; now a half-filled circle: half a phase
             return svg(50, c.iconOutline, [{ colour: main, body: `<circle cx="25" cy="25" r="16" fill="none" stroke-width="5"/><path d="M25 9 A16 16 0 0 0 25 41 Z" stroke="none"/>` }]);
         case "img/contraction.png":

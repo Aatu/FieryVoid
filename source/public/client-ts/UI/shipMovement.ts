@@ -978,7 +978,7 @@ return {
 
             let jink = window.UI.shipMovement.jinkElement;
             if (window.shipManager.movement.canJink(ship, 0)) {
-                let icon = "img/jink.png";
+                let icon = "img/jinkValue.png";
                 dis += 20;
 
                 window.UI.shipMovement.jinkvalueElement.html(window.shipManager.movement.getJinking(ship));
