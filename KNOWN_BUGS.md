@@ -31,3 +31,11 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
 
 ## Misnamed or leftover files
 - sabreFtr.php declares ValkyrieFtr, lacannaReev.php declares LacannaReeva. (batch 9)
+
+## Database
+- **Emoji (4-byte UTF-8) in names and messages fail the write.** The text columns are utf8mb3 (chat.message,
+  tac_game.name / description, tac_playeringame.name, tac_saved_list.name, tac_saved_ship.name, tac_ship.name;
+  only ship_variant.name is utf8mb4). A saved fleet with "🚀" in a unit's name stops with "A database error occurred"
+  (MariaDB 1366, Incorrect string value) and nothing is saved. Fix: convert those columns to utf8mb4 (a migration on
+  the live DB, melkorium's call), or strip 4-byte characters before writing. The endpoint suite's saved-fleet test
+  uses a 3-byte character (✈) until then. (saved-fleet tests, 2026-12-20)
