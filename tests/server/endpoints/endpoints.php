@@ -195,6 +195,7 @@ if ($fid) {
     call($p1, 'fleet public', 'POST', 'changeAvailabilityFleet.php', ['id' => $fid]);
     call($p1, 'delete fleet', 'POST', 'deleteSavedFleet.php', ['id' => $fid]);
 } else fail('[player1] the saved fleet "EP fleet" is not in getSavedFleets.php');
+require __DIR__ . '/savedfleets.php'; // saved fleets built from the real blueprints, saved, listed, loaded, compared
 
 /* The submit's active-ship check (OrderGuard::activeShipMismatch, Manager::submitForPlayer), in-process (activeship.php):
    a ship id, -1 or a list on either side, never a TypeError (until 2026-12-19 a mixed or a single-id pair threw one). */

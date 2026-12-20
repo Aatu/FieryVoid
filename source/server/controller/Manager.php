@@ -1715,7 +1715,10 @@ class Manager{
                 } 
             }
     
-            $ships[(int)($value["id"] ?? count($ships))] = $ship;
+            /* Keyed by the id AS SENT, as ShipPayload::buildShips does (TACTICAL AI Stage 0 fixed it there): a lobby id is
+               Date.now() + 5 letters, and (int) of it is only the millisecond, so units given ids in the same millisecond -
+               a just-loaded fleet's, minted in one loop by gamedata.doLoadFleet - overwrote each other and the save kept one. */
+            $ships[isset($value["id"]) ? (string)$value["id"] : uniqid('ship_')] = $ship;
         }
     
         return $ships;

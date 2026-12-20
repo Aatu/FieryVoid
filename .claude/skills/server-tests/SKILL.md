@@ -88,3 +88,5 @@ A new ship class needs its classes and gamedata snapshots: `classes.php --update
 - Game creation: a variant in endpoints.php's GAME CREATION VARIANTS (pageGame / pageSlot / createVariant, and
   startAgainstCpu to start it against CPU slots). Send values the way client/UI/createGame.js does: an edited field
   is the input's text ("3500"), so a new create-game option gets a text case too.
+- Saved fleets: tests/server/endpoints/savedfleets.php builds fleets from the real blueprints (static/json) the way
+  ajaxInterface.constructSavedShips does, saves, lists and loads them and compares. A new saved field gets a unit there.
