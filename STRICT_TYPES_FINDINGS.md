@@ -1926,3 +1926,17 @@ the live server the exception stops the firing step, so the turn cannot resolve 
 - Test: tests/server/endpoints/cloakedshield.php (run by the endpoint suite): a cloaked Vulcan Shran and a Kelly
   Constitution, each projection's doProtect on 10 damage / 2 armour gives exactly that back; the old code returns 0 for
   both. Same fix on aava-php-base-casts (e336056ed). No snapshot changed.
+
+## Closed: the validateExtendedTurn tripwire (2026-12-20)
+- The tripwire (handlers/movement.php, log-only for good) notes a cancelled extended turn when no thruster or engine took
+  a critical or was destroyed since the begin. Seen once in smoke games 26 and 200; reruns roll other dice.
+- Probe over every ship class (10,962 begins at speeds 5, 8 and 12, both ways): 176 begins owe more than next turn's
+  thrusters or engine can ever pay (a Salbez Avrtz at 12: thrust; a Calacca at 12: thrusters) and would trip it. The
+  CPU's search drops exactly those 176 (ShipDecider::candidates, ShipMover::extendedPayableNextTurn, since stage T9).
+- What is left is what that test says it cannot foresee: this turn's Fire phase. Criticals and destroyed thrusters there
+  the tripwire excuses; a change of WHICH thrusters must pay with no critical (a ship turned or moved by an enemy - a
+  gravity shifter, a gravity net - so it now flies backwards and the retros do the mains' job) it does not. An honest
+  cancellation, logged: not a game bug. Entry removed; nothing changed in the server.
+- Test: tests/server/endpoints/extendedturn.php (run by the endpoint suite): a Salbez Avrtz at speed 12 can begin an
+  extended turn it cannot complete, and no candidate plan begins one; an Omega at 12 (the control) gets extending plans.
+  With the filter removed the check fails (6 doomed plans).

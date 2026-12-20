@@ -213,6 +213,12 @@ $cs = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/cloaked
 if (!is_array($cs)) fail('cloakedshield.php gave no JSON');
 else foreach ($cs as $problem) fail($problem);
 
+/* The CPU never begins an extended turn it could not complete next turn (extendedturn.php). */
+$count++;
+$et = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/extendedturn.php') . ' 2>&1'), true);
+if (!is_array($et)) fail('extendedturn.php gave no JSON');
+else foreach ($et as $problem) fail($problem);
+
 /* Game B: player1 against a CPU slot - buy, auto-compose the CPU fleet, then whole turns through gamedata.php. */
 $gb = createGame($p1, 'EP cpu ' . date('His'), true);
 $turnsWanted = (int)(getenv('FV_EP_TURNS') ?: 2);

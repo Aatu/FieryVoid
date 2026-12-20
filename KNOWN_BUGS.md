@@ -10,11 +10,6 @@ STRICT_TYPES_FINDINGS.md under the batch named. Later batches add to this list. 
   (Nexus author), 2026-12-19: the feature may still be under development; leave it to him.
 
 
-## Server robustness
-- **validateExtendedTurn tripwire** (handlers/movement.php): in one smoke run (game 26, a Makar CPU seat boarding) a ship
-  "cancelled an extended turn ('thrusters') with nothing changed since the begin"; a rerun of the same game, typed or
-  base tree, did not log it. A CPU-mover / movement-validation quirk that depends on the dice, not on types. (batch 32)
-
 ## Logic that does nothing
 - **JumpEngine::destroyGateOnReactorLoss** (baseSystems.php:7496) never gets past its "already gone" guard: Criticals'
   pass 2 runs the gate's Reactor (added first, JumpgateCapital.php:71) before its JumpEngine (line 83), and
