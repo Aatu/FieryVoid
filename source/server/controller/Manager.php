@@ -1647,11 +1647,12 @@ class Manager{
             if (!ShipPayload::isShipClass($className)) throw new Exception("Unknown unit class."); //⛔ client input - see ShipPayload::isShipClass
 
             /** @var BaseShip $ship */
+            //cast as ShipPayload::buildShip does: a bought unit's id is text ("1797792882247hg3x1")
             $ship = new $className(
-                $value["id"] ?? -1,
+                (int)($value["id"] ?? -1),
                 $userid ?? -1,
-                $value["name"] ?? "Unnamed",
-                $value["slot"] ?? 0
+                (string)($value["name"] ?? "Unnamed"),
+                (int)($value["slot"] ?? 0)
             );
     
             $ship->pointCostEnh = ($value["pointCostEnh"] ?? 0) + ($value["pointCostEnh2"] ?? 0);

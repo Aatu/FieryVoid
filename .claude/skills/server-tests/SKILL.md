@@ -85,3 +85,6 @@ A new ship class needs its classes and gamedata snapshots: `classes.php --update
 - A weapon or system's own numbers: the firing or gamedata suites usually cover them once re-recorded.
 - A page or AJAX endpoint: a step in tests/server/endpoints/endpoints.php, or a small check script there (see
   activeship.php: it prints a JSON list of problems and endpoints.php runs it).
+- Game creation: a variant in endpoints.php's GAME CREATION VARIANTS (pageGame / pageSlot / createVariant, and
+  startAgainstCpu to start it against CPU slots). Send values the way client/UI/createGame.js does: an edited field
+  is the input's text ("3500"), so a new create-game option gets a text case too.

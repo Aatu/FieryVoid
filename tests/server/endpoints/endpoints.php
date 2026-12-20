@@ -126,7 +126,8 @@ function createGame(Client $c, string $name, bool $cpuSecond): int
 function hyperion(Client $c, int $slot, int $team, int $n = 1): string
 {
     $rows = [];
-    for ($i = 1; $i <= $n; $i++) $rows[] = ['id' => -$i, 'phpclass' => 'Hyperion', 'userid' => $c->userid, 'name' => "Hyperion -$i", 'slot' => $slot,
+    //ids as the lobby makes them for a bought unit (gamelobby.ts: Date.now() + 5 random letters), text
+    for ($i = 1; $i <= $n; $i++) $rows[] = ['id' => (int)(microtime(true) * 1000) . substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 5), 'phpclass' => 'Hyperion', 'userid' => $c->userid, 'name' => "Hyperion -$i", 'slot' => $slot,
         'team' => $team, 'pointCostEnh' => 0, 'pointCostEnh2' => 0, 'movement' => [], 'EW' => [], 'enhancementOptions' => [], 'systems' => []];
     return json_encode($rows);
 }
@@ -219,6 +220,132 @@ $count++;
 $et = json_decode((string)shell_exec('php ' . escapeshellarg(__DIR__ . '/extendedturn.php') . ' 2>&1'), true);
 if (!is_array($et)) fail('extendedturn.php gave no JSON');
 else foreach ($et as $problem) fail($problem);
+
+/* GAME CREATION VARIANTS: creategame.php with the payloads the create-game page (client/UI/createGame.js, setData) can
+   build. The page starts every slot from integer literals, but an edited slot field keeps the input's TEXT ("3500"),
+   a cleared number input sends "", the rules come from checkboxes / selects (parseInt'd), a map template adds
+   rules.terrainLayout, and the scenario / In-Service Date / password ride beside the rules. Each variant must redirect
+   to its lobby, show the lobby page, read its slots back as numbers, and (where marked) START against CPU slots, so
+   the rule set-up at game start (terrain placement, gravity well, nebula, storm...) runs on the same data too. */
+function pageSlot(int $id, int $team, $x, array $over = []): array
+{
+    return $over + ['id' => $id, 'team' => $team, 'name' => "Team $team", 'points' => 3500, 'depx' => $x, 'depy' => 0, 'deptype' => 'box',
+        'depwidth' => 10, 'depheight' => 30, 'depavailable' => 1];
+}
+
+function pageGame(string $name, array $slots, array $over = []): array
+{
+    return $over + ['gamename' => $name, 'background' => 'maps/01.jpg', 'slots' => $slots, 'gamespace' => '42x30', 'flight' => '',
+        'rules' => new stdClass(), 'description' => "TIER: Any\nendpoint suite", 'scenario' => ['v' => 1], 'inServiceDate' => null, 'password' => null];
+}
+
+function createVariant(Client $c, string $label, array $data): int
+{
+    global $lastLocation;
+    call($c, "create game: $label", 'POST', 'creategame.php', ['docreate' => 'true', 'data' => json_encode($data)], 'html', false);
+    if (!preg_match('/gameid=(\d+)/', $lastLocation, $m)) { fail("[$c->name] create game: $label did not redirect to the lobby (Location '$lastLocation')"); return 0; }
+    $gid = (int)$m[1];
+    call($c, "lobby page: $label", 'GET', "gamelobby.php?gameid=$gid", null, 'html');
+    $gd = poll($c, $gid, "lobby poll: $label");
+    if (!is_array($gd)) return $gid;
+    // every slot back as the numbers that were meant, whatever type the page sent them as
+    foreach ($data['slots'] as $sent) {
+        $got = null;
+        foreach (($gd['slots'] ?? []) as $slot) if ((int)($slot['slot'] ?? 0) === (int)$sent['id']) $got = $slot;
+        if ($got === null) { fail("create game: $label: slot {$sent['id']} is missing from the poll"); continue; }
+        foreach (['points', 'depwidth', 'depheight', 'depavailable', 'team'] as $f) {
+            $want = (int)$sent[$f];
+            if (!is_int($got[$f] ?? null) || $got[$f] !== $want) fail("create game: $label: slot {$sent['id']} $f is " . json_encode($got[$f] ?? null) . ", sent " . json_encode($sent[$f]));
+        }
+        foreach (['depx', 'depy'] as $f) if ((int)($got[$f] ?? 'x') !== (int)$sent[$f]) fail("create game: $label: slot {$sent['id']} $f is " . json_encode($got[$f] ?? null) . ", sent " . json_encode($sent[$f]));
+        if ((string)($got['name'] ?? '') !== (string)$sent['name']) fail("create game: $label: slot {$sent['id']} name is " . json_encode($got['name'] ?? null));
+    }
+    return $gid;
+}
+
+/** Buys player1's slot 1, lets the CPU compose every other slot, and polls until the game is ACTIVE (turn 1 begun). */
+function startAgainstCpu(Client $c, int $gid, array $data, string $label): void
+{
+    $gd = poll($c, $gid, "start: $label");
+    if (!is_array($gd)) return;
+    $head = ['turn' => $gd['turn'], 'phase' => $gd['phase'], 'activeship' => $gd['activeship'], 'status' => $gd['status']];
+    submit($c, $gid, $head, hyperion($c, 1, (int)$data['slots'][0]['team'], 1), 1, "buy fleet (Ready): $label");
+    foreach ($data['slots'] as $slot) if ((int)$slot['id'] !== 1) {
+        if (!empty($slot['buyByHand'])) // the creator buys the CPU slot's fleet in the lobby (the cpuSlot submit)
+            submit($c, $gid, $head, hyperion($c, (int)$slot['id'], (int)$slot['team'], 2), (int)$slot['id'], "buy CPU slot {$slot['id']} fleet: $label", ['cpuSlot' => 1]);
+        else
+            submit($c, $gid, $head, '[]', (int)$slot['id'], "auto-compose CPU slot {$slot['id']}: $label", ['autoCompose' => 1]);
+    }
+    for ($i = 0; $i < 30; $i++) {
+        $gd = poll($c, $gid, "start poll: $label");
+        if (!is_array($gd)) return;
+        if (($gd['status'] ?? '') === 'ACTIVE') { call($c, "game.php: $label", 'GET', "game.php?gameid=$gid", null, 'html'); return; }
+        usleep(300000);
+    }
+    fail("create game: $label never started (status " . json_encode($gd['status'] ?? null) . ')');
+}
+
+$cpu = ['cpu' => true, 'cpuLevel' => 'normal'];
+$stamp = date('His');
+
+// every slot field edited on the page: the input's text, a cleared number input ("" = 0), a late arrival, a renamed slot
+$v = pageGame("EP edited slots $stamp", [
+    pageSlot(1, 1, '-15', ['name' => 'Héros "1" <b>', 'points' => '4000', 'depy' => '3', 'depwidth' => '8', 'depheight' => '20']),
+    pageSlot(2, 2, '21', $cpu + ['points' => '4000', 'depy' => '', 'depavailable' => '2', 'buyByHand' => true]),
+]);
+if ($g = createVariant($p1, 'edited slots (text)', $v)) startAgainstCpu($p1, $g, $v, 'edited slots (text)');
+
+// Unlimited points (every slot -1), an unlimited map, the flight-size box
+$v = pageGame("EP unlimited $stamp", [pageSlot(1, 1, -21, ['points' => -1]), pageSlot(2, 2, 21, $cpu + ['points' => -1])],
+    ['gamespace' => '-1x-1', 'flight' => 1]);
+if ($g = createVariant($p1, 'unlimited points and map', $v)) startAgainstCpu($p1, $g, $v, 'unlimited points and map');
+
+// a custom map size with every terrain and option rule the page offers (Nebula and Mines exclude each other: next one)
+$v = pageGame("EP all terrain $stamp", [pageSlot(1, 1, -25), pageSlot(2, 2, 25, $cpu)], ['gamespace' => '60x40', 'rules' => [
+    'asteroids' => 6, 'moons' => ['small' => 1, 'medium' => 1, 'large' => 1], 'dustAndMeteors' => ['meteors' => 3], 'dustZone' => ['coverage' => 20],
+    'emStorm' => 1, 'gravityWell' => 2, 'terrainDrift' => ['asteroids' => 1, 'meteors' => 1], 'initiativeCategories' => 3, 'desperate' => 2,
+    'allowReinforcements' => 1, 'friendlyFire' => 1]]);
+if ($g = createVariant($p1, 'all terrain and options', $v)) startAgainstCpu($p1, $g, $v, 'all terrain and options');
+
+$v = pageGame("EP nebula $stamp", [pageSlot(1, 1, -21), pageSlot(2, 2, 21, $cpu)], ['rules' => ['nebula' => 1, 'gravityWell' => 3]]);
+if ($g = createVariant($p1, 'nebula', $v)) startAgainstCpu($p1, $g, $v, 'nebula');
+$v = pageGame("EP mines $stamp", [pageSlot(1, 1, -21), pageSlot(2, 2, 21, $cpu)], ['rules' => ['allowMines' => 1, 'gravityWell' => 1]]);
+if ($g = createVariant($p1, 'mines allowed', $v)) startAgainstCpu($p1, $g, $v, 'mines allowed');
+
+// a map template with pre-placed terrain (createGame.js MAP_CONFIGS "closeQuarters", a few of its units)
+$v = pageGame("EP template $stamp", [pageSlot(1, 1, -15, ['depwidth' => 5, 'depheight' => 20]), pageSlot(2, 2, 15, $cpu + ['depwidth' => 5, 'depheight' => 20])],
+    ['gamespace' => '36x24', 'rules' => ['terrainLayout' => ['name' => 'Close Quarters', 'units' => [
+        ['type' => 'asteroidL', 'q' => -4, 'r' => 2], ['type' => 'asteroid2', 'q' => -3, 'r' => 8, 'h' => 0], ['type' => 'dust', 'q' => -2, 'r' => 1],
+        ['type' => 'meteors', 'q' => 0, 'r' => 3], ['type' => 'asteroidL', 'q' => 3, 'r' => 2], ['type' => 'asteroid2', 'q' => 2, 'r' => 8, 'h' => 3],
+        ['type' => 'dust', 'q' => 2, 'r' => 1], ['type' => 'asteroidS', 'q' => 1, 'r' => 10]]]]]);
+if ($g = createVariant($p1, 'map template terrain', $v)) startAgainstCpu($p1, $g, $v, 'map template terrain');
+
+// three teams, two slots each, every other slot a CPU at another level, numbers as text
+$v = pageGame("EP three teams $stamp", [
+    pageSlot(1, 1, '-21', ['points' => '2000']), pageSlot(2, 1, '-21', $cpu + ['points' => '2000', 'depy' => '-10', 'cpuLevel' => 'easy']),
+    pageSlot(3, 2, '21', $cpu + ['points' => '2000', 'cpuLevel' => 'hard']), pageSlot(4, 2, '21', $cpu + ['points' => '2000', 'depy' => '10']),
+    pageSlot(5, 3, '0', $cpu + ['points' => '2000', 'depy' => '14', 'depheight' => '5', 'depwidth' => '30']),
+    pageSlot(6, 3, '0', $cpu + ['points' => '2000', 'depy' => '-14', 'depheight' => '5', 'depwidth' => '30', 'depavailable' => '3'])]);
+if ($g = createVariant($p1, 'three teams, CPU slots', $v)) startAgainstCpu($p1, $g, $v, 'three teams, CPU slots');
+
+// the scenario card (with "Other" and "Up to X points" custom values), an In-Service Date and a password: private game
+$v = pageGame("EP private $stamp", [pageSlot(1, 1, -21), pageSlot(2, 2, 21)], [
+    'scenario' => ['tier' => 'Other', 'tierCustom' => 'Tier 1.5', 'fleetRequirements' => 'None', 'customFactions' => 'Allowed',
+        'forbiddenFactions' => '', 'enhancements' => 'Up to X points', 'enhancementsPoints' => '150', 'mapBorders' => 'Floating',
+        'victoryConditions' => 'Other', 'victoryCustom' => 'Hold the centre', 'additionalInfo' => "line 1\nline 2 \u{1F680}"],
+    'inServiceDate' => 2250, 'password' => 'sekrit']);
+if ($g = createVariant($p1, 'private, scenario, ISD', $v)) {
+    call($p2, 'private lobby page (no password)', 'GET', "gamelobby.php?gameid=$g", null, 'html');
+    $r = call($p2, 'take slot in a private game (no password)', 'POST', 'slot.php', ['action' => 'takeslot', 'gameid' => $g, 'slotid' => 2], 'json', false, true);
+    if (!is_array($r) || !isset($r['error'])) fail('[player2] took a slot in a private game without its password: ' . json_encode($r));
+}
+
+// Ladder (two slots, no CPU) and Fleet Test (a CPU mark is ignored there)
+$v = pageGame("EP ladder $stamp", [pageSlot(1, 1, -21), pageSlot(2, 2, 21)], ['rules' => ['ladder' => 1]]);
+createVariant($p1, 'ladder', $v);
+$v = pageGame("EP fleet test $stamp", [pageSlot(1, 1, -21, ['points' => '5000']), pageSlot(2, 2, 21, $cpu)], ['rules' => ['fleetTest' => 1]]);
+createVariant($p1, 'fleet test', $v);
+call($p1, 'games list after the variants', 'GET', 'allgames.php');
 
 /* Game B: player1 against a CPU slot - buy, auto-compose the CPU fleet, then whole turns through gamedata.php. */
 $gb = createGame($p1, 'EP cpu ' . date('His'), true);

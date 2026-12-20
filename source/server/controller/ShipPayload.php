@@ -115,10 +115,12 @@ class ShipPayload
         if (!self::isShipClass($className)) throw new Exception("Unknown unit class."); //see isShipClass
 
         /** @var BaseShip $ship */
+        //id: the lobby makes a bought unit's id as Date.now() + 5 random letters ("1797792882247hg3x1"); the cast
+        //gives the old untyped constructor's (int)$id. userid and name likewise come as the client sent them.
         $ship = new $className(
-            $value["id"] ?? -1,
-            $value["userid"] ?? -1,
-            $value["name"] ?? "Unnamed",
+            (int)($value["id"] ?? -1),
+            (int)($value["userid"] ?? -1),
+            (string)($value["name"] ?? "Unnamed"),
             (int)($value["slot"] ?? 0) //cast: DBManager::submitShip writes slot into SQL unquoted (see the EW note above)
         );
 

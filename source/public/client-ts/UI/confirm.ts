@@ -2471,7 +2471,7 @@ return {
     //	},
 
     exception: function exception(data: { error?: string; code?: number; logid?: number }) {
-        let e = window.$('<div style="z-index:999999"class="confirm error"></div>');
+        let e = window.$('<div style="z-index:999999" class="confirm error promptDialog"></div>'); //promptDialog: the labelled OK button, not the checkmark image under its text
         console.dir(data);
         const refused = orderRefusal(data.error);
         window.$('<h2>' + (refused === null ? 'SERVER ERROR' : 'Server validation of orders failed') + '</h2>').appendTo(e);
