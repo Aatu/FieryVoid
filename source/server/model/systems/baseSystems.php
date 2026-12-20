@@ -18061,7 +18061,7 @@ class AmmoMagazine extends ShipSystem {
         }
         
         if ($excess > 0) {
-            $fitCount = floor(($this->capacity - $this->remainingAmmo) / $ammoClass->size);
+            $fitCount = (int)floor(($this->capacity - $this->remainingAmmo) / $ammoClass->size); //(int): a float made the count build-dependent (min of equal int/float)
             if ($fitCount < 0) $fitCount = 0;
             $ammoCount = $fitCount;
             // Also adjust the array count since we had already added the un-capped $ammoCount
