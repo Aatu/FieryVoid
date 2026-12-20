@@ -112,6 +112,12 @@ jobs:
           sh autoload.sh
           git diff --quiet -- source/autoload.php || echo "::warning::source/autoload.php in git was out of date; the package has the regenerated one"
 
+      - name: DEBUG magazine (temporary)
+        continue-on-error: true
+        run: |
+          php .github/debug/magazine.php
+          php tests/server/snapshot/classes.php EA | tail -3
+
       - name: Server tests (snapshot suites)
         # tests/server/snapshot/README.md: recorded games and in-memory games replayed against this code; no database,
         # web server or browser. About 20 s on a dev machine. The endpoint suite (tests/server/endpoints) needs a
