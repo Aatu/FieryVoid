@@ -109,7 +109,7 @@ function sfSaveAndLoad(Client $c, string $label, string $name, array $rows, int 
     $row = sfListed($c, $listid, "saved fleets: $label");
     if ($row === null) fail("saved fleets: $label: list $listid is not in getSavedFleets.php");
     else {
-        if ((string)$row['name'] !== $name) fail("saved fleets: $label: name " . json_encode($row['name']) . ", saved " . json_encode($name));
+        if ((string)$row['name'] !== stored($name)) fail("saved fleets: $label: name " . json_encode($row['name']) . ", saved " . json_encode($name));
         if ((int)$row['points'] !== $points) fail("saved fleets: $label: points " . json_encode($row['points']) . ", saved $points");
         if ((bool)$row['isPublic'] !== $public) fail("saved fleets: $label: isPublic " . json_encode($row['isPublic']));
     }
@@ -123,7 +123,8 @@ function sfSaveAndLoad(Client $c, string $label, string $name, array $rows, int 
 /** The loaded unit named $name (names are unique per test fleet). */
 function sfUnit(?array $load, string $name): ?array
 {
-    foreach (($load['ships'] ?? []) as $s) if ((string)($s['name'] ?? '') === $name) return $s;
+    $want = stored($name) ?: 'NAMELESS UNIT'; //stored without emoji; a name that was only emoji gets the server's stand-in
+    foreach (($load['ships'] ?? []) as $s) if ((string)($s['name'] ?? '') === $want) return $s;
     fail("load fleet: no unit named " . json_encode($name) . ' came back');
     return null;
 }
@@ -165,7 +166,7 @@ if ($missileShip && $refitShip && $missileFlight && $mine) {
     $stamp = date('His');
 
     // 1. one of everything a lobby fleet carries
-    $names = ['missile' => 'Ammo "Ship" <b>Ä</b>', 'refit' => "Refit O'Brien", 'flight' => 'Flight ✈', 'mine' => 'Mines', 'late' => 'Late arrival'];
+    $names = ['missile' => 'Ammo "Ship" <b>Ä</b>', 'refit' => "Refit O'Brien", 'flight' => 'Flight 🚀', 'emoji' => '🚀', 'mine' => 'Mines', 'late' => 'Late arrival'];
     $offer = $refitShip['systemEnhancementOffers'][0]; // [enhID, limit, price, priceStep, systemid]
     $refitSys = null;
     foreach (sfList($refitShip['systems']) as $s) if ((int)$s['id'] === (int)$offer[4]) $refitSys = $s;
@@ -180,8 +181,9 @@ if ($missileShip && $refitShip && $missileFlight && $mine) {
         sfRow($p1, $missileFlight, ['name' => $names['flight'], 'flightSize' => 3, 'preBattleDamage' => ['ftr' => ['1' => ['d' => 1]]]]),
         sfRow($p1, $mine, ['name' => $names['mine'], 'bulkBuy' => 3]),
         sfRow($p1, $missileShip, ['name' => $names['late'], 'reinforcement' => true]),
+        sfRow($p1, $mine, ['name' => $names['emoji']]),
     ];
-    $fleetName = "EP fleet \"all\" <i>Ä</i> 'x' $stamp";
+    $fleetName = "EP fleet \"all\" <i>Ä</i> 'x' 🚀 $stamp";
     [$list, $load] = sfSaveAndLoad($p1, 'one of everything', $fleetName, $rows, 4321);
     if ($load) {
         $sentAmmo = sfAmmo(['systems' => $missileShip['systems']]);
@@ -210,6 +212,7 @@ if ($missileShip && $refitShip && $missileFlight && $mine) {
         }
         $u = sfUnit($load, $names['mine']);
         if ($u && (int)($u['bulkBuy'] ?? 0) !== 3) fail('load fleet: the mines came back as a bulk of ' . json_encode($u['bulkBuy'] ?? null) . ', saved 3');
+        sfUnit($load, $names['emoji']);
         $u = sfUnit($load, $names['late']);
         if ($u && empty($u['reinforcement'])) fail('load fleet: the reinforcement came back front-line');
         // the four load toggles
