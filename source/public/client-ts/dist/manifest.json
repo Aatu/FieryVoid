@@ -1,25 +1,4 @@
 {
-  "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
-    "file": "chunks/RoomEnvironment-Bzxs6xOB.js",
-    "name": "RoomEnvironment",
-    "src": "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-CfRud99p.js",
-      "_three.core-Dax9kNlP.js"
-    ]
-  },
-  "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
-    "file": "chunks/GLTFLoader-CIpHWa-m.js",
-    "name": "GLTFLoader",
-    "src": "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-CfRud99p.js",
-      "_three.core-Dax9kNlP.js",
-      "_shipModelCatalog-Cinuqbi_.js"
-    ]
-  },
   "_gamelobby-DNPyZVU_.js": {
     "file": "chunks/gamelobby-DNPyZVU_.js",
     "name": "gamelobby",
@@ -58,8 +37,8 @@
       "_shipModelCatalog-Cinuqbi_.js"
     ],
     "dynamicImports": [
-      "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
-      "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/.claude/worktrees/php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js"
+      "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+      "node_modules/three/examples/jsm/environments/RoomEnvironment.js"
     ],
     "assets": [
       "assets/removeStars.worker-CIqx9PCf.js"
@@ -70,6 +49,27 @@
     "name": "three.core",
     "imports": [
       "_rolldown-runtime-CfRud99p.js"
+    ]
+  },
+  "node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+    "file": "chunks/RoomEnvironment-Bzxs6xOB.js",
+    "name": "RoomEnvironment",
+    "src": "node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-CfRud99p.js",
+      "_three.core-Dax9kNlP.js"
+    ]
+  },
+  "node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+    "file": "chunks/GLTFLoader-CIpHWa-m.js",
+    "name": "GLTFLoader",
+    "src": "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-CfRud99p.js",
+      "_three.core-Dax9kNlP.js",
+      "_shipModelCatalog-Cinuqbi_.js"
     ]
   },
   "source/public/client-ts/entry/game.ts": {
