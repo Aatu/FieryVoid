@@ -19,3 +19,4 @@ source/server/varconfig.php
 .env
 
 node_modules
+.claude
