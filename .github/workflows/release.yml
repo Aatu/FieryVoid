@@ -97,8 +97,6 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          # the server tests load DBManager (mysqli, though they never connect); apcu as on the dev containers
-          extensions: mysqli, apcu
           # no brotli extension (on a Mac runner it built for ~14 minutes): the .br files come from Node below
           tools: composer
 
@@ -109,24 +107,31 @@ jobs:
           sh autoload.sh
           git diff --quiet -- source/autoload.php || echo "::warning::source/autoload.php in git was out of date; the package has the regenerated one"
 
-      - name: Server tests (snapshot suites)
+      - name: Server tests (snapshot suites) and the wire corpus
         # tests/server/snapshot/README.md: recorded games and in-memory games replayed against this code; no database,
         # web server or browser. About 20 s on a dev machine. The endpoint suite (tests/server/endpoints) needs a
         # running site and database and is not run here.
+        # In Docker's official PHP image, as the dev containers run PHP and as the snapshots were recorded: PHP builds
+        # differ where min()/max() get equal values of different types (20.0 and 20, "0" and 0): the runner's own PHP
+        # returns the first, the official image the second, and the snapshots compare int, float and string exactly.
+        # mysqli: the tests load DBManager, though they never connect.
         if: ${{ !inputs.skip_tests }}
         run: |
-          for suite in run classes firing gamedata touch scenarios; do
-            echo "::group::$suite"
-            php -d memory_limit=2G tests/server/snapshot/$suite.php || { echo "::error::server snapshot suite $suite failed"; exit 1; }
-            echo "::endgroup::"
-          done
+          docker run --rm -v "$PWD":/w -w /w php:8.4-cli sh -c '
+            docker-php-ext-install mysqli > /dev/null 2>&1 || { echo "::error::could not install mysqli"; exit 1; }
+            php -v | head -1
+            for suite in run classes firing gamedata touch scenarios; do
+              echo "::group::$suite"
+              php -d memory_limit=2G tests/server/snapshot/$suite.php || { echo "::error::server snapshot suite $suite failed"; exit 1; }
+              echo "::endgroup::"
+            done
+            php -d memory_limit=2G tests/wire/corpus.php
+          '
 
       - name: Wire contract test
-        # tests/wire/README.md: the JSON the server sends checked against the client's TS types
+        # tests/wire/README.md: the JSON the server sends checked against the client's TS types (the corpus above)
         if: ${{ !inputs.skip_tests }}
-        run: |
-          php -d memory_limit=2G tests/wire/corpus.php
-          yarn test:wire
+        run: yarn test:wire
 
       - name: Static ship files
         # source/public/static/json/<faction>.json and .json.br, as generateStaticShipFileWeb.php makes them on a

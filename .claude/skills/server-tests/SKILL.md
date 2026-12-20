@@ -45,9 +45,16 @@ A suite's output ends with a one-line summary. Lines such as `error yoluReevalua
 
 ## The release workflow runs them
 `.github/workflows/release.yml` (Actions > Release package, run by hand) runs the client tests, then the six snapshot
-suites and the wire test on a clean Ubuntu runner (PHP 8.4 with mysqli and apcu), and builds no package when one
-fails. It does NOT run the endpoint suite (it needs a site and a database). The "skip tests" input skips them all;
-it is temporary.
+suites and the wire test, and builds no package when one fails. The PHP part runs in Docker's official `php:8.4-cli`
+image (plus mysqli), the same PHP build as the dev containers. It does NOT run the endpoint suite (it needs a site and
+a database). The "skip tests" input skips them all; it is temporary.
+
+Why that image: PHP builds differ where `min()` / `max()` get two equal values of different types (`20.0` and `20`,
+`"0"` and `0`): the official image returns the second, the runner's own PHP (setup-php) the first. The game does not
+care, but the snapshots compare int, float and string exactly, so a suite can pass in Docker and fail elsewhere.
+Record and run snapshots in the Docker containers. When writing server code, avoid feeding a float from
+`floor()` / `ceil()` / `round()` or a string from the notes or the database into `min()` / `max()` where a tie with an
+int is possible: cast first.
 
 ## A test fails
 1. Read the first difference: the suites print the step / class / scenario and the path that differs, expected vs
