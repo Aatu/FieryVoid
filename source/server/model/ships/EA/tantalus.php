@@ -25,6 +25,7 @@ class Tantalus  extends BaseShip{
         $this->turndelaycost = 1.33;
         $this->accelcost = 4;
         $this->rollcost = 4;
+        $this->pivotcost = 999; //cannot pivot (2026-12-20: it had no pivot cost, so it pivoted for free)
          
         $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
         $this->addPrimarySystem(new CnC(5, 16, 0, 0));

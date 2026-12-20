@@ -41,9 +41,9 @@ class VelraxCasrissBFighter extends FighterFlight{
             $fighter->imagePath = "img/ships/Nexus/velraxCasriss.png";
             $fighter->iconPath = "img/ships/Nexus/velraxCasriss_large.png";
 
-	        $light = new NexusLightIonGun(330, 30, 0); //$startArc, $endArc, $nrOfShots
-	        $fighter->addFrontSystem($light);
-	        $fighter->addFrontSystem($light);
+	        //Two Light Ion Guns (2026-12-20: one gun object was added twice, so both slots were the same weapon)
+	        $fighter->addFrontSystem(new NexusLightIonGun(330, 30, 0)); //$startArc, $endArc, $nrOfShots
+	        $fighter->addFrontSystem(new NexusLightIonGun(330, 30, 0));
             	$missileRack = new FighterMissileRack(1, 330, 30);
             	$missileRack->firingModes = array( 1 => "FY" );
             	$missileRack->missileArray = array( 1 => new MissileFY(330, 30) );

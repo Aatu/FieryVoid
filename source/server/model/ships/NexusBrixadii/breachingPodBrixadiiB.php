@@ -6,7 +6,7 @@ class breachingPodBrixadiiB extends FighterFlight{
         
         $this->pointCost = 40 * 6;
         $this->faction = "Nexus Brixadii Clans";
-        $this->phpclass = "breachingPodBrixadii";
+        $this->phpclass = "breachingPodBrixadiiB"; //2026-12-20: was "breachingPodBrixadii" (the early faction's class - so the game built that one)
         $this->shipClass = "Zrenix Breaching Pods";
         $this->imagePath = "img/ships/Nexus/brixadiiBP.png";
         $this->isd = 2035;
