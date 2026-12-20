@@ -118,9 +118,9 @@ function art(path: string, c: MovementIconColours, fill?: string | null): string
         case "img/jink.png": //Evade: the zigzag alone
             return svg(80, c.iconOutline, [{ colour: main, body: jinkZigzag }]);
         case "img/jinkValue.png":
-            //the jink button: the zigzag with a solid disc at its middle, where the jink value is written (black, tactical.css) -
-            //over the bare zigzag the number had only a thin stroke behind it and was hard to read
-            return svg(80, c.iconOutline, [{ colour: main, body: jinkZigzag + `<circle cx="40" cy="38" r="22" stroke="none"/>` }]);
+            //the jink button: a lightning bolt whose middle is a wide block (x 14-68, y 20-56: centred where the value sits) holding
+            //the jink value, written over it in black (tactical.css) - over the bare zigzag the number was hard to read
+            return svg(80, c.iconOutline, [{ colour: main, body: `<path d="M50 4 L18 20 L14 56 L34 56 L30 77 L64 56 L68 20 L46 20 Z" stroke="none"/>` }]);
         case "img/HalfPhase.png": //was a green burst; now a half-filled circle: half a phase
             return svg(50, c.iconOutline, [{ colour: main, body: `<circle cx="25" cy="25" r="16" fill="none" stroke-width="5"/><path d="M25 9 A16 16 0 0 0 25 41 Z" stroke="none"/>` }]);
         case "img/contraction.png":
