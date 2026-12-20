@@ -158,19 +158,21 @@ class PlayerSlot {
 class PlayerSlotFromJSON extends PlayerSlot{
     
     public function __construct(array $json){
-        $this->slot = $json["id"];
+        //The create-game page (client/UI/createGame.js) keeps an edited field as the input's text,
+        //so the numbers may come as strings ("3500"): cast them to the properties' types.
+        $this->slot = (int)$json["id"];
         $this->team = $json["team"];
         $this->lastturn = 0;
         $this->lastphase = -3;
-        $this->name = $json["name"];
+        $this->name = (string)$json["name"];
         
-        $this->points = $json["points"];
+        $this->points = (int)$json["points"];
         $this->depx = $json["depx"];
         $this->depy = $json["depy"];
         $this->deptype = "box";
-        $this->depwidth = $json["depwidth"];
-        $this->depheight = $json["depheight"];
-        $this->depavailable = $json["depavailable"];
+        $this->depwidth = (int)$json["depwidth"];
+        $this->depheight = (int)$json["depheight"];
+        $this->depavailable = (int)$json["depavailable"];
     }
     
 }

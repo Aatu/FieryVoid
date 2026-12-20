@@ -111,9 +111,10 @@ function submit(Client $c, int $gameid, array $gd, string $ships, int $slotid, s
 
 function createGame(Client $c, string $name, bool $cpuSecond): int
 {
+    //points and the zone sizes as strings: the create-game page sends an edited field as the input's text.
     global $lastLocation;
-    $slot = fn($id, $team, $x, $extra = []) => ['id' => $id, 'team' => $team, 'name' => "Team $team", 'points' => 3500, 'depx' => $x, 'depy' => 0,
-        'deptype' => 'box', 'depwidth' => 10, 'depheight' => 30, 'depavailable' => 1] + $extra;
+    $slot = fn($id, $team, $x, $extra = []) => ['id' => $id, 'team' => $team, 'name' => "Team $team", 'points' => '3500', 'depx' => $x, 'depy' => 0,
+        'deptype' => 'box', 'depwidth' => '10', 'depheight' => '30', 'depavailable' => '1'] + $extra;
     $data = ['gamename' => $name, 'background' => 'maps/01.jpg', 'gamespace' => '42x30', 'flight' => '',
         'slots' => [$slot(1, 1, -21), $slot(2, 2, 21, $cpuSecond ? ['cpu' => true, 'cpuLevel' => 'normal'] : [])],
         'rules' => new stdClass(), 'description' => 'endpoint suite', 'scenario' => '', 'inServiceDate' => null, 'password' => ''];
