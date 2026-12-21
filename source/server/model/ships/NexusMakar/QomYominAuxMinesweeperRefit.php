@@ -6,7 +6,7 @@ class QomYominAuxMinesweeperRefit extends HeavyCombatVesselLeftRight{
         
         $this->pointCost = 410;
         $this->faction = "Nexus Makar Federation";
-        $this->phpclass = "QomYominAuxMinesweeper";
+        $this->phpclass = "QomYominAuxMinesweeperRefit"; //2026-12-20: was "QomYominAuxMinesweeper" (the early faction's class - so the game built that one: Tev Shur craft, weaker HK Control Nodes)
         $this->imagePath = "img/ships/Nexus/makar_roquola2.png";
 		$this->canvasSize = 105; //img has 200px per side
         $this->shipClass = "Wor Shol Auxiliary Minesweeper";

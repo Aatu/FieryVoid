@@ -205,9 +205,15 @@ describe('Pick Random Fleet (TS-only)', () => {
         //plan 10.17: FleetComposer never composes Civilians (AIConfig::NEVER_COMPOSED_FACTIONS)
         it('not for a faction FleetComposer never composes (Civilians)', () => {
             const { gd } = setUp();
-            expect(gd.NEVER_COMPOSED_FACTIONS).toEqual(['Civilians']);
+            expect(gd.NEVER_COMPOSED_FACTIONS).toEqual(['Civilians', 'Nexus Support Units']); //(Nexus Support Units: ruling R5, 2026-12-20)
             document.querySelector('.lb-store-faction')!.setAttribute('data-faction', 'Civilians');
             gd.storeFaction = 'Civilians';
+            expect(gd.randomFleetOffered()).toBe(false);
+        });
+        it('not for Nexus Support Units either (ruling R5: as the Civilians)', () => {
+            const { gd } = setUp();
+            document.querySelector('.lb-store-faction')!.setAttribute('data-faction', 'Nexus Support Units');
+            gd.storeFaction = 'Nexus Support Units';
             expect(gd.randomFleetOffered()).toBe(false);
         });
     });

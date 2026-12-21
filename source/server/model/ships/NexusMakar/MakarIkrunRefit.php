@@ -6,7 +6,7 @@ class MakarIkrunRefit extends HeavyCombatVessel{
         
         $this->pointCost = 500;
         $this->faction = "Nexus Makar Federation";
-        $this->phpclass = "MakarIkrun";
+        $this->phpclass = "MakarIkrunRefit"; //2026-12-20: was "MakarIkrun" (the early faction's class - so the game built that one, without the RAM Launchers)
         $this->imagePath = "img/ships/Nexus/makar_niskan2.png";
 		$this->canvasSize = 125; //img has 200px per side
         $this->shipClass = "Ikrun Assault Cruiser (2111)";
