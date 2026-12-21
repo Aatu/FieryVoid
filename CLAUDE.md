@@ -37,3 +37,7 @@
 - Keep the tests up to date. When a change alters behaviour on purpose, update the test or re-record the snapshot
   in the same commit and say why in the commit message. Never re-record a snapshot to hide a difference you did
   not expect: find out why it changed first.
+
+## Local notes
+- Temporary local notes, plans, drafts and other files that must not go to git go in localNotes/ at the repo
+  root. The folder is in .gitignore; create it if it is missing. Don't put such files anywhere else in the repo.

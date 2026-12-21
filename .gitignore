@@ -57,3 +57,6 @@ tools/coverage/out/
 
 # Personal Claude Code rules (each developer keeps their own)
 CLAUDE.local.md
+
+# Local notes, plans and scratch files that should never be committed
+localNotes/
