@@ -421,6 +421,69 @@ class Posture
         return $out;
     }
 
+    // ------------------------------------------------------------------ plan 10.18: pressure on idle flights (the skill 'pressure')
+
+    /* PRESSURE ON IDLE FLIGHTS (plans/FIGHTER_WING_DESIGN.md 4; game 8135 - the CPU's fighters held off a CCEW-stacked fleet all game). A
+       flight grows bolder each turn it could have attacked and did not: its danger weight falls by FLIGHT_PRESSURE_STEP an idle turn, to
+       FLIGHT_PRESSURE_FLOOR of the level's. TacticalAI::play sets these before the deciders run, as $mustShoot: $shots - flight id => the
+       turn it last fired (shots()); $reach - flight id => the first turn, since its last shot, it began its move with an enemy in reach
+       (tac_ai_state 'reach'; noteReach() sets a flight's entry as it moves); $turnLimit - N of a "Most Points after Turn N" scenario (its
+       last turns count as idle), else null. */
+    public static $shots = array();
+    public static $reach = array();
+    public static $turnLimit = null;
+
+    //N when the scenario's JSON (tac_game.scenario) has victoryConditions "Most Points after Turn N", else null (any other condition, none, bad JSON).
+    public static function turnLimit($scenarioJson)
+    {
+        if (!is_string($scenarioJson) || $scenarioJson === '') return null;
+        $scenario = json_decode($scenarioJson, true);
+        if (!is_array($scenario) || !isset($scenario['victoryConditions']) || !is_string($scenario['victoryConditions'])) return null;
+        return preg_match('/^Most Points after Turn (\d+)$/', $scenario['victoryConditions'], $m) ? (int)$m[1] : null;
+    }
+
+    //$reach (tac_ai_state 'reach') with only the flights in $flights - one gone is forgotten.
+    public static function keepReach(array $reach, array $flights)
+    {
+        $out = array();
+        foreach ($flights as $id) {
+            if (isset($reach[$id])) $out[(int)$id] = (int)$reach[$id];
+        }
+        return $out;
+    }
+
+    /* Flight $id's IDLE TURNS on $turn: turns since it could first have attacked after its last shot - $turn - max(last shot + 1, first turn
+       in reach), never below 0; 0 when it has not been in reach since its last shot (no entry, or one at or before the shot). No shot
+       recorded counts from the turn before this one (as shots()). */
+    public static function idleTurns(array $shots, array $reach, $id, $turn)
+    {
+        if (!isset($reach[$id])) return 0;
+        $last = isset($shots[$id]) ? (int)$shots[$id] : (int)$turn - 1;
+        if ((int)$reach[$id] <= $last) return 0;
+        return max(0, (int)$turn - max($last + 1, (int)$reach[$id]));
+    }
+
+    /* As $flight moves (FlightDecider::rows, before context()): with an enemy in its reach (FlightWing::reach - from where the units stand
+       now) and no entry since its last shot, this turn is its first in reach. Nothing with the skill 'pressure' off. */
+    public static function noteReach(AIView $view, $flight)
+    {
+        if (!$view->skill('pressure')) return;
+        $id = (int)$flight->id;
+        $last = isset(self::$shots[$id]) ? (int)self::$shots[$id] : (int)$view->turn - 1;
+        if (isset(self::$reach[$id]) && (int)self::$reach[$id] > $last) return;
+        if (FlightWing::reach($view, $flight)) self::$reach[$id] = (int)$view->turn;
+    }
+
+    /* What $flight's danger weight is multiplied by: max(FLIGHT_PRESSURE_FLOOR, 1 - FLIGHT_PRESSURE_STEP x idle turns), its idle turns at
+       least FLIGHT_ENDGAME_TURNS - (N - this turn) in a "Most Points after Turn N" game. 1 with the skill 'pressure' off. */
+    public static function pressure(AIView $view, $flight)
+    {
+        if (!$view->skill('pressure')) return 1.0;
+        $idle = self::idleTurns(self::$shots, self::$reach, (int)$flight->id, $view->turn);
+        if (self::$turnLimit !== null) $idle = max($idle, AIConfig::FLIGHT_ENDGAME_TURNS - ((int)self::$turnLimit - (int)$view->turn));
+        return max(AIConfig::FLIGHT_PRESSURE_FLOOR, 1 - AIConfig::FLIGHT_PRESSURE_STEP * $idle);
+    }
+
     //Could $launcher launch at $target from $distance (fire control for its size, the launch range - none is any)?
     private static function launchable(Weapon $launcher, $target, $distance)
     {

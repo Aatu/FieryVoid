@@ -328,7 +328,8 @@ class FleetComposer
 
     /* What gamelobby.js checkChoices would refuse in this fleet, as short lines - EMPTY when it would pass. Only the rules a fleet of
        the composer's catalogue can break (it leaves out bases, OSATs, non-combat, custom and out-of-tier units, unique / special
-       variants, special hangars and craft, enhancements and officers - and buys every flight at six, so none is small).
+       variants, special craft (a carrier's special hangars are bought EMPTY - 2026-12-20), enhancements and officers - and buys every
+       flight at six, so none is small).
        tests/ai/fleetCheckOracle.js holds the real checker to it. */
     public static function problems(array $units, $points)
     {
@@ -492,19 +493,24 @@ class FleetComposer
         if (!is_array($json) || !isset($json[$faction]) || !is_array($json[$faction])) throw new Exception("No ship catalogue for $faction.");
 
         $out = array('ships' => array(), 'flights' => array(), 'hks' => array()); //(stage T9, M2: 'hks' - Hunter-Killer flights)
+        $customFaction = in_array($faction, AIConfig::CUSTOM_COMPOSED_FACTIONS, true);
         foreach ($json[$faction] as $s) {
             if (!is_array($s) || empty($s['phpclass']) || !class_exists($s['phpclass'])) continue;
             if (empty($s['isCombatUnit']) || !empty($s['base']) || !empty($s['smallBase']) || !empty($s['osat']) || !empty($s['mine'])) continue;
             if (self::isBreachingPod($s)) continue; //(the user, 2026-12-12: scenario pieces, never picked for pick-up play)
             //Custom units only: the checker's `lship.unofficial == true` - a SEMI-official unit ('S': 102 of them, every jump-engine
-            //hull of Earth Alliance (Early) among them) is official to it (stage T9, 2026-11-23)
-            if (($s['unofficial'] ?? false) === true || (int)($s['factionAge'] ?? 1) > 2) continue;
+            //hull of Earth Alliance (Early) among them) is official to it (stage T9, 2026-11-23). A custom faction the user named
+            //composes its own (AIConfig::CUSTOM_COMPOSED_FACTIONS - ruling R1, 2026-12-20).
+            if ((($s['unofficial'] ?? false) === true && !$customFaction) || (int)($s['factionAge'] ?? 1) > 2) continue;
             $occurence = (string)($s['occurence'] ?? '');
             $rarity = array('common' => 'C', 'uncommon' => 'U', 'rare' => 'R')[$occurence] ?? null; //(gamelobby.js variantLetter)
             if ($rarity === null) continue;
             if ($isd !== null && (int)($s['isd'] ?? 0) > $isd) continue; //an ISD of 0 or text always passes, as in the lobby
             if (array_sum(array_map('intval', (array)($s['outOfTier'] ?? array()))) > 0) continue;
-            if (!empty($s['customFtrName']) || !empty($s['customFighter']) || !empty($s['noHangarRequired'])) continue;
+            /* Custom CRAFT stay out (customFtrName - the checker's special fighters, which must fit special hangars; not modelled
+               here). A carrier with custom-craft HANGARS (customFighter) is bought with those bays empty - the user, 2026-12-20, for every
+               faction (the checker only fails special craft over their special hangars, never empty ones). */
+            if (!empty($s['customFtrName']) || !empty($s['noHangarRequired'])) continue;
             $flight = !empty($s['flight']);
             $hangarRequired = (string)($s['hangarRequired'] ?? '');
             $hk = $flight && $hangarRequired === self::HK_CATEGORY; //(stage T9, M2) a Hunter-Killer flight: its own category
@@ -710,12 +716,14 @@ class FleetComposer
        plots, the missing systems), or a CUSTOM design - `unofficial` true as the CLASS says, whatever the static file says (the user,
        2026-11-23: "Prevent the AI FleetComposer from auto-picking any ships marked as custom"; a SEMI-custom 'S' design stays allowed,
        his ruling the same day - the Fleet Checker counts it as official, and every EA (Early) jump-engine hull is one).
+       A custom design of a custom faction the user named (AIConfig::CUSTOM_COMPOSED_FACTIONS, ruling R1 2026-12-20) is allowed.
        $cpu false (a human player's Pick Random Fleet): custom designs only. */
     private static function cpuBlocked($phpclass, $cpu = true)
     {
         try {
             $unit = new $phpclass(-1, -1, 'composer', 0);
-            return ($unit->unofficial ?? false) === true || ($cpu && AIConfig::cpuUnitBlock($unit) !== null);
+            $custom = ($unit->unofficial ?? false) === true && !in_array($unit->faction ?? '', AIConfig::CUSTOM_COMPOSED_FACTIONS, true);
+            return $custom || ($cpu && AIConfig::cpuUnitBlock($unit) !== null);
         } catch (Throwable $e) {
             return true;
         }

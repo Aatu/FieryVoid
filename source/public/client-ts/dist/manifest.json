@@ -1,18 +1,18 @@
 {
-  "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+  "../FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
     "file": "chunks/RoomEnvironment-Bzxs6xOB.js",
     "name": "RoomEnvironment",
-    "src": "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+    "src": "../FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-CfRud99p.js",
       "_three.core-Dax9kNlP.js"
     ]
   },
-  "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+  "../FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
     "file": "chunks/GLTFLoader-CIpHWa-m.js",
     "name": "GLTFLoader",
-    "src": "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+    "src": "../FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
     "isDynamicEntry": true,
     "imports": [
       "_rolldown-runtime-CfRud99p.js",
@@ -20,8 +20,8 @@
       "_shipModelCatalog-Cinuqbi_.js"
     ]
   },
-  "_gamelobby-D3JsEWs7.js": {
-    "file": "chunks/gamelobby-D3JsEWs7.js",
+  "_gamelobby-ZDqBONNk.js": {
+    "file": "chunks/gamelobby-ZDqBONNk.js",
     "name": "gamelobby",
     "imports": [
       "_rolldown-runtime-CfRud99p.js",
@@ -58,8 +58,8 @@
       "_shipModelCatalog-Cinuqbi_.js"
     ],
     "dynamicImports": [
-      "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
-      "../../../../../../Users/aavariuttamaki/workspace/FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js"
+      "../FieryVoid/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+      "../FieryVoid/node_modules/three/examples/jsm/environments/RoomEnvironment.js"
     ],
     "assets": [
       "assets/removeStars.worker-CIqx9PCf.js"
@@ -94,7 +94,7 @@
       "_rolldown-runtime-CfRud99p.js",
       "_publishShared-WktiQ6aX.js",
       "_shipModelCatalog-Cinuqbi_.js",
-      "_gamelobby-D3JsEWs7.js"
+      "_gamelobby-ZDqBONNk.js"
     ]
   },
   "source/public/client-ts/entry/shipEditor.ts": {
@@ -107,7 +107,7 @@
       "_three.core-Dax9kNlP.js",
       "_shipModels3D-BoZhisML.js",
       "_shipModelCatalog-Cinuqbi_.js",
-      "_gamelobby-D3JsEWs7.js"
+      "_gamelobby-ZDqBONNk.js"
     ]
   },
   "source/public/client-ts/threeWebgl1.ts": {

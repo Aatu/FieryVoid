@@ -30,6 +30,8 @@ nano*
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/ts-port/
+# Each developer's personal Claude rules; the shared ones are in CLAUDE.md
+CLAUDE.local.md
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
@@ -40,9 +42,6 @@ docker/php/varconfig.local.php
 # The TS client's source maps are built locally only (vite.client-ts.config.mjs): they were most of the
 # built client's size in git history, and the live site doesn't need them.
 /source/public/client-ts/dist/**/*.map
-
-# Personal Claude Code rules (each developer keeps their own)
-CLAUDE.local.md
 
 # Local notes, plans and scratch files that should never be committed
 localNotes/

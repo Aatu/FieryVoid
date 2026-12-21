@@ -4220,7 +4220,7 @@ return {
 	/* Plan 10.17 (the user, 2026-12-15: Civilians a CPU faction "but never include this faction in the FleetComposer"): factions
 	   FleetComposer never composes - no Pick Random Fleet (randomFleetOffered), no auto-compose from a CPU slot's Ready (offerAutoCompose).
 	   ⚠️ MIRROR PAIR with AIConfig::NEVER_COMPOSED_FACTIONS (source/server/ai/AIConfig.php): change one, change both (nonCombatHarness C3). */
-	NEVER_COMPOSED_FACTIONS: ["Civilians"] as string[],
+	NEVER_COMPOSED_FACTIONS: ["Civilians", "Nexus Support Units"] as string[], //Nexus Support Units: ruling R5 (2026-12-20), as the Civilians
 
 	/* Why a CPU player cannot field a unit of this blueprint for a system the AI does not use yet, or null - the page's half of
 	   AIConfig::missingSystemBlock (same rules, same wording): a flight whose craft carry a system marked "flight" (a boarding craft);
