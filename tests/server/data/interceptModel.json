@@ -1,0 +1,3089 @@
+{
+    "volleys": {
+        "Chaff Launchers d6 BrixadiiWarshipEscort #0": {
+            "value": 116.88496,
+            "intercepts": [
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0,
+                15,
+                5,
+                5,
+                5,
+                10,
+                10,
+                5,
+                5,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarshipEscort #1": {
+            "value": 47.177325,
+            "intercepts": [
+                15,
+                15,
+                15,
+                15,
+                5,
+                15,
+                10,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarshipEscort #2": {
+            "value": 51.596037,
+            "intercepts": [
+                15,
+                15,
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarshipEscort #3": {
+            "value": 8.749628,
+            "intercepts": [
+                15
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarship2108 #0": {
+            "value": 128.662056,
+            "intercepts": [
+                0,
+                10,
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarship2108 #1": {
+            "value": 47.869174,
+            "intercepts": [
+                10,
+                10,
+                10,
+                0,
+                0,
+                10
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarship2108 #2": {
+            "value": 40.763542,
+            "intercepts": [
+                10,
+                15,
+                0,
+                15
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiWarship2108 #3": {
+            "value": 10.293387,
+            "intercepts": [
+                10
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiPoliceEscort #0": {
+            "value": 82.563922,
+            "intercepts": [
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                0,
+                10,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiPoliceEscort #1": {
+            "value": 30.407456,
+            "intercepts": [
+                0,
+                0,
+                10,
+                15,
+                0
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiPoliceEscort #2": {
+            "value": 9.21068,
+            "intercepts": [
+                0,
+                10,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d6 BrixadiiPoliceEscort #3": {
+            "value": 19.55906,
+            "intercepts": [
+                0
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarshipEscort #0": {
+            "value": 107.524594,
+            "intercepts": [
+                10,
+                15,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                15,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarshipEscort #1": {
+            "value": 36.675956,
+            "intercepts": [
+                15,
+                15,
+                15,
+                5,
+                15,
+                10,
+                15
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarshipEscort #2": {
+            "value": 44.482765,
+            "intercepts": [
+                15,
+                15,
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarshipEscort #3": {
+            "value": 4.08316,
+            "intercepts": [
+                15
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarship2108 #0": {
+            "value": 66.326838,
+            "intercepts": [
+                10,
+                15,
+                0,
+                10,
+                0,
+                0,
+                0,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarship2108 #1": {
+            "value": 10.031129,
+            "intercepts": [
+                10,
+                15,
+                10
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarship2108 #2": {
+            "value": 18.559935,
+            "intercepts": [
+                10,
+                15,
+                0,
+                15
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiWarship2108 #3": {
+            "value": 18.234,
+            "intercepts": [
+                10
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiPoliceEscort #0": {
+            "value": 16.324455,
+            "intercepts": [
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                0,
+                0
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiPoliceEscort #1": {
+            "value": 3.978114,
+            "intercepts": [
+                0,
+                10,
+                0
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiPoliceEscort #2": {
+            "value": 2.652076,
+            "intercepts": [
+                0,
+                0,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d10 BrixadiiPoliceEscort #3": {
+            "value": 1.989057,
+            "intercepts": [
+                0
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarshipEscort #0": {
+            "value": 8.749628,
+            "intercepts": [
+                10,
+                10,
+                10,
+                15,
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarshipEscort #1": {
+            "value": 3.208197,
+            "intercepts": [
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarshipEscort #2": {
+            "value": 5.249777,
+            "intercepts": [
+                15,
+                10,
+                15,
+                15
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarshipEscort #3": {
+            "value": 0.291654,
+            "intercepts": [
+                15
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarship2108 #0": {
+            "value": 69.105912,
+            "intercepts": [
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarship2108 #1": {
+            "value": 21.218016,
+            "intercepts": [
+                10,
+                10,
+                10,
+                0,
+                10,
+                0
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarship2108 #2": {
+            "value": 33.117736,
+            "intercepts": [
+                10,
+                15,
+                10,
+                10
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiWarship2108 #3": {
+            "value": 1.176387,
+            "intercepts": [
+                15
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiPoliceEscort #0": {
+            "value": 35.513924,
+            "intercepts": [
+                15,
+                10,
+                0,
+                0
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiPoliceEscort #1": {
+            "value": 17.410738,
+            "intercepts": [
+                15,
+                0
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiPoliceEscort #2": {
+            "value": 35.513924,
+            "intercepts": [
+                15,
+                10,
+                0,
+                0
+            ]
+        },
+        "Chaff Launchers d14 BrixadiiPoliceEscort #3": {
+            "value": 14.917927,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d6 MakarSraeloonRefit #0": {
+            "value": 123.920797,
+            "intercepts": [
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                5,
+                0,
+                0,
+                5,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 MakarSraeloonRefit #1": {
+            "value": 51.081609,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5,
+                0,
+                5,
+                5,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 MakarSraeloonRefit #2": {
+            "value": 45.274995,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5
+            ]
+        },
+        "Water Casters d6 MakarSraeloonRefit #3": {
+            "value": 9.479415,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d6 QomYominAuxDestroyer #0": {
+            "value": 160.361413,
+            "intercepts": [
+                0,
+                5,
+                0,
+                5,
+                5,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 QomYominAuxDestroyer #1": {
+            "value": 60.235456,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5,
+                5,
+                0
+            ]
+        },
+        "Water Casters d6 QomYominAuxDestroyer #2": {
+            "value": 55.139156,
+            "intercepts": [
+                0,
+                5,
+                0,
+                5
+            ]
+        },
+        "Water Casters d6 QomYominAuxDestroyer #3": {
+            "value": 14.734663,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d6 MakarNiskanRefit #0": {
+            "value": 136.43435,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 MakarNiskanRefit #1": {
+            "value": 53.595724,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 MakarNiskanRefit #2": {
+            "value": 26.23857,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d6 MakarNiskanRefit #3": {
+            "value": 23.900984,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d10 MakarSraeloonRefit #0": {
+            "value": 100.067188,
+            "intercepts": [
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                5,
+                0,
+                5,
+                5,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d10 MakarSraeloonRefit #1": {
+            "value": 35.980065,
+            "intercepts": [
+                0,
+                5,
+                5,
+                0,
+                5,
+                5,
+                0
+            ]
+        },
+        "Water Casters d10 MakarSraeloonRefit #2": {
+            "value": 39.446123,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5
+            ]
+        },
+        "Water Casters d10 MakarSraeloonRefit #3": {
+            "value": 5.145968,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d10 QomYominAuxDestroyer #0": {
+            "value": 96.693936,
+            "intercepts": [
+                0,
+                5,
+                0,
+                5,
+                5,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d10 QomYominAuxDestroyer #1": {
+            "value": 21.174734,
+            "intercepts": [
+                0,
+                5,
+                5
+            ]
+        },
+        "Water Casters d10 QomYominAuxDestroyer #2": {
+            "value": 31.740369,
+            "intercepts": [
+                0,
+                5,
+                0,
+                5
+            ]
+        },
+        "Water Casters d10 QomYominAuxDestroyer #3": {
+            "value": 23.57546,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d10 MakarNiskanRefit #0": {
+            "value": 58.07472,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d10 MakarNiskanRefit #1": {
+            "value": 21.028552,
+            "intercepts": [
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d10 MakarNiskanRefit #2": {
+            "value": 21.987617,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d10 MakarNiskanRefit #3": {
+            "value": 7.866147,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d14 MakarSraeloonRefit #0": {
+            "value": 15.444487,
+            "intercepts": [
+                0,
+                0,
+                0,
+                5,
+                0,
+                0
+            ]
+        },
+        "Water Casters d14 MakarSraeloonRefit #1": {
+            "value": 4.333447,
+            "intercepts": [
+                0,
+                5
+            ]
+        },
+        "Water Casters d14 MakarSraeloonRefit #2": {
+            "value": 9.277532,
+            "intercepts": [
+                0,
+                0,
+                0,
+                5
+            ]
+        },
+        "Water Casters d14 MakarSraeloonRefit #3": {
+            "value": 1.625043,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d14 QomYominAuxDestroyer #0": {
+            "value": 106.314072,
+            "intercepts": [
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d14 QomYominAuxDestroyer #1": {
+            "value": 31.7208,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                5,
+                5
+            ]
+        },
+        "Water Casters d14 QomYominAuxDestroyer #2": {
+            "value": 43.24512,
+            "intercepts": [
+                0,
+                5,
+                5,
+                0
+            ]
+        },
+        "Water Casters d14 QomYominAuxDestroyer #3": {
+            "value": 6.221302,
+            "intercepts": [
+                0
+            ]
+        },
+        "Water Casters d14 MakarNiskanRefit #0": {
+            "value": 66.93916,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d14 MakarNiskanRefit #1": {
+            "value": 27.192572,
+            "intercepts": [
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d14 MakarNiskanRefit #2": {
+            "value": 15.054411,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Water Casters d14 MakarNiskanRefit #3": {
+            "value": 19.665366,
+            "intercepts": [
+                0
+            ]
+        },
+        "Sand Casters d6 PolarenAkrynev #0": {
+            "value": 226.354949,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                15,
+                15,
+                15,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d6 PolarenAkrynev #1": {
+            "value": 76.924971,
+            "intercepts": [
+                0,
+                0,
+                0,
+                15,
+                15,
+                15,
+                5,
+                15,
+                5,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d6 PolarenAkrynev #2": {
+            "value": 26.350708,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15
+            ]
+        },
+        "Sand Casters d6 PolarenAkrynev #3": {
+            "value": 0,
+            "intercepts": [
+                15,
+                15
+            ]
+        },
+        "Sand Casters d6 PolarenArimetEscort #0": {
+            "value": 129.567418,
+            "intercepts": [
+                12.5,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d6 PolarenArimetEscort #1": {
+            "value": 47.147772,
+            "intercepts": [
+                0,
+                5,
+                0,
+                25,
+                25,
+                0
+            ]
+        },
+        "Sand Casters d6 PolarenArimetEscort #2": {
+            "value": 34.294756,
+            "intercepts": [
+                12.5,
+                25,
+                25,
+                25
+            ]
+        },
+        "Sand Casters d6 PolarenArimetEscort #3": {
+            "value": 5.806919,
+            "intercepts": [
+                12.5
+            ]
+        },
+        "Sand Casters d10 PolarenAkrynev #0": {
+            "value": 115.764832,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0,
+                15,
+                5,
+                0,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d10 PolarenAkrynev #1": {
+            "value": 47.266584,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "Sand Casters d10 PolarenAkrynev #2": {
+            "value": 58.021752,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15
+            ]
+        },
+        "Sand Casters d10 PolarenAkrynev #3": {
+            "value": 8.776747,
+            "intercepts": [
+                7.5
+            ]
+        },
+        "Sand Casters d10 PolarenArimetEscort #0": {
+            "value": 73.912223,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                7.5,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d10 PolarenArimetEscort #1": {
+            "value": 12.465759,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                15
+            ]
+        },
+        "Sand Casters d10 PolarenArimetEscort #2": {
+            "value": 4.257827,
+            "intercepts": [
+                7.5,
+                15,
+                15,
+                15
+            ]
+        },
+        "Sand Casters d10 PolarenArimetEscort #3": {
+            "value": 14.766164,
+            "intercepts": [
+                12.5
+            ]
+        },
+        "Sand Casters d14 PolarenAkrynev #0": {
+            "value": 31.685816,
+            "intercepts": [
+                7.5,
+                15,
+                0,
+                15,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d14 PolarenAkrynev #1": {
+            "value": 8.833153,
+            "intercepts": [
+                7.5,
+                15
+            ]
+        },
+        "Sand Casters d14 PolarenAkrynev #2": {
+            "value": 17.7755,
+            "intercepts": [
+                7.5,
+                15,
+                0,
+                15
+            ]
+        },
+        "Sand Casters d14 PolarenAkrynev #3": {
+            "value": 4.471173,
+            "intercepts": [
+                7.5
+            ]
+        },
+        "Sand Casters d14 PolarenArimetEscort #0": {
+            "value": 83.297296,
+            "intercepts": [
+                12.5,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Sand Casters d14 PolarenArimetEscort #1": {
+            "value": 20.006666,
+            "intercepts": [
+                0,
+                5,
+                0,
+                0,
+                25,
+                25
+            ]
+        },
+        "Sand Casters d14 PolarenArimetEscort #2": {
+            "value": 18.804045,
+            "intercepts": [
+                12.5,
+                25,
+                25,
+                25
+            ]
+        },
+        "Sand Casters d14 PolarenArimetEscort #3": {
+            "value": 13.107045,
+            "intercepts": [
+                12.5
+            ]
+        },
+        "Flak Cannons d6 GromeAdrinaAM #0": {
+            "value": 173.068765,
+            "intercepts": [
+                12.5,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                7.5,
+                30,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                7.5,
+                7.5,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15
+            ]
+        },
+        "Flak Cannons d6 GromeAdrinaAM #1": {
+            "value": 70.468161,
+            "intercepts": [
+                0,
+                15,
+                15,
+                30,
+                30,
+                30,
+                15,
+                25,
+                25,
+                25,
+                0,
+                15,
+                15
+            ]
+        },
+        "Flak Cannons d6 GromeAdrinaAM #2": {
+            "value": 21.92906,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d6 GromeAdrinaAM #3": {
+            "value": 0,
+            "intercepts": [
+                25,
+                25
+            ]
+        },
+        "Flak Cannons d6 GromeGralacAM #0": {
+            "value": 212.025691,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                7.5,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                15
+            ]
+        },
+        "Flak Cannons d6 GromeGralacAM #1": {
+            "value": 59.802263,
+            "intercepts": [
+                15,
+                30,
+                30,
+                15,
+                15,
+                15,
+                30,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d6 GromeGralacAM #2": {
+            "value": 65.691018,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d6 GromeGralacAM #3": {
+            "value": 15.65541,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Cannons d10 GromeAdrinaAM #0": {
+            "value": 105.765325,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                0,
+                30,
+                25,
+                25,
+                0,
+                0
+            ]
+        },
+        "Flak Cannons d10 GromeAdrinaAM #1": {
+            "value": 45.194379,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                0
+            ]
+        },
+        "Flak Cannons d10 GromeAdrinaAM #2": {
+            "value": 52.251952,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d10 GromeAdrinaAM #3": {
+            "value": 8.153487,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Cannons d10 GromeGralacAM #0": {
+            "value": 132.786951,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                15
+            ]
+        },
+        "Flak Cannons d10 GromeGralacAM #1": {
+            "value": 51.430686,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                15
+            ]
+        },
+        "Flak Cannons d10 GromeGralacAM #2": {
+            "value": 16.587254,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d10 GromeGralacAM #3": {
+            "value": 24.109332,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Cannons d14 GromeAdrinaAM #0": {
+            "value": 35.671507,
+            "intercepts": [
+                15,
+                30,
+                0,
+                25,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Flak Cannons d14 GromeAdrinaAM #1": {
+            "value": 13.419281,
+            "intercepts": [
+                15,
+                25,
+                7.5
+            ]
+        },
+        "Flak Cannons d14 GromeAdrinaAM #2": {
+            "value": 15.457653,
+            "intercepts": [
+                15,
+                30,
+                7.5,
+                25
+            ]
+        },
+        "Flak Cannons d14 GromeAdrinaAM #3": {
+            "value": 3.737015,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Cannons d14 GromeGralacAM #0": {
+            "value": 135.490385,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                7.5,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                15
+            ]
+        },
+        "Flak Cannons d14 GromeGralacAM #1": {
+            "value": 55.341862,
+            "intercepts": [
+                12.5,
+                25,
+                25,
+                30,
+                30,
+                30,
+                30,
+                15
+            ]
+        },
+        "Flak Cannons d14 GromeGralacAM #2": {
+            "value": 43.590931,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Cannons d14 GromeGralacAM #3": {
+            "value": 22.543791,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Arrays d6 FlameOfPurityGCAM #0": {
+            "value": 139.272505,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                12.5,
+                12.5,
+                25,
+                25,
+                25,
+                25,
+                25,
+                25
+            ]
+        },
+        "Flak Arrays d6 FlameOfPurityGCAM #1": {
+            "value": 52.194909,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                25,
+                25,
+                30,
+                30,
+                15,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d6 FlameOfPurityGCAM #2": {
+            "value": 20.498366,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d6 FlameOfPurityGCAM #3": {
+            "value": 0,
+            "intercepts": [
+                25,
+                25
+            ]
+        },
+        "Flak Arrays d6 KobolMercury #0": {
+            "value": 145.239583,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                12.5,
+                12.5
+            ]
+        },
+        "Flak Arrays d6 KobolMercury #1": {
+            "value": 41.735742,
+            "intercepts": [
+                15,
+                30,
+                30,
+                15,
+                15,
+                15,
+                30,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d6 KobolMercury #2": {
+            "value": 44.909461,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d6 KobolMercury #3": {
+            "value": 10.809042,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Arrays d10 FlameOfPurityGCAM #0": {
+            "value": 81.110995,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                15,
+                15
+            ]
+        },
+        "Flak Arrays d10 FlameOfPurityGCAM #1": {
+            "value": 35.078783,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                15
+            ]
+        },
+        "Flak Arrays d10 FlameOfPurityGCAM #2": {
+            "value": 45.585746,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d10 FlameOfPurityGCAM #3": {
+            "value": 7.669237,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Arrays d10 KobolMercury #0": {
+            "value": 93.02287,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                12.5,
+                12.5
+            ]
+        },
+        "Flak Arrays d10 KobolMercury #1": {
+            "value": 36.105191,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                15
+            ]
+        },
+        "Flak Arrays d10 KobolMercury #2": {
+            "value": 11.288141,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d10 KobolMercury #3": {
+            "value": 16.645924,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Arrays d14 FlameOfPurityGCAM #0": {
+            "value": 21.156516,
+            "intercepts": [
+                15,
+                30,
+                15,
+                30,
+                15,
+                15,
+                15,
+                15
+            ]
+        },
+        "Flak Arrays d14 FlameOfPurityGCAM #1": {
+            "value": 11.107171,
+            "intercepts": [
+                15,
+                30,
+                15
+            ]
+        },
+        "Flak Arrays d14 FlameOfPurityGCAM #2": {
+            "value": 12.693909,
+            "intercepts": [
+                15,
+                30,
+                15,
+                30
+            ]
+        },
+        "Flak Arrays d14 FlameOfPurityGCAM #3": {
+            "value": 4.231303,
+            "intercepts": [
+                15
+            ]
+        },
+        "Flak Arrays d14 KobolMercury #0": {
+            "value": 93.617076,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                12.5,
+                12.5
+            ]
+        },
+        "Flak Arrays d14 KobolMercury #1": {
+            "value": 37.589159,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                15
+            ]
+        },
+        "Flak Arrays d14 KobolMercury #2": {
+            "value": 30.00135,
+            "intercepts": [
+                15,
+                30,
+                30,
+                30
+            ]
+        },
+        "Flak Arrays d14 KobolMercury #3": {
+            "value": 15.56502,
+            "intercepts": [
+                15
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanAprinan #0": {
+            "value": 135.16037,
+            "intercepts": [
+                0,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                0,
+                5,
+                0,
+                5,
+                5,
+                0,
+                0,
+                5,
+                0,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanAprinan #1": {
+            "value": 29.971519,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanAprinan #2": {
+            "value": 24.333672,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanAprinan #3": {
+            "value": 0,
+            "intercepts": [
+                5,
+                5
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanCrimur #0": {
+            "value": 175.584145,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanCrimur #1": {
+            "value": 64.241742,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanCrimur #2": {
+            "value": 53.375815,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15
+            ]
+        },
+        "CIDS and ACIDS d6 CraytanCrimur #3": {
+            "value": 13.076547,
+            "intercepts": [
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanAprinan #0": {
+            "value": 75.41127,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                5,
+                5,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanAprinan #1": {
+            "value": 32.182083,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5,
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanAprinan #2": {
+            "value": 46.110161,
+            "intercepts": [
+                0,
+                5,
+                5,
+                5
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanAprinan #3": {
+            "value": 4.541187,
+            "intercepts": [
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanCrimur #0": {
+            "value": 113.483905,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanCrimur #1": {
+            "value": 40.810949,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanCrimur #2": {
+            "value": 11.413878,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15
+            ]
+        },
+        "CIDS and ACIDS d10 CraytanCrimur #3": {
+            "value": 20.922475,
+            "intercepts": [
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanAprinan #0": {
+            "value": 6.48741,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanAprinan #1": {
+            "value": 3.892446,
+            "intercepts": [
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanAprinan #2": {
+            "value": 6.48741,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanAprinan #3": {
+            "value": 0.32437,
+            "intercepts": [
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanCrimur #0": {
+            "value": 117.971622,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanCrimur #1": {
+            "value": 43.776486,
+            "intercepts": [
+                0,
+                15,
+                15,
+                10,
+                10,
+                15,
+                15,
+                0
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanCrimur #2": {
+            "value": 34.461766,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15
+            ]
+        },
+        "CIDS and ACIDS d14 CraytanCrimur #3": {
+            "value": 19.469526,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d6 Erlorra #0": {
+            "value": 238.122555,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                10,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d6 Erlorra #1": {
+            "value": 78.690888,
+            "intercepts": [
+                0,
+                10,
+                10,
+                0,
+                15,
+                15,
+                15,
+                0,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d6 Erlorra #2": {
+            "value": 59.516028,
+            "intercepts": [
+                0,
+                15,
+                10,
+                10
+            ]
+        },
+        "Scatterguns d6 Erlorra #3": {
+            "value": 13.991108,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d6 fwellgonAM #0": {
+            "value": 57.351864,
+            "intercepts": [
+                0,
+                15,
+                0,
+                15,
+                15,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d6 fwellgonAM #1": {
+            "value": 26.632182,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "Scatterguns d6 fwellgonAM #2": {
+            "value": 16.74996,
+            "intercepts": [
+                0,
+                15,
+                0,
+                15
+            ]
+        },
+        "Scatterguns d6 fwellgonAM #3": {
+            "value": 16.940952,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d10 Erlorra #0": {
+            "value": 89.88557,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d10 Erlorra #1": {
+            "value": 32.518768,
+            "intercepts": [
+                0,
+                10,
+                15,
+                15,
+                0
+            ]
+        },
+        "Scatterguns d10 Erlorra #2": {
+            "value": 21.297675,
+            "intercepts": [
+                0,
+                15,
+                10,
+                10
+            ]
+        },
+        "Scatterguns d10 Erlorra #3": {
+            "value": 9.513953,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d10 fwellgonAM #0": {
+            "value": 76.074584,
+            "intercepts": [
+                0,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d10 fwellgonAM #1": {
+            "value": 30.806515,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "Scatterguns d10 fwellgonAM #2": {
+            "value": 25.752457,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15
+            ]
+        },
+        "Scatterguns d10 fwellgonAM #3": {
+            "value": 14.682159,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d14 Erlorra #0": {
+            "value": 56.772618,
+            "intercepts": [
+                0,
+                10,
+                0,
+                0,
+                0,
+                10,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d14 Erlorra #1": {
+            "value": 13.27074,
+            "intercepts": [
+                0,
+                0,
+                15,
+                10
+            ]
+        },
+        "Scatterguns d14 Erlorra #2": {
+            "value": 10.673987,
+            "intercepts": [
+                0,
+                10,
+                10,
+                10
+            ]
+        },
+        "Scatterguns d14 Erlorra #3": {
+            "value": 5.876265,
+            "intercepts": [
+                0
+            ]
+        },
+        "Scatterguns d14 fwellgonAM #0": {
+            "value": 50.052546,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Scatterguns d14 fwellgonAM #1": {
+            "value": 15.014267,
+            "intercepts": [
+                0,
+                15
+            ]
+        },
+        "Scatterguns d14 fwellgonAM #2": {
+            "value": 23.511721,
+            "intercepts": [
+                0,
+                15,
+                15,
+                15
+            ]
+        },
+        "Scatterguns d14 fwellgonAM #3": {
+            "value": 13.270413,
+            "intercepts": [
+                0
+            ]
+        },
+        "Interdictors d6 HyachEvirolKon #0": {
+            "value": 171.611707,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Interdictors d6 HyachEvirolKon #1": {
+            "value": 62.30291,
+            "intercepts": [
+                0,
+                0,
+                0,
+                20,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Interdictors d6 HyachEvirolKon #2": {
+            "value": 47.422587,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0
+            ]
+        },
+        "Interdictors d6 HyachEvirolKon #3": {
+            "value": 11.654137,
+            "intercepts": [
+                0
+            ]
+        },
+        "Interdictors d10 HyachEvirolKon #0": {
+            "value": 112.887482,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Interdictors d10 HyachEvirolKon #1": {
+            "value": 40.951303,
+            "intercepts": [
+                0,
+                0,
+                20,
+                0,
+                0,
+                0
+            ]
+        },
+        "Interdictors d10 HyachEvirolKon #2": {
+            "value": 11.119042,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0
+            ]
+        },
+        "Interdictors d10 HyachEvirolKon #3": {
+            "value": 19.520679,
+            "intercepts": [
+                0
+            ]
+        },
+        "Interdictors d14 HyachEvirolKon #0": {
+            "value": 110.11607,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Interdictors d14 HyachEvirolKon #1": {
+            "value": 43.62526,
+            "intercepts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                20,
+                0
+            ]
+        },
+        "Interdictors d14 HyachEvirolKon #2": {
+            "value": 29.915312,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0
+            ]
+        },
+        "Interdictors d14 HyachEvirolKon #3": {
+            "value": 18.063912,
+            "intercepts": [
+                0
+            ]
+        },
+        "Guardian Arrays d6 Balvarin #0": {
+            "value": 149.651977,
+            "intercepts": [
+                0,
+                20,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                15,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d6 Balvarin #1": {
+            "value": 52.08877,
+            "intercepts": [
+                0,
+                15,
+                20,
+                15,
+                10,
+                15,
+                0,
+                0,
+                0,
+                10,
+                10
+            ]
+        },
+        "Guardian Arrays d6 Balvarin #2": {
+            "value": 23.071817,
+            "intercepts": [
+                0,
+                20,
+                15,
+                15
+            ]
+        },
+        "Guardian Arrays d6 Balvarin #3": {
+            "value": 0,
+            "intercepts": [
+                15,
+                10
+            ]
+        },
+        "Guardian Arrays d6 Adira #0": {
+            "value": 129.46948,
+            "intercepts": [
+                0,
+                25,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                15,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d6 Adira #1": {
+            "value": 48.188152,
+            "intercepts": [
+                0,
+                20,
+                15,
+                20,
+                15,
+                15,
+                15,
+                0
+            ]
+        },
+        "Guardian Arrays d6 Adira #2": {
+            "value": 36.957496,
+            "intercepts": [
+                0,
+                25,
+                15,
+                15
+            ]
+        },
+        "Guardian Arrays d6 Adira #3": {
+            "value": 10.040664,
+            "intercepts": [
+                0
+            ]
+        },
+        "Guardian Arrays d10 Balvarin #0": {
+            "value": 78.890009,
+            "intercepts": [
+                0,
+                20,
+                10,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0,
+                15,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d10 Balvarin #1": {
+            "value": 34.020624,
+            "intercepts": [
+                0,
+                20,
+                15,
+                20,
+                0
+            ]
+        },
+        "Guardian Arrays d10 Balvarin #2": {
+            "value": 40.354744,
+            "intercepts": [
+                0,
+                20,
+                15,
+                15
+            ]
+        },
+        "Guardian Arrays d10 Balvarin #3": {
+            "value": 7.927841,
+            "intercepts": [
+                0
+            ]
+        },
+        "Guardian Arrays d10 Adira #0": {
+            "value": 80.073947,
+            "intercepts": [
+                0,
+                15,
+                10,
+                10,
+                10,
+                20,
+                15,
+                15,
+                0,
+                15,
+                15,
+                15,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d10 Adira #1": {
+            "value": 30.676185,
+            "intercepts": [
+                0,
+                15,
+                20,
+                15,
+                20,
+                0
+            ]
+        },
+        "Guardian Arrays d10 Adira #2": {
+            "value": 7.594873,
+            "intercepts": [
+                0,
+                15,
+                20,
+                15
+            ]
+        },
+        "Guardian Arrays d10 Adira #3": {
+            "value": 16.818113,
+            "intercepts": [
+                0
+            ]
+        },
+        "Guardian Arrays d14 Balvarin #0": {
+            "value": 21.869905,
+            "intercepts": [
+                0,
+                15,
+                0,
+                15,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d14 Balvarin #1": {
+            "value": 7.107719,
+            "intercepts": [
+                0,
+                15
+            ]
+        },
+        "Guardian Arrays d14 Balvarin #2": {
+            "value": 13.121943,
+            "intercepts": [
+                0,
+                15,
+                0,
+                15
+            ]
+        },
+        "Guardian Arrays d14 Balvarin #3": {
+            "value": 4.373981,
+            "intercepts": [
+                0
+            ]
+        },
+        "Guardian Arrays d14 Adira #0": {
+            "value": 82.343075,
+            "intercepts": [
+                0,
+                20,
+                10,
+                10,
+                10,
+                10,
+                10,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                10,
+                15,
+                15,
+                15,
+                15,
+                0,
+                0
+            ]
+        },
+        "Guardian Arrays d14 Adira #1": {
+            "value": 34.844041,
+            "intercepts": [
+                0,
+                10,
+                10,
+                10,
+                10,
+                10,
+                20,
+                0
+            ]
+        },
+        "Guardian Arrays d14 Adira #2": {
+            "value": 24.55103,
+            "intercepts": [
+                0,
+                20,
+                10,
+                10
+            ]
+        },
+        "Guardian Arrays d14 Adira #3": {
+            "value": 15.56303,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d6 Omega #0": {
+            "value": 107.648665,
+            "intercepts": [
+                0,
+                35,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                25,
+                15,
+                15,
+                0,
+                10,
+                15,
+                10,
+                25,
+                15,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d6 Omega #1": {
+            "value": 33.768414,
+            "intercepts": [
+                0,
+                15,
+                10,
+                10,
+                25,
+                25,
+                35,
+                10,
+                10,
+                0
+            ]
+        },
+        "ordinary interceptors d6 Omega #2": {
+            "value": 23.097654,
+            "intercepts": [
+                0,
+                45,
+                15,
+                15
+            ]
+        },
+        "ordinary interceptors d6 Omega #3": {
+            "value": 6.59482,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d6 Hyperion #0": {
+            "value": 58.552034,
+            "intercepts": [
+                0,
+                20,
+                0,
+                15,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d6 Hyperion #1": {
+            "value": 28.186094,
+            "intercepts": [
+                0,
+                25,
+                0
+            ]
+        },
+        "ordinary interceptors d6 Hyperion #2": {
+            "value": 19.164296,
+            "intercepts": [
+                0,
+                20,
+                0,
+                20
+            ]
+        },
+        "ordinary interceptors d6 Hyperion #3": {
+            "value": 18.211696,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d10 Omega #0": {
+            "value": 26.046438,
+            "intercepts": [
+                0,
+                10,
+                10,
+                10,
+                10,
+                20,
+                15,
+                20,
+                0,
+                20,
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d10 Omega #1": {
+            "value": 5.012063,
+            "intercepts": [
+                0,
+                20,
+                20,
+                20
+            ]
+        },
+        "ordinary interceptors d10 Omega #2": {
+            "value": 5.012063,
+            "intercepts": [
+                0,
+                20,
+                20,
+                20
+            ]
+        },
+        "ordinary interceptors d10 Omega #3": {
+            "value": 2.374135,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d10 Hyperion #0": {
+            "value": 87.183251,
+            "intercepts": [
+                0,
+                25,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                10,
+                10,
+                10,
+                0,
+                0,
+                0,
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d10 Hyperion #1": {
+            "value": 35.145073,
+            "intercepts": [
+                0,
+                10,
+                0,
+                20,
+                20,
+                0
+            ]
+        },
+        "ordinary interceptors d10 Hyperion #2": {
+            "value": 25.326466,
+            "intercepts": [
+                0,
+                25,
+                15,
+                10
+            ]
+        },
+        "ordinary interceptors d10 Hyperion #3": {
+            "value": 15.970257,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d14 Omega #0": {
+            "value": 14.508604,
+            "intercepts": [
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d14 Omega #1": {
+            "value": 1.582757,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d14 Omega #2": {
+            "value": 14.508604,
+            "intercepts": [
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d14 Omega #3": {
+            "value": 12.925848,
+            "intercepts": [
+                0
+            ]
+        },
+        "ordinary interceptors d14 Hyperion #0": {
+            "value": 55.679903,
+            "intercepts": [
+                0,
+                25,
+                0,
+                10,
+                0,
+                10,
+                10,
+                0,
+                0
+            ]
+        },
+        "ordinary interceptors d14 Hyperion #1": {
+            "value": 15.659279,
+            "intercepts": [
+                0,
+                10,
+                25
+            ]
+        },
+        "ordinary interceptors d14 Hyperion #2": {
+            "value": 20.307077,
+            "intercepts": [
+                0,
+                25,
+                0,
+                10
+            ]
+        },
+        "ordinary interceptors d14 Hyperion #3": {
+            "value": 14.569357,
+            "intercepts": [
+                0
+            ]
+        }
+    },
+    "decisions": {
+        "Chaff Launchers d4 hard": {
+            "orders": "89545010b5457c9421f7e6aadb69e181",
+            "summary": "45 weapons at 3 of 6 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 1 slow weapons kept to pace the fire; 1 slow weapons not fired into the interceptors; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Chaff Launchers d6 normal": {
+            "orders": "a7bbb4390eb7a8a6367ae8cd3d0ca273",
+            "summary": "31 weapons at 3 of 6 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 1 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Water Casters d4 hard": {
+            "orders": "1b97af6327d586063247399b0a0ddcb1",
+            "summary": "47 weapons at 4 of 6 enemies; 0 held to intercept; 3 slow weapons kept for a better shot; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Water Casters d6 normal": {
+            "orders": "1d79d3501e6e22db861a0052e00bcfa9",
+            "summary": "38 weapons at 2 of 6 enemies; 0 held to intercept; 2 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Sand Casters d4 hard": {
+            "orders": "ef2553c56025da8b5bc27588b526f0dd",
+            "summary": "22 weapons at 4 of 4 enemies; 0 held to intercept; 5 slow weapons not fired into the interceptors; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Sand Casters d6 normal": {
+            "orders": "f4d4390b4fff25b11c87e39108e58cb5",
+            "summary": "17 weapons at 3 of 4 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 2 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Flak Cannons d4 hard": {
+            "orders": "066a7c186b99c4b61877a62666fbd7f0",
+            "summary": "45 weapons at 3 of 4 enemies; 0 held to intercept; 1 slow weapons kept for a better shot; 2 slow weapons not fired into the interceptors; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Flak Cannons d6 normal": {
+            "orders": "de7cc1c062a4dd5b1e9221e2c2dde9fc",
+            "summary": "23 weapons at 3 of 4 enemies; 0 held to intercept; 4 slow weapons kept for a better shot; 2 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Flak Arrays d4 hard": {
+            "orders": "190c4630424692a82aa5d6d5dd7f0730",
+            "summary": "51 weapons at 3 of 4 enemies; 0 held to intercept; 1 slow weapons kept to pace the fire; 3 slow weapons not fired into the interceptors; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Flak Arrays d6 normal": {
+            "orders": "d512fa336a45d292e487a8725f922c97",
+            "summary": "29 weapons at 3 of 4 enemies; 0 held to intercept; 4 slow weapons kept for a better shot; 2 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "CIDS and ACIDS d4 hard": {
+            "orders": "82b3855e1d141371ef004669f0ee684d",
+            "summary": "37 weapons at 2 of 4 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "CIDS and ACIDS d6 normal": {
+            "orders": "a3668bb68613a03d885b76636aa35205",
+            "summary": "30 weapons at 3 of 4 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Scatterguns d4 hard": {
+            "orders": "d8844070798bec26f59ebd1aabe4d512",
+            "summary": "44 weapons at 4 of 6 enemies; 0 held to intercept; 2 slow weapons kept to pace the fire; 4 slow weapons not fired into the interceptors; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Scatterguns d6 normal": {
+            "orders": "e553ff3e50c1620af570df6cf8e5f2d0",
+            "summary": "36 weapons at 3 of 6 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 1 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Interdictors d4 hard": {
+            "orders": "1b8caaa72a5e4d504b206f1fcf405679",
+            "summary": "38 weapons at 2 of 2 enemies; 0 held to intercept; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "Interdictors d6 normal": {
+            "orders": "1c120ab19313c105de9815cce2068368",
+            "summary": "27 weapons at 2 of 2 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 2 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Guardian Arrays d4 hard": {
+            "orders": "c89b46444f572e61c0ebad5078e4a88c",
+            "summary": "51 weapons at 3 of 4 enemies; 0 held to intercept; 1 of 3 flights combat pivoting (1 pivots, 15 facings priced)"
+        },
+        "Guardian Arrays d6 normal": {
+            "orders": "31387031aaef0a87eb270376b10501b0",
+            "summary": "39 weapons at 3 of 4 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 2 slow weapons fired together into the interceptors; 4 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "ordinary interceptors d4 hard": {
+            "orders": "91b2342dc98dbbc94b8089e7dcc99406",
+            "summary": "32 weapons at 2 of 6 enemies; 0 held to intercept; 5 slow weapons kept for a better shot; 0 of 3 flights combat pivoting (0 pivots, 15 facings priced)"
+        },
+        "ordinary interceptors d6 normal": {
+            "orders": "9d43b189b39155fd8de71c4a57bf95b0",
+            "summary": "16 weapons at 3 of 6 enemies; 0 held to intercept; 2 slow weapons kept for a better shot; 2 slow weapons fired together into the interceptors; 4 slow weapons not fired into the interceptors; 0 of 1 flights combat pivoting (0 pivots, 5 facings priced)"
+        },
+        "Thirdspace d4 hard": {
+            "orders": "7d2ee4aeaf4b8f18e70a2be7ef770f4f",
+            "summary": "36 weapons at 1 of 3 enemies; 0 held to intercept; 7 combined shots; 1 of 1 flights combat pivoting (1 pivots, 5 facings priced)"
+        }
+    }
+}

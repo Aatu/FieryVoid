@@ -791,7 +791,7 @@ class AIView
        flight's guns at each facing its thrust can turn it to - its arcs turned, its fire at the pivot's -1 - and shot() must not answer
        from the unturned flight. Its pivots all go one way, so their count and the facing they end on say all the engine reads (the -1,
        an Expert Coordinator's "full 180"). */
-    private function pivotKey($unit)
+    public function pivotKey($unit)
     {
         if (!($unit instanceof FighterFlight)) return '';
         $pivots = Movement::getCombatPivots($unit, $this->turn);

@@ -183,7 +183,51 @@ class InterceptModel
        'shot' => an AIView shot, 'ballistic' => bool); one weapon at most once. Each weapon is left in its shot's mode. */
     public function value($target, array $entries)
     {
-        return self::sum($this->view, $this->resolve($target, $entries));
+        if (self::$shared === null) return self::sum($this->view, $this->resolve($target, $entries));
+        $key = $this->volleyKey($target, $entries);
+        if (isset(self::$shared[$key])) {
+            self::$reused++;
+            foreach ($entries as $entry) { //as working it out would leave them
+                if ((int)$entry['weapon']->firingMode !== (int)$entry['shot']['mode']) $entry['weapon']->changeFiringMode((int)$entry['shot']['mode']);
+            }
+            return self::$shared[$key]['value'];
+        }
+        $value = self::sum($this->view, $this->resolve($target, $entries));
+        //the weapons are held so that no other object can take one's spl_object_id while the value is kept
+        self::$shared[$key] = array('value' => $value, 'weapons' => array_column($entries, 'weapon'));
+        return $value;
+    }
+
+    /* VALUES KEPT BETWEEN PLANS (2026-12-22). CombatPivotDecider prices the fleet's whole fire plan again at every facing of every flight -
+       up to some 60 plans in one decision, each with a model of its own - and only the one flight's facing differs between them, so nearly
+       every volley comes back unchanged (97-98% of them; a 10,000-point fleet firing at Brixadii took 16 seconds). While it does, value()
+       keeps its answers in $shared (keepValues / dropValues; null: nothing is kept). Exact, not an estimate: nothing on the board but that
+       flight's pivots changes meanwhile, and the key holds all a value is made of beside the board - the target, and each shot in full IN
+       ITS ORDER (of hexes that hurt a volley alike resolve() takes the first listed) with its weapon and its flight's pivots. $sharing false
+       turns it off (tests/server/interceptModel.php compares the two); $reused counts the answers given from it. */
+    public static $shared = null;
+    public static $sharing = true;
+    public static $reused = 0;
+
+    public static function keepValues()
+    {
+        self::$shared = self::$sharing ? array() : null;
+    }
+
+    public static function dropValues()
+    {
+        self::$shared = null;
+    }
+
+    private function volleyKey($target, array $entries)
+    {
+        $parts = array((int)$target->id);
+        foreach ($entries as $entry) {
+            $shot = $entry['shot'];
+            unset($shot['members'], $shot['primary']); //a combined shot's mounts: whole weapons and ships, and nothing here reads them
+            $parts[] = array(spl_object_id($entry['weapon']), (int)$entry['unit']->id, !empty($entry['ballistic']), $this->view->pivotKey($entry['unit']), $shot);
+        }
+        return md5(serialize($parts)); //the key itself would be tens of kB for a big volley
     }
 
     private static function sum(AIView $view, array $rows)
