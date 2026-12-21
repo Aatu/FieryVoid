@@ -979,9 +979,10 @@ class AIConfig
     /* W11 - POWER MODELS (PowerDecider, BoostDecider; TACTICAL_AI_PLAN.md 10.10 "W11 as built"). The figures are the implementer's.
        BOOST_WEAPONS: the weapons HARD boosts for its shot (the user, 2026-11-28 - "All of them"), by exact class: 'damage' a bigger hit or
        more pulses, 'shots' more shots (the Repeaters - AIView::chainShots), 'guns' more guns (the EM-Wave Disruptor - priced as interception,
-       as nothing fires it offensively). The Plasma Web is not one (W7: "no web boosts"), nor the Interceptors (stage T7 has their own rule). */
+       as nothing fires it offensively). The Plasma Web is not one (W7: "no web boosts"), nor the Interceptors (stage T7 has their own rule).
+       N7 (plan 10.10 NEXUS, 2026-12-21): the Makar Plasma Charge (+2d10 a level, a turn off a level - boostHarness C14-C17). */
     const BOOST_WEAPONS = array('GraviticBolt' => 'damage', 'GravitonPulsar' => 'damage', 'GraviticCutter' => 'damage', 'FusionAgitator' => 'damage',
-        'ParticleRepeater' => 'shots', 'RepeaterGun' => 'shots', 'EMWaveDisruptor' => 'guns');
+        'ParticleRepeater' => 'shots', 'RepeaterGun' => 'shots', 'EMWaveDisruptor' => 'guns', 'NexusPlasmaCharge' => 'damage');
     const BOOST_OPEN_LIMIT = 3;     //levels looked at for a weapon the page sets no limit on (the Repeaters, the EM-Wave Disruptor)
     const BOOST_OEW_SHARE = 0.5;    //a boost is priced with this share of the ship's EW points locked on the target (EW is decided after power)
     const BOOST_TURN_SHARE = 0.5;   //...and a target out of the gun's arc as the ship stands at this share (Movement may turn the ship to it)
