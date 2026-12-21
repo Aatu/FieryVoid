@@ -882,8 +882,7 @@ class FireDecider
                 $entries[] = $entryOf($index, $shot);
                 $byWeapon[spl_object_id($guns[$index]['weapon'])] = $index;
             }
-            $orders = $model->orders($target, $entries);
-            $model->allocate($model->pool($target), array_column($orders, 'order'));
+            $orders = $model->resolve($target, $entries); //(N6: the target's free interceptors and hex defences too)
             $shares = array_fill_keys(array_keys($members), 0.0);
             foreach ($orders as $row) {
                 $key = spl_object_id($row['entry']['weapon']);
