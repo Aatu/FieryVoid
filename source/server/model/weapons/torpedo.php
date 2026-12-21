@@ -751,7 +751,7 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			$reactor = $ship->getSystemByName("Reactor");
 			$scanner = $ship->getSystemByName("Scanner");			
 			PsionicTorpedo::$alreadyAffected[$ship->id] = true;//mark affected already.					
-			for($i=1; $i<=$effectIni;$i++){				
+			if($CnC) for($i=1; $i<=$effectIni;$i++){ //some satellites have no C&C
 				$crit = new tmpinidown(-1, $ship->id, $CnC->id, 'tmpinidown', $gamedata->turn); 
 				$crit->updated = true;
 		        $CnC->criticals[] =  $crit;

@@ -7403,6 +7403,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 			}
 		}else if ($system instanceof Structure){ //Give penalty to hit next turn if it hits structure.
 			$CnC = $ship->getSystemByName("CnC");
+			if($CnC){ //some satellites have no C&C
 				for($i=1; $i<=$effecttohit;$i++){
 					$crit = new PenaltyToHitOneTurn(-1, $ship->id, $CnC->id, 'PenaltyToHitOneTurn', $gamedata->turn); 
 					$crit->updated = true;
@@ -7413,8 +7414,10 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 					$crit->updated = true;
 			        $CnC->criticals[] =  $crit;
 					}    
+			}
 		}else { //Force critical roll if it hits something other than structure.
 			$CnC = $ship->getSystemByName("CnC");			
+			if($CnC){
 				for($i=1; $i<=$effecttohit;$i++){
 					$crit = new PenaltyToHitOneTurn(-1, $ship->id, $CnC->id, 'PenaltyToHitOneTurn', $gamedata->turn); 
 					$crit->updated = true;
@@ -7425,6 +7428,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 						$crit->updated = true;
 				        $CnC->criticals[] =  $crit;			
 				}
+			}
 				$system->forceCriticalRoll = true;
 				$system->critRollMod += $effectCrit;	//Add 3-8 modifier depending on $effectIni roll and boost (halved for Ancients). 		
 		}			
@@ -9943,7 +9947,7 @@ class Marines extends Weapon implements SpecialAbility{
 		$deliveryRoll = max(0, Dice::d(10) + $rollMod);		
 
 		$cnc = $ship->getSystemByName("CnC");//$this should be CnC, but just in case.		
-		foreach($cnc->criticals as $critDisabled){
+		if($cnc) foreach($cnc->criticals as $critDisabled){ //some satellites have no C&C
 			if($critDisabled->phpclass == "ShipDisabled"  && $critDisabled->turn <= $gamedata->turn) $deliveryRoll = 1;//Ship captured, auto success.		
 		}		
 
@@ -10333,7 +10337,7 @@ class GrapplingClaw extends Weapon implements SpecialAbility{
 		$deliveryRoll = max(0, Dice::d(10) + $rollMod);		
 
 		$cnc = $ship->getSystemByName("CnC");//$this should be CnC, but just in case.		
-		foreach($cnc->criticals as $critDisabled){
+		if($cnc) foreach($cnc->criticals as $critDisabled){ //some satellites have no C&C
 			if($critDisabled->phpclass == "ShipDisabled"  && $critDisabled->turn <= $gamedata->turn) $deliveryRoll = 1;//Ship captured, auto success.		
 		}		
 

@@ -2299,9 +2299,11 @@ public function getFullStartLoading()
 
         if (!($shooter instanceof FighterFlight) && !($shooter instanceof OSAT)) {//leaving instanceof OSAT here - MicroSATs will be omitted as they're SHFs
             $CnC = $shooter->getSystemByName("CnC");
-            $mod -= ($CnC->hasCritical("PenaltyToHit", $gamedata->turn - 1));
-            $mod -= ($CnC->hasCritical("tmphitreduction", $gamedata->turn, $gamedata->turn));
-            $mod -= ($CnC->hasCritical("ShadowPilotPain", $gamedata->turn));
+            if($CnC){
+                $mod -= ($CnC->hasCritical("PenaltyToHit", $gamedata->turn - 1));
+                $mod -= ($CnC->hasCritical("tmphitreduction", $gamedata->turn, $gamedata->turn));
+                $mod -= ($CnC->hasCritical("ShadowPilotPain", $gamedata->turn));
+            }
         }
         $fcIndex = $target->getFireControlIndex();
         if ($calledSystem !== null) { //called shot at a system that overrides FC category (Kirishiac Orbital: "targeted as if a fighter")
@@ -2432,7 +2434,7 @@ public function getFullStartLoading()
         if(!$target instanceof FighterFlight){
 	        $defenceMod = 0;
 	        $targetCnC = $target->getSystemByName("CnC");
-	        $defenceMod = $targetCnC->hasCritical("ProfileIncreased");
+	        if($targetCnC) $defenceMod = $targetCnC->hasCritical("ProfileIncreased"); //some satellites have no C&C
 	        $defence += $defenceMod;
 	        $defenceFake += $defenceMod;
 		}else{
