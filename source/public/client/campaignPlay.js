@@ -23,6 +23,7 @@
     campaign: null,
     selectedSystemId: null,
     selectedIconKey: null,
+    hoveredMapFleetKey: null,
     selectedHex: null,
     hoveredHex: null,
     rightTab: "outliner",
@@ -99,180 +100,367 @@
     return Math.min(3, Math.max(window.devicePixelRatio || 1, 2));
   }
 
-  // ── High-Resolution Color-Coded Vector Icons (Canvas + SVG) ────────────────
-  function drawCampaignIcon(ctx, type, x, y, r, color, isSelected) {
+  const shipSpriteCache = {};
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || "#6ad4ff").replace("#", "");
+    if (clean.length !== 6) return `rgba(106, 212, 255, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
+      return `rgba(106, 212, 255, ${alpha})`;
+    }
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function getShipSprite(imagePath) {
+    if (!imagePath || typeof Image === "undefined") return null;
+    const norm = String(imagePath).replace(/^\/+/, "");
+    if (!norm) return null;
+    if (!shipSpriteCache[norm]) {
+      const img = new Image();
+      img.onload = () => {
+        if (state.campaign) {
+          renderMap();
+          if (state.selectedSystemId) {
+            renderSystemHexMap();
+          }
+        }
+      };
+      img.src = norm;
+      shipSpriteCache[norm] = img;
+    }
+    const cached = shipSpriteCache[norm];
+    return (cached && cached.complete && cached.naturalWidth > 0) ? cached : null;
+  }
+
+  /**
+   * Returns a ship's full undamaged/repaired raw point cost (including upgrades/enhancements,
+   * never reduced by hull damage). Used to select a fleet's flagship sprite.
+   */
+  function getShipRawPointCost(sh) {
+    if (!sh) return 0;
+    const st = sh.state || {};
+    const candidates = [
+      Number(sh.pointCost),
+      Number(st.rawPointCost),
+      Number(st.fullPointCost),
+      Number(st.pointCost)
+    ].filter(v => Number.isFinite(v) && v > 0);
+    return candidates.length > 0 ? Math.max(...candidates) : 0;
+  }
+
+  function getFleetLeadImagePath(entity) {
+    const ships = (entity && entity.data && Array.isArray(entity.data.ships)) ? entity.data.ships : [];
+    let bestImg = null;
+    let bestCost = -1;
+    for (const sh of ships) {
+      if (!sh || String(sh.status || "").toUpperCase() === "DESTROYED") continue;
+      const imgPath = (sh.state && sh.state.imagePath) || sh.imagePath || "";
+      if (!imgPath) continue;
+      // Always rank by full repaired raw point cost (upgrades included, damage ignored)
+      const cost = getShipRawPointCost(sh);
+      if (cost > bestCost) {
+        bestCost = cost;
+        bestImg = imgPath;
+      }
+    }
+    return bestImg;
+  }
+
+  // ── High-Resolution Hybrid Icons (FV Lead-Ship Fleets + Shaded Metallic Structures) ──
+  function drawCampaignIcon(ctx, type, x, y, r, color, isSelected, entity) {
     const col = color || "#6ad4ff";
     ctx.save();
     ctx.translate(x, y);
 
     if (isSelected) {
       ctx.beginPath();
-      ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+      ctx.arc(0, 0, r + 5.5, 0, Math.PI * 2);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
 
-    // Crisp dark circular backing badge with subtle colored rim glow
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
-    ctx.lineWidth = 0.85;
-    ctx.stroke();
+    const hullGrad = ctx.createLinearGradient(-r, -r, r, r);
+    hullGrad.addColorStop(0, "#e6f0fa");
+    hullGrad.addColorStop(0.55, "#7489a0");
+    hullGrad.addColorStop(1, "#253444");
 
-    ctx.strokeStyle = col;
-    ctx.fillStyle = col;
-    ctx.lineWidth = Math.max(1.4, r * 0.16);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
     if (type === "fleet") {
-      // Swept dual-wing warship delta with central armored spine & twin engine glow
+      // Option 4 Hybrid Fleet: Player-colored tactical glow & ring + actual FV lead-ship sprite
+      const ringR = r + 2.5;
+      const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, ringR + 2);
+      halo.addColorStop(0, hexToRgba(col, 0.42));
+      halo.addColorStop(0.75, hexToRgba(col, 0.14));
+      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.moveTo(0, -r * 0.96);
-      ctx.lineTo(r * 0.34, -r * 0.15);
-      ctx.lineTo(r * 0.88, r * 0.56);
-      ctx.lineTo(r * 0.48, r * 0.72);
-      ctx.lineTo(r * 0.22, r * 0.38);
-      ctx.lineTo(0, r * 0.52);
-      ctx.lineTo(-r * 0.22, r * 0.38);
-      ctx.lineTo(-r * 0.48, r * 0.72);
-      ctx.lineTo(-r * 0.88, r * 0.56);
-      ctx.lineTo(-r * 0.34, -r * 0.15);
-      ctx.closePath();
+      ctx.arc(0, 0, ringR + 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(4, 15, 25, 0.86)";
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.5, r * 0.14);
+      ctx.stroke();
+
+      const leadPath = getFleetLeadImagePath(entity);
+      const leadImg = leadPath ? getShipSprite(leadPath) : null;
+      if (leadImg) {
+        const maxDim = ringR * 1.72;
+        const aspect = (leadImg.naturalWidth || 1) / Math.max(1, leadImg.naturalHeight || 1);
+        const dw = aspect >= 1 ? maxDim : maxDim * aspect;
+        const dh = aspect >= 1 ? maxDim / aspect : maxDim;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR - 0.8, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(leadImg, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      } else {
+        // Fallback: Shaded metallic 3-ship delta cruiser formation with player-colored livery
+        ctx.fillStyle = hullGrad;
+        ctx.strokeStyle = "#cfe0f2";
+        ctx.lineWidth = 0.7;
+        // Lead cruiser
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.88);
+        ctx.lineTo(r * 0.24, -r * 0.22);
+        ctx.lineTo(r * 0.34, r * 0.52);
+        ctx.lineTo(0, r * 0.36);
+        ctx.lineTo(-r * 0.34, r * 0.52);
+        ctx.lineTo(-r * 0.24, -r * 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Livery stripe
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.65);
+        ctx.lineTo(r * 0.12, -r * 0.1);
+        ctx.lineTo(0, r * 0.24);
+        ctx.lineTo(-r * 0.12, -r * 0.1);
+        ctx.closePath();
+        ctx.fill();
+        // Flanking escorts
+        [-1, 1].forEach(side => {
+          ctx.fillStyle = hullGrad;
+          ctx.beginPath();
+          ctx.moveTo(side * r * 0.56, -r * 0.08);
+          ctx.lineTo(side * r * 0.74, r * 0.56);
+          ctx.lineTo(side * r * 0.42, r * 0.46);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(side * r * 0.56, r * 0.28, Math.max(1.1, r * 0.1), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Crisp player-color ownership pip on bottom-right rim
+      const pipR = Math.max(2.2, r * 0.24);
+      ctx.beginPath();
+      ctx.arc(ringR * 0.68, ringR * 0.68, pipR, 0, Math.PI * 2);
+      ctx.fillStyle = col;
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 0.9;
       ctx.stroke();
-
-      // Bright forward bridge highlight
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.68);
-      ctx.lineTo(r * 0.14, -r * 0.12);
-      ctx.lineTo(0, r * 0.08);
-      ctx.lineTo(-r * 0.14, -r * 0.12);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-      ctx.fill();
     } else if (type === "jump_gate") {
-      // Double concentric glowing portal ring + 4 beveled struts + bright vortex core
-      const vortex = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 0.72);
+      // Shaded Metallic Babylon 5 Jump Gate with player-colored hyperspace vortex & emitter tips
+      const vortexR = r * 0.88;
+      const vortex = ctx.createRadialGradient(0, 0, r * 0.06, 0, 0, vortexR);
       vortex.addColorStop(0, "#ffffff");
-      vortex.addColorStop(0.4, "#8be8ff");
-      vortex.addColorStop(1, "rgba(0, 140, 200, 0)");
+      vortex.addColorStop(0.38, col);
+      vortex.addColorStop(0.76, hexToRgba(col, 0.32));
+      vortex.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = vortex;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.arc(0, 0, vortexR, 0, Math.PI * 2);
       ctx.fill();
 
+      // Inner dashed energy ring
+      ctx.save();
+      ctx.setLineDash([Math.max(2, r * 0.22), Math.max(1.5, r * 0.16)]);
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
-      ctx.lineWidth = Math.max(1.7, r * 0.18);
-      ctx.strokeStyle = col;
+      ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+      ctx.lineWidth = Math.max(0.8, r * 0.08);
       ctx.stroke();
+      ctx.restore();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
-      ctx.lineWidth = 1.0;
-      ctx.strokeStyle = "#d9f7ff";
-      ctx.stroke();
-
+      // 4 beveled metallic struts pointing inward
       for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2;
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 2);
+        ctx.fillStyle = hullGrad;
+        ctx.strokeStyle = "#cfe0f2";
+        ctx.lineWidth = 0.7;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56);
-        ctx.lineTo(Math.cos(a) * r * 1.06, Math.sin(a) * r * 1.06);
-        ctx.lineWidth = Math.max(1.8, r * 0.2);
-        ctx.strokeStyle = col;
+        ctx.moveTo(-r * 0.16, -r * 1.12);
+        ctx.lineTo(r * 0.16, -r * 1.12);
+        ctx.lineTo(r * 0.10, -r * 0.44);
+        ctx.lineTo(-r * 0.10, -r * 0.44);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
 
+        // Player-colored emitter tip
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98, r * 0.12, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
+        ctx.arc(0, -r * 0.46, Math.max(1.4, r * 0.14), 0, Math.PI * 2);
+        ctx.fillStyle = col;
         ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        ctx.restore();
       }
     } else if (type === "star_base") {
-      // Armored hexagonal citadel with 6 radial spokes, inner ring & glowing core
+      // Shaded Metallic Starbase: tactical field, 6 metallic spokes, outer armored ring, dashed player trim & core
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+      ctx.fillStyle = hexToRgba(col, 0.16);
+      ctx.fill();
+      ctx.save();
+      ctx.setLineDash([Math.max(2, r * 0.22), Math.max(1.5, r * 0.16)]);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.0, r * 0.09);
+      ctx.stroke();
+      ctx.restore();
+
+      // 6 metallic radial spokes
+      ctx.strokeStyle = hullGrad;
+      ctx.lineWidth = Math.max(1.8, r * 0.22);
+      for (let i = 0; i < 3; i++) {
+        const a = (Math.PI / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * -r * 0.92, Math.sin(a) * -r * 0.92);
+        ctx.lineTo(Math.cos(a) * r * 0.92, Math.sin(a) * r * 0.92);
+        ctx.stroke();
+      }
+
+      // Outer armored ring
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+      ctx.strokeStyle = hullGrad;
+      ctx.lineWidth = Math.max(2.0, r * 0.22);
+      ctx.stroke();
+
+      // Player-colored ring trim
+      ctx.save();
+      ctx.setLineDash([Math.max(2.5, r * 0.30), Math.max(2, r * 0.22)]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.0, r * 0.10);
+      ctx.stroke();
+      ctx.restore();
+
+      // Central beveled hexagonal command hub
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI / 3) * i - Math.PI / 6;
-        const px = Math.cos(a) * r * 0.92;
-        const py = Math.sin(a) * r * 0.92;
+        const px = Math.cos(a) * r * 0.50;
+        const py = Math.sin(a) * r * 0.50;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.closePath();
-      ctx.fillStyle = "rgba(8, 26, 40, 0.94)";
+      ctx.fillStyle = hullGrad;
       ctx.fill();
-      ctx.lineWidth = Math.max(1.8, r * 0.2);
-      ctx.strokeStyle = col;
+      ctx.strokeStyle = "#dbe8f6";
+      ctx.lineWidth = 0.85;
       ctx.stroke();
 
-      // Radial armored spokes
-      ctx.lineWidth = 1.1;
-      for (let i = 0; i < 6; i++) {
-        const a = (Math.PI / 3) * i - Math.PI / 6;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42);
-        ctx.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88);
-        ctx.stroke();
-      }
-
+      // Glowing player-color core
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-    } else if (type === "shipyard") {
-      // Heavy industrial drydock U-gantry with truss clamps + cruiser keel under construction
-      ctx.lineWidth = Math.max(2.0, r * 0.22);
-      ctx.strokeStyle = col;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.78, -r * 0.72);
-      ctx.lineTo(-r * 0.78, r * 0.72);
-      ctx.lineTo(r * 0.78, r * 0.72);
-      ctx.lineTo(r * 0.78, -r * 0.72);
-      ctx.stroke();
-
-      // Inward gantry docking clamps
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.78, -r * 0.35);
-      ctx.lineTo(-r * 0.44, -r * 0.35);
-      ctx.moveTo(r * 0.78, -r * 0.35);
-      ctx.lineTo(r * 0.44, -r * 0.35);
-      ctx.moveTo(-r * 0.78, r * 0.22);
-      ctx.lineTo(-r * 0.44, r * 0.22);
-      ctx.moveTo(r * 0.78, r * 0.22);
-      ctx.lineTo(r * 0.44, r * 0.22);
-      ctx.stroke();
-
-      // Ship hull under construction inside drydock
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.74);
-      ctx.lineTo(r * 0.34, r * 0.34);
-      ctx.lineTo(0, r * 0.18);
-      ctx.lineTo(-r * 0.34, r * 0.34);
-      ctx.closePath();
+      ctx.arc(0, 0, r * 0.27, 0, Math.PI * 2);
       ctx.fillStyle = col;
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.11, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    } else if (type === "shipyard") {
+      // Shaded Metallic Drydock Gantry with player-colored stripes, clamps, keel under construction & welding sparks
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.84)";
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(col, 0.45);
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      const armW = r * 0.30;
+      const armH = r * 1.48;
+      // Left & right metallic gantry arms + base bridge
+      ctx.fillStyle = hullGrad;
+      ctx.strokeStyle = "#c8d8ea";
+      ctx.lineWidth = 0.7;
+      ctx.fillRect(-r * 0.86, -r * 0.78, armW, armH);
+      ctx.strokeRect(-r * 0.86, -r * 0.78, armW, armH);
+      ctx.fillRect(r * 0.56, -r * 0.78, armW, armH);
+      ctx.strokeRect(r * 0.56, -r * 0.78, armW, armH);
+      ctx.fillRect(-r * 0.86, r * 0.42, r * 1.72, r * 0.34);
+      ctx.strokeRect(-r * 0.86, r * 0.42, r * 1.72, r * 0.34);
+
+      // Player-colored gantry stripes & docking clamps
+      ctx.fillStyle = col;
+      ctx.fillRect(-r * 0.79, -r * 0.56, armW * 0.55, r * 0.36);
+      ctx.fillRect(r * 0.63, -r * 0.56, armW * 0.55, r * 0.36);
+      ctx.fillRect(-r * 0.56, -r * 0.34, r * 0.28, r * 0.11);
+      ctx.fillRect(r * 0.28, -r * 0.34, r * 0.28, r * 0.11);
+      ctx.fillRect(-r * 0.56, r * 0.10, r * 0.28, r * 0.11);
+      ctx.fillRect(r * 0.28, r * 0.10, r * 0.28, r * 0.11);
+
+      // Cruiser hull under construction inside bay
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.70);
+      ctx.lineTo(r * 0.24, -r * 0.12);
+      ctx.lineTo(r * 0.18, r * 0.34);
+      ctx.lineTo(0, r * 0.24);
+      ctx.lineTo(-r * 0.18, r * 0.34);
+      ctx.lineTo(-r * 0.24, -r * 0.12);
+      ctx.closePath();
+      ctx.fillStyle = "#3c5268";
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      // Welding sparks
+      ctx.fillStyle = "#fff7b2";
+      ctx.beginPath();
+      ctx.arc(-r * 0.26, -r * 0.28, Math.max(1.1, r * 0.09), 0, Math.PI * 2);
+      ctx.arc(r * 0.26, r * 0.15, Math.max(1.1, r * 0.09), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === "mining_facility") {
+      // Crisp dark circular backing badge + metallic mining deck
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
       ctx.lineWidth = 0.85;
       ctx.stroke();
-    } else if (type === "mining_facility") {
-      // Armored ore-processing deck with twin lattice derricks & glowing furnace core
+
       ctx.fillStyle = col;
       ctx.fillRect(-r * 0.78, r * 0.08, r * 1.56, r * 0.64);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 0.8;
       ctx.strokeRect(-r * 0.78, r * 0.08, r * 1.56, r * 0.64);
 
-      // Twin extractor derricks
       ctx.strokeStyle = col;
       ctx.lineWidth = Math.max(1.5, r * 0.16);
       ctx.beginPath();
@@ -284,12 +472,18 @@
       ctx.lineTo(r * 0.56, r * 0.08);
       ctx.stroke();
 
-      // Bright core windows
       ctx.fillStyle = "#fff3b0";
       ctx.fillRect(-r * 0.42, r * 0.28, r * 0.26, r * 0.22);
       ctx.fillRect(r * 0.16, r * 0.28, r * 0.26, r * 0.22);
     } else if (type === "freighter") {
-      // Heavy cargo hauler with forward bridge, central spine, and 4 segmented cargo pods
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.moveTo(0, -r * 0.9);
@@ -298,7 +492,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 4 cargo pods (2 port, 2 starboard)
       const pods = [
         [-r * 0.72, -r * 0.36, r * 0.52, r * 0.44],
         [r * 0.20, -r * 0.36, r * 0.52, r * 0.44],
@@ -313,7 +506,6 @@
         ctx.strokeRect(px, py, pw, ph);
       });
 
-      // Central spine
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -321,7 +513,14 @@
       ctx.lineTo(0, r * 0.76);
       ctx.stroke();
     } else if (type === "mine_field") {
-      // Cluster of 3 crisp spiked mines with armed white-hot core pips
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
       const pts = [
         { ox: -r * 0.44, oy: -r * 0.32, mr: r * 0.26 },
         { ox: r * 0.44, oy: -r * 0.16, mr: r * 0.26 },
@@ -356,13 +555,13 @@
     const c = escapeHtml(color || "#6ad4ff");
     let inner = "";
     if (type === "fleet") {
-      inner = `<polygon points="12,2 15.5,10 21,17.5 16.5,19.5 14,16 12,17.5 10,16 7.5,19.5 3,17.5 8.5,10" fill="${c}" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/><polygon points="12,5.5 13.5,10.5 12,12.5 10.5,10.5" fill="rgba(255,255,255,0.8)"/>`;
+      inner = `<circle cx="12" cy="12" r="10.2" fill="rgba(4,15,25,0.85)" stroke="${c}" stroke-width="1.4"/><polygon points="12,3.5 14.8,9.8 15.8,17.2 12,15.2 8.2,17.2 9.2,9.8" fill="#a8bed6" stroke="#e6f0fa" stroke-width="0.7" stroke-linejoin="round"/><polygon points="12,5.5 13.4,10.5 12,14 10.6,10.5" fill="${c}"/><circle cx="18.6" cy="18.6" r="2.2" fill="${c}" stroke="#ffffff" stroke-width="0.8"/>`;
     } else if (type === "jump_gate") {
-      inner = `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${c}" stroke-width="2.1"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="#d9f7ff" stroke-width="1"/><line x1="12" y1="1.5" x2="12" y2="6.5" stroke="${c}" stroke-width="2.2"/><line x1="12" y1="17.5" x2="12" y2="22.5" stroke="${c}" stroke-width="2.2"/><line x1="1.5" y1="12" x2="6.5" y2="12" stroke="${c}" stroke-width="2.2"/><line x1="17.5" y1="12" x2="22.5" y2="12" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/>`;
+      inner = `<circle cx="12" cy="12" r="7.5" fill="${c}" fill-opacity="0.32"/><circle cx="12" cy="12" r="4.8" fill="none" stroke="#ffffff" stroke-width="0.9" stroke-dasharray="2.6 1.8"/><polygon points="10.8,1.5 13.2,1.5 12.7,7.5 11.3,7.5" fill="#b4c8de" stroke="#e4eef8" stroke-width="0.5"/><polygon points="10.8,22.5 13.2,22.5 12.7,16.5 11.3,16.5" fill="#b4c8de" stroke="#e4eef8" stroke-width="0.5"/><polygon points="1.5,10.8 1.5,13.2 7.5,12.7 7.5,11.3" fill="#b4c8de" stroke="#e4eef8" stroke-width="0.5"/><polygon points="22.5,10.8 22.5,13.2 16.5,12.7 16.5,11.3" fill="#b4c8de" stroke="#e4eef8" stroke-width="0.5"/><circle cx="12" cy="7.3" r="1.2" fill="${c}" stroke="#fff" stroke-width="0.5"/><circle cx="12" cy="16.7" r="1.2" fill="${c}" stroke="#fff" stroke-width="0.5"/><circle cx="7.3" cy="12" r="1.2" fill="${c}" stroke="#fff" stroke-width="0.5"/><circle cx="16.7" cy="12" r="1.2" fill="${c}" stroke="#fff" stroke-width="0.5"/><circle cx="12" cy="12" r="2.1" fill="#ffffff"/>`;
     } else if (type === "star_base") {
-      inner = `<polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2" fill="rgba(8,26,40,0.92)" stroke="${c}" stroke-width="2"/><path d="M12,2.5 L12,21.5 M3.5,7.2 L20.5,16.8 M20.5,7.2 L3.5,16.8" stroke="${c}" stroke-width="1"/><circle cx="12" cy="12" r="4.2" fill="${c}"/><circle cx="12" cy="12" r="1.8" fill="#ffffff"/>`;
+      inner = `<circle cx="12" cy="12" r="9.8" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="0.9" stroke-dasharray="2.4 1.8"/><path d="M12,3 L12,21 M4.2,7.5 L19.8,16.5 M19.8,7.5 L4.2,16.5" stroke="#8da4bc" stroke-width="1.7"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#9eb4cb" stroke-width="1.8"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="${c}" stroke-width="0.9" stroke-dasharray="3 2.2"/><polygon points="12,7 16.3,9.5 16.3,14.5 12,17 7.7,14.5 7.7,9.5" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.7"/><circle cx="12" cy="12" r="2.6" fill="${c}" stroke="#ffffff" stroke-width="0.7"/><circle cx="12" cy="12" r="1" fill="#ffffff"/>`;
     } else if (type === "shipyard") {
-      inner = `<polyline points="4.5,4.5 4.5,19.5 19.5,19.5 19.5,4.5" fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/><path d="M4.5,8.5 L8,8.5 M16,8.5 L19.5,8.5 M4.5,14.5 L8,14.5 M16,14.5 L19.5,14.5" stroke="${c}" stroke-width="1.3"/><polygon points="12,4.5 15.5,15 12,13.2 8.5,15" fill="${c}" stroke="#ffffff" stroke-width="0.8"/>`;
+      inner = `<rect x="3.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="17.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="3.5" y="17" width="17" height="3.5" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="4.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><rect x="18.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><path d="M6.5,8.5 L9.2,8.5 M14.8,8.5 L17.5,8.5 M6.5,13.5 L9.2,13.5 M14.8,13.5 L17.5,13.5" stroke="${c}" stroke-width="1.2"/><polygon points="12,4.5 14.3,10.5 13.8,15.5 12,14.2 10.2,15.5 9.7,10.5" fill="#465c73" stroke="${c}" stroke-width="0.9"/><circle cx="9.2" cy="8.5" r="0.9" fill="#fff7b2"/><circle cx="14.8" cy="13.5" r="0.9" fill="#fff7b2"/>`;
     } else if (type === "mining_facility") {
       inner = `<rect x="4" y="13" width="16" height="6.8" fill="${c}" stroke="#ffffff" stroke-width="0.8"/><polyline points="6.2,13 8.5,3.5 10.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><polyline points="13.2,13 15.5,3.5 17.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><rect x="7.5" y="15" width="3" height="2.4" fill="#fff3b0"/><rect x="13.5" y="15" width="3" height="2.4" fill="#fff3b0"/>`;
     } else if (type === "freighter") {
@@ -532,6 +731,7 @@
     }
 
     // Systems + Color-Coded Orbiting Map Icons
+    let hoveredFleetOverlay = null;
     for (const s of systems) {
       const px = geom.originX + s.x * geom.scaleX;
       const py = geom.originY + s.y * geom.scaleY;
@@ -568,10 +768,17 @@
         ctx.stroke();
       }
 
-      ctx.beginPath();
-      ctx.arc(px, py, s.habitablePlanets > 0 ? 5 : 3.8, 0, Math.PI * 2);
-      ctx.fillStyle = s.habitablePlanets > 0 ? "#67d68c" : "#8ca5c0";
-      ctx.fill();
+      const starMeta = getStarMeta(s);
+      const starSprite = getPlanetSprite(starMeta.spriteKey);
+      if (starSprite) {
+        const starDrawR = (s.isHomeworld ? 10.5 : 8.5) * starMeta.scale;
+        ctx.drawImage(starSprite, px - starDrawR, py - starDrawR, starDrawR * 2, starDrawR * 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(px, py, s.habitablePlanets > 0 ? 5 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = starMeta.color || (s.habitablePlanets > 0 ? "#67d68c" : "#8ca5c0");
+        ctx.fill();
+      }
 
       ctx.save();
       ctx.font = "bold 11.5px Consolas, monospace";
@@ -596,7 +803,11 @@
           const ix = px + Math.cos(angle) * orbitR;
           const iy = py + Math.sin(angle) * orbitR;
           const isSel = state.selectedIconKey === ent.key;
-          drawCampaignIcon(ctx, ent.iconType, ix, iy, fleetR, ent.color, isSel);
+          if (state.hoveredMapFleetKey === ent.key) {
+            hoveredFleetOverlay = { ent, x: ix, y: iy, isSel };
+          } else {
+            drawCampaignIcon(ctx, ent.iconType, ix, iy, fleetR, ent.color, isSel, ent);
+          }
           state.mapIconHits.push({
             x: ix,
             y: iy,
@@ -615,7 +826,7 @@
           const ix = startX + idx * spacing;
           const iy = barY;
           const isSel = state.selectedIconKey === ent.key;
-          drawCampaignIcon(ctx, ent.iconType, ix, iy, smallR, ent.color, isSel);
+          drawCampaignIcon(ctx, ent.iconType, ix, iy, smallR, ent.color, isSel, ent);
           state.mapIconHits.push({
             x: ix,
             y: iy,
@@ -624,6 +835,22 @@
           });
         });
       }
+    }
+
+    // Draw hovered fleet icon enlarged on top of all other map elements so its flagship sprite is clearly visible
+    if (hoveredFleetOverlay) {
+      const { ent, x: hx, y: hy, isSel } = hoveredFleetOverlay;
+      const hoverR = 22;
+      drawCampaignIcon(ctx, ent.iconType, hx, hy, hoverR, ent.color, isSel, ent);
+      ctx.save();
+      ctx.font = "bold 10.5px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(2, 8, 14, 0.94)";
+      ctx.strokeText(ent.name, hx, hy + hoverR + 14);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(ent.name, hx, hy + hoverR + 14);
+      ctx.restore();
     }
   }
 
@@ -830,13 +1057,25 @@
 
     // Orbiting moons
     moonCoords.forEach(mc => {
-      ctx.beginPath();
-      ctx.arc(mc.mx, mc.my, 4.8, 0, Math.PI * 2);
-      ctx.fillStyle = mc.m.habitable ? "#52ff9f" : (mc.m.type === "Ice World" ? "#8ce0ff" : "#cfdceb");
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
+      const mRad = 6.5;
+      const mKey = mc.m.habitable ? "terran" : (String(mc.m.type || "").toLowerCase().includes("ice") ? "ice" : "moon");
+      const mImg = getPlanetSprite(mKey);
+      if (mImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mc.mx, mc.my, mRad, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(mImg, mc.mx - mRad, mc.my - mRad, mRad * 2, mRad * 2);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(mc.mx, mc.my, 4.8, 0, Math.PI * 2);
+        ctx.fillStyle = mc.m.habitable ? "#52ff9f" : (mc.m.type === "Ice World" ? "#8ce0ff" : "#cfdceb");
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
 
       ctx.save();
       ctx.font = "bold 9px Consolas, monospace";
@@ -844,9 +1083,9 @@
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = "rgba(2, 8, 14, 0.9)";
       const shortMoon = String(mc.m.name || "").replace(`${planetObj.name} `, "");
-      ctx.strokeText(shortMoon, mc.mx, mc.my + 13);
+      ctx.strokeText(shortMoon, mc.mx, mc.my + mRad + 9);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(shortMoon, mc.mx, mc.my + 13);
+      ctx.fillText(shortMoon, mc.mx, mc.my + mRad + 9);
       ctx.restore();
     });
   }
@@ -986,6 +1225,12 @@
               minY = Math.min(minY, starU.y - rad - 0.8);
               maxY = Math.max(maxY, starU.y + rad + 0.8);
             }
+          } else if (obj.iconType === "asteroid_belt" && obj.ringDist) {
+            const rad = obj.ringDist * 1.616;
+            minX = Math.min(minX, starU.x - rad - 1.1);
+            maxX = Math.max(maxX, starU.x + rad + 1.1);
+            minY = Math.min(minY, starU.y - rad - 1.1);
+            maxY = Math.max(maxY, starU.y + rad + 1.1);
           }
         });
       });
@@ -1033,35 +1278,227 @@
     return ring;
   }
 
+  const ASTEROID_VARIANT_COUNT = 12;
+
   function drawHexAsteroids(ctx, cx, cy, R, seed) {
     const rng = mulberry32(seed);
-    const count = 7;
+    const count = 7 + Math.floor(rng() * 3); // 7–9 varied rocks per hex
     ctx.save();
+
+    // Subtle fine dust / pebble flecks for organic belt depth
+    for (let d = 0; d < 6; d++) {
+      const da = rng() * Math.PI * 2;
+      const dd = R * (0.12 + rng() * 0.72);
+      const dx = cx + Math.cos(da) * dd;
+      const dy = cy + Math.sin(da) * dd;
+      const dr = 0.7 + rng() * 1.1;
+      ctx.fillStyle = rng() > 0.5 ? "rgba(210, 186, 148, 0.38)" : "rgba(155, 168, 182, 0.32)";
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2 + rng() * 0.7;
-      const dist = R * (0.22 + rng() * 0.50);
+      const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.9;
+      const dist = R * (0.14 + rng() * 0.62);
       const ax = cx + Math.cos(ang) * dist;
       const ay = cy + Math.sin(ang) * dist;
-      const rad = 1.6 + rng() * 2.5;
-      const sides = 5 + Math.floor(rng() * 3);
+      const variant = 1 + Math.floor(rng() * ASTEROID_VARIANT_COUNT);
+      const rot = rng() * Math.PI * 2;
+      const sizeScale = rng() > 0.78 ? (0.30 + rng() * 0.14) : (0.16 + rng() * 0.14);
+      const drawR = Math.max(2.6, R * sizeScale);
+      const sprite = getPlanetSprite(`asteroid_${variant}`);
 
-      ctx.beginPath();
-      for (let k = 0; k < sides; k++) {
-        const va = (k / sides) * Math.PI * 2 + rng() * 0.4;
-        const vr = rad * (0.68 + rng() * 0.45);
-        const vx = ax + Math.cos(va) * vr;
-        const vy = ay + Math.sin(va) * vr;
-        if (k === 0) ctx.moveTo(vx, vy);
-        else ctx.lineTo(vx, vy);
+      if (sprite) {
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(rot);
+        ctx.drawImage(sprite, -drawR, -drawR, drawR * 2, drawR * 2);
+        ctx.restore();
+      } else {
+        const rad = 1.6 + rng() * 2.5;
+        const sides = 5 + Math.floor(rng() * 3);
+        ctx.beginPath();
+        for (let k = 0; k < sides; k++) {
+          const va = (k / sides) * Math.PI * 2 + rng() * 0.4;
+          const vr = rad * (0.68 + rng() * 0.45);
+          const vx = ax + Math.cos(va) * vr;
+          const vy = ay + Math.sin(va) * vr;
+          if (k === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        const shade = rng();
+        ctx.fillStyle = shade > 0.65 ? "#f5d796" : (shade > 0.3 ? "#cfa96b" : "#9c7c4c");
+        ctx.fill();
+        ctx.strokeStyle = "rgba(40, 26, 10, 0.7)";
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
       }
-      ctx.closePath();
-      const shade = rng();
-      ctx.fillStyle = shade > 0.65 ? "#f5d796" : (shade > 0.3 ? "#cfa96b" : "#9c7c4c");
-      ctx.fill();
-      ctx.strokeStyle = "rgba(40, 26, 10, 0.7)";
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  function drawCircularAsteroidBelt(ctx, starX, starY, orbitRadius, R, seed) {
+    if (!Number.isFinite(orbitRadius) || orbitRadius <= 0) return;
+    const rng = mulberry32(seed);
+    ctx.save();
+
+    // Smooth periodic density modulation around the 360° orbit so dense shoals & sparse gaps wrap seamlessly
+    const p1 = rng() * Math.PI * 2;
+    const p2 = rng() * Math.PI * 2;
+    const p3 = rng() * Math.PI * 2;
+    const p4 = rng() * Math.PI * 2;
+    const wp1 = rng() * Math.PI * 2;
+    const wp2 = rng() * Math.PI * 2;
+
+    function densityAt(a) {
+      const wave = 0.36 * Math.sin(2 * a + p1)
+        + 0.30 * Math.sin(3 * a + p2)
+        + 0.22 * Math.sin(5 * a + p3)
+        + 0.12 * Math.sin(7 * a + p4);
+      const t = Math.max(0, Math.min(1, (wave + 0.85) / 1.7));
+      return 0.12 + 0.88 * Math.pow(t, 1.35);
+    }
+
+    function radialDrift(a) {
+      return R * (0.10 * Math.sin(2 * a + wp1) + 0.06 * Math.sin(3 * a + wp2));
+    }
+
+    function gaussianOffset() {
+      return (rng() + rng() + rng() - 1.5) / 1.5;
+    }
+
+    function drawRock(ax, ay, drawR, rot, variant, alpha) {
+      const sprite = getPlanetSprite(`asteroid_${variant}`);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (sprite) {
+        ctx.translate(ax, ay);
+        ctx.rotate(rot);
+        ctx.drawImage(sprite, -drawR, -drawR, drawR * 2, drawR * 2);
+      } else {
+        const sides = 5 + Math.floor(rng() * 3);
+        ctx.beginPath();
+        for (let k = 0; k < sides; k++) {
+          const va = rot + (k / sides) * Math.PI * 2 + rng() * 0.4;
+          const vr = drawR * (0.62 + rng() * 0.42);
+          const vx = ax + Math.cos(va) * vr;
+          const vy = ay + Math.sin(va) * vr;
+          if (k === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        const shade = rng();
+        ctx.fillStyle = shade > 0.65 ? "#f5d796" : (shade > 0.3 ? "#cfa96b" : "#9c7c4c");
+        ctx.fill();
+        ctx.strokeStyle = "rgba(40, 26, 10, 0.7)";
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const scaleUnits = orbitRadius / Math.max(8, R);
+
+    // 1. Subtle patchy orbital dust haze whose intensity follows the local density
+    const hazeSteps = 56;
+    for (let h = 0; h < hazeSteps; h++) {
+      const a = (h / hazeSteps) * Math.PI * 2 + (rng() - 0.5) * 0.06;
+      const d = densityAt(a);
+      const rr = orbitRadius + radialDrift(a) + (rng() - 0.5) * R * 0.35;
+      const hx = starX + Math.cos(a) * rr;
+      const hy = starY + Math.sin(a) * rr;
+      const puffR = R * (0.85 + 0.75 * d);
+      const grad = ctx.createRadialGradient(hx, hy, 0, hx, hy, puffR);
+      grad.addColorStop(0, `rgba(198, 168, 124, ${(0.025 + 0.065 * d).toFixed(3)})`);
+      grad.addColorStop(0.55, `rgba(162, 146, 128, ${(0.012 + 0.032 * d).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(140, 130, 120, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(hx, hy, puffR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Fine dust & pebble flecks with density-modulated scatter
+    const dustTarget = Math.max(110, Math.round(scaleUnits * 18));
+    let dustPlaced = 0;
+    for (let tries = 0; tries < dustTarget * 4 && dustPlaced < dustTarget; tries++) {
+      const a = rng() * Math.PI * 2;
+      const d = densityAt(a);
+      if (rng() > 0.22 + 0.78 * d) continue;
+      const bandHalf = R * (0.58 + 0.62 * d);
+      const rr = orbitRadius + radialDrift(a) + gaussianOffset() * bandHalf;
+      const dx = starX + Math.cos(a) * rr;
+      const dy = starY + Math.sin(a) * rr;
+      const dr = 0.65 + rng() * 1.15;
+      ctx.fillStyle = rng() > 0.5
+        ? `rgba(214, 188, 148, ${(0.22 + 0.28 * d).toFixed(2)})`
+        : `rgba(158, 172, 188, ${(0.18 + 0.24 * d).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+      dustPlaced++;
+    }
+
+    // 3. Main orbital asteroid scatter with organic density variation & feathered radial edges
+    const rockTarget = Math.max(130, Math.round(scaleUnits * 22));
+    let rocksPlaced = 0;
+    for (let tries = 0; tries < rockTarget * 5 && rocksPlaced < rockTarget; tries++) {
+      const a = rng() * Math.PI * 2;
+      const d = densityAt(a);
+      if (rng() > 0.14 + 0.86 * d) continue;
+      const bandHalf = R * (0.50 + 0.54 * d);
+      const radialNorm = gaussianOffset();
+      const rr = orbitRadius + radialDrift(a) + radialNorm * bandHalf;
+      const ax = starX + Math.cos(a) * rr;
+      const ay = starY + Math.sin(a) * rr;
+      const coreFactor = Math.max(0, 1 - Math.abs(radialNorm));
+      const sizeRoll = rng();
+      let sizeScale;
+      if (sizeRoll > 0.90 - 0.08 * d * coreFactor) {
+        sizeScale = 0.30 + rng() * 0.15; // Occasional large boulder in dense core
+      } else if (sizeRoll > 0.52) {
+        sizeScale = 0.19 + rng() * 0.12; // Medium asteroid
+      } else {
+        sizeScale = 0.11 + rng() * 0.10; // Small fragment
+      }
+      const drawR = Math.max(2.0, R * sizeScale);
+      const variant = 1 + Math.floor(rng() * ASTEROID_VARIANT_COUNT);
+      const rot = rng() * Math.PI * 2;
+      const alpha = 0.68 + 0.32 * (0.4 + 0.6 * coreFactor);
+      drawRock(ax, ay, drawR, rot, variant, alpha);
+      rocksPlaced++;
+    }
+
+    // 4. Localized dense rocky clusters (mini-swarms) along richer sections of the orbit
+    const clusterCount = 6 + Math.floor(rng() * 5);
+    let clustersPlaced = 0;
+    for (let tries = 0; tries < clusterCount * 6 && clustersPlaced < clusterCount; tries++) {
+      const ca = rng() * Math.PI * 2;
+      const d = densityAt(ca);
+      if (d < 0.52 && rng() > 0.25) continue;
+      const cr = orbitRadius + radialDrift(ca) + gaussianOffset() * R * 0.45;
+      const ccx = starX + Math.cos(ca) * cr;
+      const ccy = starY + Math.sin(ca) * cr;
+
+      // Anchor boulder
+      const anchorR = Math.max(3.2, R * (0.28 + rng() * 0.16));
+      drawRock(ccx, ccy, anchorR, rng() * Math.PI * 2, 1 + Math.floor(rng() * ASTEROID_VARIANT_COUNT), 0.96);
+
+      // Companion fragments huddled loosely around the anchor
+      const subCount = 3 + Math.floor(rng() * 4);
+      for (let s = 0; s < subCount; s++) {
+        const sa = rng() * Math.PI * 2;
+        const sd = R * (0.18 + rng() * 0.48);
+        const sx = ccx + Math.cos(sa) * sd;
+        const sy = ccy + Math.sin(sa) * sd;
+        const sr = Math.max(1.8, R * (0.10 + rng() * 0.13));
+        drawRock(sx, sy, sr, rng() * Math.PI * 2, 1 + Math.floor(rng() * ASTEROID_VARIANT_COUNT), 0.78 + rng() * 0.2);
+      }
+      clustersPlaced++;
+    }
+
     ctx.restore();
   }
 
@@ -1077,40 +1514,187 @@
     ctx.closePath();
   }
 
-  function getPlanetPalette(b, idx) {
+  const PLANET_VARIANT_COUNTS = {
+    terran: 5,
+    ocean: 5,
+    gas_giant: 10,
+    desert: 5,
+    volcanic: 5,
+    ice: 5,
+    rocky: 5
+  };
+  const GAS_GIANT_HALOS = [
+    { halo: "rgba(255, 178, 72, 0.34)",  ringColor: "rgba(255, 224, 150, 0.78)" }, // 1: Jupiter amber
+    { halo: "rgba(245, 220, 160, 0.34)", ringColor: "rgba(250, 232, 184, 0.82)" }, // 2: Saturn champagne
+    { halo: "rgba(72, 178, 255, 0.38)",  ringColor: "rgba(160, 224, 255, 0.72)" }, // 3: Neptune cobalt
+    { halo: "rgba(116, 232, 236, 0.36)", ringColor: "rgba(192, 246, 248, 0.72)" }, // 4: Uranus aqua
+    { halo: "rgba(255, 108, 64, 0.38)",  ringColor: "rgba(255, 188, 138, 0.76)" }, // 5: Crimson hot jupiter
+    { halo: "rgba(182, 118, 248, 0.38)", ringColor: "rgba(226, 198, 255, 0.76)" }, // 6: Amethyst violet
+    { halo: "rgba(68, 222, 176, 0.36)",  ringColor: "rgba(176, 246, 222, 0.74)" }, // 7: Emerald teal
+    { halo: "rgba(218, 148, 86, 0.34)",  ringColor: "rgba(232, 188, 142, 0.74)" }, // 8: Obsidian bronze
+    { halo: "rgba(248, 154, 148, 0.36)", ringColor: "rgba(255, 212, 202, 0.76)" }, // 9: Rose coral
+    { halo: "rgba(148, 194, 242, 0.36)", ringColor: "rgba(212, 232, 252, 0.74)" }  // 10: Storm slate
+  ];
+  const PLANET_SPRITE_KEYS = [
+    "moon", "star", "star_blue", "star_white", "star_orange", "star_red"
+  ];
+  const STAR_TYPES = {
+    blue:   { spriteKey: "star_blue",   spectral: "Class B · Blue Giant",   color: "#6ec6ff", mid: "#2d8cff", scale: 1.12 },
+    white:  { spriteKey: "star_white",  spectral: "Class A · White Star",   color: "#eef8ff", mid: "#b8dcff", scale: 1.04 },
+    yellow: { spriteKey: "star",        spectral: "Class G · Yellow Star",  color: "#fff29e", mid: "#ffaa22", scale: 1.00 },
+    orange: { spriteKey: "star_orange", spectral: "Class K · Orange Dwarf", color: "#ffc278", mid: "#e86f1c", scale: 0.94 },
+    red:    { spriteKey: "star_red",    spectral: "Class M · Red Dwarf",    color: "#ff8c6b", mid: "#d6331c", scale: 0.88 }
+  };
+  const planetSpriteCache = {};
+
+  function getStarMeta(sys) {
+    if (!sys) return STAR_TYPES.yellow;
+    const raw = String(sys.starType || sys.spectralClass || "").trim().toLowerCase();
+    if (raw) {
+      if (raw.includes("blue") || raw === "o" || raw === "b") return STAR_TYPES.blue;
+      if (raw.includes("white") || raw === "a" || raw === "f") return STAR_TYPES.white;
+      if (raw.includes("yellow") || raw === "g") return STAR_TYPES.yellow;
+      if (raw.includes("orange") || raw === "k") return STAR_TYPES.orange;
+      if (raw.includes("red") || raw === "m") return STAR_TYPES.red;
+    }
+    if (String(sys.name || "").trim().toLowerCase() === "sol") {
+      return STAR_TYPES.yellow;
+    }
+    const rng = mulberry32((Number(sys.id) || 1) * 2654435761);
+    const roll = rng();
+    // Homeworlds and habitable systems lean toward stable G/K/F stars; others span all 5 temperatures
+    if (sys.isHomeworld) {
+      if (roll < 0.45) return STAR_TYPES.yellow;
+      if (roll < 0.72) return STAR_TYPES.orange;
+      if (roll < 0.90) return STAR_TYPES.white;
+      return STAR_TYPES.blue;
+    }
+    if (roll < 0.14) return STAR_TYPES.blue;
+    if (roll < 0.30) return STAR_TYPES.white;
+    if (roll < 0.54) return STAR_TYPES.yellow;
+    if (roll < 0.76) return STAR_TYPES.orange;
+    return STAR_TYPES.red;
+  }
+
+  function getPlanetSprite(key) {
+    if (!key || typeof Image === "undefined") return null;
+    if (!planetSpriteCache[key]) {
+      const img = new Image();
+      img.onload = () => {
+        if (state.campaign) {
+          renderMap();
+          if (state.selectedSystemId) {
+            renderSystemHexMap();
+          }
+        }
+      };
+      img.src = `img/campaign/planets/${key}.png`;
+      planetSpriteCache[key] = img;
+    }
+    const cached = planetSpriteCache[key];
+    return (cached && cached.complete && cached.naturalWidth > 0) ? cached : null;
+  }
+
+  function preloadPlanetSprites() {
+    if (typeof Image === "undefined") return;
+    PLANET_SPRITE_KEYS.forEach(k => getPlanetSprite(k));
+  }
+
+  function pickPlanetVariant(baseType, seed, usedByType, savedSpriteKey) {
+    const count = PLANET_VARIANT_COUNTS[baseType] || 1;
+    let used = null;
+    if (usedByType) {
+      if (!usedByType.has(baseType)) usedByType.set(baseType, new Set());
+      used = usedByType.get(baseType);
+    }
+
+    // Honor spriteKey persisted during campaign map generation if valid for this type
+    if (typeof savedSpriteKey === "string") {
+      const m = savedSpriteKey.match(/^([a-z_]+)_(\d+)$/);
+      if (m && m[1] === baseType) {
+        const savedVar = parseInt(m[2], 10);
+        if (savedVar >= 1 && savedVar <= count) {
+          if (used) used.add(savedVar);
+          return { variant: savedVar, spriteKey: savedSpriteKey };
+        }
+      }
+    }
+
+    const rng = mulberry32(((Number(seed) || 1) * 1664525 + 1013904223) >>> 0);
+    let available = [];
+    for (let v = 1; v <= count; v++) {
+      if (!used || !used.has(v)) available.push(v);
+    }
+    if (available.length === 0) {
+      // Only reuse a variant within the same system when all variants of this type are exhausted
+      if (used) used.clear();
+      for (let v = 1; v <= count; v++) available.push(v);
+    }
+    const variant = available[Math.floor(rng() * available.length)];
+    if (used) used.add(variant);
+    return { variant, spriteKey: `${baseType}_${variant}` };
+  }
+
+  function getPlanetPalette(b, idx, seed, usedByType) {
     const t = String((b && b.type) || "").toLowerCase();
+    const s = (seed != null) ? seed : ((idx || 0) + 1) * 131;
+    const savedKey = b && b.spriteKey;
+
+    if (t.includes("ocean") || t.includes("water")) {
+      const v = pickPlanetVariant("ocean", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#7be8ff", mid: "#28b4ff", dark: "#0a4c7d", halo: "rgba(64, 198, 255, 0.42)", label: "#b8f0ff", ring: false };
+    }
     if (b && b.habitable) {
-      return { light: "#6bffb8", mid: "#1de682", dark: "#0a6e48", halo: "rgba(56, 255, 168, 0.45)", label: "#a6ffd4", ring: false };
+      const v = pickPlanetVariant("terran", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#6bffb8", mid: "#1de682", dark: "#0a6e48", halo: "rgba(56, 255, 168, 0.42)", label: "#a6ffd4", ring: false };
     }
-    if (t.includes("gas")) {
-      return { light: "#ffe08a", mid: "#ff9e3b", dark: "#8c4212", halo: "rgba(255, 178, 72, 0.36)", label: "#ffe2a8", ring: true };
+    if (t.includes("gas") || t.includes("giant")) {
+      const v = pickPlanetVariant("gas_giant", s, usedByType, savedKey);
+      const gh = GAS_GIANT_HALOS[(v.variant - 1) % GAS_GIANT_HALOS.length];
+      return { spriteKey: v.spriteKey, light: "#ffe08a", mid: "#ff9e3b", dark: "#8c4212", halo: gh.halo, ringColor: gh.ringColor, label: "#ffe2a8", ring: true };
     }
-    if (t.includes("ice")) {
-      return { light: "#c7fbff", mid: "#4de1ff", dark: "#156f9e", halo: "rgba(88, 226, 255, 0.4)", label: "#b8f4ff", ring: false };
+    if (t.includes("ice") || t.includes("arctic") || t.includes("tundra") || t.includes("frozen")) {
+      const v = pickPlanetVariant("ice", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#c7fbff", mid: "#4de1ff", dark: "#156f9e", halo: "rgba(88, 226, 255, 0.38)", label: "#b8f4ff", ring: false };
     }
-    if (t.includes("volcan") || t.includes("lava")) {
-      return { light: "#ffb17a", mid: "#ff5733", dark: "#871b14", halo: "rgba(255, 96, 56, 0.42)", label: "#ffc2ad", ring: false };
+    if (t.includes("volcan") || t.includes("lava") || t.includes("molten")) {
+      const v = pickPlanetVariant("volcanic", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#ffb17a", mid: "#ff5733", dark: "#871b14", halo: "rgba(255, 96, 56, 0.40)", label: "#ffc2ad", ring: false };
+    }
+    if (t.includes("desert") || t.includes("arid")) {
+      const v = pickPlanetVariant("desert", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#ffd6a0", mid: "#e38c46", dark: "#7a3b18", halo: "rgba(240, 152, 82, 0.34)", label: "#ffdbb5", ring: false };
+    }
+    if (t.includes("rock") || t.includes("barren") || t.includes("toxic")) {
+      const v = pickPlanetVariant("rocky", s, usedByType, savedKey);
+      return { spriteKey: v.spriteKey, light: "#d6dbe0", mid: "#8f98a3", dark: "#3f4650", halo: "rgba(165, 184, 204, 0.28)", label: "#dce6f0", ring: false };
     }
     // High-contrast vibrant fallback biomes cycling by index so planets pop vividly
-    const fallbacks = [
-      { light: "#ffe29a", mid: "#f5a642", dark: "#7d4514", halo: "rgba(245, 166, 66, 0.35)", label: "#ffe4b5", ring: true },
-      { light: "#b8f2ff", mid: "#47c8ff", dark: "#145d8a", halo: "rgba(71, 200, 255, 0.38)", label: "#c4f3ff", ring: false },
-      { light: "#ffc499", mid: "#ff7247", dark: "#852716", halo: "rgba(255, 114, 71, 0.38)", label: "#ffd0bd", ring: false },
-      { light: "#e5d1ff", mid: "#b07cff", dark: "#4c2685", halo: "rgba(176, 124, 255, 0.36)", label: "#eadbff", ring: false },
-      { light: "#fff0b8", mid: "#e0c068", dark: "#6e5620", halo: "rgba(224, 192, 104, 0.32)", label: "#fff2c6", ring: false }
-    ];
-    return fallbacks[(idx || 0) % fallbacks.length];
+    const fallbackTypes = ["gas_giant", "ocean", "desert", "rocky", "ice"];
+    const chosenType = fallbackTypes[(idx || 0) % fallbackTypes.length];
+    const v = pickPlanetVariant(chosenType, s, usedByType, savedKey);
+    if (chosenType === "gas_giant") {
+      const gh = GAS_GIANT_HALOS[(v.variant - 1) % GAS_GIANT_HALOS.length];
+      return { spriteKey: v.spriteKey, light: "#ffe29a", mid: "#f5a642", dark: "#7d4514", halo: gh.halo, ringColor: gh.ringColor, label: "#ffe4b5", ring: true };
+    }
+    const fallbacks = {
+      ocean:  { light: "#b8f2ff", mid: "#47c8ff", dark: "#145d8a", halo: "rgba(71, 200, 255, 0.36)", label: "#c4f3ff", ring: false },
+      desert: { light: "#ffc499", mid: "#ff7247", dark: "#852716", halo: "rgba(255, 114, 71, 0.36)", label: "#ffd0bd", ring: false },
+      rocky:  { light: "#d6dbe0", mid: "#8f98a3", dark: "#3f4650", halo: "rgba(165, 184, 204, 0.28)", label: "#dce6f0", ring: false },
+      ice:    { light: "#c7fbff", mid: "#4de1ff", dark: "#156f9e", halo: "rgba(88, 226, 255, 0.36)", label: "#b8f4ff", ring: false }
+    };
+    return Object.assign({ spriteKey: v.spriteKey }, fallbacks[chosenType]);
   }
 
   function drawBrightPlanet(ctx, x, y, rad, palette) {
     ctx.save();
     // Atmospheric glow halo
-    const halo = ctx.createRadialGradient(x, y, rad * 0.6, x, y, rad * 1.9);
+    const halo = ctx.createRadialGradient(x, y, rad * 0.65, x, y, rad * 1.85);
     halo.addColorStop(0, palette.halo);
     halo.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(x, y, rad * 1.9, 0, Math.PI * 2);
+    ctx.arc(x, y, rad * 1.85, 0, Math.PI * 2);
     ctx.fill();
 
     // Back planetary ring for gas giants
@@ -1118,36 +1702,45 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(-0.32);
-      ctx.strokeStyle = "rgba(255, 224, 150, 0.72)";
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = palette.ringColor || "rgba(255, 224, 150, 0.72)";
+      ctx.lineWidth = Math.max(2.4, rad * 0.14);
       ctx.beginPath();
       ctx.ellipse(0, 0, rad * 1.75, rad * 0.52, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Lit 3D sphere gradient
-    const sphere = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.35, rad * 0.15, x, y, rad);
-    sphere.addColorStop(0, palette.light);
-    sphere.addColorStop(0.55, palette.mid);
-    sphere.addColorStop(1, palette.dark);
-    ctx.fillStyle = sphere;
-    ctx.beginPath();
-    ctx.arc(x, y, rad, 0, Math.PI * 2);
-    ctx.fill();
+    const sprite = getPlanetSprite(palette && palette.spriteKey);
+    if (sprite) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(sprite, x - rad, y - rad, rad * 2, rad * 2);
+      ctx.restore();
+    } else {
+      // Fallback lit 3D sphere gradient while sprite loads
+      const sphere = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.35, rad * 0.15, x, y, rad);
+      sphere.addColorStop(0, palette.light);
+      sphere.addColorStop(0.55, palette.mid);
+      sphere.addColorStop(1, palette.dark);
+      ctx.fillStyle = sphere;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
 
-    // Bright rim contrast stroke
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
 
     // Front planetary ring arc
     if (palette.ring) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(-0.32);
-      ctx.strokeStyle = "rgba(255, 232, 170, 0.85)";
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = palette.ringColor || "rgba(255, 232, 170, 0.85)";
+      ctx.lineWidth = Math.max(2.4, rad * 0.14);
       ctx.beginPath();
       ctx.ellipse(0, 0, rad * 1.75, rad * 0.52, 0, 0, Math.PI);
       ctx.stroke();
@@ -1181,11 +1774,13 @@
     }
 
     // 1. Central Star at 0805
+    const starMeta = getStarMeta(sys);
     pushObj(STAR_COL, STAR_ROW, {
       key: `star:${sys.id}`,
       iconType: "star",
-      name: `${sys.name} Primary Star`,
-      color: "#ffd84d",
+      name: `${sys.name} Primary Star (${starMeta.spectral})`,
+      color: starMeta.color,
+      starMeta,
       systemId: sys.id,
       systemName: sys.name,
       ownerName: sys.ownerRace || "Neutral",
@@ -1207,6 +1802,7 @@
     const bodies = Array.isArray(sys.planetBodies) && sys.planetBodies.length > 0 ? sys.planetBodies : null;
     const beltNames = [];
     const placedPlanets = [];
+    const usedSpritesByType = new Map();
     if (bodies) {
       bodies.slice(0, 10).forEach((b, idx) => {
         const cat = b.category || "planet";
@@ -1216,7 +1812,7 @@
           return;
         }
         const [pc, pr] = claimNextFree(planetSlots.slice(idx).concat(planetSlots), 7, 4);
-        const pal = getPlanetPalette(b, idx);
+        const pal = getPlanetPalette(b, idx, (sys.id || 1) * 997 + (idx + 1) * 131, usedSpritesByType);
         const pObj = {
           key: `body:${sys.id}:${idx}`,
           iconType: "planet",
@@ -1238,7 +1834,7 @@
         const [pc, pr] = claimNextFree(planetSlots, 7, 4);
         const isHab = i < (sys.habitablePlanets || 0);
         const bData = { habitable: isHab, type: isHab ? "Terran" : (i === pCount - 1 ? "Gas Giant" : "Rocky") };
-        const pal = getPlanetPalette(bData, i);
+        const pal = getPlanetPalette(bData, i, (sys.id || 1) * 997 + (i + 1) * 131, usedSpritesByType);
         const pObj = {
           key: `body:${sys.id}:${i}`,
           iconType: "planet",
@@ -1570,7 +2166,7 @@
           } else if (isHovered) {
             ctx.fillStyle = "rgba(106, 212, 255, 0.14)";
           } else if (hasBelt) {
-            ctx.fillStyle = "rgba(168, 126, 62, 0.11)";
+            ctx.fillStyle = "rgba(168, 126, 62, 0.08)";
           } else if (hasNonBelt) {
             ctx.fillStyle = "rgba(18, 52, 74, 0.14)";
           } else {
@@ -1580,14 +2176,9 @@
 
           ctx.strokeStyle = isSelected
             ? "#ffffff"
-            : (isHovered ? "#7ce0ff" : (hasBelt ? "rgba(218, 174, 96, 0.24)" : "rgba(68, 148, 192, 0.18)"));
+            : (isHovered ? "#7ce0ff" : (hasBelt ? "rgba(218, 174, 96, 0.20)" : "rgba(68, 148, 192, 0.18)"));
           ctx.lineWidth = isSelected ? 2.0 : (isHovered ? 1.4 : 0.75);
           ctx.stroke();
-        }
-
-        // Draw scattered rocky asteroids inside every hex of the Asteroid Belt ring (underneath ships/planets)
-        if (hasBelt) {
-          drawHexAsteroids(ctx, cx, cy, geom.R, (sys.id || 1) * 997 + c * 31 + r * 7);
         }
 
         // Hex Number Label (CCRR) — show always when hexes are large, or on hover/select when half-size
@@ -1600,9 +2191,26 @@
       }
     }
 
+    // Layer 2.5: Circular Organic Asteroid Belts (sweeping smoothly through hexes underneath planets/ships)
+    preloadPlanetSprites();
+    const beltRingDists = [];
+    const seenBeltRings = new Set();
+    objMap.forEach(objs => {
+      objs.forEach(obj => {
+        if (obj.iconType === "asteroid_belt" && obj.ringDist && !seenBeltRings.has(obj.ringDist)) {
+          seenBeltRings.add(obj.ringDist);
+          beltRingDists.push(obj.ringDist);
+        }
+      });
+    });
+    beltRingDists.forEach((ringDist, bIdx) => {
+      const orbitRadius = ringDist * 1.616 * geom.R;
+      drawCircularAsteroidBelt(ctx, starPos.cx, starPos.cy, orbitRadius, geom.R, (sys.id || 1) * 997 + ringDist * 131 + bIdx * 17);
+    });
+
     // Layer 3: Star, Bright High-Contrast Planets, and Color-Coded Tactical Icons (kept crisp full size & centered on hex)
-    const iconSize = hexGridEnabled ? 10.5 : Math.max(10.5, Math.min(15, geom.R * 0.42));
-    const planetRad = hexGridEnabled ? 12 : Math.max(12, Math.min(18, geom.R * 0.48));
+    const iconSize = hexGridEnabled ? 10.5 : Math.max(11, Math.min(15, geom.R * 0.42));
+    const planetRad = hexGridEnabled ? 13 : Math.max(15, Math.min(24, geom.R * 0.62));
 
     objMap.forEach((objs, code) => {
       const foreground = objs.filter(o => o.iconType !== "asteroid_belt");
@@ -1614,16 +2222,23 @@
         const oy = cy;
 
         if (obj.iconType === "star") {
-          const starR = Math.max(18, Math.min(34, geom.R * 0.78));
-          const glow = ctx.createRadialGradient(cx, oy, 2, cx, oy, starR);
-          glow.addColorStop(0, "#ffffff");
-          glow.addColorStop(0.28, "#fff29e");
-          glow.addColorStop(0.62, "#ffaa22");
-          glow.addColorStop(1, "rgba(255, 140, 20, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(cx, oy, starR, 0, Math.PI * 2);
-          ctx.fill();
+          const sMeta = obj.starMeta || getStarMeta(sys);
+          const starR = Math.max(20, Math.min(38, geom.R * 0.92)) * sMeta.scale;
+          const starSprite = getPlanetSprite(sMeta.spriteKey);
+          if (starSprite) {
+            const drawR = starR * 1.45;
+            ctx.drawImage(starSprite, cx - drawR, oy - drawR, drawR * 2, drawR * 2);
+          } else {
+            const glow = ctx.createRadialGradient(cx, oy, 2, cx, oy, starR);
+            glow.addColorStop(0, "#ffffff");
+            glow.addColorStop(0.28, sMeta.color);
+            glow.addColorStop(0.62, sMeta.mid);
+            glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(cx, oy, starR, 0, Math.PI * 2);
+            ctx.fill();
+          }
           state.hexObjectHits.push({ obj, x: cx, y: oy, r: starR });
         } else if (obj.iconType === "planet") {
           const pal = obj.palette || getPlanetPalette(obj.data, idx);
@@ -1640,7 +2255,7 @@
           ctx.fillText(pLabel, ox, oy + planetRad + 11);
           ctx.restore();
         } else {
-          drawCampaignIcon(ctx, obj.iconType, ox, oy, iconSize, obj.color, state.selectedIconKey === obj.key);
+          drawCampaignIcon(ctx, obj.iconType, ox, oy, iconSize, obj.color, state.selectedIconKey === obj.key, obj);
           state.hexObjectHits.push({ obj, x: ox, y: oy, r: iconSize + 5 });
           const shortLbl = (ICON_META[obj.iconType] && ICON_META[obj.iconType].short) || "";
           if (foreground.length === 1 && shortLbl) {
@@ -3363,6 +3978,37 @@
         $("#cpZoomReset").text(`${Math.round(state.zoom * 100)}%`);
         renderMap();
       }, { passive: false });
+
+      canvas.addEventListener("mousemove", function (e) {
+        if (state.dragging || !state.campaign) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        let nextKey = null;
+        let bestD = Infinity;
+        for (const h of state.mapIconHits) {
+          if (!h.entity || h.entity.iconType !== "fleet") continue;
+          const hitR = state.hoveredMapFleetKey === h.entity.key ? Math.max(h.r, 24) : h.r;
+          const d = Math.hypot(px - h.x, py - h.y);
+          if (d <= hitR && d < bestD) {
+            bestD = d;
+            nextKey = h.entity.key;
+          }
+        }
+        if (nextKey !== state.hoveredMapFleetKey) {
+          state.hoveredMapFleetKey = nextKey;
+          canvas.style.cursor = nextKey ? "pointer" : "";
+          renderMap();
+        }
+      });
+
+      canvas.addEventListener("mouseleave", function () {
+        if (state.hoveredMapFleetKey) {
+          state.hoveredMapFleetKey = null;
+          canvas.style.cursor = "";
+          renderMap();
+        }
+      });
 
       canvas.addEventListener("mousedown", function (e) {
         state.dragging = true;

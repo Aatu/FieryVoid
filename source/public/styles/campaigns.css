@@ -232,6 +232,18 @@
   border-color: var(--fv-line);
 }
 
+.cmp-item--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cmp-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .cmp-item-btn {
   flex: 0 0 auto;
   padding: 6px 10px;

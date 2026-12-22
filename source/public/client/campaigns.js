@@ -541,6 +541,7 @@
 
     cfg.systems = systems;
     cfg.jumpGates = jumpGates;
+    systems.forEach(s => ensurePlanetBodies(s, rng, cfg));
   }
 
   function autoConnectNearestGates(systems, jumpGates, maxRange, opts) {
@@ -1667,7 +1668,75 @@
     updateMapEditorCanvas();
   }
 
-  function ensurePlanetBodies(sys) {
+  const PLANET_SPRITE_COUNTS = {
+    terran: 5,
+    ocean: 5,
+    gas_giant: 10,
+    desert: 5,
+    volcanic: 5,
+    ice: 5,
+    rocky: 5
+  };
+
+  function resolvePlanetSpriteType(b) {
+    const t = String((b && b.type) || "").toLowerCase();
+    if (t.includes("ocean") || t.includes("water")) return "ocean";
+    if (b && b.habitable) return "terran";
+    if (t.includes("gas") || t.includes("giant")) return "gas_giant";
+    if (t.includes("ice") || t.includes("arctic") || t.includes("tundra") || t.includes("frozen")) return "ice";
+    if (t.includes("volcan") || t.includes("lava") || t.includes("molten")) return "volcanic";
+    if (t.includes("desert") || t.includes("arid")) return "desert";
+    return "rocky";
+  }
+
+  function assignUniquePlanetSprites(bodies, rng) {
+    if (!Array.isArray(bodies)) return;
+    const rand = typeof rng === "function" ? rng : Math.random;
+    const usedByType = new Map();
+
+    // First pass: register any valid existing spriteKeys that still match the planet's type
+    bodies.forEach(b => {
+      if ((b.category || "planet") !== "planet") return;
+      const baseType = resolvePlanetSpriteType(b);
+      const count = PLANET_SPRITE_COUNTS[baseType] || 1;
+      if (typeof b.spriteKey === "string") {
+        const m = b.spriteKey.match(/^([a-z_]+)_(\d+)$/);
+        if (m && m[1] === baseType) {
+          const v = parseInt(m[2], 10);
+          if (v >= 1 && v <= count) {
+            if (!usedByType.has(baseType)) usedByType.set(baseType, new Set());
+            usedByType.get(baseType).add(v);
+            return;
+          }
+        }
+      }
+      b.spriteKey = null;
+    });
+
+    // Second pass: randomly pick an unused sprite for each planet of its type (no duplicates unless exhausted)
+    bodies.forEach(b => {
+      if ((b.category || "planet") !== "planet" || b.spriteKey) return;
+      const baseType = resolvePlanetSpriteType(b);
+      const count = PLANET_SPRITE_COUNTS[baseType] || 1;
+      if (!usedByType.has(baseType)) usedByType.set(baseType, new Set());
+      const used = usedByType.get(baseType);
+
+      let available = [];
+      for (let v = 1; v <= count; v++) {
+        if (!used.has(v)) available.push(v);
+      }
+      if (available.length === 0) {
+        // All variants of this type are already used in this system; allow wrap-around only when required
+        used.clear();
+        for (let v = 1; v <= count; v++) available.push(v);
+      }
+      const chosen = available[Math.floor(rand() * available.length)];
+      used.add(chosen);
+      b.spriteKey = `${baseType}_${chosen}`;
+    });
+  }
+
+  function ensurePlanetBodies(sys, rng, cfgOverride) {
     if (Array.isArray(sys.planetBodies)) {
       // Enforce single Jump Gate per system even on existing drafts
       let seenGate = false;
@@ -1678,6 +1747,7 @@
         }
         return true;
       });
+      assignUniquePlanetSprites(sys.planetBodies, rng);
       return sys.planetBodies;
     }
     const bodies = [];
@@ -1718,7 +1788,7 @@
     }
 
     // Add a SINGLE Jump Gate per connected system (serving all connected routes)
-    const cfg = state.draftMapConfig || state.mapConfig;
+    const cfg = cfgOverride || state.draftMapConfig || state.mapConfig;
     if (cfg && cfg.jumpGates) {
       const linked = cfg.jumpGates.filter(g => g.from === sys.id || g.to === sys.id);
       if (linked.length > 0) {
@@ -1751,6 +1821,7 @@
       }
     }
 
+    assignUniquePlanetSprites(bodies, rng);
     sys.planetBodies = bodies;
     return bodies;
   }
@@ -3612,7 +3683,7 @@
       `);
     } else {
       yourList.forEach(c => {
-        const $item = $('<div class="cmp-item"></div>');
+        const $item = $('<div class="cmp-item cmp-item--stacked"></div>');
         const $btn = $('<button type="button" class="cmp-item-btn"></button>')
           .text(c.status === "ACTIVE" ? "Play" : "Open")
           .on("click", () => {
@@ -3635,7 +3706,8 @@
         const $histBtn = $('<button type="button" class="cmp-item-btn cmp-item-btn--subtle" title="View campaign action history"></button>')
           .text("History")
           .on("click", () => openCampaignHistory(c.id));
-        $item.append($btn, $body, $histBtn);
+        const $actions = $('<div class="cmp-item-actions"></div>').append($btn, $histBtn);
+        $item.append($body, $actions);
         $your.append($item);
       });
     }
@@ -4690,6 +4762,7 @@
         resources: 2,
         moons: 1
       });
+      assignUniquePlanetSprites(bodies);
       syncSystemTotalsFromBodies(sys);
       renderPlanetBodies(sys);
       updateMapEditorCanvas();
