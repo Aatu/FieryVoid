@@ -51,8 +51,21 @@
     return `<span class="cp-stance-badge cp-stance-badge--${m.tone}" title="${escapeHtml(m.label + ": " + m.description)}">${escapeHtml(m.short)}</span>`;
   }
 
+  function canChangeFleetStance() {
+    return !!(state.campaign && state.campaign.phase === "campaign_orders");
+  }
+
   function setFleetStance(fleetId, stance, refreshDetailsEnt) {
     if (!state.campaign || !fleetId) return;
+    if (!canChangeFleetStance()) {
+      const msg = "Fleet stance can only be changed during the Orders phase.";
+      if (!$("#cpFleetManagerModal").is("[hidden]")) {
+        showFmStatus(msg);
+      } else {
+        window.alert(msg);
+      }
+      return;
+    }
     const meta = getFleetStanceMeta(stance);
     $.ajax({
       url: "campaignApi.php",
@@ -2407,7 +2420,7 @@
         });
       }
       if (ent.playerId === state.userId) {
-        if (ent.data && ent.data.id) {
+        if (ent.data && ent.data.id && canChangeFleetStance()) {
           const curStance = getFleetStanceMeta(ent.data.stance).key;
           $menu.append('<div class="cp-ctx-sep"></div>');
           FLEET_STANCE_ORDER.forEach(sKey => {
@@ -2500,22 +2513,27 @@
       $body.append(`<div class="cp-detail-section-title">Fleet Stance</div>`);
       const $stanceBox = $('<div class="cp-stance-box"></div>');
       if (isMineFleet) {
+        const stanceEditable = canChangeFleetStance();
         const $bar = $('<div class="cp-stance-bar" role="group" aria-label="Fleet Stance"></div>');
         FLEET_STANCE_ORDER.forEach(sKey => {
           const sm = FLEET_STANCES[sKey];
           $('<button type="button" class="cp-stance-btn"></button>')
             .toggleClass("is-active", stanceMeta.key === sKey)
             .addClass(`cp-stance-btn--${sm.tone}`)
-            .attr("title", sm.description)
+            .prop("disabled", !stanceEditable)
+            .attr("title", stanceEditable ? sm.description : "Fleet stance can only be changed during the Orders phase.")
             .text(sm.label)
             .on("click", () => {
-              if (stanceMeta.key !== sKey) {
+              if (stanceEditable && stanceMeta.key !== sKey) {
                 setFleetStance(ent.data.id, sKey, ent);
               }
             })
             .appendTo($bar);
         });
         $stanceBox.append($bar);
+        if (!stanceEditable) {
+          $stanceBox.append('<div class="cp-stance-lock-hint">Stance can only be changed during the Orders phase.</div>');
+        }
       } else {
         $stanceBox.append(makeStanceBadgeHtml(stanceMeta.key));
       }
@@ -3252,9 +3270,14 @@
           const slot = getSlotByPlayerId(fl.playerId);
 
           const stanceMeta = getFleetStanceMeta(fl.stance);
-          const $stanceSel = $('<select class="cp-stance-select" title="Change fleet stance"></select>')
+          const stanceEditable = canChangeFleetStance();
+          const $stanceSel = $('<select class="cp-stance-select"></select>')
+            .prop("disabled", !stanceEditable)
+            .attr("title", stanceEditable ? "Change fleet stance" : "Fleet stance can only be changed during the Orders phase.")
             .on("change", function () {
-              setFleetStance(fl.id, $(this).val());
+              if (canChangeFleetStance()) {
+                setFleetStance(fl.id, $(this).val());
+              }
             });
           FLEET_STANCE_ORDER.forEach(sKey => {
             const sm = FLEET_STANCES[sKey];

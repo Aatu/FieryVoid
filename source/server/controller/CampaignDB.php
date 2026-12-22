@@ -2003,6 +2003,16 @@ class CampaignDB
 
     public function setFleetStance(int $campaignId, int $userid, int $fleetId, string $stance): string
     {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Fleet stance can only be changed during the Orders phase.');
+        }
+
         $cleanStance = $this->normalizeFleetStance($stance);
 
         $chk = $this->conn->prepare(

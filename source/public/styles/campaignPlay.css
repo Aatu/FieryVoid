@@ -1585,9 +1585,14 @@ body.cp-body {
   transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 
-.cp-stance-btn:hover {
+.cp-stance-btn:hover:not(:disabled) {
   color: #fff;
   border-color: var(--fv-accent);
+}
+
+.cp-stance-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .cp-stance-btn--combat.is-active {
@@ -1614,6 +1619,12 @@ body.cp-body {
   color: var(--fv-text-dim);
 }
 
+.cp-stance-lock-hint {
+  font-size: 10px;
+  color: var(--fv-text-dim);
+  font-style: italic;
+}
+
 .cp-stance-select {
   padding: 2px 6px;
   font-family: var(--fv-mono);
@@ -1623,4 +1634,9 @@ body.cp-body {
   border: 1px solid var(--fv-line-scs);
   border-radius: 3px;
   cursor: pointer;
+}
+
+.cp-stance-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
