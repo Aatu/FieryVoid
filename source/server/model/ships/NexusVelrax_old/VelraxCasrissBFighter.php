@@ -36,8 +36,8 @@ class VelraxCasrissBFighter extends FighterFlight{
 
         for ($i = 0; $i < $toAdd; $i++){            
             $armour = array(1, 1, 0, 0);
-            $fighter = new Fighter("VelraxCasrissAFighter", $armour, 7, $this->id);
-            $fighter->displayName = "Casriss-A";
+            $fighter = new Fighter("VelraxCasrissBFighter", $armour, 7, $this->id);
+            $fighter->displayName = "Casriss-B";
             $fighter->imagePath = "img/ships/Nexus/velraxCasriss.png";
             $fighter->iconPath = "img/ships/Nexus/velraxCasriss_large.png";
 
