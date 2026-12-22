@@ -202,6 +202,7 @@ $defaultGameName = ucfirst($playerName) . "'s Game";
         <button class="fv-btn fv-btn--fleet" type="button" onclick="gamedata.submitFleetTest()">Fleet Builder</button>
         <button class="fv-btn btn-ladder" type="button" data-show-calc="false">View Ladder</button>
         <button class="fv-btn fv-btn--recent btn-recent-games" type="button">Recent Games</button>
+        <a class="fv-btn fv-btn--campaign" href="campaigns.php">Campaigns</a>
       </div>
     </div>
   </section>

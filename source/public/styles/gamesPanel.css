@@ -569,6 +569,18 @@
   border-color: var(--fv-line-scs);
 }
 
+.fv-btn--campaign {
+  background: rgba(112, 78, 28, 0.55);
+  border-color: #c99a49;
+  color: #f7e9cf;
+}
+
+.fv-btn--campaign:hover {
+  background: rgba(153, 107, 38, 0.65);
+  border-color: #e6bd73;
+  color: #fff;
+}
+
 /* ── Recent Games window ──────────────────────────────────────────────────────
    Same shell as the ladder window, wider (1040px) because the content is a card grid
    rather than a table. Lives here rather than in ladder.css because recentgames.php is

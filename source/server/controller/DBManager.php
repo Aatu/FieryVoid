@@ -6155,5 +6155,38 @@ public function setLastTimeChatChecked($userid, $gameid)
 
         return $this->query($sql . " ORDER BY id");
     }
+
+    /**
+     * Search registered non-CPU players by username prefix/substring for campaign invites.
+     */
+    public function searchHumanPlayers($query, $excludeUserId = 0, $limit = 15)
+    {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)$query));
+        $like = '%' . $escaped . '%';
+        $excludeId = (int)$excludeUserId;
+        $limitInt = max(1, min(50, (int)$limit));
+
+        $stmt = $this->connection->prepare(
+            "SELECT id, username FROM player WHERE is_cpu = 0 AND id != ? AND username LIKE ? ORDER BY username ASC LIMIT ?"
+        );
+        if (!$stmt) {
+            return [];
+        }
+
+        $stmt->bind_param('isi', $excludeId, $like, $limitInt);
+        $stmt->execute();
+        $stmt->bind_result($id, $username);
+
+        $players = [];
+        while ($stmt->fetch()) {
+            $players[] = [
+                'id' => (int)$id,
+                'username' => $username,
+            ];
+        }
+        $stmt->close();
+
+        return $players;
+    }
 }
 

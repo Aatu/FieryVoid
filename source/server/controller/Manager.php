@@ -3206,4 +3206,10 @@ class Manager{
         return self::$dbManager->getLadderHistory($playerid);
     }
 
+    public static function searchHumanPlayers($query, $excludeUserId = 0, $limit = 15)
+    {
+        self::initDBManager();
+        return self::$dbManager->searchHumanPlayers($query, $excludeUserId, $limit);
+    }
+
 }

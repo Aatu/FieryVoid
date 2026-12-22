@@ -40,16 +40,81 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	
 	
 	$gameid = null;
+	$campaignId = isset($_GET["campaignId"]) ? (int)$_GET["campaignId"] : 0;
+	$isCampaignBuilder = ($campaignId > 0);
+	$campaignFaction = '';
+	$campaignName = '';
+	$campaignMaxPoints = 3000;
 	
 	if (isset($_GET["gameid"])){
 		$gameid = $_GET["gameid"];
 	}
 
-	/* ── Private game (CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md §3.2, Stage 8) ───────────────────────
-	   A player who holds no slot in a private game and has not entered its password this session gets
-	   this password form instead of the lobby. Checked BEFORE the lobby's data is built, so none of it
-	   reaches them. Leaving (above) needs no password; slot.php refuses them a slot as well. */
-	$gameAccess = ($gameid !== null) ? Manager::getGameAccess($_SESSION["user"], $gameid) : null;
+	if ($isCampaignBuilder) {
+		require_once dirname(__DIR__) . '/server/controller/CampaignDB.php';
+		global $database_host, $database_user, $database_password;
+		$campDb = new CampaignDB($database_host, $database_user, $database_password, 'FVCampaign');
+		$campData = $campDb->getCampaignDetails($campaignId, (int)$_SESSION["user"]);
+		if (!$campData || empty($campData['mySlot']) || $campData['mySlot']['inviteStatus'] !== 'JOINED') {
+			header('Location: campaigns.php');
+			exit;
+		}
+		$campaignFaction = (string)($campData['mySlot']['faction'] ?? '');
+		$campaignName = (string)($campData['name'] ?? 'Campaign');
+		$campaignMaxPoints = CampaignPhases::INITIAL_FLEET_POINTS;
+		$playerName = ucfirst(Manager::getPlayerName((int)$_SESSION["user"]));
+
+		$gamelobbydata = (object)[
+			'id' => $campaignId,
+			'turn' => 0,
+			'phase' => -2,
+			'activeship' => -1,
+			'name' => $campaignName . ' — Initial Fleet',
+			'status' => 'LOBBY',
+			'gamespace' => '42x30',
+			'background' => '14.PlanetsNear.jpg',
+			'description' => '',
+			'points' => $campaignMaxPoints,
+			'forPlayer' => (int)$_SESSION["user"],
+			'creator' => (int)$_SESSION["user"],
+			'rules' => (object)['fleetTest' => 1, 'campaignId' => $campaignId],
+			'players' => [
+				(object)[
+					'id' => (int)$_SESSION["user"],
+					'name' => $playerName,
+				],
+			],
+			'slots' => [
+				1 => (object)[
+					'slot' => 1,
+					'team' => 1,
+					'name' => $campaignFaction ?: 'Campaign Fleet',
+					'points' => $campaignMaxPoints,
+					'playerid' => (int)$_SESSION["user"],
+					'playername' => $playerName,
+					'lastphase' => -3,
+					'waiting' => false,
+					'selected' => true,
+					'depx' => -19,
+					'depy' => 0,
+					'deptype' => 'box',
+					'depwidth' => 5,
+					'depheight' => 30,
+					'depavailable' => 1,
+				],
+			],
+			'ships' => [],
+			'thisplayer' => (int)$_SESSION["user"],
+		];
+		$gamelobbydataJSON = json_encode($gamelobbydata, JSON_UNESCAPED_UNICODE);
+		$gameAccess = null;
+	} else {
+		/* ── Private game (CREATE_GAME_GAMELOBBY_REDESIGN_PLAN.md §3.2, Stage 8) ───────────────────────
+		   A player who holds no slot in a private game and has not entered its password this session gets
+		   this password form instead of the lobby. Checked BEFORE the lobby's data is built, so none of it
+		   reaches them. Leaving (above) needs no password; slot.php refuses them a slot as well. */
+		$gameAccess = ($gameid !== null) ? Manager::getGameAccess($_SESSION["user"], $gameid) : null;
+	}
 	if ($gameAccess && $gameAccess['status'] === 'LOBBY' && $gameAccess['locked']):
 		$gateGameId = (int)$gameid;
 		$gateError = '';
@@ -105,9 +170,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		exit;
 	endif;
 
-  // Use cached JSON to reduce server load
-  $gamelobbydataJSON = Manager::getGameLobbyDataJSON( $_SESSION["user"], $gameid);
-  $gamelobbydata = json_decode($gamelobbydataJSON);
+  if (!$isCampaignBuilder) {
+    // Use cached JSON to reduce server load
+    $gamelobbydataJSON = Manager::getGameLobbyDataJSON( $_SESSION["user"], $gameid);
+    $gamelobbydata = json_decode($gamelobbydataJSON);
+  }
   
     // STAMPEDE PROTECTION: If server is generating data, tell client to wait 1s
     if (isset($gamelobbydata->status) && $gamelobbydata->status == "GENERATING") {
@@ -154,8 +221,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	// Getting all ships in one go causes memory overload on the server.
 	// Get the factions first. When a faction is opened to buy ships,
 	// go bother the server for the ships of that faction only.
-	
-	$factions = json_encode(Manager::getAllFactions(), JSON_NUMERIC_CHECK);
+	if ($isCampaignBuilder && $campaignFaction !== '') {
+		$factions = json_encode([$campaignFaction], JSON_UNESCAPED_UNICODE);
+	} else {
+		$factions = json_encode(Manager::getAllFactions(), JSON_NUMERIC_CHECK);
+	}
 
 	// Cache-busting versions for per-faction static ship JSON.
 	// The lobby fetches ships on demand from gamelobbyloader.php, which serves
@@ -256,8 +326,77 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
             $('.selectslot').on("click", gamedata.onSelectSlotClicked);
             $('.takeslot').on("click", gamedata.clickTakeslot);
 
-            // Start polling for updates
+            // Start polling for updates (skipped in Campaign Fleet Builder mode — no tac_game row)
+            <?php if (!$isCampaignBuilder): ?>
             ajaxInterface.startPollingGamedata();
+            <?php else: ?>
+            gamedata.selectedSlot = 1;
+            gamedata.builderMaxPoints = <?php echo (int)$campaignMaxPoints; ?>;
+            $('#unlimitedPointsToggle').prop('checked', false).closest('label').hide();
+            $('#maxPointsInput').val(<?php echo (int)$campaignMaxPoints; ?>).prop('readonly', true);
+            $('#lbSwitchFaction').hide();
+            if (typeof gamedata.enableBuy === 'function') gamedata.enableBuy();
+            gamedata.calculateFleet();
+
+            // Auto-load ONLY the player's campaign race in the store
+            var campFaction = <?php echo json_encode($campaignFaction, JSON_UNESCAPED_UNICODE); ?>;
+            if (campFaction && typeof gamedata.selectStoreFaction === 'function') {
+                gamedata.selectStoreFaction(campFaction);
+            }
+
+            $('#btnSaveCampaignFleet').on('click', function () {
+                var slotid = window.gamedata.selectedSlot || 1;
+                var list = [];
+                var totalCost = 0;
+                Object.values(window.gamedata.ships || []).forEach(function (ship) {
+                    if (!ship || ship.slot != slotid) return;
+                    var cost = (typeof window.gamedata.rowPointCost === 'function')
+                        ? window.gamedata.rowPointCost(ship)
+                        : (parseInt(ship.pointCost, 10) || 0);
+                    totalCost += cost;
+                    list.push({
+                        phpclass: ship.phpclass || '',
+                        shipClass: ship.shipClass || ship.phpclass || '',
+                        name: ship.name || ship.shipClass || ship.phpclass || 'Ship',
+                        pointCost: cost,
+                        flightSize: ship.flight ? (ship.flightSize || 1) : null,
+                        enhancements: ship.enhancements || [],
+                        customization: ship.customization || null,
+                        imagePath: ship.imagePath || '',
+                        isd: ship.isd || null
+                    });
+                });
+
+                if (list.length === 0) {
+                    window.confirm.warning('Add at least one ship before saving your campaign fleet.');
+                    return;
+                }
+                if (totalCost > <?php echo (int)$campaignMaxPoints; ?>) {
+                    window.confirm.warning('Fleet exceeds the <?php echo (int)$campaignMaxPoints; ?> pt initial budget (' + totalCost + ' pts).');
+                    return;
+                }
+
+                var $btn = $(this).prop('disabled', true).text('Saving...');
+                $.ajax({
+                    url: 'campaignApi.php',
+                    method: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify({
+                        action: 'save_initial_fleet',
+                        campaignId: <?php echo (int)$campaignId; ?>,
+                        ships: list
+                    })
+                })
+                .done(function () {
+                    window.location.href = 'campaignPlay.php?id=<?php echo (int)$campaignId; ?>';
+                })
+                .fail(function (xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Failed to save campaign fleet.';
+                    window.confirm.warning(msg);
+                    $btn.prop('disabled', false).text('Save to Campaign');
+                });
+            });
+            <?php endif; ?>
 
             // The Faction Picker's tier / Show Custom / search filter (gamedata.filterFactionList).
             // Global under its old name: gamelobby.js calls it after a slot is taken or left.
@@ -493,7 +632,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<div class="lb-top<?php if ($isFleetTest) echo ' lb-top--builder'; ?>">
 			<div class="lb-titlebar">
 				<!-- The game name is player-supplied and stored unescaped, so it must be escaped here. -->
-				<h1 class="lb-title"><?php print($isFleetTest ? 'Fleet Builder' : htmlspecialchars($gamelobbydata->name)); ?></h1>
+				<h1 class="lb-title"><?php print($isCampaignBuilder ? htmlspecialchars($campaignName . ' — Initial Fleet Builder') : ($isFleetTest ? 'Fleet Builder' : htmlspecialchars($gamelobbydata->name))); ?></h1>
 				<div class="lb-title-actions">
 				<?php if (!$isFleetTest): ?>
 					<!-- Folds the Map Preview / Scenario Description / Game Rules section away, so the Store
@@ -503,7 +642,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 					        aria-expanded="true" aria-controls="lbBrief"
 					        title="Show or hide the map, the scenario and the game rules">Map &amp; Scenario</button>
 				<?php endif; ?>
+				<?php if ($isCampaignBuilder): ?>
+					<a class="lb-btn lb-btn--leave" href="campaignPlay.php?id=<?php echo (int)$campaignId; ?>">Back to Campaign</a>
+				<?php else: ?>
 					<button type="button" class="lb-btn lb-btn--leave leave">Leave Game</button>
+				<?php endif; ?>
 				</div>
 			</div>
 
@@ -736,7 +879,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 								</div>
 								<button type="button" class="lb-btn lb-btn--save savebutton">Save Fleet</button>
 								<button type="button" class="lb-btn lb-btn--check checkbutton" aria-haspopup="dialog" aria-controls="fleetcheck">Check Fleet</button>
-								<?php if(!$isFleetTest): ?>
+								<?php if ($isCampaignBuilder): ?>
+								<button type="button" id="btnSaveCampaignFleet" class="lb-btn lb-btn--ready">Save to Campaign</button>
+								<?php elseif (!$isFleetTest): ?>
 								<button type="button" class="lb-btn lb-btn--ready readybutton">Ready</button>
 								<?php endif; ?>
 							</div>

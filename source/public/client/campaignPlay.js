@@ -1,0 +1,3268 @@
+(function ($) {
+  "use strict";
+
+  const DEFAULT_COLORS = [
+    "#4da6ff", "#ff5c5c", "#4cff8f", "#ffd84d", "#c57bff", "#ff9442",
+    "#3ce8e0", "#ff6eb4", "#a8e84c", "#7c8cff", "#f5a67e", "#d8e2ee"
+  ];
+
+  const ICON_META = {
+    fleet: { label: "Fleet", short: "Fleet" },
+    jump_gate: { label: "Jump Gate", short: "Jump Gate" },
+    star_base: { label: "Star Base", short: "Star Base" },
+    shipyard: { label: "Ship Yard", short: "Ship Yard" },
+    mining_facility: { label: "Mining Facility", short: "Mining Facility" },
+    freighter: { label: "Freighter", short: "Freighter" },
+    mine_field: { label: "Mine Field", short: "Mine Field" }
+  };
+
+  const state = {
+    campaignId: 0,
+    userId: 0,
+    username: "",
+    campaign: null,
+    selectedSystemId: null,
+    selectedIconKey: null,
+    selectedHex: null,
+    hoveredHex: null,
+    rightTab: "outliner",
+    phaseActionClosed: false,
+    lastPhaseKey: null,
+    expandedOutlinerFleets: new Set(),
+    mapIconHits: [],
+    hexCells: [],
+    hexObjectsByKey: new Map(),
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    dragging: false,
+    dragMoved: false,
+    dragStartMouse: null,
+    dragStartPan: null,
+    factionShips: [],
+    factionShipsLoadedFor: null
+  };
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getSlotByPlayerId(playerId) {
+    if (!state.campaign || !playerId) return null;
+    return (state.campaign.slots || []).find(s => s.playerId === playerId) || null;
+  }
+
+  function getSlotByFaction(faction) {
+    if (!state.campaign || !faction) return null;
+    return (state.campaign.slots || []).find(s => s.faction === faction) || null;
+  }
+
+  function getPlayerColor(playerId, fallbackColor) {
+    const sl = getSlotByPlayerId(playerId);
+    if (sl && sl.color) return sl.color;
+    if (sl && sl.slotNumber) return DEFAULT_COLORS[(sl.slotNumber - 1) % DEFAULT_COLORS.length];
+    return fallbackColor || "#6ad4ff";
+  }
+
+  function getRaceColor(faction) {
+    const sl = getSlotByFaction(faction);
+    if (sl && sl.color) return sl.color;
+    if (sl && sl.slotNumber) return DEFAULT_COLORS[(sl.slotNumber - 1) % DEFAULT_COLORS.length];
+    return "#8ca5c0";
+  }
+
+  function normalizeBuildingIconType(bType) {
+    const t = String(bType || "").toLowerCase();
+    if (t === "shipyard" || t === "ship_yard") return "shipyard";
+    if (t === "star_base" || t === "starbase") return "star_base";
+    if (t === "mining_facility" || t === "mining") return "mining_facility";
+    if (t === "mine_field" || t === "minefield") return "mine_field";
+    return "star_base";
+  }
+
+  function classifyFleetIconType(fleet) {
+    const ships = (fleet && fleet.ships) || [];
+    if (ships.length > 0 && ships.every(s => /freighter|cargo|transport|hauler/i.test(`${s.shipClass || ""} ${s.name || ""} ${(s.state && s.state.category) || ""}`))) {
+      return "freighter";
+    }
+    if (/freighter|convoy|cargo/i.test(fleet.name || "")) return "freighter";
+    return "fleet";
+  }
+
+  function getCanvasDpr() {
+    return Math.min(3, Math.max(window.devicePixelRatio || 1, 2));
+  }
+
+  // ── High-Resolution Color-Coded Vector Icons (Canvas + SVG) ────────────────
+  function drawCampaignIcon(ctx, type, x, y, r, color, isSelected) {
+    const col = color || "#6ad4ff";
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (isSelected) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // Crisp dark circular backing badge with subtle colored rim glow
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = Math.max(1.4, r * 0.16);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    if (type === "fleet") {
+      // Swept dual-wing warship delta with central armored spine & twin engine glow
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.96);
+      ctx.lineTo(r * 0.34, -r * 0.15);
+      ctx.lineTo(r * 0.88, r * 0.56);
+      ctx.lineTo(r * 0.48, r * 0.72);
+      ctx.lineTo(r * 0.22, r * 0.38);
+      ctx.lineTo(0, r * 0.52);
+      ctx.lineTo(-r * 0.22, r * 0.38);
+      ctx.lineTo(-r * 0.48, r * 0.72);
+      ctx.lineTo(-r * 0.88, r * 0.56);
+      ctx.lineTo(-r * 0.34, -r * 0.15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Bright forward bridge highlight
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.68);
+      ctx.lineTo(r * 0.14, -r * 0.12);
+      ctx.lineTo(0, r * 0.08);
+      ctx.lineTo(-r * 0.14, -r * 0.12);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.fill();
+    } else if (type === "jump_gate") {
+      // Double concentric glowing portal ring + 4 beveled struts + bright vortex core
+      const vortex = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 0.72);
+      vortex.addColorStop(0, "#ffffff");
+      vortex.addColorStop(0.4, "#8be8ff");
+      vortex.addColorStop(1, "rgba(0, 140, 200, 0)");
+      ctx.fillStyle = vortex;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(1.7, r * 0.18);
+      ctx.strokeStyle = col;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
+      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = "#d9f7ff";
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.56, Math.sin(a) * r * 0.56);
+        ctx.lineTo(Math.cos(a) * r * 1.06, Math.sin(a) * r * 1.06);
+        ctx.lineWidth = Math.max(1.8, r * 0.2);
+        ctx.strokeStyle = col;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98, r * 0.12, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
+    } else if (type === "star_base") {
+      // Armored hexagonal citadel with 6 radial spokes, inner ring & glowing core
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const px = Math.cos(a) * r * 0.92;
+        const py = Math.sin(a) * r * 0.92;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = "rgba(8, 26, 40, 0.94)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.8, r * 0.2);
+      ctx.strokeStyle = col;
+      ctx.stroke();
+
+      // Radial armored spokes
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42);
+        ctx.lineTo(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    } else if (type === "shipyard") {
+      // Heavy industrial drydock U-gantry with truss clamps + cruiser keel under construction
+      ctx.lineWidth = Math.max(2.0, r * 0.22);
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.78, -r * 0.72);
+      ctx.lineTo(-r * 0.78, r * 0.72);
+      ctx.lineTo(r * 0.78, r * 0.72);
+      ctx.lineTo(r * 0.78, -r * 0.72);
+      ctx.stroke();
+
+      // Inward gantry docking clamps
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.78, -r * 0.35);
+      ctx.lineTo(-r * 0.44, -r * 0.35);
+      ctx.moveTo(r * 0.78, -r * 0.35);
+      ctx.lineTo(r * 0.44, -r * 0.35);
+      ctx.moveTo(-r * 0.78, r * 0.22);
+      ctx.lineTo(-r * 0.44, r * 0.22);
+      ctx.moveTo(r * 0.78, r * 0.22);
+      ctx.lineTo(r * 0.44, r * 0.22);
+      ctx.stroke();
+
+      // Ship hull under construction inside drydock
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.74);
+      ctx.lineTo(r * 0.34, r * 0.34);
+      ctx.lineTo(0, r * 0.18);
+      ctx.lineTo(-r * 0.34, r * 0.34);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    } else if (type === "mining_facility") {
+      // Armored ore-processing deck with twin lattice derricks & glowing furnace core
+      ctx.fillStyle = col;
+      ctx.fillRect(-r * 0.78, r * 0.08, r * 1.56, r * 0.64);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(-r * 0.78, r * 0.08, r * 1.56, r * 0.64);
+
+      // Twin extractor derricks
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.5, r * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.56, r * 0.08);
+      ctx.lineTo(-r * 0.34, -r * 0.84);
+      ctx.lineTo(-r * 0.12, r * 0.08);
+      ctx.moveTo(r * 0.12, r * 0.08);
+      ctx.lineTo(r * 0.34, -r * 0.84);
+      ctx.lineTo(r * 0.56, r * 0.08);
+      ctx.stroke();
+
+      // Bright core windows
+      ctx.fillStyle = "#fff3b0";
+      ctx.fillRect(-r * 0.42, r * 0.28, r * 0.26, r * 0.22);
+      ctx.fillRect(r * 0.16, r * 0.28, r * 0.26, r * 0.22);
+    } else if (type === "freighter") {
+      // Heavy cargo hauler with forward bridge, central spine, and 4 segmented cargo pods
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.9);
+      ctx.lineTo(r * 0.36, -r * 0.45);
+      ctx.lineTo(-r * 0.36, -r * 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4 cargo pods (2 port, 2 starboard)
+      const pods = [
+        [-r * 0.72, -r * 0.36, r * 0.52, r * 0.44],
+        [r * 0.20, -r * 0.36, r * 0.52, r * 0.44],
+        [-r * 0.72, r * 0.18, r * 0.52, r * 0.46],
+        [r * 0.20, r * 0.18, r * 0.52, r * 0.46]
+      ];
+      pods.forEach(([px, py, pw, ph]) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(px, py, pw, ph);
+      });
+
+      // Central spine
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.45);
+      ctx.lineTo(0, r * 0.76);
+      ctx.stroke();
+    } else if (type === "mine_field") {
+      // Cluster of 3 crisp spiked mines with armed white-hot core pips
+      const pts = [
+        { ox: -r * 0.44, oy: -r * 0.32, mr: r * 0.26 },
+        { ox: r * 0.44, oy: -r * 0.16, mr: r * 0.26 },
+        { ox: 0, oy: r * 0.44, mr: r * 0.28 }
+      ];
+      pts.forEach(p => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 8; k++) {
+          const a = (Math.PI / 4) * k;
+          ctx.beginPath();
+          ctx.moveTo(p.ox + Math.cos(a) * p.mr * 0.7, p.oy + Math.sin(a) * p.mr * 0.7);
+          ctx.lineTo(p.ox + Math.cos(a) * (p.mr + r * 0.24), p.oy + Math.sin(a) * (p.mr + r * 0.24));
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(p.ox, p.oy, p.mr, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.ox, p.oy, p.mr * 0.42, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function getIconSvg(type, color, size) {
+    const s = size || 20;
+    const c = escapeHtml(color || "#6ad4ff");
+    let inner = "";
+    if (type === "fleet") {
+      inner = `<polygon points="12,2 15.5,10 21,17.5 16.5,19.5 14,16 12,17.5 10,16 7.5,19.5 3,17.5 8.5,10" fill="${c}" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round"/><polygon points="12,5.5 13.5,10.5 12,12.5 10.5,10.5" fill="rgba(255,255,255,0.8)"/>`;
+    } else if (type === "jump_gate") {
+      inner = `<circle cx="12" cy="12" r="7.5" fill="none" stroke="${c}" stroke-width="2.1"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="#d9f7ff" stroke-width="1"/><line x1="12" y1="1.5" x2="12" y2="6.5" stroke="${c}" stroke-width="2.2"/><line x1="12" y1="17.5" x2="12" y2="22.5" stroke="${c}" stroke-width="2.2"/><line x1="1.5" y1="12" x2="6.5" y2="12" stroke="${c}" stroke-width="2.2"/><line x1="17.5" y1="12" x2="22.5" y2="12" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="#ffffff"/>`;
+    } else if (type === "star_base") {
+      inner = `<polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2" fill="rgba(8,26,40,0.92)" stroke="${c}" stroke-width="2"/><path d="M12,2.5 L12,21.5 M3.5,7.2 L20.5,16.8 M20.5,7.2 L3.5,16.8" stroke="${c}" stroke-width="1"/><circle cx="12" cy="12" r="4.2" fill="${c}"/><circle cx="12" cy="12" r="1.8" fill="#ffffff"/>`;
+    } else if (type === "shipyard") {
+      inner = `<polyline points="4.5,4.5 4.5,19.5 19.5,19.5 19.5,4.5" fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/><path d="M4.5,8.5 L8,8.5 M16,8.5 L19.5,8.5 M4.5,14.5 L8,14.5 M16,14.5 L19.5,14.5" stroke="${c}" stroke-width="1.3"/><polygon points="12,4.5 15.5,15 12,13.2 8.5,15" fill="${c}" stroke="#ffffff" stroke-width="0.8"/>`;
+    } else if (type === "mining_facility") {
+      inner = `<rect x="4" y="13" width="16" height="6.8" fill="${c}" stroke="#ffffff" stroke-width="0.8"/><polyline points="6.2,13 8.5,3.5 10.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><polyline points="13.2,13 15.5,3.5 17.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><rect x="7.5" y="15" width="3" height="2.4" fill="#fff3b0"/><rect x="13.5" y="15" width="3" height="2.4" fill="#fff3b0"/>`;
+    } else if (type === "freighter") {
+      inner = `<polygon points="12,3 15.8,8 8.2,8" fill="${c}"/><rect x="4.5" y="8.6" width="5.4" height="4.6" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="14.1" y="8.6" width="5.4" height="4.6" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="4.5" y="14.2" width="5.4" height="4.8" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="14.1" y="14.2" width="5.4" height="4.8" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><line x1="12" y1="8" x2="12" y2="20" stroke="#ffffff" stroke-width="1.5"/>`;
+    } else if (type === "mine_field") {
+      inner = `<path d="M7.5,4 L7.5,13 M3,8.5 L12,8.5 M4.5,5.5 L10.5,11.5 M10.5,5.5 L4.5,11.5 M16.5,5.5 L16.5,14.5 M12,10 L21,10 M13.5,7 L19.5,13 M19.5,7 L13.5,13 M12,12 L12,21 M7.5,16.5 L16.5,16.5 M9,13.5 L15,19.5 M15,13.5 L9,19.5" stroke="${c}" stroke-width="1.2"/><circle cx="7.5" cy="8.5" r="2.7" fill="${c}"/><circle cx="16.5" cy="10" r="2.7" fill="${c}"/><circle cx="12" cy="16.5" r="2.9" fill="${c}"/><circle cx="7.5" cy="8.5" r="1.1" fill="#ffffff"/><circle cx="16.5" cy="10" r="1.1" fill="#ffffff"/><circle cx="12" cy="16.5" r="1.2" fill="#ffffff"/>`;
+    } else {
+      inner = `<circle cx="12" cy="12" r="6" fill="${c}"/>`;
+    }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getGeometry(canvas, cfg) {
+    const padX = 70;
+    const padY = 70;
+    const viewW = canvas.clientWidth || window.innerWidth;
+    const viewH = canvas.clientHeight || window.innerHeight;
+    const availW = Math.max(200, viewW - padX * 2);
+    const availH = Math.max(200, viewH - padY * 2);
+    const aspect = cfg.width / cfg.height;
+
+    let baseW = availW;
+    let baseH = baseW / aspect;
+    if (baseH > availH) {
+      baseH = availH;
+      baseW = baseH * aspect;
+    }
+
+    const drawW = baseW * state.zoom;
+    const drawH = baseH * state.zoom;
+    const originX = viewW / 2 - drawW / 2 + state.panX;
+    const originY = viewH / 2 - drawH / 2 + state.panY;
+
+    return {
+      originX,
+      originY,
+      drawW,
+      drawH,
+      scaleX: drawW / cfg.width,
+      scaleY: drawH / cfg.height
+    };
+  }
+
+  function resizeCanvas() {
+    const canvas = document.getElementById("cpMapCanvas");
+    if (!canvas) return;
+    const dpr = getCanvasDpr();
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    renderMap();
+  }
+
+  function renderMap() {
+    const canvas = document.getElementById("cpMapCanvas");
+    if (!canvas || !canvas.getContext || !state.campaign) return;
+
+    const cfg = state.campaign.mapConfig;
+    const ctx = canvas.getContext("2d");
+    const dpr = getCanvasDpr();
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const geom = getGeometry(canvas, cfg);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Deep space background
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+    bg.addColorStop(0, "#081f2e");
+    bg.addColorStop(1, "#02070c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Background stars
+    const rng = mulberry32(cfg.seed || 104729);
+    ctx.fillStyle = "rgba(198, 226, 255, 0.28)";
+    for (let i = 0; i < 140; i++) {
+      ctx.fillRect(rng() * w, rng() * h, 1.3, 1.3);
+    }
+
+    // Sector Grid
+    const stepX = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+    const stepY = cfg.height > 50 ? 10 : (cfg.height > 25 ? 5 : 1);
+    ctx.strokeStyle = "rgba(33, 90, 122, 0.32)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= cfg.width; x += stepX) {
+      const px = Math.round(geom.originX + x * geom.scaleX) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(px, geom.originY);
+      ctx.lineTo(px, geom.originY + geom.drawH);
+      ctx.stroke();
+    }
+    if (cfg.width % stepX !== 0) {
+      const px = Math.round(geom.originX + cfg.width * geom.scaleX) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(px, geom.originY);
+      ctx.lineTo(px, geom.originY + geom.drawH);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= cfg.height; y += stepY) {
+      const py = Math.round(geom.originY + y * geom.scaleY) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(geom.originX, py);
+      ctx.lineTo(geom.originX + geom.drawW, py);
+      ctx.stroke();
+    }
+    if (cfg.height % stepY !== 0) {
+      const py = Math.round(geom.originY + cfg.height * geom.scaleY) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(geom.originX, py);
+      ctx.lineTo(geom.originX + geom.drawW, py);
+      ctx.stroke();
+    }
+
+    // Space Terrain
+    const avgScale = (geom.scaleX + geom.scaleY) * 0.5;
+    for (const tf of cfg.terrainFeatures || []) {
+      const tx = geom.originX + tf.x * geom.scaleX;
+      const ty = geom.originY + tf.y * geom.scaleY;
+      const radPx = Math.max(10, tf.radius * avgScale);
+      ctx.save();
+      const grad = ctx.createRadialGradient(tx, ty, 2, tx, ty, radPx);
+      if (tf.type === "black_hole") {
+        grad.addColorStop(0, "rgba(255, 140, 40, 0.45)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      } else if (tf.type === "pulsar" || tf.type === "ion_storm") {
+        grad.addColorStop(0, "rgba(106, 212, 255, 0.4)");
+        grad.addColorStop(1, "rgba(106, 212, 255, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(186, 104, 200, 0.35)");
+        grad.addColorStop(1, "rgba(186, 104, 200, 0)");
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(tx, ty, radPx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const systems = cfg.systems || [];
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+    state.mapIconHits = [];
+
+    // Jump Gates
+    ctx.strokeStyle = "rgba(106, 212, 255, 0.55)";
+    ctx.lineWidth = 1.5;
+    for (const g of cfg.jumpGates || []) {
+      const a = sysById.get(g.from);
+      const b = sysById.get(g.to);
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(geom.originX + a.x * geom.scaleX, geom.originY + a.y * geom.scaleY);
+      ctx.lineTo(geom.originX + b.x * geom.scaleX, geom.originY + b.y * geom.scaleY);
+      ctx.stroke();
+    }
+
+    // Systems + Color-Coded Orbiting Map Icons
+    for (const s of systems) {
+      const px = geom.originX + s.x * geom.scaleX;
+      const py = geom.originY + s.y * geom.scaleY;
+      const isMine = myFaction && s.ownerRace === myFaction;
+      const ownerColor = s.ownerRace ? getRaceColor(s.ownerRace) : null;
+
+      if (s.resources >= 7) {
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255, 216, 77, 0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      if (ownerColor) {
+        ctx.beginPath();
+        ctx.arc(px, py, s.isHomeworld ? 14 : 10, 0, Math.PI * 2);
+        ctx.strokeStyle = ownerColor;
+        ctx.lineWidth = s.isHomeworld ? 2.4 : 1.7;
+        ctx.stroke();
+      } else if (s.isHomeworld) {
+        ctx.beginPath();
+        ctx.arc(px, py, 12, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ff9b42";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      if (state.selectedSystemId === s.id) {
+        ctx.beginPath();
+        ctx.arc(px, py, 17, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(px, py, s.habitablePlanets > 0 ? 5 : 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = s.habitablePlanets > 0 ? "#67d68c" : "#8ca5c0";
+      ctx.fill();
+
+      ctx.save();
+      ctx.font = "bold 11.5px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(2, 8, 14, 0.92)";
+      ctx.strokeText(s.name, px, py + 23);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(s.name, px, py + 23);
+      ctx.restore();
+
+      // Split entities: Fleet icons stay prominent around the star; all other icons sit in a compact icon bar directly under the system name
+      const entities = buildGalaxyEntitiesForSystem(s);
+      const fleetEnts = entities.filter(e => e.iconType === "fleet");
+      const barEnts = entities.filter(e => e.iconType !== "fleet");
+
+      if (fleetEnts.length > 0) {
+        const fleetR = 8;
+        const orbitR = 21;
+        fleetEnts.forEach((ent, idx) => {
+          const angle = -Math.PI * 0.72 + (idx * 0.62);
+          const ix = px + Math.cos(angle) * orbitR;
+          const iy = py + Math.sin(angle) * orbitR;
+          const isSel = state.selectedIconKey === ent.key;
+          drawCampaignIcon(ctx, ent.iconType, ix, iy, fleetR, ent.color, isSel);
+          state.mapIconHits.push({
+            x: ix,
+            y: iy,
+            r: fleetR + 5,
+            entity: ent
+          });
+        });
+      }
+
+      if (barEnts.length > 0) {
+        const smallR = 5.5;
+        const spacing = 16;
+        const barY = py + 35;
+        const startX = px - ((barEnts.length - 1) * spacing) / 2;
+        barEnts.forEach((ent, idx) => {
+          const ix = startX + idx * spacing;
+          const iy = barY;
+          const isSel = state.selectedIconKey === ent.key;
+          drawCampaignIcon(ctx, ent.iconType, ix, iy, smallR, ent.color, isSel);
+          state.mapIconHits.push({
+            x: ix,
+            y: iy,
+            r: smallR + 4,
+            entity: ent
+          });
+        });
+      }
+    }
+  }
+
+  function buildGalaxyEntitiesForSystem(sys) {
+    if (!state.campaign || !sys) return [];
+    const entities = [];
+    const cfg = state.campaign.mapConfig || {};
+    const sysById = new Map((cfg.systems || []).map(s => [s.id, s]));
+
+    // 1. Buildings (Ship Yard, Star Base, Mining Facility, Mine Field)
+    (state.campaign.buildings || []).forEach(b => {
+      if (b.systemId !== sys.id) return;
+      const iconType = normalizeBuildingIconType(b.buildingType);
+      const col = getPlayerColor(b.playerId);
+      const slot = getSlotByPlayerId(b.playerId);
+      entities.push({
+        key: `building:${b.id}`,
+        iconType,
+        name: b.name || (ICON_META[iconType] ? ICON_META[iconType].label : "Structure"),
+        color: col,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: b.playerId,
+        ownerName: slot ? (slot.username || "Commander") : "Unknown",
+        ownerRace: slot ? (slot.faction || "") : "",
+        hexCol: b.hexCol,
+        hexRow: b.hexRow,
+        data: b
+      });
+    });
+
+    // 2. Fleets & Freighters
+    (state.campaign.fleets || []).forEach(f => {
+      if (f.systemId !== sys.id || !(f.ships && f.ships.length > 0)) return;
+      const iconType = classifyFleetIconType(f);
+      const col = getPlayerColor(f.playerId);
+      const slot = getSlotByPlayerId(f.playerId);
+      entities.push({
+        key: `fleet:${f.id}`,
+        iconType,
+        name: f.name,
+        color: col,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: f.playerId,
+        ownerName: slot ? (slot.username || "Commander") : "Unknown",
+        ownerRace: slot ? (slot.faction || "") : "",
+        hexCol: f.hexCol,
+        hexRow: f.hexRow,
+        data: f
+      });
+    });
+
+    // 3. Single Jump Gate icon per connected system
+    const connected = [];
+    const seenDestIds = new Set();
+    (cfg.jumpGates || []).forEach(g => {
+      if (g.from === sys.id && sysById.has(g.to) && !seenDestIds.has(g.to)) {
+        seenDestIds.add(g.to);
+        connected.push(sysById.get(g.to));
+      } else if (g.to === sys.id && sysById.has(g.from) && !seenDestIds.has(g.from)) {
+        seenDestIds.add(g.from);
+        connected.push(sysById.get(g.from));
+      }
+    });
+    if (connected.length > 0) {
+      const gateColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff";
+      const ownerSlot = sys.ownerRace ? getSlotByFaction(sys.ownerRace) : null;
+      entities.push({
+        key: `gate:${sys.id}`,
+        iconType: "jump_gate",
+        name: `${sys.name} Jump Gate`,
+        color: gateColor,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: ownerSlot ? ownerSlot.playerId : null,
+        ownerName: ownerSlot ? (ownerSlot.username || "Controlled") : "Neutral Network",
+        ownerRace: sys.ownerRace || "Neutral",
+        data: { destinations: connected, allDestinations: connected }
+      });
+    }
+
+    return entities;
+  }
+
+  // ── Large System Hex Map Window (under Outliner) ───────────────────────────
+  const HEX_COLS = 28;
+  const HEX_ROWS = 24;
+  const STAR_COL = 14;
+  const STAR_ROW = 12;
+
+  function formatHexCode(col, row) {
+    return String(col).padStart(2, "0") + String(row).padStart(2, "0");
+  }
+
+  function openSystemHexWindow() {
+    if (!state.selectedSystemId) return;
+    // Collapse Outliner body so the System Hex Window opens cleanly right under the Outliner header
+    $("#cpOutlinerBody").attr("hidden", true);
+    $("#btnToggleOutliner").text("+");
+    $("#cpSystemHexWindow").removeAttr("hidden");
+    requestAnimationFrame(() => renderSystemHexMap());
+  }
+
+  function closeSystemHexWindow() {
+    closeSysPlanetView();
+    $("#cpSystemHexWindow").attr("hidden", true);
+    $("#cpOutlinerBody").removeAttr("hidden");
+    $("#btnToggleOutliner").html("&minus;");
+  }
+
+  // ── Inline Planet View inside System Window ────────────────────────────────
+  function closeSysPlanetView() {
+    $("#cpSysPlanetPanel").attr("hidden", true);
+    requestAnimationFrame(() => renderSystemHexMap());
+  }
+
+  function getPlanetMoonsForView(sys, planetObj) {
+    const b = (planetObj && planetObj.data) || {};
+    if (Array.isArray(b.moonList) && b.moonList.length > 0) {
+      return b.moonList;
+    }
+    let count = parseInt(b.moons, 10) || 0;
+    if (count === 0 && sys && (sys.moons || 0) > 0 && (sys.planets || 0) > 0) {
+      // Distribute system moons deterministically across planets if bodies_json wasn't stored
+      const idx = parseInt(String(planetObj.key || "0").split(":").pop(), 10) || 0;
+      const base = Math.floor(sys.moons / sys.planets);
+      const rem = sys.moons % sys.planets;
+      count = base + (idx < rem ? 1 : 0);
+    }
+    const moons = [];
+    const rng = mulberry32((sys ? sys.id : 1) * 4129 + (planetObj.hexCol || 1) * 97 + (planetObj.hexRow || 1) * 17);
+    const moonTypes = ["Barren", "Ice World", "Rocky", "Mining", "Volcanic"];
+    for (let i = 0; i < Math.min(count, 8); i++) {
+      const ang = (i / Math.max(1, count)) * Math.PI * 2 + rng() * 0.6;
+      const dist = 3.2 + i * 1.15;
+      moons.push({
+        name: `${planetObj.name} ${String.fromCharCode(97 + i)}`,
+        type: moonTypes[Math.floor(rng() * moonTypes.length)],
+        habitable: false,
+        resources: Math.floor(rng() * 3),
+        x: Math.cos(ang) * dist,
+        y: Math.sin(ang) * dist
+      });
+    }
+    return moons;
+  }
+
+  function renderSysPlanetCanvas(sys, planetObj, moons) {
+    const canvas = document.getElementById("cpSysPlanetCanvas");
+    if (!canvas || !canvas.getContext) return;
+    const dpr = getCanvasDpr();
+    const wrap = canvas.parentElement;
+    const viewW = (wrap && wrap.clientWidth > 50) ? wrap.clientWidth : 290;
+    const viewH = (wrap && wrap.clientHeight > 50) ? wrap.clientHeight : 210;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    const cx = viewW / 2;
+    const cy = viewH / 2;
+
+    // Deep space radial backdrop
+    const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(viewW, viewH) * 0.7);
+    bg.addColorStop(0, "#0d2a40");
+    bg.addColorStop(1, "#02070c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Subtle stars
+    const rng = mulberry32((sys.id || 1) * 1337 + (planetObj.hexCol || 1) * 53);
+    ctx.fillStyle = "rgba(210, 236, 255, 0.38)";
+    for (let i = 0; i < 45; i++) {
+      ctx.fillRect(rng() * viewW, rng() * viewH, 1.2, 1.2);
+    }
+
+    const pal = planetObj.palette || getPlanetPalette(planetObj.data, 0);
+    const pRad = pal.ring ? 30 : 34;
+
+    // Moon orbits
+    const maxOrbitPx = Math.min(viewW, viewH) * 0.44;
+    const moonCoords = moons.map((m, idx) => {
+      const r = pRad + 16 + ((maxOrbitPx - pRad - 16) * (idx + 1)) / Math.max(1, moons.length);
+      const ang = Math.atan2(m.y || Math.sin(idx * 2.1), m.x || Math.cos(idx * 2.1));
+      return { m, r, mx: cx + Math.cos(ang) * r, my: cy + Math.sin(ang) * r };
+    });
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(126, 214, 255, 0.32)";
+    ctx.lineWidth = 1;
+    moonCoords.forEach(mc => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, mc.r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Central high-contrast 3D planet
+    drawBrightPlanet(ctx, cx, cy, pRad, pal);
+
+    // Orbiting moons
+    moonCoords.forEach(mc => {
+      ctx.beginPath();
+      ctx.arc(mc.mx, mc.my, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = mc.m.habitable ? "#52ff9f" : (mc.m.type === "Ice World" ? "#8ce0ff" : "#cfdceb");
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.font = "bold 9px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(2, 8, 14, 0.9)";
+      const shortMoon = String(mc.m.name || "").replace(`${planetObj.name} `, "");
+      ctx.strokeText(shortMoon, mc.mx, mc.my + 13);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(shortMoon, mc.mx, mc.my + 13);
+      ctx.restore();
+    });
+  }
+
+  function openSysPlanetView(sys, planetObj) {
+    if (!sys || !planetObj) return;
+    const b = planetObj.data || {};
+    const moons = getPlanetMoonsForView(sys, planetObj);
+    const ownerColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#8ca5c0";
+    const hexCode = formatHexCode(planetObj.hexCol || 1, planetObj.hexRow || 1);
+    const isHab = !!b.habitable;
+    const pType = b.type || (isHab ? "Terran" : "Rocky");
+    const resVal = (typeof b.resources === "number")
+      ? b.resources
+      : Math.max(1, Math.round((sys.resources || 0) / Math.max(1, sys.planets || 1)));
+
+    $("#cpSysPlanetName").text(planetObj.name);
+    const $det = $("#cpSysPlanetDetails").empty();
+
+    $det.append(`
+      <div class="cp-detail-kv-grid">
+        <div class="cp-detail-kv">
+          <span>World Type</span>
+          <strong>${escapeHtml(pType)}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Habitability</span>
+          <strong style="color:${isHab ? "#6bffb8" : "#9cb4c9"};">${isHab ? "Habitable" : "Non-Habitable"}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Resources</span>
+          <strong>${resVal}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Controller</span>
+          <strong><span class="cp-color-dot" style="background:${escapeHtml(ownerColor)};"></span>${escapeHtml(sys.ownerRace || "Neutral")}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Moons</span>
+          <strong>${moons.length}</strong>
+        </div>
+      </div>
+    `);
+
+    if (moons.length > 0) {
+      $det.append(`<div class="cp-detail-section-title">Orbiting Moons (${moons.length})</div>`);
+      const $mList = $('<div class="cp-detail-list"></div>');
+      moons.forEach(m => {
+        $mList.append(`
+          <div class="cp-ship-mini-row">
+            <span><strong>${escapeHtml(m.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(m.type || "Barren")})</small></span>
+            <span class="cp-outliner-meta" style="margin:0;">${m.habitable ? "Hab · " : ""}Res ${m.resources || 0}</span>
+          </div>
+        `);
+      });
+      $det.append($mList);
+    } else {
+      $det.append('<div class="cp-outliner-meta">No natural satellites orbiting this world.</div>');
+    }
+
+    // Show any fleets/facilities sharing this planet's hex
+    const hexObjs = (state.hexObjectsByKey.get(hexCode) || []).filter(o => ICON_META[o.iconType]);
+    if (hexObjs.length > 0) {
+      $det.append(`<div class="cp-detail-section-title">In Local Orbit (${hexObjs.length})</div>`);
+      const $oList = $('<div class="cp-detail-list"></div>');
+      hexObjs.forEach(o => {
+        const $btn = $('<button type="button" class="cp-detail-card"></button>')
+          .on("click", () => openObjectDetails(o));
+        $btn.append(
+          `<div class="cp-detail-card-left">${getIconSvg(o.iconType, o.color, 16)}<div><strong>${escapeHtml(o.name)}</strong><small>${escapeHtml(ICON_META[o.iconType].label)}</small></div></div>`,
+          '<span class="cp-mini-btn">Inspect</span>'
+        );
+        $oList.append($btn);
+      });
+      $det.append($oList);
+    }
+
+    $("#cpSysPlanetPanel").removeAttr("hidden");
+    requestAnimationFrame(() => {
+      renderSysPlanetCanvas(sys, planetObj, moons);
+      renderSystemHexMap();
+    });
+  }
+
+  function getHexGeometry(viewW, viewH) {
+    const padX = 24;
+    const padY = 18;
+    const availW = Math.max(300, viewW - padX * 2);
+    const availH = Math.max(220, viewH - padY * 2);
+    // Flat-top hex: total width = ((COLS - 1) * 1.5 + 2) * R; total height = (ROWS + 0.5) * sqrt(3) * R
+    const maxRx = availW / ((HEX_COLS - 1) * 1.5 + 2);
+    const maxRy = availH / ((HEX_ROWS + 0.5) * Math.sqrt(3));
+    const R = Math.max(8, Math.min(maxRx, maxRy));
+    const dx = 1.5 * R;
+    const dy = Math.sqrt(3) * R;
+    const gridW = (HEX_COLS - 1) * dx + 2 * R;
+    const gridH = (HEX_ROWS - 1) * dy + 1.5 * dy;
+    const startX = (viewW - gridW) / 2 + R;
+    const startY = (viewH - gridH) / 2 + dy * 0.55;
+    return { R, dx, dy, startX, startY };
+  }
+
+  function hexCenter(geom, col, row) {
+    const cx = geom.startX + (col - 1) * geom.dx;
+    const cy = geom.startY + (row - 1) * geom.dy + ((col % 2 === 0) ? geom.dy * 0.5 : 0);
+    return { cx, cy };
+  }
+
+  function hexDistance(c1, r1, c2, r2) {
+    const q1 = c1 - 1;
+    const axR1 = (r1 - 1) - Math.floor(q1 / 2);
+    const s1 = -q1 - axR1;
+    const q2 = c2 - 1;
+    const axR2 = (r2 - 1) - Math.floor(q2 / 2);
+    const s2 = -q2 - axR2;
+    return Math.max(Math.abs(q1 - q2), Math.abs(axR1 - axR2), Math.abs(s1 - s2));
+  }
+
+  function getHexRing(centerCol, centerRow, dist) {
+    const ring = [];
+    for (let c = 1; c <= HEX_COLS; c++) {
+      for (let r = 1; r <= HEX_ROWS; r++) {
+        if (hexDistance(c, r, centerCol, centerRow) === dist) {
+          ring.push([c, r]);
+        }
+      }
+    }
+    return ring;
+  }
+
+  function drawHexAsteroids(ctx, cx, cy, R, seed) {
+    const rng = mulberry32(seed);
+    const count = 7;
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const ang = (i / count) * Math.PI * 2 + rng() * 0.7;
+      const dist = R * (0.22 + rng() * 0.50);
+      const ax = cx + Math.cos(ang) * dist;
+      const ay = cy + Math.sin(ang) * dist;
+      const rad = 1.6 + rng() * 2.5;
+      const sides = 5 + Math.floor(rng() * 3);
+
+      ctx.beginPath();
+      for (let k = 0; k < sides; k++) {
+        const va = (k / sides) * Math.PI * 2 + rng() * 0.4;
+        const vr = rad * (0.68 + rng() * 0.45);
+        const vx = ax + Math.cos(va) * vr;
+        const vy = ay + Math.sin(va) * vr;
+        if (k === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      const shade = rng();
+      ctx.fillStyle = shade > 0.65 ? "#f5d796" : (shade > 0.3 ? "#cfa96b" : "#9c7c4c");
+      ctx.fill();
+      ctx.strokeStyle = "rgba(40, 26, 10, 0.7)";
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHexPolygon(ctx, cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      const hx = cx + r * Math.cos(a);
+      const hy = cy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(hx, hy);
+      else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
+  }
+
+  function getPlanetPalette(b, idx) {
+    const t = String((b && b.type) || "").toLowerCase();
+    if (b && b.habitable) {
+      return { light: "#6bffb8", mid: "#1de682", dark: "#0a6e48", halo: "rgba(56, 255, 168, 0.45)", label: "#a6ffd4", ring: false };
+    }
+    if (t.includes("gas")) {
+      return { light: "#ffe08a", mid: "#ff9e3b", dark: "#8c4212", halo: "rgba(255, 178, 72, 0.36)", label: "#ffe2a8", ring: true };
+    }
+    if (t.includes("ice")) {
+      return { light: "#c7fbff", mid: "#4de1ff", dark: "#156f9e", halo: "rgba(88, 226, 255, 0.4)", label: "#b8f4ff", ring: false };
+    }
+    if (t.includes("volcan") || t.includes("lava")) {
+      return { light: "#ffb17a", mid: "#ff5733", dark: "#871b14", halo: "rgba(255, 96, 56, 0.42)", label: "#ffc2ad", ring: false };
+    }
+    // High-contrast vibrant fallback biomes cycling by index so planets pop vividly
+    const fallbacks = [
+      { light: "#ffe29a", mid: "#f5a642", dark: "#7d4514", halo: "rgba(245, 166, 66, 0.35)", label: "#ffe4b5", ring: true },
+      { light: "#b8f2ff", mid: "#47c8ff", dark: "#145d8a", halo: "rgba(71, 200, 255, 0.38)", label: "#c4f3ff", ring: false },
+      { light: "#ffc499", mid: "#ff7247", dark: "#852716", halo: "rgba(255, 114, 71, 0.38)", label: "#ffd0bd", ring: false },
+      { light: "#e5d1ff", mid: "#b07cff", dark: "#4c2685", halo: "rgba(176, 124, 255, 0.36)", label: "#eadbff", ring: false },
+      { light: "#fff0b8", mid: "#e0c068", dark: "#6e5620", halo: "rgba(224, 192, 104, 0.32)", label: "#fff2c6", ring: false }
+    ];
+    return fallbacks[(idx || 0) % fallbacks.length];
+  }
+
+  function drawBrightPlanet(ctx, x, y, rad, palette) {
+    ctx.save();
+    // Atmospheric glow halo
+    const halo = ctx.createRadialGradient(x, y, rad * 0.6, x, y, rad * 1.9);
+    halo.addColorStop(0, palette.halo);
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, rad * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back planetary ring for gas giants
+    if (palette.ring) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.32);
+      ctx.strokeStyle = "rgba(255, 224, 150, 0.72)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rad * 1.75, rad * 0.52, 0, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Lit 3D sphere gradient
+    const sphere = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.35, rad * 0.15, x, y, rad);
+    sphere.addColorStop(0, palette.light);
+    sphere.addColorStop(0.55, palette.mid);
+    sphere.addColorStop(1, palette.dark);
+    ctx.fillStyle = sphere;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bright rim contrast stroke
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Front planetary ring arc
+    if (palette.ring) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.32);
+      ctx.strokeStyle = "rgba(255, 232, 170, 0.85)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rad * 1.75, rad * 0.52, 0, 0, Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function buildSystemHexLayout(sys) {
+    const objMap = new Map(); // "CCRR" -> array of objects
+    const usedHexes = new Set([formatHexCode(STAR_COL, STAR_ROW)]);
+
+    function pushObj(col, row, obj, markUsed) {
+      const c = Math.max(1, Math.min(HEX_COLS, col));
+      const r = Math.max(1, Math.min(HEX_ROWS, row));
+      const code = formatHexCode(c, r);
+      if (!objMap.has(code)) objMap.set(code, []);
+      obj.hexCol = c;
+      obj.hexRow = r;
+      obj.hexCode = code;
+      objMap.get(code).push(obj);
+      if (markUsed !== false) usedHexes.add(code);
+    }
+
+    function claimNextFree(candidates, fallbackCol, fallbackRow) {
+      for (const [c, r] of candidates) {
+        const code = formatHexCode(c, r);
+        if (!usedHexes.has(code)) return [c, r];
+      }
+      return [fallbackCol, fallbackRow];
+    }
+
+    // 1. Central Star at 0805
+    pushObj(STAR_COL, STAR_ROW, {
+      key: `star:${sys.id}`,
+      iconType: "star",
+      name: `${sys.name} Primary Star`,
+      color: "#ffd84d",
+      systemId: sys.id,
+      systemName: sys.name,
+      ownerName: sys.ownerRace || "Neutral",
+      ownerRace: sys.ownerRace || "Neutral",
+      data: sys
+    });
+
+    // 2. Planets & True Full-Ring Asteroid Belts around 1412 — unique orbits leaving ~4 hexes past the outermost planet
+    const planetSlots = [
+      [16, 11], // Orbit 1 (NE)
+      [11, 14], // Orbit 2 (SW)
+      [18, 14], // Orbit 3 (SE)
+      [9, 10],  // Orbit 4 (NW)
+      [22, 10], // Orbit 5 (ENE - outside belt)
+      [5, 16],  // Orbit 6 (WSW - ~4 hexes from left edge)
+      [23, 16], // Orbit 7 (ESE - ~4 hexes from right edge)
+      [5, 7]    // Orbit 8 (WNW)
+    ];
+    const bodies = Array.isArray(sys.planetBodies) && sys.planetBodies.length > 0 ? sys.planetBodies : null;
+    const beltNames = [];
+    if (bodies) {
+      bodies.slice(0, 10).forEach((b, idx) => {
+        const cat = b.category || "planet";
+        if (cat === "jump_gate" || cat === "station") return;
+        if (cat === "asteroid_belt") {
+          beltNames.push(b.name || `${sys.name} Asteroid Belt`);
+          return;
+        }
+        const [pc, pr] = claimNextFree(planetSlots.slice(idx).concat(planetSlots), 7, 4);
+        const pal = getPlanetPalette(b, idx);
+        pushObj(pc, pr, {
+          key: `body:${sys.id}:${idx}`,
+          iconType: "planet",
+          name: b.name || `${sys.name} ${idx + 1}`,
+          color: pal.mid,
+          palette: pal,
+          systemId: sys.id,
+          systemName: sys.name,
+          ownerName: sys.ownerRace || "Neutral",
+          ownerRace: sys.ownerRace || "Neutral",
+          data: b
+        });
+      });
+    } else {
+      const pCount = Math.min(sys.planets || 0, 7);
+      for (let i = 0; i < pCount; i++) {
+        const [pc, pr] = claimNextFree(planetSlots, 7, 4);
+        const isHab = i < (sys.habitablePlanets || 0);
+        const bData = { habitable: isHab, type: isHab ? "Terran" : (i === pCount - 1 ? "Gas Giant" : "Rocky") };
+        const pal = getPlanetPalette(bData, i);
+        pushObj(pc, pr, {
+          key: `body:${sys.id}:${i}`,
+          iconType: "planet",
+          name: `${sys.name} ${["I", "II", "III", "IV", "V", "VI", "VII"][i] || (i + 1)}`,
+          color: pal.mid,
+          palette: pal,
+          systemId: sys.id,
+          systemName: sys.name,
+          ownerName: sys.ownerRace || "Neutral",
+          ownerRace: sys.ownerRace || "Neutral",
+          data: bData
+        });
+      }
+      if ((sys.asteroidBelts || 0) > 0) {
+        beltNames.push(`${sys.name} Asteroid Belt`);
+      }
+    }
+
+    // Populate every hex in the full ring around the star for each Asteroid Belt
+    beltNames.slice(0, 2).forEach((bName, bIdx) => {
+      const ringDist = bIdx === 0 ? 7 : 5;
+      const ringHexes = getHexRing(STAR_COL, STAR_ROW, ringDist);
+      ringHexes.forEach(([bc, br]) => {
+        pushObj(bc, br, {
+          key: `belt:${sys.id}:${bIdx}:${bc}:${br}`,
+          iconType: "asteroid_belt",
+          name: bName,
+          color: "#f0c97d",
+          ringDist,
+          systemId: sys.id,
+          systemName: sys.name,
+          ownerName: sys.ownerRace || "Neutral",
+          ownerRace: sys.ownerRace || "Neutral",
+          data: { category: "asteroid_belt", ringDist }
+        }, false);
+      });
+    });
+
+    // 3. Single Jump Gate per system on the outer rim (serving all connected routes)
+    const cfg = state.campaign.mapConfig || {};
+    const sysById = new Map((cfg.systems || []).map(s => [s.id, s]));
+    const rimHexes = [];
+    for (let c = 1; c <= HEX_COLS; c++) { rimHexes.push([c, 1]); rimHexes.push([c, HEX_ROWS]); }
+    for (let r = 2; r < HEX_ROWS; r++) { rimHexes.push([1, r]); rimHexes.push([HEX_COLS, r]); }
+
+    const gatePositions = [];
+    const connected = [];
+    const seenDestIds = new Set();
+    (cfg.jumpGates || []).forEach(g => {
+      if (g.from === sys.id && sysById.has(g.to) && !seenDestIds.has(g.to)) {
+        seenDestIds.add(g.to);
+        connected.push(sysById.get(g.to));
+      } else if (g.to === sys.id && sysById.has(g.from) && !seenDestIds.has(g.from)) {
+        seenDestIds.add(g.from);
+        connected.push(sysById.get(g.from));
+      }
+    });
+
+    if (connected.length > 0) {
+      // Orient the single Jump Gate toward the average direction of its connected systems
+      let sumVx = 0;
+      let sumVy = 0;
+      connected.forEach(dest => {
+        const len = Math.hypot(dest.x - sys.x, dest.y - sys.y) || 1;
+        sumVx += (dest.x - sys.x) / len;
+        sumVy += (dest.y - sys.y) / len;
+      });
+      const targetAngle = (Math.hypot(sumVx, sumVy) > 0.05)
+        ? Math.atan2(sumVy, sumVx)
+        : Math.atan2(connected[0].y - sys.y, connected[0].x - sys.x);
+
+      let bestRim = rimHexes[0];
+      let bestDiff = Infinity;
+      for (const [rc, rr] of rimHexes) {
+        if (usedHexes.has(formatHexCode(rc, rr))) continue;
+        const ang = Math.atan2(rr - STAR_ROW, rc - STAR_COL);
+        let diff = Math.abs(ang - targetAngle);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestRim = [rc, rr];
+        }
+      }
+      gatePositions.push(bestRim);
+      const gateColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff";
+      const ownerSlot = sys.ownerRace ? getSlotByFaction(sys.ownerRace) : null;
+      pushObj(bestRim[0], bestRim[1], {
+        key: `gate:${sys.id}`,
+        iconType: "jump_gate",
+        name: `${sys.name} Jump Gate`,
+        color: gateColor,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: ownerSlot ? ownerSlot.playerId : null,
+        ownerName: ownerSlot ? (ownerSlot.username || "Controlled") : "Neutral Network",
+        ownerRace: sys.ownerRace || "Neutral",
+        data: { destinations: connected, allDestinations: connected }
+      });
+    }
+
+    // 4. Buildings (Ship Yard, Star Base, Mining Facility, Mine Field)
+    const defaultBuildingHexes = {
+      shipyard: [[16, 10], [12, 12], [14, 10], [16, 14]],
+      star_base: [[14, 10], [12, 12], [16, 12], [14, 14]],
+      mining_facility: [[7, 15], [21, 14], [6, 12], [22, 12]],
+      mine_field: gatePositions.length > 0
+        ? [[Math.round((gatePositions[0][0] + STAR_COL) / 2), Math.round((gatePositions[0][1] + STAR_ROW) / 2)], [5, 5], [23, 19]]
+        : [[5, 5], [23, 5], [5, 19], [23, 19]]
+    };
+
+    (state.campaign.buildings || []).forEach(b => {
+      if (b.systemId !== sys.id) return;
+      const iconType = normalizeBuildingIconType(b.buildingType);
+      const col = getPlayerColor(b.playerId);
+      const slot = getSlotByPlayerId(b.playerId);
+      let hc = b.hexCol;
+      let hr = b.hexRow;
+      if (!hc || !hr) {
+        [hc, hr] = claimNextFree(defaultBuildingHexes[iconType] || [[9, 4], [7, 4]], 9, 4);
+      }
+      pushObj(hc, hr, {
+        key: `building:${b.id}`,
+        iconType,
+        name: b.name || (ICON_META[iconType] ? ICON_META[iconType].label : "Structure"),
+        color: col,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: b.playerId,
+        ownerName: slot ? (slot.username || "Commander") : "Unknown",
+        ownerRace: slot ? (slot.faction || "") : "",
+        data: b
+      });
+    });
+
+    // 5. Fleets & Freighters (local hex positions)
+    const fleetCandidates = [[14, 14], [14, 10], [16, 14], [12, 14], [18, 10], [10, 12], [16, 8], [12, 16]];
+    (state.campaign.fleets || []).forEach(f => {
+      if (f.systemId !== sys.id || !(f.ships && f.ships.length > 0)) return;
+      const iconType = classifyFleetIconType(f);
+      const col = getPlayerColor(f.playerId);
+      const slot = getSlotByPlayerId(f.playerId);
+      let hc = f.hexCol;
+      let hr = f.hexRow;
+      if (!hc || !hr) {
+        [hc, hr] = claimNextFree(fleetCandidates, 14, 14);
+      }
+      pushObj(hc, hr, {
+        key: `fleet:${f.id}`,
+        iconType,
+        name: f.name,
+        color: col,
+        systemId: sys.id,
+        systemName: sys.name,
+        playerId: f.playerId,
+        ownerName: slot ? (slot.username || "Commander") : "Unknown",
+        ownerRace: slot ? (slot.faction || "") : "",
+        data: f
+      });
+    });
+
+    return objMap;
+  }
+
+  function renderHexLegend() {
+    const $leg = $("#cpHexLegend").empty();
+    const myColor = (state.campaign && state.campaign.mySlot && state.campaign.mySlot.color)
+      ? state.campaign.mySlot.color
+      : getPlayerColor(state.userId, "#4da6ff");
+
+    const types = ["fleet", "jump_gate", "star_base", "shipyard", "mining_facility", "freighter", "mine_field"];
+    types.forEach(t => {
+      const col = t === "jump_gate" ? "#6ad4ff" : myColor;
+      $leg.append(`
+        <div class="cp-hex-legend-item">
+          ${getIconSvg(t, col, 16)}
+          <span>${ICON_META[t].label}</span>
+        </div>
+      `);
+    });
+  }
+
+  function renderSystemHexMap() {
+    if (!state.campaign || !state.selectedSystemId) return;
+    const $win = $("#cpSystemHexWindow");
+    if ($win.is("[hidden]")) return;
+
+    const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === state.selectedSystemId);
+    if (!sys) return;
+
+    const ownerColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#8ca5c0";
+    $("#cpHexSysName").text(sys.name);
+    $("#cpHexSysMeta").text(`Sector (${sys.x}, ${sys.y}) · ${sys.planets} Planets · ${sys.habitablePlanets} Habitable · ${sys.resources} Res · ${sys.moons} Moons`);
+    $("#cpHexOwnerBadge")
+      .html(`<span class="cp-color-dot" style="background:${escapeHtml(ownerColor)};vertical-align:middle;margin-right:4px;"></span>${escapeHtml(sys.ownerRace || "Neutral")}`);
+
+    const canvas = document.getElementById("cpHexCanvas");
+    if (!canvas || !canvas.getContext) return;
+    const dpr = getCanvasDpr();
+    const wrap = canvas.parentElement;
+    const viewW = (wrap && wrap.clientWidth > 100) ? wrap.clientWidth : (canvas.clientWidth || 1180);
+    const viewH = (wrap && wrap.clientHeight > 100) ? wrap.clientHeight : (canvas.clientHeight || 660);
+    const targetW = Math.round(viewW * dpr);
+    const targetH = Math.round(viewH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = viewW;
+    const h = viewH;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Rich deep-space backdrop with subtle starfield
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 16, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+    bg.addColorStop(0, "#0b2438");
+    bg.addColorStop(0.55, "#05131f");
+    bg.addColorStop(1, "#02070c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const rng = mulberry32((sys.id || 1) * 7919);
+    ctx.fillStyle = "rgba(210, 234, 255, 0.35)";
+    for (let i = 0; i < 90; i++) {
+      const sz = rng() > 0.8 ? 1.8 : 1.1;
+      ctx.fillRect(rng() * w, rng() * h, sz, sz);
+    }
+
+    const geom = getHexGeometry(w, h);
+    const objMap = buildSystemHexLayout(sys);
+    state.hexObjectsByKey = objMap;
+    state.hexCells = [];
+
+    const starPos = hexCenter(geom, STAR_COL, STAR_ROW);
+
+    // Layer 1: Unique Luminous Orbital Path for every single planet centered on Primary Star
+    ctx.save();
+    objMap.forEach(objs => {
+      objs.forEach(obj => {
+        if (obj.iconType !== "planet") return;
+        const pos = hexCenter(geom, obj.hexCol, obj.hexRow);
+        const rad = Math.hypot(pos.cx - starPos.cx, pos.cy - starPos.cy);
+        if (rad < 16) return;
+
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = obj.data && obj.data.habitable
+          ? "rgba(86, 255, 178, 0.38)"
+          : "rgba(126, 214, 255, 0.30)";
+        ctx.lineWidth = 1.3;
+        ctx.arc(starPos.cx, starPos.cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    });
+    ctx.restore();
+
+    // Layer 2: Numbered Rectangular 28x24 Hex Grid
+    for (let c = 1; c <= HEX_COLS; c++) {
+      for (let r = 1; r <= HEX_ROWS; r++) {
+        const { cx, cy } = hexCenter(geom, c, r);
+        const code = formatHexCode(c, r);
+        const objs = objMap.get(code) || [];
+        const isHovered = state.hoveredHex && state.hoveredHex.col === c && state.hoveredHex.row === r;
+        const isSelected = state.selectedHex && state.selectedHex.col === c && state.selectedHex.row === r;
+
+        state.hexCells.push({ col: c, row: r, code, cx, cy, r: geom.R });
+
+        const hasBelt = objs.some(o => o.iconType === "asteroid_belt");
+        const hasNonBelt = objs.some(o => o.iconType !== "asteroid_belt");
+
+        drawHexPolygon(ctx, cx, cy, geom.R - 0.6);
+        if (isSelected) {
+          ctx.fillStyle = "rgba(106, 212, 255, 0.24)";
+        } else if (isHovered) {
+          ctx.fillStyle = "rgba(106, 212, 255, 0.14)";
+        } else if (hasBelt) {
+          ctx.fillStyle = "rgba(168, 126, 62, 0.11)";
+        } else if (hasNonBelt) {
+          ctx.fillStyle = "rgba(18, 52, 74, 0.14)";
+        } else {
+          ctx.fillStyle = "rgba(4, 16, 24, 0.05)";
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = isSelected
+          ? "#ffffff"
+          : (isHovered ? "#7ce0ff" : (hasBelt ? "rgba(218, 174, 96, 0.24)" : "rgba(68, 148, 192, 0.18)"));
+        ctx.lineWidth = isSelected ? 2.0 : (isHovered ? 1.4 : 0.75);
+        ctx.stroke();
+
+        // Draw scattered rocky asteroids inside every hex of the Asteroid Belt ring (underneath ships/planets)
+        if (hasBelt) {
+          drawHexAsteroids(ctx, cx, cy, geom.R, (sys.id || 1) * 997 + c * 31 + r * 7);
+        }
+
+        // Hex Number Label (CCRR) — show always when hexes are large, or on hover/select when half-size
+        if (geom.R >= 20 || isSelected || isHovered) {
+          ctx.font = `${geom.R > 32 ? 9.5 : 8}px Consolas, monospace`;
+          ctx.textAlign = "center";
+          ctx.fillStyle = (isSelected || isHovered) ? "rgba(235, 245, 255, 0.92)" : "rgba(132, 144, 156, 0.42)";
+          ctx.fillText(code, cx, cy - geom.R * 0.48);
+        }
+      }
+    }
+
+    // Layer 3: Star, Bright High-Contrast Planets, and Color-Coded Tactical Icons (kept crisp full size & centered on hex)
+    const iconSize = 10.5;
+    const planetRad = 12;
+
+    objMap.forEach((objs, code) => {
+      const foreground = objs.filter(o => o.iconType !== "asteroid_belt");
+      if (foreground.length === 0) return;
+      const { cx, cy } = hexCenter(geom, foreground[0].hexCol, foreground[0].hexRow);
+
+      foreground.forEach((obj, idx) => {
+        const ox = foreground.length === 1 ? cx : cx + (idx === 0 ? -7 : 7);
+        const oy = cy;
+
+        if (obj.iconType === "star") {
+          const starR = Math.max(18, geom.R * 0.78);
+          const glow = ctx.createRadialGradient(cx, oy, 2, cx, oy, starR);
+          glow.addColorStop(0, "#ffffff");
+          glow.addColorStop(0.28, "#fff29e");
+          glow.addColorStop(0.62, "#ffaa22");
+          glow.addColorStop(1, "rgba(255, 140, 20, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, oy, starR, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obj.iconType === "planet") {
+          const pal = obj.palette || getPlanetPalette(obj.data, idx);
+          drawBrightPlanet(ctx, ox, oy, planetRad, pal);
+          const pLabel = obj.name.replace(`${sys.name} `, "");
+          ctx.save();
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(2, 8, 14, 0.92)";
+          ctx.strokeText(pLabel, ox, oy + planetRad + 11);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(pLabel, ox, oy + planetRad + 11);
+          ctx.restore();
+        } else {
+          drawCampaignIcon(ctx, obj.iconType, ox, oy, iconSize, obj.color, state.selectedIconKey === obj.key);
+          const shortLbl = (ICON_META[obj.iconType] && ICON_META[obj.iconType].short) || "";
+          if (foreground.length === 1 && shortLbl) {
+            ctx.save();
+            ctx.font = "bold 10px Consolas, monospace";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(2, 8, 14, 0.92)";
+            ctx.strokeText(shortLbl, ox, oy + iconSize + 10);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(shortLbl, ox, oy + iconSize + 10);
+            ctx.restore();
+          }
+        }
+      });
+
+      if (foreground.length > 2) {
+        ctx.font = "bold 9px Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffe89e";
+        ctx.fillText(`+${foreground.length - 2}`, cx + geom.R * 0.45, cy + geom.R * 0.55);
+      }
+    });
+
+    renderHexLegend();
+  }
+
+  // ── Map Object Context Menu ────────────────────────────────────────────────
+  function closeContextMenu() {
+    $("#cpContextMenu").attr("hidden", true).empty();
+  }
+
+  function openObjectContextMenu(ent, clientX, clientY) {
+    if (!ent) return;
+    const $menu = $("#cpContextMenu").empty();
+    const meta = ICON_META[ent.iconType] || { label: "Object" };
+    const col = ent.color || "#6ad4ff";
+
+    $menu.append(`
+      <div class="cp-ctx-head">
+        ${getIconSvg(ent.iconType, col, 18)}
+        <div class="cp-ctx-head-text">
+          <strong>${escapeHtml(ent.name)}</strong>
+          <small>${escapeHtml(meta.label)} · ${escapeHtml(ent.systemName || "")}</small>
+        </div>
+      </div>
+    `);
+
+    function addItem(label, onClick, isPrimary) {
+      $('<button type="button" class="cp-ctx-item" role="menuitem"></button>')
+        .toggleClass("cp-ctx-item--primary", !!isPrimary)
+        .text(label)
+        .on("click", function (ev) {
+          ev.stopPropagation();
+          closeContextMenu();
+          onClick();
+        })
+        .appendTo($menu);
+    }
+
+    if (ent.iconType === "fleet" || ent.iconType === "freighter") {
+      if (ent.data && ent.data.id) {
+        addItem("Inspect Fleet (SCS)", () => openFleetScsInspector(ent.data.id, ent.name), true);
+      }
+      if (ent.systemId) {
+        addItem("Open System Hex Map", () => {
+          selectSystem(ent.systemId, true);
+          if (ent.hexCol && ent.hexRow) {
+            state.selectedHex = { col: ent.hexCol, row: ent.hexRow };
+            renderSystemHexMap();
+          }
+        });
+      }
+      if (ent.playerId === state.userId) {
+        $menu.append('<div class="cp-ctx-sep"></div>');
+        addItem("Manage in Fleet Manager", () => openFleetManager());
+      }
+    } else if (ent.iconType === "jump_gate") {
+      addItem("View Jump Gate Details", () => openObjectDetails(ent), true);
+      if (ent.systemId) {
+        addItem("Open System Hex Map", () => selectSystem(ent.systemId, true));
+      }
+      const dests = (ent.data && (ent.data.allDestinations || ent.data.destinations)) || [];
+      if (dests.length > 0) {
+        $menu.append('<div class="cp-ctx-sep"></div>');
+        dests.slice(0, 5).forEach(d => {
+          addItem(`Jump to ${d.name}`, () => focusSystemOnMap(d));
+        });
+      }
+    } else {
+      addItem(`View ${meta.label} Details`, () => openObjectDetails(ent), true);
+      if (ent.systemId) {
+        addItem("Open System Hex Map", () => {
+          selectSystem(ent.systemId, true);
+          if (ent.hexCol && ent.hexRow) {
+            state.selectedHex = { col: ent.hexCol, row: ent.hexRow };
+            renderSystemHexMap();
+          }
+        });
+      }
+    }
+
+    $menu.removeAttr("hidden");
+    const menuW = $menu.outerWidth() || 220;
+    const menuH = $menu.outerHeight() || 140;
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, clientX + 6));
+    const top = Math.max(66, Math.min(window.innerHeight - menuH - 8, clientY + 6));
+    $menu.css({ left: `${Math.round(left)}px`, top: `${Math.round(top)}px` });
+  }
+
+  // ── Left-Side Details Window ───────────────────────────────────────────────
+  function closeDetailsPanel() {
+    state.selectedIconKey = null;
+    $("#cpDetailsPanel").attr("hidden", true);
+    renderMap();
+    renderSystemHexMap();
+  }
+
+  function openObjectDetails(ent) {
+    if (!ent) return;
+    state.selectedIconKey = ent.key;
+    const meta = ICON_META[ent.iconType] || { label: ent.iconType || "Object" };
+    const col = ent.color || "#6ad4ff";
+
+    $("#cpDetailsIcon").html(getIconSvg(ent.iconType, col, 20));
+    $("#cpDetailsKicker").text(meta.label);
+    $("#cpDetailsTitle").text(ent.name);
+
+    const $body = $("#cpDetailsBody").empty();
+    const hexStr = (ent.hexCol && ent.hexRow) ? `Hex ${formatHexCode(ent.hexCol, ent.hexRow)}` : "System Orbit";
+
+    $body.append(`
+      <div class="cp-detail-kv-grid">
+        <div class="cp-detail-kv">
+          <span>Owner</span>
+          <strong><span class="cp-color-dot" style="background:${escapeHtml(col)};"></span>${escapeHtml(ent.ownerName || "Neutral")}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Faction</span>
+          <strong>${escapeHtml(ent.ownerRace || "Neutral")}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>System</span>
+          <strong>${escapeHtml(ent.systemName || "Unknown")}</strong>
+        </div>
+        <div class="cp-detail-kv">
+          <span>Local Position</span>
+          <strong>${escapeHtml(hexStr)}</strong>
+        </div>
+      </div>
+    `);
+
+    if (ent.iconType === "fleet" || ent.iconType === "freighter") {
+      const ships = (ent.data && ent.data.ships) || [];
+      const totalPts = ships.reduce((sum, s) => sum + (s.pointCost || 0), 0);
+      $body.append(`<div class="cp-detail-section-title">Assigned Vessels (${ships.length} · ${totalPts} pts)</div>`);
+      const $list = $('<div class="cp-detail-list"></div>');
+      ships.forEach(sh => {
+        $list.append(`
+          <div class="cp-ship-mini-row">
+            <span><strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)})</small></span>
+            <span class="cp-outliner-meta" style="margin:0;">${sh.hullPercent}% · ${escapeHtml(sh.status)}</span>
+          </div>
+        `);
+      });
+      $body.append($list);
+
+      if (ent.data && ent.data.id) {
+        const $inspectScsBtn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;">Inspect Fleet (SCS)</button>')
+          .on("click", () => openFleetScsInspector(ent.data.id, ent.name));
+        $body.append($inspectScsBtn);
+      }
+    } else if (ent.iconType === "jump_gate") {
+      const dests = (ent.data && (ent.data.allDestinations || ent.data.destinations)) || [];
+      $body.append(`<div class="cp-detail-section-title">Connected Jump Gate Destinations (${dests.length})</div>`);
+      const $list = $('<div class="cp-detail-list"></div>');
+      dests.forEach(d => {
+        const $btn = $('<button type="button" class="cp-detail-card"></button>').on("click", () => {
+          focusSystemOnMap(d);
+        });
+        $btn.append(
+          `<div class="cp-detail-card-left">${getIconSvg("jump_gate", "#6ad4ff", 16)}<div><strong>${escapeHtml(d.name)}</strong><small>Sector (${d.x}, ${d.y}) · ${escapeHtml(d.ownerRace || "Neutral")}</small></div></div>`,
+          '<span class="cp-mini-btn">Jump →</span>'
+        );
+        $list.append($btn);
+      });
+      $body.append($list);
+    } else if (ent.data && typeof ent.data.hullPercent !== "undefined") {
+      const b = ent.data;
+      $body.append(`
+        <div class="cp-detail-kv-grid">
+          <div class="cp-detail-kv"><span>Status</span><strong>${escapeHtml(b.status || "ACTIVE")}</strong></div>
+          <div class="cp-detail-kv"><span>Hull Integrity</span><strong>${b.hullPercent}%</strong></div>
+          <div class="cp-detail-kv"><span>Supply</span><strong>${b.inSupply ? "In Supply" : "Out of Supply"}</strong></div>
+          <div class="cp-detail-kv"><span>FV Unit Class</span><strong>${escapeHtml(b.fvPhpclass || "—")}</strong></div>
+        </div>
+      `);
+    }
+
+    if (ent.systemId) {
+      const $openHex = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;">Open System Hex Map</button>')
+        .on("click", () => {
+          selectSystem(ent.systemId, true);
+          if (ent.hexCol && ent.hexRow) {
+            state.selectedHex = { col: ent.hexCol, row: ent.hexRow };
+            renderSystemHexMap();
+          }
+        });
+      $body.append($openHex);
+    }
+
+    $("#cpDetailsPanel").removeAttr("hidden");
+    renderMap();
+    renderSystemHexMap();
+  }
+
+  function openHexDetails(sys, col, row) {
+    const code = formatHexCode(col, row);
+    const objs = state.hexObjectsByKey.get(code) || [];
+
+    // If exactly 1 tactical icon (non-star/planet) is in this hex, open its dedicated detail view
+    const tactical = objs.filter(o => o.iconType !== "star" && o.iconType !== "planet" && o.iconType !== "asteroid_belt");
+    if (objs.length === 1 && tactical.length === 1) {
+      openObjectDetails(tactical[0]);
+      return;
+    }
+
+    state.selectedIconKey = null;
+    const ownerColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff";
+    $("#cpDetailsIcon").html(`<span style="font-family:var(--fv-mono);font-size:10px;font-weight:700;color:#6ad4ff;">${code}</span>`);
+    $("#cpDetailsKicker").text(`${sys.name} · System Hex`);
+    $("#cpDetailsTitle").text(`Hex ${code}`);
+
+    const $body = $("#cpDetailsBody").empty();
+    $body.append(`
+      <div class="cp-detail-kv-grid">
+        <div class="cp-detail-kv"><span>Hex Coordinate</span><strong>${code} (Col ${col}, Row ${row})</strong></div>
+        <div class="cp-detail-kv"><span>Objects Here</span><strong>${objs.length}</strong></div>
+      </div>
+    `);
+
+    if (objs.length === 0) {
+      $body.append('<div class="cp-empty">Open space hex. No fleets, stations, or bodies currently positioned here.</div>');
+    } else {
+      $body.append('<div class="cp-detail-section-title">Contents in Hex ' + code + '</div>');
+      const $list = $('<div class="cp-detail-list"></div>');
+      objs.forEach(o => {
+        const label = (ICON_META[o.iconType] && ICON_META[o.iconType].label) || (o.iconType === "star" ? "Star" : (o.iconType === "planet" ? "Planet" : "Asteroid Belt"));
+        const $card = $('<button type="button" class="cp-detail-card"></button>').on("click", () => {
+          if (ICON_META[o.iconType]) {
+            openObjectDetails(o);
+          }
+        });
+        $card.append(
+          `<div class="cp-detail-card-left">${getIconSvg(o.iconType, o.color || ownerColor, 18)}<div><strong>${escapeHtml(o.name)}</strong><small>${escapeHtml(label)} · ${escapeHtml(o.ownerName || "Neutral")}</small></div></div>`,
+          ICON_META[o.iconType] ? '<span class="cp-mini-btn">Inspect</span>' : ''
+        );
+        $list.append($card);
+      });
+      $body.append($list);
+    }
+
+    $("#cpDetailsPanel").removeAttr("hidden");
+  }
+
+  function focusSystemOnMap(sys) {
+    if (!sys || !state.campaign) return;
+    const canvas = document.getElementById("cpMapCanvas");
+    const cfg = state.campaign.mapConfig;
+    state.zoom = Math.max(state.zoom, 1.5);
+    $("#cpZoomReset").text(`${Math.round(state.zoom * 100)}%`);
+
+    state.panX = 0;
+    state.panY = 0;
+    const geom = getGeometry(canvas, cfg);
+    const sx = geom.originX + sys.x * geom.scaleX;
+    const sy = geom.originY + sys.y * geom.scaleY;
+    const viewW = canvas.clientWidth || window.innerWidth;
+    const viewH = canvas.clientHeight || window.innerHeight;
+    state.panX = viewW / 2 - sx;
+    state.panY = viewH / 2 - sy;
+
+    selectSystem(sys.id, true);
+    renderMap();
+  }
+
+  function selectSystem(sysId, openHexTab) {
+    if (state.selectedSystemId !== sysId) {
+      $("#cpSysPlanetPanel").attr("hidden", true);
+    }
+    state.selectedSystemId = sysId;
+    state.selectedHex = null;
+    renderOutliner();
+    renderMap();
+
+    const $bar = $("#cpSystemInfoBar");
+    if (!sysId || !state.campaign) {
+      $bar.attr("hidden", true);
+      renderSystemHexMap();
+      return;
+    }
+
+    const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === sysId);
+    if (!sys) {
+      $bar.attr("hidden", true);
+      renderSystemHexMap();
+      return;
+    }
+
+    const yards = (state.campaign.buildings || []).filter(b => b.systemId === sys.id && b.buildingType === "shipyard");
+    const yardText = yards.length > 0 ? ` · ${yards.length} Starship Yard` : "";
+
+    $("#cpInfoName").text(sys.name);
+    $("#cpInfoOwner").text(sys.ownerRace || "Neutral");
+    $("#cpInfoStats").text(
+      `(${sys.x}, ${sys.y}) · ${sys.planets} Planets · ${sys.habitablePlanets} Habitable · ${sys.resources} Res · ${sys.moons} Moons${yardText}`
+    );
+    $bar.removeAttr("hidden");
+
+    if (openHexTab !== false) {
+      openSystemHexWindow();
+    } else {
+      renderSystemHexMap();
+    }
+  }
+
+  function renderOutliner() {
+    if (!state.campaign) return;
+    const systems = state.campaign.mapConfig.systems || [];
+    const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+    const owned = myFaction ? systems.filter(s => s.ownerRace === myFaction) : [];
+    const myBuildings = (state.campaign.buildings || []).filter(b => b.playerId === state.userId);
+    const shipyardSysIds = new Set(myBuildings.filter(b => b.buildingType === "shipyard").map(b => b.systemId));
+
+    $("#cpOutlinerCount").text(owned.length);
+    const $list = $("#cpOutlinerList").empty();
+
+    if (owned.length === 0) {
+      $list.append('<div class="cp-empty">You do not own any star systems yet.</div>');
+    } else {
+      owned.forEach(sys => {
+        const $item = $('<button type="button" class="cp-outliner-item"></button>')
+          .toggleClass("is-selected", state.selectedSystemId === sys.id)
+          .on("click", () => focusSystemOnMap(sys));
+
+        const $top = $('<div class="cp-outliner-item-top"></div>');
+        $top.append($('<span class="cp-outliner-name"></span>').text(sys.name));
+        const $badges = $('<div style="display:flex;gap:4px;"></div>');
+        if (shipyardSysIds.has(sys.id)) {
+          $badges.append('<span class="cp-yard-badge" title="Starship Yard (FV Civilian Small Base)">YARD</span>');
+        }
+        if (sys.isHomeworld) {
+          $badges.append('<span class="cp-home-badge">HOME</span>');
+        }
+        $top.append($badges);
+
+        const $meta = $('<div class="cp-outliner-meta"></div>').text(
+          `(${sys.x}, ${sys.y}) · ${sys.habitablePlanets}/${sys.planets} Hab · ${sys.resources} Res`
+        );
+        $item.append($top, $meta);
+        $list.append($item);
+      });
+    }
+
+    // Fleets & Individual Ships (including Un-deployed Reserve)
+    const myFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && (f.ships || []).length > 0);
+    const myReserve = (state.campaign.unassignedShips || []).filter(s => s.playerId === state.userId);
+    let totalShips = myReserve.length;
+    const $fleets = $("#cpOutlinerFleets").empty();
+    const sysById = new Map(systems.map(s => [s.id, s]));
+
+    if (myReserve.length > 0) {
+      const $resCard = $('<div class="cp-outliner-item" style="cursor:default; border-color:#c99a49;"></div>');
+      $resCard.append(
+        $('<div class="cp-outliner-item-top"></div>').append(
+          $('<span class="cp-outliner-name"></span>').text("Un-deployed Reserve"),
+          $('<span class="cp-count"></span>').text(`${myReserve.length} ships`)
+        ),
+        $('<div class="cp-outliner-meta"></div>').text("Awaiting deployment")
+      );
+      const $rList = $('<div style="display:flex;flex-direction:column;gap:3px;margin-top:5px;"></div>');
+      myReserve.forEach(sh => {
+        $rList.append(
+          $('<div class="cp-ship-mini-row"></div>').append(
+            $('<span></span>').text(`${sh.name} (${sh.shipClass})`),
+            $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${sh.pointCost} pts · ${sh.status}`)
+          )
+        );
+      });
+      $resCard.append($rList);
+      $fleets.append($resCard);
+    }
+
+    if (myFleets.length === 0 && myReserve.length === 0) {
+      $fleets.append('<div class="cp-empty">No ships yet.</div>');
+    } else {
+      myFleets.forEach(fl => {
+        const ships = fl.ships || [];
+        totalShips += ships.length;
+        const loc = sysById.get(fl.systemId);
+        const iconType = classifyFleetIconType(fl);
+        const col = getPlayerColor(fl.playerId);
+        const slot = getSlotByPlayerId(fl.playerId);
+        const hexLabel = formatHexCode(fl.hexCol || 8, fl.hexRow || 6);
+        const isExpanded = state.expandedOutlinerFleets.has(fl.id);
+
+        const $card = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
+          .on("click", () => {
+            if (loc) selectSystem(loc.id, true);
+            openObjectDetails({
+              key: `fleet:${fl.id}`,
+              iconType,
+              name: fl.name,
+              color: col,
+              systemId: fl.systemId,
+              systemName: loc ? loc.name : "Unknown",
+              playerId: fl.playerId,
+              ownerName: slot ? (slot.username || "Commander") : "Unknown",
+              ownerRace: slot ? (slot.faction || "") : "",
+              hexCol: fl.hexCol || 8,
+              hexRow: fl.hexRow || 6,
+              data: fl
+            });
+          });
+
+        const $toggleBtn = $('<button type="button" class="cp-mini-btn" style="padding:1px 6px;font-size:10px;" title="Expand/Collapse Ships"></button>')
+          .text(isExpanded ? "▾" : "▸")
+          .on("click", function (ev) {
+            ev.stopPropagation();
+            if (state.expandedOutlinerFleets.has(fl.id)) {
+              state.expandedOutlinerFleets.delete(fl.id);
+            } else {
+              state.expandedOutlinerFleets.add(fl.id);
+            }
+            renderOutliner();
+          });
+
+        $card.append(
+          $('<div class="cp-outliner-item-top"></div>').append(
+            $('<span class="cp-outliner-name" style="display:inline-flex;align-items:center;gap:5px;min-width:0;"></span>')
+              .html(`${getIconSvg(iconType, col, 14)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fl.name)}</span>`),
+            $('<div style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;"></div>').append(
+              $('<span class="cp-count"></span>').text(`${ships.length}`),
+              $toggleBtn
+            )
+          )
+        );
+
+        if (isExpanded) {
+          $card.append(
+            $('<div class="cp-outliner-meta"></div>').text(`At: ${loc ? loc.name : "Unknown"} · Hex ${hexLabel} · ${fl.status || "ACTIVE"}`)
+          );
+          if (ships.length > 0) {
+            const $sList = $('<div style="display:flex;flex-direction:column;gap:3px;margin-top:5px;"></div>');
+            ships.forEach(sh => {
+              $sList.append(
+                $('<div class="cp-ship-mini-row"></div>').append(
+                  $('<span></span>').text(`${sh.name} (${sh.shipClass})`),
+                  $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${sh.hullPercent}% · ${sh.status}`)
+                )
+              );
+            });
+            $card.append($sList);
+          }
+        }
+        $fleets.append($card);
+      });
+    }
+    $("#cpFleetShipCount").text(totalShips);
+  }
+
+  // ── Initial Fleet Builder (campaign_initial) ───────────────────────────────
+  function showInitialStatus(msg) {
+    if (!msg) {
+      $("#cpInitialStatus").attr("hidden", true).empty();
+      return;
+    }
+    $("#cpInitialStatus").text(msg).removeAttr("hidden");
+  }
+
+  function flattenFactionShips(rawData) {
+    const list = [];
+    if (!rawData || typeof rawData !== "object") return list;
+    Object.keys(rawData).forEach(cat => {
+      const arr = rawData[cat];
+      if (!Array.isArray(arr)) return;
+      arr.forEach(s => {
+        if (!s || !s.phpclass) return;
+        const cost = parseInt(s.pointCost, 10) || 0;
+        if (cost <= 0) return;
+        list.push({
+          category: cat,
+          phpclass: s.phpclass,
+          shipClass: s.shipClass || s.phpclass,
+          pointCost: cost,
+          isd: s.isd || "",
+          imagePath: s.imagePath || ""
+        });
+      });
+    });
+    list.sort((a, b) => a.pointCost - b.pointCost || a.shipClass.localeCompare(b.shipClass));
+    return list;
+  }
+
+  function loadFactionShipCatalog(faction) {
+    if (!faction) return;
+    if (state.factionShipsLoadedFor === faction && state.factionShips.length > 0) {
+      renderShipCatalog();
+      return;
+    }
+    $("#cpCatalogFaction").text(faction);
+    $("#cpShipCatalog").html('<div class="cp-empty">Loading ' + faction + ' ships from Fiery Void&hellip;</div>');
+
+    $.ajax({
+      url: "gamelobbyloader.php",
+      method: "POST",
+      contentType: "application/json; charset=utf-8",
+      data: JSON.stringify({ faction })
+    })
+      .done(data => {
+        state.factionShips = flattenFactionShips(data);
+        state.factionShipsLoadedFor = faction;
+        const cats = Array.from(new Set(state.factionShips.map(s => s.category))).sort();
+        const $catSel = $("#cpShipCategory").empty().append('<option value="">All Categories</option>');
+        cats.forEach(c => $catSel.append($("<option></option>").val(c).text(c)));
+        renderShipCatalog();
+      })
+      .fail(() => {
+        $("#cpShipCatalog").html('<div class="cp-empty">Failed to load ship list for ' + faction + '.</div>');
+      });
+  }
+
+  function renderShipCatalog() {
+    const $el = $("#cpShipCatalog").empty();
+    const q = ($("#cpShipSearch").val() || "").trim().toLowerCase();
+    const cat = $("#cpShipCategory").val() || "";
+    const treasury = state.campaign && state.campaign.mySlot ? state.campaign.mySlot.treasury : 0;
+
+    const filtered = state.factionShips.filter(s => {
+      if (cat && s.category !== cat) return false;
+      if (q && !s.shipClass.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      $el.append('<div class="cp-empty">No matching ships found.</div>');
+      return;
+    }
+
+    filtered.forEach(sh => {
+      const canAfford = treasury >= sh.pointCost;
+      const $row = $('<div class="cp-ship-row"></div>');
+      const $info = $('<div class="cp-ship-info"></div>').append(
+        $("<strong></strong>").text(sh.shipClass),
+        $("<span></span>").text(`${sh.category} · ${sh.pointCost} pts${sh.isd ? " · ISD " + sh.isd : ""}`)
+      );
+      const $btn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">+ Add</button>')
+        .prop("disabled", !canAfford)
+        .on("click", () => addInitialShip(sh));
+      $row.append($info, $btn);
+      $el.append($row);
+    });
+  }
+
+  function addInitialShip(sh) {
+    showInitialStatus("");
+    const myShips = getMyShips();
+    const sameClassCount = myShips.filter(s => s.phpclass === sh.phpclass).length;
+    const shipName = `${sh.shipClass} #${sameClassCount + 1}`;
+
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json; charset=utf-8",
+      data: JSON.stringify({
+        action: "add_initial_ship",
+        campaignId: state.campaignId,
+        ship: {
+          phpclass: sh.phpclass,
+          shipClass: sh.shipClass,
+          name: shipName,
+          pointCost: sh.pointCost,
+          imagePath: sh.imagePath,
+          isd: sh.isd,
+          category: sh.category
+        }
+      })
+    })
+      .done(() => loadCampaign())
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not add ship.";
+        showInitialStatus(msg);
+      });
+  }
+
+  function removeInitialShip(shipId) {
+    showInitialStatus("");
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json; charset=utf-8",
+      data: JSON.stringify({
+        action: "remove_initial_ship",
+        campaignId: state.campaignId,
+        shipId
+      })
+    })
+      .done(() => loadCampaign())
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not remove ship.";
+        showInitialStatus(msg);
+      });
+  }
+
+  function getMyShips() {
+    if (!state.campaign) return [];
+    const ships = [];
+    (state.campaign.fleets || []).forEach(f => {
+      if (f.playerId === state.userId) {
+        (f.ships || []).forEach(s => ships.push(s));
+      }
+    });
+    (state.campaign.unassignedShips || []).forEach(s => {
+      if (s.playerId === state.userId) ships.push(s);
+    });
+    return ships;
+  }
+
+  function renderDeployPanel() {
+    if (!state.campaign) return;
+    const isDeploy = state.campaign.phase === "campaign_deploy";
+    if (!isDeploy) {
+      $("#cpDeployPanel").attr("hidden", true);
+      return;
+    }
+
+    if (state.phaseActionClosed) {
+      $("#cpDeployPanel").attr("hidden", true);
+    } else {
+      $("#cpDeployPanel").removeAttr("hidden");
+    }
+    $("#cpDeployStatus").attr("hidden", true).empty();
+
+    const turn = state.campaign.currentTurn || 1;
+    const isPhaseLocked = !!(state.campaign.mySlot && state.campaign.mySlot.isReady);
+    const systems = state.campaign.mapConfig.systems || [];
+    const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+    const myOwnedSystems = myFaction ? systems.filter(s => s.ownerRace === myFaction) : [];
+    const myBuildings = (state.campaign.buildings || []).filter(b => b.playerId === state.userId);
+    const shipyardSysIds = new Set(myBuildings.filter(b => b.buildingType === "shipyard").map(b => b.systemId));
+    const myFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && (f.ships || []).length > 0);
+
+    const eligibleSystems = turn <= 1
+      ? myOwnedSystems
+      : myOwnedSystems.filter(s => shipyardSysIds.has(s.id));
+
+    $("#cpDeployHelp").text(
+      isPhaseLocked
+        ? "Deployment locked — you clicked End Deploy Phase. Click End Deploy Phase ✓ (Undo) in the top bar if you need to change or undo deployments."
+        : (turn <= 1
+          ? "Turn 1 Deployment: deploy each initial ship to any of your home cluster systems into an existing fleet or a new fleet. You can Undo any deployment until you click End Deploy Phase."
+          : "Deploy newly built ships at your Starship Yards into an existing fleet or a new fleet. You can Undo deployments until you click End Deploy Phase.")
+    );
+
+    const allMyShips = getMyShips();
+    const undeployed = allMyShips.filter(s => s.status === "BUILT");
+    $("#cpDeployCountBadge").text(`${undeployed.length} Un-deployed`);
+
+    const $list = $("#cpDeployList").empty();
+    const deployableShips = turn <= 1
+      ? allMyShips
+      : allMyShips.filter(s => s.status === "BUILT" || (s.status === "DEPLOYED" && shipyardSysIds.has(s.systemId)));
+
+    if (deployableShips.length === 0) {
+      $list.append('<div class="cp-empty">No ships waiting to deploy. Click End Deploy Phase when ready.</div>');
+      return;
+    }
+
+    deployableShips.forEach(sh => {
+      const $row = $('<div class="cp-deploy-row"></div>');
+      const curFleet = sh.fleetId ? myFleets.find(f => f.id === sh.fleetId) : null;
+      const statusText = curFleet
+        ? `${sh.shipClass} · ${sh.pointCost} pts · In ${curFleet.name}`
+        : `${sh.shipClass} · ${sh.pointCost} pts · UN-DEPLOYED`;
+      const $info = $('<div class="cp-ship-info" style="min-width:170px;"></div>').append(
+        $("<strong></strong>").text(sh.name),
+        $("<span></span>").text(statusText)
+      );
+
+      const $ctrls = $('<div class="cp-deploy-controls"></div>');
+      const $sysSel = $('<select class="cp-input" style="width:175px;flex:0 1 175px;" title="Target System"></select>').prop("disabled", isPhaseLocked);
+      eligibleSystems.forEach(sys => {
+        $sysSel.append($("<option></option>").val(sys.id).text(sys.name));
+      });
+      if (sh.systemId && eligibleSystems.some(s => s.id === sh.systemId)) {
+        $sysSel.val(sh.systemId);
+      }
+
+      const $fleetSel = $('<select class="cp-input" style="min-width:230px;flex:1 1 230px;" title="Target Fleet or New Fleet"></select>').prop("disabled", isPhaseLocked);
+      const $newNameInp = $('<input type="text" class="cp-input" style="width:155px;flex:0 1 155px;" placeholder="New fleet name" maxlength="60">').prop("disabled", isPhaseLocked);
+
+      function populateFleetOptions() {
+        const chosenSysId = parseInt($sysSel.val(), 10);
+        const fleetsHere = myFleets.filter(f => f.systemId === chosenSysId);
+        $fleetSel.empty();
+        fleetsHere.forEach(f => {
+          const hexCode = formatHexCode(f.hexCol || 8, f.hexRow || 6);
+          $fleetSel.append(
+            $("<option></option>").val(f.id).text(`${f.name} (${f.ships.length} · ${hexCode})`)
+          );
+        });
+        $fleetSel.append('<option value="new">+ Create New Fleet…</option>');
+
+        if (sh.fleetId && fleetsHere.some(f => f.id === sh.fleetId)) {
+          $fleetSel.val(String(sh.fleetId));
+        } else if (fleetsHere.length > 0) {
+          $fleetSel.val(String(fleetsHere[0].id));
+        } else {
+          $fleetSel.val("new");
+        }
+        toggleNewFleetInput();
+      }
+
+      function toggleNewFleetInput() {
+        if ($fleetSel.val() === "new") {
+          $newNameInp.show();
+        } else {
+          $newNameInp.hide();
+        }
+      }
+
+      $sysSel.on("change", populateFleetOptions);
+      $fleetSel.on("change", toggleNewFleetInput);
+      populateFleetOptions();
+
+      const $btn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent"></button>')
+        .prop("disabled", isPhaseLocked)
+        .text(sh.status === "DEPLOYED" ? "Assign" : "Deploy")
+        .on("click", () => {
+          const targetSysId = parseInt($sysSel.val(), 10);
+          if (!targetSysId) return;
+          const fleetVal = $fleetSel.val();
+          const fleetId = fleetVal === "new" ? null : parseInt(fleetVal, 10);
+          const newFleetName = fleetVal === "new" ? ($newNameInp.val() || "").trim() : "";
+
+          $.ajax({
+            url: "campaignApi.php",
+            method: "POST",
+            contentType: "application/json; charset=utf-8",
+            data: JSON.stringify({
+              action: "deploy_ship",
+              campaignId: state.campaignId,
+              shipId: sh.id,
+              systemId: targetSysId,
+              fleetId,
+              newFleetName
+            })
+          })
+            .done(() => loadCampaign(false))
+            .fail(xhr => {
+              const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not deploy ship.";
+              $("#cpDeployStatus").text(msg).removeAttr("hidden");
+            });
+        });
+
+      $ctrls.append($sysSel, $fleetSel, $newNameInp, $btn);
+
+      if (sh.status === "DEPLOYED") {
+        const $undoBtn = $('<button type="button" class="cp-mini-btn cp-mini-btn--danger" title="Return ship to un-deployed reserve">Undo</button>')
+          .prop("disabled", isPhaseLocked)
+          .on("click", () => {
+            $.ajax({
+              url: "campaignApi.php",
+              method: "POST",
+              contentType: "application/json; charset=utf-8",
+              data: JSON.stringify({
+                action: "undeploy_ship",
+                campaignId: state.campaignId,
+                shipId: sh.id
+              })
+            })
+              .done(() => loadCampaign(false))
+              .fail(xhr => {
+                const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not undo deployment.";
+                $("#cpDeployStatus").text(msg).removeAttr("hidden");
+              });
+          });
+        $ctrls.append($undoBtn);
+      }
+
+      $row.append($info, $ctrls);
+      $list.append($row);
+    });
+  }
+
+  // ── Fleet Manager Modal (Group Ships in Same Hex, Inspect Fleet/Ships) ─────
+  function openFleetScsInspector(fleetId, fleetName) {
+    if (!state.campaignId || !fleetId) return;
+    const url = `campaignFleetInspect.php?campaignId=${encodeURIComponent(state.campaignId)}&fleetId=${encodeURIComponent(fleetId)}&embedded=1`;
+    closeFleetManager();
+    $("#cpFleetInspectTitle").text(fleetName ? `Fleet Details: ${fleetName}` : "Fleet Details");
+    $("#cpFleetInspectFrame").attr("src", url);
+    const $win = $("#cpFleetInspectWindow").removeAttr("hidden");
+    const winEl = $win[0];
+    if (winEl) {
+      winEl.style.zIndex = "44";
+    }
+  }
+
+  function closeFleetScsInspector() {
+    $("#cpFleetInspectWindow").attr("hidden", true);
+    $("#cpFleetInspectFrame").attr("src", "about:blank");
+  }
+
+  function showFmStatus(msg) {
+    if (!msg) {
+      $("#cpFmStatus").attr("hidden", true).empty();
+      return;
+    }
+    $("#cpFmStatus").text(msg).removeAttr("hidden");
+  }
+
+  function openFleetManager() {
+    showFmStatus("");
+    renderFleetManager();
+    $("#cpFleetManagerModal").removeAttr("hidden");
+  }
+
+  function closeFleetManager() {
+    $("#cpFleetManagerModal").attr("hidden", true);
+  }
+
+  function renderFleetManager() {
+    if (!state.campaign) return;
+    const $body = $("#cpFmBody").empty();
+    const systems = state.campaign.mapConfig.systems || [];
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const myFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && (f.ships || []).length > 0);
+    const myReserve = (state.campaign.unassignedShips || []).filter(s => s.playerId === state.userId);
+    const myCol = getPlayerColor(state.userId, "#4da6ff");
+
+    if (myFleets.length === 0 && myReserve.length === 0) {
+      $body.append('<div class="cp-empty">You have no fleets or ships yet. Build your fleet first, then deploy ships into fleets.</div>');
+      return;
+    }
+
+    // Group deployed fleets by (systemId, hexCol, hexRow)
+    const hexGroups = new Map();
+    myFleets.forEach(fl => {
+      const hc = fl.hexCol || 8;
+      const hr = fl.hexRow || 6;
+      const key = `${fl.systemId}:${hc}:${hr}`;
+      if (!hexGroups.has(key)) {
+        hexGroups.set(key, { systemId: fl.systemId, hexCol: hc, hexRow: hr, fleets: [] });
+      }
+      hexGroups.get(key).fleets.push(fl);
+    });
+
+    if (hexGroups.size === 0) {
+      $body.append('<div class="cp-empty">No deployed fleets on the map yet. Deploy your reserve ships into a fleet during the Deploy Ships phase.</div>');
+    } else {
+      hexGroups.forEach(grp => {
+        const sys = sysById.get(grp.systemId);
+        const sysName = sys ? sys.name : `System #${grp.systemId}`;
+        const hexCode = formatHexCode(grp.hexCol, grp.hexRow);
+        const totalShipsHere = grp.fleets.reduce((sum, f) => sum + (f.ships || []).length, 0);
+
+        const $grpBox = $('<div class="cp-fm-group"></div>');
+        $grpBox.append(`
+          <div class="cp-fm-group-head">
+            <span class="cp-fm-group-title">${escapeHtml(sysName)} &mdash; Hex ${hexCode}</span>
+            <span class="cp-outliner-meta" style="margin:0;">${grp.fleets.length} Fleet(s) · ${totalShipsHere} Ship(s) in same hex</span>
+          </div>
+        `);
+
+        grp.fleets.forEach(fl => {
+          const ships = fl.ships || [];
+          const pts = ships.reduce((sum, s) => sum + (s.pointCost || 0), 0);
+          const iconType = classifyFleetIconType(fl);
+          const slot = getSlotByPlayerId(fl.playerId);
+
+          const $fCard = $('<div class="cp-fm-fleet-card"></div>');
+          const $fHead = $('<div class="cp-fm-fleet-head"></div>');
+          const $fLeft = $('<div class="cp-fm-fleet-left"></div>').append(
+            getIconSvg(iconType, myCol, 18),
+            $("<strong></strong>").text(fl.name),
+            $('<span class="cp-yard-badge"></span>').text(fl.status || "ACTIVE"),
+            $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${ships.length} ship(s) · ${pts} pts`)
+          );
+
+          const $fBtns = $('<div style="display:flex;gap:5px;"></div>');
+          const $inspectBtn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" title="Open Fleet Roster &amp; Fiery Void SCS Inspector">Inspect Fleet</button>')
+            .on("click", () => {
+              openFleetScsInspector(fl.id, fl.name);
+            });
+          const $gotoBtn = $('<button type="button" class="cp-mini-btn" title="Locate fleet on the map and system hex grid">Go to Fleet</button>')
+            .on("click", () => {
+              closeFleetManager();
+              if (sys) focusSystemOnMap(sys);
+              state.selectedHex = { col: grp.hexCol, row: grp.hexRow };
+              renderSystemHexMap();
+              openObjectDetails({
+                key: `fleet:${fl.id}`,
+                iconType,
+                name: fl.name,
+                color: myCol,
+                systemId: fl.systemId,
+                systemName: sysName,
+                playerId: fl.playerId,
+                ownerName: slot ? (slot.username || "Commander") : "Unknown",
+                ownerRace: slot ? (slot.faction || "") : "",
+                hexCol: grp.hexCol,
+                hexRow: grp.hexRow,
+                data: fl
+              });
+            });
+          const $renameBtn = $('<button type="button" class="cp-mini-btn">Rename</button>')
+            .on("click", () => {
+              const nextName = window.prompt("Rename fleet:", fl.name);
+              if (!nextName || !nextName.trim()) return;
+              $.ajax({
+                url: "campaignApi.php",
+                method: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                  action: "rename_fleet",
+                  campaignId: state.campaignId,
+                  fleetId: fl.id,
+                  name: nextName.trim()
+                })
+              })
+                .done(() => loadCampaign(false))
+                .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not rename fleet."));
+            });
+          $fBtns.append($inspectBtn, $gotoBtn, $renameBtn);
+          $fHead.append($fLeft, $fBtns);
+          $fCard.append($fHead);
+
+          const $sWrap = $('<div style="display:flex;flex-direction:column;gap:4px;"></div>');
+          ships.forEach(sh => {
+            const $sRow = $('<div class="cp-fm-ship-check"></div>');
+            const $lbl = $('<label></label>');
+            const $chk = $('<input type="checkbox" class="cp-fm-ship-cb">').val(sh.id);
+            $lbl.append($chk, $("<span></span>").html(`<strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)})</small>`));
+            $sRow.append($lbl, $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${sh.hullPercent}% Hull · ${sh.pointCost} pts`));
+            $sWrap.append($sRow);
+          });
+          $fCard.append($sWrap);
+          $grpBox.append($fCard);
+        });
+
+        // Grouping action bar for ships checked inside THIS hex
+        const $bar = $('<div class="cp-fm-group-bar"></div>');
+        const $targetSel = $('<select class="cp-input" style="width:190px;"></select>');
+        $targetSel.append('<option value="new">+ Group into New Fleet</option>');
+        grp.fleets.forEach(f => {
+          $targetSel.append($("<option></option>").val(f.id).text(`Merge into: ${f.name}`));
+        });
+        const $nameInp = $('<input type="text" class="cp-input" style="width:170px;" placeholder="New fleet name" maxlength="60">');
+        $targetSel.on("change", () => {
+          if ($targetSel.val() === "new") $nameInp.show();
+          else $nameInp.hide();
+        });
+
+        const $applyBtn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Group Selected Ships</button>')
+          .on("click", () => {
+            showFmStatus("");
+            const selectedIds = $grpBox.find(".cp-fm-ship-cb:checked").map((_, el) => parseInt(el.value, 10)).get();
+            if (selectedIds.length === 0) {
+              showFmStatus("Check at least one ship in this hex to group or merge.");
+              return;
+            }
+            const tVal = $targetSel.val();
+            const targetFleetId = tVal === "new" ? null : parseInt(tVal, 10);
+            const newFleetName = tVal === "new" ? ($nameInp.val() || "").trim() : "";
+
+            $.ajax({
+              url: "campaignApi.php",
+              method: "POST",
+              contentType: "application/json; charset=utf-8",
+              data: JSON.stringify({
+                action: "group_fleet",
+                campaignId: state.campaignId,
+                shipIds: selectedIds,
+                targetFleetId,
+                newFleetName
+              })
+            })
+              .done(() => loadCampaign(false))
+              .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not group ships."));
+          });
+
+        const $selAllBtn = $('<button type="button" class="cp-mini-btn">Select All in Hex</button>')
+          .on("click", () => $grpBox.find(".cp-fm-ship-cb").prop("checked", true));
+
+        $bar.append($selAllBtn, $targetSel, $nameInp, $applyBtn);
+        $grpBox.append($bar);
+        $body.append($grpBox);
+      });
+    }
+
+    if (myReserve.length > 0) {
+      const $resBox = $('<div class="cp-fm-group" style="border-color:#c99a49;"></div>');
+      $resBox.append(`
+        <div class="cp-fm-group-head">
+          <span class="cp-fm-group-title" style="color:#ffe89e;">Un-deployed Reserve (${myReserve.length} Ship${myReserve.length === 1 ? "" : "s"})</span>
+          <span class="cp-outliner-meta" style="margin:0;">Not in a fleet — deploy into a fleet during Deploy Ships phase</span>
+        </div>
+      `);
+      myReserve.forEach(sh => {
+        $resBox.append(`
+          <div class="cp-ship-mini-row">
+            <span><strong>${escapeHtml(sh.name)}</strong> (${escapeHtml(sh.shipClass)})</span>
+            <span class="cp-outliner-meta" style="margin:0;">${sh.pointCost} pts · ${escapeHtml(sh.status)}</span>
+          </div>
+        `);
+      });
+      $body.append($resBox);
+    }
+  }
+
+  const PHASE_FLOW_ORDER = [
+    { key: "campaign_initial", short: "Initial Fleet" },
+    { key: "campaign_supply_repair", short: "1. Supply" },
+    { key: "campaign_deploy", short: "2. Deploy" },
+    { key: "campaign_orders", short: "3. Orders" },
+    { key: "campaign_process_orders", short: "4. Resolve" },
+    { key: "campaign_combat", short: "5. Combat" },
+    { key: "campaign_post_combat_repair", short: "6. Repair" },
+    { key: "campaign_logistics", short: "7. Logistics" }
+  ];
+
+  function renderPhaseFlowWidget() {
+    const $nav = $("#cpPhaseFlow").empty();
+    if (!state.campaign) return;
+    const current = state.campaign.phase || "campaign_initial";
+    const defs = state.campaign.phases || {};
+    const currentIdx = PHASE_FLOW_ORDER.findIndex(p => p.key === current);
+
+    PHASE_FLOW_ORDER.forEach((step, idx) => {
+      if (idx > 0) {
+        $nav.append('<span class="cp-phase-sep">&rsaquo;</span>');
+      }
+      const def = defs[step.key] || {};
+      const isActive = step.key === current;
+      const isDone = currentIdx > idx;
+      const $node = $('<span class="cp-phase-node"></span>')
+        .toggleClass("is-active", isActive)
+        .toggleClass("is-done", isDone)
+        .attr("title", def.description || step.short)
+        .text((isDone ? "✓ " : "") + step.short);
+      $nav.append($node);
+    });
+  }
+
+  function renderPhaseActionButton() {
+    const $bar = $("#cpPhaseActionBar");
+    const $btn = $("#btnPhaseActionToggle");
+    if (!state.campaign) {
+      $bar.attr("hidden", true);
+      return;
+    }
+
+    const phase = state.campaign.phase || "";
+    const turn = state.campaign.currentTurn || 1;
+
+    if (phase === "campaign_initial") {
+      const isOpen = !state.phaseActionClosed;
+      $btn
+        .toggleClass("is-open", isOpen)
+        .text(isOpen ? "▾ Purchase Starting Fleet" : "▸ Purchase Starting Fleet");
+      $bar.removeAttr("hidden");
+    } else if (phase === "campaign_deploy") {
+      const isOpen = !state.phaseActionClosed;
+      const undeployed = getMyShips().filter(s => s.status === "BUILT").length;
+      const baseText = turn <= 1 ? "Deploy Initial Ships" : "Deploy Ships";
+      const suffix = undeployed > 0 ? ` (${undeployed})` : "";
+      $btn
+        .toggleClass("is-open", isOpen)
+        .text((isOpen ? "▾ " : "▸ ") + baseText + suffix);
+      $bar.removeAttr("hidden");
+    } else {
+      $bar.attr("hidden", true);
+    }
+  }
+
+  function renderInitialFleetPanel() {
+    if (!state.campaign) return;
+    const isInitial = state.campaign.phase === "campaign_initial";
+    if (!isInitial) {
+      $("#cpInitialBanner").attr("hidden", true);
+      $("#btnOpenFvFleetBuilder").attr("hidden", true);
+      return;
+    }
+
+    $("#btnOpenFvFleetBuilder").removeAttr("hidden");
+    if (state.phaseActionClosed) {
+      $("#cpInitialBanner").attr("hidden", true);
+    } else {
+      $("#cpInitialBanner").removeAttr("hidden");
+    }
+    const mySlot = state.campaign.mySlot;
+    const treasury = mySlot ? mySlot.treasury : 0;
+    const myShips = getMyShips();
+    const spent = 3000 - treasury;
+    $("#cpInitialBannerMeta").text(
+      `Current Fleet: ${myShips.length} unit(s) (${spent} / 3000 pts spent, ${treasury} pts remaining). Open the FV Fleet Builder to build or edit your fleet, then click End Initial Build.`
+    );
+  }
+
+  function loadCampaign(openInitialOnLoad) {
+    $.getJSON("campaignApi.php", { action: "details", id: state.campaignId })
+      .done(camp => {
+        state.campaign = camp;
+        $("#cpCampaignTitle").text(camp.name);
+        $("#cpTurnBadge").text(`Turn ${camp.currentTurn || 1}`);
+
+        const phaseDef = (camp.phases && camp.phases[camp.phase]) || { label: camp.phase, auto: false, actionLabel: "End Phase" };
+        $("#cpPhaseBadge").text(phaseDef.label).attr("title", phaseDef.description || "");
+
+        const joined = (camp.slots || []).filter(sl => sl.inviteStatus === "JOINED");
+        const readyCount = joined.filter(sl => sl.isReady).length;
+        $("#cpPhaseReadyBadge").text(`${readyCount} / ${joined.length} Ready`);
+
+        const mySlot = camp.mySlot;
+        $("#cpTreasuryBadge").text(`${mySlot ? mySlot.treasury : 0} pts`);
+        if (mySlot && mySlot.faction) {
+          const myCol = mySlot.color || getPlayerColor(state.userId, "#4da6ff");
+          $("#cpFactionBadge").html(
+            `<span class="cp-color-dot" style="background:${escapeHtml(myCol)};vertical-align:middle;margin-right:5px;"></span>${escapeHtml(state.username)} · ${escapeHtml(mySlot.faction)}`
+          );
+        }
+
+        const $endBtn = $("#btnEndPhaseTurn");
+        if (mySlot && !phaseDef.auto) {
+          const baseLabel = phaseDef.actionLabel || "End Phase";
+          $endBtn
+            .removeAttr("hidden")
+            .text(mySlot.isReady ? `${baseLabel} ✓ (Undo)` : baseLabel);
+        } else {
+          $endBtn.attr("hidden", true);
+        }
+
+        if (camp.dmPlayerId === state.userId) {
+          $("#cpCmMenuWrap").removeAttr("hidden");
+        } else {
+          $("#cpCmMenuWrap").attr("hidden", true);
+        }
+
+        if (state.lastPhaseKey !== camp.phase) {
+          state.lastPhaseKey = camp.phase;
+          state.phaseActionClosed = false;
+        }
+
+        renderOutliner();
+        renderPhaseFlowWidget();
+        renderInitialFleetPanel();
+        renderDeployPanel();
+        renderPhaseActionButton();
+        if (!$("#cpFleetManagerModal").is("[hidden]")) {
+          renderFleetManager();
+        }
+        if (state.selectedSystemId) {
+          renderSystemHexMap();
+        }
+        resizeCanvas();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Failed to load campaign.";
+        $("#cpCampaignTitle").text(msg);
+      });
+  }
+
+  $(function () {
+    const body = document.body;
+    state.campaignId = parseInt(body.dataset.campaignId || "0", 10);
+    state.userId = parseInt(body.dataset.userid || "0", 10);
+    state.username = body.dataset.username || "Commander";
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      renderSystemHexMap();
+    });
+    loadCampaign(true);
+
+    $("#btnOpenInitialFleet").on("click", () => $("#cpInitialFleetPanel").removeAttr("hidden"));
+    $("#btnCloseInitialPanel").on("click", () => $("#cpInitialFleetPanel").attr("hidden", true));
+    $("#cpShipSearch").on("input", renderShipCatalog);
+    $("#cpShipCategory").on("change", renderShipCatalog);
+
+    function submitCurrentPhaseReady() {
+      if (!state.campaign || !state.campaign.mySlot) return;
+      const nextReady = !state.campaign.mySlot.isReady;
+      $.ajax({
+        url: "campaignApi.php",
+        method: "POST",
+        contentType: "application/json; charset=utf-8",
+        data: JSON.stringify({
+          action: "submit_phase_ready",
+          campaignId: state.campaignId,
+          ready: nextReady
+        })
+      })
+        .done(() => loadCampaign(false))
+        .fail(xhr => {
+          const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not update phase ready state.";
+          showInitialStatus(msg);
+        });
+    }
+
+    $("#btnLockInitialFleet").on("click", submitCurrentPhaseReady);
+    $("#btnEndPhaseTurn").on("click", submitCurrentPhaseReady);
+
+    $("#btnCmFunctions").on("click", function (e) {
+      e.stopPropagation();
+      const $menu = $("#cpCmMenu");
+      const opening = $menu.is("[hidden]");
+      if (opening) {
+        $menu.removeAttr("hidden");
+        $(this).attr("aria-expanded", "true");
+      } else {
+        $menu.attr("hidden", true);
+        $(this).attr("aria-expanded", "false");
+      }
+    });
+
+    $(document).on("click", function (e) {
+      if (!$(e.target).closest("#cpCmMenuWrap").length) {
+        $("#cpCmMenu").attr("hidden", true);
+        $("#btnCmFunctions").attr("aria-expanded", "false");
+      }
+      if (!$(e.target).closest("#cpContextMenu").length && !$(e.target).is("#cpMapCanvas, #cpHexCanvas")) {
+        closeContextMenu();
+      }
+    });
+
+    $(document).on("keydown", function (e) {
+      if (e.key === "Escape") closeContextMenu();
+    });
+
+    $("#btnCloseCampaign").on("click", function () {
+      if (!state.campaign) return;
+      if (!window.confirm(`Close down "${state.campaign.name}"? This will end and remove the campaign for all players.`)) {
+        return;
+      }
+      const $btn = $(this).prop("disabled", true);
+      $.ajax({
+        url: "campaignApi.php",
+        method: "POST",
+        contentType: "application/json; charset=utf-8",
+        data: JSON.stringify({
+          action: "cancel",
+          campaignId: state.campaignId
+        })
+      })
+        .done(() => {
+          window.location.href = "campaigns.php";
+        })
+        .fail(xhr => {
+          const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not close campaign.";
+          alert(msg);
+          $btn.prop("disabled", false);
+        });
+    });
+
+    // Poll every 5s when waiting for other players to click End Turn / End Phase
+    setInterval(() => {
+      if (state.campaign && state.campaign.mySlot && state.campaign.mySlot.isReady) {
+        loadCampaign(false);
+      }
+    }, 5000);
+
+    $("#btnToggleDeployPanel").on("click", function () {
+      const $b = $("#cpDeployBody");
+      const isHidden = $b.is("[hidden]");
+      if (isHidden) {
+        $b.removeAttr("hidden");
+        $(this).html("&minus;");
+      } else {
+        $b.attr("hidden", true);
+        $(this).text("+");
+      }
+    });
+
+    $("#btnCloseDeployPanel, #btnCloseInitialBanner").on("click", function () {
+      state.phaseActionClosed = true;
+      renderInitialFleetPanel();
+      renderDeployPanel();
+      renderPhaseActionButton();
+    });
+
+    $("#btnPhaseActionToggle").on("click", function () {
+      state.phaseActionClosed = !state.phaseActionClosed;
+      renderInitialFleetPanel();
+      renderDeployPanel();
+      renderPhaseActionButton();
+      if (!state.phaseActionClosed && state.campaign) {
+        if (state.campaign.phase === "campaign_deploy") {
+          bringWindowToFront(document.getElementById("cpDeployPanel"));
+        } else if (state.campaign.phase === "campaign_initial") {
+          bringWindowToFront(document.getElementById("cpInitialBanner"));
+        }
+      }
+    });
+
+    $("#btnToggleOutliner").on("click", function () {
+      const $b = $("#cpOutlinerBody");
+      const isHidden = $b.is("[hidden]");
+      if (isHidden) {
+        $b.removeAttr("hidden");
+        $(this).html("&minus;");
+      } else {
+        $b.attr("hidden", true);
+        $(this).text("+");
+      }
+    });
+
+    $("#btnCloseSystemHex").on("click", closeSystemHexWindow);
+    $("#btnCloseSysPlanet").on("click", closeSysPlanetView);
+    $("#btnCloseDetails").on("click", closeDetailsPanel);
+    $("#btnOpenFleetManager").on("click", openFleetManager);
+    $("#btnCloseFleetManager, #cpFmBackdrop").on("click", closeFleetManager);
+
+    // ── Make all floating windows draggable by their title bar & bring-to-front on click ──
+    let topWindowZ = 28;
+
+    function bringWindowToFront(winEl) {
+      if (!winEl) return;
+      topWindowZ = Math.min(44, topWindowZ + 1);
+      if (topWindowZ >= 44) {
+        // Normalize z-indices cleanly if user clicked many times
+        document.querySelectorAll(".cp-details-panel, .cp-deploy-panel, .cp-outliner, .cp-hex-window, .cp-initial-banner, .cp-inspect-window").forEach(el => {
+          el.style.zIndex = "22";
+        });
+        topWindowZ = 28;
+      }
+      winEl.style.zIndex = String(topWindowZ);
+    }
+
+    function makeDraggableWindow(winSelector, handleSelector, keepInModal) {
+      const winEl = document.querySelector(winSelector);
+      if (!winEl) return;
+      const handleEl = handleSelector ? winEl.querySelector(handleSelector) : winEl;
+      if (!handleEl) return;
+
+      if (!keepInModal) {
+        winEl.addEventListener("mousedown", () => bringWindowToFront(winEl));
+      }
+
+      let drag = null;
+      handleEl.addEventListener("mousedown", function (e) {
+        if (e.button !== 0) return;
+        if ($(e.target).closest("button, a, input, select, textarea, .cp-resize-handle").length) return;
+        e.preventDefault();
+        if (!keepInModal) bringWindowToFront(winEl);
+
+        const rect = winEl.getBoundingClientRect();
+        winEl.style.animation = "none";
+        winEl.style.transform = "none";
+        winEl.style.position = "fixed";
+        winEl.style.left = `${Math.round(rect.left)}px`;
+        winEl.style.top = `${Math.round(rect.top)}px`;
+        winEl.style.width = `${Math.round(rect.width)}px`;
+        if (winEl.id === "cpSystemHexWindow" || winEl.id === "cpFleetInspectWindow") {
+          winEl.style.height = `${Math.round(rect.height)}px`;
+        }
+        winEl.style.right = "auto";
+        winEl.style.bottom = "auto";
+        winEl.style.margin = "0";
+        winEl.classList.add("cp-window-dragging");
+
+        drag = {
+          startX: e.clientX,
+          startY: e.clientY,
+          origLeft: rect.left,
+          origTop: rect.top,
+          w: rect.width,
+          h: rect.height
+        };
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!drag) return;
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        const minTop = keepInModal ? 8 : 64;
+        const maxLeft = Math.max(8, window.innerWidth - 80);
+        const maxTop = Math.max(minTop, window.innerHeight - 48);
+        const nextLeft = Math.max(-drag.w + 80, Math.min(maxLeft, drag.origLeft + dx));
+        const nextTop = Math.max(minTop, Math.min(maxTop, drag.origTop + dy));
+        winEl.style.left = `${Math.round(nextLeft)}px`;
+        winEl.style.top = `${Math.round(nextTop)}px`;
+      });
+
+      window.addEventListener("mouseup", function () {
+        if (!drag) return;
+        drag = null;
+        winEl.classList.remove("cp-window-dragging");
+      });
+    }
+
+    makeDraggableWindow("#cpDetailsPanel", ".cp-details-head", false);
+    makeDraggableWindow("#cpDeployPanel", ".cp-initial-head", false);
+    makeDraggableWindow("#cpOutliner", ".cp-outliner-head", false);
+    makeDraggableWindow("#cpSystemHexWindow", ".cp-hex-window-head", false);
+    makeDraggableWindow("#cpInitialBanner", null, false);
+    makeDraggableWindow("#cpFleetManagerModal .cp-modal-panel", ".cp-initial-head", true);
+    makeDraggableWindow("#cpFleetInspectWindow", ".cp-inspect-head", false);
+    $("#btnCloseFleetInspect").on("click", closeFleetScsInspector);
+
+    // Resizable In-Page Fleet SCS Inspector Window
+    const inspectWin = document.getElementById("cpFleetInspectWindow");
+    if (inspectWin) {
+      let insResize = null;
+      inspectWin.querySelectorAll("[data-inspect-resize]").forEach(handle => {
+        handle.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          bringWindowToFront(inspectWin);
+          const rect = inspectWin.getBoundingClientRect();
+          inspectWin.style.transform = "none";
+          inspectWin.style.left = `${Math.round(rect.left)}px`;
+          inspectWin.style.top = `${Math.round(rect.top)}px`;
+          inspectWin.style.width = `${Math.round(rect.width)}px`;
+          inspectWin.style.height = `${Math.round(rect.height)}px`;
+          inspectWin.style.right = "auto";
+          inspectWin.style.bottom = "auto";
+          inspectWin.classList.add("cp-window-resizing");
+          insResize = {
+            dir: handle.dataset.inspectResize || "se",
+            startX: e.clientX,
+            startY: e.clientY,
+            startW: rect.width,
+            startH: rect.height,
+            left: rect.left,
+            top: rect.top
+          };
+        });
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!insResize) return;
+        const dx = e.clientX - insResize.startX;
+        const dy = e.clientY - insResize.startY;
+        if (insResize.dir === "e" || insResize.dir === "se") {
+          const maxW = Math.max(680, window.innerWidth - insResize.left - 12);
+          inspectWin.style.width = `${Math.round(Math.max(680, Math.min(maxW, insResize.startW + dx)))}px`;
+        }
+        if (insResize.dir === "s" || insResize.dir === "se") {
+          const maxH = Math.max(440, window.innerHeight - insResize.top - 12);
+          inspectWin.style.height = `${Math.round(Math.max(440, Math.min(maxH, insResize.startH + dy)))}px`;
+        }
+      });
+
+      window.addEventListener("mouseup", function () {
+        if (insResize) {
+          insResize = null;
+          inspectWin.classList.remove("cp-window-resizing");
+        }
+      });
+    }
+
+    // Resizable Deploy Ships Panel (drag right edge, bottom edge, or bottom-right corner)
+    const deployPanel = document.getElementById("cpDeployPanel");
+    if (deployPanel) {
+      let depResize = null;
+      deployPanel.querySelectorAll("[data-deploy-resize]").forEach(handle => {
+        handle.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          bringWindowToFront(deployPanel);
+          const rect = deployPanel.getBoundingClientRect();
+          deployPanel.style.left = `${Math.round(rect.left)}px`;
+          deployPanel.style.top = `${Math.round(rect.top)}px`;
+          deployPanel.style.width = `${Math.round(rect.width)}px`;
+          deployPanel.style.height = `${Math.round(rect.height)}px`;
+          deployPanel.style.right = "auto";
+          deployPanel.style.bottom = "auto";
+          depResize = {
+            dir: handle.dataset.deployResize || "se",
+            startX: e.clientX,
+            startY: e.clientY,
+            startW: rect.width,
+            startH: rect.height,
+            left: rect.left,
+            top: rect.top
+          };
+        });
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!depResize) return;
+        const dx = e.clientX - depResize.startX;
+        const dy = e.clientY - depResize.startY;
+        if (depResize.dir === "e" || depResize.dir === "se") {
+          const maxW = Math.max(520, window.innerWidth - depResize.left - 12);
+          deployPanel.style.width = `${Math.round(Math.max(520, Math.min(maxW, depResize.startW + dx)))}px`;
+        }
+        if (depResize.dir === "s" || depResize.dir === "se") {
+          const maxH = Math.max(220, window.innerHeight - depResize.top - 12);
+          deployPanel.style.height = `${Math.round(Math.max(220, Math.min(maxH, depResize.startH + dy)))}px`;
+        }
+      });
+
+      window.addEventListener("mouseup", function () {
+        depResize = null;
+      });
+    }
+
+    // Resizable Star System Hex Map Window (works both before and after dragging)
+    const hexWin = document.getElementById("cpSystemHexWindow");
+    if (hexWin) {
+      let resizeState = null;
+
+      hexWin.querySelectorAll(".cp-resize-handle").forEach(handle => {
+        handle.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          bringWindowToFront(hexWin);
+          const rect = hexWin.getBoundingClientRect();
+          hexWin.style.animation = "none";
+          hexWin.style.left = `${Math.round(rect.left)}px`;
+          hexWin.style.top = `${Math.round(rect.top)}px`;
+          hexWin.style.width = `${Math.round(rect.width)}px`;
+          hexWin.style.height = `${Math.round(rect.height)}px`;
+          hexWin.style.right = "auto";
+          hexWin.style.bottom = "auto";
+
+          resizeState = {
+            dir: handle.dataset.resizeDir || "nw",
+            startX: e.clientX,
+            startY: e.clientY,
+            startLeft: rect.left,
+            startTop: rect.top,
+            startW: rect.width,
+            startH: rect.height
+          };
+        });
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!resizeState) return;
+        const dx = e.clientX - resizeState.startX;
+        const dy = e.clientY - resizeState.startY;
+        const dir = resizeState.dir;
+
+        if (dir === "w" || dir === "nw") {
+          const rightEdge = resizeState.startLeft + resizeState.startW;
+          const nextLeft = Math.max(10, Math.min(rightEdge - 440, resizeState.startLeft + dx));
+          hexWin.style.left = `${Math.round(nextLeft)}px`;
+          hexWin.style.width = `${Math.round(rightEdge - nextLeft)}px`;
+        }
+        if (dir === "n" || dir === "nw") {
+          const bottomEdge = resizeState.startTop + resizeState.startH;
+          const nextTop = Math.max(64, Math.min(bottomEdge - 320, resizeState.startTop + dy));
+          hexWin.style.top = `${Math.round(nextTop)}px`;
+          hexWin.style.height = `${Math.round(bottomEdge - nextTop)}px`;
+        }
+        renderSystemHexMap();
+      });
+
+      window.addEventListener("mouseup", function () {
+        if (resizeState) {
+          resizeState = null;
+          renderSystemHexMap();
+        }
+      });
+
+      const canvasWrap = hexWin.querySelector(".cp-hex-canvas-wrap");
+      if (canvasWrap && typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(() => {
+          if (!hexWin.hidden) renderSystemHexMap();
+        });
+        ro.observe(canvasWrap);
+      }
+    }
+
+    // Interactive Numbered System Hex Map hover & click
+    const hexCanvas = document.getElementById("cpHexCanvas");
+    if (hexCanvas) {
+      function findHexAtEvent(e) {
+        const rect = hexCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        let best = null;
+        let bestD = Infinity;
+        for (const cell of state.hexCells) {
+          const d = Math.hypot(sx - cell.cx, sy - cell.cy);
+          if (d <= cell.r * 0.96 && d < bestD) {
+            bestD = d;
+            best = cell;
+          }
+        }
+        return best;
+      }
+
+      hexCanvas.addEventListener("mousemove", function (e) {
+        const hit = findHexAtEvent(e);
+        const prev = state.hoveredHex;
+        const changed = (!prev && hit) || (prev && !hit) || (prev && hit && (prev.col !== hit.col || prev.row !== hit.row));
+        if (changed) {
+          state.hoveredHex = hit ? { col: hit.col, row: hit.row } : null;
+          renderSystemHexMap();
+        }
+      });
+
+      hexCanvas.addEventListener("mouseleave", function () {
+        if (state.hoveredHex) {
+          state.hoveredHex = null;
+          renderSystemHexMap();
+        }
+      });
+
+      hexCanvas.addEventListener("click", function (e) {
+        if (!state.campaign || !state.selectedSystemId) return;
+        const hit = findHexAtEvent(e);
+        if (!hit) {
+          closeContextMenu();
+          return;
+        }
+        const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === state.selectedSystemId);
+        if (!sys) return;
+        state.selectedHex = { col: hit.col, row: hit.row };
+        renderSystemHexMap();
+
+        const code = formatHexCode(hit.col, hit.row);
+        const objs = state.hexObjectsByKey.get(code) || [];
+        const planetObj = objs.find(o => o.iconType === "planet");
+        const tactical = objs.filter(o => ICON_META[o.iconType]);
+        if (planetObj) {
+          closeContextMenu();
+          openSysPlanetView(sys, planetObj);
+        } else if (tactical.length === 1) {
+          const obj = tactical[0];
+          if (obj.iconType === "fleet" || obj.iconType === "freighter") {
+            openObjectDetails(obj);
+          }
+          openObjectContextMenu(obj, e.clientX, e.clientY);
+        } else {
+          closeContextMenu();
+          openHexDetails(sys, hit.col, hit.row);
+        }
+      });
+    }
+
+    $(document).on("click", "[data-cp-zoom]", function () {
+      const delta = parseFloat($(this).attr("data-cp-zoom")) || 0;
+      state.zoom = Math.max(0.5, Math.min(5.0, Math.round((state.zoom + delta) * 100) / 100));
+      $("#cpZoomReset").text(`${Math.round(state.zoom * 100)}%`);
+      renderMap();
+    });
+
+    $("#cpZoomReset").on("click", function () {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      $(this).text("100%");
+      renderMap();
+    });
+
+    const canvas = document.getElementById("cpMapCanvas");
+    if (canvas) {
+      canvas.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.2 : -0.2;
+        state.zoom = Math.max(0.5, Math.min(5.0, Math.round((state.zoom + delta) * 100) / 100));
+        $("#cpZoomReset").text(`${Math.round(state.zoom * 100)}%`);
+        renderMap();
+      }, { passive: false });
+
+      canvas.addEventListener("mousedown", function (e) {
+        state.dragging = true;
+        state.dragMoved = false;
+        state.dragStartMouse = { x: e.clientX, y: e.clientY };
+        state.dragStartPan = { x: state.panX, y: state.panY };
+        canvas.classList.add("is-dragging");
+      });
+
+      window.addEventListener("mousemove", function (e) {
+        if (!state.dragging || !state.dragStartMouse || !state.dragStartPan) return;
+        const dx = e.clientX - state.dragStartMouse.x;
+        const dy = e.clientY - state.dragStartMouse.y;
+        if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
+        state.panX = state.dragStartPan.x + dx;
+        state.panY = state.dragStartPan.y + dy;
+        renderMap();
+      });
+
+      window.addEventListener("mouseup", function (e) {
+        if (state.dragging && !state.dragMoved && state.campaign) {
+          const rect = canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+
+          // 1. Check clickable map icons first (Fleet, Jump Gate, Star Base, Ship Yard, Mining Facility, Freighter, Mine Field)
+          let iconHit = null;
+          let bestIconDist = Infinity;
+          for (const h of state.mapIconHits) {
+            const d = Math.hypot(px - h.x, py - h.y);
+            if (d <= h.r && d < bestIconDist) {
+              bestIconDist = d;
+              iconHit = h;
+            }
+          }
+
+          if (iconHit) {
+            const ent = iconHit.entity;
+            state.selectedIconKey = ent.key;
+            if (ent.iconType === "fleet" || ent.iconType === "freighter") {
+              openObjectDetails(ent);
+            } else {
+              renderMap();
+            }
+            openObjectContextMenu(ent, e.clientX, e.clientY);
+          } else {
+            closeContextMenu();
+            // 2. Otherwise check star systems
+            const geom = getGeometry(canvas, state.campaign.mapConfig);
+            let hit = null;
+            let bestDist = 18;
+            for (const s of state.campaign.mapConfig.systems || []) {
+              const sx = geom.originX + s.x * geom.scaleX;
+              const sy = geom.originY + s.y * geom.scaleY;
+              const d = Math.hypot(px - sx, py - sy);
+              if (d <= bestDist) {
+                bestDist = d;
+                hit = s;
+              }
+            }
+            if (hit) {
+              selectSystem(hit.id, true);
+            } else {
+              selectSystem(null, false);
+            }
+          }
+        }
+        state.dragging = false;
+        canvas.classList.remove("is-dragging");
+      });
+    }
+  });
+})(jQuery);

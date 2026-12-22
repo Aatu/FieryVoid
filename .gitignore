@@ -31,6 +31,9 @@ nano*
 .claude/skills/*
 !.claude/skills/ts-port/
 
+# Local campaign test skill doc
+.agents/skills/campaign-tests/SKILL.md
+
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
 .impeccable/config.json
