@@ -1026,16 +1026,16 @@ body {
 
 
 /* The initiative list (Order of Battle). No panel, title or scrollbar (user 2026-12-22): the rows lie straight on the
-   map, each on a dark backdrop, from under the top bar, 500px at most and never past whatever holds the bottom left corner - the log
+   map, each on a dark backdrop, from under the arrow's bar, 500px at most with it and never past whatever holds the bottom left corner - the log
    panel (dragged and expanded by the player) or, on narrow windows, the weapon bar. --fv-ini-bottom is the height those
    take, measured by UI/iniGuiSpace.ts. */
 #iniGui {
     z-index: 10000;
     color: #deebffdc;
-    margin-top: 45px;
+    margin-top: 67px; /* under #backDiv: its 45px + 20px + a 2px gap */
     width: 238px;
     position: absolute;
-    max-height: clamp(60px, calc(100vh - 45px - var(--fv-ini-bottom, 265px) - 6px), 500px);
+    max-height: clamp(60px, calc(100vh - 67px - var(--fv-ini-bottom, 265px) - 6px), 478px);
     overflow-y: auto;
     scrollbar-width: none;
 }
@@ -1167,18 +1167,19 @@ body {
     color: green;
 }
 
-/* The list's open/close arrow: a small tab on the list's right edge, level with its first row, so it takes no row of its
-   own. Closed, it sits at the screen's edge. Coloured as the phase name in the top bar. */
+/* The list's header: a slim bar with the open/close arrow and no title (user 2026-12-23); all of it is the button.
+   Closed, only the arrow's end is left - the arrow stays where it was. Coloured as the phase name in the top bar. */
 #backDiv {
     display: flex;
     align-items: center;
-    justify-content: center;
+    box-sizing: border-box;
     position: absolute;
     z-index: 10000;
     margin-top: 45px;
-    left: 238px;
-    width: 18px;
-    height: 32px;
+    left: 0;
+    width: 238px;
+    height: 20px;
+    padding-left: 9px; /* the arrow over the initiative numbers */
     background-color: rgba(0, 0, 0, 0.8);
     cursor: pointer;
 }
@@ -1195,7 +1196,7 @@ body {
 }
 
 #backDiv.closed {
-    left: 0;
+    width: 26px;
 }
 
 #backDiv.closed #iniSlider {
@@ -1359,18 +1360,17 @@ body {
     }
 
     #iniGui {
-        max-height: clamp(60px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px), 500px);
+        max-height: clamp(60px, calc(100vh - 57px - var(--fv-ini-bottom, 60px) - 6px), 478px);
         width: 186px;
-        margin-top: 35px;
+        margin-top: 57px;
+    }
+
+    #backDiv:not(.closed) {
+        width: 186px;
     }
 
     #backDiv {
-        left: 186px;
         margin-top: 35px;
-    }
-
-    #backDiv.closed {
-        left: 0;
     }
 
 
@@ -1455,18 +1455,17 @@ body {
 
     /* iniGui / initiative list — same shrink as portrait, so it does not swamp the short landscape viewport. */
     #iniGui {
-        max-height: clamp(60px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px), 500px);
+        max-height: clamp(60px, calc(100vh - 57px - var(--fv-ini-bottom, 60px) - 6px), 478px);
         width: 186px;
-        margin-top: 35px;
+        margin-top: 57px;
+    }
+
+    #backDiv:not(.closed) {
+        width: 186px;
     }
 
     #backDiv {
-        left: 186px;
         margin-top: 35px;
-    }
-
-    #backDiv.closed {
-        left: 0;
     }
 
     .iniOrder {
