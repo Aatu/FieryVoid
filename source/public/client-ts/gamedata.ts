@@ -2638,26 +2638,19 @@ getActiveShipName: function getActiveShipName() {
 
         // $(backDiv).removeData(); // Don't remove!
 
-        let img = new Image();
-        img.id = "iniSlider";
+        let arrow = document.createElement("span"); // drawn and turned by tactical.css, from backDiv's "closed"
+        arrow.id = "iniSlider";
 
         if (isOpen == 0) {
-            img.src = "img/pullOut.png";
             window.$(ini_gui).addClass("closed");
             window.$(backDiv).addClass("closed");
         } else {
-            img.src = "img/pullIn.png";
             window.$(ini_gui).removeClass("closed");
             window.$(backDiv).removeClass("closed");
         }
 
-        // The title shares the handle's strip, above the list: it does not scroll away with the rows (user 2026-12-22).
-        let topic = document.createElement("span");
-        topic.id = "iniTopic";
-        topic.innerHTML = "Order of Battle";
-
-        backDiv.appendChild(img);
-        backDiv.appendChild(topic);
+        backDiv.appendChild(arrow);
+        backDiv.title = "Order of Battle";
         window.$(backDiv).data("on", isOpen);
 
         backDiv.addEventListener("click", window.gamedata.sliderToggle);
@@ -2771,12 +2764,10 @@ getActiveShipName: function getActiveShipName() {
             window.$(iniGui).addClass("closed");
             window.$(backDiv).addClass("closed");
             window.$(backDiv).data("on", 0);
-            (document.getElementById("iniSlider") as HTMLImageElement).src = "img/pullOut.png";
         } else { // If closed, open it
             window.$(iniGui).removeClass("closed");
             window.$(backDiv).removeClass("closed");
             window.$(backDiv).data("on", 1);
-            (document.getElementById("iniSlider") as HTMLImageElement).src = "img/pullIn.png";
         }
     },
 

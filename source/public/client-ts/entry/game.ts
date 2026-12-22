@@ -5,10 +5,12 @@
 // window.THREE (latest three, ES imports) before anything that may build THREE objects while loading.
 import '../threeGlobal';
 import '../UI/reactJs/UI';
+import { initIniGuiSpace } from '../UI/iniGuiSpace';
 import { registerClientTs } from '../clientInfo';
 import ported from '../ported.json';
 import { loadGameFiles } from '../publishGame';
 
 loadGameFiles(Object.keys(ported.game));
+initIniGuiSpace();
 registerClientTs('game');
 console.info('[FieryVoid] TypeScript client loaded (game)');

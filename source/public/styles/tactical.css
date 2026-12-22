@@ -956,9 +956,7 @@ body {
 
 /* The log panel's scroll panes. Folded onto the shared scrollbar tokens (roadmap item 6,
    Stage 4 surface 3) - this is the deferred half of Stage 1, which could only DEFINE the
-   tokens because collapsing four different thumb colours into one repaints three of them.
-
-   #iniGui keeps its own translucent thumb (scrollbar-color, in its own rule), so the map reads through it. */
+   tokens because collapsing four different thumb colours into one repaints three of them. */
 #gameinfo::-webkit-scrollbar-track,
 #declarationsContainer::-webkit-scrollbar-track,
 #combatLogContainer::-webkit-scrollbar-track,
@@ -1027,21 +1025,23 @@ body {
    colour is a reasonable thing to pull on. See [[arch_team_colour_logic]]. */
 
 
-/* The initiative list (Order of Battle). No panel of its own (user 2026-12-22): the rows lie straight on the map, each on
-   a half-black backdrop, under a strip of the same (#backDiv) with the title and the open/close arrow. */
+/* The initiative list (Order of Battle). No panel, title or scrollbar (user 2026-12-22): the rows lie straight on the
+   map, each on a half-black backdrop, from under the top bar down to whatever holds the bottom left corner - the log
+   panel (dragged and expanded by the player) or, on narrow windows, the weapon bar. --fv-ini-bottom is the height those
+   take, measured by UI/iniGuiSpace.ts. */
 #iniGui {
     z-index: 10000;
     color: #deebffdc;
-    /* under the strip: its 45px + 24px tall + the 3px between rows */
-    margin-top: 72px;
-    width: 246px;
+    margin-top: 45px;
+    width: 238px;
     position: absolute;
-    max-height: 480px;
+    max-height: max(100px, calc(100vh - 45px - var(--fv-ini-bottom, 265px) - 6px));
     overflow-y: auto;
-    /* the scrollbar's room is kept whether it shows or not, so the rows never change width */
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: #3c5574b6 transparent;
+    scrollbar-width: none;
+}
+
+#iniGui::-webkit-scrollbar {
+    display: none;
 }
 
 #iniGui.closed {
@@ -1051,8 +1051,8 @@ body {
 #iniTable {
     width: 100%;
     border-collapse: separate;
-    border-spacing: 0 3px;
-    margin-top: -3px; /* the spacing above the first row */
+    border-spacing: 0 6px;
+    margin: -6px 0; /* the spacing above the first row and under the last */
     font-family: arial;
     font-size: 10px;
 }
@@ -1133,13 +1133,6 @@ body {
     color: var(--fv-enemy-bright);
 }
 
-#iniTopic {
-    font-family: arial;
-    font-size: 14px;
-    color: white;
-    opacity: 0.8;
-}
-
 .iniActiveMoved {
     border: 1px solid #2ea86b !important;
     box-shadow: 0px 0px 4px #3fd58f;
@@ -1174,35 +1167,39 @@ body {
     color: green;
 }
 
-/* The strip over the list: the title and the arrow; all of it opens and closes the list. Outside #iniGui, so it stays
-   while the rows scroll. Closed, only the arrow is left, at the screen's edge. */
+/* The list's open/close arrow: a small tab on the list's right edge, level with its first row, so it takes no row of its
+   own. Closed, it sits at the screen's edge. Coloured as the phase name in the top bar. */
 #backDiv {
     display: flex;
     align-items: center;
-    gap: 8px;
-    box-sizing: border-box;
+    justify-content: center;
     position: absolute;
     z-index: 10000;
     margin-top: 45px;
-    left: 0;
-    width: 238px;
-    height: 24px;
-    padding: 0 6px;
+    left: 238px;
+    width: 18px;
+    height: 32px;
     background-color: rgba(0, 0, 0, 0.5);
     cursor: pointer;
 }
 
 #iniSlider {
-    width: 16px;
-    height: 16px;
+    width: 7px;
+    height: 12px;
+    background-color: var(--fv-text-bright);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+#backDiv:hover {
+    background-color: rgba(0, 0, 0, 0.8);
 }
 
 #backDiv.closed {
-    width: 28px;
+    left: 0;
 }
 
-#backDiv.closed #iniTopic {
-    display: none;
+#backDiv.closed #iniSlider {
+    transform: scaleX(-1);
 }
 
 /* Blocking UI Overlay */
@@ -1329,15 +1326,18 @@ body {
     }
 
     #iniGui {
-        max-height: calc(100vh - 274px);
-        width: 194px;
-        margin-top: 60px;
+        max-height: max(100px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px));
+        width: 186px;
+        margin-top: 35px;
     }
 
     #backDiv {
-        width: 186px;
-        height: 22px;
+        left: 186px;
         margin-top: 35px;
+    }
+
+    #backDiv.closed {
+        left: 0;
     }
 
 
@@ -1362,10 +1362,6 @@ body {
         width: 15px;
         height: 15px;
         padding-left: 5px;
-    }
-
-    #iniTopic {
-        font-size: 12px;
     }
 }
 
@@ -1424,21 +1420,20 @@ body {
         padding-right: 70px;
     }
 
-    /* iniGui / initiative list — same shrink as portrait so it doesn't
-       swamp the short landscape viewport. Reserve less vertical space than
-       portrait (174px vs 250px) so the list runs taller — landscape phones
-       are short, so the extra height is worth reclaiming. (250→210 gave ~30%
-       more than portrait; 210→174 adds a further ~20% on a ~390px viewport.) */
+    /* iniGui / initiative list — same shrink as portrait, so it does not swamp the short landscape viewport. */
     #iniGui {
-        max-height: calc(100vh - 198px);
-        width: 194px;
-        margin-top: 60px;
+        max-height: max(100px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px));
+        width: 186px;
+        margin-top: 35px;
     }
 
     #backDiv {
-        width: 186px;
-        height: 22px;
+        left: 186px;
         margin-top: 35px;
+    }
+
+    #backDiv.closed {
+        left: 0;
     }
 
     .iniOrder {
@@ -1462,10 +1457,6 @@ body {
         width: 15px;
         height: 15px;
         padding-left: 5px;
-    }
-
-    #iniTopic {
-        font-size: 12px;
     }
 }
 

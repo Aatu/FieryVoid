@@ -74,7 +74,7 @@ function buildDom(fx: Fixture) {
     const inner = `${grip}${ui}${body}`;
     const container = has('logcontainer') ? `<div id="logcontainer"${fx.large ? ' class="large"' : ''}>${inner}</div>` : `<div id="notContainer">${inner}</div>`;
     const drawer = (has('iniGui') ? '<div id="iniGui"></div>' : '') + (has('backDiv') ? `<div id="backDiv"${fx.backOn === null ? '' : ` data-on="${fx.backOn}"`}></div>` : '')
-        + (has('iniSlider') ? '<img id="iniSlider" src="img/pullIn.png">' : '');
+        + (has('iniSlider') ? '<span id="iniSlider"></span>' : '');
     document.body.innerHTML = `${container}${drawer}<p id="outsideText">outside words</p>`;
 
     // Stubs on the shared elements (the same for both worlds).
@@ -317,8 +317,8 @@ describe('client/UI/botPanel.js (window.botPanel, LOG_PANEL_H_* and the ready ha
         c.htmlCustomLarge = steps.filter((e) => /--fv-log-h-large: \d+px/.test(e[3][0])).length;
         c.clampMin = steps.filter((e) => e[1][0] === 'move' && /--fv-log-h(-large)?: 60px/.test(e[3][0])).length;
         c.clampMax = steps.filter((e) => e[1][0] === 'move' && /--fv-log-h(-large)?: 120px/.test(e[3][0])).length;
-        c.pullIn = steps.filter((e) => /pullIn/.test(e[3][0])).length;
-        c.pullOut = steps.filter((e) => /pullOut/.test(e[3][0])).length;
+        c.drawerOpen = steps.filter((e) => /id="backDiv"(?![^>]*class="closed")/.test(e[3][0])).length;
+        c.drawerClosed = steps.filter((e) => /id="backDiv"[^>]*class="closed"/.test(e[3][0])).length;
         c.reopen = steps.filter((e) => e[3][1] && e[3][1].reopenOnCollapse === true).length;
         c.expanded = steps.filter((e) => /aria-expanded="true"/.test(e[3][0])).length;
         // eslint-disable-next-line no-console
@@ -326,7 +326,7 @@ describe('client/UI/botPanel.js (window.botPanel, LOG_PANEL_H_* and the ready ha
         expect.soft(c.steps).toBeGreaterThan(2500);
         expect.soft(c.throws / c.steps, 'throw rate').toBeLessThan(0.1);
         for (const k of ['keyPrevented', 'keyIgnored', 'ctxPrevented', 'ctxAllowed', 'ctxAllowedSelection', 'downPrevented', 'saved', 'removed', 'release', 'onshow', 'callback',
-            'htmlCustomH', 'htmlCustomLarge', 'clampMin', 'clampMax', 'pullIn', 'pullOut', 'reopen', 'expanded', 'throws', 'uncaught']) {
+            'htmlCustomH', 'htmlCustomLarge', 'clampMin', 'clampMax', 'drawerOpen', 'drawerClosed', 'reopen', 'expanded', 'throws', 'uncaught']) {
             expect.soft(c[k], k).toBeGreaterThanOrEqual(k === 'uncaught' || k === 'throws' || k === 'ctxAllowedSelection' || k === 'callback' ? 3 : 15);
         }
     });

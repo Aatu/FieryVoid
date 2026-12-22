@@ -83,7 +83,6 @@ return {
 			window.$(legacyBareGlobal('iniGui')).addClass("closed");
 			window.$(legacyBareGlobal('backDiv')).addClass("closed");
 			window.$(legacyBareGlobal('backDiv')).data("on", 0);
-			(document.getElementById("iniSlider") as Any).src = "img/pullOut.png";
 		} else if (window.$(legacyBareGlobal('backDiv')).data("reopenOnCollapse")) {
 			window.$(legacyBareGlobal('backDiv')).removeData("reopenOnCollapse");
 			window.$(legacyBareGlobal('iniGui')).removeClass("closed");
@@ -93,8 +92,6 @@ return {
 			// Clean up any potential lingering inline styles
 			window.$("#iniGui").css("display", "");
 			window.$("#backDiv").css("margin-left", "");
-
-			(document.getElementById("iniSlider") as Any).src = "img/pullIn.png";
 		}
 
 		/* THE OPEN TAB IS NOT DISTURBED (user, 2026-08-31). This used to force the panel
