@@ -16,6 +16,80 @@
     mine_field: { label: "Mine Field", short: "Mine Field" }
   };
 
+  const FLEET_STANCES = {
+    COMBAT_READY: {
+      key: "COMBAT_READY",
+      label: "Combat Ready",
+      short: "Combat Ready",
+      tone: "combat",
+      description: "All systems normal (weapons, sensors, and engines online)."
+    },
+    EXPLORATION: {
+      key: "EXPLORATION",
+      label: "Exploration",
+      short: "Exploration",
+      tone: "explore",
+      description: "Sensors to max; weapons offline, power diverted to sensors."
+    },
+    FAST_MOVE: {
+      key: "FAST_MOVE",
+      label: "Fast Move",
+      short: "Fast Move",
+      tone: "fast",
+      description: "Sensors and weapons offline; full power to engines."
+    }
+  };
+  const FLEET_STANCE_ORDER = ["COMBAT_READY", "EXPLORATION", "FAST_MOVE"];
+
+  function getFleetStanceMeta(stance) {
+    const k = String(stance || "COMBAT_READY").toUpperCase();
+    return FLEET_STANCES[k] || FLEET_STANCES.COMBAT_READY;
+  }
+
+  function makeStanceBadgeHtml(stance) {
+    const m = getFleetStanceMeta(stance);
+    return `<span class="cp-stance-badge cp-stance-badge--${m.tone}" title="${escapeHtml(m.label + ": " + m.description)}">${escapeHtml(m.short)}</span>`;
+  }
+
+  function setFleetStance(fleetId, stance, refreshDetailsEnt) {
+    if (!state.campaign || !fleetId) return;
+    const meta = getFleetStanceMeta(stance);
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "set_fleet_stance",
+        campaignId: state.campaignId,
+        fleetId,
+        stance: meta.key
+      })
+    })
+      .done(res => {
+        const saved = (res && res.stance) ? res.stance : meta.key;
+        const fl = (state.campaign.fleets || []).find(f => f.id === fleetId);
+        if (fl) fl.stance = saved;
+        if (refreshDetailsEnt && refreshDetailsEnt.data) {
+          refreshDetailsEnt.data.stance = saved;
+          openObjectDetails(refreshDetailsEnt);
+        }
+        renderOutliner();
+        if (!$("#cpFleetManagerModal").is("[hidden]")) {
+          showFmStatus(`Fleet stance set to ${getFleetStanceMeta(saved).label}.`);
+          renderFleetManager();
+        }
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not update fleet stance.";
+        if (!$("#cpFleetManagerModal").is("[hidden]")) {
+          showFmStatus(msg);
+        } else {
+          window.alert(msg);
+        }
+      });
+  }
+
   const state = {
     campaignId: 0,
     userId: 0,
@@ -23,7 +97,7 @@
     campaign: null,
     selectedSystemId: null,
     selectedIconKey: null,
-    hoveredMapFleetKey: null,
+    hoveredMapIconKey: null,
     selectedHex: null,
     hoveredHex: null,
     rightTab: "outliner",
@@ -731,7 +805,7 @@
     }
 
     // Systems + Color-Coded Orbiting Map Icons
-    let hoveredFleetOverlay = null;
+    let hoveredIconOverlay = null;
     for (const s of systems) {
       const px = geom.originX + s.x * geom.scaleX;
       const py = geom.originY + s.y * geom.scaleY;
@@ -803,8 +877,8 @@
           const ix = px + Math.cos(angle) * orbitR;
           const iy = py + Math.sin(angle) * orbitR;
           const isSel = state.selectedIconKey === ent.key;
-          if (state.hoveredMapFleetKey === ent.key) {
-            hoveredFleetOverlay = { ent, x: ix, y: iy, isSel };
+          if (state.hoveredMapIconKey === ent.key) {
+            hoveredIconOverlay = { ent, x: ix, y: iy, isSel, hoverR: 22 };
           } else {
             drawCampaignIcon(ctx, ent.iconType, ix, iy, fleetR, ent.color, isSel, ent);
           }
@@ -826,7 +900,11 @@
           const ix = startX + idx * spacing;
           const iy = barY;
           const isSel = state.selectedIconKey === ent.key;
-          drawCampaignIcon(ctx, ent.iconType, ix, iy, smallR, ent.color, isSel, ent);
+          if (state.hoveredMapIconKey === ent.key) {
+            hoveredIconOverlay = { ent, x: ix, y: iy, isSel, hoverR: 16 };
+          } else {
+            drawCampaignIcon(ctx, ent.iconType, ix, iy, smallR, ent.color, isSel, ent);
+          }
           state.mapIconHits.push({
             x: ix,
             y: iy,
@@ -837,10 +915,9 @@
       }
     }
 
-    // Draw hovered fleet icon enlarged on top of all other map elements so its flagship sprite is clearly visible
-    if (hoveredFleetOverlay) {
-      const { ent, x: hx, y: hy, isSel } = hoveredFleetOverlay;
-      const hoverR = 22;
+    // Draw hovered map icon (fleet or system bar icon) enlarged on top of all other map elements
+    if (hoveredIconOverlay) {
+      const { ent, x: hx, y: hy, isSel, hoverR } = hoveredIconOverlay;
       drawCampaignIcon(ctx, ent.iconType, hx, hy, hoverR, ent.color, isSel, ent);
       ctx.save();
       ctx.font = "bold 10.5px Consolas, monospace";
@@ -1282,31 +1359,31 @@
 
   function drawHexAsteroids(ctx, cx, cy, R, seed) {
     const rng = mulberry32(seed);
-    const count = 7 + Math.floor(rng() * 3); // 7–9 varied rocks per hex
+    const count = 3 + Math.floor(rng() * 2); // 3–4 spaced rocks per hex
     ctx.save();
 
     // Subtle fine dust / pebble flecks for organic belt depth
-    for (let d = 0; d < 6; d++) {
+    for (let d = 0; d < 3; d++) {
       const da = rng() * Math.PI * 2;
-      const dd = R * (0.12 + rng() * 0.72);
+      const dd = R * (0.14 + rng() * 0.72);
       const dx = cx + Math.cos(da) * dd;
       const dy = cy + Math.sin(da) * dd;
-      const dr = 0.7 + rng() * 1.1;
-      ctx.fillStyle = rng() > 0.5 ? "rgba(210, 186, 148, 0.38)" : "rgba(155, 168, 182, 0.32)";
+      const dr = 0.6 + rng() * 0.9;
+      ctx.fillStyle = rng() > 0.5 ? "rgba(210, 186, 148, 0.30)" : "rgba(155, 168, 182, 0.25)";
       ctx.beginPath();
       ctx.arc(dx, dy, dr, 0, Math.PI * 2);
       ctx.fill();
     }
 
     for (let i = 0; i < count; i++) {
-      const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.9;
-      const dist = R * (0.14 + rng() * 0.62);
+      const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 1.1;
+      const dist = R * (0.16 + rng() * 0.64);
       const ax = cx + Math.cos(ang) * dist;
       const ay = cy + Math.sin(ang) * dist;
       const variant = 1 + Math.floor(rng() * ASTEROID_VARIANT_COUNT);
       const rot = rng() * Math.PI * 2;
-      const sizeScale = rng() > 0.78 ? (0.30 + rng() * 0.14) : (0.16 + rng() * 0.14);
-      const drawR = Math.max(2.6, R * sizeScale);
+      const sizeScale = rng() > 0.80 ? (0.24 + rng() * 0.10) : (0.13 + rng() * 0.10);
+      const drawR = Math.max(2.4, R * sizeScale);
       const sprite = getPlanetSprite(`asteroid_${variant}`);
 
       if (sprite) {
@@ -2330,6 +2407,15 @@
         });
       }
       if (ent.playerId === state.userId) {
+        if (ent.data && ent.data.id) {
+          const curStance = getFleetStanceMeta(ent.data.stance).key;
+          $menu.append('<div class="cp-ctx-sep"></div>');
+          FLEET_STANCE_ORDER.forEach(sKey => {
+            const sm = FLEET_STANCES[sKey];
+            const prefix = curStance === sKey ? "✓ " : "   ";
+            addItem(`${prefix}Stance: ${sm.label}`, () => setFleetStance(ent.data.id, sKey, ent));
+          });
+        }
         $menu.append('<div class="cp-ctx-sep"></div>');
         addItem("Manage in Fleet Manager", () => openFleetManager());
       }
@@ -2409,6 +2495,33 @@
     `);
 
     if (ent.iconType === "fleet" || ent.iconType === "freighter") {
+      const stanceMeta = getFleetStanceMeta(ent.data && ent.data.stance);
+      const isMineFleet = ent.playerId === state.userId && ent.data && ent.data.id;
+      $body.append(`<div class="cp-detail-section-title">Fleet Stance</div>`);
+      const $stanceBox = $('<div class="cp-stance-box"></div>');
+      if (isMineFleet) {
+        const $bar = $('<div class="cp-stance-bar" role="group" aria-label="Fleet Stance"></div>');
+        FLEET_STANCE_ORDER.forEach(sKey => {
+          const sm = FLEET_STANCES[sKey];
+          $('<button type="button" class="cp-stance-btn"></button>')
+            .toggleClass("is-active", stanceMeta.key === sKey)
+            .addClass(`cp-stance-btn--${sm.tone}`)
+            .attr("title", sm.description)
+            .text(sm.label)
+            .on("click", () => {
+              if (stanceMeta.key !== sKey) {
+                setFleetStance(ent.data.id, sKey, ent);
+              }
+            })
+            .appendTo($bar);
+        });
+        $stanceBox.append($bar);
+      } else {
+        $stanceBox.append(makeStanceBadgeHtml(stanceMeta.key));
+      }
+      $stanceBox.append($('<div class="cp-stance-desc"></div>').text(stanceMeta.description));
+      $body.append($stanceBox);
+
       const ships = (ent.data && ent.data.ships) || [];
       const totalPts = ships.reduce((sum, s) => sum + (s.pointCost || 0), 0);
       $body.append(`<div class="cp-detail-section-title">Assigned Vessels (${ships.length} · ${totalPts} pts)</div>`);
@@ -2698,6 +2811,7 @@
             $('<span class="cp-outliner-name" style="display:inline-flex;align-items:center;gap:5px;min-width:0;"></span>')
               .html(`${getIconSvg(iconType, col, 14)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fl.name)}</span>`),
             $('<div style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;"></div>').append(
+              $(makeStanceBadgeHtml(fl.stance)),
               $('<span class="cp-count"></span>').text(`${ships.length}`),
               $toggleBtn
             )
@@ -3137,12 +3251,23 @@
           const iconType = classifyFleetIconType(fl);
           const slot = getSlotByPlayerId(fl.playerId);
 
+          const stanceMeta = getFleetStanceMeta(fl.stance);
+          const $stanceSel = $('<select class="cp-stance-select" title="Change fleet stance"></select>')
+            .on("change", function () {
+              setFleetStance(fl.id, $(this).val());
+            });
+          FLEET_STANCE_ORDER.forEach(sKey => {
+            const sm = FLEET_STANCES[sKey];
+            $("<option></option>").val(sKey).text(sm.label).prop("selected", stanceMeta.key === sKey).appendTo($stanceSel);
+          });
+
           const $fCard = $('<div class="cp-fm-fleet-card"></div>');
           const $fHead = $('<div class="cp-fm-fleet-head"></div>');
           const $fLeft = $('<div class="cp-fm-fleet-left"></div>').append(
             getIconSvg(iconType, myCol, 18),
             $("<strong></strong>").text(fl.name),
             $('<span class="cp-yard-badge"></span>').text(fl.status || "ACTIVE"),
+            $stanceSel,
             $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${ships.length} ship(s) · ${pts} pts`)
           );
 
@@ -3987,24 +4112,25 @@
         let nextKey = null;
         let bestD = Infinity;
         for (const h of state.mapIconHits) {
-          if (!h.entity || h.entity.iconType !== "fleet") continue;
-          const hitR = state.hoveredMapFleetKey === h.entity.key ? Math.max(h.r, 24) : h.r;
+          if (!h.entity) continue;
+          const activeHitR = h.entity.iconType === "fleet" ? 24 : 18;
+          const hitR = state.hoveredMapIconKey === h.entity.key ? Math.max(h.r, activeHitR) : h.r;
           const d = Math.hypot(px - h.x, py - h.y);
           if (d <= hitR && d < bestD) {
             bestD = d;
             nextKey = h.entity.key;
           }
         }
-        if (nextKey !== state.hoveredMapFleetKey) {
-          state.hoveredMapFleetKey = nextKey;
+        if (nextKey !== state.hoveredMapIconKey) {
+          state.hoveredMapIconKey = nextKey;
           canvas.style.cursor = nextKey ? "pointer" : "";
           renderMap();
         }
       });
 
       canvas.addEventListener("mouseleave", function () {
-        if (state.hoveredMapFleetKey) {
-          state.hoveredMapFleetKey = null;
+        if (state.hoveredMapIconKey) {
+          state.hoveredMapIconKey = null;
           canvas.style.cursor = "";
           renderMap();
         }

@@ -195,6 +195,16 @@ try {
         exit;
     }
 
+    if ($action === 'set_fleet_stance') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $fleetId = (int)($body['fleetId'] ?? 0);
+        $stance = (string)($body['stance'] ?? '');
+        $saved = $db->setFleetStance($campaignId, $userid, $fleetId, $stance);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'stance' => $saved], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'complete_initial_fleet' || $action === 'submit_phase_ready') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $ready = !empty($body['ready']);

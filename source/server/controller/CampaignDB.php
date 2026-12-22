@@ -63,6 +63,17 @@ class CampaignDB
         $this->conn->set_charset('utf8mb4');
     }
 
+    private const FLEET_STANCES = ['COMBAT_READY', 'EXPLORATION', 'FAST_MOVE'];
+
+    public function normalizeFleetStance(string $stance): string
+    {
+        $key = strtoupper(trim($stance));
+        if (!in_array($key, self::FLEET_STANCES, true)) {
+            throw new Exception('Invalid fleet stance.');
+        }
+        return $key;
+    }
+
     public function createCampaign(int $dmPlayerId, array $payload): int
     {
         $name = trim((string)($payload['name'] ?? ''));
@@ -671,20 +682,31 @@ class CampaignDB
         $fleets = [];
         $fleetMap = [];
         $fStmt = $this->conn->prepare(
-            "SELECT id, playerid, name, local_system_id, status, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
+            "SELECT id, playerid, name, local_system_id, status, stance, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
         );
+        if (!$fStmt) {
+            // Backward compatibility if DB migration has not been applied yet
+            $fStmt = $this->conn->prepare(
+                "SELECT id, playerid, name, local_system_id, status, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
+            );
+        }
         if ($fStmt) {
             $fStmt->bind_param('i', $campaignId);
             $fStmt->execute();
             $fRes = $fStmt->get_result();
             while ($f = $fRes->fetch_assoc()) {
                 $fid = (int)$f['id'];
+                $rawStance = strtoupper(trim((string)($f['stance'] ?? 'COMBAT_READY')));
+                if (!in_array($rawStance, self::FLEET_STANCES, true)) {
+                    $rawStance = 'COMBAT_READY';
+                }
                 $fleetObj = [
                     'id' => $fid,
                     'playerId' => (int)$f['playerid'],
                     'name' => $f['name'],
                     'systemId' => (int)$f['local_system_id'],
                     'status' => $f['status'],
+                    'stance' => $rawStance,
                     'hexCol' => $f['hex_col'] !== null ? (int)$f['hex_col'] : null,
                     'hexRow' => $f['hex_row'] !== null ? (int)$f['hex_row'] : null,
                     'ships' => [],
@@ -1977,6 +1999,32 @@ class CampaignDB
         $stmt->close();
         $this->touchCampaign($campaignId);
         return $clean;
+    }
+
+    public function setFleetStance(int $campaignId, int $userid, int $fleetId, string $stance): string
+    {
+        $cleanStance = $this->normalizeFleetStance($stance);
+
+        $chk = $this->conn->prepare(
+            "SELECT id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+        );
+        $chk->bind_param('iii', $fleetId, $campaignId, $userid);
+        $chk->execute();
+        $exists = $chk->get_result()->fetch_assoc();
+        $chk->close();
+
+        if (!$exists) {
+            throw new Exception('Fleet not found or not owned by you.');
+        }
+
+        $stmt = $this->conn->prepare(
+            "UPDATE campaign_fleet SET stance = ? WHERE id = ? AND campaign_id = ? AND playerid = ?"
+        );
+        $stmt->bind_param('siii', $cleanStance, $fleetId, $campaignId, $userid);
+        $stmt->execute();
+        $stmt->close();
+        $this->touchCampaign($campaignId);
+        return $cleanStance;
     }
 
     public function completeInitialFleet(int $campaignId, int $userid, bool $ready): array

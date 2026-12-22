@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS `campaign_fleet` (
   `name`            varchar(100) NOT NULL,
   `local_system_id` int(11)      NOT NULL,
   `status`          varchar(20)  NOT NULL DEFAULT 'ACTIVE',
+  `stance`          varchar(24)  NOT NULL DEFAULT 'COMBAT_READY',
   `hex_col`         int(11)      DEFAULT NULL,
   `hex_row`         int(11)      DEFAULT NULL,
   `created_at`      int(11)      NOT NULL,

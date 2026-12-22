@@ -1524,3 +1524,103 @@ body.cp-body {
   font-size: 11px;
   color: var(--fv-text-dim);
 }
+
+/* ── Fleet Stances (Combat Ready, Exploration, Fast Move) ─────────────────── */
+.cp-stance-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--fv-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cp-stance-badge--combat {
+  color: #bcebc0;
+  background: rgba(54, 128, 68, 0.35);
+  border: 1px solid #59a864;
+}
+
+.cp-stance-badge--explore {
+  color: #b4eeff;
+  background: rgba(34, 118, 162, 0.38);
+  border: 1px solid #4dbce8;
+}
+
+.cp-stance-badge--fast {
+  color: #ffe3a3;
+  background: rgba(164, 108, 28, 0.38);
+  border: 1px solid #d99c3c;
+}
+
+.cp-stance-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cp-stance-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cp-stance-btn {
+  padding: 5px 6px;
+  font-family: var(--fv-display);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--fv-text-dim);
+  background: rgba(8, 26, 40, 0.72);
+  border: 1px solid var(--fv-line-soft);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.cp-stance-btn:hover {
+  color: #fff;
+  border-color: var(--fv-accent);
+}
+
+.cp-stance-btn--combat.is-active {
+  color: #e6ffea;
+  background: rgba(54, 128, 68, 0.52);
+  border-color: #66c473;
+}
+
+.cp-stance-btn--explore.is-active {
+  color: #e6f9ff;
+  background: rgba(34, 118, 162, 0.55);
+  border-color: #5cd0ff;
+}
+
+.cp-stance-btn--fast.is-active {
+  color: #fff3d6;
+  background: rgba(176, 112, 24, 0.55);
+  border-color: #f0b24a;
+}
+
+.cp-stance-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--fv-text-dim);
+}
+
+.cp-stance-select {
+  padding: 2px 6px;
+  font-family: var(--fv-mono);
+  font-size: 10px;
+  color: var(--fv-text-bright);
+  background: rgba(6, 22, 34, 0.9);
+  border: 1px solid var(--fv-line-scs);
+  border-radius: 3px;
+  cursor: pointer;
+}
