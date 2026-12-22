@@ -303,7 +303,6 @@ describe('client/UI/botPanel.js (window.botPanel, LOG_PANEL_H_* and the ready ha
         const okIs = (list: Any[], v: unknown) => list.filter((e) => e[2] && 'ok' in e[2] && e[2].ok === v).length;
         c.steps = steps.length;
         c.throws = steps.filter((e) => e[2] && 'threw' in e[2]).length;
-        c.uncaught = all.filter((e) => e[0] === 'uncaught').length;
         c.keyPrevented = okIs(of('key'), true); c.keyIgnored = okIs(of('key'), false);
         c.ctxPrevented = okIs(of('ctx'), true); c.ctxAllowed = okIs(of('ctx'), false);
         c.ctxAllowedSelection = of('ctx').filter((e) => e[2].ok === false && ['#logLine', '#tabChat', '#log', '#logcontainer', 'text'].includes(e[1][1]) && e[1][2] === 'real').length;
@@ -317,17 +316,14 @@ describe('client/UI/botPanel.js (window.botPanel, LOG_PANEL_H_* and the ready ha
         c.htmlCustomLarge = steps.filter((e) => /--fv-log-h-large: \d+px/.test(e[3][0])).length;
         c.clampMin = steps.filter((e) => e[1][0] === 'move' && /--fv-log-h(-large)?: 60px/.test(e[3][0])).length;
         c.clampMax = steps.filter((e) => e[1][0] === 'move' && /--fv-log-h(-large)?: 120px/.test(e[3][0])).length;
-        c.drawerOpen = steps.filter((e) => /id="backDiv"(?![^>]*class="closed")/.test(e[3][0])).length;
-        c.drawerClosed = steps.filter((e) => /id="backDiv"[^>]*class="closed"/.test(e[3][0])).length;
-        c.reopen = steps.filter((e) => e[3][1] && e[3][1].reopenOnCollapse === true).length;
         c.expanded = steps.filter((e) => /aria-expanded="true"/.test(e[3][0])).length;
         // eslint-disable-next-line no-console
         if (process.env.BP_GUARDS) { const h: Record<string, number> = {}; for (const e of all) { const k = e[0] === "uncaught" ? "U " + e[1][0] : (e[0] === "step" && e[2] && "threw" in e[2] ? "T " + e[1][0] + " " + e[2].threw : ""); if (k) h[k] = (h[k] || 0) + 1; } console.log(JSON.stringify(c), JSON.stringify(h)); }
         expect.soft(c.steps).toBeGreaterThan(2500);
         expect.soft(c.throws / c.steps, 'throw rate').toBeLessThan(0.1);
         for (const k of ['keyPrevented', 'keyIgnored', 'ctxPrevented', 'ctxAllowed', 'ctxAllowedSelection', 'downPrevented', 'saved', 'removed', 'release', 'onshow', 'callback',
-            'htmlCustomH', 'htmlCustomLarge', 'clampMin', 'clampMax', 'drawerOpen', 'drawerClosed', 'reopen', 'expanded', 'throws', 'uncaught']) {
-            expect.soft(c[k], k).toBeGreaterThanOrEqual(k === 'uncaught' || k === 'throws' || k === 'ctxAllowedSelection' || k === 'callback' ? 3 : 15);
+            'htmlCustomH', 'htmlCustomLarge', 'clampMin', 'clampMax', 'expanded', 'throws']) {
+            expect.soft(c[k], k).toBeGreaterThanOrEqual(k === 'throws' || k === 'ctxAllowedSelection' || k === 'callback' ? 3 : 15);
         }
     });
 });

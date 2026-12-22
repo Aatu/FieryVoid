@@ -1,6 +1,6 @@
 /** UI/iniGuiSpace.ts: the height the Order of Battle leaves to the log panel or the weapon bar in the bottom left corner. */
 import { describe, expect, it } from 'vitest';
-import { takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
+import { rowsBelow, takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
 
 const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
 
@@ -15,5 +15,22 @@ describe('takenAtBottom', () => {
     it('hidden boxes and none at all take nothing', () => {
         expect(takenAtBottom([box(0, 0, 0, 0)], 768, 238)).toBe(0);
         expect(takenAtBottom([], 768, 238)).toBe(0);
+    });
+});
+
+describe('rowsBelow', () => {
+    const rows = [25, 75, 125, 175, 225]; // five rows of 50px: a 250px list
+    it('counts the rows whose middle is below the part in view, less what the hint covers', () => {
+        expect(rowsBelow(rows, 0, 130, 250, 0)).toBe(2);
+        expect(rowsBelow(rows, 0, 130, 250, 24)).toBe(3);
+        expect(rowsBelow(rows, 50, 130, 250, 24)).toBe(2);
+    });
+    it('is 0 at the end and when all fits, though the hint would cover the last row', () => {
+        expect(rowsBelow(rows, 120, 130, 250, 60)).toBe(0);
+        expect(rowsBelow(rows, 117, 130, 250, 60)).toBe(0);
+        expect(rowsBelow(rows, 0, 250, 250, 60)).toBe(0);
+    });
+    it('is at least 1 while there is more to scroll', () => {
+        expect(rowsBelow(rows, 110, 130, 250, 0)).toBe(1);
     });
 });

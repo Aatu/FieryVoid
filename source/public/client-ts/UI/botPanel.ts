@@ -1,8 +1,6 @@
 // Ported from client/UI/botPanel.js (TYPESCRIPT_CLIENT_LOG.md, batch 44). The object is createBotPanel(); the three
 // LOG_PANEL_H_* top-level vars were globals, published by the loader and read back through window as legacy did;
-// the jQuery ready handler is registerBotPanelBootstrap(). Bare reads of the #backDiv / #iniGui element globals keep
-// legacy's ReferenceError (legacyBareGlobal).
-import { legacyBareGlobal } from '../legacyCompat';
+// the jQuery ready handler is registerBotPanelBootstrap().
 import type { Ship } from '../model/ship';
 
 // --- The legacy file's header ---
@@ -59,9 +57,8 @@ return {
 		e.trigger("onshow");
 	},
 
-	/* Expand / collapse. Unchanged in behaviour from the old #expandBotPanel handler -
-	   the initiative drawer still gets out of the way - but the button now reports its
-	   state through aria-expanded and a chevron instead of the literal word "Click!". */
+	/* Expand / collapse. The Order of Battle stays open and gives way in height instead
+	   (user 2026-12-22, iniGuiSpace.ts). The button reports its state through aria-expanded and a chevron instead of the literal word "Click!". */
 	toggleExpanded: function toggleExpanded() {
 		let logContainer = window.$("#logcontainer");
 
@@ -72,27 +69,6 @@ return {
 			.attr("aria-expanded", large ? "true" : "false")
 			.attr("title", large ? "Collapse log panel" : "Expand log panel")
 			.find(".chevron").html(large ? "&#9660;" : "&#9650;");
-
-		/* Hide iniGui if logcontainer is large. Collapsing hands back whatever state the
-		   drawer was in BEFORE the expand, rather than forcing it open - a player who had
-		   it shut (and on a phone it starts shut) does not want it reappearing.
-		   gamedata.sliderToggle drops the remembered state, so a drawer the player opens
-		   or closes while the panel is large stays as they left it. */
-		if (large) {
-			window.$(legacyBareGlobal('backDiv')).data("reopenOnCollapse", window.$(legacyBareGlobal('backDiv')).data("on") == 1);
-			window.$(legacyBareGlobal('iniGui')).addClass("closed");
-			window.$(legacyBareGlobal('backDiv')).addClass("closed");
-			window.$(legacyBareGlobal('backDiv')).data("on", 0);
-		} else if (window.$(legacyBareGlobal('backDiv')).data("reopenOnCollapse")) {
-			window.$(legacyBareGlobal('backDiv')).removeData("reopenOnCollapse");
-			window.$(legacyBareGlobal('iniGui')).removeClass("closed");
-			window.$(legacyBareGlobal('backDiv')).removeClass("closed");
-			window.$(legacyBareGlobal('backDiv')).data("on", 1);
-
-			// Clean up any potential lingering inline styles
-			window.$("#iniGui").css("display", "");
-			window.$("#backDiv").css("margin-left", "");
-		}
 
 		/* THE OPEN TAB IS NOT DISTURBED (user, 2026-08-31). This used to force the panel
 		   back to #log on every expand AND every collapse, by calling onLogUIClicked with

@@ -1026,7 +1026,7 @@ body {
 
 
 /* The initiative list (Order of Battle). No panel, title or scrollbar (user 2026-12-22): the rows lie straight on the
-   map, each on a half-black backdrop, from under the top bar down to whatever holds the bottom left corner - the log
+   map, each on a dark backdrop, from under the top bar, 500px at most and never past whatever holds the bottom left corner - the log
    panel (dragged and expanded by the player) or, on narrow windows, the weapon bar. --fv-ini-bottom is the height those
    take, measured by UI/iniGuiSpace.ts. */
 #iniGui {
@@ -1035,7 +1035,7 @@ body {
     margin-top: 45px;
     width: 238px;
     position: absolute;
-    max-height: max(100px, calc(100vh - 45px - var(--fv-ini-bottom, 265px) - 6px));
+    max-height: clamp(60px, calc(100vh - 45px - var(--fv-ini-bottom, 265px) - 6px), 500px);
     overflow-y: auto;
     scrollbar-width: none;
 }
@@ -1058,7 +1058,7 @@ body {
 }
 
 .iniTr {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.8);
 }
 
 .iniOrder {
@@ -1179,7 +1179,7 @@ body {
     left: 238px;
     width: 18px;
     height: 32px;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.8);
     cursor: pointer;
 }
 
@@ -1191,7 +1191,7 @@ body {
 }
 
 #backDiv:hover {
-    background-color: rgba(0, 0, 0, 0.8);
+    background-color: #000;
 }
 
 #backDiv.closed {
@@ -1200,6 +1200,39 @@ body {
 
 #backDiv.closed #iniSlider {
     transform: scaleX(-1);
+}
+
+/* "5 more" over the list's last lines while there are rows below (iniGuiSpace.ts); a click scrolls to them. Its height
+   is taken back by the margin, so showing it does not lengthen the list. */
+#iniMore {
+    position: sticky;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 44px;
+    margin-top: -44px;
+    padding-bottom: 5px;
+    background: linear-gradient(transparent, #000 60%);
+    color: var(--fv-text-bright);
+    font-family: arial;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+#iniMore[hidden] {
+    display: none;
+}
+
+#iniMore::after {
+    content: "";
+    width: 10px;
+    height: 6px;
+    margin-bottom: 3px;
+    background-color: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
 /* Blocking UI Overlay */
@@ -1326,7 +1359,7 @@ body {
     }
 
     #iniGui {
-        max-height: max(100px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px));
+        max-height: clamp(60px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px), 500px);
         width: 186px;
         margin-top: 35px;
     }
@@ -1422,7 +1455,7 @@ body {
 
     /* iniGui / initiative list — same shrink as portrait, so it does not swamp the short landscape viewport. */
     #iniGui {
-        max-height: max(100px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px));
+        max-height: clamp(60px, calc(100vh - 35px - var(--fv-ini-bottom, 60px) - 6px), 500px);
         width: 186px;
         margin-top: 35px;
     }

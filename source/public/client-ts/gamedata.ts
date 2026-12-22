@@ -2757,9 +2757,6 @@ getActiveShipName: function getActiveShipName() {
         let backDiv = document.getElementById("backDiv");
         let iniGui = document.getElementById("iniGui");
 
-        // The player's own choice outranks botPanel.toggleExpanded's restore-on-collapse.
-        window.$(backDiv).removeData("reopenOnCollapse");
-
         if (window.$(backDiv).data("on") == 1) { // If open, close it
             window.$(iniGui).addClass("closed");
             window.$(backDiv).addClass("closed");

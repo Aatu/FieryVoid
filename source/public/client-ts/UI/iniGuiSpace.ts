@@ -1,5 +1,5 @@
 /**
- * How far down the Order of Battle (#iniGui) may reach (user 2026-12-22: all of the left side's height). The bottom left
+ * How far down the Order of Battle (#iniGui) may reach, and its "5 more" hint while rows lie below (user 2026-12-22). The bottom left
  * corner belongs to the log panel, whose height the player drags and expands, and on narrow windows to the weapon bar,
  * which wraps to as many rows as the ship needs. Their height goes into --fv-ini-bottom, which tactical.css reads.
  */
@@ -14,11 +14,48 @@ export function takenAtBottom(boxes: readonly Box[], windowHeight: number, listW
     return Math.ceil(taken);
 }
 
+/** How many rows lie below the part of the list in view; 0 at the end of the list. `rows` are their middles, `covered` the
+    height at the bottom that the hint and the buttons cover. */
+export function rowsBelow(rows: readonly number[], scrollTop: number, clientHeight: number, scrollHeight: number, covered: number): number {
+    if (scrollHeight - scrollTop - clientHeight <= 4) return 0;
+    return Math.max(1, rows.filter((middle) => middle > scrollTop + clientHeight - covered).length);
+}
+
+const HINT_HEIGHT = 24; // the solid part of #iniMore
+
+function initMoreHint(list: HTMLElement): void {
+    const hint = document.createElement('div');
+    hint.id = 'iniMore';
+    hint.addEventListener('click', () => list.scrollBy({ top: list.clientHeight * 0.8, behavior: 'smooth' }));
+
+    const update = () => {
+        if (hint.parentNode !== list) list.appendChild(hint); // drawIniGUI empties the list
+        const buttons = document.getElementById('iniGuiActions')?.offsetHeight ?? 0;
+        const top = list.getBoundingClientRect().top - list.scrollTop;
+        const rows = [...list.querySelectorAll('.iniTr')].map((row) => {
+            const box = row.getBoundingClientRect();
+            return box.top + box.height / 2 - top;
+        });
+        const below = rowsBelow(rows, list.scrollTop, list.clientHeight, list.scrollHeight, buttons + HINT_HEIGHT);
+        hint.hidden = below === 0;
+        hint.textContent = below + ' more';
+        hint.style.bottom = buttons + 'px';
+    };
+    list.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(list); // opened, closed, squeezed by the log panel
+    new MutationObserver(() => {
+        if (hint.parentNode !== list) update(); // redrawn
+    }).observe(list, { childList: true });
+    update();
+}
+
 const LIST_WIDTH = 238; // #iniGui, tactical.css
 
 export function initIniGuiSpace(): void {
     const log = document.getElementById('logcontainer');
     const weapons = document.getElementById('weaponList'); // React fills it; its one child is the bar
+    const list = document.getElementById('iniGui');
+    if (list) initMoreHint(list);
     if (!log || !weapons) return;
 
     const measure = () => {
