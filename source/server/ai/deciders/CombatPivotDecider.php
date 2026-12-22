@@ -54,6 +54,7 @@ class CombatPivotDecider
 
         $summary = FireDecider::$lastSummary; //plan() writes its own line each time it is asked; the final plan's is the one kept
         $out = array();
+        InterceptModel::keepValues(); //the plans below differ by one flight's pivots only: a volley's value is worked out once
         try {
             $worth = FireDecider::planWorth($view, FireDecider::plan($view));
             foreach ($flights as $pair) {
@@ -81,6 +82,7 @@ class CombatPivotDecider
                 self::$last['pivots'] += $best[1];
             }
         } finally {
+            InterceptModel::dropValues();
             FireDecider::$lastSummary = $summary;
         }
         return $out;

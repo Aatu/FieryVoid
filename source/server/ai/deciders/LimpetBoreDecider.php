@@ -147,10 +147,9 @@ class LimpetBoreDecider
     {
         $entries = $volley;
         $entries[] = array('unit' => $launcher['unit'], 'weapon' => $launcher['weapon'], 'shot' => $shot, 'ballistic' => true);
-        $rows = $model->orders($enemy, $entries);
-        $model->allocate($model->pool($enemy), array_column($rows, 'order'));
-        foreach ($rows as $row) {
-            if ($row['entry']['weapon'] === $launcher['weapon']) return max(0, (int)$shot['chance'] - $row['order']->totalIntercept);
+        //(N6: InterceptModel::resolve - the target's free interceptors and hex defences counted, the shot as a Water Caster leaves it)
+        foreach ($model->resolve($enemy, $entries) as $row) {
+            if ($row['entry']['weapon'] === $launcher['weapon']) return max(0, (int)$row['entry']['shot']['chance'] - $row['order']->totalIntercept);
         }
         return (int)$shot['chance'];
     }

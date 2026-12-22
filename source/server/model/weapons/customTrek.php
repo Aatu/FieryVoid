@@ -3239,7 +3239,7 @@ public function calculateHitBase(?TacGamedata $gamedata, FireOrder $fireOrder): 
 		$deliveryRoll = max(0, Dice::d(10) + $rollMod);		
 
 		$cnc = $ship->getSystemByName("CnC");//$this should be CnC, but just in case.		
-		foreach($cnc->criticals as $critDisabled){
+		if($cnc) foreach($cnc->criticals as $critDisabled){ //some satellites have no C&C
 			if($critDisabled->phpclass == "ShipDisabled"  && $critDisabled->turn <= $gamedata->turn) $deliveryRoll = 1;//Ship captured, auto success.		
 		}		
 		

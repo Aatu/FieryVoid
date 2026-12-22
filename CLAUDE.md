@@ -1,11 +1,18 @@
 # FieryVoid
 
+Shared instructions for anyone working on FieryVoid with Claude. Put personal preferences
+(git workflow, what Claude may run, your shell) in CLAUDE.local.md, which is gitignored.
+
+## Rules
+- Never edit source/autoload.php by hand; phpab regenerates it during the build.
+- Do not edit generated bundles (*.bundle.js); the build regenerates them.
+
 ## Client is TypeScript
 - The client has been converted from JavaScript to TypeScript. ALL client changes go in the
-  TypeScript source only. Never edit the legacy JavaScript client: it is kept only as a
+  TypeScript source only: source/public/client-ts/ (.ts/.tsx).
+- Never edit the legacy JavaScript client (source/public/client/): it is kept only as a
   backup and will be retired.
-- Do not edit generated bundles (*.bundle.js); the build regenerates them.
-- TypeScript client location: (to be filled in)
+- Before client work, load the ts-port skill (.claude/skills/ts-port).
 
 ## Layout
 - PHP server code: source/server/model/ (weapons in source/server/model/weapons/).
@@ -14,13 +21,15 @@
   were modeMap and modeColorMap in renderer/icon/BallisticIconContainer.js, keyed by firing-mode name.
 
 ## Build and debugging
-- Build: .\scripts\fvbuild.ps1  (use -Server for PHP-only changes)
-- PHP container: fieryvoid-php-1. Repo is mounted at /usr/src/fieryvoid; static ship
-  generation runs in /usr/src/current.
-- Syntax check a PHP file:
-  docker exec fieryvoid-php-1 php -l /usr/src/fieryvoid/source/server/model/weapons/customNexus.php
+- Build: .\scripts\fvbuild.ps1  (use -Server for PHP-only changes). It finds the php container
+  itself, whatever your checkout folder is called.
+- In the php container the repo is mounted at /usr/src/current. /usr/src/fieryvoid is a copy
+  the container makes at start, and the local site serves from it; refresh it with fvbuild.ps1 -Sync.
+  Run commands in /usr/src/current, or their output never reaches the repo.
+- Syntax check a PHP file (run from the repo root):
+  docker compose exec -w /usr/src/current php php -l source/server/model/weapons/customNexus.php
 - If the build fails silently, get the real error with:
-  docker exec -w /usr/src/current fieryvoid-php-1 php -d log_errors=1 -d error_log=/dev/stderr -d error_reporting=E_ALL generateStaticShipFile.php
+  docker compose exec -w /usr/src/current php php -d log_errors=1 -d error_log=/dev/stderr -d error_reporting=E_ALL generateStaticShipFile.php
 
 ## Tests
 - New features and bug fixes come with tests:

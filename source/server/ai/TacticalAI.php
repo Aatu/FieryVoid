@@ -79,6 +79,13 @@ class TacticalAI
         $shotsBefore = (isset($state['shots']) && is_array($state['shots'])) ? $state['shots'] : array();
         $shots = Posture::shots($shotsBefore, $flights, array(), $turn);
         Posture::$mustShoot = Posture::mustShoot($shots, $turn);
+        /* Plan 10.18 (the skill 'pressure'): the same turns for the flights' idle count, the first turn each began its move with an enemy in
+           reach since its last shot (tac_ai_state 'reach' - FlightDecider notes it as a flight moves; kept with this phase's orders), and a
+           "Most Points after Turn N" scenario's N, its last turns counting as idle (read for Movement only - a SELECT, no change). */
+        Posture::$shots = $shots;
+        $reachBefore = (isset($state['reach']) && is_array($state['reach'])) ? $state['reach'] : array();
+        Posture::$reach = Posture::keepReach($reachBefore, $flights);
+        Posture::$turnLimit = ((int)$phase === 2) ? Posture::turnLimit($db->getGameScenario($gameid)['scenario']) : null;
         /* G3 (plan 10.10 - the base defence): the fleet ships' roles, decided once a game (BaseDefence) - read before the deciders run,
            kept with this phase's orders once the submission is in (they change when a ship takes its role, and are dropped with the last base). */
         $rolesBefore = (isset($state['roles']) && is_array($state['roles'])) ? $state['roles'] : array();
@@ -118,6 +125,7 @@ class TacticalAI
                     if (count(MoveDecider::$pending) > 0) {
                         $state['moving'] = array('at' => $at, 'rows' => MoveDecider::$decided);
                         $state['roles'] = BaseDefence::$roles; //G3: the roles decided so far
+                        $state['reach'] = Posture::$reach; //plan 10.18
                         $db->setAiState($gameid, $botId, $turn, $state);
                         return self::result('pending');
                     }
@@ -147,11 +155,12 @@ class TacticalAI
 
         if ($error === null) {
             if ($summary !== null) $db->aiLog($gameid, $botId, $turn, $phase, 'decision', $summary, AIConfig::LOG_CAP);
-            if ($refusals > 0 || $posture !== null || $shots != $shotsBefore || isset($state['moving']) || BaseDefence::$roles != $rolesBefore) {
+            if ($refusals > 0 || $posture !== null || $shots != $shotsBefore || isset($state['moving']) || BaseDefence::$roles != $rolesBefore || Posture::$reach != $reachBefore) {
                 unset($state['stall'], $state['moving']); //(stage T8: a Movement activation decided over several requests is in)
                 if ($posture !== null) $state['posture'] = $posture;
                 $state['shots'] = $shots;
                 $state['roles'] = BaseDefence::$roles; //G3
+                $state['reach'] = Posture::$reach; //plan 10.18
                 $db->setAiState($gameid, $botId, $turn, $state);
             }
             return self::result($status === 'SURRENDERED' ? 'surrendered' : 'submitted');

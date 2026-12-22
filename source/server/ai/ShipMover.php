@@ -888,10 +888,8 @@ class ShipMover
                 for ($id = 0; $id <= $top; $id++) $assigned[] = isset($row['assignedThrust'][$id]) ? (int)$row['assignedThrust'][$id] : null;
             }
             $entry['assignedThrust'] = $assigned;
-            if (!empty($row['osatTurn'])) { //G3: as the TS page posts an OSAT's turn (doNormalTurn): no thrust required, none assigned
-                $entry['requiredThrust'] = array(); //the legacy page posted 0 (a number) and [null]; the TS client posts [] and [] (2026-12-19)
-                $entry['assignedThrust'] = array();
-            }
+            //G3: an OSAT's turn goes out as requiredThrust [] / assignedThrust [], as the TS page's doNormalTurn posts it (2026-12-20;
+            //the legacy page posted 0 / [undefined])
             $out[] = $entry;
         }
         return $out;
@@ -1385,15 +1383,14 @@ class ShipMover
         if (!$this->canTurn()) return false;
 
         /* G3 - doNormalTurn of an OSAT (doTurn never asks canTurn for one: the arrows are its gate): facing AND heading one step,
-           requiredThrust [] and assignedThrust [] (the TS page; the legacy one posted 0 and [undefined]), committed, nothing paid. Held
-           here as an empty requirement marked 'osatTurn'; rows() posts it as the page does. */
+           requiredThrust [] and assignedThrust [] (the TS page, movement.ts doNormalTurn 'ts-client-fixes'; the legacy page wrote the
+           number 0 and [undefined]), committed, nothing paid. Held here as an empty requirement; rows() posts it unchanged. */
         if ($this->static === 'osat') {
             $last = $this->rows[count($this->rows) - 1];
             $step = $right ? 1 : -1;
             $row = $this->newRow($right ? 'turnright' : 'turnleft', $last['q'], $last['r'], $last['speed'], Mathlib::addToHexFacing($last['heading'], $step),
                 Mathlib::addToHexFacing($last['facing'], $step), array(), 0);
             $row['commit'] = true;
-            $row['osatTurn'] = true;
             $this->rows[] = $row;
             return true;
         }

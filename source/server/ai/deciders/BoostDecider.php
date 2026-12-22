@@ -15,9 +15,10 @@
  * shot) - and a Bolt's or Pulsar's full boost's forced critical roll at AIConfig::BOOST_CRIT_COST of a shot. Nothing is lost when the shot is
  * the gun's last (FireDecider::lastShots: the ship leaving, doomed, or the gun's section). So a Bolt boosts into heavy armour (12 - 6 is twice
  * 9 - 6), at a ship about to be lost, or never; the Agitator (no cooldown) whenever its shot is good and the power is there.
- * THE EM-WAVE DISRUPTOR does no damage and nothing in the AI fires it offensively (a dropout is not valued); a boost gives it a gun, which
- * intercepts on its own (InterceptModel), so it is priced as INTERCEPTION: a gun a level while the enemy could put more interceptable shots on
- * the ship than it has intercepting guns, worth its rating off the largest shot left uncovered (the Interceptor ruling's measure).
+ * THE EM-WAVE DISRUPTOR does no damage; since N7 its dropout is valued (AIView::DROPOUT), so FireDecider fires it at flights. A boost gives it a
+ * gun, which intercepts on its own (InterceptModel), and the boost is still priced as INTERCEPTION only: a gun a level while the enemy could put
+ * more interceptable shots on the ship than it has intercepting guns, worth its rating off the largest shot left uncovered (the Interceptor
+ * ruling's measure). The extra gun's offensive shot at a flight is not counted.
  *
  * THE SPARK FIELD (the user, 2026-11-28: "All should consider boosting for this unique system. Generally the damage to allies for Ipsha is
  * minimal due to their EM Hardened characteristic. However, not boosting/or deactivating the Spark Field until the enemy is likely to be in
@@ -142,14 +143,14 @@ class BoostDecider
         return $values;
     }
 
-    /* The turns a boost of $levels keeps $weapon off after it fires (its own applyCooldown): a Bolt's / Pulsar's a turn a level
-       (ForcedOfflineForTurns to turn + levels), a Cutter's one, a Particle Repeater's a turn for each pair of shots past two (rounded up), a
-       Repeater Gun's a turn an extra shot; the Fusion Agitator and the EM-Wave Disruptor none. */
+    /* The turns a boost of $levels keeps $weapon off after it fires (its own applyCooldown): a Bolt's / Pulsar's / Makar Plasma Charge's a
+       turn a level (ForcedOfflineForTurns to turn + levels), a Cutter's one, a Particle Repeater's a turn for each pair of shots past two
+       (rounded up), a Repeater Gun's a turn an extra shot; the Fusion Agitator and the EM-Wave Disruptor none. */
     public static function cooldown(Weapon $weapon, int $levels): int
     {
         if ($levels <= 0) return 0;
         $class = get_class($weapon);
-        if ($class === 'GraviticBolt' || $class === 'GravitonPulsar' || $class === 'RepeaterGun') return (int)$levels;
+        if ($class === 'GraviticBolt' || $class === 'GravitonPulsar' || $class === 'RepeaterGun' || $class === 'NexusPlasmaCharge') return (int)$levels;
         if ($class === 'GraviticCutter') return 1;
         if ($class === 'ParticleRepeater') return (int)ceil(($levels - 1) / 2);
         return 0;

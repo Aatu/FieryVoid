@@ -173,7 +173,8 @@
                 //$struct = $target->getStructureSystem($location); //this caused problems if first rake penetrated!
 				$sectionFacing = $target->getHitSection($shooter, $fireOrder->turn);
 				$struct = $target->getStructureSystem($sectionFacing); 
-                if ($struct->advancedArmor) return; //advanced armor prevents effect 
+                if ($struct === null) return; //a fighter flight has no Structure: nothing to reduce
+                if ($struct->advancedArmor) return; //advanced armor prevents effect
                 if(!$struct->isDestroyed($fireOrder->turn-1)){ //last turn Structure was still there...
                     $this->alreadyReduced = true; //do this only for first part of shot that actually connects
                     $crit = new ArmorReduced(-1, $target->id, $struct->id, "ArmorReduced", $gamedata->turn);
@@ -250,7 +251,8 @@ class SuperHeavyMolecularDisruptor extends Raking
 		        $sectionFacing = $target->getHitSection($shooter, $fireOrder->turn);
 		        $struct = $target->getStructureSystem($sectionFacing); 
 
-		        if ($struct->advancedArmor) return; // advanced armor prevents effect 
+		        if ($struct === null) return; // a fighter flight has no Structure: nothing to reduce
+		        if ($struct->advancedArmor) return; // advanced armor prevents effect
 		        
 		        if(!$struct->isDestroyed($fireOrder->turn-1)){ // last turn Structure was still there...
 		            $this->alreadyReduced = true; // do this only for the first part of the shot that actually connects
@@ -706,6 +708,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 					$sectionFacing = $target->getHitSection($shooter, $fireOrder->turn);
 					$struct = $target->getStructureSystem($sectionFacing); 
                     //$struct = $target->getStructureSystem($location);
+                    if ($struct === null) return; //a fighter flight has no Structure: nothing to reduce
                     if ($struct->advancedArmor) return;
                     if(!$struct->isDestroyed($fireOrder->turn-1)){ //last turn Structure was still there...
                         $crit = new ArmorReduced(-1, $target->id, $struct->id, "ArmorReduced", $gamedata->turn);

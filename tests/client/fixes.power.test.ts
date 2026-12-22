@@ -64,3 +64,48 @@ describe('power.getAllReactors', () => {
         // raw legacy answered [5, 1, 6, 4, 3]: a base's balance started from reactor 5's output
     });
 });
+
+/*
+ * Game 8165 (2026-12-19): a player could not commit turn 1. Three White Stars waited in hyperspace as reinforcements
+ * (reactor -7, nothing switched off). The server marks such a unit unavailable (TacGamedata) but still checks its power
+ * (OrderGuard::powerSkipped lets a reinforcement with no arrival turn through) and refused the whole turn. The page's
+ * commit gates skipped every unavailable ship before reaching their own hyperspace exception, so they never warned.
+ * Now an unavailable ship is skipped only when it may not manage its power from hyperspace.
+ */
+describe('power commit gates: a reinforcement waiting in hyperspace', () => {
+    function gateWorld(ships: Any[]) {
+        w.shipManager = {
+            isDestroyed: () => false,
+            getTurnDeployed: (s: Any) => s.deployTurn,
+            canManagePowerFromHyperspace: (s: Any) => s.reinforcement === true && s.arrivalTurn === null && s.userid === 48,
+            systems: { getSystemByName: (s: Any, name: string) => s.systems.find((x: Any) => x.name === name) || null }
+        };
+        w.gamedata = { turn: 1, gamephase: 1, thisplayer: 48, ships, isTerrain: () => false };
+        loadPortedFiles(['client/power.js'], window);
+        const P = w.shipManager.power;
+        P.isPowerless = () => false;
+        P.getReactorPower = (s: Any) => s.balance;
+        P.getRemainingFreeablePower = (s: Any) => s.freeable;
+        return P;
+    }
+    const unit = (id: number, extra: Any) => ({ id, userid: 48, flight: false, mine: false, unavailable: false, deployTurn: 1,
+        reinforcement: false, arrivalTurn: null, balance: -7, freeable: 25, systems: [{ name: 'reactor' }], ...extra });
+    const ids = (list: Any[]) => list.map((s: Any) => s.id);
+    afterEach(() => { delete w.gamedata; });
+
+    it('getShipsNegativePower lists it (the server refuses its deficit)', () => {
+        const P = gateWorld([
+            unit(1, {}),                                                                    // on the board, in deficit
+            unit(2, { unavailable: true, deployTurn: 999, reinforcement: true }),           // in hyperspace, in deficit
+            unit(3, { unavailable: true, deployTurn: 999, reinforcement: true, balance: 0 }), // in hyperspace, balanced
+            unit(4, { unavailable: true, deployTurn: 999, reinforcement: true, arrivalTurn: 3 }), // arriving later: not ours to set
+            unit(5, { unavailable: true, deployTurn: 999, userid: 7, reinforcement: true })  // someone else's
+        ]);
+        expect(ids(P.getShipsNegativePower())).toEqual([1, 2]);
+    });
+
+    it('an unavailable ship that is not a hyperspace reinforcement is still skipped', () => {
+        const P = gateWorld([unit(1, { unavailable: true, deployTurn: 3 })]);
+        expect(ids(P.getShipsNegativePower())).toEqual([]);
+    });
+});

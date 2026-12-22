@@ -4,6 +4,7 @@ import SystemIcon, { OfficerInsignia } from "../system/SystemIcon"
 import type { Ship } from "../../../model/ship";
 import type { Fighter, ShipSystem } from "../../../model/shipSystem";
 import type { DamageEntry } from "../../../types/entries";
+import { smartBackground } from '../../smartBackground';
 
 //gamelobby.php is the only page whose gamedata reports gamephase -2 (buy phase);
 //mirrors ShipWindow.js's local isLobby(). Used to suppress the fighter-image
@@ -406,7 +407,7 @@ class FighterIcon extends React.Component<FighterIconProps> {
 
         return (
             <FighterIconContainer $docked={docked} onMouseOver={this.onSystemMouseOver.bind(this)} onMouseOut={this.onSystemMouseOut.bind(this)} onTouchStart={this.onFighterTouchStart.bind(this)} onTouchMove={this.onFighterTouchMove.bind(this)} onTouchEnd={this.onFighterTouchEnd.bind(this)} onTouchCancel={this.onFighterTouchCancel.bind(this)}>
-                <FadedContent $destroyed={destroyed} $img={window.AssetManager.getSmartImagePath(fighter.iconPath as string)}>
+                <FadedContent $destroyed={destroyed} $img={smartBackground(fighter.iconPath as string)}>
                     <Container>{toIcons(ship, fighter, getFwdSystems(fighter), destroyed)}</Container>
                     <ContainerSystems>{toIcons(ship, fighter, getAftSystems(fighter), destroyed)}</ContainerSystems>
                     <HealthBar

@@ -379,7 +379,7 @@ export function createShipPower() {
 
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
-			if (ship.unavailable) continue;
+			if (ship.unavailable && !window.shipManager.canManagePowerFromHyperspace(ship)) continue;  //a reinforcement waiting in hyperspace is unavailable, yet the server checks its power (OrderGuard::powerSkipped)
 
 			if (ship.flight) continue;
 
@@ -406,7 +406,7 @@ export function createShipPower() {
 
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 
-			if (ship.unavailable) continue;
+			if (ship.unavailable && !window.shipManager.canManagePowerFromHyperspace(ship)) continue;  //a reinforcement waiting in hyperspace is unavailable, yet the server checks its power (OrderGuard::powerSkipped)
 
 			if (ship.flight) continue;
 			if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
@@ -468,7 +468,7 @@ export function createShipPower() {
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 			if (ship.mine) continue;
-			if (ship.unavailable) continue;
+			if (ship.unavailable && !window.shipManager.canManagePowerFromHyperspace(ship)) continue;  //a reinforcement waiting in hyperspace is unavailable, yet the server checks its power (OrderGuard::powerSkipped)
 			if (ship.flight) continue;
 			if (ship.userid != window.gamedata.thisplayer) continue;
 			let deployTurn = window.shipManager.getTurnDeployed(ship);
@@ -491,7 +491,7 @@ export function createShipPower() {
 		let counter = 0;
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (ship.faction !== "Pak'ma'ra Confederacy") continue;
-			if (ship.unavailable) continue;
+			if (ship.unavailable && !window.shipManager.canManagePowerFromHyperspace(ship)) continue;  //a reinforcement waiting in hyperspace is unavailable, yet the server checks its power (OrderGuard::powerSkipped)
 			if (ship.flight) continue;
 			if (ship.userid != window.gamedata.thisplayer) continue;
 			let deployTurn = window.shipManager.getTurnDeployed(ship);

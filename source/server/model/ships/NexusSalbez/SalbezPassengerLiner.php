@@ -19,8 +19,8 @@ class SalbezPassengerLiner extends MediumShip{
         $this->turncost = 0.33;
         $this->turndelaycost = 0.5;
         $this->accelcost = 2;
-//        $this->rollcost = 2;
-//        $this->pivotcost = 2;
+        $this->rollcost = 999; //cannot roll (2026-12-20: the lines were commented out, which let it roll and pivot for free)
+        $this->pivotcost = 999; //cannot pivot
         $this->iniativebonus = 10;
          
         $this->addPrimarySystem(new Reactor(2, 8, 0, 0));

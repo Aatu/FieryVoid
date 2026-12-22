@@ -394,8 +394,11 @@ class AIView
          - PacketTorpedo (W4, the Gaim): its RANGE penalty skips the first 10 hexes, then 1/2 a hex (no lock doubles the penalty, as for any
            gun). PacketTorpedo::calculateRangePenalty (server) and torpedo.js calculateSpecialRangePenalty (page) are a mirror pair; the bot
            prices with the server's calculateHitBase, as above. NOT FlexPacketTorpedo (a custom-campaign launcher on no ship): its free
-           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none. */
-    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range');
+           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none.
+         - NexusRAMLauncher (plan 10.10 NEXUS, N3 - the Makar Federation's main missile): the Packet Torpedo's rule with 20 free hexes, then
+           its full rangePenalty (1) a hex. NexusRAMLauncher::calculateRangePenalty (server) and customNexus.ts calculateSpecialRangePenalty
+           (page) are a mirror pair, priced by calculateHitBase as above. */
+    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range', 'NexusRAMLauncher' => 'range');
 
     //No special calculation the page asks of $weapon (the flags as the page has them - flag()), or only the kind PORTED_SPECIAL names for its class.
     private function portedSpecial(Weapon $weapon): bool
@@ -788,7 +791,7 @@ class AIView
        flight's guns at each facing its thrust can turn it to - its arcs turned, its fire at the pivot's -1 - and shot() must not answer
        from the unturned flight. Its pivots all go one way, so their count and the facing they end on say all the engine reads (the -1,
        an Expert Coordinator's "full 180"). */
-    private function pivotKey(BaseShip $unit): string
+    public function pivotKey(BaseShip $unit): string
     {
         if (!($unit instanceof FighterFlight)) return '';
         $pivots = Movement::getCombatPivots($unit, $this->turn);
@@ -873,17 +876,43 @@ class AIView
     public function webShot(BaseShip $unit, Weapon $web, OffsetCoordinate $hex, int $mode): ?array
     {
         if ($this->ballistics || !($web instanceof PakmaraPlasmaWeb) || !isset($web->firingModes[(int)$mode])) return null;
+        return $this->fireHexShot($unit, $web, $hex, (int)$mode, self::webRange($web, $mode, $this->turn));
+    }
+
+    /* N4 (TACTICAL_AI_PLAN.md 10.10 NEXUS) - the CHAFF LAUNCHER (NexusChaffLauncher, the Brixadii's): a Fire-phase weapon aimed at a HEX,
+       one mode, range 100 - every shot fired from that hex at the launcher's own ship this turn loses its interception (ChaffDecider).
+       Can $launcher of $unit be fired at $hex now, as weaponManager.targetHex takes it? The page's tests are the Plasma Web's (webShot -
+       the same plain loop of targetHex), with the weapon's own range. Null when the page would make no order; else array('mode',
+       'orders', 'shots', 'damageclass'). */
+    public function chaffShot($unit, Weapon $launcher, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($launcher instanceof NexusChaffLauncher)) return null;
+        return $this->fireHexShot($unit, $launcher, $hex, (int)$launcher->firingMode, (int)$launcher->range);
+    }
+
+    /* N5 (TACTICAL_AI_PLAN.md 10.10 NEXUS) - the WATER CASTER (NexusWaterCaster, the Makar's and the Qom Yomin Hauler's): a Fire-phase
+       weapon aimed at a HEX, one live mode (1, "Water Caster" - the boosted anti-fighter mode is commented out of the server class), range
+       100 - every shot fired from that hex at the caster's own ship this turn is -10 to hit, and -2 damage for most weapon classes
+       (WaterCasterDecider). The client class adds nothing to Weapon, so the page's tests are the Chaff Launcher's (fireHexShot). */
+    public function casterShot($unit, Weapon $caster, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($caster instanceof NexusWaterCaster)) return null;
+        return $this->fireHexShot($unit, $caster, $hex, 1, (int)$caster->range);
+    }
+
+    //webShot's, chaffShot's and casterShot's tests (the Fire phase's plain hex loop of weaponManager.targetHex) for $weapon in $mode, $range 0 = any. The weapon is LEFT IN $mode.
+    private function fireHexShot($unit, Weapon $weapon, OffsetCoordinate $hex, $mode, $range)
+    {
         if ((int)$this->gamedata->phase !== 3 || $this->unitBlock($unit) !== null) return null;
-        if ($web->isDestroyed() || $web->isOfflineOnTurn($this->turn) || $web->stowed || !$this->loaded($web)) return null;
-        if ($web->firedOnTurn($this->turn) || count($this->ordersThisTurn($web)) > 0) return null;
-        if ((int)$web->firingMode !== (int)$mode) $web->changeFiringMode((int)$mode);
-        if (!$this->onArcHex($unit, $web, $hex)) return null;
+        if ($weapon->isDestroyed() || $weapon->isOfflineOnTurn($this->turn) || $weapon->stowed || !$this->loaded($weapon)) return null;
+        if ($weapon->firedOnTurn($this->turn) || count($this->ordersThisTurn($weapon)) > 0) return null;
+        if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
+        if (!$this->onArcHex($unit, $weapon, $hex)) return null;
         $from = $unit->getHexPos();
-        if (!$web->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
-        $range = self::webRange($web, $mode, $this->turn);
+        if (!$weapon->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
         if ($range != 0 && $from->distanceTo($hex) > $range) return null;
-        $type = isset($web->data['Weapon type']) ? (string)$web->data['Weapon type'] : (string)$web->weaponClass;
-        return array('mode' => (int)$mode, 'orders' => max(1, (int)$web->guns), 'shots' => (int)$web->defaultShots, 'damageclass' => strtolower($type));
+        $type = isset($weapon->data['Weapon type']) ? (string)$weapon->data['Weapon type'] : (string)$weapon->weaponClass;
+        return array('mode' => (int)$mode, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
     }
 
     //A Plasma Web's range in $mode as the page has it (webShot): the mode's, and for Anti-Fighter a ReducedRangeValue critical's 2 off (at least 1).
@@ -1818,7 +1847,18 @@ class AIView
                 $expected += $perShot * max(0, min(100, $chance - $weapon->getShotHitChanceMod($i))) / 100;
             }
         }
-        return $expected * max(1, (int)$weapon->guns);
+        return $expected * max(1, (int)$weapon->guns) * self::rolledShots($weapon);
+    }
+
+    /* N7 (plan 10.10 NEXUS, 2026-12-21): the attacks one offensive order of $weapon makes - its die's mean for a weapon whose
+       beforeFiringOrderResolution copies the order as fire resolves (InterceptModel::MULTIPLIED: a CIDS d3+1, an ACIDS d4+2, a Scattergun
+       d6, a Light Scattergun d3), else 1. Until N7 the bot priced such an order as one shot (fireRulesHarness AF4). ⚠️ InterceptModel still
+       meets it as ONE order (every copy at the chance one interceptor leaves) - a little more cut than the engine's copies, each engaged
+       on its own. */
+    private static function rolledShots(Weapon $weapon)
+    {
+        $faces = InterceptModel::multiplied($weapon);
+        return $faces === null ? 1 : array_sum($faces) / count($faces);
     }
 
     /* What one hit is worth: the mode's average damage, less what the range takes off it (a
@@ -1832,13 +1872,24 @@ class AIView
     private function damagePerHit(Weapon $weapon, BaseShip $unit, ?BaseShip $target, ?int $hitLoc, int|float $distance = 0, ?int $needed = null, bool $follow = false): int|float
     {
         $average = ($weapon->minDamage + $weapon->maxDamage) / 2;
-        if ($weapon->maxDamage <= 0) return 1; //no damage of its own: an effect weapon, counted as a token
+        $dropout = ($target instanceof FighterFlight) ? self::dropout($weapon, $target) : null; //N7: a hit that forces the craft out
+        if ($weapon->maxDamage <= 0 && $dropout === null) return 1; //no damage of its own: an effect weapon, counted as a token
         //stage T9 (M3-M5): a weapon whose damage grows with the roll, at the need it is fired at (rollDamage), not its range's mid-point
         if ($needed !== null && self::rollScaled($weapon)) $average = $this->rollDamage($weapon, $needed);
 
-        if ($weapon->rangeDamagePenalty > 0 && $distance > 0) {
+        /* $shift (N7 follow-up, 2026-12-21): what the weapon's own rule, the range and the target's shields do to EVERY roll - the pricing
+           roll by roll (chartHit, critBonus, craftCrit) moves the weapon's own roll (rollShape) by it. $average keeps the mean as before
+           (never under 0) for the other paths. */
+        $shift = 0;
+        $own = self::ownDamageRule($weapon) ? $this->ownDamageShift($weapon, $unit, $target, $distance) : null;
+        if ($own !== null) {
+            $average = max(0, $average + $own);
+            $shift += $own;
+        } else if ($weapon->rangeDamagePenalty > 0 && $distance > 0) {
             $factor = (TacGamedata::$nebulaPresent && $weapon->weaponClass === 'Plasma') ? 2 : 1; //NEBULA_PLAN.md #11
-            $average = max(0, $average - round($distance * $weapon->rangeDamagePenalty * $factor));
+            $cut = round($distance * $weapon->rangeDamagePenalty * $factor);
+            $average = max(0, $average - $cut);
+            $shift -= $cut;
         }
 
         /* Stage T9 (the user, 2026-11-23: an EM Shield "reduces potential hit chances and damage so possibly needs considered for gauging
@@ -1848,7 +1899,9 @@ class AIView
            rest (an EA ship's Interceptors are defences too, of another type, and take nothing off). */
         if (!$follow && $this->shielded($target)) {
             try {
-                $average = max(0, $average - $target->getDamageMod($unit, null, $this->turn, $weapon));
+                $cut = $target->getDamageMod($unit, null, $this->turn, $weapon);
+                $average = max(0, $average - $cut);
+                $shift -= $cut;
             } catch (Throwable $e) {
                 //as before stage T9: no reduction
             }
@@ -1858,11 +1911,11 @@ class AIView
         try {
             if ($target instanceof FighterFlight) {
                 $sample = $target->getSampleFighter();
-                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit, $this->turn);
+                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit, $this->turn, $this->gamedata);
             } else {
                 $structure = $target->getStructureSystem((int)$hitLoc);
                 if ($structure) {
-                    $armour = self::armourAgainst($weapon, $structure, $target, $unit, $this->turn);
+                    $armour = self::armourAgainst($weapon, $structure, $target, $unit, $this->turn, $this->gamedata);
                     $pierced = $follow ? $armour : $this->piercedBefore($weapon, $structure);
                     if ($pierced > 0) $armour = $structure->hardAdvancedArmor ? max(floor($structure->armour / 2), $armour - $pierced) : max(0, $armour - $pierced);
                 }
@@ -1871,16 +1924,614 @@ class AIView
             $armour = 0;
         }
 
-        if ($target instanceof FighterFlight) return self::craftCapped($weapon, $target, $average, $armour);
-
-        if ($weapon->damageType === 'Raking') {
-            //armour comes off every rake
-            $rake = max(1, (int)$weapon->getRakeSize());
-            $rakes = max(1, (int)ceil($average / $rake));
-            return max(0.5, $average - $armour * $rakes);
+        $rule = $follow ? null : self::critRule($weapon); //N7 follow-up: a crit rule of the weapon's own (critBonus, craftCrit)
+        if ($target instanceof FighterFlight) {
+            if ($dropout !== null) return self::craftOut($weapon, $target, $average, $armour, $dropout);
+            $hit = self::chartPriced($weapon) ? $this->craftRolled($weapon, $target, $armour, $shift) : null; //N7 follow-up: roll by roll
+            if ($hit === null) $hit = self::craftCapped($weapon, $target, $average, $armour);
+            return ($rule === null) ? $hit : $hit + $this->craftCrit($weapon, $target, $armour, $shift, $rule);
         }
 
-        return max(0.5, $average - $armour);
+        //N7: a Rad Cannon marks boxes by the system it hits, whatever its damage - and its crit rules (radHit)
+        if ($weapon instanceof RadCannon || $weapon instanceof NexusLightRadCannon) {
+            $hit = $this->radHit($weapon, $unit, $target, (int)$hitLoc);
+            if ($hit !== null) return max(0.5, $hit);
+        }
+
+        /* N7 follow-up (plan 10.10 NEXUS, 2026-12-21 - the user: close N7's loose ends): a Standard hit, or one pulse of a Pulse weapon, whose
+           damage goes by Weapon's own loop (stockDamage) is priced on the section's hit chart, roll by roll (chartHit): the system it lands on
+           loses what passes its armour, never under 0 a roll and never more than it has left; what passes a destroyed one goes on into its
+           Structure, paying that armour too - or is lost, for a hit that cannot overkill (N7's noOverkill hit: every Matter gun, the Masers,
+           the rail guns' shells). Until then an ordinary gun took the mean less the section Structure's armour, so hits near the armour priced
+           low - Scatterguns at an Omega 2.0 / 1.0 a hit, the engine's 3.34 / 2.58 (fireRulesHarness AG1). The Masers' and Charge Cannons'
+           crit rules go on top (critBonus). */
+        if (!$follow && self::chartPriced($weapon)) {
+            $hit = $this->chartHit($weapon, $unit, $target, (int)$hitLoc, $shift, !($weapon->noOverkill && !$weapon->doOverkill));
+            if ($hit !== null) {
+                if ($rule !== null) $hit += $this->critBonus($weapon, $unit, $target, (int)$hitLoc, $shift, $rule);
+                return max(0.5, $hit);
+            }
+        }
+
+        $strut = $this->strutShare($weapon, $unit, $target, (int)$hitLoc); //N7: array(the chance a hit lands on a Connection Strut, its armour, what its Structures have left), or null
+
+        if ($weapon->damageType === 'Raking') {
+            //each system's armour once a shot, on the section's hit chart (rakeArmour; the structure's alone, once, if the chart can't be read)
+            $hit = $average - $this->rakeArmour($weapon, $unit, $target, (int)$hitLoc, $average, $follow, $armour);
+            if ($strut !== null) {
+                /* what the rakes put past a strut's armour (each rake at the strut's chance, its armour once a shot) the chart counted once, as
+                   boxes the strut never loses: it is marked twice on its Structures, no more than they have left (N7 follow-up) */
+                $rakes = max(1, (int)ceil($average / max(1, (int)$weapon->getRakeSize())));
+                $past = max(0, $strut[0] * $average - $strut[1] * (1 - pow(1 - $strut[0], $rakes)));
+                $hit += min(2 * $past, $strut[2]) - $past;
+            }
+            return max(0.5, $hit);
+        }
+
+        $hit = $average - $armour;
+        //the mean less the Structure's armour for every hit: one on a strut is what passed ITS armour, twice - no more than its Structures have left
+        if ($strut !== null) $hit += $strut[0] * (min(2 * max(0, $average - $strut[1]), $strut[2]) - max(0, $average - $armour));
+        return max(0.5, $hit);
+    }
+
+    /* N7 (plan 10.10 NEXUS, 2026-12-21): THE CONNECTION STRUT - a weak point on the hit chart (the Grome, the Craytan, the old Makar): it
+       takes a hit on 999 boxes it never loses, and in the Critical phase marks what passed its armour TWICE on its section's Structure
+       (ConnectionStrut::testCritical; the rest on the primary one). array(the chance a Standard hit at $target's section $hitLoc lands on a
+       strut - the hit chart's lines, a live system of the line alike (rakeChart) - that strut's armour against $weapon, and what its
+       Structures have left to take the doubled damage: its own section's, then the primary's - strutCap), or null: no strut on the unit, or
+       none on the line. damagePerHit adds the second helping to a raking or a plain estimate (fireRulesHarness AF7); a hit priced on the
+       chart (chartHit) takes the strut's line there. N7 follow-up (2026-12-21): the doubled damage no more than the Structures have left
+       (testCritical: min of it and the section's health, the rest on the primary, min of its health) - until then never capped (AG4). */
+    private function strutShare(Weapon $weapon, $unit, $target, $hitLoc)
+    {
+        $key = (int)$target->id;
+        if (!isset($this->struts[$key])) {
+            $this->struts[$key] = false;
+            foreach ($target->systems as $system) if ($system instanceof ConnectionStrut) { $this->struts[$key] = true; break; }
+        }
+        if (!$this->struts[$key]) return null;
+        try {
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+            if ($read === null) return null;
+            list($chart, $groups) = $read;
+            $p = 0;
+            $armour = 0;
+            $cap = 0;
+            foreach ($groups as $group) {
+                foreach ($group['ids'] as $id) {
+                    $system = $chart[$id]['system'];
+                    if (!($system instanceof ConnectionStrut)) continue;
+                    $share = $group['p'] / count($group['ids']);
+                    $p += $share;
+                    $armour += $share * self::armourAgainst($weapon, $system, $target, $unit, $this->turn, $this->gamedata);
+                    $cap += $share * self::strutCap($chart, $id);
+                }
+            }
+        } catch (Throwable $e) {
+            return null;
+        }
+        return $p > 0 ? array($p, $armour / $p, $cap / $p) : null;
+    }
+
+    /* N7 follow-up: what the Structures behind the strut $id of a rakeChart have left - the most its doubled damage can mark
+       (ConnectionStrut::testCritical: its own section's Structure, then the primary; the chart's sinks, a destroyed section read as the primary). */
+    private static function strutCap(array $chart, $id)
+    {
+        $cap = 0;
+        for ($sink = $chart[$id]['sink']; $sink !== null; $sink = $chart[$sink]['sink']) $cap += $chart[$sink]['health'];
+        return $cap;
+    }
+    private $struts = array(); //unit id => does it carry a Connection Strut
+
+    /* The armour one raking hit of $average at $target's section $hitLoc pays, in the engine's way (the user, 2026-12-15 - until then the bot
+       took the section Structure's armour off EVERY rake: a Heavy Laser at an Omega's front priced 12 a hit, the engine's 27). Weapon::damage
+       splits the hit into rakes (getRakeSize, the last the remainder); each rake rolls the section's hit chart (rakeChart - getHitSystemByTable);
+       doDamage pays a system's armour ONCE a shot ($fireOrder->armorIgnored, by system id) - hardened Advanced Armor half its armour again on
+       every repeat rake (intended - the user: "more effective against all Raking"); a rake under a system's armour pierces only what it pays;
+       a rake that destroys a system goes on into its Structure (getOverkillSystem - a section Structure into the primary one), and a later
+       rake at a name with nothing left alive meets the section's Structure. Expected, rake by rake, each system's state as chances -
+       destroyed, or alive with so much health left and armour pierced - so two, three, more rakes into one system, and a Structure that
+       dies part-way spilling into the primary, go as the engine's do. Its armour is armourAgainst's (class rules, Armor Reduced) less what
+       a sustained sequence pierced (piercedBefore - any system now, the notes name it), the section Structure's all of it for $follow.
+       Not modelled: in-arc / thruster-side / reloading preferences among systems of one name; damage lost past a destroyed primary
+       Structure (FireDecider caps a shot at the target's health left); a rake size getDamage sets (customPhaseDisruptor, PentagonArray:
+       getRakeSize reads their least); a weapon's own armour rule or damage loop (molecular, Hypergraviton - armourAgainst's limits).
+       $fallback (the section Structure's armour, once) when there is no hit chart to read. Remembered for the view's life (rakePaid).
+       fireRulesHarness AA (and M3): within 10% of the engine's own shots, AA7 within 4%. */
+    private function rakeArmour(Weapon $weapon, $unit, $target, $hitLoc, $average, $follow, $fallback)
+    {
+        try {
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+            if ($read === null) return $fallback;
+            list($chart, $groups, $chartKey) = $read;
+            //the same answer for the view's life: a ship's armour does not ask where the shooter stands (the chart's key holds the bearing a TAG line does)
+            $memo = $chartKey . '|' . spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . round($average, 6) . ':' . ($follow ? 1 : 0)
+                . ':' . ($weapon->isOverloadingOnTurn($this->turn) ? 1 : 0);
+            if (array_key_exists($memo, $this->rakePaid)) return $this->rakePaid[$memo];
+            $section = $target->getStructureSystem($hitLoc);
+            $armour = array();
+            $again = array();
+            foreach ($chart as $id => $entry) {
+                $system = $entry['system'];
+                $a = self::armourAgainst($weapon, $system, $target, $unit, $this->turn, $this->gamedata);
+                $pierced = ($follow && $system === $section) ? $a : $this->piercedBefore($weapon, $system);
+                if ($pierced > 0) $a = $system->hardAdvancedArmor ? max(floor($system->armour / 2), $a - $pierced) : max(0, $a - $pierced);
+                $armour[$id] = $a;
+                $again[$id] = $system->hardAdvancedArmor ? floor($system->armour / 2) : 0;
+            }
+            $rake = max(1, (int)$weapon->getRakeSize());
+            /* Each system's state, as chances: destroyed, or alive with so much health left and so much armour pierced (doDamage's armorIgnored -
+               what it paid; untouched: the whole of it to pay, the first time). A rake rolls a chart line - a group, the systems of one name - and
+               lands on one of its LIVE systems alike, each one's chance of being alive weighed separately; on the line's Structure ('none') when
+               every one is destroyed. What reaches a live system pays what armour is left of it (hardened Advanced Armor: half its armour again,
+               every time after the first); a destroyed system sends the rest on into its Structure, a destroyed Structure what reaches it, whole
+               - systems first, then section Structures, then the primary one, the same rake. */
+            $dead = array();
+            $live = array(); //system id => key => array(health left, armour pierced, hit before, chance)
+            $order = array();
+            foreach ($chart as $id => $entry) {
+                $dead[$id] = 0.0;
+                $live[$id] = array('new' => array($entry['health'], 0, false, 1.0));
+                $order[$id] = ($entry['system'] instanceof Structure) ? ($entry['sink'] === null ? 2 : 1) : 0;
+            }
+            asort($order);
+            $paid = 0;
+            for ($left = $average; $left > 1e-9; $left -= $rake) {
+                $r = min($rake, $left);
+                $arrive = array(); //system id => list of array(amount, chance a state of it is reached by, the destroyed state too)
+                foreach ($groups as $group) {
+                    $allDead = 1.0;
+                    $alive = 0.0;
+                    foreach ($group['ids'] as $id) {
+                        $allDead *= $dead[$id];
+                        $alive += 1 - $dead[$id];
+                    }
+                    if ($alive > 1e-12) foreach ($group['ids'] as $id) $arrive[$id][] = array($r, $group['p'] * (1 - $allDead) / $alive, false);
+                    if ($group['none'] !== null && $allDead > 0) $arrive[$group['none']][] = array($r, $group['p'] * $allDead, true);
+                }
+                foreach ($order as $id => $depth) {
+                    if (!isset($arrive[$id])) continue;
+                    $sink = $chart[$id]['sink'];
+                    $hardened = !empty($chart[$id]['system']->hardAdvancedArmor);
+                    $was = $live[$id]; //as the rake starts: its arrivals are one rake's different ways, each from the same state
+                    $now = $was;
+                    $killed = 0;
+                    foreach ($arrive[$id] as $one) {
+                        list($m, $c, $whole) = $one;
+                        foreach ($was as $key => $s) {
+                            list($health, $pierced, $hit, $q) = $s;
+                            $x = $c * $q;
+                            if ($x <= 0) continue;
+                            $pay = ($hit && $hardened) ? min($m, $again[$id]) : min($m, max(0, $armour[$id] - $pierced));
+                            $paid += $x * $pay;
+                            $now[$key][3] -= $x;
+                            if ($m - $pay >= $health) {
+                                $killed += $x;
+                                if ($sink !== null && $m - $pay - $health > 0) $arrive[$sink][] = array($m - $pay - $health, $x, true);
+                                continue;
+                            }
+                            $to = round($health - $m + $pay, 3) . '|' . round($pierced + $pay, 3);
+                            if (!isset($now[$to])) $now[$to] = array($health - $m + $pay, $pierced + $pay, true, 0.0);
+                            $now[$to][3] += $x;
+                        }
+                        if ($whole && $sink !== null && $dead[$id] > 0) $arrive[$sink][] = array($m, $c * $dead[$id], true); //destroyed: on whole
+                    }
+                    foreach ($now as $key => $s) if ($s[3] < 1e-9) unset($now[$key]);
+                    $live[$id] = $now;
+                    $dead[$id] += $killed;
+                }
+            }
+            return $this->rakePaid[$memo] = $paid;
+        } catch (Throwable $e) {
+            return $fallback;
+        }
+    }
+
+    /* What one Standard hit (one pulse of a Pulse weapon) of $weapon takes off $target's section $hitLoc - the engine's Weapon::damage /
+       doDamage, roll by roll: the hit chart's line (rakeChart - every d20 roll at once), a live system of it alike; the roll (rollShape,
+       moved by $shift - the range, the weapon's own rule, shields) less that system's armour (armourAgainst - class rules, the weapon's own
+       rule, Armor Reduced; less what a sustained shot pierced - piercedBefore), never under 0 and never more than the system has left
+       (assignDamageReturnOverkill). $overkill: what passes a destroyed system goes on into its Structure, paying THAT armour too, and a
+       section Structure's on into the primary (getOverkillSystem; doDamage pays each system's armour again - only a raking shot's is
+       remembered); otherwise the rest is lost (noOverkill). A Connection Strut on the line: what passes its armour, twice, on the Structures
+       behind it, no more than they have left (strutCap - ConnectionStrut::testCritical). null when the unit has no hit chart to read.
+       N7 (2026-12-21) priced the noOverkill hit this way, a flat spread; the N7 follow-up (2026-12-21) every Standard hit, on the roll's own
+       shape (fireRulesHarness AF2, AG1). Remembered for the view's life. */
+    private function chartHit(Weapon $weapon, $unit, $target, $hitLoc, $shift, $overkill)
+    {
+        try {
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+            if ($read === null) return null;
+            list($chart, $groups, $chartKey) = $read;
+            $memo = $chartKey . '|' . spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . $weapon->minDamage . '-' . $weapon->maxDamage . ':'
+                . round($shift, 4) . ':' . ($overkill ? 1 : 0) . ':' . (int)$unit->id . ':' . ($weapon->isOverloadingOnTurn($this->turn) ? 1 : 0);
+            if (array_key_exists($memo, $this->chartHits)) return $this->chartHits[$memo];
+            $shape = $this->rollShape($weapon);
+            $armour = $this->chartArmour($weapon, $unit, $target, $chart);
+            $value = 0;
+            foreach ($groups as $group) {
+                $sum = 0;
+                foreach ($group['ids'] as $id) {
+                    if ($chart[$id]['system'] instanceof ConnectionStrut) {
+                        $cap = self::strutCap($chart, $id);
+                        foreach ($shape as $roll) $sum += $roll[1] * min(2 * max(0, $roll[0] + $shift - $armour[$id]), $cap);
+                        continue;
+                    }
+                    foreach ($shape as $roll) $sum += $roll[1] * self::landed($chart, $armour, $id, $roll[0] + $shift, $overkill);
+                }
+                $value += $group['p'] * $sum / count($group['ids']);
+            }
+            return $this->chartHits[$memo] = $value;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+    private $chartHits = array(); //chartHit's answers
+
+    //chartHit: the boxes $damage takes off the chart's system $id (on into its sinks for $overkill), each paying its own armour
+    private static function landed(array $chart, array $armour, $id, $damage, $overkill)
+    {
+        $boxes = 0;
+        for ($at = $id; $at !== null; $at = $chart[$at]['sink']) {
+            $pass = $damage - $armour[$at];
+            $health = $chart[$at]['health'];
+            if ($pass < $health) return $boxes + max(0, $pass);
+            $boxes += $health; //destroyed: the rest, if any, overkills
+            $damage = $pass - $health;
+            if (!$overkill || $damage <= 0) break;
+        }
+        return $boxes;
+    }
+
+    //Every system of a rakeChart: its armour against $weapon (armourAgainst), less what a sustained shot of it pierced this turn (piercedBefore).
+    private function chartArmour(Weapon $weapon, $unit, $target, array $chart)
+    {
+        $armour = array();
+        foreach ($chart as $id => $entry) {
+            $system = $entry['system'];
+            $a = self::armourAgainst($weapon, $system, $target, $unit, $this->turn, $this->gamedata);
+            $pierced = $this->piercedBefore($weapon, $system);
+            if ($pierced > 0) $a = $system->hardAdvancedArmor ? max(floor($system->armour / 2), $a - $pierced) : max(0, $a - $pierced);
+            $armour[$id] = $a;
+        }
+        return $armour;
+    }
+
+    /* N7 follow-up (2026-12-21): the damage one roll of $weapon's current mode does, as the engine rolls it - a list of array(value, chance),
+       least first. Read off the weapon's own getDamage with its dice forced (forcedFaces - every die at its top face, then one lower at a
+       time): k dice of s faces and a constant read as s faces k apart, so their sum is convolved - a 2d6 a bell, a d10 flat. It only stands
+       in for minDamage..maxDamage, so a roll that does not read that way (dice of two sizes, a roll not on Dice, one that throws) or whose
+       least and most are not the weapon's own: every whole value between them alike. Remembered per weapon, mode and damage range. */
+    private function rollShape(Weapon $weapon)
+    {
+        $lo = (float)$weapon->minDamage;
+        $hi = max($lo, (float)$weapon->maxDamage);
+        $key = spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . $lo . ':' . $hi;
+        if (isset($this->rollShapes[$key])) return $this->rollShapes[$key];
+        $shape = null;
+        try {
+            $order = new FireOrder(-1, 'normal', 0, 0, $weapon->id, -1, $this->turn, (int)$weapon->firingMode, 0, 0, 1, 0, 0, null, null, null);
+            $roll = function () use ($weapon, $order) { return (float)@$weapon->getDamage($order); };
+            $faces = self::forcedFaces($roll);
+            if ($faces !== null && self::forcedFaces($roll) === $faces) {
+                $s = count($faces);
+                $k = ($s > 1) ? $faces[0] - $faces[1] : 0;
+                $c = $faces[$s - 1] - $k; //the constant: every die at 1 is c + k
+                $fits = ($s === 1) || ($k >= 1 && $k <= 20 && abs($k - round($k)) < 1e-9);
+                for ($p = 1; $fits && $p < $s; $p++) $fits = abs($faces[$p] - ($faces[0] - $k * $p)) < 1e-9;
+                if ($fits && abs($c + $k - $lo) < 1e-9 && abs($c + $k * $s - $hi) < 1e-9) {
+                    $sums = array(0 => 1.0);
+                    for ($i = 0; $i < (int)round($k); $i++) {
+                        $next = array();
+                        foreach ($sums as $total => $p) for ($f = 1; $f <= $s; $f++) $next[$total + $f] = ($next[$total + $f] ?? 0) + $p / $s;
+                        $sums = $next;
+                    }
+                    $shape = array();
+                    foreach ($sums as $total => $p) $shape[] = array($c + $total, $p);
+                }
+            }
+        } catch (Throwable $e) {
+            $shape = null;
+        }
+        if ($shape === null) {
+            $n = max(1, (int)round($hi - $lo) + 1);
+            $shape = array();
+            for ($i = 0; $i < $n; $i++) $shape[] = array($n === 1 ? ($lo + $hi) / 2 : $lo + $i * ($hi - $lo) / ($n - 1), 1 / $n);
+        }
+        return $this->rollShapes[$key] = $shape;
+    }
+    private $rollShapes = array();
+
+    /* Does $weapon's damage go by Weapon's own loop - damage, damageOneSheet, doDamage, getOverkillSystem all Weapon's (chartHit prices that
+       loop)? STOCK_DAMAGE: classes whose override leaves a ship's hit as Weapon's (the Repeaters only pin a flight's hit on one craft). Not:
+       the Mass Driver (always the Structure), the Solar weapons, the molecular and plasma-stream loops, the Ramming Attack... Per class. */
+    const STOCK_DAMAGE = array('ParticleRepeater', 'RepeaterGun');
+
+    //N7 follow-up: is a hit of $weapon priced on the hit chart, roll by roll (chartHit)? A Standard hit or a pulse, by Weapon's own damage loop.
+    public static function chartPriced(Weapon $weapon)
+    {
+        return !self::rollScaled($weapon) && ($weapon->damageType === 'Standard' || $weapon->damageType === 'Pulse') && self::stockDamage($weapon);
+    }
+
+    private static function stockDamage(Weapon $weapon)
+    {
+        $class = get_class($weapon);
+        if (!isset(self::$stockDamage[$class])) {
+            $stock = true;
+            foreach (array('damage', 'damageOneSheet', 'doDamage', 'getOverkillSystem') as $method) {
+                $owner = (new ReflectionMethod($weapon, $method))->getDeclaringClass()->getName();
+                if ($owner !== 'Weapon' && !in_array($owner, self::STOCK_DAMAGE, true)) $stock = false;
+            }
+            self::$stockDamage[$class] = $stock;
+        }
+        return self::$stockDamage[$class];
+    }
+    private static $stockDamage = array();
+
+    /* N7 follow-up (plan 10.10 NEXUS, 2026-12-21 - the user's rulings: "Only these weapons' bonus", a critical "half the system's boxes"):
+       the weapons whose hit adds to the critical roll of the system it hits (their onDamagedSystem; none at Advanced Armor -
+       WeaponEM::isTargetEMResistant): 'maser' - the Masers force the roll even through no armour and add what they did to it again (critRollMod
+       += boxes, forceCriticalRoll); a number - the Charge Cannons add that much to the roll of a system they damaged. The Rad Cannons' rules
+       are radHit's. The same mods reach a fighter's dropout roll (craftCrit). */
+    const CRIT_RULES = array('Maser' => 'maser', 'NexusHeavyMaser' => 'maser', 'NexusLightMaser' => 'maser', 'NexusChargeCannon' => 3, 'NexusLightChargeCannon' => 2);
+    private static function critRule(Weapon $weapon)
+    {
+        foreach (self::CRIT_RULES as $class => $rule) if ($weapon instanceof $class) return $rule;
+        return null;
+    }
+
+    /* The criticals a d20 + $mod roll is expected to put on $system (ShipSystem::testCritical: the last step of its table the roll reaches - one
+       class, or several - every one a critical; the table is the protected possibleCriticals, read in ShipSystem's scope). $mod: the damage
+       it has taken, its critRollMod and its unit's, anything added. Remembered per system and mod. */
+    private function critsExpected($system, $mod)
+    {
+        $key = spl_object_id($system) . ':' . round($mod, 4);
+        if (isset($this->critsMemo[$key])) return $this->critsMemo[$key];
+        if (self::$critTable === null) self::$critTable = Closure::bind(static function ($system) { return $system->possibleCriticals; }, null, ShipSystem::class);
+        $table = (self::$critTable)($system);
+        $sum = 0;
+        if (is_array($table) && count($table) > 0) {
+            for ($die = 1; $die <= 20; $die++) {
+                $found = null;
+                foreach ($table as $step => $crits) if ($die + $mod >= $step) $found = $crits;
+                if ($found !== null) $sum += is_array($found) ? count($found) : 1;
+            }
+        }
+        return $this->critsMemo[$key] = $sum / 20;
+    }
+    private $critsMemo = array();
+    private static $critTable = null; //critsExpected's way in to the protected possibleCriticals
+
+    //The -2 an EM hardened unit takes off the critical roll of a system an Electromagnetic shot affected (WeaponEM::hardenedCriticalRoll), or 0.
+    private static function hardening(Weapon $weapon, $target)
+    {
+        if ($weapon->weaponClass !== 'Electromagnetic' || !WeaponEM::isHardened($target)) return 0;
+        return WeaponEM::HARDENED_CRIT_MOD + Officers::surgeHardening($target);
+    }
+
+    /* N7 follow-up (2026-12-21): what a hit of a CRIT_RULES weapon at $target's section $hitLoc adds in criticals over an ordinary hit, in
+       boxes - each expected critical worth half what its system has left (the user's ruling). Roll by roll on the chart (rollShape, $shift), a
+       live system of the line alike, as chartHit: one the hit destroys rolls nothing; one it leaves rolls d20 + its damage + its mods
+       (critsExpected - a Structure's table is empty, a strut rolls none) - a Maser's at the boxes again and forced even through no armour, a
+       Charge Cannon's at its number more when it did damage - against what an ordinary hit's roll would give (none without damage). An EM
+       hardened unit's -2 in both. Not counted: the overkill's systems (Structures - no table). fireRulesHarness AG2 (the engine's own
+       testCritical, both ways). Remembered for the view's life. */
+    private function critBonus(Weapon $weapon, $unit, $target, $hitLoc, $shift, $rule)
+    {
+        try {
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+            if ($read === null) return 0;
+            list($chart, $groups, $chartKey) = $read;
+            $memo = $chartKey . '|' . spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . $weapon->minDamage . '-' . $weapon->maxDamage . ':'
+                . round($shift, 4) . ':' . (int)$unit->id;
+            if (array_key_exists($memo, $this->critBonuses)) return $this->critBonuses[$memo];
+            $shape = $this->rollShape($weapon);
+            $armour = $this->chartArmour($weapon, $unit, $target, $chart);
+            $less = self::hardening($weapon, $target);
+            $value = 0;
+            foreach ($groups as $group) {
+                $sum = 0;
+                foreach ($group['ids'] as $id) {
+                    $system = $chart[$id]['system'];
+                    if ($system instanceof Structure || $system instanceof ConnectionStrut || WeaponEM::isTargetEMResistant($target, $system)) continue;
+                    $health = $chart[$id]['health'];
+                    $base = $system->getTotalDamage() + $system->critRollMod + $target->critRollMod - $less;
+                    foreach ($shape as $roll) {
+                        $pass = $roll[0] + $shift - $armour[$id];
+                        if ($pass >= $health) continue; //destroyed: no roll
+                        $x = max(0, $pass);
+                        if ($rule === 'maser') $more = $this->critsExpected($system, $base + 2 * $x) - ($x > 0 ? $this->critsExpected($system, $base + $x) : 0);
+                        else if ($x > 0) $more = $this->critsExpected($system, $base + $x + $rule) - $this->critsExpected($system, $base + $x);
+                        else continue;
+                        $sum += $roll[1] * $more * ($health - $x) / 2;
+                    }
+                }
+                $value += $group['p'] * $sum / count($group['ids']);
+            }
+            return $this->critBonuses[$memo] = $value;
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+    private $critBonuses = array();
+
+    /* N7 follow-up (2026-12-21): the same at a flight - the hit lands on the healthiest craft (craftCapped); left alive, its dropout roll
+       (Fighter::testCritical: a d10 + the flight's dropout bonus + its mods beats the structure it has left - dropChance) is a Maser's forced,
+       at the boxes more, a Charge Cannon's at its number more when it did damage, against an ordinary hit's (none without damage). A craft put
+       out is priced as lost, all it has left - as N7's dropout weapons (craftOut). EM hardening's -2 in both; nothing under Advanced Armor. */
+    private function craftCrit(Weapon $weapon, FighterFlight $flight, $armour, $shift, $rule)
+    {
+        $craft = null;
+        $health = 0;
+        foreach ($flight->systems as $fighter) {
+            if ($fighter instanceof Fighter && !$fighter->isDestroyed() && $fighter->getRemainingHealth() > $health) { $craft = $fighter; $health = $fighter->getRemainingHealth(); }
+        }
+        if ($craft === null || WeaponEM::isTargetEMResistant($flight, $craft)) return 0;
+        try {
+            $bonus = $flight->getSpecialDropout() ? $flight->getDropOutBonusSpecial($this->gamedata) : $flight->getDropOutBonus();
+        } catch (Throwable $e) {
+            return 0;
+        }
+        $base = $bonus + $craft->critRollMod + $flight->critRollMod - self::hardening($weapon, $flight);
+        $value = 0;
+        foreach ($this->rollShape($weapon) as $roll) {
+            $pass = $roll[0] + $shift - $armour;
+            if ($pass >= $health) continue; //destroyed
+            $x = max(0, $pass);
+            $left = $health - $x;
+            if ($rule === 'maser') $more = self::dropChance($left, $base + $x) - ($x > 0 ? self::dropChance($left, $base) : 0);
+            else if ($x > 0) $more = self::dropChance($left, $base + $rule) - self::dropChance($left, $base);
+            else continue;
+            $value += $roll[1] * $more * $left;
+        }
+        return $value;
+    }
+
+    //Fighter::testCritical: the chance a d10 + $mod beats $left (the craft's structure left)
+    private static function dropChance($left, $mod)
+    {
+        return max(0, min(10, 10 - floor($left - $mod))) / 10;
+    }
+
+    /* N7 (plan 10.10 NEXUS, 2026-12-21): what one hit of a Rad Cannon (the Cascor's; the Nexus Light one) takes off $target's section
+       $hitLoc, in boxes - its own beforeDamage / onDamagedSystem: nothing at a ship of an Ancient race (factionAge over 2); an interposed
+       Shield (in arc of the shooter, powered, whole) takes the shot whatever the chart says - one of them alike, destroyed; otherwise the
+       hit chart's line (rakeChart, a live system alike): a Structure loses the weapon's mark (minDamage - 10, the Light's 6; 12 for a Rad
+       Cannon whose ship carries an Expert Ion Technician), a weapon, thruster, jump engine or shield all it has left. null when the unit has
+       no hit chart to read. Until N7 a flat 10 that could not overkill, whatever it met (fireRulesHarness AF6).
+       N7 follow-up (2026-12-21 - the user's rulings: these weapons' crit rules, each critical worth half what its system has left): a C&C hit
+       forces its critical roll at +2 (the Light's +1; an Expert Ion Technician's +4 - Officers::RAD_CNC_CRIT_MOD) - critsExpected; a Scanner
+       hit is one critical (Output Reduced 1), an Engine's one (2; the Light's 1); with an Expert Ion Technician the Scanner, Engine, reactor
+       and Sub Reactor roll too (forced, nothing added); a Gravitic Shield hit costs a Shield Generator a point of output - one critical on it. */
+    private function radHit(Weapon $weapon, $unit, $target, $hitLoc)
+    {
+        if ((int)$target->factionAge > 2) return 0;
+        $mark = (int)$weapon->minDamage;
+        $ion = $weapon instanceof RadCannon && TacGamedata::$officersPresent && Officers::improvesRadCannon($unit);
+        if ($ion) $mark = Officers::RAD_STRUCTURE_BOXES;
+        $cnc = ($weapon instanceof RadCannon) ? ($ion ? Officers::RAD_CNC_CRIT_MOD : 2) : 1;
+        $generator = 0; //the critical a Gravitic Shield hit puts on the first live Shield Generator: half what it has left
+        foreach ($target->systems as $system) {
+            if ($system instanceof ShieldGenerator && !$system->isDestroyed()) { $generator = $system->getRemainingHealth() / 2; break; }
+        }
+        try {
+            $bearing = $target->getBearingOnUnit($unit);
+            $shields = array();
+            foreach ($target->systems as $shield) {
+                if ($shield instanceof Shield && !$shield->isDestroyed() && !$shield->isOfflineOnTurn($this->turn) && mathlib::isInArc($bearing, $shield->startArc, $shield->endArc)) {
+                    $shields[] = $shield->getRemainingHealth() + ($shield instanceof GraviticShield ? $generator : 0);
+                }
+            }
+            if (count($shields) > 0) return array_sum($shields) / count($shields);
+            $read = $this->rakeChart($target, $hitLoc, $unit, !empty($weapon->noPrimaryHits));
+        } catch (Throwable $e) {
+            return null;
+        }
+        if ($read === null) return null;
+        list($chart, $groups) = $read;
+        $value = 0;
+        foreach ($groups as $group) {
+            $sum = 0;
+            foreach ($group['ids'] as $id) {
+                $system = $chart[$id]['system'];
+                $left = $chart[$id]['health'];
+                $roll = $system->getTotalDamage() + $system->critRollMod + $target->critRollMod; //where its critical roll starts
+                //onDamagedSystem's order
+                if ($system instanceof Structure) $sum += min($mark, $left);
+                else if ($system instanceof Shield) $sum += $left + ($system instanceof GraviticShield ? $generator : 0);
+                else if ($system instanceof Weapon || $system instanceof Thruster || $system instanceof JumpEngine) $sum += $left;
+                else if ($system instanceof CnC) $sum += $this->critsExpected($system, $roll + $cnc) * $left / 2;
+                else if ($system instanceof Scanner || $system instanceof Engine) $sum += (1 + ($ion ? $this->critsExpected($system, $roll) : 0)) * $left / 2;
+                else if ($ion && ($system instanceof Reactor || $system instanceof SubReactorUniversal)) $sum += $this->critsExpected($system, $roll) * $left / 2;
+            }
+            $value += $group['p'] * $sum / count($group['ids']);
+        }
+        return $value;
+    }
+
+    /* Where a rake at $target's section $loc lands - the engine's getHitSystemByTable, every roll of the d20 at once: system id =>
+       array('system', 'p' (its share of a rake), 'sink' (the Structure its overkill goes on into - null for a Structure), 'health'
+       (left)). 'Primary' sends that share to the primary chart (to the section Structure for a noPrimaryHits
+       weapon); a name with nothing alive, or a roll past the chart's last, to the section Structure; a destroyed Structure to the primary
+       one; a name's live systems share alike. null when the unit has no hit chart (getHitSystemByDice) - rakeArmour falls back. Remembered
+       per unit and section for the view (with the shooter's bearing only for a chart naming a TAG). */
+    private function rakeChart($target, $loc, $unit, $noPrimary)
+    {
+        if (!isset($target->hitChart[0]) || !isset($target->hitChart[$loc])) return null;
+        $tagged = false;
+        foreach (array($loc, 0) as $l) foreach ($target->hitChart[$l] as $name) if (strpos((string)$name, ':') !== false) $tagged = true;
+        $bearing = $tagged ? $target->getBearingOnUnit($unit) : 0;
+        $key = (int)$target->id . ':' . (int)$loc . ':' . ($noPrimary ? 1 : 0) . ($tagged ? ':' . round($bearing) : '');
+        if (!array_key_exists($key, $this->rakeCharts)) {
+            $chart = array();
+            $groups = array();
+            $this->chartInto($target, (int)$loc, 1.0, $bearing, $noPrimary, $chart, $groups);
+            $this->rakeCharts[$key] = array($chart, array_values($groups), $key);
+        }
+        return $this->rakeCharts[$key];
+    }
+    private $rakeCharts = array();
+    private $rakePaid = array(); //rakeArmour's answers
+
+    private function chartInto($target, $loc, $share, $bearing, $noPrimary, array &$chart, array &$groups)
+    {
+        $rolls = $target->hitChart[$loc];
+        ksort($rolls);
+        $from = 0;
+        $structure = $target->getStructureSystem($loc);
+        foreach ($rolls as $roll => $name) {
+            $p = $share * ((int)$roll - $from) / 20;
+            $from = (int)$roll;
+            if ($p <= 0) continue;
+            if ($name == 'Primary') { //the engine's own test (getHitSystemByTable)
+                if ($noPrimary || (int)$loc === 0) self::chartLine($target, array($structure), null, $p, $chart, $groups);
+                else $this->chartInto($target, 0, $p, $bearing, $noPrimary, $chart, $groups);
+                continue;
+            }
+            $found = $target->getSystemsByNameLoc($name, $loc, $bearing, false);
+            if (count($found) === 0) self::chartLine($target, array($structure), null, $p, $chart, $groups);
+            else self::chartLine($target, $found, $structure, $p, $chart, $groups);
+        }
+        if ($from < 20) self::chartLine($target, array($structure), null, $share * (20 - $from) / 20, $chart, $groups);
+    }
+
+    /* One chart line: its live $systems, alike, and where it goes once they are all destroyed - $none, the section's Structure (getHitSystemByTable
+       finds no live system of the name), or a Structure's own overkill on (null). Lines with the same systems add up. */
+    private static function chartLine($target, array $systems, $none, $p, array &$chart, array &$groups)
+    {
+        $ids = array();
+        foreach ($systems as $system) {
+            $id = self::chartAdd($target, $system, $chart);
+            if ($id !== null) $ids[] = $id;
+        }
+        if (count($ids) === 0) return;
+        $noneId = ($none === null) ? $chart[$ids[0]]['sink'] : self::chartAdd($target, $none, $chart);
+        if (count($ids) === 1 && $noneId === $ids[0]) $noneId = $chart[$ids[0]]['sink']; //a dead section Structure read as the primary
+        sort($ids);
+        $key = implode(',', $ids) . '>' . $noneId;
+        if (!isset($groups[$key])) $groups[$key] = array('ids' => $ids, 'none' => $noneId, 'p' => 0);
+        $groups[$key]['p'] += $p;
+    }
+
+    /* $system into the chart (a destroyed Structure read as the primary one, getOverkillSystem), with the Structure its overkill goes on into
+       ('sink' - a section Structure's the primary one, the primary's none) - its id, null for none. */
+    private static function chartAdd($target, $system, array &$chart)
+    {
+        if ($system === null) return null;
+        if ($system instanceof Structure) {
+            $primary = $target->getStructureSystem(0);
+            if ($system->isDestroyed() || $system->getRemainingHealth() <= 0) $system = $primary; //overkill to the primary
+            if ($system === null) return null;
+            //a section Structure destroyed in the shot overkills to the primary one (getOverkillSystem)
+            $sink = ($primary !== null && $primary !== $system && !$primary->isDestroyed() && $primary->getRemainingHealth() > 0) ? $primary : null;
+        } else {
+            $sink = $target->getStructureSystem($system->getStructureLocation());
+            if ($sink === null || $sink->isDestroyed() || $sink->getRemainingHealth() <= 0) $sink = $target->getStructureSystem(0);
+        }
+        $sinkId = ($sink === null) ? null : self::chartAdd($target, $sink, $chart);
+        $id = (int)$system->id;
+        if (!isset($chart[$id])) $chart[$id] = array('system' => $system, 'sink' => $sinkId, 'health' => $system->getRemainingHealth());
+        return $id;
     }
 
     /* What one hit takes off a flight (the user, 2026-12-10: "capping fighter damage at the craft's remaining structure ... except for weapons
@@ -1890,7 +2541,9 @@ class AIView
        healthiest craft has left, the weapon's damage taken as spread evenly from its least to its most (the dice's own shape is not asked).
        A linked weapon's shots all land on one craft (Weapon::damage's linkedHit), so each shot gets its share of that craft. Each pulse of a
        Pulse weapon (each shot of a multi-shot one) is its own hit, and the hits go craft to craft: one is capped, the volley is not - the
-       user's exception. Was: the sample craft's armour and no cap - a Heavy Laser priced at 27 a hit on 15-point Thunderbolts. */
+       user's exception. Was: the sample craft's armour and no cap - a Heavy Laser priced at 27 a hit on 15-point Thunderbolts. Since the N7
+       follow-up a Standard hit or pulse by Weapon's own loop asks the dice instead (craftRolled); the rest (a rake, a weapon of its own loop,
+       one whose damage grows with the roll) stays here. */
     private static function craftCapped(Weapon $weapon, FighterFlight $flight, int|float $average, int|float $armour): int|float
     {
         $perHit = $average - $armour;
@@ -1911,16 +2564,98 @@ class AIView
         return max(0.5, $perHit - $excess);
     }
 
+    /* N7 follow-up (2026-12-21): craftCapped for a hit priced roll by roll (chartPriced - a Standard hit or a pulse, by Weapon's own loop):
+       each roll of the weapon's own shape (rollShape, moved by $shift) less the craft's armour, never under 0 and never more than the
+       healthiest craft has left (a linked weapon's shot its share of it) - the dice's shape asked, so a bell near the cap (a Heavy Maser's
+       4d10+4 at Starfuries) and a roll near the armour price as the engine's do (fireRulesHarness AG2, Y). At least 0.5, as every hit; null
+       for a flight with no live craft (craftCapped's answer). */
+    private function craftRolled(Weapon $weapon, FighterFlight $flight, $armour, $shift)
+    {
+        $structure = 0;
+        foreach ($flight->systems as $craft) {
+            if ($craft instanceof Fighter && !$craft->isDestroyed()) $structure = max($structure, $craft->getRemainingHealth());
+        }
+        if ($structure <= 0) return null;
+        if ($weapon->isLinked) $structure = $structure / max(1, (int)$weapon->shots);
+        $value = 0;
+        foreach ($this->rollShape($weapon) as $roll) $value += $roll[1] * min(max(0, $roll[0] + $shift - $armour), $structure);
+        return max(0.5, $value);
+    }
+
+    /* N7 (plan 10.10 NEXUS, 2026-12-21): the weapons whose hit puts a fighter OUT (a DisengagedFighter from their onDamagedSystem) - class
+       => array(the chance at a superheavy craft, the damage the hit adds at a fighter before its armour: beforeDamagedSystem, its mean). The
+       rest of the rule is one for all of them (dropout()): no effect under Advanced Armor (WeaponEM::isTargetEMResistant), an EM-hardened
+       flight saves on a d6 of 1-2 (WeaponEM::resistsDropout). A subclass before its parent (the first instanceof answers). The Streib
+       Medium Burst Beam adds 3d6 or 1d6 alike and drops a superheavy on a d6 of 1, the Heavy 5d6 and a d3 of 1; the Colonial Heavy
+       Guided Missile drops a superheavy too (its roll is commented out); the Neutron Burst only tests a superheavy's criticals - none
+       counted. */
+    const DROPOUT = array(
+        'MediumBurstBeam' => array(1 / 6, 7), 'HeavyBurstBeam' => array(1 / 3, 17.5), 'BurstBeam' => array(0, 0), 'BurstPulseCannon' => array(0, 0),
+        'NexusLightBurstBeam' => array(0, 0), 'AncientBurstBeam' => array(0, 0), 'ShockCannon' => array(0, 0), 'AncientShockCannon' => array(0, 0),
+        'CWIonCannon' => array(0, 0), 'CWHeavyIonCannon' => array(0, 0), 'StunBeam' => array(0, 0), 'EMWaveDisruptor' => array(0, 0),
+        'ElectroPulseGun' => array(0, 0), 'NeutronBurst' => array(0, 0), 'EMMissile' => array(0, 0), 'LtGuidedMissileS' => array(0, 0),
+        'MedGuidedMissileS' => array(0, 0), 'HvyGuidedMissileS' => array(1, 0),
+    );
+
+    //N7: array(the chance a hit of $weapon puts a craft of $flight out, the damage it adds at a fighter) - null for a weapon of no such rule
+    private static function dropout(Weapon $weapon, FighterFlight $flight)
+    {
+        $rule = null;
+        foreach (self::DROPOUT as $class => $entry) {
+            if ($weapon instanceof $class) { $rule = $entry; break; }
+        }
+        if ($rule === null) return null;
+        list($superheavy, $adds) = $rule;
+        $chance = WeaponEM::isTargetEMResistant($flight) ? 0 : ($flight->superheavy ? $superheavy : 1);
+        if ($chance > 0 && WeaponEM::isHardened($flight)) $chance *= 1 - WeaponEM::HARDENED_DROPOUT_SAVE / 6;
+        if ($chance > 0 && $weapon instanceof ElectroPulseGun) {
+            //its own d6, less 2 a Reduced Damage critical on it, must come up over 0
+            $cut = 0;
+            foreach ($weapon->criticals as $crit) if ($crit instanceof ReducedDamage) $cut += 2;
+            $chance *= max(0, 6 - $cut) / 6;
+        }
+        return array($chance, $adds);
+    }
+
+    /* N7: what one hit of a dropout weapon takes off a flight - its damage as craftCapped prices it (with what beforeDamagedSystem adds, the
+       armour paid once on the two), no more than the craft it lands on has left; and at the dropout chance, the rest of that craft - the
+       craft lost, as its destruction would be. The craft hit: the healthiest (FighterFlight::getHitSystem, as craftCapped). At least 0.5,
+       as every hit (fireRulesHarness AF5). */
+    private static function craftOut(Weapon $weapon, FighterFlight $flight, $average, $armour, array $dropout)
+    {
+        list($chance, $adds) = $dropout;
+        $craft = 0;
+        foreach ($flight->systems as $fighter) {
+            if ($fighter instanceof Fighter && !$fighter->isDestroyed()) $craft = max($craft, $fighter->getRemainingHealth());
+        }
+        if ($adds > 0) $hit = max(0, $average + $adds - $armour); //what it adds comes before the armour (the Burst Beams' half of it under Advanced Armor)
+        else $hit = ($average > $armour) ? self::craftCapped($weapon, $flight, $average, $armour) : 0; //(craftCapped's 0.5 is a floor, not a hit)
+        if ($craft > 0) $hit = min($craft, $hit);
+        return max(0.5, $hit + $chance * max(0, $craft - $hit));
+    }
+
     /* The armour $system puts up against $weapon, in the engine's order (Weapon::getSystemArmourComplete): the system's own armour, then the
        weapon's CLASS rules - asked of the weapon itself (Weapon::applyAdvancedArmor): Plasma ignores half of it (rounded in its favour) and
        Matter all of it, unless the system has Advanced Armor, whose own rules replace them (Matter treats it as 2 less, ballistics as 2 more,
        Flash doubles a hardened one...) - then the adaptive part, which no class rule touches. Until 2026-11-29 the bot took the armour whole,
        so every plasma and matter gun was under-priced. The Armor Reduced critical (2026-12-15 - the user: it "was still not covered by damage
        prediction"): a point off the system's own armour for each one in force on $turn, never below 0, before the class rules - as
-       Weapon::getSystemArmourBase takes it (fireRulesHarness Z). Not claimed, as before: a weapon's own armour rules (its getSystemArmourBase -
-       the Maser, the molecular weapons...). */
-    private static function armourAgainst(Weapon $weapon, ShipSystem $system, ?BaseShip $target, BaseShip $shooter, ?int $turn): int|float
+       Weapon::getSystemArmourBase takes it (fireRulesHarness Z). N7 (plan 10.10 NEXUS, 2026-12-21): a weapon whose class sets armour ITS OWN
+       way (ownArmourRule - a getSystemArmourBase / Complete / Adaptive of its own: the Masers double it, the Light Charge Cannon takes a point
+       off, the Shock Cannon, Burst Beams and Rad Cannons ignore it, the molecular weapons cut it...) is asked the engine's own figure -
+       Weapon::getSystemArmourComplete on a throwaway order of its mode (fireRulesHarness AF1); the chain below otherwise, as before. */
+    private static function armourAgainst(Weapon $weapon, ShipSystem $system, ?BaseShip $target, BaseShip $shooter, ?int $turn, ?TacGamedata $gamedata = null): int|float
     {
+        if ($gamedata !== null && self::ownArmourRule($weapon)) {
+            $order = new FireOrder(-1, $weapon->ballistic ? 'ballistic' : 'normal', $shooter->id, $target->id, $weapon->id, -1, $turn, (int)$weapon->firingMode, 0, 0, 1, 0, 0,
+                null, null, strtolower((string)$weapon->weaponClass));
+            try {
+                $armour = @$weapon->getSystemArmourComplete($target, $system, $gamedata, $order); //(@: the Charge Cannons read an unset variable against Advanced Armor - null, as the engine has it)
+                return is_numeric($armour) ? max(0, $armour) : 0;
+            } catch (Throwable $e) {
+                //the chain below
+            }
+        }
         if (self::$classRules === null) {
             self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
         }
@@ -1929,6 +2664,66 @@ class AIView
         return $armour + $system->getArmourAdaptive($target, $shooter, $weapon->weaponClass);
     }
     private static $classRules = null; //armourAgainst's way in to the protected Weapon::applyAdvancedArmor
+
+    //N7: does $weapon's class set armour its own way (a getSystemArmourBase / Complete / Adaptive not Weapon's)? Remembered per class.
+    private static function ownArmourRule(Weapon $weapon)
+    {
+        $class = get_class($weapon);
+        if (!isset(self::$ownArmour[$class])) {
+            self::$ownArmour[$class] = false;
+            foreach (array('getSystemArmourBase', 'getSystemArmourComplete', 'getSystemArmourAdaptive') as $method) {
+                if ((new ReflectionMethod($weapon, $method))->getDeclaringClass()->getName() !== 'Weapon') self::$ownArmour[$class] = true;
+            }
+        }
+        return self::$ownArmour[$class];
+    }
+    private static $ownArmour = array(); //class => ownArmourRule
+
+    //N7: does $weapon's class change a hit's damage its own way (a getDamageMod not Weapon's)? Remembered per class.
+    private static function ownDamageRule(Weapon $weapon)
+    {
+        $class = get_class($weapon);
+        if (!isset(self::$ownDamage[$class])) {
+            self::$ownDamage[$class] = (new ReflectionMethod($weapon, 'getDamageMod'))->getDeclaringClass()->getName() !== 'Weapon';
+        }
+        return self::$ownDamage[$class];
+    }
+    private static $ownDamage = array(); //class => ownDamageRule
+
+    /* N7 (plan 10.10 NEXUS, 2026-12-21): what a weapon's OWN damage rule (its class's getDamageMod - rangeDamagePenalty 0 on them) does to
+       a hit $distance hexes off, on average: the Enhanced Plasmas' and Plasma Bolters' free hexes then so much a hex, the Charged Plasma
+       Guns', the Heavy Plasma Charge's, an AoE's half against an Enormous unit. The rule itself is asked, once for every damage the mode can
+       roll (alike), from a hex $distance from $target - so the nebula's doubling and an Expert Plasma Scientist's free hexes come with it.
+       The mean of what it returns less the mean of what it was given; null when it cannot be asked (the old path then). Remembered for the
+       view's life. Until N7 the bot priced the plasma rules as if every hex were free (fireRulesHarness AF3). */
+    private function ownDamageShift(Weapon $weapon, $unit, $target, $distance)
+    {
+        $key = spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . (int)round($distance) . ':' . (int)$target->id . ':' . (int)$unit->id;
+        if (array_key_exists($key, $this->ownShift)) return $this->ownShift[$key];
+        $shift = null;
+        try {
+            $rule = new ReflectionMethod($weapon, 'getDamageMod');
+            $rule->setAccessible(true);
+            $at = $target->getHexPos();
+            $from = new OffsetCoordinate($at->q + max(0, (int)round($distance)), $at->r); //along its row: that many hexes off
+            $lo = (int)floor($weapon->minDamage);
+            $hi = max($lo, (int)ceil($weapon->maxDamage));
+            $step = max(1, (int)ceil(($hi - $lo) / 60));
+            $given = 0;
+            $got = 0;
+            $n = 0;
+            for ($d = $lo; $d <= $hi; $d += $step) {
+                $given += $d;
+                $got += (float)@$rule->invoke($weapon, $d, $unit, $target, $from, $this->gamedata);
+                $n++;
+            }
+            if ($n > 0) $shift = ($got - $given) / $n;
+        } catch (Throwable $e) {
+            $shift = null;
+        }
+        return $this->ownShift[$key] = $shift;
+    }
+    private $ownShift = array(); //ownDamageShift's answers
 
     //Does $target carry a Shield-type defence (a Shield, an EM Shield, a fighter's shield...)? Remembered per unit for the view's life.
     private function shielded(?BaseShip $target): bool
@@ -2832,7 +3627,7 @@ class AIView
         if (!isset($weapon->minDamageArray[$n]) || !isset($weapon->maxDamageArray[$n])) return INF;
         $shots = isset($weapon->defaultShotsArray[$n]) ? $weapon->defaultShotsArray[$n] : $weapon->defaultShots;
         $guns = isset($weapon->gunsArray[$n]) ? $weapon->gunsArray[$n] : $weapon->guns;
-        return max(0.5, ($weapon->minDamageArray[$n] + $weapon->maxDamageArray[$n]) / 2) * max(1, (int)$shots) * max(1, (int)$guns) / self::combineCost($weapon, $n);
+        return max(0.5, ($weapon->minDamageArray[$n] + $weapon->maxDamageArray[$n]) / 2) * max(1, (int)$shots) * max(1, (int)$guns) * self::rolledShots($weapon) / self::combineCost($weapon, $n);
     }
 
     /* EWDecider prices each gun of a ship against each enemy for each split it tries, the arc left out: a key under which two mounts of a
