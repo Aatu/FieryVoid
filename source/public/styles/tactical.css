@@ -1052,7 +1052,9 @@ body {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 6px;
-    margin: -6px 0; /* the spacing above the first row and under the last */
+    /* the spacing above the first row. Not the one under the last: cut off, it made a list that fits scroll by 6px,
+       and #iniMore flicker */
+    margin-top: -6px;
     font-family: arial;
     font-size: 10px;
 }
