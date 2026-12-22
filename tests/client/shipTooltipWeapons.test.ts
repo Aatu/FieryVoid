@@ -3,11 +3,12 @@
  * - a FLIGHT's guns are shown too: every live craft's, one icon each (a flight of six shows its gun six times), the
  *   same gun of every craft side by side; a click fires (or withdraws) that one gun;
  * - a ramming attack is left out (too rare to clutter the strip), unless it already rams the unit;
+ * - a MAGAZINE (Ballistic Torpedo, user 2026-12-22): one icon per shot held, each shot fired, withdrawn or moved alone;
  * - a right click opens the weapon's system menu (firing modes) through the ship window's SystemClicked.
  * The game rules the strip reads (arc, range, hit chance...) are stubbed: these tests pin the strip's own logic.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openWeaponMenu, stripWeapons, toggleStripWeapon } from '../../source/public/client-ts/UI/shipTooltipWeapons';
+import { openWeaponMenu, stripWeapons, toggleStripShot, toggleStripWeapon } from '../../source/public/client-ts/UI/shipTooltipWeapons';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -115,6 +116,67 @@ describe('toggleStripWeapon on a flight', () => {
         toggleStripWeapon(f as Any, target as Any, first!.weapon);
         expect([first!.weapon.fireOrders.length, second!.weapon.fireOrders.length]).toEqual([0, 1]);
         expect(w.weaponManager.targetShip).not.toHaveBeenCalled();
+    });
+});
+
+describe('a magazine (shotsHeld: the Ballistic Torpedo)', () => {
+    const other = { id: 5 };
+    const launcher = (held: number, ...targets: number[]) => {
+        const weapon = gun('Ballistic Torpedo', { canSplitShots: true, ballistic: true, shotsHeld: () => held });
+        for (const t of targets) ordered(weapon, t);
+        return weapon;
+    };
+    const ship = (...systems: Any[]) => ({ id: 2, systems });
+    /** H: fired here, o: not fired, E: fired elsewhere. */
+    const states = (s: Any, t: Any = target) => stripWeapons(s, t).map((e) => (e.firing ? 'H' : e.elsewhere ? 'E' : 'o')).join('');
+
+    beforeEach(() => {
+        w.gamedata.gamephase = 1;
+        w.gamedata.getShip = (id: number) => (id === 5 ? other : target);
+        w.weaponManager.unSelectWeapon = vi.fn((_s: Any, x: Any) => { w.gamedata.selectedSystems = w.gamedata.selectedSystems.filter((y: Any) => y !== x); });
+        // one order per declaration, and the weapon stays selected while it has shots left, as targetShip does
+        w.weaponManager.targetShip = vi.fn((_s: Any, t: Any) => { for (const x of w.gamedata.selectedSystems) ordered(x, t.id); });
+        w.weaponManager.removeFiringOrderMulti = vi.fn((_s: Any, x: Any, t: Any) => {
+            x.fireOrders.splice(x.fireOrders.map((o: Any) => o.targetid).lastIndexOf(t.id), 1);
+        });
+    });
+
+    it('one entry per shot held: fired here first, then unfired, then fired elsewhere', () => {
+        expect(states(ship(launcher(6)))).toBe('oooooo');
+        expect(states(ship(launcher(2)))).toBe('oo');
+        expect(states(ship(launcher(6, 99, 5, 99)))).toBe('HHoooE');
+        expect(states(ship(launcher(6, 99, 5, 99)), other)).toBe('HoooEE');
+        expect(states(ship(launcher(3, 5, 5, 5)))).toBe('EEE');
+        expect(stripWeapons(ship(launcher(2)) as Any, target as Any).map((e) => [e.shot, e.shots])).toEqual([[0, 2], [1, 2]]);
+    });
+
+    it('orders of an earlier turn do not count', () => {
+        const weapon = launcher(6);
+        weapon.fireOrders.push({ turn: TURN - 1, targetid: 99, type: 'ballistic' });
+        expect(states(ship(weapon))).toBe('oooooo');
+    });
+
+    it('a click fires one shot, withdraws one, or moves one here from its other target', () => {
+        const s = ship(launcher(4, 5));
+        const click = (i: number) => toggleStripShot(s as Any, target as Any, stripWeapons(s as Any, target as Any)[i]!);
+        expect(states(s)).toBe('oooE');
+        click(0);
+        expect(states(s)).toBe('HooE');
+        click(3);
+        expect(states(s)).toBe('HHoo');
+        click(1);
+        expect(states(s)).toBe('Hooo');
+    });
+
+    it('is left selected only when the player had selected it', () => {
+        const weapon = launcher(4), own = gun('Other');
+        const s = ship(weapon);
+        w.gamedata.selectedSystems = [own];
+        toggleStripShot(s as Any, target as Any, stripWeapons(s as Any, target as Any)[0]!);
+        expect(w.gamedata.selectedSystems).toEqual([own]);
+        w.gamedata.selectedSystems = [weapon];
+        toggleStripShot(s as Any, target as Any, stripWeapons(s as Any, target as Any)[1]!);
+        expect(w.gamedata.selectedSystems).toEqual([weapon]);
     });
 });
 

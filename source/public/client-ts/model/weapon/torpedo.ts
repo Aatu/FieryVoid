@@ -47,7 +47,10 @@ export function createTorpedoClasses(target: Window) {
         	}
 
         	for (let s = 0; s < this.guns; s++) {
-        		let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+        		let number = this.fireOrders.length + 1;
+        		//a shot withdrawn from the middle leaves the last number taken: the board finds a shot's marker and line by id
+        		while (this.fireOrders.some(order => String(order.id) === shooter.id + "_" + this.id + "_" + number)) number++;
+        		let fireid = shooter.id + "_" + this.id + "_" + number;
 
         		let calledid = -1; //Ballistic Topredo CANNOT make called shots.
 
@@ -82,8 +85,14 @@ export function createTorpedoClasses(target: Window) {
         	if(this.fireOrders.length == this.turnsloaded) return true; 
             return false;
         }
+
+        /* A magazine: each shot held is an order of its own, at a target of its own. How many it holds this turn, those
+           already declared included - the weapon strip shows one icon per shot (UI/shipTooltipWeapons.ts). */
+        override shotsHeld() {
+        	return Number(this.turnsloaded) || 0;
+        }
     }
-    legacyPrototype(BallisticTorpedo, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
+    legacyPrototype(BallisticTorpedo, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished', 'shotsHeld']);
 
     class PhasedGraviticTorpedo extends BallisticTorpedo {
         constructor(json: WeaponData, ship: Ship) {

@@ -7,8 +7,8 @@
       "_shipModelCatalog-Cinuqbi_.js"
     ]
   },
-  "_publishShared-CGq-y8oz.js": {
-    "file": "chunks/publishShared-CGq-y8oz.js",
+  "_publishShared-B8DF3PQn.js": {
+    "file": "chunks/publishShared-B8DF3PQn.js",
     "name": "publishShared",
     "imports": [
       "_rolldown-runtime-CfRud99p.js",
@@ -81,7 +81,7 @@
       "_rolldown-runtime-CfRud99p.js",
       "_three.core-Dax9kNlP.js",
       "_shipModels3D-BfwyKdzg.js",
-      "_publishShared-CGq-y8oz.js",
+      "_publishShared-B8DF3PQn.js",
       "_shipModelCatalog-Cinuqbi_.js"
     ]
   },
@@ -92,7 +92,7 @@
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-CfRud99p.js",
-      "_publishShared-CGq-y8oz.js",
+      "_publishShared-B8DF3PQn.js",
       "_shipModelCatalog-Cinuqbi_.js",
       "_gamelobby-6FdTtYCj.js"
     ]

@@ -2284,6 +2284,24 @@
     background: rgba(30, 44, 62, 0.9);
 }
 
+/* A magazine's shots (the Ballistic Torpedo, user 2026-12-22): one tile, its icons on it with no space between. */
+.fv-shipcard .fv-shipcard__magazine {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    background: rgba(8, 12, 18, 0.82);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.fv-shipcard .fv-shipcard__magazine .fv-shipcard__weapon:not(:hover) {
+    background: none;
+}
+
+.fv-shipcard .fv-shipcard__magazine .fv-shipcard__weapon {
+    box-shadow: none;
+}
+
 /* No border: the symbol itself shows the state. Hover brightens it; firing at this unit lights it in the
    ship window's firing orange; firing elsewhere gives it a faint orange edge. */
 .fv-shipcard .fv-shipcard__weapon:hover .fv-shipcard__weaponicon {

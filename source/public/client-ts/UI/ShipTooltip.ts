@@ -26,7 +26,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import { renderWeaponStrip } from './shipTooltipWeapons';
+import { renderWeaponStrip, STRIP_ROWS } from './shipTooltipWeapons';
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
 import { firstElement, valueAt, valuesOf } from '../model/accessors';
@@ -167,7 +167,6 @@ export function createShipTooltip(): ShipTooltipConstructor {
        (The chip itself takes it from shipTooltip.css .fv-shipcard__chip--suppressed.) */
     let EDF_PURPLE = '#d250ff';
 
-    let WEAPON_ROWS = 6;   // the weapon strip's icons per column
     let EDGE = 8;          // viewport clamp inset, the picker's EDGE_MARGIN
     let DRAG_SLOP = 3;     // px of movement before a press on the head becomes a drag
     let MINUS = '−';  // a real minus sign: "−15", not "-15", in every chip and cell
@@ -815,7 +814,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     function layoutWeapons(this: ShipTooltip) {
         let strip = this.element.children('.fv-shipcard__weapons')[0] as HTMLElement | undefined;
         if (!strip) return;
-        strip.style.setProperty('--tt-weapon-rows', String(Math.min(strip.children.length, WEAPON_ROWS)));
+        strip.style.setProperty('--tt-weapon-rows', String(Math.min(strip.querySelectorAll('.fv-shipcard__weapon').length, STRIP_ROWS)));
     }
 
     // =========================================================================

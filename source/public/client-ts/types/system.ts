@@ -501,6 +501,7 @@ export interface WeaponMethods {
     isHexOnFiringArc?(shooter: Ship, hexpos: HexCoord): boolean;
     isPosOnSpecialArc(shooter: Ship, position: Offset): boolean; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
     isSpentLocked?(): boolean;
+    shotsHeld?(): number; // the magazine launchers (BallisticTorpedo, TrekPhotonTorpMultiKelly): shots held this turn
     onFireOrderCreated?(fire: FireOrder): FireOrder | undefined;
     resolveFireOrder?(dice: number, setDam: number, shooter: Ship, target: Ship, fireid: string, calledid: number, chance: number): void; // fireid: "shooter_weapon_n", as weaponManager builds it
     // used by Weapon.prototype's own methods

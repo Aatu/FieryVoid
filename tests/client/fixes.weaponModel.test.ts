@@ -122,3 +122,32 @@ describe('ElintScanner.getJealousQuota (a ship with several Jealous arrays)', ()
         expect(FLEETS.map(([, f]) => serverQuota(f, 2))).toEqual([0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 2, 3, 2]);
     });
 });
+
+describe('a magazine launcher (BallisticTorpedo, TrekPhotonTorpMultiKelly): the ids of its shots', () => {
+    const LAUNCHERS: Array<[string, string, string]> = [
+        ['client/model/weapon/torpedo.js', 'BallisticTorpedo', 'Ballistic'],
+        ['client/model/weapon/customTrek.js', 'TrekPhotonTorpMultiKelly', 'Ballistic']
+    ];
+
+    it.each(LAUNCHERS)('%s: a shot declared after one was withdrawn from the middle gets a free id', (file, cls, type) => {
+        const world = tsClassWorld(1, [file], CLASS_FILE_ORDER.slice(0, CLASS_FILE_ORDER.indexOf(file)));
+        open.push(world);
+        const W = world.W;
+        const savedManager = W.weaponManager;
+        W.weaponManager = { calculateHitChange: () => ({ hitChance: 50 }) };
+        try {
+            const ship = { id: 1, systems: [] };
+            const gun = new W[cls]({ id: 7, name: 'launcher', data: { 'Weapon type': type }, fireOrders: [], firingModes: { 1: 'Standard' },
+                firingMode: 1, guns: 1, turnsloaded: 6, defaultShots: 1 }, ship);
+            expect(gun.shotsHeld()).toBe(6);
+            const fire = (target: number) => { gun.initializationUpdate(); gun.fireOrders.push(gun.doMultipleFireOrders(ship, { id: target }, null)); };
+            fire(2); fire(2); fire(3);
+            gun.fireOrders.splice(1, 1); // one of the two at unit 2 withdrawn: 1_7_1 and 1_7_3 stand
+            fire(3);
+            const ids = gun.fireOrders.map((order: Any) => order.id);
+            expect(ids).toEqual(['1_7_1', '1_7_3', '1_7_4']); // '1_7_3' twice before
+        } finally {
+            W.weaponManager = savedManager;
+        }
+    });
+});
