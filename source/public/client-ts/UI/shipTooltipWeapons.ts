@@ -16,8 +16,9 @@
    can be withdrawn.
 
    A MAGAZINE (user 2026-12-22: the Ballistic Torpedo; any weapon with shotsHeld): one icon per shot held, joined into
-   one tile - the shots at this unit first, then those not fired, then (grey) those at other targets - and one hit chance
-   under them all. A click acts on one shot: fires it here, withdraws it, or moves it here from its other target. */
+   one tile, and one hit chance under them all. A click acts on one shot: fires it here, withdraws it, or moves it here
+   from its other target (grey) - and changes the icon that was clicked, no other (user 2026-12-23), though the game
+   knows no order among the shots: each keeps its place, whichever unit's card is open. */
 
 import type { Ship } from '../model/ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
@@ -52,6 +53,24 @@ function declared(weapon: Weapon): FireOrder[] {
     return valuesOf(weapon.fireOrders).filter(fire => !!fire && fire.turn == window.gamedata.turn && !fire.rolled
         && String(fire.type || '').toLowerCase().indexOf('intercept') === -1
         && !window.weaponManager.isMeteorDefenceOrder(fire));
+}
+
+/* A magazine's places, each with the shot declared from it. By order OBJECT: an id may be used again. */
+const shotPlaces = new WeakMap<Weapon, (FireOrder | null)[]>();
+
+/** The magazine's places as they stand: a shot stays where it was declared; one declared elsewhere (the ship window, a
+    reload) takes the first free place. */
+function placesOf(weapon: Weapon): (FireOrder | null)[] {
+    let orders = declared(weapon);
+    let shots = Math.max(weapon.shotsHeld ? weapon.shotsHeld() : 0, orders.length);
+    let before = shotPlaces.get(weapon) ?? [];
+    let places = Array.from({ length: shots }, (_, i) => {
+        let order = before[i];
+        return order && orders.includes(order) ? order : null;
+    });
+    for (const order of orders) if (!places.includes(order)) places[places.indexOf(null)] = order;
+    shotPlaces.set(weapon, places);
+    return places;
 }
 
 function orderAt(weapon: Weapon, target: Ship): 'here' | 'elsewhere' | null {
@@ -129,13 +148,10 @@ export function stripWeapons(shooter: Ship, target: Ship): StripWeapon[] {
         let chance = hitChance(shooter, target, weapon);
         if (order !== 'here' && !weapon.ballistic && !(chance >= 1)) continue; //targetShip declares nothing below 1%
         if (typeof weapon.shotsHeld === 'function') {
-            let orders = declared(weapon);
-            let here = orders.filter(fire => fire.targetid == target.id).length;
-            let shots = Math.max(weapon.shotsHeld(), orders.length);
-            let free = shots - orders.length;
-            for (let i = 0; i < shots; i++) {
-                list.push({ weapon: weapon, chance: chance, firing: i < here, elsewhere: i >= here + free, shot: i, shots: shots });
-            }
+            placesOf(weapon).forEach((shot, i, all) => list.push({
+                weapon: weapon, chance: chance, firing: !!shot && shot.targetid == target.id, elsewhere: !!shot && shot.targetid != target.id,
+                shot: i, shots: all.length
+            }));
             continue;
         }
         list.push({ weapon: weapon, chance: chance, firing: order === 'here', elsewhere: order === 'elsewhere' });
@@ -181,26 +197,32 @@ export function toggleStripWeapon(shooter: Ship, target: Ship, weapon: Weapon): 
     window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: weapon });
 }
 
-/** The click on a magazine's shot: withdraw one shot from the target, or fire one at it - taken from its other target
-    when the icon is a shot already fired elsewhere. The player's own selection is left as it was. */
+/** The click on a magazine's shot: withdraw it from the target, or fire it there - taken from its other target when it
+    is already fired elsewhere. The player's own selection is left as it was. */
 export function toggleStripShot(shooter: Ship, target: Ship, entry: StripWeapon): void {
     let weapon = entry.weapon;
-    if (entry.firing) {
-        window.weaponManager.removeFiringOrderMulti(shooter, weapon, target, true);
-        window.gamedata.shipStatusChanged(shooter);
-        return;
+    let at = Number(entry.shot);
+    let places = placesOf(weapon).slice(); //the strip may be redrawn midway: the places are settled at the end
+    let shot = places[at];
+    if (shot) {
+        window.weaponManager.removeFiringOrderMulti(shooter, weapon, window.gamedata.getShip(shot.targetid), true);
+        //the game withdraws any one of the shots at that unit: if not this one, this one takes the other's place
+        let standing = declared(weapon);
+        let gone = places.findIndex(order => !!order && !standing.includes(order));
+        if (gone === -1) return;
+        places[gone] = shot;
+        places[at] = null;
     }
-    if (entry.elsewhere) {
-        let other = declared(weapon).filter(fire => fire.targetid != target.id).pop();
-        if (!other) return;
-        window.weaponManager.removeFiringOrderMulti(shooter, weapon, window.gamedata.getShip(other.targetid), true);
+    if (!entry.firing) {
+        window.shipManager.systems.initializeSystem(weapon); //its count of shots left, which the declaration reads
+        let selected = window.gamedata.selectedSystems.includes(weapon);
+        toggleStripWeapon(shooter, target, weapon);
+        //targetShip keeps a magazine with shots left selected; here it stays so only if the player had selected it
+        if (!selected && window.gamedata.selectedSystems.includes(weapon)) window.weaponManager.unSelectWeapon(shooter, weapon);
+        places[at] = declared(weapon).find(order => !places.includes(order)) ?? null;
     }
-    window.shipManager.systems.initializeSystem(weapon); //its count of shots left, which the declaration reads
-    let selected = window.gamedata.selectedSystems.includes(weapon);
-    toggleStripWeapon(shooter, target, weapon);
-    //targetShip keeps a magazine with shots left selected; here it stays so only if the player had selected it
-    let at = window.gamedata.selectedSystems.indexOf(weapon);
-    if (!selected && at !== -1) window.weaponManager.unSelectWeapon(shooter, weapon);
+    shotPlaces.set(weapon, places);
+    if (entry.firing) window.gamedata.shipStatusChanged(shooter);
 }
 
 function iconUrl(system: ShipSystem): string {

@@ -3,12 +3,13 @@
  * - a FLIGHT's guns are shown too: every live craft's, one icon each (a flight of six shows its gun six times), the
  *   same gun of every craft side by side; a click fires (or withdraws) that one gun;
  * - a ramming attack is left out (too rare to clutter the strip), unless it already rams the unit;
- * - a MAGAZINE (Ballistic Torpedo, user 2026-12-22): one icon per shot held, each shot fired, withdrawn or moved alone;
+ * - a MAGAZINE (Ballistic Torpedo, user 2026-12-22): one icon per shot held, each in its own place and fired, withdrawn or moved alone;
  * - a right click opens the weapon's system menu (firing modes) through the ship window's SystemClicked.
  * The game rules the strip reads (arc, range, hit chance...) are stubbed: these tests pin the strip's own logic.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openWeaponMenu, renderWeaponStrip, stripWeapons, toggleStripShot, toggleStripWeapon } from '../../source/public/client-ts/UI/shipTooltipWeapons';
+import { createShipTooltip } from '../../source/public/client-ts/UI/ShipTooltip';
 import { loadJQuery } from './support/pageGlobals';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -142,11 +143,12 @@ describe('a magazine (shotsHeld: the Ballistic Torpedo)', () => {
         });
     });
 
-    it('one entry per shot held: fired here first, then unfired, then fired elsewhere', () => {
+    it('one entry per shot held, in a place of its own whichever unit is looked at', () => {
         expect(states(ship(launcher(6)))).toBe('oooooo');
         expect(states(ship(launcher(2)))).toBe('oo');
-        expect(states(ship(launcher(6, 99, 5, 99)))).toBe('HHoooE');
-        expect(states(ship(launcher(6, 99, 5, 99)), other)).toBe('HoooEE');
+        const s = ship(launcher(6, 99, 5, 99));
+        expect(states(s)).toBe('HEHooo');
+        expect(states(s, other)).toBe('EHEooo');
         expect(states(ship(launcher(3, 5, 5, 5)))).toBe('EEE');
         expect(stripWeapons(ship(launcher(2)) as Any, target as Any).map((e) => [e.shot, e.shots])).toEqual([[0, 2], [1, 2]]);
     });
@@ -157,16 +159,40 @@ describe('a magazine (shotsHeld: the Ballistic Torpedo)', () => {
         expect(states(ship(weapon))).toBe('oooooo');
     });
 
-    it('a click fires one shot, withdraws one, or moves one here from its other target', () => {
-        const s = ship(launcher(4, 5));
-        const click = (i: number) => toggleStripShot(s as Any, target as Any, stripWeapons(s as Any, target as Any)[i]!);
-        expect(states(s)).toBe('oooE');
-        click(0);
-        expect(states(s)).toBe('HooE');
-        click(3);
-        expect(states(s)).toBe('HHoo');
-        click(1);
-        expect(states(s)).toBe('Hooo');
+    const clicker = (s: Any) => (i: number, t: Any = target) => {
+        toggleStripShot(s as Any, t as Any, stripWeapons(s as Any, t as Any)[i]!);
+        return states(s);
+    };
+
+    it('a click changes the icon that was clicked and no other: fires, withdraws, or moves it here', () => {
+        const s = ship(launcher(6));
+        const click = clicker(s);
+        expect(click(3)).toBe('oooHoo');
+        expect(click(1)).toBe('oHoHoo');
+        expect(click(5)).toBe('oHoHoH');
+        expect(click(3)).toBe('oHoooH'); // the game drops the last order at the unit, not this one
+        expect(click(1)).toBe('oooooH');
+        expect(click(0, other)).toBe('EooooH');
+        expect(click(2, other)).toBe('EoEooH');
+        expect(click(0)).toBe('HoEooH');
+        expect(s.systems[0].fireOrders.map((o: Any) => o.targetid).sort()).toEqual([5, 99, 99]);
+    });
+
+    it('a redraw in the middle of a click does not move the shot', () => {
+        const s = ship(launcher(4));
+        const declare = w.weaponManager.targetShip;
+        w.weaponManager.targetShip = (a: Any, t: Any) => { declare(a, t); states(s); };
+        expect(clicker(s)(2)).toBe('ooHo');
+    });
+
+    it('a shot declared outside the strip takes the first free place, and one withdrawn there frees its own', () => {
+        const weapon = launcher(4), s = ship(weapon);
+        clicker(s)(0);
+        clicker(s)(2);
+        ordered(weapon, 99);
+        expect(states(s)).toBe('HHHo');
+        weapon.fireOrders.shift();
+        expect(states(s)).toBe('oHHo');
     });
 
     it('shows one hit chance, under the last of its icons; other weapons keep their own', () => {
@@ -201,5 +227,28 @@ describe('openWeaponMenu (the right click)', () => {
         const element = document.createElement('button');
         openWeaponMenu(shooter as Any, weapon as Any, element);
         expect(w.uiEvents.relay).toHaveBeenCalledWith('SystemClicked', { ship: shooter, system: weapon, element, showMenu: true });
+    });
+});
+
+describe('ShipTooltip.keepInView: the strip while the card is pushed up', () => {
+    it('stays where it was on the screen when a taller card is pushed off the bottom edge, and is level with it again after', () => {
+        loadJQuery();
+        const root = w.jQuery('<div><div class="fv-shipcard__weapons"></div></div>');
+        const node = root[0], strip = node.firstChild;
+        let height = 300;
+        root.css({ left: '100px', top: (window.innerHeight - 8 - 300) + 'px' });
+        const rect = () => ({ left: parseFloat(node.style.left), top: parseFloat(node.style.top) });
+        Object.defineProperties(node, { offsetWidth: { value: 250 }, offsetHeight: { get: () => height } });
+        node.getBoundingClientRect = rect;
+        strip.getBoundingClientRect = () => ({ height: 200 });
+        const card = { element: root } as Any;
+        const keep = () => { (createShipTooltip() as Any).prototype.keepInView.call(card); return [rect().top - (window.innerHeight - 308), strip.style.top]; };
+        const at = (px: number) => `calc(${px}px / var(--tt-zoom))`;
+        expect(keep()).toEqual([0, '']);
+        height = 347; // the INCOMING rows
+        expect(keep()).toEqual([-47, at(47)]);
+        expect(keep()).toEqual([-47, at(47)]);
+        height = 300;
+        expect(keep()).toEqual([0, '']);
     });
 });

@@ -492,6 +492,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
             left: clamp(left, EDGE, viewW - width - EDGE) + 'px',
             top: clamp(top, EDGE, viewH - height - EDGE) + 'px'
         });
+        holdWeapons.call(this);
     };
 
     let DOCK_GAP = 8;     // px between the picker and a docked card - the caret fills it
@@ -596,7 +597,25 @@ export function createShipTooltip(): ShipTooltipConstructor {
         this.kept = (left !== base.left || top !== base.top)
             ? { fromLeft: base.left, fromTop: base.top, atLeft: left, atTop: top }
             : null;
+        holdWeapons.call(this);
     };
+
+    /* While a push holds the card up (keepInView), the weapon strip stays where it was on the screen: the icon just
+       clicked must still be the one under the pointer (user 2026-12-23). Only as far as the screen's edge. */
+    function holdWeapons(this: ShipTooltip) {
+        let node = this.element[0] as HTMLElement;
+        let strip = this.element.children('.fv-shipcard__weapons')[0] as HTMLElement | undefined;
+        if (!strip || !node.getBoundingClientRect) return;
+        let kept = this.kept;
+        let shift = 0;
+        if (kept) {
+            let rect = node.getBoundingClientRect();
+            if (Math.abs(rect.left - kept.atLeft) < 1 && Math.abs(rect.top - kept.atTop) < 1) {
+                shift = clamp(kept.fromTop - kept.atTop, 0, Math.max(0, window.innerHeight - EDGE - rect.top - strip.getBoundingClientRect().height));
+            }
+        }
+        strip.style.top = shift ? 'calc(' + shift + 'px / var(--tt-zoom))' : ''; //the strip is zoomed, the shift is in screen px
+    }
 
     /* The picker this card was docked beside is closing (SelectFromShips.destroy): drop the dock and
        go back to the card's own place under its unit. `quiet` skips the re-place, for a call from
@@ -815,6 +834,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let strip = this.element.children('.fv-shipcard__weapons')[0] as HTMLElement | undefined;
         if (!strip) return;
         strip.style.setProperty('--tt-weapon-rows', String(Math.min(strip.querySelectorAll('.fv-shipcard__weapon').length, STRIP_ROWS)));
+        holdWeapons.call(this);
     }
 
     // =========================================================================
@@ -2406,6 +2426,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
                 left: clamp(origin.left + dx, EDGE, window.innerWidth - node.offsetWidth - EDGE) + 'px',
                 top: clamp(origin.top + dy, EDGE, window.innerHeight - node.offsetHeight - EDGE) + 'px'
             });
+            holdWeapons.call(self); //moved: the strip back level with the card
         });
 
         handle.on('pointerup pointercancel', function (this: HTMLElement, e: Any) {
