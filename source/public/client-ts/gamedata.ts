@@ -2549,6 +2549,7 @@ getActiveShipName: function getActiveShipName() {
 
             if (teamColorCss) {
                 td.style.cssText += teamColorCss;
+                tr.style.setProperty("--ini-rail", teamColorCss.slice(6, -1)); // the entry's border, tactical.css
             } else if (window.gamedata.isMyShip(ship)) {
                 td.classList.add("iniMyShip");
             } else if (window.gamedata.isMyorMyTeamShip(ship)) {
@@ -2566,6 +2567,9 @@ getActiveShipName: function getActiveShipName() {
             span.innerHTML += "<p class='iniName'>" + ship.name + "</p>";
             span.innerHTML += "<p class='iniClass'>" + ship.shipClass + "</p>";
 
+            let box = document.createElement("div"); // the active-mover box, behind the name
+            box.className = "iniBox";
+
             let active = window.SimultaneousMovementRule.isActiveMovementShip(ship);
             if (active !== null) {
                 if (active === true && teamColorCss) {
@@ -2580,27 +2584,28 @@ getActiveShipName: function getActiveShipName() {
                     let teamMoved = window.gamedata.isMyShip(ship)
                         && window.shipManager.movement.isMovementReady(ship)
                         && window.shipManager.movement.hasDeletableMovements(ship);
-                    td.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team, teamMoved);
+                    box.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team, teamMoved);
                 } else if (active === true && window.gamedata.isMyShip(ship) && window.shipManager.movement.isMovementReady(ship) && window.shipManager.movement.hasDeletableMovements(ship)) {
-                    td.classList.add("iniActiveMoved");
+                    box.classList.add("iniActiveMoved");
                 } else if (active === true && window.gamedata.isMyShip(ship)) {
-                    td.classList.add("iniActive");
+                    box.classList.add("iniActive");
                 } else if (active === true && window.gamedata.isMyorMyTeamShip(ship)) {
-                    td.classList.add("iniActiveAlly");
+                    box.classList.add("iniActiveAlly");
                 } else if (active === true && !window.gamedata.isMyShip(ship)) {
-                    td.classList.add("iniActiveEnemy");
+                    box.classList.add("iniActiveEnemy");
                 }
             } else {
                 if (window.gamedata.getActiveShips().includes(ship)) {
                     if (teamColorCss) {
-                        td.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team);
+                        box.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team);
                     } else {
-                        td.classList.add(window.gamedata.isMyShip(ship) ? "iniActive" : "iniActiveEnemy");
+                        box.classList.add(window.gamedata.isMyShip(ship) ? "iniActive" : "iniActiveEnemy");
                     }
                 }
             }
 
 
+            td.appendChild(box);
             td.appendChild(span);
 
             tr.appendChild(td);

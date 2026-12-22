@@ -1059,15 +1059,34 @@ body {
     font-size: 10px;
 }
 
+/* Dressed as the ship card (shipTooltip.css .fv-shipcard__card): its fill, corners and border in the side's toned colour.
+   A table row takes no border or corners of its own, and a ::before of the row would be one more column: so it is the
+   first cell's, laid out over the whole row (.iniOrder must stay unpositioned). */
 .iniTr {
-    background-color: rgba(0, 0, 0, 0.8);
+    --ini-rail: var(--fv-line-scs);
+    position: relative;
+    z-index: 0;
+}
+
+.iniTr:has(.iniMyShip) { --ini-rail: var(--fv-own-signal); }
+.iniTr:has(.iniAllyShip) { --ini-rail: var(--fv-ally-signal); }
+.iniTr:has(.iniEnemyShip) { --ini-rail: var(--fv-enemy-signal); }
+
+.iniOrder::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.9);
+    border: 2px solid color-mix(in srgb, color-mix(in srgb, var(--ini-rail) 80%, #8f969d) 50%, transparent); /* half as strong as the card's */
+    border-radius: 6px;
 }
 
 .iniOrder {
     width: 10%;
     text-align: center;
     font-size: 18px;
-    position: relative;
     padding-left: 5px;
     padding-right: 5px;
 }
@@ -1077,6 +1096,15 @@ body {
     position: relative;
     text-align: center;
     font-size: 12px;
+}
+
+/* The active mover's highlight (.iniActive* or the team's inline style): behind the name, clear of the entry's border */
+.iniBox {
+    position: absolute;
+    inset: 5px 0;
+    z-index: -1;
+    box-sizing: border-box;
+    border-radius: 3px;
 }
 
 .iniName {
@@ -1182,7 +1210,8 @@ body {
     width: 238px;
     height: 20px;
     padding-left: 9px; /* the arrow over the initiative numbers */
-    background-color: rgba(0, 0, 0, 0.8);
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 6px;
     cursor: pointer;
 }
 
@@ -1225,8 +1254,30 @@ body {
     cursor: pointer;
 }
 
-#iniMore[hidden] {
+/* The same for the rows above, in the header bar */
+#iniMoreAbove {
+    position: absolute;
+    inset: 0 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--fv-text-bright);
+    font-family: arial;
+    font-size: 11px;
+}
+
+#iniMore[hidden],
+#iniMoreAbove[hidden] {
     display: none;
+}
+
+#iniMoreAbove::after {
+    content: "";
+    width: 10px;
+    height: 6px;
+    background-color: currentColor;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
 #iniMore::after {

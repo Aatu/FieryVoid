@@ -1,6 +1,6 @@
 /** UI/iniGuiSpace.ts: the height the Order of Battle leaves to the log panel or the weapon bar in the bottom left corner. */
 import { describe, expect, it } from 'vitest';
-import { rowsBelow, takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
+import { rowsAbove, rowsBelow, takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
 
 const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
 
@@ -32,5 +32,16 @@ describe('rowsBelow', () => {
     });
     it('is at least 1 while there is more to scroll', () => {
         expect(rowsBelow(rows, 110, 130, 250, 0)).toBe(1);
+    });
+});
+
+describe('rowsAbove', () => {
+    const rows = [25, 75, 125, 175, 225];
+    it('counts the rows whose middle is above the part in view; none at the top', () => {
+        expect(rowsAbove(rows, 0)).toBe(0);
+        expect(rowsAbove(rows, 4)).toBe(0);
+        expect(rowsAbove(rows, 10)).toBe(1);
+        expect(rowsAbove(rows, 80)).toBe(2);
+        expect(rowsAbove(rows, 120)).toBe(2);
     });
 });
