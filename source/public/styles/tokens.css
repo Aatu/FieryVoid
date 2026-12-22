@@ -156,14 +156,6 @@
   --fv-hud-strip: 176px;              /* (36 x 4) + (10 x 3) + 2                   */
   --fv-hud-strip-small: 117px;        /* (25 x 4) + (5 x 3) + 2                    */
 
-  /* STANDING EXCEPTION — do NOT square this one when the chrome converges.
-     The initiative panel (#iniGui) and its pull-tab (#backDiv) are a DRAWER and its
-     HANDLE, anchored to the left screen edge: the rounding is only on the right-hand
-     corners, and that curve is what makes them read as sliding out rather than as
-     docked chrome. User decision 2026-07-30. It is deliberately its own token so a
-     future retune of --fv-radius-chrome cannot sweep it up by accident. */
-  --fv-radius-drawer: 10px;           /* #iniGui + #backDiv, right-hand corners    */
-
   /* ── Scrollbars ────────────────────────────────────────────────────────────
      The "site-standard scrollbar" is currently copy-pasted six times with four
      different thumb colours. These are the games.php/ladder pair — the SCS-facing

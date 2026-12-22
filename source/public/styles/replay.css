@@ -302,7 +302,7 @@
 
 /* FOUR SIZES (user 2026-12-17), like the turn bar it replaces:
      over 1220px      floating, centred under the top edge (above) - kept from sliding under the HUD buttons; from 1220px the centred
-                      bar also clears the open order of battle (262px wide, from 45px down);
+                      bar also clears the open order of battle (246px wide, from 45px down);
      766-1220px       DOCKED: the top bar's place (the phase header is hidden during a replay), as tall as the
                       HUD buttons, flush into the top edge, in the room #topcontainer leaves left of them;
      520-765px        docked at the small bar height, full words still;

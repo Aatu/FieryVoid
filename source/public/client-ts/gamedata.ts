@@ -2490,17 +2490,6 @@ getActiveShipName: function getActiveShipName() {
         let ini_gui = document.getElementById("iniGui") as HTMLElement; // game.php's initiative panel
         ini_gui.innerHTML = "";
 
-        let topicDiv = document.createElement("div");
-        topicDiv.className = "topicDiv";
-
-        let span = document.createElement("span");
-        span.id = "iniTopic";
-        span.innerHTML = "Order of Battle";
-
-        topicDiv.appendChild(span);
-
-        ini_gui.appendChild(topicDiv);
-
         //var allShips = gamedata.ships;
         let ships: Ship[] = window.gamedata.ships.filter(function (ship: Ship) {
             return !window.shipManager.isDestroyed(ship)
@@ -2662,7 +2651,13 @@ getActiveShipName: function getActiveShipName() {
             window.$(backDiv).removeClass("closed");
         }
 
+        // The title shares the handle's strip, above the list: it does not scroll away with the rows (user 2026-12-22).
+        let topic = document.createElement("span");
+        topic.id = "iniTopic";
+        topic.innerHTML = "Order of Battle";
+
         backDiv.appendChild(img);
+        backDiv.appendChild(topic);
         window.$(backDiv).data("on", isOpen);
 
         backDiv.addEventListener("click", window.gamedata.sliderToggle);
