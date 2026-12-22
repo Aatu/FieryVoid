@@ -8,6 +8,7 @@ import { isCardPinned } from "./SystemCard";
 import type { Ship } from "../../../model/ship";
 import type { ShipSystem, Weapon } from "../../../model/shipSystem";
 import type { FireOrder } from "../../../types/entries";
+import { smartBackground } from '../../smartBackground';
 
 /* The class hooks and flags this icon reads that ShipSystem does not declare, each set by some system classes only
    (optional), so any ShipSystem is assignable. */
@@ -867,11 +868,11 @@ const getDestroyed = (ship: Ship, system: IconSystem) => window.shipManager.syst
 
 const getBackgroundImage = (system: IconSystem) => {
     if ((system.name == "thruster") && (!system.iconPath)) { //technical thrusters have predefined image!
-        return window.AssetManager.getSmartImagePath('./img/systemicons/thruster' + system.direction + '.png');
+        return smartBackground('./img/systemicons/thruster' + system.direction + '.png');
     } else if (system.iconPath) {
-        return window.AssetManager.getSmartImagePath(`./img/systemicons/${system.iconPath}`);
+        return smartBackground(`./img/systemicons/${system.iconPath}`);
     } else {
-        return window.AssetManager.getSmartImagePath(`./img/systemicons/${system.name}.png`);
+        return smartBackground(`./img/systemicons/${system.name}.png`);
     }
 }
 

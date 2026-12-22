@@ -1,10 +1,9 @@
 # Builds the client bundles and the static ship files and packs what a server needs into one zip, and can deploy
-# that zip to the test instance (fieryvoid.eu/testInstance) over FTP.
+# that zip to a test instance (fieryvoid.eu/testInstance, testTwo or testThree) over FTP.
 #
 # Run by hand only, never on a push: Actions > Release package > Run workflow, pick the branch to build (the list shows every branch; the one
-# picked must have this file). The zip is kept as the run's artifact (30 days). Fill in "release tag" (e.g.
-# v2026.12.15) to also make a GitHub Release of that name at the built commit, with the zip. Tick "deploy to the
-# test instance" to deploy the picked branch there too; with "package run" also filled in, the build is skipped and
+# picked must have this file). The zip is kept as the run's artifact (30 days). Pick a test instance in
+# "deploy to" to deploy the picked branch there too; with "package run" also filled in, the build is skipped and
 # that earlier run's zip is deployed instead (the server's varconfig.php loader still comes from the picked branch).
 #
 # The bundles are always built here from yarn.lock (three 0.187.0 etc.), so a server never has to run yarn: unzip
@@ -15,13 +14,17 @@
 #
 # The test deploy (job "deploy-test", by scripts/fv-server.sh deploy):
 #   - needs the GitHub environment "Test Server" with the secrets FTP_USERNAME and FTP_PASSWORD;
-#   - changes nothing unless /www/u253336.webh.me/varconfig.testInstance.php is on the server: the repo's
+#   - changes nothing unless /www/u253336.webh.me/varconfig.<instance>.php (varconfig.testInstance.php,
+#     varconfig.testTwo.php) is on the server: the repo's
 #     source/server/varconfig.php, which the deploy adds to the zip, loads the secrets from there;
 #   - uploads the zip as one file, not file by file (about 0.6 s a file over this server's FTP: a full upload
 #     took over an hour), and has scripts/deploy-extract.php unpack it over the instance (see the scripts);
 #   - like unzipping by hand it deletes nothing: the server's own files (logs, .webp images, its varconfig)
 #     stay, and so do files the repo no longer has;
 #   - leaves the .webp images to mass_optimizer.php: run it on the test server after new artwork.
+# To add another test instance, in /www/u253336.webh.me/: its folder, varconfig.<folder>.php, and in .htaccess a line
+# `RewriteRule ^<folder>/ - [L]` next to testInstance's (that file sends every other path into game/source/public/,
+# so without it fieryvoid.eu/<folder>/ is a 404 and the deploy fails); then the folder's name in "deploy_to" below.
 # Production (/www/u253336.webh.me/game) is never deployed from here: promote-production.yml copies what the test
 # instance runs there, and revert-production.yml puts an earlier production release back.
 name: Release package
@@ -29,15 +32,16 @@ name: Release package
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: 'Release tag (optional, e.g. v2026.12.15): also publish the zip as a GitHub Release'
+      deploy_to:
+        description: 'Deploy to a test instance (fieryvoid.eu/<instance>)'
+        type: choice
+        options:
+          - none
+          - testInstance
+          - testTwo
+          - testThree
         required: false
-        default: ''
-      deploy_test:
-        description: 'Deploy to the test instance (fieryvoid.eu/testInstance)'
-        type: boolean
-        required: false
-        default: false
+        default: none
       package_run:
         description: 'Deploy the package of this earlier run (its ID, from its URL) instead of building again'
         required: false
@@ -48,7 +52,7 @@ on:
         required: false
         default: false
 permissions:
-  contents: write # creating a Release
+  contents: read
   actions: read # downloading an earlier run's package
 
 jobs:
@@ -140,31 +144,25 @@ jobs:
           path: ${{ steps.pack.outputs.name }}.zip
           retention-days: 30
 
-      - name: Release (when a tag was given)
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: gh release create "$TAG" "${{ steps.pack.outputs.name }}.zip" --target "$GITHUB_SHA" --generate-notes --title "$TAG"
-
   deploy-test:
+    name: Deploy to ${{ inputs.deploy_to }}
     needs: package
     # after a build, or with no build when an earlier run's package is given
-    if: ${{ !cancelled() && inputs.deploy_test && (needs.package.result == 'success' || (inputs.package_run != '' && needs.package.result == 'skipped')) }}
+    if: ${{ !cancelled() && inputs.deploy_to != 'none' && (needs.package.result == 'success' || (inputs.package_run != '' && needs.package.result == 'skipped')) }}
     runs-on: ubuntu-latest
     environment: Test Server
     timeout-minutes: 20
-    # one deploy at a time, and never cut off halfway: a newer one waits for it
+    # one deploy at a time per instance, and never cut off halfway: a newer one waits for it
     concurrency:
-      group: deploy-test
+      group: deploy-${{ inputs.deploy_to }}
       cancel-in-progress: false
     env:
       FTP_HOST: web-005.webh.cloud
       # relative to the FTP user's home folder, which is the server's /; the site's folders are in
-      # /www/u253336.webh.me/ (game, testInstance, varconfig.php, varconfig.testInstance.php)
-      SERVER_DIR: www/u253336.webh.me/testInstance/
+      # /www/u253336.webh.me/ (game, testInstance, testTwo, testThree, varconfig.<each>.php)
+      SERVER_DIR: www/u253336.webh.me/${{ inputs.deploy_to }}/
       # the web address of SERVER_DIR
-      SITE_URL: https://fieryvoid.eu/testInstance/
+      SITE_URL: https://fieryvoid.eu/${{ inputs.deploy_to }}/
     steps:
       - name: This run's package
         if: inputs.package_run == ''
@@ -193,8 +191,8 @@ jobs:
           sparse-checkout-cone-mode: false
           path: repo
 
-      # the unpacker refuses (and changes nothing) unless varconfig.testInstance.php is next to the instance folder
-      - name: Deploy to the test instance
+      # the unpacker refuses (and changes nothing) unless varconfig.<instance>.php is next to the instance folder
+      - name: Deploy to ${{ inputs.deploy_to }}
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}

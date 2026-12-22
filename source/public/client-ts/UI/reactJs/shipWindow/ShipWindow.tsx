@@ -12,6 +12,7 @@ import ShipInfo from "../system/ShipInfo";
 import type { Ship } from "../../../model/ship";
 import type { ShipSystem } from "../../../model/shipSystem";
 import type { CriticalEntry } from "../../../types/entries";
+import { onSmartBackgroundFallback, smartBackground } from '../../smartBackground';
 
 /* Types local to the ship window. */
 type PanelName = 'hitchart' | 'shipstats' | 'notes';
@@ -738,6 +739,7 @@ const SIDE_LOCATIONS: GridLocation[] = [3, 4, 31, 41, 32, 42];
 
 class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
     declare elementRef: React.RefObject<HTMLDivElement | null>;
+    stopSmartFallback: (() => void) | null = null; //onSmartBackgroundFallback's unsubscribe, while mounted
     declare controlsRef: React.RefObject<HTMLDivElement | null>;
     declare popupRef: React.RefObject<HTMLDivElement | null>;
     declare hitChartBtnRef: React.RefObject<HTMLDivElement | null>;
@@ -1558,6 +1560,8 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
 
 
     override componentDidMount() {
+        //a .webp found missing: re-render with the original image (this window's art, and its system and fighter icons)
+        this.stopSmartFallback = onSmartBackgroundFallback(() => this.forceUpdate());
         const element = this.elementRef.current as HTMLDivElement; // mounted: the container's ref is set
         const side = isLeftWindow(this.props.ship) ? 'left' : 'right';
 
@@ -1631,6 +1635,8 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
     }
 
     override componentWillUnmount() {
+        if (this.stopSmartFallback) this.stopSmartFallback();
+        this.stopSmartFallback = null;
         document.removeEventListener('pointerdown', this.onDocumentPointerDown);
         window.removeEventListener('resize', this.onScreenResize);
         window.removeEventListener('orientationchange', this.onScreenResize);
@@ -2024,7 +2030,7 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                 {this.renderHeader(shipName, unitName, null)}
                 <CompactBody>
                     <ShipHitArea className="shipwindow-grab-slop" onClick={this.onShipClick.bind(this)} />
-                    <WatermarkLayer $img={window.AssetManager.getSmartImagePath(ship.imagePath)} />
+                    <WatermarkLayer $img={smartBackground(ship.imagePath)} />
                     <UnknownSystemIcon onMouseOver={this.onUnknownMouseOver.bind(this)} onMouseOut={this.onUnknownMouseOut.bind(this)} onTouchStart={this.onUnknownTouchStart.bind(this)} onTouchMove={this.onShipTouchMove.bind(this)} onTouchEnd={this.onShipTouchEnd.bind(this)} onTouchCancel={this.onShipTouchCancel.bind(this)}>?</UnknownSystemIcon>
                 </CompactBody>
                 {this.renderResizeGrip()}
@@ -2067,7 +2073,7 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                     {/*Ship Art (item 3): the SAME watermark turns full colour in place while
                        the sections hide - no resize*/}
                     <WatermarkLayer
-                        $img={window.AssetManager.getSmartImagePath(ship.imagePath)}
+                        $img={smartBackground(ship.imagePath)}
                         $art={this.state.showArt}
                         $offsetY={ship.mine && compactHasControls ? MINE_WATERMARK_OFFSET_Y : 0}
                     />
@@ -2181,7 +2187,7 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                    whose side sections block the chrome spans (2026-07-24). A staggered base
                    measures its nudge instead ($offsetVar, alignStaggeredPrimary).*/}
                 <WatermarkLayer
-                    $img={window.AssetManager.getSmartImagePath(ship.imagePath)}
+                    $img={smartBackground(ship.imagePath)}
                     $art={this.state.showArt}
                     $offsetY={lobby && hasSideSections(systemsByLocation) ? LOBBY_WATERMARK_OFFSET_Y : 0}
                     $offsetVar={staggered ? '--fv-art-dy' : undefined}

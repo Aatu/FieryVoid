@@ -467,6 +467,12 @@ they stay distinguishable from a host-level block). **CLI is always exempt**, so
 
 # Image Optimiser:
 
+Since 12.2026 the `.webp` files are **committed to git** next to their `.png`/`.jpg`, so every instance (a fresh test
+instance included) has them without running anything: the client asks for `.webp` (AssetManager.getSmartImagePath), and
+an icon drawn as a CSS background shows blank when its `.webp` is missing. When you add or change an image, commit its
+`.webp` too (made with the same settings: Imagick, quality 80, `webp:lossless` false when there is alpha - the script
+below, or any WebP encoder at quality 80). The server script still works and only re-encodes what is missing or older.
+
 Images are optimised on Web Server by navigating to https://fieryvoid.eu/game/source/public/mass_optimizer.php or https://fieryvoid.eu/testInstance/source/public/mass_optimizer.php (plus `?key=`, see above)
 
 As a result, users can work with full png images, and then this script can be run on game and testInstance server whenever required.

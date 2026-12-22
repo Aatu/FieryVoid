@@ -8,7 +8,8 @@
 		{
 			"name":"Scene",
 			"nodes":[
-				0
+				0,
+				1
 			]
 		}
 	],
@@ -16,6 +17,16 @@
 		{
 			"mesh":0,
 			"name":"Narn-Frazi-RC4.001",
+			"rotation":[
+				0,
+				0,
+				1,
+				1.6292068494294654e-07
+			]
+		},
+		{
+			"mesh":1,
+			"name":"Narn-Frazi-RC4.002",
 			"rotation":[
 				0,
 				0,
@@ -51,9 +62,12 @@
 			"doubleSided":true,
 			"name":"Narn fighter",
 			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
-				},
+				"baseColorFactor":[
+					0.016650598496198654,
+					0.16033951938152313,
+					0.015336950309574604,
+					1
+				],
 				"metallicFactor":0.331658273935318,
 				"roughnessFactor":0.3366834223270416
 			}
@@ -68,6 +82,17 @@
 					0.2140192985534668,
 					1
 				],
+				"metallicFactor":0,
+				"roughnessFactor":0.5
+			}
+		},
+		{
+			"doubleSided":true,
+			"name":"Narn symbols",
+			"pbrMetallicRoughness":{
+				"baseColorTexture":{
+					"index":1
+				},
 				"metallicFactor":0,
 				"roughnessFactor":0.5
 			}
@@ -105,6 +130,20 @@
 					"material":2
 				}
 			]
+		},
+		{
+			"name":"Narn-Frazi-RC4.002",
+			"primitives":[
+				{
+					"attributes":{
+						"POSITION":12,
+						"NORMAL":13,
+						"TEXCOORD_0":14
+					},
+					"indices":15,
+					"material":3
+				}
+			]
 		}
 	],
 	"textures":[
@@ -125,22 +164,22 @@
 		},
 		{
 			"mimeType":"image/png",
-			"name":"centari-markings",
-			"uri":"centari-markings.png"
+			"name":"narn-symbols",
+			"uri":"narn-symbols.png"
 		}
 	],
 	"accessors":[
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":1365,
+			"count":1318,
 			"max":[
 				3.7135584354400635,
 				4.429985046386719,
-				1.05605149269104
+				0.8900982141494751
 			],
 			"min":[
-				-3.7135579586029053,
+				-1.949760913848877,
 				-6.724834442138672,
 				-0.9492907524108887
 			],
@@ -149,19 +188,19 @@
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":1365,
+			"count":1318,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":1365,
+			"count":1318,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":2556,
+			"count":2469,
 			"type":"SCALAR"
 		},
 		{
@@ -201,15 +240,15 @@
 		{
 			"bufferView":8,
 			"componentType":5126,
-			"count":84,
+			"count":133,
 			"max":[
-				1.75727379322052,
+				3.7135584354400635,
 				8.350462913513184,
 				1.4804433584213257
 			],
 			"min":[
-				-1.7572733163833618,
-				4.2435102462768555,
+				-3.7135579586029053,
+				-1.6852630376815796,
 				-1.6735647916793823
 			],
 			"type":"VEC3"
@@ -217,93 +256,151 @@
 		{
 			"bufferView":9,
 			"componentType":5126,
-			"count":84,
+			"count":133,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":10,
 			"componentType":5126,
-			"count":84,
+			"count":133,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":11,
 			"componentType":5123,
-			"count":144,
+			"count":231,
+			"type":"SCALAR"
+		},
+		{
+			"bufferView":12,
+			"componentType":5126,
+			"count":40,
+			"max":[
+				3.7135584354400635,
+				1.1328027248382568,
+				1.1118394136428833
+			],
+			"min":[
+				-3.7135584354400635,
+				-1.6852630376815796,
+				-1.1118394136428833
+			],
+			"type":"VEC3"
+		},
+		{
+			"bufferView":13,
+			"componentType":5126,
+			"count":40,
+			"type":"VEC3"
+		},
+		{
+			"bufferView":14,
+			"componentType":5126,
+			"count":40,
+			"type":"VEC2"
+		},
+		{
+			"bufferView":15,
+			"componentType":5123,
+			"count":84,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":16380,
+			"byteLength":15816,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":16380,
-			"byteOffset":16380,
+			"byteLength":15816,
+			"byteOffset":15816,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":10920,
-			"byteOffset":32760,
+			"byteLength":10544,
+			"byteOffset":31632,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":5112,
-			"byteOffset":43680,
+			"byteLength":4938,
+			"byteOffset":42176,
 			"target":34963
 		},
 		{
 			"buffer":0,
 			"byteLength":1596,
-			"byteOffset":48792,
+			"byteOffset":47116,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":1596,
-			"byteOffset":50388,
+			"byteOffset":48712,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":1064,
-			"byteOffset":51984,
+			"byteOffset":50308,
 			"target":34962
 		},
 		{
 			"buffer":0,
 			"byteLength":540,
-			"byteOffset":53048,
+			"byteOffset":51372,
 			"target":34963
 		},
 		{
 			"buffer":0,
-			"byteLength":1008,
-			"byteOffset":53588,
+			"byteLength":1596,
+			"byteOffset":51912,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":1008,
-			"byteOffset":54596,
+			"byteLength":1596,
+			"byteOffset":53508,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":672,
-			"byteOffset":55604,
+			"byteLength":1064,
+			"byteOffset":55104,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":288,
-			"byteOffset":56276,
+			"byteLength":462,
+			"byteOffset":56168,
+			"target":34963
+		},
+		{
+			"buffer":0,
+			"byteLength":480,
+			"byteOffset":56632,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":480,
+			"byteOffset":57112,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":320,
+			"byteOffset":57592,
+			"target":34962
+		},
+		{
+			"buffer":0,
+			"byteLength":168,
+			"byteOffset":57912,
 			"target":34963
 		}
 	],
@@ -315,7 +412,7 @@
 	],
 	"buffers":[
 		{
-			"byteLength":56564,
+			"byteLength":58080,
 			"uri":"frazi.bin"
 		}
 	]

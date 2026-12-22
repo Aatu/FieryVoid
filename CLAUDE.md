@@ -30,3 +30,15 @@ Shared instructions for anyone working on FieryVoid with Claude. Put personal pr
   docker compose exec -w /usr/src/current php php -l source/server/model/weapons/customNexus.php
 - If the build fails silently, get the real error with:
   docker compose exec -w /usr/src/current php php -d log_errors=1 -d error_log=/dev/stderr -d error_reporting=E_ALL generateStaticShipFile.php
+
+## Tests
+- Client changes come with a vitest test in tests/client/.
+- Before committing, run `npm test` and `npm run typecheck` and keep them passing. The release workflow
+  (.github/workflows/release.yml) runs both.
+- Keep the tests up to date. When a change alters behaviour on purpose, update the test or re-record it
+  in the same commit and say why in the commit message. Never re-record a test to hide a difference you did
+  not expect: find out why it changed first.
+
+## Local notes
+- Temporary local notes, plans, drafts and other files that must not go to git go in localNotes/ at the repo
+  root. The folder is in .gitignore; create it if it is missing. Don't put such files anywhere else in the repo.
