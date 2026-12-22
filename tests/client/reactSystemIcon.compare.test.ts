@@ -139,6 +139,7 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
         orbitalMounted: random.chance(0.2),
         hideInShipWindow: random.chance(0.05)
     };
+    (globalThis as Any).__iconDropped = system.activeMeansOff && system.active;
     if (random.chance(0.2)) system.isSpentLocked = () => yes(`spentLocked:${system.id}`, 0.5);
     if (random.chance(0.15)) system.getVortexIconLoad = () => pickBy(`vortex:${system.id}`, [null, undefined, 0, 2, '3/4']);
     if (random.chance(0.15)) system.canSelectForAbduction = (s: Any) => yes(`canAbduct:${k(s, system)}`, 0.5);
@@ -429,12 +430,14 @@ const view = (run: ComponentRun) => ({
 describe('SystemIcon: rendered icon and what its clicks, hovers, touches and right-clicks send', () => {
     it('2,500 seeded systems, phases, manager answers and event sequences (recorded)', async () => {
         const runs: ComponentRun[] = [];
+        const dropped: ComponentRun[] = []; // switched off by its active flag: the Kotha's grav shield
         const seeds = 2500;
         const seedList = Array.from({ length: seeds }, (_, i) => i + 1);
         try {
             await expectRecordedForAll('reactSystemIcon.seeds', seedList, (seed) => {
                 const run = runComponent(TsWrapped, scenario(seed));
                 runs.push(run);
+                if ((globalThis as Any).__iconDropped) dropped.push(run);
                 return view(run);
             }, SHOWN);
         } finally {
@@ -448,7 +451,7 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
         const looks: Record<string, string> = {
             calledShot: '2px solid #ff3366', meteor: '1px solid #d9a441', intercept: '1px solid #52b352', firing: '1px solid #eb5c15',
             pending: '2px solid #00e5ff', yellow: '1px solid #e1b000', orange: '2px solid #ff6d3c', red: '2px solid #ff0000',
-            plain: '1px solid #496791', selected: '#4e6c91', off: '#852d2d', boosted: '#cca300', loadedAlt: '#CD9E9E',
+            plain: '1px solid #496791', selected: '#4e6c91', boosted: '#cca300', loadedAlt: '#CD9E9E',
             blur: 'blur(1px)', offline: 'offline.png', mirror: 'scaleX(-1)', scs: '3px 0', loadingFade: 'orange', dockFade: '#1a4a6e',
             dockedText: 'position:relative;z-index:1;', outline: 'outline:2px solid', comet: '☄', storm: '⚡', star: '✦',
             infinity: '∞', tick: '✓', crosshair: '⊕', overloadShots: '"S2"', overloadTurns: '(1)/', thrusterArt: 'asset:./img/systemicons/thruster',
@@ -482,6 +485,8 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
         }
         const parent = calls.filter((e) => e[0] === 'parent').map((e) => String(e[1]));
         for (const p of ['onClick', 'onContextMenu', 'onMouseOver', 'onMouseOut']) expect(parent.filter((x) => x === p).length, `parent ${p}`).toBeGreaterThan(8);
+        // Looks powered down, unless destroyed
+        expect(dropped.filter((r) => JSON.stringify(view(r)).includes('offline.png')).length, 'dropped shields with the bolt').toBeGreaterThan(100);
         // Long presses that fired, and touchends that restarted the ghost shield.
         const longPress = runs.filter((r) => r.calls.some((e, i) => e[2] === 'SystemMouseOver' && r.calls[i + 1]?.[0] === 'advanced')).length;
         expect(longPress, 'long presses').toBeGreaterThan(20);

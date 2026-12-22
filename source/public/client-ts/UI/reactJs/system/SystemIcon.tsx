@@ -68,7 +68,6 @@ interface SystemStyleProps {
     $meteorDefence?: boolean;
     $calledShot?: boolean;
     $boosted?: boolean;
-    $off?: boolean;
     $docked?: boolean;
     $orderPending?: boolean;
     $menuTarget?: boolean;
@@ -242,8 +241,6 @@ const System = styled.div<SystemStyleProps>`
             return '#2f7a3a'; //green - this weapon has committed to interception only
         } else if (props.$firing) {
             return '#e06f01'; //orange
-        } else if (props.$off) {
-            return '#852d2d'; //muted red - system deliberately switched OFF (e.g. grav shield dropped)
         } else if (props.$boosted) {
             return '#cca300'; //darkyellow
         } else if (props.$loading && props.$loadedAlternate) { //weapon not ready in current mode, but  alternate mode is ready
@@ -742,7 +739,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
                 onContextMenu={this.onContextMenu.bind(this)}
                 $background={getBackgroundImage(system)}
                 $mirror={mirror}
-                $offline={isOffline(ship, system)}
+                $offline={isOffline(ship, system) || isOff(system)}
                 $loading={isLoading(system)}
                 $loadedAlternate={isLoadedAlternate(system)} //alternate mode ready while primary is not
                 $selected={isSelected(system)}
@@ -751,7 +748,6 @@ class SystemIcon extends React.Component<SystemIconProps> {
                 $meteorDefence={isMeteorDefence(ship, system)}
                 $calledShot={isCalledShot(ship, system)}
                 $boosted={isBoosted(ship, system)}
-                $off={isOff(system)}
                 $docked={isDockedOrbital(system)}
                 $orderPending={hasPendingDockOrder(system)}
                 $menuTarget={isMenuTarget(ship, system)}
@@ -838,9 +834,9 @@ const isLoadedAlternate = (system: IconSystem) => system.weapon && window.weapon
 
 const isOffline = (ship: Ship, system: IconSystem) => window.shipManager.power.isOffline(ship, system);
 
-//A system whose active flag means "switched OFF" (e.g. grav shield dropped) shows the $off state,
-//not the boosted/yellow highlight.
-const isOff = (system: IconSystem) => system.activeMeansOff && system.active;
+//A system whose active flag means "switched OFF" (the Kotha's dropped grav shield) looks powered down - the lightning
+//bolt (user 2026-12-23) - not boosted/yellow.
+const isOff = (system: IconSystem) => Boolean(system.activeMeansOff && system.active);
 //suppressActiveBoost: system uses $active for state (Kirishiac Orbital docking) and must not read as power-boosted yellow
 const isBoosted = (ship: Ship, system: IconSystem) => window.shipManager.power.isBoosted(ship, system) || (system.active && !system.activeMeansOff && !system.suppressActiveBoost);
 //docked Kirishiac Orbital - full docked treatment (blue fade + cyan healthbar; state in EFFECT

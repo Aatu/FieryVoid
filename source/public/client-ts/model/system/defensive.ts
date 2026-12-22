@@ -385,7 +385,7 @@ export function createDefensiveClasses(target: Window) {
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
-        	this.activeMeansOff = true; //when active, the system is switched OFF (shield dropped) - drives a distinct icon state
+        	this.activeMeansOff = true; //when active, the system is switched OFF (shield dropped) - its icon then looks powered down
         }
 
         //while dropped (active) the shield provides no defensive benefit
