@@ -39,7 +39,7 @@ import type { HexPicker } from './SelectFromShips';
 type Any = any;
 
 // ── The card's plain-data model (buildModel), read only by the renderers ──
-export interface CardIdentity { name: string; masked: boolean; art: string | null; sub: string; subTitle: string; subKind: string; allyClass: string; nameStyle: string; rail: string }
+export interface CardIdentity { name: string; masked: boolean; sub: string; subTitle: string; subKind: string; allyClass: string; nameStyle: string; rail: string }
 export interface CardChip { text: string; family: string; title?: string; color?: string }
 export interface CardChipExtra { title?: string; color?: string }
 export interface CardMovement {
@@ -880,10 +880,9 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* SHIP_TOOLTIP_REDESIGN_PLAN.md §4.1 + §11.1 R2.6. The header carries no type or faction: the
        CLASS only when the name does not already contain it ("Ka'Tal" → "G'Quan Heavy Cruiser";
        "Mishakur Dreadnought #3" → nothing), and a flight's strength. ⚠️ An unrevealed mine's
-       class and art both identify the type the name masking exists to hide (trap 12). */
-    //Round 3 (user, 2026-11-10): the header is ONE row, so the sub line rides on the name's line -
-    //a flight's strength as a short "4/6" (it must never be the part that is cut), the class as text
-    //that gives way to the name.
+       class identifies the type the name masking exists to hide (trap 12). */
+    //The class has a line of its own above the name (user 2026-12-23); a flight's strength, a short
+    //"4/6" that must never be cut, rides on the name's line.
     function buildIdentity(ship: Ship): CardIdentity {
         let masked = isMaskedMine(ship);
         let name = masked ? "Mine" : ship.name;
@@ -913,7 +912,6 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return {
             name: name,
             masked: masked,
-            art: masked ? null : (ship.imagePath || null),
             sub: sub,
             subTitle: subTitle,
             subKind: subKind,
@@ -1742,33 +1740,18 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let head = this.element.find('.namecontainer');
         let identity = model.identity;
 
-        //Art, one row high (round 3). ⚠️ Never a masked mine's: its silhouette names the type (trap 12).
-        let art;
-        if (identity.art && window.AssetManager) {
-            art = window.jQuery('<img class="fv-shipcard__art" alt="">')
-                .attr('src', window.AssetManager.getSmartImagePath(identity.art))
-                .on('error', function (this: HTMLElement) {
-                    window.jQuery(this).replaceWith('<span class="fv-shipcard__art fv-shipcard__art--generic"></span>');
-                });
-        } else {
-            art = window.jQuery('<span class="fv-shipcard__art fv-shipcard__art--generic"></span>');
-        }
-        /* Round 5 (user, 2026-11-10): no art on the PINNED card (the one a click opens - it has a
-           menu); the hover peek keeps it, to the RIGHT of the name (appended after `who` below).
-           The pinned card's art, as it was, left of the name: */
-        //if (this.menu) head.append(art);
-
         let who = window.jQuery('<div class="fv-shipcard__who"></div>');
         //`name value <allegiance>`: tactical.css paints .mine/.ally/.enemy/.terrain .name for a
         //2-team participant; getNameStyle's inline colour paints observers and 3+ teams (trap 11).
         who.append(window.jQuery('<span class="name value ' + identity.allyClass + '"' + identity.nameStyle + '></span>')
             .text(identity.name).attr('title', identity.name));
         if (identity.sub) {
-            who.append(window.jQuery('<span class="fv-shipcard__sub"></span>').addClass('fv-shipcard__sub--' + identity.subKind)
-                .text(identity.sub).attr('title', identity.subTitle));
+            let line = window.jQuery('<span class="fv-shipcard__sub"></span>').addClass('fv-shipcard__sub--' + identity.subKind)
+                .text(identity.sub).attr('title', identity.subTitle);
+            if (identity.subKind === 'class') who.addClass('fv-shipcard__who--lines').prepend(line);
+            else who.append(line);
         }
         head.append(who);
-        if (!this.menu) head.append(art);
 
         //The rail and the border, from the same two-arm gate as the name (§11 item 3).
         (this.element[0] as HTMLElement).style.setProperty('--tt-rail', identity.rail); // the root, always there

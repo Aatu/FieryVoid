@@ -194,19 +194,16 @@
 }
 
 /* ── Head band ───────────────────────────────────────────────────────────────
-   Art (the hover peek only, RIGHT of the name - round 5; the pinned card has none), the name in the allegiance BRIGHT tier (tactical.css .mine/.ally/.enemy .name, or
-   an inline team colour for observers and 3+ teams), and one sub line: the class when the name
-   does not already carry it, or a flight's strength (§11.1 R2.6). Both ellipsise - a long name
-   or class must never wrap the header (§11 item 12). The pinned card is dragged by it (D10). */
+   The class on a line of its own, when the name does not already carry it, and under it the name in the allegiance
+   BRIGHT tier (tactical.css .mine/.ally/.enemy .name, or an inline team colour for observers and 3+ teams), with a
+   flight's strength beside it (user 2026-12-23). Each ellipsises - neither ever wraps (§11 item 12). The pinned card is
+   dragged by it (D10). */
 .fv-shipcard .fv-shipcard__head {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 7px;
-    /* ONE row (round 3, user 2026-11-10): art, name and the ✕ on the same line, a little padding
-       above and below. 4 + 24 + 4 = 32px, was 58px. */
-    min-height: 32px;
-    padding: 4px 30px 4px 7px;
+    min-height: 32px; /* one line: a flight, or a name that carries the class */
+    padding: 4px 30px 4px 9px; /* the sections' own 9px */
     background: var(--tt-wash);
     /* the strong rule under the head (round 6) - it used to be the cells' top border, until "From"
        moved above the cells; the first block of the body then draws no rule of its own */
@@ -222,8 +219,6 @@
 }
 
 .fv-shipcard--pinned .fv-shipcard__head {
-    /* no art on the pinned card (round 5): the name starts on the sections' own 9px */
-    padding-left: 9px;
     cursor: grab;
     /* the head's pointer moves are the drag, not a page pan */
     touch-action: none;
@@ -233,35 +228,7 @@
     cursor: grabbing;
 }
 
-.fv-shipcard .fv-shipcard__art {
-    display: block;
-    flex: none;
-    position: relative;
-    width: 34px;
-    height: 24px;
-    object-fit: contain;
-}
-
-/* An unrevealed mine (its silhouette names the type the name masking hides) and any art that
-   failed to load: a ring and a dot in the rail colour, as the picker's generic glyph. */
-.fv-shipcard .fv-shipcard__art--generic::before {
-    content: "";
-    position: absolute;
-    inset: 20%;
-    border: 2px solid var(--tt-rail);
-    border-radius: 50%;
-}
-
-.fv-shipcard .fv-shipcard__art--generic::after {
-    content: "";
-    position: absolute;
-    inset: 42%;
-    background: var(--tt-rail);
-    border-radius: 50%;
-}
-
-/* Name and sub line on ONE line: the name keeps its room, the class gives way first (it ellipsises
-   long before the name does); a flight's "4/6" is short and never cut. */
+/* The name and a flight's strength on one line: "4/6" is short and never cut. */
 .fv-shipcard .fv-shipcard__who {
     display: flex;
     align-items: baseline;
@@ -270,11 +237,17 @@
     min-width: 0;
 }
 
+.fv-shipcard .fv-shipcard__who--lines {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+}
+
 .fv-shipcard .fv-shipcard__who .name {
     display: block;
     flex: 0 1 auto;
     min-width: 0;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 1.3;
     white-space: nowrap;
@@ -284,7 +257,7 @@
 
 .fv-shipcard .fv-shipcard__sub {
     display: block;
-    flex: 0 100 auto;
+    flex: none;
     min-width: 0;
     font-size: 10px;
     letter-spacing: 0.08em;
