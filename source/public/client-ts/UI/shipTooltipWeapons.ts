@@ -16,8 +16,8 @@
    can be withdrawn.
 
    A MAGAZINE (user 2026-12-22: the Ballistic Torpedo; any weapon with shotsHeld): one icon per shot held, joined into
-   one tile - the shots at this unit first, then those not fired, then (grey) those at other targets. A click acts on
-   one shot: fires it here, withdraws it, or moves it here from its other target. */
+   one tile - the shots at this unit first, then those not fired, then (grey) those at other targets - and one hit chance
+   under them all. A click acts on one shot: fires it here, withdraws it, or moves it here from its other target. */
 
 import type { Ship } from '../model/ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
@@ -292,7 +292,8 @@ export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => 
         //no number on a magazine's shots: the ship window's is the whole magazine's load, which the icons themselves show
         if (!isShot) icon.append($('<span class="fv-shipcard__weapontext"></span>').text(iconText(shooter, weapon)));
         button.append(icon);
-        button.append($('<span class="fv-shipcard__weaponhit"></span>').text(chanceText(entry.chance)));
+        let hit = $('<span class="fv-shipcard__weaponhit"></span>').text(chanceText(entry.chance));
+        if (!isShot) button.append(hit);
         button.on('mouseenter', function (this: HTMLElement) {
             relayOver(shooter, weapon, this);
         });
@@ -329,6 +330,10 @@ export function renderWeaponStrip(shooter: Ship, target: Ship, onChanged: () => 
             strip.append(magazine);
         }
         magazine.append(button);
+        //one chance for the group: its shots at one ship are one volley with one roll, not a roll each (user 2026-12-23)
+        if (Number(entry.shot) === Number(entry.shots) - 1) {
+            magazine.append(hit.toggleClass('fv-shipcard__weaponhit--firing', weapons.some(other => other.weapon === weapon && other.firing)));
+        }
     });
     return strip;
 }

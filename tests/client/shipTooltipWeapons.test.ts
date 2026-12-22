@@ -8,12 +8,13 @@
  * The game rules the strip reads (arc, range, hit chance...) are stubbed: these tests pin the strip's own logic.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openWeaponMenu, stripWeapons, toggleStripShot, toggleStripWeapon } from '../../source/public/client-ts/UI/shipTooltipWeapons';
+import { openWeaponMenu, renderWeaponStrip, stripWeapons, toggleStripShot, toggleStripWeapon } from '../../source/public/client-ts/UI/shipTooltipWeapons';
+import { loadJQuery } from './support/pageGlobals';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const w = window as Any;
-const KEYS = ['gamedata', 'shipManager', 'weaponManager', 'webglScene', 'uiEvents', 'nebula'];
+const KEYS = ['gamedata', 'shipManager', 'weaponManager', 'webglScene', 'uiEvents', 'nebula', 'AssetManager'];
 const saved = Object.fromEntries(KEYS.map((k) => [k, w[k]]));
 afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } });
 
@@ -166,6 +167,19 @@ describe('a magazine (shotsHeld: the Ballistic Torpedo)', () => {
         expect(states(s)).toBe('HHoo');
         click(1);
         expect(states(s)).toBe('Hooo');
+    });
+
+    it('shows one hit chance, under the last of its icons; other weapons keep their own', () => {
+        loadJQuery();
+        w.AssetManager = { getSmartImagePath: (path: string) => path };
+        const strip = renderWeaponStrip(ship(launcher(6, 99), gun('Laser', { ballistic: true })) as Any, target as Any, () => {})![0]!;
+        const magazine = strip.querySelector('.fv-shipcard__magazine')!;
+        expect(magazine.querySelectorAll('.fv-shipcard__weapon').length).toBe(6);
+        expect(magazine.querySelectorAll('.fv-shipcard__weaponhit').length).toBe(1);
+        expect(magazine.lastElementChild!.className).toBe('fv-shipcard__weaponhit fv-shipcard__weaponhit--firing');
+        expect(strip.querySelectorAll(':scope > .fv-shipcard__weapon > .fv-shipcard__weaponhit').length).toBe(1);
+        const nine = renderWeaponStrip(ship(launcher(9)) as Any, target as Any, () => {})![0]!;
+        expect([...nine.querySelectorAll('.fv-shipcard__magazine')].map((m) => m.querySelectorAll('.fv-shipcard__weaponhit').length)).toEqual([0, 1]);
     });
 
     it('is left selected only when the player had selected it', () => {

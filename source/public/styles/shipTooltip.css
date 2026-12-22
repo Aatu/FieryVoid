@@ -2302,6 +2302,13 @@
     box-shadow: none;
 }
 
+/* its one hit chance, under the last icon */
+.fv-shipcard .fv-shipcard__magazine > .fv-shipcard__weaponhit {
+    padding: 1px 0 3px;
+    text-align: center;
+    color: var(--fv-text);
+}
+
 /* No border: the symbol itself shows the state. Hover brightens it; firing at this unit lights it in the
    ship window's firing orange; firing elsewhere gives it a faint orange edge. */
 .fv-shipcard .fv-shipcard__weapon:hover .fv-shipcard__weaponicon {
@@ -2330,7 +2337,8 @@
     background-color: #ff8a1f;
 }
 
-.fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponhit {
+.fv-shipcard .fv-shipcard__weapon--firing .fv-shipcard__weaponhit,
+.fv-shipcard .fv-shipcard__magazine > .fv-shipcard__weaponhit--firing {
     color: #ff9a4a;
 }
 
