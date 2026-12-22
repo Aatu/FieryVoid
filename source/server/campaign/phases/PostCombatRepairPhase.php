@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Loop Step 6 (campaign_post_combat_repair):
- * Repair and replacements from combat.
+ * Loop Step 5 (campaign_post_combat_repair — Repair Orders):
+ * Interactive phase where players assign repair orders using only remaining resources from that turn
+ * (before Supply & Logistics runs and awards next turn's resources).
  */
 class PostCombatRepairPhase extends CampaignPhaseHandler
 {

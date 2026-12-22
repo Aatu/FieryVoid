@@ -40,6 +40,22 @@ try {
         exit;
     }
 
+    if ($action === 'history') {
+        $id = (int)($_GET['id'] ?? 0);
+        $data = $db->getCampaignHistory($id, $userid);
+        if (ob_get_length()) ob_clean();
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'public_info') {
+        $id = (int)($_GET['id'] ?? 0);
+        $data = $db->getPublicCampaignInfo($id);
+        if (ob_get_length()) ob_clean();
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
         if (ob_get_length()) ob_clean();

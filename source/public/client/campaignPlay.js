@@ -31,6 +31,7 @@
     expandedOutlinerFleets: new Set(),
     mapIconHits: [],
     hexCells: [],
+    hexObjectHits: [],
     hexObjectsByKey: new Map(),
     zoom: 1,
     panX: 0,
@@ -948,6 +949,62 @@
     return { R, dx, dy, startX, startY };
   }
 
+  function getFittedSystemGeometry(viewW, viewH, objMap) {
+    const padX = 28;
+    const padY = 24;
+    const availW = Math.max(260, viewW - padX * 2);
+    const availH = Math.max(200, viewH - padY * 2);
+    const sqrt3 = Math.sqrt(3);
+
+    function unitPos(col, row) {
+      return {
+        x: (col - 1) * 1.5,
+        y: (row - 1) * sqrt3 + ((col % 2 === 0) ? sqrt3 * 0.5 : 0)
+      };
+    }
+
+    const starU = unitPos(STAR_COL, STAR_ROW);
+    let minX = starU.x - 1.2;
+    let maxX = starU.x + 1.2;
+    let minY = starU.y - 1.2;
+    let maxY = starU.y + 1.2;
+
+    if (objMap && typeof objMap.forEach === "function") {
+      objMap.forEach(objs => {
+        objs.forEach(obj => {
+          const u = unitPos(obj.hexCol, obj.hexRow);
+          minX = Math.min(minX, u.x - 1.0);
+          maxX = Math.max(maxX, u.x + 1.0);
+          minY = Math.min(minY, u.y - 1.0);
+          maxY = Math.max(maxY, u.y + 1.0);
+
+          if (obj.iconType === "planet") {
+            const rad = Math.hypot(u.x - starU.x, u.y - starU.y);
+            if (rad > 0.5) {
+              minX = Math.min(minX, starU.x - rad - 0.8);
+              maxX = Math.max(maxX, starU.x + rad + 0.8);
+              minY = Math.min(minY, starU.y - rad - 0.8);
+              maxY = Math.max(maxY, starU.y + rad + 0.8);
+            }
+          }
+        });
+      });
+    }
+
+    const buf = 0.9;
+    const bufBottom = 1.4;
+    const spanX = Math.max(4, (maxX - minX) + buf * 2);
+    const spanY = Math.max(4, (maxY - minY) + buf + bufBottom);
+    const R = Math.max(10, Math.min(44, Math.min(availW / spanX, availH / spanY)));
+    const dx = 1.5 * R;
+    const dy = sqrt3 * R;
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY + (bufBottom - buf) * 0.5) / 2;
+    const startX = viewW / 2 - centerX * R;
+    const startY = viewH / 2 - centerY * R;
+    return { R, dx, dy, startX, startY };
+  }
+
   function hexCenter(geom, col, row) {
     const cx = geom.startX + (col - 1) * geom.dx;
     const cy = geom.startY + (row - 1) * geom.dy + ((col % 2 === 0) ? geom.dy * 0.5 : 0);
@@ -1149,6 +1206,7 @@
     ];
     const bodies = Array.isArray(sys.planetBodies) && sys.planetBodies.length > 0 ? sys.planetBodies : null;
     const beltNames = [];
+    const placedPlanets = [];
     if (bodies) {
       bodies.slice(0, 10).forEach((b, idx) => {
         const cat = b.category || "planet";
@@ -1159,7 +1217,7 @@
         }
         const [pc, pr] = claimNextFree(planetSlots.slice(idx).concat(planetSlots), 7, 4);
         const pal = getPlanetPalette(b, idx);
-        pushObj(pc, pr, {
+        const pObj = {
           key: `body:${sys.id}:${idx}`,
           iconType: "planet",
           name: b.name || `${sys.name} ${idx + 1}`,
@@ -1170,7 +1228,9 @@
           ownerName: sys.ownerRace || "Neutral",
           ownerRace: sys.ownerRace || "Neutral",
           data: b
-        });
+        };
+        pushObj(pc, pr, pObj);
+        placedPlanets.push(pObj);
       });
     } else {
       const pCount = Math.min(sys.planets || 0, 7);
@@ -1179,7 +1239,7 @@
         const isHab = i < (sys.habitablePlanets || 0);
         const bData = { habitable: isHab, type: isHab ? "Terran" : (i === pCount - 1 ? "Gas Giant" : "Rocky") };
         const pal = getPlanetPalette(bData, i);
-        pushObj(pc, pr, {
+        const pObj = {
           key: `body:${sys.id}:${i}`,
           iconType: "planet",
           name: `${sys.name} ${["I", "II", "III", "IV", "V", "VI", "VII"][i] || (i + 1)}`,
@@ -1190,7 +1250,9 @@
           ownerName: sys.ownerRace || "Neutral",
           ownerRace: sys.ownerRace || "Neutral",
           data: bData
-        });
+        };
+        pushObj(pc, pr, pObj);
+        placedPlanets.push(pObj);
       }
       if ((sys.asteroidBelts || 0) > 0) {
         beltNames.push(`${sys.name} Asteroid Belt`);
@@ -1217,12 +1279,21 @@
       });
     });
 
-    // 3. Single Jump Gate per system on the outer rim (serving all connected routes)
+    // 3. Single Jump Gate per system placed near the habitable planet first, else largest planet (not on outer edge)
     const cfg = state.campaign.mapConfig || {};
     const sysById = new Map((cfg.systems || []).map(s => [s.id, s]));
-    const rimHexes = [];
-    for (let c = 1; c <= HEX_COLS; c++) { rimHexes.push([c, 1]); rimHexes.push([c, HEX_ROWS]); }
-    for (let r = 2; r < HEX_ROWS; r++) { rimHexes.push([1, r]); rimHexes.push([HEX_COLS, r]); }
+
+    function planetSizeScore(p) {
+      const d = (p && p.data) || {};
+      if (typeof d.size === "number" && Number.isFinite(d.size)) return d.size;
+      if (typeof d.radius === "number" && Number.isFinite(d.radius)) return d.radius;
+      const t = String(d.type || "").toLowerCase();
+      if (t.includes("gas") || t.includes("giant") || t.includes("jovian")) return 50;
+      if (t.includes("terran") || t.includes("ocean") || t.includes("earth") || d.habitable) return 40;
+      if (t.includes("desert") || t.includes("volcan") || t.includes("lava") || t.includes("jungle") || t.includes("tundra") || t.includes("arctic")) return 30;
+      if (t.includes("rock") || t.includes("barren") || t.includes("ice") || t.includes("toxic")) return 20;
+      return 15;
+    }
 
     const gatePositions = [];
     const connected = [];
@@ -1238,7 +1309,7 @@
     });
 
     if (connected.length > 0) {
-      // Orient the single Jump Gate toward the average direction of its connected systems
+      // Orient the Jump Gate around its anchor planet toward the average direction of connected systems
       let sumVx = 0;
       let sumVy = 0;
       connected.forEach(dest => {
@@ -1250,22 +1321,49 @@
         ? Math.atan2(sumVy, sumVx)
         : Math.atan2(connected[0].y - sys.y, connected[0].x - sys.x);
 
-      let bestRim = rimHexes[0];
-      let bestDiff = Infinity;
-      for (const [rc, rr] of rimHexes) {
-        if (usedHexes.has(formatHexCode(rc, rr))) continue;
-        const ang = Math.atan2(rr - STAR_ROW, rc - STAR_COL);
-        let diff = Math.abs(ang - targetAngle);
-        if (diff > Math.PI) diff = Math.PI * 2 - diff;
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestRim = [rc, rr];
-        }
+      // Anchor priority: 1) Habitable planet (largest if multiple), 2) Largest planet, 3) Star
+      let anchorCol = STAR_COL;
+      let anchorRow = STAR_ROW;
+      if (placedPlanets.length > 0) {
+        const sorted = placedPlanets.slice().sort((a, b) => {
+          const habDiff = (b.data && b.data.habitable ? 1 : 0) - (a.data && a.data.habitable ? 1 : 0);
+          if (habDiff !== 0) return habDiff;
+          const sizeDiff = planetSizeScore(b) - planetSizeScore(a);
+          if (sizeDiff !== 0) return sizeDiff;
+          const moonDiff = ((b.data && Array.isArray(b.data.moons) ? b.data.moons.length : 0) -
+                            (a.data && Array.isArray(a.data.moons) ? a.data.moons.length : 0));
+          if (moonDiff !== 0) return moonDiff;
+          return ((b.data && b.data.resources) || 0) - ((a.data && a.data.resources) || 0);
+        });
+        anchorCol = sorted[0].hexCol;
+        anchorRow = sorted[0].hexRow;
       }
-      gatePositions.push(bestRim);
+
+      let bestGate = null;
+      const searchRings = (placedPlanets.length > 0) ? [1, 2, 3] : [2, 3];
+      for (const dist of searchRings) {
+        const ring = getHexRing(anchorCol, anchorRow, dist).filter(([rc, rr]) => !usedHexes.has(formatHexCode(rc, rr)));
+        if (ring.length === 0) continue;
+        let bestDiff = Infinity;
+        for (const [rc, rr] of ring) {
+          const ang = Math.atan2(rr - anchorRow, rc - anchorCol);
+          let diff = Math.abs(ang - targetAngle);
+          if (diff > Math.PI) diff = Math.PI * 2 - diff;
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestGate = [rc, rr];
+          }
+        }
+        if (bestGate) break;
+      }
+      if (!bestGate) {
+        bestGate = claimNextFree([[STAR_COL + 2, STAR_ROW], [STAR_COL - 2, STAR_ROW], [STAR_COL, STAR_ROW + 2]], STAR_COL + 2, STAR_ROW);
+      }
+
+      gatePositions.push(bestGate);
       const gateColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff";
       const ownerSlot = sys.ownerRace ? getSlotByFaction(sys.ownerRace) : null;
-      pushObj(bestRim[0], bestRim[1], {
+      pushObj(bestGate[0], bestGate[1], {
         key: `gate:${sys.id}`,
         iconType: "jump_gate",
         name: `${sys.name} Jump Gate`,
@@ -1360,6 +1458,12 @@
     });
   }
 
+  // Temporarily hide/disable clickable hexes on all non-homeworld systems.
+  // Change this to `return true;` when re-enabling clickable hexes everywhere.
+  function isSystemHexGridEnabled(sys) {
+    return !!(sys && sys.isHomeworld);
+  }
+
   function renderSystemHexMap() {
     if (!state.campaign || !state.selectedSystemId) return;
     const $win = $("#cpSystemHexWindow");
@@ -1367,6 +1471,13 @@
 
     const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === state.selectedSystemId);
     if (!sys) return;
+
+    const hexGridEnabled = isSystemHexGridEnabled(sys);
+    $("#cpSystemHexWindow .cp-hex-hint").text(
+      hexGridEnabled
+        ? "Click any numbered hex or icon to inspect details on the left"
+        : "Click any planet or object to inspect details"
+    );
 
     const ownerColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#8ca5c0";
     $("#cpHexSysName").text(sys.name);
@@ -1409,10 +1520,11 @@
       ctx.fillRect(rng() * w, rng() * h, sz, sz);
     }
 
-    const geom = getHexGeometry(w, h);
     const objMap = buildSystemHexLayout(sys);
+    const geom = hexGridEnabled ? getHexGeometry(w, h) : getFittedSystemGeometry(w, h, objMap);
     state.hexObjectsByKey = objMap;
     state.hexCells = [];
+    state.hexObjectHits = [];
 
     const starPos = hexCenter(geom, STAR_COL, STAR_ROW);
 
@@ -1451,25 +1563,27 @@
         const hasBelt = objs.some(o => o.iconType === "asteroid_belt");
         const hasNonBelt = objs.some(o => o.iconType !== "asteroid_belt");
 
-        drawHexPolygon(ctx, cx, cy, geom.R - 0.6);
-        if (isSelected) {
-          ctx.fillStyle = "rgba(106, 212, 255, 0.24)";
-        } else if (isHovered) {
-          ctx.fillStyle = "rgba(106, 212, 255, 0.14)";
-        } else if (hasBelt) {
-          ctx.fillStyle = "rgba(168, 126, 62, 0.11)";
-        } else if (hasNonBelt) {
-          ctx.fillStyle = "rgba(18, 52, 74, 0.14)";
-        } else {
-          ctx.fillStyle = "rgba(4, 16, 24, 0.05)";
-        }
-        ctx.fill();
+        if (hexGridEnabled) {
+          drawHexPolygon(ctx, cx, cy, geom.R - 0.6);
+          if (isSelected) {
+            ctx.fillStyle = "rgba(106, 212, 255, 0.24)";
+          } else if (isHovered) {
+            ctx.fillStyle = "rgba(106, 212, 255, 0.14)";
+          } else if (hasBelt) {
+            ctx.fillStyle = "rgba(168, 126, 62, 0.11)";
+          } else if (hasNonBelt) {
+            ctx.fillStyle = "rgba(18, 52, 74, 0.14)";
+          } else {
+            ctx.fillStyle = "rgba(4, 16, 24, 0.05)";
+          }
+          ctx.fill();
 
-        ctx.strokeStyle = isSelected
-          ? "#ffffff"
-          : (isHovered ? "#7ce0ff" : (hasBelt ? "rgba(218, 174, 96, 0.24)" : "rgba(68, 148, 192, 0.18)"));
-        ctx.lineWidth = isSelected ? 2.0 : (isHovered ? 1.4 : 0.75);
-        ctx.stroke();
+          ctx.strokeStyle = isSelected
+            ? "#ffffff"
+            : (isHovered ? "#7ce0ff" : (hasBelt ? "rgba(218, 174, 96, 0.24)" : "rgba(68, 148, 192, 0.18)"));
+          ctx.lineWidth = isSelected ? 2.0 : (isHovered ? 1.4 : 0.75);
+          ctx.stroke();
+        }
 
         // Draw scattered rocky asteroids inside every hex of the Asteroid Belt ring (underneath ships/planets)
         if (hasBelt) {
@@ -1477,7 +1591,7 @@
         }
 
         // Hex Number Label (CCRR) — show always when hexes are large, or on hover/select when half-size
-        if (geom.R >= 20 || isSelected || isHovered) {
+        if (hexGridEnabled && (geom.R >= 20 || isSelected || isHovered)) {
           ctx.font = `${geom.R > 32 ? 9.5 : 8}px Consolas, monospace`;
           ctx.textAlign = "center";
           ctx.fillStyle = (isSelected || isHovered) ? "rgba(235, 245, 255, 0.92)" : "rgba(132, 144, 156, 0.42)";
@@ -1487,8 +1601,8 @@
     }
 
     // Layer 3: Star, Bright High-Contrast Planets, and Color-Coded Tactical Icons (kept crisp full size & centered on hex)
-    const iconSize = 10.5;
-    const planetRad = 12;
+    const iconSize = hexGridEnabled ? 10.5 : Math.max(10.5, Math.min(15, geom.R * 0.42));
+    const planetRad = hexGridEnabled ? 12 : Math.max(12, Math.min(18, geom.R * 0.48));
 
     objMap.forEach((objs, code) => {
       const foreground = objs.filter(o => o.iconType !== "asteroid_belt");
@@ -1500,7 +1614,7 @@
         const oy = cy;
 
         if (obj.iconType === "star") {
-          const starR = Math.max(18, geom.R * 0.78);
+          const starR = Math.max(18, Math.min(34, geom.R * 0.78));
           const glow = ctx.createRadialGradient(cx, oy, 2, cx, oy, starR);
           glow.addColorStop(0, "#ffffff");
           glow.addColorStop(0.28, "#fff29e");
@@ -1510,9 +1624,11 @@
           ctx.beginPath();
           ctx.arc(cx, oy, starR, 0, Math.PI * 2);
           ctx.fill();
+          state.hexObjectHits.push({ obj, x: cx, y: oy, r: starR });
         } else if (obj.iconType === "planet") {
           const pal = obj.palette || getPlanetPalette(obj.data, idx);
           drawBrightPlanet(ctx, ox, oy, planetRad, pal);
+          state.hexObjectHits.push({ obj, x: ox, y: oy, r: planetRad + 4 });
           const pLabel = obj.name.replace(`${sys.name} `, "");
           ctx.save();
           ctx.font = "bold 10px Consolas, monospace";
@@ -1525,6 +1641,7 @@
           ctx.restore();
         } else {
           drawCampaignIcon(ctx, obj.iconType, ox, oy, iconSize, obj.color, state.selectedIconKey === obj.key);
+          state.hexObjectHits.push({ obj, x: ox, y: oy, r: iconSize + 5 });
           const shortLbl = (ICON_META[obj.iconType] && ICON_META[obj.iconType].short) || "";
           if (foreground.length === 1 && shortLbl) {
             ctx.save();
@@ -2547,13 +2664,12 @@
 
   const PHASE_FLOW_ORDER = [
     { key: "campaign_initial", short: "Initial Fleet" },
-    { key: "campaign_supply_repair", short: "1. Supply" },
-    { key: "campaign_deploy", short: "2. Deploy" },
-    { key: "campaign_orders", short: "3. Orders" },
-    { key: "campaign_process_orders", short: "4. Resolve" },
-    { key: "campaign_combat", short: "5. Combat" },
-    { key: "campaign_post_combat_repair", short: "6. Repair" },
-    { key: "campaign_logistics", short: "7. Logistics" }
+    { key: "campaign_deploy", short: "1. Deploy" },
+    { key: "campaign_orders", short: "2. Orders" },
+    { key: "campaign_process_orders", short: "3. Resolve" },
+    { key: "campaign_combat", short: "4. Combat" },
+    { key: "campaign_post_combat_repair", short: "5. Repair" },
+    { key: "campaign_logistics", short: "6. Supply & Logistics" }
   ];
 
   function renderPhaseFlowWidget() {
@@ -3104,6 +3220,11 @@
     // Interactive Numbered System Hex Map hover & click
     const hexCanvas = document.getElementById("cpHexCanvas");
     if (hexCanvas) {
+      function getSelectedSystem() {
+        if (!state.campaign || !state.selectedSystemId) return null;
+        return (state.campaign.mapConfig.systems || []).find(s => s.id === state.selectedSystemId) || null;
+      }
+
       function findHexAtEvent(e) {
         const rect = hexCanvas.getBoundingClientRect();
         const sx = e.clientX - rect.left;
@@ -3120,7 +3241,34 @@
         return best;
       }
 
+      function findSystemObjectAtEvent(e) {
+        const rect = hexCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        let best = null;
+        let bestD = Infinity;
+        for (const item of state.hexObjectHits) {
+          const d = Math.hypot(sx - item.x, sy - item.y);
+          if (d <= item.r && d < bestD) {
+            bestD = d;
+            best = item.obj;
+          }
+        }
+        return best;
+      }
+
       hexCanvas.addEventListener("mousemove", function (e) {
+        const sys = getSelectedSystem();
+        if (!isSystemHexGridEnabled(sys)) {
+          const objHit = findSystemObjectAtEvent(e);
+          hexCanvas.style.cursor = objHit ? "pointer" : "default";
+          if (state.hoveredHex) {
+            state.hoveredHex = null;
+            renderSystemHexMap();
+          }
+          return;
+        }
+        hexCanvas.style.cursor = "pointer";
         const hit = findHexAtEvent(e);
         const prev = state.hoveredHex;
         const changed = (!prev && hit) || (prev && !hit) || (prev && hit && (prev.col !== hit.col || prev.row !== hit.row));
@@ -3131,6 +3279,7 @@
       });
 
       hexCanvas.addEventListener("mouseleave", function () {
+        hexCanvas.style.cursor = "";
         if (state.hoveredHex) {
           state.hoveredHex = null;
           renderSystemHexMap();
@@ -3138,14 +3287,35 @@
       });
 
       hexCanvas.addEventListener("click", function (e) {
-        if (!state.campaign || !state.selectedSystemId) return;
+        const sys = getSelectedSystem();
+        if (!sys) return;
+
+        if (!isSystemHexGridEnabled(sys)) {
+          const obj = findSystemObjectAtEvent(e);
+          if (!obj) {
+            closeContextMenu();
+            return;
+          }
+          if (obj.iconType === "planet") {
+            closeContextMenu();
+            openSysPlanetView(sys, obj);
+          } else if (ICON_META[obj.iconType]) {
+            if (obj.iconType === "fleet" || obj.iconType === "freighter") {
+              openObjectDetails(obj);
+            }
+            openObjectContextMenu(obj, e.clientX, e.clientY);
+          } else {
+            closeContextMenu();
+            openObjectDetails(obj);
+          }
+          return;
+        }
+
         const hit = findHexAtEvent(e);
         if (!hit) {
           closeContextMenu();
           return;
         }
-        const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === state.selectedSystemId);
-        if (!sys) return;
         state.selectedHex = { col: hit.col, row: hit.row };
         renderSystemHexMap();
 

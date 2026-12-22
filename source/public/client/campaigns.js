@@ -76,7 +76,7 @@
     userId: 0,
     username: "",
     defaultCampaignName: "New Campaign",
-    ruleSet: "bkam",
+    ruleSet: "fv_test_campaign",
     playerCount: 4,
     reservedSlots: [],
     factions: [],
@@ -3632,7 +3632,10 @@
         }
         const statusLabel = c.status === "SETUP" ? "Lobby" : `Turn ${c.currentTurn}`;
         $body.append($top, $('<div class="cmp-item-meta"></div>').text(`${statusLabel} · ${c.joinedCount}/${c.maxPlayers} Players · ${c.mapWidth}×${c.mapHeight}`));
-        $item.append($btn, $body);
+        const $histBtn = $('<button type="button" class="cmp-item-btn cmp-item-btn--subtle" title="View campaign action history"></button>')
+          .text("History")
+          .on("click", () => openCampaignHistory(c.id));
+        $item.append($btn, $body, $histBtn);
         $your.append($item);
       });
     }
@@ -3670,21 +3673,159 @@
       $recent.append(`
         <div class="cmp-empty">
           <strong>No Recent Activity</strong>
-          <span>Recent turn updates, battles, and diplomatic events across any campaign will appear here.</span>
+          <span>Campaigns with recent phase changes will appear here so any player can look in and see public campaign info.</span>
         </div>
       `);
     } else {
       recentList.forEach(a => {
         const $item = $('<div class="cmp-item"></div>');
+        const $infoBtn = $('<button type="button" class="cmp-item-btn" title="View public campaign info"></button>')
+          .text("Info")
+          .on("click", () => openPublicCampaignInfo(a.campaignId));
         const $body = $('<div class="cmp-item-body"></div>');
+        const $top = $('<div class="cmp-item-top"></div>');
+        $top.append($('<span class="cmp-item-title"></span>').text(a.campaignName));
+        if (a.phaseLabel || a.currentTurn) {
+          const phaseText = a.currentTurn ? `T${a.currentTurn} · ${a.phaseLabel || ""}` : (a.phaseLabel || "Active");
+          $top.append($('<span class="cmp-role-badge"></span>').text(phaseText.trim()));
+        }
+        const metaParts = [];
+        if (a.message) metaParts.push(a.message);
+        if (a.joinedCount != null && a.maxPlayers != null) {
+          metaParts.push(`${a.joinedCount}/${a.maxPlayers} Players`);
+        }
         $body.append(
-          $('<div class="cmp-item-title"></div>').text(a.campaignName),
-          $('<div class="cmp-item-meta"></div>').text(a.message)
+          $top,
+          $('<div class="cmp-item-meta"></div>').text(metaParts.join(" · "))
         );
-        $item.append($body);
+        $item.append($infoBtn, $body);
         $recent.append($item);
       });
     }
+  }
+
+  function formatActivityTime(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts * 1000).toLocaleString();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function renderCampaignHistoryModal(data) {
+    $("#cmpHistoryTitle").text(`${data.campaignName || "Campaign"} — History`);
+    const turnText = data.status === "SETUP"
+      ? "Setup & Lobby"
+      : `Turn ${data.currentTurn || 1} · ${data.phaseLabel || data.currentPhase || ""}`;
+    $("#cmpHistoryMeta").text(turnText);
+
+    const $list = $("#cmpHistoryList").empty();
+    const items = Array.isArray(data.history) ? data.history : [];
+    if (items.length === 0) {
+      $list.append('<div class="cmp-empty"><strong>No History Yet</strong><span>Actions in this campaign will appear here.</span></div>');
+      return;
+    }
+    items.forEach(item => {
+      const $row = $('<div class="cmp-history-row"></div>');
+      const $head = $('<div class="cmp-history-head"></div>');
+      $head.append(
+        $('<span class="cmp-history-tag"></span>').text(item.eventType || "EVENT"),
+        $('<span class="cmp-history-time"></span>').text(formatActivityTime(item.createdAt))
+      );
+      $row.append($head, $('<div class="cmp-history-msg"></div>').text(item.message || ""));
+      $list.append($row);
+    });
+  }
+
+  function openCampaignHistory(campaignId) {
+    $("#cmpHistoryTitle").text("Campaign History");
+    $("#cmpHistoryMeta").text("Loading...");
+    $("#cmpHistoryList").html('<div class="cmp-empty"><span>Loading campaign history...</span></div>');
+    openModal("cmpHistoryModal");
+
+    $.getJSON("campaignApi.php", { action: "history", id: campaignId })
+      .done(data => renderCampaignHistoryModal(data))
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not load campaign history.";
+        $("#cmpHistoryMeta").text("");
+        $("#cmpHistoryList").html(`<div class="cmp-empty"><strong>Unavailable</strong><span>${escapeHtml(msg)}</span></div>`);
+      });
+  }
+
+  function formatRuleSetLabel(ruleSet) {
+    const key = String(ruleSet || "").toLowerCase();
+    if (!key || key === "bkam" || key === "fv_test_campaign") return "FV Test Campaign";
+    return String(ruleSet);
+  }
+
+  function renderPublicCampaignInfoModal(data) {
+    $("#cmpPublicInfoTitle").text(data.name || "Campaign Overview");
+    const statusText = data.status === "SETUP"
+      ? "Setup / Lobby"
+      : `Turn ${data.currentTurn || 1} · ${data.phaseLabel || data.currentPhase || ""}`;
+    const ruleLabel = formatRuleSetLabel(data.ruleSet);
+
+    $("#cmpPublicInfoOverview").html(`
+      <div class="cmp-lobby-kv"><span>Campaign Master</span><strong>${escapeHtml(data.dmName || "Unknown")}</strong></div>
+      <div class="cmp-lobby-kv"><span>Current Phase</span><strong>${escapeHtml(statusText)}</strong></div>
+      <div class="cmp-lobby-kv"><span>Rule Set</span><strong>${escapeHtml(ruleLabel)}</strong></div>
+      <div class="cmp-lobby-kv"><span>Galaxy Map</span><strong>${escapeHtml(`${data.mapWidth || 0}×${data.mapHeight || 0} Sectors · ${data.systemCount || 0} Systems · ${data.jumpGateCount || 0} Gates`)}</strong></div>
+    `);
+
+    const players = Array.isArray(data.players) ? data.players : [];
+    const joined = players.filter(p => p.inviteStatus === "JOINED");
+    $("#cmpPublicPlayersCount").text(`${data.joinedCount != null ? data.joinedCount : joined.length} / ${data.maxPlayers || players.length}`);
+
+    const $pList = $("#cmpPublicPlayersList").empty();
+    if (joined.length === 0) {
+      $pList.append('<div class="cmp-empty"><span>No players have joined yet.</span></div>');
+    } else {
+      joined.forEach(p => {
+        const dotColor = p.color || "#6ad4ff";
+        const roleTag = p.role === "CM" ? '<span class="cmp-role-badge cmp-role-badge--dm">CM</span>' : "";
+        const $row = $('<div class="cmp-history-row cmp-public-player-row"></div>');
+        $row.append(
+          `<span class="cmp-color-swatch" style="background:${escapeHtml(dotColor)};"></span>`,
+          $('<strong class="cmp-public-player-name"></strong>').text(p.username || `Slot ${p.slotNumber}`),
+          $('<span class="cmp-item-meta" style="margin:0;"></span>').text(p.faction || "Faction TBD"),
+          roleTag
+        );
+        $pList.append($row);
+      });
+    }
+
+    const $eList = $("#cmpPublicPhaseList").empty();
+    const events = Array.isArray(data.phaseEvents) ? data.phaseEvents : [];
+    if (events.length === 0) {
+      $eList.append('<div class="cmp-empty"><span>No phase changes recorded yet.</span></div>');
+    } else {
+      events.forEach(ev => {
+        const $row = $('<div class="cmp-history-row"></div>');
+        const $head = $('<div class="cmp-history-head"></div>');
+        $head.append(
+          $('<span class="cmp-history-tag"></span>').text(ev.eventType || "PHASE"),
+          $('<span class="cmp-history-time"></span>').text(formatActivityTime(ev.createdAt))
+        );
+        $row.append($head, $('<div class="cmp-history-msg"></div>').text(ev.message || ""));
+        $eList.append($row);
+      });
+    }
+  }
+
+  function openPublicCampaignInfo(campaignId) {
+    $("#cmpPublicInfoTitle").text("Campaign Overview");
+    $("#cmpPublicInfoOverview").empty();
+    $("#cmpPublicPlayersList").html('<div class="cmp-empty"><span>Loading public campaign info...</span></div>');
+    $("#cmpPublicPhaseList").empty();
+    openModal("cmpPublicInfoModal");
+
+    $.getJSON("campaignApi.php", { action: "public_info", id: campaignId })
+      .done(data => renderPublicCampaignInfoModal(data))
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not load campaign info.";
+        $("#cmpPublicPlayersList").html(`<div class="cmp-empty"><strong>Unavailable</strong><span>${escapeHtml(msg)}</span></div>`);
+      });
   }
 
   function showLobbyStatus(msg, isError) {
@@ -3797,7 +3938,7 @@
     $("#cmpLobbyStatus").attr("hidden", true).empty();
 
     const cfg = camp.mapConfig;
-    const ruleLabel = camp.ruleSet === "bkam" ? "BKam's Campaign" : camp.ruleSet;
+    const ruleLabel = formatRuleSetLabel(camp.ruleSet);
     $("#cmpLobbyOverviewGrid").html(`
       <div class="cmp-lobby-kv"><span>Rule Set</span><strong>${escapeHtml(ruleLabel)}</strong></div>
       <div class="cmp-lobby-kv"><span>Campaign Master (CM)</span><strong>${escapeHtml(camp.dmName)}</strong></div>
@@ -3929,11 +4070,15 @@
         closeModal("campaignSetupModal");
       } else if (!$("#campaignLobbyModal").is("[hidden]")) {
         closeModal("campaignLobbyModal");
+      } else if (!$("#cmpHistoryModal").is("[hidden]")) {
+        closeModal("cmpHistoryModal");
+      } else if (!$("#cmpPublicInfoModal").is("[hidden]")) {
+        closeModal("cmpPublicInfoModal");
       }
     });
 
     $("#cmpRuleSet").on("change", function () {
-      state.ruleSet = $(this).val() || "bkam";
+      state.ruleSet = $(this).val() || "fv_test_campaign";
     });
 
     $("#cmpPlayerCountInput").on("input change", function () {

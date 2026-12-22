@@ -138,7 +138,7 @@ $defaultCampaignName = $displayName . "'s Campaign";
           <div id="cmpRecentList" class="cmp-list">
             <div class="cmp-empty">
               <strong>No Recent Activity</strong>
-              <span>Recent turn updates, battles, and diplomatic events across any campaign will appear here.</span>
+              <span>Campaigns with recent phase changes will appear here so any player can look in and see public campaign info.</span>
             </div>
           </div>
           <button class="cmp-btn" type="button" disabled title="Campaign browser will be implemented in a future step">
@@ -189,7 +189,7 @@ $defaultCampaignName = $displayName . "'s Campaign";
           <div class="cmp-field">
             <label for="cmpRuleSet" class="cmp-label">Rule Set</label>
             <select id="cmpRuleSet" class="cmp-input">
-              <option value="bkam" selected>BKam's Campaign</option>
+              <option value="fv_test_campaign" selected>FV Test Campaign</option>
             </select>
           </div>
 
@@ -999,6 +999,63 @@ $defaultCampaignName = $displayName . "'s Campaign";
       <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="campaignLobbyModal">Close</button>
       <button id="btnLobbyJoin" type="button" class="cmp-btn cmp-btn--create cmp-btn--inline" hidden>Join Campaign</button>
       <button id="btnLobbyReady" type="button" class="cmp-btn cmp-btn--accent cmp-btn--inline" hidden>Ready to Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Private Campaign History Modal (only for campaigns you are in) ──────── -->
+<div id="cmpHistoryModal" class="cmp-modal" role="dialog" aria-modal="true" aria-labelledby="cmpHistoryTitle" hidden>
+  <div class="cmp-modal-backdrop" data-close-modal="cmpHistoryModal"></div>
+  <div class="cmp-modal-panel cmp-modal-panel--narrow">
+    <div class="cmp-modal-head">
+      <div>
+        <span class="cmp-modal-kicker">Your Campaign Log</span>
+        <h2 id="cmpHistoryTitle" class="cmp-modal-title">Campaign History</h2>
+      </div>
+      <button type="button" class="cmp-modal-close" data-close-modal="cmpHistoryModal" aria-label="Close">&times;</button>
+    </div>
+    <div class="cmp-modal-body">
+      <div id="cmpHistoryMeta" class="cmp-item-meta" style="margin-bottom:10px;"></div>
+      <div id="cmpHistoryList" class="cmp-history-list"></div>
+    </div>
+    <div class="cmp-modal-foot">
+      <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="cmpHistoryModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Public Campaign Info Modal (viewable by any player) ─────────────────── -->
+<div id="cmpPublicInfoModal" class="cmp-modal" role="dialog" aria-modal="true" aria-labelledby="cmpPublicInfoTitle" hidden>
+  <div class="cmp-modal-backdrop" data-close-modal="cmpPublicInfoModal"></div>
+  <div class="cmp-modal-panel cmp-modal-panel--narrow">
+    <div class="cmp-modal-head">
+      <div>
+        <span class="cmp-modal-kicker">Public Campaign Info</span>
+        <h2 id="cmpPublicInfoTitle" class="cmp-modal-title">Campaign Overview</h2>
+      </div>
+      <button type="button" class="cmp-modal-close" data-close-modal="cmpPublicInfoModal" aria-label="Close">&times;</button>
+    </div>
+    <div class="cmp-modal-body">
+      <div id="cmpPublicInfoOverview" class="cmp-lobby-overview" style="margin-bottom:14px;"></div>
+
+      <div class="cmp-section-block" style="margin-bottom:14px;">
+        <div class="cmp-section-head">
+          <span>Participating Factions</span>
+          <span id="cmpPublicPlayersCount" class="cmp-section-meta">0 / 0</span>
+        </div>
+        <div id="cmpPublicPlayersList" class="cmp-public-players"></div>
+      </div>
+
+      <div class="cmp-section-block">
+        <div class="cmp-section-head">
+          <span>Recent Phase Changes</span>
+          <span class="cmp-section-meta">Public Log</span>
+        </div>
+        <div id="cmpPublicPhaseList" class="cmp-history-list"></div>
+      </div>
+    </div>
+    <div class="cmp-modal-foot">
+      <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="cmpPublicInfoModal">Close</button>
     </div>
   </div>
 </div>

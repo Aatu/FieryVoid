@@ -70,7 +70,7 @@ class CampaignDB
             throw new Exception('Campaign name is required.');
         }
 
-        $ruleSet = trim((string)($payload['ruleSet'] ?? 'bkam'));
+        $ruleSet = trim((string)($payload['ruleSet'] ?? 'fv_test_campaign'));
         $maxPlayers = max(2, min(16, (int)($payload['playerCount'] ?? 4)));
         $acceptedRaces = $payload['acceptedRaces'] ?? [];
         if (!is_array($acceptedRaces) || count($acceptedRaces) === 0) {
@@ -297,18 +297,39 @@ class CampaignDB
         }
         $stmt->close();
 
-        $actSql = "SELECT a.id, a.campaign_id, c.name AS campaign_name, a.event_type, a.message, a.created_at
+        $phaseDefs = CampaignPhases::definitions();
+        $actSql = "SELECT a.id, a.campaign_id, c.name AS campaign_name, c.status, c.current_turn, c.phase,
+                          c.max_players, c.map_width, c.map_height, c.dm_playerid,
+                          (SELECT COUNT(*) FROM campaign_player cp2 WHERE cp2.campaign_id = c.id AND cp2.invite_status = 'JOINED') AS joined_count,
+                          a.event_type, a.message, a.created_at
                    FROM campaign_activity a
                    JOIN campaign c ON c.id = a.campaign_id
+                   WHERE a.id = (
+                       SELECT MAX(a2.id)
+                       FROM campaign_activity a2
+                       WHERE a2.campaign_id = a.campaign_id
+                         AND a2.event_type IN ('STARTED', 'PHASE')
+                   )
                    ORDER BY a.created_at DESC, a.id DESC
                    LIMIT 20";
         $actRes = $this->conn->query($actSql);
         if ($actRes) {
             while ($arow = $actRes->fetch_assoc()) {
+                $phaseKey = (string)($arow['phase'] ?? CampaignPhases::SETUP);
+                $phaseLabel = isset($phaseDefs[$phaseKey]) ? $phaseDefs[$phaseKey]['label'] : $phaseKey;
                 $recentActivity[] = [
                     'id' => (int)$arow['id'],
                     'campaignId' => (int)$arow['campaign_id'],
                     'campaignName' => $arow['campaign_name'],
+                    'status' => $arow['status'],
+                    'currentTurn' => (int)$arow['current_turn'],
+                    'currentPhase' => $phaseKey,
+                    'phaseLabel' => $phaseLabel,
+                    'dmName' => ucfirst(Manager::getPlayerName((int)$arow['dm_playerid'])),
+                    'joinedCount' => (int)$arow['joined_count'],
+                    'maxPlayers' => (int)$arow['max_players'],
+                    'mapWidth' => (int)$arow['map_width'],
+                    'mapHeight' => (int)$arow['map_height'],
                     'eventType' => $arow['event_type'],
                     'message' => $arow['message'],
                     'createdAt' => (int)$arow['created_at'],
@@ -320,6 +341,187 @@ class CampaignDB
             'yourCampaigns' => $yourCampaigns,
             'joinCampaigns' => $joinCampaigns,
             'recentActivity' => $recentActivity,
+        ];
+    }
+
+    /**
+     * Private campaign action history — only accessible to joined players or the campaign's CM.
+     */
+    public function getCampaignHistory(int $campaignId, int $userid): array
+    {
+        $stmt = $this->conn->prepare("SELECT id, name, dm_playerid, status, current_turn, phase FROM campaign WHERE id = ?");
+        $stmt->bind_param('i', $campaignId);
+        $stmt->execute();
+        $camp = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$camp) {
+            throw new RuntimeException('Campaign not found.');
+        }
+
+        $isMember = ((int)$camp['dm_playerid'] === $userid);
+        if (!$isMember) {
+            $mStmt = $this->conn->prepare(
+                "SELECT id FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' LIMIT 1"
+            );
+            $mStmt->bind_param('ii', $campaignId, $userid);
+            $mStmt->execute();
+            $isMember = (bool)$mStmt->get_result()->fetch_assoc();
+            $mStmt->close();
+        }
+
+        if (!$isMember) {
+            throw new RuntimeException('Only players in this campaign can view its history.');
+        }
+
+        $history = [];
+        $hStmt = $this->conn->prepare(
+            "SELECT id, event_type, message, created_at
+             FROM campaign_activity
+             WHERE campaign_id = ?
+             ORDER BY created_at DESC, id DESC
+             LIMIT 100"
+        );
+        $hStmt->bind_param('i', $campaignId);
+        $hStmt->execute();
+        $hRes = $hStmt->get_result();
+        while ($row = $hRes->fetch_assoc()) {
+            $history[] = [
+                'id' => (int)$row['id'],
+                'eventType' => $row['event_type'],
+                'message' => $row['message'],
+                'createdAt' => (int)$row['created_at'],
+            ];
+        }
+        $hStmt->close();
+
+        $phaseDefs = CampaignPhases::definitions();
+        $phaseKey = (string)($camp['phase'] ?? CampaignPhases::SETUP);
+        $phaseLabel = isset($phaseDefs[$phaseKey]) ? $phaseDefs[$phaseKey]['label'] : $phaseKey;
+
+        return [
+            'campaignId' => (int)$camp['id'],
+            'campaignName' => $camp['name'],
+            'status' => $camp['status'],
+            'currentTurn' => (int)$camp['current_turn'],
+            'currentPhase' => $phaseKey,
+            'phaseLabel' => $phaseLabel,
+            'history' => $history,
+        ];
+    }
+
+    /**
+     * Public campaign overview — viewable by any logged-in player from Recent Campaign Activity.
+     * Exposes only public campaign info (metadata, participating factions, and phase changes).
+     */
+    public function getPublicCampaignInfo(int $campaignId): array
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, name, rule_set, dm_playerid, status, current_turn, phase,
+                    max_players, map_width, map_height, created_at, updated_at
+             FROM campaign WHERE id = ?"
+        );
+        $stmt->bind_param('i', $campaignId);
+        $stmt->execute();
+        $camp = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$camp) {
+            throw new RuntimeException('Campaign not found.');
+        }
+
+        $players = [];
+        $joinedCount = 0;
+        $pStmt = $this->conn->prepare(
+            "SELECT slot_number, playerid, role, faction, color, invite_status
+             FROM campaign_player
+             WHERE campaign_id = ?
+             ORDER BY slot_number ASC"
+        );
+        $pStmt->bind_param('i', $campaignId);
+        $pStmt->execute();
+        $pRes = $pStmt->get_result();
+        while ($s = $pRes->fetch_assoc()) {
+            $slotNum = (int)$s['slot_number'];
+            $col = $this->normalizeHexColor((string)($s['color'] ?? ''));
+            if ($col === '' && $s['invite_status'] === 'JOINED') {
+                $col = self::DEFAULT_COLORS[($slotNum - 1) % count(self::DEFAULT_COLORS)];
+            }
+            if ($s['invite_status'] === 'JOINED') {
+                $joinedCount++;
+            }
+            $players[] = [
+                'slotNumber' => $slotNum,
+                'username' => ($s['invite_status'] === 'JOINED' && !empty($s['playerid']))
+                    ? ucfirst(Manager::getPlayerName((int)$s['playerid']))
+                    : null,
+                'role' => $s['role'],
+                'faction' => $s['faction'] ?: null,
+                'color' => $col ?: null,
+                'inviteStatus' => $s['invite_status'],
+            ];
+        }
+        $pStmt->close();
+
+        $sysCount = 0;
+        $sStmt = $this->conn->prepare("SELECT COUNT(*) AS cnt FROM campaign_system WHERE campaign_id = ?");
+        $sStmt->bind_param('i', $campaignId);
+        $sStmt->execute();
+        $sRow = $sStmt->get_result()->fetch_assoc();
+        if ($sRow) $sysCount = (int)$sRow['cnt'];
+        $sStmt->close();
+
+        $gateCount = 0;
+        $gStmt = $this->conn->prepare("SELECT COUNT(*) AS cnt FROM campaign_jump_gate WHERE campaign_id = ?");
+        $gStmt->bind_param('i', $campaignId);
+        $gStmt->execute();
+        $gRow = $gStmt->get_result()->fetch_assoc();
+        if ($gRow) $gateCount = (int)$gRow['cnt'];
+        $gStmt->close();
+
+        $phaseEvents = [];
+        $eStmt = $this->conn->prepare(
+            "SELECT id, event_type, message, created_at
+             FROM campaign_activity
+             WHERE campaign_id = ? AND event_type IN ('STARTED', 'PHASE')
+             ORDER BY created_at DESC, id DESC
+             LIMIT 25"
+        );
+        $eStmt->bind_param('i', $campaignId);
+        $eStmt->execute();
+        $eRes = $eStmt->get_result();
+        while ($erow = $eRes->fetch_assoc()) {
+            $phaseEvents[] = [
+                'id' => (int)$erow['id'],
+                'eventType' => $erow['event_type'],
+                'message' => $erow['message'],
+                'createdAt' => (int)$erow['created_at'],
+            ];
+        }
+        $eStmt->close();
+
+        $phaseDefs = CampaignPhases::definitions();
+        $phaseKey = (string)($camp['phase'] ?? CampaignPhases::SETUP);
+        $phaseDef = $phaseDefs[$phaseKey] ?? null;
+
+        return [
+            'id' => (int)$camp['id'],
+            'name' => $camp['name'],
+            'ruleSet' => $camp['rule_set'],
+            'dmName' => ucfirst(Manager::getPlayerName((int)$camp['dm_playerid'])),
+            'status' => $camp['status'],
+            'currentTurn' => (int)$camp['current_turn'],
+            'currentPhase' => $phaseKey,
+            'phaseLabel' => $phaseDef ? $phaseDef['label'] : $phaseKey,
+            'phaseDescription' => $phaseDef ? $phaseDef['description'] : '',
+            'maxPlayers' => (int)$camp['max_players'],
+            'joinedCount' => $joinedCount,
+            'mapWidth' => (int)$camp['map_width'],
+            'mapHeight' => (int)$camp['map_height'],
+            'systemCount' => $sysCount,
+            'jumpGateCount' => $gateCount,
+            'players' => $players,
+            'phaseEvents' => $phaseEvents,
         ];
     }
 
@@ -1893,6 +2095,126 @@ class CampaignDB
         $next = $this->advanceUntilNextInteractivePhase($campaignId, $currentPhase);
         $this->touchCampaign($campaignId);
         return $next;
+    }
+
+    /**
+     * Checks supply lines for all deployed/damaged ships and buildings in the campaign.
+     * A unit is in supply if its system is owned by its player and connected via jump gates
+     * through owned systems to that player's homeworld.
+     */
+    public function checkSupplyLines(int $campaignId): void
+    {
+        $ownedByPlayer = [];
+        $homesByPlayer = [];
+
+        $sStmt = $this->conn->prepare(
+            "SELECT id, owner_playerid, is_homeworld FROM campaign_system WHERE campaign_id = ? AND owner_playerid IS NOT NULL"
+        );
+        $sStmt->bind_param('i', $campaignId);
+        $sStmt->execute();
+        $sRes = $sStmt->get_result();
+        while ($row = $sRes->fetch_assoc()) {
+            $sid = (int)$row['id'];
+            $pid = (int)$row['owner_playerid'];
+            $ownedByPlayer[$pid][$sid] = true;
+            if ((int)$row['is_homeworld'] === 1) {
+                $homesByPlayer[$pid][] = $sid;
+            }
+        }
+        $sStmt->close();
+
+        $adj = [];
+        $gStmt = $this->conn->prepare(
+            "SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?"
+        );
+        $gStmt->bind_param('i', $campaignId);
+        $gStmt->execute();
+        $gRes = $gStmt->get_result();
+        while ($g = $gRes->fetch_assoc()) {
+            $a = (int)$g['from_system_id'];
+            $b = (int)$g['to_system_id'];
+            $adj[$a][] = $b;
+            $adj[$b][] = $a;
+        }
+        $gStmt->close();
+
+        // BFS from each player's homeworld(s) across owned systems
+        $suppliedByPlayer = [];
+        foreach ($ownedByPlayer as $pid => $ownedSet) {
+            $seeds = !empty($homesByPlayer[$pid]) ? $homesByPlayer[$pid] : array_keys($ownedSet);
+            $visited = [];
+            $queue = [];
+            foreach ($seeds as $seed) {
+                if (isset($ownedSet[$seed]) && !isset($visited[$seed])) {
+                    $visited[$seed] = true;
+                    $queue[] = $seed;
+                }
+            }
+            while (!empty($queue)) {
+                $curr = array_shift($queue);
+                foreach ($adj[$curr] ?? [] as $nbr) {
+                    if (isset($ownedSet[$nbr]) && !isset($visited[$nbr])) {
+                        $visited[$nbr] = true;
+                        $queue[] = $nbr;
+                    }
+                }
+            }
+            $suppliedByPlayer[$pid] = $visited;
+        }
+
+        // Update ships with a local system position
+        $shipStmt = $this->conn->prepare(
+            "SELECT id, playerid, local_system_id, in_supply
+             FROM campaign_ship
+             WHERE campaign_id = ? AND status IN ('DEPLOYED', 'DAMAGED') AND local_system_id IS NOT NULL"
+        );
+        $shipStmt->bind_param('i', $campaignId);
+        $shipStmt->execute();
+        $shipRes = $shipStmt->get_result();
+        $shipUpdates = [];
+        while ($sh = $shipRes->fetch_assoc()) {
+            $pid = (int)$sh['playerid'];
+            $sid = (int)$sh['local_system_id'];
+            $nextSupply = isset($suppliedByPlayer[$pid][$sid]) ? 1 : 0;
+            if ((int)$sh['in_supply'] !== $nextSupply) {
+                $shipUpdates[] = [(int)$sh['id'], $nextSupply];
+            }
+        }
+        $shipStmt->close();
+
+        foreach ($shipUpdates as [$shipId, $val]) {
+            $u = $this->conn->prepare("UPDATE campaign_ship SET in_supply = ? WHERE id = ?");
+            $u->bind_param('ii', $val, $shipId);
+            $u->execute();
+            $u->close();
+        }
+
+        // Update buildings with a system position
+        $bStmt = $this->conn->prepare(
+            "SELECT id, playerid, local_system_id, in_supply
+             FROM campaign_building
+             WHERE campaign_id = ? AND local_system_id IS NOT NULL"
+        );
+        $bStmt->bind_param('i', $campaignId);
+        $bStmt->execute();
+        $bRes = $bStmt->get_result();
+        $bUpdates = [];
+        while ($b = $bRes->fetch_assoc()) {
+            $pid = (int)$b['playerid'];
+            $sid = (int)$b['local_system_id'];
+            $nextSupply = isset($suppliedByPlayer[$pid][$sid]) ? 1 : 0;
+            if ((int)$b['in_supply'] !== $nextSupply) {
+                $bUpdates[] = [(int)$b['id'], $nextSupply];
+            }
+        }
+        $bStmt->close();
+
+        foreach ($bUpdates as [$bId, $val]) {
+            $u = $this->conn->prepare("UPDATE campaign_building SET in_supply = ? WHERE id = ?");
+            $u->bind_param('ii', $val, $bId);
+            $u->execute();
+            $u->close();
+        }
     }
 
     public function runSupplyRepairAndBuildTick(int $campaignId): void
