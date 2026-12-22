@@ -65,6 +65,91 @@ class CampaignDB
 
     private const FLEET_STANCES = ['COMBAT_READY', 'EXPLORATION', 'FAST_MOVE'];
 
+    public const SENSOR_RULES = [
+        'systemBaseRange' => 1.0,
+        'sensorStationRange' => 3.0,
+        'fleetBaseRange' => 1.0,
+        'fleetElintRange' => 2.0,
+        'explorationBonus' => 1.0,
+        'normalSpeed' => 1.0,
+        'flankSpeed' => 3.0,
+    ];
+
+    public const FACILITY_CATALOG = [
+        'shipyard' => [
+            'type' => 'shipyard',
+            'label' => 'Starship Yard',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 500,
+            'turns' => 2,
+            'category' => 'orbital',
+            'description' => 'Constructs and repairs starships in this system.',
+        ],
+        'sensor_station' => [
+            'type' => 'sensor_station',
+            'label' => 'Long Range Sensor Station',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 400,
+            'turns' => 1,
+            'category' => 'orbital',
+            'description' => 'Extends system sensor coverage from 1 unit to 3 units.',
+        ],
+        'star_base' => [
+            'type' => 'star_base',
+            'label' => 'Star Base',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 750,
+            'turns' => 2,
+            'category' => 'orbital',
+            'description' => 'Fortified orbital defense station guarding the system.',
+        ],
+        'mining_facility' => [
+            'type' => 'mining_facility',
+            'label' => 'Mining Facility',
+            'fvPhpclass' => 'miningFacility',
+            'cost' => 300,
+            'turns' => 1,
+            'category' => 'planetary',
+            'description' => 'Extracts planetary and belt resources for your empire.',
+        ],
+        'mine_field' => [
+            'type' => 'mine_field',
+            'label' => 'Mine Field',
+            'fvPhpclass' => 'mineField',
+            'cost' => 200,
+            'turns' => 1,
+            'category' => 'orbital',
+            'description' => 'Defensive orbital minefield protecting system approaches.',
+        ],
+    ];
+
+    private function isShipElint(array $ship): bool
+    {
+        $st = is_array($ship['state'] ?? null) ? $ship['state'] : [];
+        if (!empty($st['isElint']) || !empty($st['elint'])) {
+            return true;
+        }
+        $hay = strtolower(trim((string)($ship['shipClass'] ?? '') . ' ' . (string)($ship['phpclass'] ?? '')));
+        if ($hay !== '' && preg_match('/\b(elint|scout|oracle|ew|recon|pathfinder|seer|tracker)\b|elint|scout/i', $hay)) {
+            return true;
+        }
+        return false;
+    }
+
+    private function computeFleetSensorRange(array $fleet): float
+    {
+        $stance = strtoupper(trim((string)($fleet['stance'] ?? 'COMBAT_READY')));
+        if ($stance === 'FAST_MOVE') {
+            return 0.0;
+        }
+        $hasElint = !empty($fleet['hasElint']);
+        $base = $hasElint ? self::SENSOR_RULES['fleetElintRange'] : self::SENSOR_RULES['fleetBaseRange'];
+        if ($stance === 'EXPLORATION') {
+            $base += self::SENSOR_RULES['explorationBonus'];
+        }
+        return (float)$base;
+    }
+
     public function normalizeFleetStance(string $stance): string
     {
         $key = strtoupper(trim($stance));
@@ -653,7 +738,7 @@ class CampaignDB
         // Load Buildings (Shipyards, Star Bases, Mining Facilities, Mine Fields, etc.)
         $buildings = [];
         $bStmt = $this->conn->prepare(
-            "SELECT id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, hex_col, hex_row
+            "SELECT id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, hex_col, hex_row, state_json
              FROM campaign_building WHERE campaign_id = ? ORDER BY id ASC"
         );
         if ($bStmt) {
@@ -661,6 +746,8 @@ class CampaignDB
             $bStmt->execute();
             $bRes = $bStmt->get_result();
             while ($b = $bRes->fetch_assoc()) {
+                $bState = json_decode($b['state_json'] ?? '{}', true);
+                if (!is_array($bState)) $bState = [];
                 $buildings[] = [
                     'id' => (int)$b['id'],
                     'playerId' => (int)$b['playerid'],
@@ -671,8 +758,10 @@ class CampaignDB
                     'hullPercent' => (int)$b['hull_percent'],
                     'inSupply' => (int)$b['in_supply'] === 1,
                     'status' => $b['status'],
+                    'turnsRemaining' => (int)($bState['turnsRemaining'] ?? 0),
                     'hexCol' => $b['hex_col'] !== null ? (int)$b['hex_col'] : null,
                     'hexRow' => $b['hex_row'] !== null ? (int)$b['hex_row'] : null,
+                    'state' => $bState,
                 ];
             }
             $bStmt->close();
@@ -681,9 +770,14 @@ class CampaignDB
         // Load Fleets & Individual Ships
         $fleets = [];
         $fleetMap = [];
-        $fStmt = $this->conn->prepare(
-            "SELECT id, playerid, name, local_system_id, status, stance, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
-        );
+        $fStmt = false;
+        try {
+            $fStmt = $this->conn->prepare(
+                "SELECT id, playerid, name, local_system_id, status, stance, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
+            );
+        } catch (Throwable $e) {
+            $fStmt = false;
+        }
         if (!$fStmt) {
             // Backward compatibility if DB migration has not been applied yet
             $fStmt = $this->conn->prepare(
@@ -769,6 +863,208 @@ class CampaignDB
 
         $phase = !empty($camp['phase']) ? $camp['phase'] : ($camp['status'] === 'ACTIVE' ? CampaignPhases::INITIAL : CampaignPhases::SETUP);
 
+        // Annotate fleets with ELINT flag, sensor range, and jump-path travel speed
+        foreach ($fleets as &$flRef) {
+            $hasElint = false;
+            foreach ($flRef['ships'] as $shItem) {
+                if ($this->isShipElint($shItem)) {
+                    $hasElint = true;
+                    break;
+                }
+            }
+            $flRef['hasElint'] = $hasElint;
+            $flRef['sensorRange'] = $this->computeFleetSensorRange($flRef);
+            $flRef['travelSpeed'] = ($flRef['stance'] === 'FAST_MOVE')
+                ? self::SENSOR_RULES['flankSpeed']
+                : self::SENSOR_RULES['normalSpeed'];
+            $flRef['intelTier'] = 3;
+        }
+        unset($flRef);
+
+        // Per-player Map LOS / Sensor Fog-of-War calculation (active campaigns for joined players)
+        $mapW = (int)$camp['map_width'];
+        $mapH = (int)$camp['map_height'];
+        $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
+        $sysById = [];
+        foreach ($systems as $sRow) {
+            $sysById[$sRow['id']] = $sRow;
+        }
+
+        $sensorSources = [];
+        $systemVisibility = [];
+        $losActive = ($camp['status'] === 'ACTIVE' && $mySlot !== null);
+
+        if ($losActive) {
+            // Identify viewer's active Long Range Sensor Stations
+            $sensorStationSysIds = [];
+            foreach ($buildings as $bRow) {
+                if ($bRow['playerId'] === $userid && $bRow['buildingType'] === 'sensor_station' && ($bRow['status'] ?? 'ACTIVE') === 'ACTIVE') {
+                    $sensorStationSysIds[$bRow['systemId']] = true;
+                }
+            }
+
+            // Sensor sources from viewer's owned systems
+            foreach ($systems as $sRow) {
+                $isViewerSys = ($sRow['ownerPlayerId'] === $userid)
+                    || (!empty($mySlot['faction']) && $sRow['ownerRace'] === $mySlot['faction']);
+                if ($isViewerSys) {
+                    $hasStation = isset($sensorStationSysIds[$sRow['id']]);
+                    $sensorSources[] = [
+                        'systemId' => $sRow['id'],
+                        'x' => (float)$sRow['x'],
+                        'y' => (float)$sRow['y'],
+                        'range' => $hasStation ? self::SENSOR_RULES['sensorStationRange'] : self::SENSOR_RULES['systemBaseRange'],
+                        'kind' => $hasStation ? 'sensor_station' : 'system',
+                        'label' => $sRow['name'],
+                    ];
+                }
+            }
+
+            // Sensor sources from viewer's active fleets
+            $viewerFleetSysIds = [];
+            foreach ($fleets as $fRow) {
+                if ($fRow['playerId'] === $userid && !empty($fRow['ships']) && isset($sysById[$fRow['systemId']])) {
+                    $viewerFleetSysIds[$fRow['systemId']] = true;
+                    $fRange = (float)$fRow['sensorRange'];
+                    if ($fRange > 0) {
+                        $fs = $sysById[$fRow['systemId']];
+                        $sensorSources[] = [
+                            'systemId' => $fRow['systemId'],
+                            'fleetId' => $fRow['id'],
+                            'x' => (float)$fs['x'],
+                            'y' => (float)$fs['y'],
+                            'range' => $fRange,
+                            'kind' => !empty($fRow['hasElint']) ? 'elint_fleet' : 'fleet',
+                            'label' => $fRow['name'],
+                        ];
+                    }
+                }
+            }
+
+            // Evaluate graduated visibility tier (0=Fog, 1=Long Range, 2=Close Scan, 3=Full Tactical) per system
+            foreach ($systems as &$sRef) {
+                $sid = $sRef['id'];
+                $isViewerSys = ($sRef['ownerPlayerId'] === $userid)
+                    || (!empty($mySlot['faction']) && $sRef['ownerRace'] === $mySlot['faction']);
+                if ($isViewerSys || isset($viewerFleetSysIds[$sid])) {
+                    $tier = 3;
+                    $minDist = 0.0;
+                } else {
+                    $tier = 0;
+                    $minDist = null;
+                    foreach ($sensorSources as $src) {
+                        $dist = hypot((float)$sRef['x'] - $src['x'], (float)$sRef['y'] - $src['y']) / $gridStep;
+                        if ($minDist === null || $dist < $minDist) {
+                            $minDist = $dist;
+                        }
+                        if ($dist <= $src['range']) {
+                            if ($dist <= 0.5) {
+                                $t = 3;
+                            } elseif ($dist <= $src['range'] * 0.55) {
+                                $t = 2;
+                            } else {
+                                $t = 1;
+                            }
+                            if ($t > $tier) {
+                                $tier = $t;
+                            }
+                        }
+                    }
+                }
+                $sRef['visibilityTier'] = $tier;
+                $sRef['sensorDist'] = $minDist !== null ? round($minDist, 2) : null;
+                $systemVisibility[$sid] = [
+                    'tier' => $tier,
+                    'minDist' => $sRef['sensorDist'],
+                ];
+            }
+            unset($sRef);
+
+            // Filter/redact buildings outside close-scan range (own buildings always visible)
+            $filteredBuildings = [];
+            foreach ($buildings as $bRow) {
+                if ($bRow['playerId'] === $userid) {
+                    $filteredBuildings[] = $bRow;
+                    continue;
+                }
+                $bTier = $systemVisibility[$bRow['systemId']]['tier'] ?? 0;
+                if ($bTier >= 2) {
+                    $filteredBuildings[] = $bRow;
+                }
+            }
+            $buildings = $filteredBuildings;
+
+            // Filter/redact enemy fleets by visibility tier
+            $filteredFleets = [];
+            foreach ($fleets as $fRow) {
+                if ($fRow['playerId'] === $userid) {
+                    $filteredFleets[] = $fRow;
+                    continue;
+                }
+                $fTier = $systemVisibility[$fRow['systemId']]['tier'] ?? 0;
+                if ($fTier <= 0) {
+                    continue;
+                }
+                $fRow['intelTier'] = $fTier;
+                if ($fTier === 1) {
+                    // Long-range sensor contact: unidentified blip, no fleet name or ship details
+                    $fRow['name'] = 'Sensor Contact';
+                    $fRow['stance'] = null;
+                    $fRow['isContact'] = true;
+                    $fRow['contactCount'] = count($fRow['ships']);
+                    $fRow['ships'] = array_map(function ($sh) {
+                        return [
+                            'id' => $sh['id'],
+                            'playerId' => $sh['playerId'],
+                            'fleetId' => $sh['fleetId'],
+                            'systemId' => $sh['systemId'],
+                            'phpclass' => '',
+                            'shipClass' => 'Unknown Contact',
+                            'name' => 'Unknown Contact',
+                            'pointCost' => 0,
+                            'status' => 'UNKNOWN',
+                            'hullPercent' => 100,
+                            'turnsRemaining' => 0,
+                            'inSupply' => true,
+                            'state' => [],
+                        ];
+                    }, $fRow['ships']);
+                } elseif ($fTier === 2) {
+                    // Close scan: fleet name, owner, ship count & approx points visible; hull/stance redacted
+                    $fRow['stance'] = null;
+                    $fRow['ships'] = array_map(function ($sh) {
+                        return [
+                            'id' => $sh['id'],
+                            'playerId' => $sh['playerId'],
+                            'fleetId' => $sh['fleetId'],
+                            'systemId' => $sh['systemId'],
+                            'phpclass' => $sh['phpclass'],
+                            'shipClass' => $sh['shipClass'],
+                            'name' => $sh['shipClass'],
+                            'pointCost' => $sh['pointCost'],
+                            'status' => 'DEPLOYED',
+                            'hullPercent' => 100,
+                            'turnsRemaining' => 0,
+                            'inSupply' => true,
+                            'state' => [],
+                        ];
+                    }, $fRow['ships']);
+                }
+                $filteredFleets[] = $fRow;
+            }
+            $fleets = $filteredFleets;
+
+            // Only expose viewer's own unassigned/in-build ships
+            $unassignedShips = array_values(array_filter($unassignedShips, fn($sh) => $sh['playerId'] === $userid));
+        } else {
+            foreach ($systems as &$sRef) {
+                $sRef['visibilityTier'] = 3;
+                $sRef['sensorDist'] = 0.0;
+                $systemVisibility[$sRef['id']] = ['tier' => 3, 'minDist' => 0.0];
+            }
+            unset($sRef);
+        }
+
         return [
             'id' => (int)$camp['id'],
             'name' => $camp['name'],
@@ -784,6 +1080,11 @@ class CampaignDB
             'slots' => $slots,
             'mySlot' => $mySlot,
             'buildings' => $buildings,
+            'facilityCatalog' => array_values(self::FACILITY_CATALOG),
+            'sensorRules' => self::SENSOR_RULES,
+            'distanceUnitStep' => $gridStep,
+            'sensorSources' => $sensorSources,
+            'systemVisibility' => $systemVisibility,
             'fleets' => $fleets,
             'unassignedShips' => $unassignedShips,
             'intel' => $intel,
@@ -1313,6 +1614,28 @@ class CampaignDB
                     $insB->bind_param('iiisssi', $campaignId, $pid, $sysId, $yardClass, $yardName, $stateJson, $now);
                     $insB->execute();
                     $insB->close();
+                }
+
+                // Spawn Long Range Sensor Station at each player's homeworld if not already present
+                $chkS = $this->conn->prepare(
+                    "SELECT id FROM campaign_building WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'sensor_station' LIMIT 1"
+                );
+                $chkS->bind_param('iii', $campaignId, $pid, $sysId);
+                $chkS->execute();
+                $hasSensor = $chkS->get_result()->fetch_assoc();
+                $chkS->close();
+
+                if (!$hasSensor) {
+                    $sensorName = $hwName . ' Long Range Sensor Station';
+                    $sensorJson = json_encode(['role' => 'Long Range Sensor Station', 'sensorRange' => self::SENSOR_RULES['sensorStationRange']]);
+                    $insS = $this->conn->prepare(
+                        "INSERT INTO campaign_building
+                         (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
+                         VALUES (?, ?, ?, 'sensor_station', ?, ?, 100, 1, 'ACTIVE', ?, ?)"
+                    );
+                    $insS->bind_param('iiisssi', $campaignId, $pid, $sysId, $yardClass, $sensorName, $sensorJson, $now);
+                    $insS->execute();
+                    $insS->close();
                 }
 
                 // Create starting Home Fleet if not already present
@@ -2027,14 +2350,339 @@ class CampaignDB
             throw new Exception('Fleet not found or not owned by you.');
         }
 
-        $stmt = $this->conn->prepare(
-            "UPDATE campaign_fleet SET stance = ? WHERE id = ? AND campaign_id = ? AND playerid = ?"
-        );
-        $stmt->bind_param('siii', $cleanStance, $fleetId, $campaignId, $userid);
-        $stmt->execute();
-        $stmt->close();
+        try {
+            $stmt = $this->conn->prepare(
+                "UPDATE campaign_fleet SET stance = ? WHERE id = ? AND campaign_id = ? AND playerid = ?"
+            );
+            $stmt->bind_param('siii', $cleanStance, $fleetId, $campaignId, $userid);
+            $stmt->execute();
+            $stmt->close();
+        } catch (Throwable $e) {
+            if (stripos($e->getMessage(), "Unknown column 'stance'") !== false) {
+                throw new Exception("Database column 'stance' is missing on campaign_fleet. Please run db/campaigns_add_fleet_stance.sql in MySQL Workbench.");
+            }
+            throw $e;
+        }
         $this->touchCampaign($campaignId);
         return $cleanStance;
+    }
+
+    /**
+     * Queue construction of a starship at an owned Starship Yard during the Orders phase.
+     */
+    public function queueShipBuild(
+        int $campaignId,
+        int $userid,
+        int $systemId,
+        string $phpclass,
+        string $shipClass,
+        string $name,
+        int $pointCost
+    ): array {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Ships can only be queued for construction during the Orders phase.');
+        }
+
+        $cleanPhp = trim($phpclass);
+        $cleanClass = trim($shipClass) !== '' ? trim($shipClass) : $cleanPhp;
+        $cleanName = trim($name) !== '' ? trim($name) : $cleanClass;
+        if (strlen($cleanName) > 120) $cleanName = substr($cleanName, 0, 120);
+        if ($cleanPhp === '') {
+            throw new Exception('Invalid ship class.');
+        }
+        $cost = max(0, $pointCost);
+
+        // Verify system ownership
+        $sysStmt = $this->conn->prepare(
+            "SELECT id FROM campaign_system WHERE id = ? AND campaign_id = ? AND owner_playerid = ? LIMIT 1"
+        );
+        $sysStmt->bind_param('iii', $systemId, $campaignId, $userid);
+        $sysStmt->execute();
+        $sysRow = $sysStmt->get_result()->fetch_assoc();
+        $sysStmt->close();
+        if (!$sysRow) {
+            throw new Exception('You do not own this star system.');
+        }
+
+        // Verify active shipyard in this system
+        $yStmt = $this->conn->prepare(
+            "SELECT id FROM campaign_building
+             WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'shipyard' AND status = 'ACTIVE'
+             LIMIT 1"
+        );
+        $yStmt->bind_param('iii', $campaignId, $userid, $systemId);
+        $yStmt->execute();
+        $yRow = $yStmt->get_result()->fetch_assoc();
+        $yStmt->close();
+        if (!$yRow) {
+            throw new Exception('This system needs an active Starship Yard to build ships.');
+        }
+
+        $turns = $cost >= 1500 ? 3 : ($cost >= 800 ? 2 : 1);
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required).");
+            }
+
+            $newTreasury = $treasury - $cost;
+            $uStmt = $this->conn->prepare(
+                "UPDATE campaign_player SET treasury = ? WHERE campaign_id = ? AND playerid = ?"
+            );
+            $uStmt->bind_param('iii', $newTreasury, $campaignId, $userid);
+            $uStmt->execute();
+            $uStmt->close();
+
+            $now = time();
+            $ins = $this->conn->prepare(
+                "INSERT INTO campaign_ship
+                    (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, created_at)
+                 VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?)"
+            );
+            $ins->bind_param('iiisssiii', $campaignId, $userid, $systemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
+            $ins->execute();
+            $shipId = (int)$this->conn->insert_id;
+            $ins->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return ['shipId' => $shipId, 'turnsRemaining' => $turns, 'treasury' => $newTreasury];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Cancel an IN_BUILD ship order and refund its point cost during the Orders phase.
+     */
+    public function cancelShipBuild(int $campaignId, int $userid, int $shipId): array
+    {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Build orders can only be cancelled during the Orders phase.');
+        }
+
+        $this->conn->begin_transaction();
+        try {
+            $sStmt = $this->conn->prepare(
+                "SELECT id, point_cost, status FROM campaign_ship WHERE id = ? AND campaign_id = ? AND playerid = ? FOR UPDATE"
+            );
+            $sStmt->bind_param('iii', $shipId, $campaignId, $userid);
+            $sStmt->execute();
+            $sRow = $sStmt->get_result()->fetch_assoc();
+            $sStmt->close();
+            if (!$sRow || $sRow['status'] !== 'IN_BUILD') {
+                throw new Exception('Build order not found or already completed.');
+            }
+            $refund = (int)$sRow['point_cost'];
+
+            $del = $this->conn->prepare("DELETE FROM campaign_ship WHERE id = ?");
+            $del->bind_param('i', $shipId);
+            $del->execute();
+            $del->close();
+
+            $uStmt = $this->conn->prepare(
+                "UPDATE campaign_player SET treasury = treasury + ? WHERE campaign_id = ? AND playerid = ?"
+            );
+            $uStmt->bind_param('iii', $refund, $campaignId, $userid);
+            $uStmt->execute();
+            $uStmt->close();
+
+            $pStmt = $this->conn->prepare("SELECT treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ?");
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $newTreasury = (int)($pStmt->get_result()->fetch_assoc()['treasury'] ?? 0);
+            $pStmt->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return ['refunded' => $refund, 'treasury' => $newTreasury];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Queue construction of a facility/structure in an owned system during the Orders phase.
+     */
+    public function queueFacilityBuild(
+        int $campaignId,
+        int $userid,
+        int $systemId,
+        string $buildingType,
+        string $name = '',
+        ?string $planetLabel = null
+    ): array {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Facilities can only be queued for construction during the Orders phase.');
+        }
+
+        $typeKey = strtolower(trim($buildingType));
+        if (!isset(self::FACILITY_CATALOG[$typeKey])) {
+            throw new Exception('Unknown facility type.');
+        }
+        $def = self::FACILITY_CATALOG[$typeKey];
+
+        // Verify system ownership
+        $sysStmt = $this->conn->prepare(
+            "SELECT id, name FROM campaign_system WHERE id = ? AND campaign_id = ? AND owner_playerid = ? LIMIT 1"
+        );
+        $sysStmt->bind_param('iii', $systemId, $campaignId, $userid);
+        $sysStmt->execute();
+        $sysRow = $sysStmt->get_result()->fetch_assoc();
+        $sysStmt->close();
+        if (!$sysRow) {
+            throw new Exception('You do not own this star system.');
+        }
+
+        $cleanName = trim($name);
+        if ($cleanName === '') {
+            $cleanName = $sysRow['name'] . ' ' . $def['label'];
+        }
+        if (strlen($cleanName) > 100) $cleanName = substr($cleanName, 0, 100);
+
+        $cost = (int)$def['cost'];
+        $turns = (int)$def['turns'];
+        $fvPhpclass = (string)$def['fvPhpclass'];
+
+        $stateArr = ['turnsRemaining' => $turns, 'cost' => $cost];
+        if ($planetLabel !== null && trim($planetLabel) !== '') {
+            $stateArr['planet'] = trim($planetLabel);
+        }
+        $stateJson = json_encode($stateArr, JSON_UNESCAPED_UNICODE);
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required).");
+            }
+
+            $newTreasury = $treasury - $cost;
+            $uStmt = $this->conn->prepare(
+                "UPDATE campaign_player SET treasury = ? WHERE campaign_id = ? AND playerid = ?"
+            );
+            $uStmt->bind_param('iii', $newTreasury, $campaignId, $userid);
+            $uStmt->execute();
+            $uStmt->close();
+
+            $now = time();
+            $ins = $this->conn->prepare(
+                "INSERT INTO campaign_building
+                    (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, hex_col, hex_row, state_json, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, 100, 1, 'IN_BUILD', NULL, NULL, ?, ?)"
+            );
+            $ins->bind_param('iiissssi', $campaignId, $userid, $systemId, $typeKey, $fvPhpclass, $cleanName, $stateJson, $now);
+            $ins->execute();
+            $buildingId = (int)$this->conn->insert_id;
+            $ins->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return ['buildingId' => $buildingId, 'turnsRemaining' => $turns, 'treasury' => $newTreasury];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Cancel an IN_BUILD facility order and refund its cost during the Orders phase.
+     */
+    public function cancelFacilityBuild(int $campaignId, int $userid, int $buildingId): array
+    {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Facility build orders can only be cancelled during the Orders phase.');
+        }
+
+        $this->conn->begin_transaction();
+        try {
+            $bStmt = $this->conn->prepare(
+                "SELECT id, building_type, status, state_json FROM campaign_building WHERE id = ? AND campaign_id = ? AND playerid = ? FOR UPDATE"
+            );
+            $bStmt->bind_param('iii', $buildingId, $campaignId, $userid);
+            $bStmt->execute();
+            $bRow = $bStmt->get_result()->fetch_assoc();
+            $bStmt->close();
+            if (!$bRow || $bRow['status'] !== 'IN_BUILD') {
+                throw new Exception('Facility build order not found or already active.');
+            }
+            $st = json_decode($bRow['state_json'] ?? '{}', true);
+            $fallbackCost = self::FACILITY_CATALOG[$bRow['building_type']]['cost'] ?? 0;
+            $refund = (int)(is_array($st) && isset($st['cost']) ? $st['cost'] : $fallbackCost);
+
+            $del = $this->conn->prepare("DELETE FROM campaign_building WHERE id = ?");
+            $del->bind_param('i', $buildingId);
+            $del->execute();
+            $del->close();
+
+            $uStmt = $this->conn->prepare(
+                "UPDATE campaign_player SET treasury = treasury + ? WHERE campaign_id = ? AND playerid = ?"
+            );
+            $uStmt->bind_param('iii', $refund, $campaignId, $userid);
+            $uStmt->execute();
+            $uStmt->close();
+
+            $pStmt = $this->conn->prepare("SELECT treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ?");
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $newTreasury = (int)($pStmt->get_result()->fetch_assoc()['treasury'] ?? 0);
+            $pStmt->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return ['refunded' => $refund, 'treasury' => $newTreasury];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
     }
 
     public function completeInitialFleet(int $campaignId, int $userid, bool $ready): array
@@ -2299,6 +2947,35 @@ class CampaignDB
                  status = CASE WHEN turns_remaining <= 1 THEN 'BUILT' ELSE 'IN_BUILD' END
              WHERE campaign_id = " . (int)$campaignId . " AND status = 'IN_BUILD'"
         );
+
+        // Increment facility build orders stored in campaign_building.state_json
+        $bBuildStmt = $this->conn->prepare(
+            "SELECT id, state_json FROM campaign_building WHERE campaign_id = ? AND status = 'IN_BUILD'"
+        );
+        if ($bBuildStmt) {
+            $bBuildStmt->bind_param('i', $campaignId);
+            $bBuildStmt->execute();
+            $bBuildRes = $bBuildStmt->get_result();
+            $bBuildRows = [];
+            while ($br = $bBuildRes->fetch_assoc()) {
+                $bBuildRows[] = $br;
+            }
+            $bBuildStmt->close();
+
+            foreach ($bBuildRows as $br) {
+                $st = json_decode($br['state_json'] ?? '{}', true);
+                if (!is_array($st)) $st = [];
+                $rem = max(0, (int)($st['turnsRemaining'] ?? 1) - 1);
+                $st['turnsRemaining'] = $rem;
+                $nextStatus = $rem <= 0 ? 'ACTIVE' : 'IN_BUILD';
+                $nextJson = json_encode($st, JSON_UNESCAPED_UNICODE);
+                $uB = $this->conn->prepare("UPDATE campaign_building SET status = ?, state_json = ? WHERE id = ?");
+                $bid = (int)$br['id'];
+                $uB->bind_param('ssi', $nextStatus, $nextJson, $bid);
+                $uB->execute();
+                $uB->close();
+            }
+        }
     }
 
     public function runLogisticsTick(int $campaignId): void

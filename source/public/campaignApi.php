@@ -205,6 +205,49 @@ try {
         exit;
     }
 
+    if ($action === 'queue_ship_build') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $phpclass = (string)($body['phpclass'] ?? '');
+        $shipClass = (string)($body['shipClass'] ?? '');
+        $name = (string)($body['name'] ?? '');
+        $pointCost = (int)($body['pointCost'] ?? 0);
+        $res = $db->queueShipBuild($campaignId, $userid, $systemId, $phpclass, $shipClass, $name, $pointCost);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'shipId' => $res['shipId'], 'turnsRemaining' => $res['turnsRemaining'], 'treasury' => $res['treasury']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'cancel_ship_build') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $shipId = (int)($body['shipId'] ?? 0);
+        $res = $db->cancelShipBuild($campaignId, $userid, $shipId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'refunded' => $res['refunded'], 'treasury' => $res['treasury']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'queue_facility_build') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $buildingType = (string)($body['buildingType'] ?? '');
+        $name = (string)($body['name'] ?? '');
+        $planetLabel = isset($body['planet']) && $body['planet'] !== null ? (string)$body['planet'] : null;
+        $res = $db->queueFacilityBuild($campaignId, $userid, $systemId, $buildingType, $name, $planetLabel);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'buildingId' => $res['buildingId'], 'turnsRemaining' => $res['turnsRemaining'], 'treasury' => $res['treasury']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'cancel_facility_build') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $buildingId = (int)($body['buildingId'] ?? 0);
+        $res = $db->cancelFacilityBuild($campaignId, $userid, $buildingId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'refunded' => $res['refunded'], 'treasury' => $res['treasury']], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'complete_initial_fleet' || $action === 'submit_phase_ready') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $ready = !empty($body['ready']);

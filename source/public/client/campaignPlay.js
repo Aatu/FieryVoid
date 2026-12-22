@@ -11,6 +11,7 @@
     jump_gate: { label: "Jump Gate", short: "Jump Gate" },
     star_base: { label: "Star Base", short: "Star Base" },
     shipyard: { label: "Ship Yard", short: "Ship Yard" },
+    sensor_station: { label: "Long Range Sensor Station", short: "Sensor Station" },
     mining_facility: { label: "Mining Facility", short: "Mining Facility" },
     freighter: { label: "Freighter", short: "Freighter" },
     mine_field: { label: "Mine Field", short: "Mine Field" }
@@ -33,8 +34,8 @@
     },
     FAST_MOVE: {
       key: "FAST_MOVE",
-      label: "Fast Move",
-      short: "Fast Move",
+      label: "Flank Speed",
+      short: "Flank Speed",
       tone: "fast",
       description: "Sensors and weapons offline; full power to engines."
     }
@@ -109,6 +110,8 @@
     username: "",
     campaign: null,
     selectedSystemId: null,
+    hoveredSystemId: null,
+    showSensorRings: false,
     selectedIconKey: null,
     hoveredMapIconKey: null,
     selectedHex: null,
@@ -116,7 +119,13 @@
     rightTab: "outliner",
     phaseActionClosed: false,
     lastPhaseKey: null,
+    expandedOutlinerSystems: new Set(),
     expandedOutlinerFleets: new Set(),
+    sysMgmtSystemId: null,
+    sysMgmtTab: "overview",
+    sysMgmtPlanetName: "",
+    sysMgmtShipSearch: "",
+    sysMgmtShipCat: "",
     mapIconHits: [],
     hexCells: [],
     hexObjectHits: [],
@@ -168,10 +177,19 @@
   function normalizeBuildingIconType(bType) {
     const t = String(bType || "").toLowerCase();
     if (t === "shipyard" || t === "ship_yard") return "shipyard";
+    if (t === "sensor_station" || t === "sensorstation" || t === "sensor") return "sensor_station";
     if (t === "star_base" || t === "starbase") return "star_base";
     if (t === "mining_facility" || t === "mining") return "mining_facility";
     if (t === "mine_field" || t === "minefield") return "mine_field";
     return "star_base";
+  }
+
+  function getSystemDistanceUnits(sysA, sysB) {
+    if (!sysA || !sysB) return 0;
+    const cfg = (state.campaign && state.campaign.mapConfig) || {};
+    const step = (state.campaign && state.campaign.distanceUnitStep)
+      || (cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1));
+    return Math.hypot((sysA.x || 0) - (sysB.x || 0), (sysA.y || 0) - (sysB.y || 0)) / Math.max(0.001, step);
   }
 
   function classifyFleetIconType(fleet) {
@@ -279,6 +297,42 @@
     ctx.lineCap = "round";
 
     if (type === "fleet") {
+      // Unidentified long-range sensor contact blip (Tier 1 intel)
+      if (entity && entity.data && entity.data.isContact) {
+        const ringR = r + 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(18, 22, 28, 0.88)";
+        ctx.fill();
+        ctx.save();
+        ctx.setLineDash([Math.max(2.5, r * 0.3), Math.max(2, r * 0.22)]);
+        ctx.strokeStyle = "#f0b24a";
+        ctx.lineWidth = Math.max(1.3, r * 0.14);
+        ctx.stroke();
+        ctx.restore();
+
+        // Radar diamond blip
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.65);
+        ctx.lineTo(r * 0.65, 0);
+        ctx.lineTo(0, r * 0.65);
+        ctx.lineTo(-r * 0.65, 0);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(240, 178, 74, 0.35)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffd98a";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff4d2";
+        ctx.font = `bold ${Math.max(8, Math.round(r * 0.85))}px Consolas, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("?", 0, 0.5);
+        ctx.restore();
+        return;
+      }
+
       // Option 4 Hybrid Fleet: Player-colored tactical glow & ring + actual FV lead-ship sprite
       const ringR = r + 2.5;
       const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, ringR + 2);
@@ -532,6 +586,65 @@
       ctx.arc(-r * 0.26, -r * 0.28, Math.max(1.1, r * 0.09), 0, Math.PI * 2);
       ctx.arc(r * 0.26, r * 0.15, Math.max(1.1, r * 0.09), 0, Math.PI * 2);
       ctx.fill();
+    } else if (type === "sensor_station") {
+      // Shaded Metallic Long Range Sensor Station: orbital dish array + player-colored sensor wave arcs
+      const aura = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 1.15);
+      aura.addColorStop(0, hexToRgba(col, 0.32));
+      aura.addColorStop(0.7, hexToRgba(col, 0.10));
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concentric radar wave arcs toward upper-right
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.1, r * 0.11);
+      ctx.beginPath();
+      ctx.arc(r * 0.08, -r * 0.08, r * 0.58, -Math.PI * 0.45, Math.PI * 0.02);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(r * 0.08, -r * 0.08, r * 0.92, -Math.PI * 0.48, Math.PI * 0.06);
+      ctx.stroke();
+
+      // Metallic orbital base pylon (lower-left)
+      ctx.fillStyle = hullGrad;
+      ctx.strokeStyle = "#d8e7f6";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.78, r * 0.78);
+      ctx.lineTo(-r * 0.38, r * 0.22);
+      ctx.lineTo(-r * 0.14, r * 0.46);
+      ctx.lineTo(-r * 0.50, r * 0.86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Shaded metallic parabolic dish angled toward upper-right
+      ctx.beginPath();
+      ctx.arc(-r * 0.06, r * 0.06, r * 0.58, Math.PI * 0.35, Math.PI * 1.15);
+      ctx.closePath();
+      ctx.fillStyle = hullGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#e6f2ff";
+      ctx.lineWidth = Math.max(1.0, r * 0.10);
+      ctx.stroke();
+
+      // Player-colored focal boom & emitter node
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.3, r * 0.13);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.24, r * 0.24);
+      ctx.lineTo(r * 0.16, -r * 0.16);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(r * 0.18, -r * 0.18, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
     } else if (type === "mining_facility") {
       // Crisp dark circular backing badge + metallic mining deck
       ctx.beginPath();
@@ -649,6 +762,8 @@
       inner = `<circle cx="12" cy="12" r="9.8" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="0.9" stroke-dasharray="2.4 1.8"/><path d="M12,3 L12,21 M4.2,7.5 L19.8,16.5 M19.8,7.5 L4.2,16.5" stroke="#8da4bc" stroke-width="1.7"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#9eb4cb" stroke-width="1.8"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="${c}" stroke-width="0.9" stroke-dasharray="3 2.2"/><polygon points="12,7 16.3,9.5 16.3,14.5 12,17 7.7,14.5 7.7,9.5" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.7"/><circle cx="12" cy="12" r="2.6" fill="${c}" stroke="#ffffff" stroke-width="0.7"/><circle cx="12" cy="12" r="1" fill="#ffffff"/>`;
     } else if (type === "shipyard") {
       inner = `<rect x="3.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="17.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="3.5" y="17" width="17" height="3.5" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="4.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><rect x="18.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><path d="M6.5,8.5 L9.2,8.5 M14.8,8.5 L17.5,8.5 M6.5,13.5 L9.2,13.5 M14.8,13.5 L17.5,13.5" stroke="${c}" stroke-width="1.2"/><polygon points="12,4.5 14.3,10.5 13.8,15.5 12,14.2 10.2,15.5 9.7,10.5" fill="#465c73" stroke="${c}" stroke-width="0.9"/><circle cx="9.2" cy="8.5" r="0.9" fill="#fff7b2"/><circle cx="14.8" cy="13.5" r="0.9" fill="#fff7b2"/>`;
+    } else if (type === "sensor_station") {
+      inner = `<circle cx="12" cy="12" r="9.5" fill="${c}" fill-opacity="0.14"/><path d="M13,5.5 A7,7 0 0 1 18.5,11" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/><path d="M13,2.5 A10,10 0 0 1 21.5,11" fill="none" stroke="${c}" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/><polygon points="3.5,19.5 8.5,13.8 11,16.2 6.5,20.8" fill="#8da4bc" stroke="#dce7f2" stroke-width="0.6"/><path d="M14.2,17.2 A6.8,6.8 0 0 1 6.8,9.8 Z" fill="#a8bed6" stroke="#e6f2ff" stroke-width="0.9"/><line x1="9.6" y1="14.4" x2="14" y2="10" stroke="${c}" stroke-width="1.5"/><circle cx="14.2" cy="9.8" r="2.1" fill="${c}" stroke="#ffffff" stroke-width="0.8"/>`;
     } else if (type === "mining_facility") {
       inner = `<rect x="4" y="13" width="16" height="6.8" fill="${c}" stroke="#ffffff" stroke-width="0.8"/><polyline points="6.2,13 8.5,3.5 10.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><polyline points="13.2,13 15.5,3.5 17.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><rect x="7.5" y="15" width="3" height="2.4" fill="#fff3b0"/><rect x="13.5" y="15" width="3" height="2.4" fill="#fff3b0"/>`;
     } else if (type === "freighter") {
@@ -817,15 +932,137 @@
       ctx.stroke();
     }
 
+    // Per-player Fog-of-War & Sensor Range Rings (active campaigns)
+    const sensorSources = Array.isArray(state.campaign.sensorSources) ? state.campaign.sensorSources : [];
+    const unitStep = state.campaign.distanceUnitStep || stepX;
+    const unitPx = unitStep * ((geom.scaleX + geom.scaleY) * 0.5);
+    const myColorForSensors = getPlayerColor(state.userId, "#6ad4ff");
+    if (state.campaign.status === "ACTIVE" && sensorSources.length > 0 && typeof document !== "undefined") {
+      try {
+        if (!state._fogCanvas) {
+          state._fogCanvas = document.createElement("canvas");
+        }
+        const fogCanvas = state._fogCanvas;
+        const fw = Math.max(1, Math.round(w));
+        const fh = Math.max(1, Math.round(h));
+        if (fogCanvas.width !== fw || fogCanvas.height !== fh) {
+          fogCanvas.width = fw;
+          fogCanvas.height = fh;
+        }
+        const fctx = fogCanvas.getContext && fogCanvas.getContext("2d");
+        if (fctx) {
+          fctx.globalCompositeOperation = "source-over";
+          fctx.clearRect(0, 0, fw, fh);
+          fctx.fillStyle = "rgba(1, 5, 11, 0.56)";
+          fctx.fillRect(0, 0, fw, fh);
+          fctx.globalCompositeOperation = "destination-out";
+          sensorSources.forEach(src => {
+            const sx = geom.originX + src.x * geom.scaleX;
+            const sy = geom.originY + src.y * geom.scaleY;
+            const rad = Math.max(12, src.range * unitPx);
+            const g = fctx.createRadialGradient(sx, sy, rad * 0.72, sx, sy, rad * 1.04);
+            g.addColorStop(0, "rgba(0, 0, 0, 1)");
+            g.addColorStop(1, "rgba(0, 0, 0, 0)");
+            fctx.fillStyle = g;
+            fctx.beginPath();
+            fctx.arc(sx, sy, rad * 1.04, 0, Math.PI * 2);
+            fctx.fill();
+          });
+          ctx.drawImage(fogCanvas, 0, 0, fw, fh);
+        }
+      } catch (_e) {
+        // Ignore offscreen canvas errors in headless test environments
+      }
+
+      // Show all sensor range rings when toggled ON, or automatically on hover over a system / ELINT fleet / sensor station
+      let ringsToDraw = [];
+      if (state.showSensorRings) {
+        ringsToDraw = sensorSources;
+      } else if (state.hoveredSystemId) {
+        ringsToDraw = sensorSources.filter(src => src.systemId === state.hoveredSystemId && (src.kind === "system" || src.kind === "sensor_station"));
+      } else if (state.hoveredMapIconKey) {
+        const hk = state.hoveredMapIconKey;
+        if (hk.startsWith("fleet:")) {
+          const fid = parseInt(hk.slice(6), 10);
+          ringsToDraw = sensorSources.filter(src => src.fleetId === fid && src.kind === "elint_fleet");
+          if (ringsToDraw.length === 0) {
+            // Also show if hovering a fleet with Exploration stance boosted sensors
+            ringsToDraw = sensorSources.filter(src => src.fleetId === fid && src.range >= 2);
+          }
+        } else if (hk.startsWith("building:")) {
+          const bid = parseInt(hk.slice(9), 10);
+          const bObj = (state.campaign.buildings || []).find(b => b.id === bid && b.buildingType === "sensor_station");
+          if (bObj) {
+            ringsToDraw = sensorSources.filter(src => src.systemId === bObj.systemId && src.kind === "sensor_station");
+          }
+        }
+      }
+
+      if (ringsToDraw.length > 0) {
+        ctx.save();
+        ringsToDraw.forEach(src => {
+          const sx = geom.originX + src.x * geom.scaleX;
+          const sy = geom.originY + src.y * geom.scaleY;
+          const rad = Math.max(12, src.range * unitPx);
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.setLineDash(src.kind === "sensor_station" ? [6, 4] : [3, 4]);
+          ctx.strokeStyle = src.kind === "sensor_station" || src.kind === "elint_fleet"
+            ? hexToRgba(myColorForSensors, 0.55)
+            : hexToRgba(myColorForSensors, 0.36);
+          ctx.lineWidth = (src.kind === "sensor_station" || src.kind === "elint_fleet") ? 1.5 : 1.1;
+          ctx.stroke();
+
+          if (!state.showSensorRings) {
+            ctx.setLineDash([]);
+            ctx.font = "bold 10px Consolas, monospace";
+            ctx.textAlign = "center";
+            const tag = src.kind === "elint_fleet"
+              ? `ELINT Sensor ${src.range}u`
+              : `Sensor ${src.range}u`;
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(2, 8, 14, 0.92)";
+            ctx.strokeText(tag, sx, sy - rad - 6);
+            ctx.fillStyle = "#bfeaff";
+            ctx.fillText(tag, sx, sy - rad - 6);
+          }
+        });
+        ctx.restore();
+      }
+    }
+
     // Systems + Color-Coded Orbiting Map Icons
     let hoveredIconOverlay = null;
     for (const s of systems) {
       const px = geom.originX + s.x * geom.scaleX;
       const py = geom.originY + s.y * geom.scaleY;
+      const visTier = typeof s.visibilityTier === "number" ? s.visibilityTier : 3;
       const isMine = myFaction && s.ownerRace === myFaction;
-      const ownerColor = s.ownerRace ? getRaceColor(s.ownerRace) : null;
+      const ownerColor = (visTier >= 1 && s.ownerRace) ? getRaceColor(s.ownerRace) : null;
 
-      if (s.resources >= 7) {
+      const isHoveredSys = state.hoveredSystemId === s.id;
+      if (isHoveredSys) {
+        const haloCol = ownerColor || "#6ad4ff";
+        const hoverR = s.isHomeworld ? 28 : 24;
+        ctx.save();
+        const halo = ctx.createRadialGradient(px, py, 3, px, py, hoverR);
+        halo.addColorStop(0, hexToRgba(haloCol, 0.48));
+        halo.addColorStop(0.55, hexToRgba(haloCol, 0.22));
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(px, py, hoverR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, s.isHomeworld ? 19 : 15, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(220, 245, 255, 0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (visTier >= 2 && s.resources >= 7) {
         ctx.beginPath();
         ctx.arc(px, py, 9, 0, Math.PI * 2);
         ctx.strokeStyle = "rgba(255, 216, 77, 0.85)";
@@ -836,10 +1073,10 @@
       if (ownerColor) {
         ctx.beginPath();
         ctx.arc(px, py, s.isHomeworld ? 14 : 10, 0, Math.PI * 2);
-        ctx.strokeStyle = ownerColor;
+        ctx.strokeStyle = visTier === 1 ? hexToRgba(ownerColor, 0.55) : ownerColor;
         ctx.lineWidth = s.isHomeworld ? 2.4 : 1.7;
         ctx.stroke();
-      } else if (s.isHomeworld) {
+      } else if (visTier >= 2 && s.isHomeworld) {
         ctx.beginPath();
         ctx.arc(px, py, 12, 0, Math.PI * 2);
         ctx.strokeStyle = "#ff9b42";
@@ -857,6 +1094,8 @@
 
       const starMeta = getStarMeta(s);
       const starSprite = getPlanetSprite(starMeta.spriteKey);
+      ctx.save();
+      if (visTier === 0) ctx.globalAlpha = 0.45;
       if (starSprite) {
         const starDrawR = (s.isHomeworld ? 10.5 : 8.5) * starMeta.scale;
         ctx.drawImage(starSprite, px - starDrawR, py - starDrawR, starDrawR * 2, starDrawR * 2);
@@ -866,6 +1105,7 @@
         ctx.fillStyle = starMeta.color || (s.habitablePlanets > 0 ? "#67d68c" : "#8ca5c0");
         ctx.fill();
       }
+      ctx.restore();
 
       ctx.save();
       ctx.font = "bold 11.5px Consolas, monospace";
@@ -873,7 +1113,7 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(2, 8, 14, 0.92)";
       ctx.strokeText(s.name, px, py + 23);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = isHoveredSys ? "#ffe99e" : (visTier === 0 ? "rgba(165, 190, 212, 0.58)" : "#ffffff");
       ctx.fillText(s.name, px, py + 23);
       ctx.restore();
 
@@ -931,15 +1171,26 @@
     // Draw hovered map icon (fleet or system bar icon) enlarged on top of all other map elements
     if (hoveredIconOverlay) {
       const { ent, x: hx, y: hy, isSel, hoverR } = hoveredIconOverlay;
+      const backdropR = hoverR + 5.5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(hx, hy, backdropR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(2, 7, 13, 0.95)";
+      ctx.fill();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = hexToRgba(ent.color || "#6ad4ff", 0.55);
+      ctx.stroke();
+      ctx.restore();
+
       drawCampaignIcon(ctx, ent.iconType, hx, hy, hoverR, ent.color, isSel, ent);
       ctx.save();
       ctx.font = "bold 10.5px Consolas, monospace";
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(2, 8, 14, 0.94)";
-      ctx.strokeText(ent.name, hx, hy + hoverR + 14);
+      ctx.strokeText(ent.name, hx, hy + backdropR + 12);
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(ent.name, hx, hy + hoverR + 14);
+      ctx.fillText(ent.name, hx, hy + backdropR + 12);
       ctx.restore();
     }
   }
@@ -1234,6 +1485,14 @@
       $det.append($mList);
     } else {
       $det.append('<div class="cp-outliner-meta">No natural satellites orbiting this world.</div>');
+    }
+
+    if (isMySystem(sys)) {
+      $det.append(`<div class="cp-detail-section-title">Planetary Management</div>`);
+      const $pmBtn = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;padding:6px 8px;"></button>')
+        .text(`Build Facility on ${planetObj.name}`)
+        .on("click", () => openSystemManageModal(sys.id, "facilities", planetObj.name));
+      $det.append($pmBtn);
     }
 
     // Show any fleets/facilities sharing this planet's hex
@@ -2438,10 +2697,26 @@
         addItem("Open System Hex Map", () => selectSystem(ent.systemId, true));
       }
       const dests = (ent.data && (ent.data.allDestinations || ent.data.destinations)) || [];
+      const origSys = ((state.campaign && state.campaign.mapConfig && state.campaign.mapConfig.systems) || []).find(s => s.id === ent.systemId);
       if (dests.length > 0) {
         $menu.append('<div class="cp-ctx-sep"></div>');
         dests.slice(0, 5).forEach(d => {
-          addItem(`Jump to ${d.name}`, () => focusSystemOnMap(d));
+          const distU = origSys ? getSystemDistanceUnits(origSys, d) : 0;
+          const distLabel = distU > 0 ? `${distU.toFixed(1)}u` : "";
+          const normTurns = Math.max(1, Math.ceil(distU / 1));
+          const flankTurns = Math.max(1, Math.ceil(distU / 3));
+          const tip = distU > 0
+            ? `Jump lane to ${d.name} (${distLabel} · ${normTurns}t normal / ${flankTurns}t flank)`
+            : `Jump lane connection to ${d.name}`;
+          $('<button type="button" class="cp-ctx-item cp-ctx-item--jump" role="menuitem"></button>')
+            .attr("title", tip)
+            .html(`${getIconSvg("jump_gate", col, 14)}<span class="cp-ctx-jump-arrow" aria-hidden="true">&#8594;</span><span class="cp-ctx-jump-dest">${escapeHtml(d.name)}</span>${distLabel ? `<span class="cp-ctx-jump-dist">${escapeHtml(distLabel)}</span>` : ""}`)
+            .on("click", function (ev) {
+              ev.stopPropagation();
+              closeContextMenu();
+              focusSystemOnMap(d);
+            })
+            .appendTo($menu);
         });
       }
     } else {
@@ -2460,6 +2735,108 @@
     $menu.removeAttr("hidden");
     const menuW = $menu.outerWidth() || 220;
     const menuH = $menu.outerHeight() || 140;
+    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, clientX + 6));
+    const top = Math.max(66, Math.min(window.innerHeight - menuH - 8, clientY + 6));
+    $menu.css({ left: `${Math.round(left)}px`, top: `${Math.round(top)}px` });
+  }
+
+  function isMySystem(sys) {
+    if (!sys || !state.campaign) return false;
+    if (sys.ownerPlayerId && sys.ownerPlayerId === state.userId) return true;
+    const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+    return !!(myFaction && sys.ownerRace && sys.ownerRace === myFaction);
+  }
+
+  function openSystemContextMenu(sys, clientX, clientY) {
+    if (!sys || !state.campaign) return;
+    const $menu = $("#cpContextMenu").empty();
+    const visTier = typeof sys.visibilityTier === "number" ? sys.visibilityTier : 3;
+    const ownerColor = (visTier >= 1 && sys.ownerRace) ? getRaceColor(sys.ownerRace) : "#8ca5c0";
+    const mine = isMySystem(sys);
+    const sysBuildings = (state.campaign.buildings || []).filter(b => b.systemId === sys.id && b.playerId === state.userId);
+    const hasActiveYard = sysBuildings.some(b => b.buildingType === "shipyard" && (b.status || "ACTIVE") === "ACTIVE");
+    const subLine = visTier === 0
+      ? "Out of Sensor Range"
+      : (visTier === 1
+        ? `${sys.ownerRace || "Uncharted"} · Long-Range Scan`
+        : `${sys.ownerRace || "Neutral"} · ${sys.planets || 0} Pl · ${sys.resources || 0} Res`);
+
+    $menu.append(`
+      <div class="cp-ctx-head">
+        <span class="cp-color-dot" style="width:14px;height:14px;background:${escapeHtml(ownerColor)};box-shadow:0 0 8px ${escapeHtml(ownerColor)};flex:0 0 auto;"></span>
+        <div class="cp-ctx-head-text">
+          <strong>${escapeHtml(sys.name)}</strong>
+          <small>${escapeHtml(subLine)}</small>
+        </div>
+      </div>
+    `);
+
+    function addItem(label, onClick, isPrimary) {
+      $('<button type="button" class="cp-ctx-item" role="menuitem"></button>')
+        .toggleClass("cp-ctx-item--primary", !!isPrimary)
+        .text(label)
+        .on("click", function (ev) {
+          ev.stopPropagation();
+          closeContextMenu();
+          onClick();
+        })
+        .appendTo($menu);
+    }
+
+    if (mine) {
+      addItem("Manage System", () => openSystemManageModal(sys.id, "overview"), true);
+      if (hasActiveYard) {
+        addItem("Build Ships (Shipyard)", () => openSystemManageModal(sys.id, "shipyard"));
+      }
+      addItem("Build Facilities / Structures", () => openSystemManageModal(sys.id, "facilities"));
+      $menu.append('<div class="cp-ctx-sep"></div>');
+    }
+
+    if (visTier >= 1) {
+      addItem("Open System View", () => selectSystem(sys.id, true), !mine);
+    } else {
+      $('<button type="button" class="cp-ctx-item" role="menuitem" disabled style="opacity:0.5;cursor:not-allowed;" title="Move a fleet or build a Long Range Sensor Station within range to scan this system."></button>')
+        .text("System View (Out of Sensor Range)")
+        .appendTo($menu);
+    }
+
+    // Connected jump lanes from this system
+    const cfg = state.campaign.mapConfig || {};
+    const sysById = new Map((cfg.systems || []).map(s => [s.id, s]));
+    const seen = new Set();
+    const dests = [];
+    (cfg.jumpGates || []).forEach(g => {
+      const otherId = g.from === sys.id ? g.to : (g.to === sys.id ? g.from : null);
+      if (otherId && !seen.has(otherId) && sysById.has(otherId)) {
+        seen.add(otherId);
+        dests.push(sysById.get(otherId));
+      }
+    });
+    if (dests.length > 0) {
+      $menu.append('<div class="cp-ctx-sep"></div>');
+      dests.slice(0, 5).forEach(d => {
+        const distU = getSystemDistanceUnits(sys, d);
+        const distLabel = distU > 0 ? `${distU.toFixed(1)}u` : "";
+        const normTurns = Math.max(1, Math.ceil(distU / 1));
+        const flankTurns = Math.max(1, Math.ceil(distU / 3));
+        const tip = distU > 0
+          ? `Jump lane to ${d.name} (${distLabel} · ${normTurns}t normal / ${flankTurns}t flank)`
+          : `Jump lane connection to ${d.name}`;
+        $('<button type="button" class="cp-ctx-item cp-ctx-item--jump" role="menuitem"></button>')
+          .attr("title", tip)
+          .html(`${getIconSvg("jump_gate", ownerColor, 14)}<span class="cp-ctx-jump-arrow" aria-hidden="true">&#8594;</span><span class="cp-ctx-jump-dest">${escapeHtml(d.name)}</span>${distLabel ? `<span class="cp-ctx-jump-dist">${escapeHtml(distLabel)}</span>` : ""}`)
+          .on("click", function (ev) {
+            ev.stopPropagation();
+            closeContextMenu();
+            focusSystemOnMap(d, false);
+          })
+          .appendTo($menu);
+      });
+    }
+
+    $menu.removeAttr("hidden");
+    const menuW = $menu.outerWidth() || 220;
+    const menuH = $menu.outerHeight() || 150;
     const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, clientX + 6));
     const top = Math.max(66, Math.min(window.innerHeight - menuH - 8, clientY + 6));
     $menu.css({ left: `${Math.round(left)}px`, top: `${Math.round(top)}px` });
@@ -2508,8 +2885,42 @@
     `);
 
     if (ent.iconType === "fleet" || ent.iconType === "freighter") {
+      if (ent.data && ent.data.isContact) {
+        const cnt = ent.data.contactCount || (ent.data.ships || []).length || 1;
+        $body.append(`
+          <div class="cp-detail-section-title">Long-Range Sensor Contact</div>
+          <div class="cp-stance-box">
+            <div class="cp-stance-desc">Unidentified vessel signature (~${cnt} contact${cnt === 1 ? "" : "s"}). Move closer or bring an ELINT / Exploration fleet within close scan range to identify classes and strength.</div>
+          </div>
+        `);
+        $("#cpDetailsPanel").removeAttr("hidden");
+        renderMap();
+        renderSystemHexMap();
+        return;
+      }
+
       const stanceMeta = getFleetStanceMeta(ent.data && ent.data.stance);
       const isMineFleet = ent.playerId === state.userId && ent.data && ent.data.id;
+      const sensorRng = (ent.data && typeof ent.data.sensorRange === "number")
+        ? ent.data.sensorRange
+        : (stanceMeta.key === "FAST_MOVE" ? 0 : (ent.data && ent.data.hasElint ? 2 : 1) + (stanceMeta.key === "EXPLORATION" ? 1 : 0));
+      const travelSpd = (ent.data && typeof ent.data.travelSpeed === "number")
+        ? ent.data.travelSpeed
+        : (stanceMeta.key === "FAST_MOVE" ? 3 : 1);
+      if (isMineFleet || (ent.data && (ent.data.intelTier || 3) >= 3)) {
+        $body.append(`
+          <div class="cp-detail-kv-grid" style="margin-top:8px;">
+            <div class="cp-detail-kv">
+              <span>Sensor Range</span>
+              <strong>${sensorRng}u${ent.data && ent.data.hasElint ? " (ELINT)" : ""}</strong>
+            </div>
+            <div class="cp-detail-kv">
+              <span>Jump Speed</span>
+              <strong>${travelSpd}u / turn</strong>
+            </div>
+          </div>
+        `);
+      }
       $body.append(`<div class="cp-detail-section-title">Fleet Stance</div>`);
       const $stanceBox = $('<div class="cp-stance-box"></div>');
       if (isMineFleet) {
@@ -2652,7 +3063,7 @@
     $("#cpDetailsPanel").removeAttr("hidden");
   }
 
-  function focusSystemOnMap(sys) {
+  function focusSystemOnMap(sys, openHexTab) {
     if (!sys || !state.campaign) return;
     const canvas = document.getElementById("cpMapCanvas");
     const cfg = state.campaign.mapConfig;
@@ -2669,7 +3080,7 @@
     state.panX = viewW / 2 - sx;
     state.panY = viewH / 2 - sy;
 
-    selectSystem(sys.id, true);
+    selectSystem(sys.id, openHexTab !== false);
     renderMap();
   }
 
@@ -2685,6 +3096,7 @@
     const $bar = $("#cpSystemInfoBar");
     if (!sysId || !state.campaign) {
       $bar.attr("hidden", true);
+      $("#btnHexManageSystem").attr("hidden", true);
       renderSystemHexMap();
       return;
     }
@@ -2692,17 +3104,31 @@
     const sys = (state.campaign.mapConfig.systems || []).find(s => s.id === sysId);
     if (!sys) {
       $bar.attr("hidden", true);
+      $("#btnHexManageSystem").attr("hidden", true);
       renderSystemHexMap();
       return;
     }
 
+    if (isMySystem(sys)) {
+      $("#btnHexManageSystem").removeAttr("hidden");
+    } else {
+      $("#btnHexManageSystem").attr("hidden", true);
+    }
+
+    const visTier = typeof sys.visibilityTier === "number" ? sys.visibilityTier : 3;
     const yards = (state.campaign.buildings || []).filter(b => b.systemId === sys.id && b.buildingType === "shipyard");
+    const sensors = (state.campaign.buildings || []).filter(b => b.systemId === sys.id && b.buildingType === "sensor_station");
     const yardText = yards.length > 0 ? ` · ${yards.length} Starship Yard` : "";
+    const sensorText = sensors.length > 0 ? ` · Sensor 3u` : (isMySystem(sys) ? ` · Sensor 1u` : "");
 
     $("#cpInfoName").text(sys.name);
-    $("#cpInfoOwner").text(sys.ownerRace || "Neutral");
+    $("#cpInfoOwner").text(visTier >= 1 ? (sys.ownerRace || "Neutral") : "Unscanned");
     $("#cpInfoStats").text(
-      `(${sys.x}, ${sys.y}) · ${sys.planets} Planets · ${sys.habitablePlanets} Habitable · ${sys.resources} Res · ${sys.moons} Moons${yardText}`
+      visTier === 0
+        ? `(${sys.x}, ${sys.y}) · Out of Sensor Range`
+        : (visTier === 1
+          ? `(${sys.x}, ${sys.y}) · Long-Range Scan · ${sys.planets} Planets`
+          : `(${sys.x}, ${sys.y}) · ${sys.planets} Planets · ${sys.habitablePlanets} Habitable · ${sys.resources} Res · ${sys.moons} Moons${yardText}${sensorText}`)
     );
     $bar.removeAttr("hidden");
 
@@ -2727,26 +3153,107 @@
     if (owned.length === 0) {
       $list.append('<div class="cp-empty">You do not own any star systems yet.</div>');
     } else {
+      const myColor = getPlayerColor(state.userId);
+      const allMyUnassigned = (state.campaign.unassignedShips || []).filter(s => s.playerId === state.userId);
+      const locationPinSvg = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="display:block;"><path d="M8 1.5C5.2 1.5 3 3.7 3 6.5c0 3.6 5 8 5 8s5-4.4 5-8c0-2.8-2.2-5-5-5zm0 6.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="currentColor"/></svg>';
       owned.forEach(sys => {
-        const $item = $('<button type="button" class="cp-outliner-item"></button>')
+        const isExpanded = state.expandedOutlinerSystems.has(sys.id);
+        const sysBldgs = myBuildings.filter(b => b.systemId === sys.id);
+        const activeYards = sysBldgs.filter(b => b.buildingType === "shipyard" && (b.status || "ACTIVE") === "ACTIVE");
+        const inBuildShips = allMyUnassigned.filter(s => s.status === "IN_BUILD" && s.systemId === sys.id);
+        const inBuildBldgs = sysBldgs.filter(b => b.status === "IN_BUILD");
+        const queueCount = inBuildShips.length + inBuildBldgs.length;
+
+        const $item = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
           .toggleClass("is-selected", state.selectedSystemId === sys.id)
-          .on("click", () => focusSystemOnMap(sys));
+          .attr("title", isExpanded ? "Click to collapse" : "Click to expand")
+          .on("click", () => {
+            if (state.expandedOutlinerSystems.has(sys.id)) {
+              state.expandedOutlinerSystems.delete(sys.id);
+            } else {
+              state.expandedOutlinerSystems.add(sys.id);
+            }
+            renderOutliner();
+          });
+
+        const $locBtn = $('<button type="button" class="cp-mini-btn" style="padding:3px 5px;display:inline-flex;align-items:center;justify-content:center;" title="Open in System View"></button>')
+          .html(locationPinSvg)
+          .on("click", function (ev) {
+            ev.stopPropagation();
+            focusSystemOnMap(sys, true);
+          });
 
         const $top = $('<div class="cp-outliner-item-top"></div>');
         $top.append($('<span class="cp-outliner-name"></span>').text(sys.name));
-        const $badges = $('<div style="display:flex;gap:4px;"></div>');
+        const $badges = $('<div style="display:flex;align-items:center;gap:4px;flex:0 0 auto;"></div>');
         if (shipyardSysIds.has(sys.id)) {
-          $badges.append('<span class="cp-yard-badge" title="Starship Yard (FV Civilian Small Base)">YARD</span>');
+          $badges.append('<span class="cp-yard-badge" title="Starship Yard">YARD</span>');
+        }
+        if (queueCount > 0) {
+          $badges.append($('<span class="cp-count" title="Active Build Queue"></span>').text(`+${queueCount}`));
         }
         if (sys.isHomeworld) {
           $badges.append('<span class="cp-home-badge">HOME</span>');
         }
+        $badges.append($locBtn);
         $top.append($badges);
 
         const $meta = $('<div class="cp-outliner-meta"></div>').text(
           `(${sys.x}, ${sys.y}) · ${sys.habitablePlanets}/${sys.planets} Hab · ${sys.resources} Res`
         );
         $item.append($top, $meta);
+
+        if (isExpanded) {
+          const $det = $('<div class="cp-outliner-sys-details"></div>').on("click", ev => ev.stopPropagation());
+          if (sysBldgs.length > 0) {
+            sysBldgs.forEach(b => {
+              const bIcon = normalizeBuildingIconType(b.buildingType);
+              const statusTxt = b.status === "IN_BUILD"
+                ? `Building (${b.turnsRemaining || 1}t)`
+                : `${b.hullPercent || 100}%`;
+              $det.append(
+                $('<div class="cp-ship-mini-row"></div>').append(
+                  $('<span style="display:inline-flex;align-items:center;gap:4px;min-width:0;"></span>')
+                    .html(`${getIconSvg(bIcon, myColor, 12)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(b.name)}</span>`),
+                  $('<span class="cp-outliner-meta" style="margin:0;flex:0 0 auto;"></span>').text(statusTxt)
+                )
+              );
+            });
+          } else {
+            $det.append('<div class="cp-outliner-meta">No facilities built yet.</div>');
+          }
+
+          if (inBuildShips.length > 0) {
+            inBuildShips.forEach(sh => {
+              $det.append(
+                $('<div class="cp-ship-mini-row"></div>').append(
+                  $('<span></span>').text(`⚒ ${sh.shipClass}`),
+                  $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${sh.turnsRemaining || 1}t left`)
+                )
+              );
+            });
+          }
+
+          const $actions = $('<div class="cp-outliner-sys-actions"></div>');
+          $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Manage</button>')
+            .on("click", () => openSystemManageModal(sys.id, "overview"))
+            .appendTo($actions);
+          if (activeYards.length > 0) {
+            $('<button type="button" class="cp-mini-btn">Build Ships</button>')
+              .on("click", () => openSystemManageModal(sys.id, "shipyard"))
+              .appendTo($actions);
+          }
+          $('<button type="button" class="cp-mini-btn">Facilities</button>')
+            .on("click", () => openSystemManageModal(sys.id, "facilities"))
+            .appendTo($actions);
+          $('<button type="button" class="cp-mini-btn">System View</button>')
+            .on("click", () => selectSystem(sys.id, true))
+            .appendTo($actions);
+
+          $det.append($actions);
+          $item.append($det);
+        }
+
         $list.append($item);
       });
     }
@@ -2783,6 +3290,7 @@
     if (myFleets.length === 0 && myReserve.length === 0) {
       $fleets.append('<div class="cp-empty">No ships yet.</div>');
     } else {
+      const fleetLocPinSvg = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="display:block;"><path d="M8 1.5C5.2 1.5 3 3.7 3 6.5c0 3.6 5 8 5 8s5-4.4 5-8c0-2.8-2.2-5-5-5zm0 6.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="currentColor"/></svg>';
       myFleets.forEach(fl => {
         const ships = fl.ships || [];
         totalShips += ships.length;
@@ -2794,7 +3302,20 @@
         const isExpanded = state.expandedOutlinerFleets.has(fl.id);
 
         const $card = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
+          .attr("title", isExpanded ? "Click to collapse" : "Click to expand")
           .on("click", () => {
+            if (state.expandedOutlinerFleets.has(fl.id)) {
+              state.expandedOutlinerFleets.delete(fl.id);
+            } else {
+              state.expandedOutlinerFleets.add(fl.id);
+            }
+            renderOutliner();
+          });
+
+        const $locBtn = $('<button type="button" class="cp-mini-btn" style="padding:3px 5px;display:inline-flex;align-items:center;justify-content:center;" title="Open Fleet Location in System View"></button>')
+          .html(fleetLocPinSvg)
+          .on("click", function (ev) {
+            ev.stopPropagation();
             if (loc) selectSystem(loc.id, true);
             openObjectDetails({
               key: `fleet:${fl.id}`,
@@ -2812,18 +3333,6 @@
             });
           });
 
-        const $toggleBtn = $('<button type="button" class="cp-mini-btn" style="padding:1px 6px;font-size:10px;" title="Expand/Collapse Ships"></button>')
-          .text(isExpanded ? "▾" : "▸")
-          .on("click", function (ev) {
-            ev.stopPropagation();
-            if (state.expandedOutlinerFleets.has(fl.id)) {
-              state.expandedOutlinerFleets.delete(fl.id);
-            } else {
-              state.expandedOutlinerFleets.add(fl.id);
-            }
-            renderOutliner();
-          });
-
         $card.append(
           $('<div class="cp-outliner-item-top"></div>').append(
             $('<span class="cp-outliner-name" style="display:inline-flex;align-items:center;gap:5px;min-width:0;"></span>')
@@ -2831,7 +3340,7 @@
             $('<div style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;"></div>').append(
               $(makeStanceBadgeHtml(fl.stance)),
               $('<span class="cp-count"></span>').text(`${ships.length}`),
-              $toggleBtn
+              $locBtn
             )
           )
         );
@@ -2896,6 +3405,7 @@
     if (!faction) return;
     if (state.factionShipsLoadedFor === faction && state.factionShips.length > 0) {
       renderShipCatalog();
+      if (!$("#cpSystemManageModal").is("[hidden]")) renderSystemManageModal();
       return;
     }
     $("#cpCatalogFaction").text(faction);
@@ -2914,6 +3424,7 @@
         const $catSel = $("#cpShipCategory").empty().append('<option value="">All Categories</option>');
         cats.forEach(c => $catSel.append($("<option></option>").val(c).text(c)));
         renderShipCatalog();
+        if (!$("#cpSystemManageModal").is("[hidden]")) renderSystemManageModal();
       })
       .fail(() => {
         $("#cpShipCatalog").html('<div class="cp-empty">Failed to load ship list for ' + faction + '.</div>');
@@ -3513,6 +4024,369 @@
     );
   }
 
+  // ── System Management Modal (Shipyard & Facilities) ────────────────────────
+  const DEFAULT_FACILITY_CATALOG = [
+    { type: "shipyard", label: "Starship Yard", cost: 500, turns: 2, category: "orbital", description: "Constructs and repairs starships in this system." },
+    { type: "sensor_station", label: "Long Range Sensor Station", cost: 400, turns: 1, category: "orbital", description: "Extends system sensor coverage from 1 unit to 3 units." },
+    { type: "star_base", label: "Star Base", cost: 750, turns: 2, category: "orbital", description: "Fortified orbital defense station guarding the system." },
+    { type: "mining_facility", label: "Mining Facility", cost: 300, turns: 1, category: "planetary", description: "Extracts planetary and belt resources for your empire." },
+    { type: "mine_field", label: "Mine Field", cost: 200, turns: 1, category: "orbital", description: "Defensive orbital minefield protecting system approaches." }
+  ];
+
+  function getFacilityCatalog() {
+    if (state.campaign && Array.isArray(state.campaign.facilityCatalog) && state.campaign.facilityCatalog.length > 0) {
+      return state.campaign.facilityCatalog;
+    }
+    return DEFAULT_FACILITY_CATALOG;
+  }
+
+  function canBuildInSystem() {
+    return !!(state.campaign && state.campaign.phase === "campaign_orders");
+  }
+
+  function showSmStatus(msg) {
+    const $s = $("#cpSmStatus");
+    if (!msg) {
+      $s.attr("hidden", true).text("");
+    } else {
+      $s.removeAttr("hidden").text(msg);
+    }
+  }
+
+  function openSystemManageModal(systemId, tab, planetName) {
+    if (!state.campaign || !systemId) return;
+    state.sysMgmtSystemId = systemId;
+    state.sysMgmtTab = tab || "overview";
+    state.sysMgmtPlanetName = planetName || "";
+    showSmStatus("");
+    $("#cpSystemManageModal").removeAttr("hidden");
+    const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+    if (myFaction && state.sysMgmtTab === "shipyard") {
+      loadFactionShipCatalog(myFaction);
+    }
+    renderSystemManageModal();
+  }
+
+  function closeSystemManageModal() {
+    $("#cpSystemManageModal").attr("hidden", true);
+    showSmStatus("");
+  }
+
+  function queueShipBuild(systemId, ship) {
+    if (!canBuildInSystem()) {
+      showSmStatus("Ships can only be queued for construction during the Orders phase.");
+      return;
+    }
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "queue_ship_build",
+        campaignId: state.campaignId,
+        systemId,
+        phpclass: ship.phpclass,
+        shipClass: ship.shipClass,
+        name: ship.shipClass,
+        pointCost: ship.pointCost
+      })
+    })
+      .done(res => {
+        showSmStatus(`Queued ${ship.shipClass} (${res.turnsRemaining || 1} turn(s)). Treasury: ${res.treasury} pts.`);
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not queue ship build.";
+        showSmStatus(msg);
+      });
+  }
+
+  function cancelShipBuild(shipId, label) {
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "cancel_ship_build",
+        campaignId: state.campaignId,
+        shipId
+      })
+    })
+      .done(res => {
+        showSmStatus(`Cancelled ${label} (+${res.refunded || 0} pts refunded).`);
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not cancel build order.";
+        showSmStatus(msg);
+      });
+  }
+
+  function queueFacilityBuild(systemId, buildingType, customName, planetLabel) {
+    if (!canBuildInSystem()) {
+      showSmStatus("Facilities can only be queued for construction during the Orders phase.");
+      return;
+    }
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "queue_facility_build",
+        campaignId: state.campaignId,
+        systemId,
+        buildingType,
+        name: customName || "",
+        planet: planetLabel || null
+      })
+    })
+      .done(res => {
+        showSmStatus(`Queued facility construction (${res.turnsRemaining || 1} turn(s)). Treasury: ${res.treasury} pts.`);
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not queue facility build.";
+        showSmStatus(msg);
+      });
+  }
+
+  function cancelFacilityBuild(buildingId, label) {
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "cancel_facility_build",
+        campaignId: state.campaignId,
+        buildingId
+      })
+    })
+      .done(res => {
+        showSmStatus(`Cancelled ${label} (+${res.refunded || 0} pts refunded).`);
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not cancel facility build.";
+        showSmStatus(msg);
+      });
+  }
+
+  function renderSystemManageModal() {
+    if (!state.campaign || !state.sysMgmtSystemId) return;
+    const systems = (state.campaign.mapConfig && state.campaign.mapConfig.systems) || [];
+    const sys = systems.find(s => s.id === state.sysMgmtSystemId);
+    if (!sys) return;
+
+    const mine = isMySystem(sys);
+    const ordersOpen = canBuildInSystem();
+    const treasury = state.campaign.mySlot ? (state.campaign.mySlot.treasury || 0) : 0;
+    const myColor = getPlayerColor(state.userId);
+    const sysBldgs = (state.campaign.buildings || []).filter(b => b.systemId === sys.id && b.playerId === state.userId);
+    const activeBldgs = sysBldgs.filter(b => (b.status || "ACTIVE") !== "IN_BUILD");
+    const inBuildBldgs = sysBldgs.filter(b => b.status === "IN_BUILD");
+    const activeYards = activeBldgs.filter(b => b.buildingType === "shipyard");
+    const inBuildShips = (state.campaign.unassignedShips || []).filter(
+      s => s.playerId === state.userId && s.status === "IN_BUILD" && s.systemId === sys.id
+    );
+
+    $("#cpSmTitle").text(sys.name);
+    $("#cpSmTreasuryBadge").text(`${treasury} pts`);
+    $("#cpSmTabs .cp-sm-tab").each(function () {
+      $(this).toggleClass("is-active", $(this).attr("data-sm-tab") === state.sysMgmtTab);
+    });
+
+    const $body = $("#cpSmBody").empty();
+
+    if (!mine) {
+      $body.append('<div class="cp-empty">You can only manage star systems that belong to your empire.</div>');
+      return;
+    }
+
+    if (!ordersOpen) {
+      $body.append('<div class="cp-sm-banner">Construction orders can only be queued or cancelled during the <strong>2. Orders</strong> phase. You can still inspect system facilities and queues below.</div>');
+    }
+
+    if (state.sysMgmtTab === "overview") {
+      $body.append(`
+        <div class="cp-detail-kv-grid" style="margin-bottom:10px;">
+          <div class="cp-detail-kv"><span>Coordinates</span><strong>(${sys.x}, ${sys.y})</strong></div>
+          <div class="cp-detail-kv"><span>Planets</span><strong>${sys.planets || 0} (${sys.habitablePlanets || 0} Hab)</strong></div>
+          <div class="cp-detail-kv"><span>Resources</span><strong>${sys.resources || 0}</strong></div>
+          <div class="cp-detail-kv"><span>Shipyards</span><strong>${activeYards.length} Active</strong></div>
+        </div>
+      `);
+
+      $body.append(`<div class="cp-detail-section-title">Active Build Queue (${inBuildShips.length + inBuildBldgs.length})</div>`);
+      const $qList = $('<div class="cp-sm-queue-list"></div>');
+      if (inBuildShips.length === 0 && inBuildBldgs.length === 0) {
+        $qList.append('<div class="cp-empty">No ships or facilities currently under construction in this system.</div>');
+      } else {
+        inBuildShips.forEach(sh => {
+          const $row = $('<div class="cp-sm-queue-row"></div>');
+          $row.append(
+            $('<div></div>').html(`<strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)} · ${sh.pointCost} pts · ${sh.turnsRemaining || 1} turn(s) left)</small>`)
+          );
+          if (ordersOpen) {
+            $('<button type="button" class="cp-mini-btn">Cancel &amp; Refund</button>')
+              .on("click", () => cancelShipBuild(sh.id, sh.name))
+              .appendTo($row);
+          }
+          $qList.append($row);
+        });
+        inBuildBldgs.forEach(b => {
+          const bIcon = normalizeBuildingIconType(b.buildingType);
+          const planetNote = b.state && b.state.planet ? ` · ${b.state.planet}` : "";
+          const $row = $('<div class="cp-sm-queue-row"></div>');
+          $row.append(
+            $('<div style="display:inline-flex;align-items:center;gap:6px;"></div>')
+              .html(`${getIconSvg(bIcon, myColor, 15)}<span><strong>${escapeHtml(b.name)}</strong> <small style="color:var(--fv-text-dim);">(${b.turnsRemaining || 1} turn(s) left${escapeHtml(planetNote)})</small></span>`)
+          );
+          if (ordersOpen) {
+            $('<button type="button" class="cp-mini-btn">Cancel &amp; Refund</button>')
+              .on("click", () => cancelFacilityBuild(b.id, b.name))
+              .appendTo($row);
+          }
+          $qList.append($row);
+        });
+      }
+      $body.append($qList);
+
+      $body.append(`<div class="cp-detail-section-title" style="margin-top:12px;">Operational Facilities (${activeBldgs.length})</div>`);
+      const $fList = $('<div class="cp-sm-queue-list"></div>');
+      if (activeBldgs.length === 0) {
+        $fList.append('<div class="cp-empty">No operational facilities in this system yet.</div>');
+      } else {
+        activeBldgs.forEach(b => {
+          const bIcon = normalizeBuildingIconType(b.buildingType);
+          const planetNote = b.state && b.state.planet ? ` · ${b.state.planet}` : "";
+          const $row = $('<div class="cp-sm-queue-row"></div>');
+          $row.append(
+            $('<div style="display:inline-flex;align-items:center;gap:6px;"></div>')
+              .html(`${getIconSvg(bIcon, myColor, 15)}<span><strong>${escapeHtml(b.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(ICON_META[bIcon] ? ICON_META[bIcon].label : b.buildingType)}${escapeHtml(planetNote)})</small></span>`),
+            $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${b.hullPercent || 100}% Hull`)
+          );
+          $fList.append($row);
+        });
+      }
+      $body.append($fList);
+      return;
+    }
+
+    if (state.sysMgmtTab === "shipyard") {
+      if (activeYards.length === 0) {
+        const $noYard = $('<div class="cp-empty"></div>').text("This system does not have an operational Starship Yard yet.");
+        const $goFac = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="margin-top:8px;">Go to Facilities to Build a Starship Yard</button>')
+          .on("click", () => {
+            state.sysMgmtTab = "facilities";
+            renderSystemManageModal();
+          });
+        $body.append($noYard, $goFac);
+        return;
+      }
+
+      const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
+      if (myFaction && state.factionShipsLoadedFor !== myFaction) {
+        loadFactionShipCatalog(myFaction);
+        $body.append(`<div class="cp-empty">Loading ${escapeHtml(myFaction)} ship catalog&hellip;</div>`);
+        return;
+      }
+
+      const cats = Array.from(new Set(state.factionShips.map(s => s.category))).sort();
+      const $filterRow = $('<div class="cp-sm-filter-row"></div>');
+      const $search = $('<input type="text" class="cp-sm-search" placeholder="Search ships by class or category...">')
+        .val(state.sysMgmtShipSearch)
+        .on("input", function () {
+          state.sysMgmtShipSearch = $(this).val() || "";
+          renderSystemManageModal();
+        });
+      const $catSel = $('<select class="cp-stance-select" style="padding:5px 8px;font-size:11.5px;"></select>')
+        .append('<option value="">All Categories</option>')
+        .on("change", function () {
+          state.sysMgmtShipCat = $(this).val() || "";
+          renderSystemManageModal();
+        });
+      cats.forEach(c => {
+        $("<option></option>").val(c).text(c).prop("selected", state.sysMgmtShipCat === c).appendTo($catSel);
+      });
+      $filterRow.append($search, $catSel);
+      $body.append($filterRow);
+
+      const q = state.sysMgmtShipSearch.trim().toLowerCase();
+      const filtered = state.factionShips.filter(s => {
+        if (state.sysMgmtShipCat && s.category !== state.sysMgmtShipCat) return false;
+        if (q && !s.shipClass.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $body.append('<div class="cp-empty">No matching ships in your faction catalog.</div>');
+        return;
+      }
+
+      const $sList = $('<div class="cp-sm-queue-list"></div>');
+      filtered.slice(0, 60).forEach(sh => {
+        const turns = sh.pointCost >= 1500 ? 3 : (sh.pointCost >= 800 ? 2 : 1);
+        const canAfford = treasury >= sh.pointCost;
+        const $row = $('<div class="cp-sm-queue-row"></div>');
+        $row.append(
+          $('<div></div>').html(`<strong>${escapeHtml(sh.shipClass)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.category)} · ${sh.pointCost} pts · ${turns}t)</small>`)
+        );
+        $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Queue Build</button>')
+          .prop("disabled", !ordersOpen || !canAfford)
+          .attr("title", !ordersOpen ? "Available during Orders phase only" : (!canAfford ? "Insufficient treasury" : `Queue ${sh.shipClass} for ${sh.pointCost} pts`))
+          .on("click", () => queueShipBuild(sys.id, sh))
+          .appendTo($row);
+        $sList.append($row);
+      });
+      $body.append($sList);
+      return;
+    }
+
+    // Facilities & Planets tab
+    const planets = buildSystemBodies(sys).filter(b => b.kind === "planet");
+    const $optsRow = $('<div class="cp-sm-filter-row"></div>');
+    const $planetSel = $('<select id="cpSmPlanetSelect" class="cp-stance-select" style="padding:5px 8px;font-size:11.5px;"></select>')
+      .append('<option value="">System-wide / Orbital</option>');
+    planets.forEach(p => {
+      const pName = p.name || `${sys.name} ${p.roman || ""}`.trim();
+      $("<option></option>")
+        .val(pName)
+        .text(`${pName} (${p.type || "World"}${p.habitable ? " · Hab" : ""})`)
+        .prop("selected", state.sysMgmtPlanetName === pName)
+        .appendTo($planetSel);
+    });
+    const $nameInput = $('<input id="cpSmFacilityName" type="text" class="cp-sm-search" placeholder="Optional custom facility name...">');
+    $optsRow.append($planetSel, $nameInput);
+    $body.append($optsRow);
+
+    const $grid = $('<div class="cp-sm-grid"></div>');
+    getFacilityCatalog().forEach(fac => {
+      const bIcon = normalizeBuildingIconType(fac.type);
+      const canAfford = treasury >= fac.cost;
+      const $card = $('<div class="cp-sm-card"></div>');
+      $card.append(
+        $('<div class="cp-sm-card-head"></div>').append(
+          $('<span class="cp-sm-card-title"></span>').html(`${getIconSvg(bIcon, myColor, 16)}<span>${escapeHtml(fac.label)}</span>`),
+          $('<span class="cp-pill cp-pill--gold" style="font-size:10px;padding:1px 6px;"></span>').text(`${fac.cost} pts`)
+        ),
+        $('<div class="cp-sm-card-desc"></div>').text(fac.description || ""),
+        $('<div class="cp-sm-card-foot"></div>').append(
+          $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`Build time: ${fac.turns} turn(s)`),
+          $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Queue Build</button>')
+            .prop("disabled", !ordersOpen || !canAfford)
+            .attr("title", !ordersOpen ? "Available during Orders phase only" : (!canAfford ? "Insufficient treasury" : `Queue ${fac.label} for ${fac.cost} pts`))
+            .on("click", () => {
+              const pLabel = $planetSel.val() || "";
+              const customName = ($nameInput.val() || "").trim();
+              queueFacilityBuild(sys.id, fac.type, customName, pLabel);
+            })
+        )
+      );
+      $grid.append($card);
+    });
+    $body.append($grid);
+  }
+
   function loadCampaign(openInitialOnLoad) {
     $.getJSON("campaignApi.php", { action: "details", id: state.campaignId })
       .done(camp => {
@@ -3564,6 +4438,9 @@
         renderPhaseActionButton();
         if (!$("#cpFleetManagerModal").is("[hidden]")) {
           renderFleetManager();
+        }
+        if (!$("#cpSystemManageModal").is("[hidden]")) {
+          renderSystemManageModal();
         }
         if (state.selectedSystemId) {
           renderSystemHexMap();
@@ -3676,14 +4553,17 @@
     }, 5000);
 
     $("#btnToggleDeployPanel").on("click", function () {
+      const $panel = $("#cpDeployPanel");
       const $b = $("#cpDeployBody");
       const isHidden = $b.is("[hidden]");
       if (isHidden) {
         $b.removeAttr("hidden");
-        $(this).html("&minus;");
+        $panel.removeClass("is-minimized");
+        $(this).html("&minus;").attr("title", "Minimize");
       } else {
         $b.attr("hidden", true);
-        $(this).text("+");
+        $panel.addClass("is-minimized");
+        $(this).text("+").attr("title", "Expand");
       }
     });
 
@@ -3721,6 +4601,24 @@
     });
 
     $("#btnCloseSystemHex").on("click", closeSystemHexWindow);
+    $("#btnHexManageSystem").on("click", () => {
+      if (state.selectedSystemId) openSystemManageModal(state.selectedSystemId, "overview");
+    });
+    $("#btnCloseSystemManage, #cpSmBackdrop").on("click", closeSystemManageModal);
+    $("#btnSmOpenHexView").on("click", () => {
+      const sid = state.sysMgmtSystemId;
+      closeSystemManageModal();
+      if (sid) selectSystem(sid, true);
+    });
+    $("#cpSmTabs").on("click", ".cp-sm-tab", function () {
+      const nextTab = $(this).attr("data-sm-tab");
+      if (!nextTab) return;
+      state.sysMgmtTab = nextTab;
+      if (nextTab === "shipyard" && state.campaign && state.campaign.mySlot) {
+        loadFactionShipCatalog(state.campaign.mySlot.faction);
+      }
+      renderSystemManageModal();
+    });
     $("#btnCloseSysPlanet").on("click", closeSysPlanetView);
     $("#btnCloseDetails").on("click", closeDetailsPanel);
     $("#btnOpenFleetManager").on("click", openFleetManager);
@@ -4117,6 +5015,12 @@
       renderMap();
     });
 
+    $("#btnToggleSensors").on("click", function () {
+      state.showSensorRings = !state.showSensorRings;
+      $(this).toggleClass("cp-mini-btn--accent", state.showSensorRings);
+      renderMap();
+    });
+
     const canvas = document.getElementById("cpMapCanvas");
     if (canvas) {
       canvas.addEventListener("wheel", function (e) {
@@ -4144,16 +5048,32 @@
             nextKey = h.entity.key;
           }
         }
-        if (nextKey !== state.hoveredMapIconKey) {
+        let nextSysId = null;
+        if (!nextKey) {
+          const geom = getGeometry(canvas, state.campaign.mapConfig);
+          let bestSysDist = 18;
+          for (const s of state.campaign.mapConfig.systems || []) {
+            const sx = geom.originX + s.x * geom.scaleX;
+            const sy = geom.originY + s.y * geom.scaleY;
+            const d = Math.hypot(px - sx, py - sy);
+            if (d <= bestSysDist) {
+              bestSysDist = d;
+              nextSysId = s.id;
+            }
+          }
+        }
+        if (nextKey !== state.hoveredMapIconKey || nextSysId !== state.hoveredSystemId) {
           state.hoveredMapIconKey = nextKey;
-          canvas.style.cursor = nextKey ? "pointer" : "";
+          state.hoveredSystemId = nextSysId;
+          canvas.style.cursor = (nextKey || nextSysId) ? "pointer" : "";
           renderMap();
         }
       });
 
       canvas.addEventListener("mouseleave", function () {
-        if (state.hoveredMapIconKey) {
+        if (state.hoveredMapIconKey || state.hoveredSystemId) {
           state.hoveredMapIconKey = null;
+          state.hoveredSystemId = null;
           canvas.style.cursor = "";
           renderMap();
         }
@@ -4219,7 +5139,8 @@
               }
             }
             if (hit) {
-              selectSystem(hit.id, true);
+              selectSystem(hit.id, false);
+              openSystemContextMenu(hit, e.clientX, e.clientY);
             } else {
               selectSystem(null, false);
             }

@@ -179,6 +179,7 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       </div>
       <div class="cp-hex-window-actions">
         <span class="cp-hex-hint" style="margin:0;">Click any numbered hex or icon to inspect details on the left</span>
+        <button id="btnHexManageSystem" type="button" class="cp-mini-btn cp-mini-btn--accent" title="Manage shipyard, facilities, and planetary builds in this system" hidden>Manage System</button>
         <button id="btnCloseSystemHex" type="button" class="cp-mini-btn" title="Close System Hex Map">&times;</button>
       </div>
     </div>
@@ -212,6 +213,8 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
     <button type="button" class="cp-mini-btn" data-cp-zoom="-0.25" title="Zoom Out">&minus;</button>
     <button type="button" class="cp-mini-btn" id="cpZoomReset" title="Reset View">100%</button>
     <button type="button" class="cp-mini-btn" data-cp-zoom="0.25" title="Zoom In">+</button>
+    <button type="button" class="cp-mini-btn" id="btnToggleSensors" title="Toggle All Sensor Range Rings">Sensors</button>
+    <button type="button" class="cp-mini-btn" id="btnToggleSensors" title="Toggle All Sensor Range Rings">Sensors</button>
   </div>
 
   <!-- Bottom-Center Selected System Quick Info -->
@@ -221,6 +224,31 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       <span id="cpInfoOwner" class="cp-info-tag">Neutral</span>
     </div>
     <div id="cpInfoStats" class="cp-info-stats"></div>
+  </div>
+
+  <!-- System Management Modal (Shipyard ship construction, planetary/orbital facilities, build queue) -->
+  <div id="cpSystemManageModal" class="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cpSmTitle" hidden>
+    <div class="cp-modal-backdrop" id="cpSmBackdrop"></div>
+    <div class="cp-modal-panel cp-sm-panel">
+      <div class="cp-initial-head">
+        <div>
+          <span class="cp-kicker">System Management</span>
+          <h2 id="cpSmTitle" class="cp-initial-title">System</h2>
+        </div>
+        <div class="cp-initial-head-right">
+          <span id="cpSmTreasuryBadge" class="cp-pill cp-pill--gold">0 pts</span>
+          <button id="btnSmOpenHexView" type="button" class="cp-mini-btn" title="Open System View">System View</button>
+          <button id="btnCloseSystemManage" type="button" class="cp-mini-btn" title="Close System Management">&times;</button>
+        </div>
+      </div>
+      <div id="cpSmTabs" class="cp-sm-tabs" role="tablist">
+        <button type="button" class="cp-sm-tab is-active" data-sm-tab="overview" role="tab">Overview &amp; Queue</button>
+        <button type="button" class="cp-sm-tab" data-sm-tab="shipyard" role="tab">Shipyard (Build Ships)</button>
+        <button type="button" class="cp-sm-tab" data-sm-tab="facilities" role="tab">Facilities &amp; Planets</button>
+      </div>
+      <div id="cpSmStatus" class="cp-status-msg" hidden></div>
+      <div id="cpSmBody" class="cp-fm-body"></div>
+    </div>
   </div>
 
   <!-- Fleet Manager Modal (group/merge fleets in same hex, inspect fleet & ship status) -->
