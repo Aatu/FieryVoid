@@ -60,40 +60,20 @@ const ewLabelColor = (label: string, ship?: Ship) => {
     return EW_LABEL_COLORS[label] || theme.colors.textAccent;
 };
 
-/*EW panel (SHIPWINDOW_REDESIGN_PLAN.md Stages 1c/1e, vertical top-right layout after
-  the 2026-07-16 feedback round): occupies the `ew` grid area - the top-right corner
-  cell of the ship window's SCS grid - as a vertical list. Same numbers, same maths
-  (getAmount and the ConstrainedEW special cases are unchanged).
+/*Electronic warfare. On a ship it is the window's EW tab: the ship's own numbers in a row of cells, its targets in two
+  columns under them. $flight is the Mapmaker flight's copy, a plain list beside its fighters (ShipWindow's FlightEwBody).
 
-  Stage 1e - the redesign's one deliberate functionality addition: OEW/DIST/SOEW/SDEW
-  target names are interactive. Click scrolls the map to the target (guarded by
-  shipManager.shouldBeHidden so stealthed/undeployed targets never leak position);
-  hover emphasises that entry's EW line sprite on the map via the EwTargetHighlight
-  custom event (EWIconContainer.highlightForTarget - a hidden target has no sprite, so
-  it safely no-ops).
+  A target's name scrolls the map to it when clicked (guarded by shipManager.shouldBeHidden, so stealthed or undeployed
+  targets never leak their position), and hovering it emphasises that EW line on the map (EwTargetHighlight). The BDEW and
+  Detect Mines rows raise the ship's area on the map while hovered (EwRangeHover, setRangeOverlay).*/
 
-  The BDEW and Detect Mines (MDEW) rows are hover-interactive in the same spirit
-  (2026-07-30): they raise the ship's blanket / mine-detection area on the map for as long
-  as the pointer rests on the row (EwRangeHover -> PhaseStrategy -> ShipIcon.showBDEW /
-  showMDEW). See setRangeOverlay.*/
-
-const EwPanel = styled.div<{ $flight?: boolean }>`
-    /*WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12): $flight is the Mapmaker's
-      copy of this panel in the FLIGHT window, which has no SCS grid to sit in - it is a flex
-      row beside the FighterList (see ShipWindow's FlightEwBody). grid-area/justify-self are
-      inert in a flex parent, but naming them only for the grid keeps the two placements from
-      being confused later.*/
-    ${props => props.$flight ? '' : css`
-        grid-area: ew;
-        justify-self: center; /*centred in its column, matching the Hit Chart / Notes stack*/
-    `}
+const FlightPanel = styled.div`
     align-self: start;
-    position: relative; /*above the watermark + ship-click underlay*/
-    z-index: 1;
-    width: 150px; /*matches the Hit Chart / Notes / Enhancements chrome in game (user 2026-07-19)*/
+    width: 150px;
+    margin-top: 4px;
     box-sizing: border-box;
-    background-color: ${theme.colors.panelBgGlass};
-    border: 1px solid ${theme.colors.line};
+    background-color: rgba(20, 32, 48, 0.55);
+    border: 1px solid ${theme.colors.scsLine};
     padding: 1px 4px 1px;
 `;
 
@@ -231,6 +211,45 @@ const RowTarget = styled.span<{ $interactive?: boolean }>`
     `}
 `;
 
+const OwnCells = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    ${Row} {
+        flex: 1 1 auto;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        height: 18px;
+        box-sizing: border-box;
+        padding: 0 6px;
+        background-color: ${theme.colors.scsTab};
+        border: 1px solid ${theme.colors.scsLine};
+        white-space: nowrap;
+    }
+`;
+
+const Targets = styled.div`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    max-height: 190px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #3c5574 #0d1620;
+
+    ${Row} {
+        min-height: 16px;
+        padding: 1px 4px;
+        border-bottom: 1px solid ${theme.colors.scsBar};
+    }
+    ${RowTarget} {
+        text-align: left;
+        font-size: 10px;
+    }
+`;
+
 interface ShipWindowEwProps {
     ship: Ship;
     flight?: boolean;
@@ -321,11 +340,11 @@ class ShipWindowEw extends React.Component<ShipWindowEwProps> {
            a flight can only ever hold OEW entries in it.*/
         if (flight) {
             return (
-                <EwPanel $flight>
+                <FlightPanel>
                     <EwTitle>Electronic Warfare</EwTitle>
                     {getFlightRows(ship)}
                     {getTargetRows(ship, this)}
-                </EwPanel>
+                </FlightPanel>
             );
         }
 
@@ -335,11 +354,10 @@ class ShipWindowEw extends React.Component<ShipWindowEwProps> {
           only this one - so the EW list simply renders as normal. It reads all zeroes for a
           unit still off the board, which is the honest answer.*/
         return (
-            <EwPanel>
-                <EwTitle>Electronic Warfare</EwTitle>
-                {getShipRows(ship, this)}
-                {getTargetRows(ship, this)}
-            </EwPanel>
+            <>
+                <OwnCells>{getShipRows(ship, this)}</OwnCells>
+                <Targets>{getTargetRows(ship, this)}</Targets>
+            </>
         );
     }
 

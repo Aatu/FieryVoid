@@ -245,7 +245,8 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
         justify: random.pick([undefined, 'center', 'end']),
         wide: random.chance(0.2),
         isTerrain: random.chance(0.1),
-        minHeight: random.pick([undefined, undefined, 0, 40, 75]),
+        // (one draw kept: the seeds' later draws depend on it)
+        ...(random.pick([0, 1, 2, 3, 4]), {}),
         nameOverride: random.pick([undefined, undefined, undefined, '', 'Port', 'Starboard', 'Keel']),
         hidden: random.chance(0.1)
     };
@@ -520,8 +521,8 @@ describe('ShipSection: section panel, icon order and what its header sends', () 
         const looks: Record<string, string> = {
             star: '✦', stbd: '"Stbd"', starboard: '"Starboard"', primary: '"Primary"', portFwd: '"Port Fwd"', keel: '"Keel"',
             insignia: '"aria-label":"Post ', killed: '#ff4d4f', hidden: 'visibility:hidden', area: 'grid-area:', valign: 'align-self:', justify: 'justify-self:',
-            terrain: 'width:125px', wide: 'width:156px', side: 'width:128px', minHeight: 'min-height:', solid: '1px solid', dotted: '1px dotted',
-            pointer: 'cursor:pointer', outline: 'outline:2px solid', destroyed: 'blur(1px)', armour: '" A","6"', mirror: 'scaleX(-1)'
+            terrain: 'width:125px', wide: 'width:156px', side: 'width:128px', destroyed: '"DESTROYED"', damaged: '#7d5a10', critical: '#b3261c',
+            pointer: 'cursor:pointer', outline: 'outline:2px solid', greyed: 'grayscale(1)', armour: '" A","6"', mirror: 'scaleX(-1)'
         };
         const counts: Record<string, number> = {};
         for (const [key, text] of Object.entries(looks)) counts[key] = doms.filter((d) => d.includes(text)).length;

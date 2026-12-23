@@ -2,34 +2,21 @@ import * as React from "react";
 import styled from "styled-components";
 import theme from "../styled/theme";
 import buildComplement from "../helpers/buildComplement";
+import { rammingDamage } from "../helpers/ramming";
 import type { Ship } from "../../../model/ship";
+import type { Fighter, ShipSystem } from "../../../model/shipSystem";
 
-/*Lobby datasheet (SHIPWINDOW_REDESIGN_PLAN.md Stage 3b) — the always-visible
-  replacement for the legacy window's overlap-prone `.notes` column. Two pieces:
+/*The ship's written data.
+  - ManoeuvreStats: the ship's numbers, in game.php's Ship Stats tab and on top of the lobby's rail.
+  - EnhancementsPanel: game.php's gold strip under the systems.
+  - ShipNotesPanel (default export): the lobby's always-visible rail beside the systems - stats, hangar capacity, notes,
+    metadata (limited/variant/ISD/custom flags) and enhancements - or a full-width block in the compact windows (mines).
 
-  - ManoeuvreStats: the manoeuvre block (TC/TD, Acc/Pivot/Roll, Profile, Ini),
-    rendered in the window's ctrl column directly beneath the Hit Chart button
-    (user layout decision 2026-07-17: stats left, complement/notes right).
-  - ShipNotesPanel (default export): hangar capacity (fighters + default
-    shuttles), ship notes, metadata (limited/variant/ISD/custom flags) and
-    purchased enhancements. In the grid window it occupies the `ew` grid area —
-    the exact place the Electronic Warfare panel has in game.php (feedback
-    2026-07-17) — so it reads as the same chrome and can never be obscured by
-    ship icon elements. Flight windows render it as a side rail, compact
-    windows (mines) as a full-width block.
+  All read the ship AFTER lobbyEnhancements.apply() has mutated it, so enhancement-driven stat changes show live.
+  Rendering is read-only: blueprints share static data.*/
 
-  Both read the ship object AFTER lobbyEnhancements.apply() has mutated it, so
-  enhancement-driven stat changes (Elite Crew initiative, Improved Thrust, ...)
-  show live. Rendering is read-only — enhancement mutations stay in
-  lobbyEnhancements (blueprints share static data, arch_client_system_shared_reference).*/
-
-/*Transparent stack container - each Block inside is its own dotted-bordered panel
-  (feedback 2026-07-17 round 2: Notes gets its own bordered box with a gap below
-  Hangar Capacity, exactly like Ship Stats sits below the Hit Chart button; the 4px
-  gap matches ControlsArea's).
-  $grid: occupies the `ew` grid cell (150px). $full: full-width (compact mine
-  windows). Default: 200px side rail (flights).*/
-const Rail = styled.div<{ $grid?: boolean; $full?: boolean }>`
+/*$full: full-width (compact mine windows). Default: the 200px side rail.*/
+const Rail = styled.div<{ $full?: boolean }>`
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -38,15 +25,6 @@ const Rail = styled.div<{ $grid?: boolean; $full?: boolean }>`
     line-height: 1.4;
     color: ${theme.colors.textAccent};
     ${props => {
-        if (props.$grid) {
-            return `
-    grid-area: ew;
-    justify-self: center;
-    align-self: start;
-    position: relative; /*above the watermark + ship-click underlay*/
-    z-index: 1;
-    width: 150px;`;
-        }
         if (props.$full) {
             return `
     width: 100%;
@@ -60,10 +38,10 @@ const Rail = styled.div<{ $grid?: boolean; $full?: boolean }>`
 `;
 
 const Block = styled.div<{ $gold?: boolean }>`
-    background-color: ${theme.colors.panelBgGlass};
+    background-color: rgba(20, 32, 48, 0.55);
     /*$gold: the Enhancements block matches its bronze header border (user request
       2026-07-18) so the whole panel reads as the gold-accented one*/
-    border: 1px dotted ${props => props.$gold ? theme.colors.enhLine : theme.colors.line};
+    border: 1px solid ${props => props.$gold ? theme.colors.enhLine : theme.colors.scsLine};
     padding: 0 8px 3px;
     /*$gold: the enhancement lines in the gold body text on every window (user request 2026-10-11).
       The grid's EnhancementsPanel got it from its EnhArea wrapper, but a flight's block sits in
@@ -134,19 +112,16 @@ const StatValue = styled.span<{ $changed?: boolean }>`
     margin-right: 5px;
 `;
 
-/*Manoeuvre block, styled as a sibling of the ctrl buttons and the datasheet panels
-  opposite - same 150px width (feedback 2026-07-17: chrome columns symmetric).
-  $bare (game.php Ship Stats popup, user request 2026-07-26): rows only. The popup already
-  has PopupHolder's frame and drops from a button that says "Ship Stats", so the panel's
-  own border and title bar were both saying it twice. Width is kept so the label/value
-  columns sit exactly where they do in the lobby block.*/
+/*$bare: rows only, in two columns, for the Ship Stats tab, whose panel has the frame and whose button says "Ship Stats".*/
 const StatsPanel = styled.div<{ $bare?: boolean }>`
-    width: 150px;
     box-sizing: border-box;
     ${props => props.$bare ? `
-    padding: 0;` : `
-    background-color: ${theme.colors.panelBgGlass};
-    border: 1px dotted ${theme.colors.line};
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+    ${StatRow} { border-bottom: 1px solid ${theme.colors.scsBar}; padding: 2px 0; }` : `
+    background-color: rgba(20, 32, 48, 0.55);
+    border: 1px solid ${theme.colors.scsLine};
     padding: 2px 4px 3px;`}
 `;
 
@@ -172,38 +147,6 @@ const StatsTitle = styled.div`
     border-bottom: 1px solid ${theme.colors.line};
 `;
 
-/*Small CSS bar-graph glyph left of the "Ship Stats" title so the title lines up with
-  the Hit Chart button's ⊕ directly above it (user request 2026-07-18). Drawn in CSS
-  rather than an emoji to stay monochrome and match the chrome; sized to the 12px
-  CtrlIcon footprint so "Ship Stats" starts at the same x as "Hit Chart".
-  Exported because game.php's Ship Stats control button reuses the exact same glyph
-  (user request 2026-07-26) - one definition, so the button and the block it opens can
-  never drift apart.*/
-export const StatsIcon = styled.span`
-    display: inline-flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 1px;
-    flex: 0 0 auto;
-    width: 12px;
-    height: 9px;
-    i {
-        display: block;
-        width: 2px;
-        background-color: ${theme.colors.text};
-    }
-    i:nth-child(1) { height: 45%; }
-    i:nth-child(2) { height: 70%; }
-    i:nth-child(3) { height: 100%; }
-`;
-
-const AgileRow = styled.div`
-    text-align: center;
-    font-size: 10px;
-    color: ${theme.colors.warning};
-    padding-top: 2px;
-`;
-
 /*Dedicated header for the Enhancements box (user request 2026-07-19): its own styled
   component so it can be tweaked freely without touching the other block titles
   (Notes / Hangar Capacity / Flight Stats). Seeded from the former gold BlockTitle
@@ -227,29 +170,18 @@ const EnhTitle = styled.div`
     padding: 0 6px 0 4px;
 `;
 
-/*Enhancements as a standalone bottom-right grid panel (feedback round 3): keeping it
-  out of the `ew` datasheet stack stops long enhancement lists inflating grid row 1
-  and pushing Forward away from Primary.*/
+/*A strip under the systems; its lines flow, so a long list stays low.*/
 const EnhArea = styled.div`
-    grid-area: enh;
-    justify-self: center;
-    align-self: start; /*top of its cell - starts directly below the Starboard section (feedback round 5)*/
-    /*>>> ENHANCEMENTS-BOX GAP <<< minimum space above the Enhancements box (between it
-      and the Starboard section above), applied on BOTH game.php and the lobby since they
-      share this component. Adjust this one value to taste.*/
-    margin-top: 0px;
-    position: relative; /*above the watermark + ship-click underlay*/
-    z-index: 1;
-    /*150px on BOTH screens (user 2026-08-02): the game.php box was 130px on the strength of
-      "matches the EW panel it sits below", but EwPanel is 150px (ShipWindowEw.js) - as are the
-      lobby's datasheet panels in the same column - so 130 was the odd one out and read as a
-      narrower box stacked under a wider one. One width for the whole right-hand column; change
-      it here and in EwPanel together.*/
-    width: 150px;
-    box-sizing: border-box;
+    margin: 0 6px 6px;
     font-size: 10px;
     line-height: 1.4;
     color: ${theme.colors.enhText};
+`;
+
+const EnhLines = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
 `;
 
 /* liveShipStats' result: each figure with its `*Changed` flag; the turn rows only when the movement engine could work them out. */
@@ -377,9 +309,10 @@ const liveShipStats = (ship: Ship) => {
 export const ManoeuvreStats = ({ ship, live, bare }: { ship: Ship; live?: boolean; bare?: boolean }) => {
     const mobile = !ship.base;
     const now = live ? liveShipStats(ship) : null;
+    const ramming = rammingDamage(ship.systems as ShipSystem[]);
     return (
         <StatsPanel $bare={bare}>
-            {!bare && <StatsTitle><StatsIcon><i /><i /><i /></StatsIcon>Ship Stats</StatsTitle>}
+            {!bare && <StatsTitle>Ship Stats</StatsTitle>}
             {/*turn, accel, pivot and roll through statOf: a lobby Expert Navigator's change at read time*/}
             {mobile && <StatRow><StatLabel>Turn cost</StatLabel><StatValue $changed={Boolean(now && now.turnCostChanged)}>{now && now.turnCost ? now.turnCost : fix2(statOf(ship, 'turncost'))}</StatValue></StatRow>}
             {mobile && <StatRow><StatLabel>Turn delay</StatLabel><StatValue $changed={Boolean(now && now.turnDelayChanged)}>{now && now.turnDelay ? now.turnDelay : fix2(ship.turndelaycost)}</StatValue></StatRow>}
@@ -388,14 +321,11 @@ export const ManoeuvreStats = ({ ship, live, bare }: { ship: Ship; live?: boolea
             {mobile && <StatRow><StatLabel>Roll</StatLabel><StatValue>{statOf(ship, 'rollcost')}</StatValue></StatRow>}
             <StatRow><StatLabel>Profile - Front / Side</StatLabel><StatValue $changed={Boolean(now && now.profileChanged)}>{now ? now.profile : (window.officers ? profileText(window.officers.displayStat(ship, 'forwardDefense'), window.officers.displayStat(ship, 'sideDefense')) : profileText(ship.forwardDefense, ship.sideDefense))}</StatValue></StatRow>
             {mobile && <StatRow><StatLabel>Initiative</StatLabel><StatValue $changed={Boolean(now && now.initiativeChanged)}>{now ? now.initiative : (window.officers ? window.officers.displayIniativeBonus(ship) : ship.iniativebonus)}</StatValue></StatRow>}
-
+            {ramming && <StatRow><StatLabel>Ramming damage</StatLabel><StatValue>{ramming}</StatValue></StatRow>}
         </StatsPanel>
     );
 };
 
-//standalone bottom-right Enhancements panel for the grid window (both the lobby and
-//game.php, 2026-07-19); the rail keeps its inline block for flight/mine variants (no
-//grid there)
 export const EnhancementsPanel = ({ ship }: { ship: Ship }) => {
     const enhLines = splitHtmlLines(ship.enhancementTooltip);
     const officerLine = officerSummaryLine(ship);
@@ -404,8 +334,10 @@ export const EnhancementsPanel = ({ ship }: { ship: Ship }) => {
         <EnhArea>
             <Block $gold>
                 <EnhTitle>Enhancements</EnhTitle>
+                <EnhLines>
                 {enhLines.map((line, i) => <Row key={`enh-${i}`}>{line}</Row>)}
                 {officerLine && <Row key="officers">{officerLine}</Row>}
+                </EnhLines>
             </Block>
         </EnhArea>
     );
@@ -427,21 +359,18 @@ const splitHtmlLines = (text: string | null | undefined) =>
 interface ShipNotesPanelProps {
     ship: Ship;
     full?: boolean;
-    grid?: boolean;
-    hideEnhancements?: boolean;
 }
 
 class ShipNotesPanel extends React.Component<ShipNotesPanelProps> {
 
     override render() {
-        //hideEnhancements: the lobby grid window shows enhancements in the standalone
-        //bottom-right EnhancementsPanel instead (feedback round 3)
-        const { ship, full, grid, hideEnhancements } = this.props;
+        const { ship, full } = this.props;
 
+        const flightRamming = ship.flight ? rammingDamage((Object.values(ship.systems || {})[0] as Fighter | undefined)?.systems) : null;
         const complement = buildComplement(ship);
         const noteLines = splitHtmlLines(ship.notes);
-        const enhLines = hideEnhancements ? [] : splitHtmlLines(ship.enhancementTooltip);
-        const officerLine = hideEnhancements ? null : officerSummaryLine(ship);
+        const enhLines = splitHtmlLines(ship.enhancementTooltip);
+        const officerLine = officerSummaryLine(ship);
 
         const meta: string[] = [];
         if (ship.limited && ship.limited != 0) meta.push("Limited: " + ship.limited + "%");
@@ -460,7 +389,8 @@ class ShipNotesPanel extends React.Component<ShipNotesPanelProps> {
         const hasNotesBlock = noteLines.length > 0 || meta.length > 0 || customFlag;
 
         return (
-            <Rail $full={full} $grid={grid}>
+            <Rail $full={full}>
+                {!full && !ship.flight && <ManoeuvreStats ship={ship} />}
                 {ship.flight && (
                     <Block>
                         <BlockTitle>Flight Stats</BlockTitle>
@@ -475,6 +405,7 @@ class ShipNotesPanel extends React.Component<ShipNotesPanelProps> {
                         <StatRow><StatLabel>Turn Cost / Delay</StatLabel><StatValue>{ship.turncost} / {ship.turndelaycost == 0 ? 0 : ship.turndelaycost}</StatValue></StatRow>
                         {<StatRow><StatLabel>Accel. / Pivot / Roll</StatLabel><StatValue>{ship.accelcost} / {ship.pivotcost} / {ship.rollcost}</StatValue></StatRow>}                                            
                         <StatRow><StatLabel>Initiative</StatLabel><StatValue>{statOf(ship, 'iniativebonus')}</StatValue></StatRow>
+                        {flightRamming && <StatRow><StatLabel>Ramming damage</StatLabel><StatValue>{flightRamming}</StatValue></StatRow>}
                     </Block>
                 )}
 

@@ -7,15 +7,17 @@ import ShipSection from "./ShipSection";
 import ShipWindowEw from "./ShipWindowEw";
 import FighterList from "./FighterList";
 import HitChartPanel from "./HitChartPanel";
-import ShipNotesPanel, { ManoeuvreStats, EnhancementsPanel, StatsIcon, officerSummaryLine } from "./ShipNotesPanel";
+import LegendPanel from "./LegendPanel";
+import ShipNotesPanel, { ManoeuvreStats, EnhancementsPanel, officerSummaryLine } from "./ShipNotesPanel";
 import ShipInfo from "../system/ShipInfo";
 import type { Ship } from "../../../model/ship";
 import type { ShipSystem } from "../../../model/shipSystem";
 import type { CriticalEntry } from "../../../types/entries";
+import { isRamming } from "../helpers/ramming";
 import { onSmartBackgroundFallback, smartBackground } from '../../smartBackground';
 
 /* Types local to the ship window. */
-type PanelName = 'hitchart' | 'shipstats' | 'notes';
+type PanelName = 'hitchart' | 'shipstats' | 'ew' | 'notes' | 'legend';
 type WindowSide = 'left' | 'right';
 type PressKind = 'grip' | 'header';
 type WindowVariant = 'flight' | 'flightEw' | 'flightLobby' | 'terrain' | 'ship';
@@ -24,7 +26,6 @@ type SectionLocation = 0 | 1 | 2 | 3 | 4 | 5 | 31 | 32 | 41 | 42;
 type GridLocation = Exclude<SectionLocation, 5>;
 /* sortIntoLocations' result: every location present, possibly empty */
 type SystemsByLocation = Record<SectionLocation, ShipSystem[]>;
-type TemplateRow = [string | null, string | null, string | null];
 
 interface ShipWindowProps {
     ship: Ship;
@@ -51,36 +52,18 @@ interface ResizeStart {
 }
 interface PressRecord { kind: PressKind; time: number; }
 interface StatusBannerEntry { key: string; color?: string; bg?: string; text: string; }
-interface StaggerCellSpec { area: string; side?: string; upper?: boolean; stack: string[]; }
 interface GridSection { area: string; element: React.ReactElement; }
 
-/*"Digital SCS" ship window (SHIPWINDOW_REDESIGN_PLAN.md Stage 1): sections arranged
-  geographically on a CSS grid like the paper Ship Control Sheets - Forward top, Port
-  left, Starboard right, Aft bottom, Primary centre - over a monochrome watermark of
-  the ship's own art. Six-sided ships and big bases get their four quarter sections at
-  side-column height with Primary spanning the middle rows (the layout fix the old
-  flex rows could never do: Primary only centres between Forward and Aft if it shares
-  one grid band with ALL side sections).
+/*The ship window (design of 2026-12-23): a row of tabs over the ship's sections, which stand as on the paper Ship Control
+  Sheets - Forward top, Port left, Starboard right, Aft bottom, Primary centre - on plain near-black. A tab opens its panel
+  over the systems; Ship Art shows the hull's picture in their place.
 
-  The grid's top row is chrome: "ctrl fwd ew" - Hit Chart / Notes buttons top-left
-  (click opens a popup, clicking anywhere outside closes it), Forward section centre,
-  vertical EW panel top-right (2026-07-16 feedback round; replaces both the old
-  hover-pin ⊕ in the header and the footer EW strip).
+  Rolled ships: the port/starboard columns swap while the ship is rolled - the window then matches what the enemy faces -
+  with an amber ROLLED banner at the bottom. Section headers keep their true names.
 
-  Rolled ships (user request 2026-07-16): port/starboard grid columns swap while the
-  ship is rolled - the window then matches what the enemy actually faces - with an
-  amber ROLLED banner at the bottom of the window confirming the mirroring. Section
-  headers keep their true names (the port section stays "PORT", it is just drawn on
-  the right).
-
-  Lobby mode (Stage 3, gamedata.gamephase === -2): the same component doubles as the
-  fleet-selection datasheet. No EW panel (meaningless pre-game); the ctrl column
-  keeps the Hit Chart button in its game.php position with the manoeuvre stats
-  (ManoeuvreStats) stacked beneath it; the Notes popup is replaced by an
-  always-visible ShipNotesPanel rail to the RIGHT of the section grid (complement /
-  notes / enhancements can never be obscured by ship icon elements). Window sides:
-  store blueprints open left, own-fleet ships right - the legacy lobby's
-  userid == 0 split, resolved by ShipWindowManager.isLeftSide.*/
+  Lobby (gamedata.gamephase === -2): the same window is the fleet selection's datasheet. No EW, Ship Stats or Notes tabs: the
+  stats, hangar capacity, notes and enhancements are always visible in a rail beside the systems (ShipNotesPanel). Store
+  blueprints open left, own-fleet ships right (ShipWindowManager.isLeftSide).*/
 
 /* WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12) - the Mapmaker flight window's
    two-column body: fighter icons on the left, the EW block top-right and OUTSIDE them, which is
@@ -150,11 +133,11 @@ const ShipWindowContainer = styled.div.attrs({ 'data-ship-window': '' } as objec
     }};
     height: auto;
     border: 1px solid ${theme.colors.line};
-    background-color: ${theme.colors.windowBg};
+    background-color: ${theme.colors.scsBg};
     opacity: 0.95;
     z-index: 10001;
     pointer-events: auto; /*the lobby mounts windows inside a pointer-events: none fixed overlay*/
-    overflow: visible; /*lets the Hit Chart / Notes popup extend past the window; the watermark is clipped by the body instead*/
+    overflow: visible; /*lets a tab's panel extend past the window*/
     box-shadow: 5px 5px 10px black;
     font-size: 10px;
     color: ${theme.colors.text};
@@ -361,278 +344,129 @@ const ResizeGrip = styled.div<{ $pad: number; $mirror: boolean; $overlap: boolea
     }
 `;
 
-/*Hit Chart / Notes button stack, top-left of the window body (the empty corner cell
-  of the SCS grid), centred within its column. Click opens the matching popup;
-  clicking anywhere outside closes it (document pointerdown listener). Compact
-  windows (mines/terrain) render it as a full-width row above the sections instead
-  ($row).*/
-const ControlsArea = styled.div<{ $compact: boolean }>`
-    grid-area: ctrl;
-    justify-self: center;
-    align-self: start;
-    position: relative; /*above the watermark + ship-click underlay*/
-    z-index: 2;
+/*The row of tabs under the header.*/
+const Tabs = styled.div`
     display: flex;
-    flex-direction: column;
-    ${props => props.$compact ? 'width: 100%; align-items: center; margin-bottom: 5px;' : 'align-items: stretch;'}
     gap: 4px;
+    padding: 5px 6px;
+    border-bottom: 1px solid ${theme.colors.scsLine};
+    flex-shrink: 0;
 `;
 
-const CtrlButton = styled.div<{ $wide: boolean; $active: boolean }>`
-    display: flex;
-    /*center: icon + label are vertically centred in the button, consistent with every
-      other chrome title/header bar (user request 2026-07-22)*/
-    align-items: center;
-    line-height: 1;
-    gap: 4px;
-    padding: 3px 6px 3px 4px;
+const Tab = styled.div<{ $active: boolean }>`
+    flex: 1 1 auto;
+    height: 20px;
     box-sizing: border-box;
-    /*chrome column width: 150px datasheet panels in the lobby ($wide), 130px in game
-      (user 2026-07-19: 150 was too wide on the game screen, 120 too tight) - matches the
-      EW / Enhancements panels on each page so the two chrome columns stay symmetric*/
-    min-width: ${props => props.$wide ? '150px' : '130px'};
-    border: 1px solid ${theme.colors.line};
-    /*idle fill = the shaded header-bar blue (same as the hit chart section names)
-      so the chrome buttons read as section headers (feedback 2026-07-17)*/
-    background-color: ${props => props.$active ? 'rgba(198, 226, 255, 0.12)' : 'rgba(73, 103, 145, 0.25)'};
-    color: ${theme.colors.text}; /*white like the Ship Stats title (feedback round 3)*/
-    font-size: 8px;
+    padding: 0 7px;
+    border: 1px solid ${props => props.$active ? theme.colors.scsTabLine : theme.colors.line};
+    background-color: ${props => props.$active ? theme.colors.scsTabOpen : theme.colors.scsTab};
+    color: ${theme.colors.text};
+    font-size: 9px;
+    font-weight: bold;
+    line-height: 18px;
     letter-spacing: 0.8px;
+    text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
     ${Clickable}
 `;
 
-const CtrlIcon = styled.span`
-    font-size: 12px;
-    line-height: 1;
-    color: inherit;
-`;
-
-/*Small monochrome "picture" glyph for the Ship Art toggle (item 4, 2026-07-22). Drawn
-  in CSS rather than an emoji to stay monochrome and match the chrome - same convention
-  as ShipNotesPanel's StatsIcon. A framed box with a sun (top-right dot) and a mountain
-  (bottom-left triangle): the universal image/graphic mark. currentColor tracks the
-  button's text colour.*/
-const ArtIcon = styled.span`
+/*Zero-height, just under the tabs: what the open panel hangs from.*/
+const PanelAnchor = styled.div`
     position: relative;
-    display: inline-block;
-    flex: 0 0 auto;
-    align-self: center;
-    box-sizing: border-box;
-    width: 12px;
-    height: 10px;
-    border: 1px solid currentColor;
-    overflow: hidden;
-    &::before { /*sun*/
-        content: "";
-        position: absolute;
-        top: 1.5px;
-        right: 1.5px;
-        width: 2.5px;
-        height: 2.5px;
-        border-radius: 50%;
-        background-color: currentColor;
-    }
-    &::after { /*mountain*/
-        content: "";
-        position: absolute;
-        left: -1px;
-        bottom: -1px;
-        width: 0;
-        height: 0;
-        border-left: 5px solid transparent;
-        border-right: 7px solid transparent;
-        border-bottom: 5px solid currentColor;
-    }
+    height: 0;
+    z-index: 20;
 `;
 
-/*Shared popup box for the Hit Chart / Notes panels: anchored below the control
-  buttons, spanning the window body. A direct child of the window container so it
-  can extend BELOW the window (overflow: visible); capped at 70vh with the site's
-  standard scrollbar (matches #gameinfo / the log panel).*/
-const PopupHolder = styled.div<{ $top: number | undefined; $left: number | null; $fit?: boolean; $notes?: boolean }>`
+/*An open tab's panel, over the systems. $wide: may grow past the window's width (a six-sided ship's hit chart).*/
+const Panel = styled.div<{ $wide: boolean }>`
     position: absolute;
-    top: ${props => props.$top || 78}px;
-    /*left edge aligns with the control buttons (measured - they sit centred in the
-      grid's ctrl column, not at the window's 6px margin); feedback 2026-07-19*/
-    left: ${props => props.$left != null ? props.$left : 6}px;
-    /*$fit (Notes): size to content instead of spanning the window*/
-    ${props => props.$fit
-        ? 'right: auto; width: fit-content; max-width: calc(100% - 12px);'
-        : 'right: 6px;'}
-    /*Notes popup never narrower than the 130px Notes button it drops from (both
-      border-box), so short notes still read as one block under the button*/
-    ${props => props.$notes ? 'min-width: 130px;' : ''}
-    z-index: 20;
+    top: 3px;
+    left: 6px;
+    ${props => props.$wide ? 'min-width: calc(100% - 12px); width: max-content;' : 'right: 6px;'}
     max-height: 70vh;
     overflow-y: auto;
     box-sizing: border-box;
-    background-color: ${theme.colors.panelBg};
-    border: 1px solid ${theme.colors.line};
-    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.7);
-    /*Notes ($notes) trims the bottom gap to ~5px (feedback 2026-07-19; paired with
-      ShipInfo dropping its trailing blank line); Hit Chart keeps the extra bottom
-      padding so the last chart rows never look clipped*/
-    padding: 5px 5px ${props => props.$notes ? '5px' : '10px'};
+    background-color: ${theme.colors.scsPanel};
+    border: 1px solid ${theme.colors.scsTabLine};
+    box-shadow: 0 6px 14px black;
+    padding: 5px 6px 6px;
     cursor: default;
 
     scrollbar-width: thin;
     scrollbar-color: #3c5574 #0d1620;
-
-    &::-webkit-scrollbar {
-        width: 10px;
-    }
-    &::-webkit-scrollbar-track {
-        background: #0d1620;
-    }
-    &::-webkit-scrollbar-thumb {
-        background: #3c5574;
-    }
-    &::-webkit-scrollbar-thumb:hover {
-        background: #5a7ea8;
-    }
 `;
 
-/*The geographic grid. The side tracks are 1fr each so they always resolve to the SAME
-  width (the wider of the two) - this keeps the centre column, and therefore the
-  sections, aligned with the window's midline and the watermark even when the chrome
-  row is asymmetric (small button stack left, 120px EW panel right). Section widths
-  (128/156px, set in ShipSection) keep icon rows at the 3-wide / 4-wide lengths the
-  symmetric ordering expects.*/
-const SectionGrid = styled.div<{ $areas: string; $staggered: boolean }>`
+/*Ships without quarter sections: one row of the grid each for Forward, the middle and Aft, so Port and Starboard are level
+  with Primary. The side tracks are 1fr each, which keeps the centre column on the window's midline.*/
+const SectionGrid = styled.div<{ $areas: string }>`
     position: relative;
+    flex: 1 1 auto;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     grid-template-areas: ${props => props.$areas};
     justify-content: center;
+    align-content: center;
     gap: 8px;
-    /*staggered big base: the two rows meet exactly on Primary's centre line (StaggerCell)*/
-    ${props => props.$staggered ? 'row-gap: 0;' : ''}
-    padding: 5px 5px 5px 5px;
+    padding: 6px 6px 8px;
     box-sizing: border-box;
-    width: 100%;
-    overflow: hidden; /*clips the watermark now that the window itself is overflow: visible*/
 `;
 
-/*>>> STAGGERED BIG-BASE LAYOUT <<< (user report 2026-10-15: the Kirishiac Citadel's window ran
-  off the bottom of the screen). The ordinary grid stacks a big base as FOUR full bands -
-  Forward, the fore quarters, the aft quarters, Aft - because grid rows are shared by all three
-  columns, so a quarter section can never start before Forward ends. With 26 systems a section
-  that is 7 icon rows per band, ~28 rows in all, while the cells beside Forward and Aft sit empty.
-
-  A staggered base splits the window into an UPPER and a LOWER row that meet on one line, and
-  Primary straddles that line (centred on it, the same as on every other six-sided layout):
-      upper:  ctrl + Port Fwd      Forward + top half of Primary      ew + Stbd Fwd
-      lower:  Port Aft             bottom half of Primary + Aft       Stbd Aft + enh
-  Each cell packs towards the line, so the quarter sections slide up alongside Forward and down
-  alongside Aft - the hexagon the base actually is - with the gap between the fore and aft
-  quarters level with Primary's centre. The window is no wider than before and ~40% shorter.
-
-  Why the halves are sized by MEASUREMENT (alignStaggeredPrimary): a section can only straddle a
-  grid line in pure CSS by spanning two equal (1fr) rows, which mirrors whatever the upper half
-  needs into the lower one - the chrome stacked above the fore quarters then reappears as dead
-  space under Aft (~50px in game, ~130px under the lobby datasheet). Instead the upper centre cell
-  lets Primary hang half its height into the lower row (negative margin) and the lower centre cell
-  starts Aft that far down, both from --fv-prim-half, written onto the grid after each render.
-
-  Only bases past STAGGER_QUARTER_ROWS take this path (isStaggeredBase); every other window keeps
-  the shared-row grid untouched. A cell is a flex COLUMN, so its sections must not carry
-  valign/justify (align-self would act horizontally there): hugging the centre column is the
-  cell's align-items instead. The chrome sits in a StaggerChrome slot for the same reason.*/
-const StaggerCell = styled.div<{ $area: string; $side: string | undefined; $upper: boolean | undefined }>`
-    grid-area: ${props => props.$area};
-    display: flex;
-    flex-direction: column;
-    gap: 8px; /*SectionGrid's own gap, so a cell keeps the grid's spacing*/
-    align-items: ${props => props.$side === 'left' ? 'flex-end' : props.$side === 'right' ? 'flex-start' : 'center'};
-    justify-content: ${props => props.$upper ? 'flex-end' : 'flex-start'};
-    ${props => {
-        //side cells: half of the usual 8px gap either side of the line, so the fore/aft
-        //quarters are split by a normal gap centred on Primary
-        if (props.$side) return `padding-${props.$upper ? 'bottom' : 'top'}: 4px;`;
-        //lower centre: Aft starts below the half of Primary hanging into this row
-        if (!props.$upper) return 'padding-top: calc(var(--fv-prim-half, 0px) + 8px);';
-        return '';
-    }}
-`;
-
-//Primary's slot in the upper centre cell: hangs half its own height across the line
-const StaggerPrimary = styled.div`
-    margin-bottom: calc(-1 * var(--fv-prim-half, 0px));
-`;
-
-/*the chrome panels' own CSS places them on the grid (grid-area / justify-self: center /
-  align-self: start). Inside a flex column align-self would act horizontally, so each sits in a
-  full-width row slot that centres it, where align-self: start is vertical again. $top pins the
-  slot to the top of its cell, the sections packing down to the line beneath it.*/
-const StaggerChrome = styled.div<{ $top?: boolean }>`
+/*Six-sided ships and bases: three independent columns, centred on each other, so the quarter sections slide up beside Forward
+  and down beside Aft - the hexagon the base is - and the window is only as tall as its tallest column.*/
+const SectionColumns = styled.div`
+    position: relative;
+    flex: 1 1 auto;
     display: flex;
     justify-content: center;
-    align-self: stretch;
-    ${props => props.$top ? 'margin-bottom: auto;' : ''}
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 8px;
+    box-sizing: border-box;
 `;
 
-/*Lobby flight body: FighterList on the left, always-visible ShipNotesPanel rail to
-  its RIGHT (grid windows put the panel in the `ew` grid area instead). nowrap, not
-  wrap: with the window's fit-content width the wrap sizing collapsed and dropped the
-  rail below the fighters (feedback round 4) - a single row plus FighterList's own
-  internal icon wrapping is what we actually want.*/
+const SectionColumn = styled.div<{ $side: WindowSide | null }>`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: ${props => props.$side === 'left' ? 'flex-end' : props.$side === 'right' ? 'flex-start' : 'center'};
+`;
+
+/*Lobby: the fighters or the sections, with the always-visible datasheet rail to their right.*/
 const LobbyBody = styled.div`
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
     width: 100%;
+    /*a phone: the rail goes under the ship, so the window is narrow enough to be shown whole and larger*/
+    @media (max-width: 600px) {
+        flex-direction: column;
+        & > :last-child { width: auto; }
+    }
 `;
 
 const FlightArea = styled.div`
     flex: 1 1 auto;
-    min-width: 120px; /*at least one fighter icon column*/
+    min-width: 128px; /*at least one fighter card*/
     max-width: 400px;
 `;
 
-/*Hull art behind the sections, nose-up like the old thumbnail. Purely decorative:
-  pointer-events pass through to the ship hit underlay below. Sized as a square from the
-  body's HEIGHT (clamped by width) so short windows never crop the art vertically - a
-  centre-cropped slice is what made satellites look "stretched".
-
-  $art (Ship Art toggle, item 3/4): the SAME layer turns full colour in place - no
-  grayscale, full opacity - while the sections are hidden around it. Because it is the
-  very same element at the very same size, toggling never resizes or shifts the image
-  (the earlier separate-overlay approach nudged the art, which read as jarring).
-
-  $offsetY: pushes the art DOWN by n px (lobby, 2026-07-23). The layer is centred on the
-  whole grid, but the lobby's chrome row is far taller than game.php's (Ship Stats +
-  datasheet + Enhancements), which pushes the section cluster below the grid's midline -
-  the art then sits high of the sections it is meant to sit behind. Applied before the
-  rotation so it is a screen-space nudge, not a nose-ward one.*/
-const WatermarkLayer = styled.div<{ $img: string; $art?: boolean; $offsetY?: number; $offsetVar?: string | undefined }>`
+/*The Ship Art tab: the hull's picture, nose up, where the (hidden) sections stand.*/
+const HullArt = styled.div<{ $img: string }>`
     position: absolute;
     top: 50%;
     left: 50%;
-    height: 80%;
-    width: auto;
+    height: 90%;
     aspect-ratio: 1 / 1;
-    max-width: 80%;
+    max-width: 90%;
     max-height: 380px;
-    /*$offsetVar (staggered big base): a measured nudge instead of a fixed one - the art centres
-      on Primary, which sits off the grid's midline when the two halves differ in height*/
-    transform: translate(-50%, calc(-50% + ${props => props.$offsetVar ? `var(${props.$offsetVar}, 0px)` : `${props.$offsetY || 0}px`})) rotate(-90deg);
-    background-image: ${props => `url(${props.$img})`};
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    filter: ${props => props.$art ? 'none' : 'grayscale(1) brightness(2.2)'};
-    opacity: ${props => props.$art ? 1 : 0.75};
+    transform: translate(-50%, -50%) rotate(-90deg);
+    background: url(${props => props.$img}) center / contain no-repeat;
     pointer-events: none;
     z-index: 0;
 `;
 
-/*Ship-level click surface (replaces the old corner thumbnail): covers the grid
-  background - the gaps between sections and the watermark - while the sections
-  themselves sit above it on z-index 1, so system icons keep their own events.
-  Hover deliberately does nothing (2026-07-16 feedback): the old ship tooltip's
-  content now lives in the Hit Chart / Notes popups.*/
+/*Ship-level click surface: the gaps between the sections, which stand above it with their own events.*/
 const ShipHitArea = styled.div`
     position: absolute;
     top: 0;
@@ -642,20 +476,12 @@ const ShipHitArea = styled.div`
     z-index: 0;
 `;
 
-/*Bottom-of-window status banner. The amber ROLLED banner was the first; user request
-  2026-07-18 generalised it to carry the map tooltip's ship-level status lines too
-  (Undetected / boarding / attached) - $color/$bg select the status colour.*/
+/*Bottom-of-window status line (ROLLED, Undetected, boarding, attached...); $color/$bg select the status colour.*/
 const StatusBanner = styled.div<{ $color: string | undefined; $bg: string | undefined; $grip: boolean }>`
     width: 100%;
     box-sizing: border-box;
-    /*equal top/bottom: the old 2px-top/3px-bottom made the text sit visibly high in
-      the tinted strip (the border-top reads as a separator line, not banner fill,
-      so it doesn't compensate). At 9px uppercase every half-pixel shows.
-
-      $grip: the resize grip is drawn in this banner's corner (renderStatusStrip), so the
-      16px mark plus the usual 6px gutter is reserved - on BOTH sides, because a one-sided
-      reserve would push the centred text off the window's midline, and which corner the
-      grip sits on follows the dock.*/
+    /*$grip: the resize grip is drawn in this banner's corner (renderStatusStrip), so its 16px plus the usual 6px is
+      reserved - on BOTH sides, to keep the text on the window's midline.*/
     padding: 3px ${props => props.$grip ? '22px' : '6px'};
     text-align: center;
     font-size: 9px;
@@ -668,16 +494,16 @@ const StatusBanner = styled.div<{ $color: string | undefined; $bg: string | unde
 `;
 
 const CompactBody = styled.div`
-    position: relative; /*watermark anchor for the compact variant*/
+    position: relative;
     width: 100%;
-    min-height: 120px; /*room for the watermark art in sparse windows (mines)*/
+    min-height: 120px; /*room for the ship art in sparse windows (mines)*/
     display: flex;
     flex-wrap: wrap;
     justify-content: space-around;
     align-items: flex-start;
     padding: 2px;
     box-sizing: border-box;
-    overflow: hidden; /*clips the watermark now that the window itself is overflow: visible*/
+    overflow: hidden;
 `;
 
 const UnknownSystemIcon = styled.div`
@@ -705,36 +531,20 @@ const UnknownSystemIcon = styled.div`
 //location → grid-area name; rolled ships swap the port/starboard columns
 const GRID_AREAS: Record<GridLocation, string> = { 1: 'fwd', 2: 'aft', 0: 'prim', 3: 'left', 4: 'right', 31: 'lfwd', 41: 'rfwd', 32: 'laft', 42: 'raft' };
 const MIRRORED_LOCATION: Partial<Record<GridLocation, GridLocation>> = { 3: 4, 4: 3, 31: 41, 41: 31, 32: 42, 42: 32 };
-//vertical alignment inside the grid band, per area (the Stage 1 lesson: Primary only
-//centres between Forward and Aft because it shares the middle band with all sides).
-//fwd is 'end', not 'center': when the chrome stacks DO inflate row 1 (ships whose
-//side cells hold systems, e.g. MCVs like the Hawk Frigate, where the round-2 chrome
-//spans are blocked), Forward hugs Primary and the spare space moves to the window
-//top over the watermark art instead of opening a gap mid-ship; in an uninflated
-//row 1 'end' renders identically to 'center'.
-const GRID_VALIGN: Record<string, string> = { fwd: 'end', aft: 'center', prim: 'center', left: 'center', right: 'center', lfwd: 'start', rfwd: 'start', laft: 'end', raft: 'end' };
-//horizontal alignment: side sections hug the centre column - port drawn right-aligned
-//mirroring starboard's left alignment (feedback 2026-07-17; visible when the side
-//tracks are wider than a section, e.g. next to the 150px lobby datasheet)
-const GRID_JUSTIFY: Record<string, string> = { left: 'end', lfwd: 'end', laft: 'end', right: 'start', rfwd: 'start', raft: 'start' };
+//vertical alignment inside the grid row: Forward and Aft hug Primary
+const GRID_VALIGN: Record<string, string> = { fwd: 'end', aft: 'start', prim: 'center', left: 'center', right: 'center' };
+//side sections hug the centre column
+const GRID_JUSTIFY: Record<string, string> = { left: 'end', right: 'start' };
 //render order is irrelevant for grid placement; kept geographic for DOM readability
 const GRID_LOCATIONS: GridLocation[] = [1, 3, 31, 32, 0, 4, 41, 42, 2];
 const COMPACT_LOCATIONS: GridLocation[] = [1, 3, 31, 0, 4, 41, 32, 2, 42];
 const QUARTER_LOCATIONS: GridLocation[] = [31, 32, 41, 42];
-//staggered big bases (StaggerCell): the section areas each cell stacks, top to bottom.
-//A mid Port/Starboard (3/4) sharing a hull with quarters goes last in the upper cell, so
-//fore→amidships→aft still reads down the column as buildTemplateAreas orders it.
-const STAGGER_AREAS = '"lup  cup  rup" "llo  clo  rlo"';
-const STAGGER_CELLS: StaggerCellSpec[] = [
-    { area: 'lup', side: 'left', upper: true, stack: ['lfwd', 'left'] },
-    { area: 'cup', upper: true, stack: ['fwd', 'prim'] },
-    { area: 'rup', side: 'right', upper: true, stack: ['rfwd', 'right'] },
-    { area: 'llo', side: 'left', stack: ['laft'] },
-    { area: 'clo', stack: ['aft'] },
-    { area: 'rlo', side: 'right', stack: ['raft'] }
+//SectionColumns: the areas each column stacks, top to bottom
+const COLUMNS: { side: WindowSide | null; stack: string[] }[] = [
+    { side: 'left', stack: ['lfwd', 'left', 'laft'] },
+    { side: null, stack: ['fwd', 'prim', 'aft'] },
+    { side: 'right', stack: ['rfwd', 'right', 'raft'] }
 ];
-//mid + quarter Port/Starboard: the locations that make buildTemplateAreas emit a
-//middle row, which is what blocks the ctrl/ew chrome spans (see LOBBY_WATERMARK_OFFSET_Y)
 const SIDE_LOCATIONS: GridLocation[] = [3, 4, 31, 41, 32, 42];
 
 class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
@@ -742,9 +552,6 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
     stopSmartFallback: (() => void) | null = null; //onSmartBackgroundFallback's unsubscribe, while mounted
     declare controlsRef: React.RefObject<HTMLDivElement | null>;
     declare popupRef: React.RefObject<HTMLDivElement | null>;
-    declare hitChartBtnRef: React.RefObject<HTMLDivElement | null>;
-    declare sectionGridRef: React.RefObject<HTMLDivElement | null>;
-    declare staggerPrimaryRef: React.RefObject<HTMLDivElement | null>;
     declare panelHoverTimer: ReturnType<typeof setTimeout> | null;
     declare screenFit: number;
     declare screenFitHeight: number | null;
@@ -772,19 +579,9 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         this.elementRef = React.createRef();
         this.controlsRef = React.createRef();
         this.popupRef = React.createRef();
-        //the Hit Chart popup drops from directly below this button (the button sits in the
-        //top-left control block; measuring the button rather than the whole block keeps the
-        //lobby popup attached to it, above the Ship Stats panel)
-        this.hitChartBtnRef = React.createRef();
-        //staggered big bases only: the grid the measured offsets are written onto, and the
-        //Primary slot they are measured from (alignStaggeredPrimary)
-        this.sectionGridRef = React.createRef();
-        this.staggerPrimaryRef = React.createRef();
-        //openPanel: clicked open (sticky until click-outside); hoverPanel: desktop
-        //hover peek on a button/popup, hides shortly after mouse-out (Notes, and Ship
-        //Stats since 2026-07-26); showArt: Ship Art toggle - hides the sections and
-        //shows the hull art in full colour
-        this.state = { openPanel: null, hoverPanel: null, showArt: false }; //both panels: null | 'hitchart' | 'shipstats' | 'notes'
+        //openPanel: clicked open; hoverPanel: a desktop hover's peek at a tab, hidden shortly after mouse-out;
+        //showArt: the hull's picture in place of the sections
+        this.state = { openPanel: null, hoverPanel: null, showArt: false };
         this.panelHoverTimer = null;
         this.onDocumentPointerDown = this.onDocumentPointerDown.bind(this);
         this.onDragStart = this.onDragStart.bind(this);
@@ -1591,9 +1388,6 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         //close the Hit Chart / Notes popup on any press outside it (2026-07-16 feedback)
         document.addEventListener('pointerdown', this.onDocumentPointerDown);
 
-        //before the fit: the stagger offsets change the window's natural height
-        this.alignStaggeredPrimary();
-
         //touch screens: scale the window to the screen width (and keep it right through
         //rotation / browser-chrome resizes). This is also where the size the player set with
         //the resize grip, in an earlier window or an earlier session, is applied.
@@ -1606,32 +1400,7 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
     //being destroyed, the lobby re-applying enhancements), so the fit is re-checked after
     //every render; applyScreenFit only writes when the rounded scale actually moves.
     override componentDidUpdate() {
-        this.alignStaggeredPrimary();
         this.applyScreenFit();
-    }
-
-    /*Staggered big bases (StaggerCell): Primary straddles the line between the upper and lower
-      grid rows, which CSS cannot size without knowing Primary's height - so it is measured here
-      and written onto the grid as two custom properties, straight to the DOM like the screen fit
-      (no state, no extra render). Runs in did-mount / did-update, i.e. before the browser paints,
-      so the unaligned first layout is never seen.
-        --fv-prim-half  half of Primary's height: how far it hangs into the lower row, and so how
-                        far down the lower row's Aft starts.
-        --fv-art-dy     Primary's centre relative to the grid's midline, read back by the
-                        watermark so the art stays centred on Primary (the two rows differ in
-                        height whenever the chrome above the fore quarters is the tall stack).
-      offsetHeight/offsetTop are layout values, untouched by the screen-fit transform. Primary's
-      height never depends on these properties, so one pass settles; offsetTop is read AFTER the
-      write, which re-lays the grid out at the new size. No-op for every other window - only the
-      stagger branch mounts the Primary ref.*/
-    alignStaggeredPrimary() {
-        const grid = this.sectionGridRef.current;
-        const primary = this.staggerPrimaryRef.current;
-        if (!grid || !primary) return;
-
-        const half = primary.offsetHeight / 2;
-        grid.style.setProperty('--fv-prim-half', half + 'px');
-        grid.style.setProperty('--fv-art-dy', (primary.offsetTop + half - grid.clientHeight / 2) + 'px');
     }
 
     override componentWillUnmount() {
@@ -1650,9 +1419,10 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         this.dragStart = null;
         this.resizeStart = null;
         if (this.panelHoverTimer) clearTimeout(this.panelHoverTimer);
+        if (this.longPressTimer) clearTimeout(this.longPressTimer);
     }
 
-    //desktop hover peek, shared by the Notes and Ship Stats buttons (and their popups):
+    //desktop hover peek of the Ship Stats, EW and Notes tabs (and their panels):
     //hovering shows the panel, a click still pins it, and a clicked panel always wins
     onPanelHoverStart(name: PanelName) {
         if (this.panelHoverTimer) {
@@ -1662,7 +1432,7 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         if (this.state.hoverPanel !== name) this.setState({ hoverPanel: name });
     }
 
-    //short grace period so the pointer can cross from the button into the popup
+    //short grace period so the pointer can cross from the tab into its panel
     onPanelHoverEnd() {
         if (this.panelHoverTimer) clearTimeout(this.panelHoverTimer);
         this.panelHoverTimer = setTimeout(() => {
@@ -1678,6 +1448,9 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         const popup = this.popupRef.current;
         if (controls && controls.contains(event.target as Element | null)) return; //button clicks toggle themselves
         if (popup && popup.contains(event.target as Element | null)) return; //clicks inside the popup keep it open
+        //EW stays open while its owner assigns EW by clicking ships on the map
+        const container = this.elementRef.current;
+        if (this.state.openPanel === 'ew' && container && !container.contains(event.target as Element | null)) return;
 
         this.setState({ openPanel: null });
     }
@@ -1771,190 +1544,68 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
         );
     }
 
-    renderHitChartButton(wide: boolean) {
-        const { openPanel } = this.state;
+    renderTab(name: PanelName, label: string, peek: boolean) {
         return (
-            <CtrlButton ref={this.hitChartBtnRef} $wide={wide} $active={openPanel === 'hitchart'} onClick={this.togglePanel.bind(this, 'hitchart')}>
-                <CtrlIcon>⊕</CtrlIcon>Hit Chart
-            </CtrlButton>
+            <Tab
+                key={name}
+                $active={(this.state.openPanel || this.state.hoverPanel) === name}
+                onClick={this.togglePanel.bind(this, name)}
+                onMouseEnter={peek ? this.onPanelHoverStart.bind(this, name) : undefined}
+                onMouseLeave={peek ? this.onPanelHoverEnd.bind(this) : undefined}
+            >{label}</Tab>
         );
     }
 
-    /*Ship Stats button (game.php only, user request 2026-07-26): opens the lobby's
-      Ship Stats block as a popup. Same StatsIcon glyph as the lobby block, imported from
-      ShipNotesPanel so the two can't drift. Hover-peeks like the Notes button and pins on
-      click (user request 2026-07-26) - stats are a glance-at stat, not a read-through one.*/
-    renderStatsButton(wide: boolean) {
-        const { openPanel } = this.state;
-        return (
-            <CtrlButton
-                $wide={wide}
-                $active={openPanel === 'shipstats'}
-                onClick={this.togglePanel.bind(this, 'shipstats')}
-                onMouseEnter={this.onPanelHoverStart.bind(this, 'shipstats')}
-                onMouseLeave={this.onPanelHoverEnd.bind(this)}
-            >
-                <StatsIcon><i /><i /><i /></StatsIcon>Ship Stats
-            </CtrlButton>
-        );
-    }
-
-    renderArtButton(wide: boolean) {
-        return (
-            <CtrlButton $wide={wide} $active={this.state.showArt} onClick={this.toggleArt.bind(this)}>
-                <ArtIcon />Ship Art
-            </CtrlButton>
-        );
-    }
-
-    renderNotesButton(wide: boolean) {
-        const { openPanel } = this.state;
-        return (
-            <CtrlButton
-                $wide={wide}
-                $active={openPanel === 'notes'}
-                onClick={this.togglePanel.bind(this, 'notes')}
-                onMouseEnter={this.onPanelHoverStart.bind(this, 'notes')}
-                onMouseLeave={this.onPanelHoverEnd.bind(this)}
-            >
-                <CtrlIcon>✎</CtrlIcon>Notes
-            </CtrlButton>
-        );
-    }
-
-    /*Top-left control block, identical in structure on both pages (2026-07-23): Hit Chart,
-      then Ship Art, then game.php's Ship Stats button (2026-07-26), then game.php's Notes
-      button / the lobby's manoeuvre stats. The lobby's round-8/9 bottom-left `artbtn` grid
-      cell is gone - the two toggles now always read as one stack. Compact windows
-      (mines/terrain) render the same block as a centred row.*/
-    renderControls(withHitChart: boolean, withNotes: boolean, compact: boolean, withStats?: boolean) {
-        const lobby = isLobby();
-        const artHere = artAvailable(this.props.ship);
-        const statsBtnHere = statsAvailable(this.props.ship);
-
-        if (!withHitChart && !withNotes && !withStats && !artHere && !statsBtnHere) return null;
-
-        const wide = lobby; //150px datasheet panels in the lobby, 130px in game
-
-        return (
-            <ControlsArea ref={this.controlsRef} $compact={compact}>
-                {withHitChart && this.renderHitChartButton(wide)}
-                {artHere && this.renderArtButton(wide)}
-                {statsBtnHere && this.renderStatsButton(wide)}
-                {withNotes && this.renderNotesButton(wide)}
-                {/*lobby: manoeuvre stats live under the buttons (user layout
-                   decision 2026-07-17)*/}
-                {withStats && <ManoeuvreStats ship={this.props.ship} />}
-            </ControlsArea>
-        );
-    }
-
-    //left offset (relative to the window container) of the control-button stack, so
-    //the popup's left edge lines up with the buttons. Measured live because the offset
-    //depends on the ctrl column width, which the grid resolves from the section sizes.
-    getButtonLeft(): number | null {
-        const controls = this.controlsRef.current;
-        const container = this.elementRef.current;
-        if (!controls || !container) return null;
-        //subtract the container's left border: the popup's `left` is measured from the
-        //container's padding edge (inside the 1px border), but getBoundingClientRect
-        //reports outer-border coords - without this the popup sits 1px right of the buttons.
-        //Divide by the touch-screen scale FIRST: rects are screen px on a transformed
-        //window but `left` is a layout value (see getAnchorBelow).
-        return Math.round(
-            (controls.getBoundingClientRect().left - container.getBoundingClientRect().left)
-            / (this.screenFit || 1)
-            - container.clientLeft
-        );
-    }
-
-    //popup anchor (top/left relative to the window container): the popup drops just below
-    //the given control block, its left edge aligned to it. Measured live because the
-    //control column's size depends on grid tracks the CSS resolves at render. Falls back
-    //to a fixed top (and the measured left) if the ref isn't mounted yet.
-    getAnchorBelow(ref: React.RefObject<HTMLElement | null>, fallbackTop: number | undefined) {
-        const el = ref && ref.current;
-        const container = this.elementRef.current;
-        if (!el || !container) return { top: fallbackTop, left: this.getButtonLeft() };
-        const eRect = el.getBoundingClientRect();
-        const cRect = container.getBoundingClientRect();
-        /*getBoundingClientRect reports SCREEN px, and on a touch screen the window carries
-          a scale() transform - so a raw rect delta is `scale` times the layout offset the
-          popup's top/left actually want. Undo it (2026-07-23 round 11: harmless at the
-          near-1 scales round 10 produced, but the map-visibility budget shrinks windows far
-          enough that the popup was landing well above its button).*/
-        const scale = this.screenFit || 1;
-        return {
-            left: Math.round((eRect.left - cRect.left) / scale - container.clientLeft),
-            top: Math.round((eRect.bottom - cRect.top) / scale - container.clientTop) + 4,
-        };
-    }
-
-    renderPopup(withHitChart: boolean, withNotes: boolean, top?: number) {
+    /*The tabs and the panel of the open one. Ship Stats, EW and Notes are glance-at panels, so hovering peeks at them; the
+      Hit Chart and the Legend open on a click only. `compact`: the small mine / terrain window.*/
+    renderTabs(withHitChart: boolean, withNotes: boolean, compact: boolean) {
         const { ship } = this.props;
-        const { openPanel, hoverPanel } = this.state;
+        const withArt = artAvailable(ship);
+        const withStats = statsAvailable(ship);
+        const withEw = !compact && !isLobby();
 
-        //clicked panel wins; otherwise a desktop hover on the Notes / Ship Stats button
-        //peeks that panel. Only a rendered button can set hoverPanel, and each branch
-        //below re-checks its own availability, so no validation is needed here.
-        const shown = openPanel || hoverPanel;
+        if (compact && !withHitChart && !withNotes && !withArt && !withStats) return null;
+
+        return (
+            <>
+                <Tabs ref={this.controlsRef}>
+                    {withHitChart && this.renderTab('hitchart', 'Hit chart', false)}
+                    {withArt && <Tab $active={this.state.showArt} onClick={this.toggleArt.bind(this)}>Ship art</Tab>}
+                    {withStats && this.renderTab('shipstats', 'Ship stats', true)}
+                    {withEw && this.renderTab('ew', 'EW', true)}
+                    {withNotes && this.renderTab('notes', 'Notes', true)}
+                    {!compact && this.renderTab('legend', 'Legend', false)}
+                </Tabs>
+                {this.renderPanel()}
+            </>
+        );
+    }
+
+    renderPanel() {
+        const { ship } = this.props;
+        //a clicked panel wins over a hover's peek; only a tab that is drawn can set either
+        const shown = this.state.openPanel || this.state.hoverPanel;
         if (!shown) return null;
 
-        //the lobby stacks Hit Chart + the tall Ship Stats panel in the control block, so
-        //its Hit Chart popup drops from the BUTTON (staying attached to it, over Ship Stats)
-        //rather than the whole block; game.php / Notes / compact drop below the whole block
-        //(keeps the popup clear of the buttons now that game.php stacks up to four).
-        const anchorRef = (shown === 'hitchart' && isLobby()) ? this.hitChartBtnRef : this.controlsRef;
-        const { top: anchorTop, left } = this.getAnchorBelow(anchorRef, top);
-
-        if (shown === 'hitchart' && withHitChart) {
-            //$fit (feedback 2026-07-17, supersedes round 5's full-width span): the
-            //geographic columns size themselves, so the popup shrink-wraps them
-            return <PopupHolder ref={this.popupRef} $top={anchorTop} $left={left} $fit><HitChartPanel ship={ship} /></PopupHolder>;
-        }
-        if (shown === 'shipstats' && statsAvailable(ship)) {
-            /*the lobby's Ship Stats block (user request 2026-07-26) - a fixed-width panel,
-              so $fit shrink-wraps the popup around it. `live`: the rows read the game
-              state for THIS turn (turn costs as thrust with the rate in parens, profile
-              incl. the ProfileIncreased crit, initiative incl. its modifiers) and go
-              yellow where that has moved them off the hull's own figure. `bare`: rows
-              only - this popup's own frame and the button it drops from already say
-              "Ship Stats", so the block's title bar and border would say it twice.*/
-            return (
-                <PopupHolder
+        const peek = shown === 'shipstats' || shown === 'ew' || shown === 'notes';
+        return (
+            <PanelAnchor>
+                <Panel
                     ref={this.popupRef}
-                    $top={anchorTop}
-                    $left={left}
-                    $fit
-                    onMouseEnter={this.onPanelHoverStart.bind(this, 'shipstats')}
-                    onMouseLeave={this.onPanelHoverEnd.bind(this)}
+                    $wide={shown === 'hitchart'}
+                    onMouseEnter={peek ? this.onPanelHoverStart.bind(this, shown) : undefined}
+                    onMouseLeave={peek ? this.onPanelHoverEnd.bind(this) : undefined}
                 >
-                    <ManoeuvreStats ship={ship} live bare />
-                </PopupHolder>
-            );
-        }
-        if (shown === 'notes' && withNotes) {
-            return (
-                <PopupHolder
-                    ref={this.popupRef}
-                    $top={anchorTop}
-                    $left={left}
-                    $fit
-                    $notes
-                    onMouseEnter={this.onPanelHoverStart.bind(this, 'notes')}
-                    onMouseLeave={this.onPanelHoverEnd.bind(this)}
-                >
-                    {/*ShipInfo itself decides whether to list enhancements inline: hidden
-                       for full grid ships (they have the gold Enhancements box), shown for
-                       mines / fighters / terrain (no box) - so no flag is needed here.
-                       tightBottom drops its trailing blank line so PopupHolder's 5px
-                       bottom padding sets the gap under the last note; compactText matches
-                       the Ship Stats popup's type (user request 2026-07-26).*/}
-                    <ShipInfo ship={ship} hideHitChart tightBottom compactText />
-                </PopupHolder>
-            );
-        }
-        return null;
+                    {shown === 'hitchart' && <HitChartPanel ship={ship} />}
+                    {/*live: this turn's figures, yellow where they differ from the hull's own*/}
+                    {shown === 'shipstats' && <ManoeuvreStats ship={ship} live bare />}
+                    {shown === 'ew' && <ShipWindowEw ship={ship} />}
+                    {/*ShipInfo decides whether to list enhancements: not for ships, which have the gold strip*/}
+                    {shown === 'notes' && <ShipInfo ship={ship} hideHitChart tightBottom compactText />}
+                    {shown === 'legend' && <LegendPanel />}
+                </Panel>
+            </PanelAnchor>
+        );
     }
 
     override render() {
@@ -2030,7 +1681,6 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                 {this.renderHeader(shipName, unitName, null)}
                 <CompactBody>
                     <ShipHitArea className="shipwindow-grab-slop" onClick={this.onShipClick.bind(this)} />
-                    <WatermarkLayer $img={smartBackground(ship.imagePath)} />
                     <UnknownSystemIcon onMouseOver={this.onUnknownMouseOver.bind(this)} onMouseOut={this.onUnknownMouseOut.bind(this)} onTouchStart={this.onUnknownTouchStart.bind(this)} onTouchMove={this.onShipTouchMove.bind(this)} onTouchEnd={this.onShipTouchEnd.bind(this)} onTouchCancel={this.onShipTouchCancel.bind(this)}>?</UnknownSystemIcon>
                 </CompactBody>
                 {this.renderResizeGrip()}
@@ -2055,30 +1705,12 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
             && !hasSideSections(systemsByLocation);
 
         if (isTerrain) {
-            /*Compact windows stack their action buttons ACROSS THE TOP of the very box the
-              art is centred in (ControlsArea $compact is full-width, z-index 2), so on a
-              mine - which has barely any systems, making the art most of the window - the
-              buttons sit squarely over the image (user report 2026-07-24). Nudge the art
-              down clear of them, the same screen-space trick as the lobby grid nudge.
-              Gated on the buttons EXISTING: renderControls returns null when the ship has
-              no hit chart, notes or art, and an offset with nothing on top of it would just
-              push the image off centre (the same mistake the lobby nudge made for
-              side-less hulls). Terrain proper is left alone - it wasn't reported, and its
-              windows carry enough system icons that the art is incidental.*/
-            const compactHasControls = withHitChart || withNotes || artAvailable(ship);
             return (<ShipWindowContainer ref={this.elementRef} onClick={shipWindowClicked} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); }} $isMyTeam={isMyTeam} $variant="terrain">
                 {this.renderHeader(shipName, unitName, null)}
+                {this.renderTabs(withHitChart, withNotes, true)}
                 <CompactBody>
                     <ShipHitArea className="shipwindow-grab-slop" onClick={this.onShipClick.bind(this)} />
-                    {/*Ship Art (item 3): the SAME watermark turns full colour in place while
-                       the sections hide - no resize*/}
-                    <WatermarkLayer
-                        $img={smartBackground(ship.imagePath)}
-                        $art={this.state.showArt}
-                        $offsetY={ship.mine && compactHasControls ? MINE_WATERMARK_OFFSET_Y : 0}
-                    />
-                    {/*compact windows: vertical button list above the sections*/}
-                    {this.renderControls(withHitChart, withNotes, true)}
+                    {this.state.showArt && <HullArt $img={smartBackground(ship.imagePath)} />}
                     {COMPACT_LOCATIONS.map(location => systemsByLocation[location].length > 0 && (
                         <ShipSection key={`section-${ship.id}-${location}`} location={location} nameOverride={nameOverrides[location]} ship={ship} systems={systemsByLocation[location]} isTerrain hidden={this.state.showArt} />
                     ))}
@@ -2087,26 +1719,14 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                    bottom corner, and the lobby renders no status banners at all*/}
                 {lobby && <ShipNotesPanel ship={ship} full />}
                 {this.renderStatusStrip(ship)}
-                {this.renderPopup(withHitChart, withNotes, 72)}
             </ShipWindowContainer>)
         }
 
-        //full "digital SCS" grid window
         const rolled = window.shipManager.movement.isRolled(ship);
-        //purchased enhancements get their own bottom-right gold panel (the `enh` grid
-        //area). In the lobby it keeps the datasheet stack in `ew` short (feedback round
-        //3); in game.php it sits below the EW panel and replaces the ENHANCEMENTS lines
-        //that used to live in the Notes popup (2026-07-19). Ammo enhancements are already
-        //excluded server-side (Enhancements::isAmmoEnhancement) so ship.enhancementTooltip
-        //carries only the enhancements worth surfacing here.
-        //Officers share the gold box ("Officers (n)", OFFICERS_PLAN.md §4.7) but never enter
-        //enhancementTooltip (D4), so a hull carrying only an officer needs the panel on their account
-        const withEnhPanel = Boolean(ship.enhancementTooltip) || officerSummaryLine(ship) !== null;
+        //ramming is an action, not a system: it stays in the weapon list at the bottom of the screen, its damage in Ship Stats
+        for (const location of GRID_LOCATIONS) systemsByLocation[location] = systemsByLocation[location].filter(system => !isRamming(system));
+        const hasQuarters = QUARTER_LOCATIONS.some(location => systemsByLocation[location].length > 0);
         const isBigBase = ship.base && !ship.smallBase;
-        //a base too tall for the shared-row grid splits around Primary instead (StaggerCell)
-        const staggered = isStaggeredBase(ship, systemsByLocation);
-        const areas = staggered ? STAGGER_AREAS : buildTemplateAreas(systemsByLocation, withEnhPanel);
-
         const sections = GRID_LOCATIONS.map(location => {
             if (systemsByLocation[location].length === 0) return null;
 
@@ -2116,18 +1736,6 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
             //stack into a metre-tall window
             const wide = location === 0 || location === 1 || location === 2
                 || (isBigBase && QUARTER_LOCATIONS.includes(location));
-            //quarter sections (31/32/41/42) size to their content, exactly like
-            //Port/Starboard (3/4). They previously carried an 84px min-height floor
-            //to give sparse six-sided hulls "presence", but a one-row section is only
-            //~57px, so that floor inflated every single-row quarter by a phantom
-            //second row of empty space. align-self start/end (GRID_VALIGN) still pins
-            //Fwd quarters to the top and Aft quarters to the bottom of the
-            //Primary-stretched column, so the spare space now falls in the
-            //transparent gap over the watermark instead of inside the panel.
-            const minHeight = undefined;
-
-            //staggered: `area` still goes in (inert grid-area in a flex column, but it keeps
-            //the section's grid margin of 0); valign/justify do not - see StaggerCell
             return {
                 area, element: (
                     <ShipSection
@@ -2135,10 +1743,9 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
                         location={location}
                         displayLocation={displayLocation}
                         area={area}
-                        valign={staggered ? undefined : GRID_VALIGN[area]}
-                        justify={staggered ? undefined : GRID_JUSTIFY[area]}
+                        valign={hasQuarters ? undefined : GRID_VALIGN[area]}
+                        justify={hasQuarters ? undefined : GRID_JUSTIFY[area]}
                         wide={wide}
-                        minHeight={minHeight}
                         nameOverride={nameOverrides[location]}
                         hidden={this.state.showArt}
                         ship={ship}
@@ -2148,66 +1755,35 @@ class ShipWindow extends React.Component<ShipWindowProps, ShipWindowState> {
             };
         }).filter((section): section is GridSection => Boolean(section));
 
-        //lobby: manoeuvre stats under the ctrl buttons, and the always-visible
-        //datasheet panel in the `ew` grid area - the exact place the EW panel has in
-        //game.php (feedback 2026-07-17; the EW panel itself is meaningless pre-game)
-        const controls = this.renderControls(withHitChart, withNotes, false, lobby && !ship.mine);
-        const ewPanel = lobby ? <ShipNotesPanel ship={ship} grid hideEnhancements={withEnhPanel} /> : <ShipWindowEw ship={ship} />;
-        const enhPanel = withEnhPanel && <EnhancementsPanel ship={ship} />;
-
-        //staggered big base: one StaggerCell per grid area, the chrome slotted into its corner
-        //cells (ctrl / ew on top of the upper side cells, enh under Stbd Aft) and Primary in the
-        //slot alignStaggeredPrimary measures
-        const renderStaggerCell = (cell: StaggerCellSpec) => {
-            const stacked = cell.stack
-                .map(area => sections.find(section => section.area === area))
-                .filter((section): section is GridSection => Boolean(section))
-                .map(section => section.area === 'prim'
-                    ? <StaggerPrimary key="prim" ref={this.staggerPrimaryRef}>{section.element}</StaggerPrimary>
-                    : section.element);
-            const top = cell.area === 'lup' ? controls : cell.area === 'rup' ? ewPanel : null;
-            const bottom = cell.area === 'rlo' ? enhPanel : null;
-
-            return (
-                <StaggerCell key={cell.area} $area={cell.area} $side={cell.side} $upper={cell.upper}>
-                    {top && <StaggerChrome $top>{top}</StaggerChrome>}
-                    {stacked}
-                    {bottom && <StaggerChrome>{bottom}</StaggerChrome>}
-                </StaggerCell>
+        const underlay = <>
+            <ShipHitArea className="shipwindow-grab-slop" onClick={this.onShipClick.bind(this)} />
+            {this.state.showArt && <HullArt $img={smartBackground(ship.imagePath)} />}
+        </>;
+        const body = hasQuarters
+            ? (
+                <SectionColumns>
+                    {underlay}
+                    {COLUMNS.map(column => (
+                        <SectionColumn key={column.stack[1]} $side={column.side}>
+                            {column.stack.map(area => sections.find(section => section.area === area)?.element)}
+                        </SectionColumn>
+                    ))}
+                </SectionColumns>
+            )
+            : (
+                <SectionGrid $areas={buildTemplateAreas(systemsByLocation)}>
+                    {underlay}
+                    {sections.map(section => section.element)}
+                </SectionGrid>
             );
-        };
-
-        const sectionGrid = (
-            <SectionGrid ref={this.sectionGridRef} $areas={areas} $staggered={staggered}>
-                <ShipHitArea className="shipwindow-grab-slop" onClick={this.onShipClick.bind(this)} />
-                {/*Ship Art (item 3): the SAME watermark turns full colour in place while the
-                   sections hide - keeps the window/image at the exact same size (no resize).
-                   $offsetY: the lobby's taller chrome pushes the sections below the grid
-                   midline, so the art follows them down (2026-07-23) - but only on hulls
-                   whose side sections block the chrome spans (2026-07-24). A staggered base
-                   measures its nudge instead ($offsetVar, alignStaggeredPrimary).*/}
-                <WatermarkLayer
-                    $img={smartBackground(ship.imagePath)}
-                    $art={this.state.showArt}
-                    $offsetY={lobby && hasSideSections(systemsByLocation) ? LOBBY_WATERMARK_OFFSET_Y : 0}
-                    $offsetVar={staggered ? '--fv-art-dy' : undefined}
-                />
-                {staggered
-                    ? STAGGER_CELLS.map(renderStaggerCell)
-                    : <>
-                        {controls}
-                        {ewPanel}
-                        {enhPanel}
-                        {sections.map(section => section.element)}
-                    </>}
-            </SectionGrid>
-        );
 
         return (<ShipWindowContainer ref={this.elementRef} onClick={shipWindowClicked} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); }} $isMyTeam={isMyTeam} $variant="ship">
             {this.renderHeader(shipName, unitName, getHeaderTint(ship))}
-            {sectionGrid}
+            {this.renderTabs(withHitChart, withNotes, false)}
+            {lobby ? <LobbyBody>{body}<ShipNotesPanel ship={ship} /></LobbyBody> : body}
+            {/*officers share the gold strip but never enter enhancementTooltip, so a hull with only an officer needs it too*/}
+            {!lobby && (Boolean(ship.enhancementTooltip) || officerSummaryLine(ship) !== null) && <EnhancementsPanel ship={ship} />}
             {this.renderStatusStrip(ship, rolled)}
-            {this.renderPopup(withHitChart, withNotes)}
         </ShipWindowContainer>)
     }
 
@@ -2378,31 +1954,7 @@ const findTouch = (touches: TouchList | null | undefined, identifier: number | n
 //gamelobby.php is the only page whose gamedata reports gamephase -2 (buy phase)
 const isLobby = () => Boolean(window.gamedata) && window.gamedata.gamephase === -2;
 
-/*>>> LOBBY WATERMARK NUDGE <<< how far DOWN (px) the hull art sits in the lobby grid
-  window, where the tall Ship Stats / datasheet / Enhancements chrome pushes the section
-  cluster below the grid's vertical midline (user request 2026-07-23). game.php's chrome
-  is short enough that its art already lines up, so it stays at 0. One knob - retune to
-  taste.
-
-  Only ships WITH side sections are pushed down (correction 2026-07-24): a middle row
-  makes buildTemplateAreas' ctrl/ew spans stop at row 1, so the tall lobby chrome inflates
-  that row alone and the sections sink. On a side-less hull (Heavy Combat Vessels, most
-  small craft) the same spans run the full height of the grid, the chrome shares the
-  window's height with the fwd/prim/aft column instead of stacking on top of it, and the
-  sections stay centred - nudging the art there only pulls it off them.*/
-const LOBBY_WATERMARK_OFFSET_Y = 35;
-
-//side sections present = buildTemplateAreas will emit at least one middle row
 const hasSideSections = (locations: SystemsByLocation) => SIDE_LOCATIONS.some(location => locations[location].length > 0);
-
-/*>>> MINE WATERMARK NUDGE <<< the compact-window twin of the knob above (user request
-  2026-07-24): how far DOWN (px) a mine's art sits so the compact action-button stack,
-  which runs full-width across the TOP of the same box the art is centred in, stops
-  covering it. Its own constant rather than a shared one because the two windows are
-  different shapes and will retune independently. Applies on both pages - the compact
-  mine window and its button stack are identical in game and lobby - and only when
-  buttons actually render.*/
-const MINE_WATERMARK_OFFSET_Y = 20;
 
 /*Which side of the screen the window docks to. Single source of truth is
   ShipWindowManager.isLeftSide (renderer/shipWindowManager.js) so the manager's
@@ -2421,11 +1973,7 @@ const hasHitChart = (ship: Ship) => Boolean(ship.hitChart) && Object.keys(ship.h
 //windows (they show their fighters, not a single hull)
 const artAvailable = (ship: Ship) => Boolean(ship && ship.imagePath) && !ship.flight;
 
-/*Ship Stats popup button - game.php ONLY (user request 2026-07-26). The lobby already
-  shows the very same ManoeuvreStats block always-visible under the Hit Chart button, so
-  a button there would just duplicate it. Manoeuvre stats are meaningless for mines and
-  terrain (which is why the lobby hides the block for mines too), and game flight windows
-  render no control block at all, so both are excluded rather than shown empty.*/
+/*Ship Stats tab: game.php only (the lobby's rail always shows the same block), and meaningless for mines and terrain.*/
 const statsAvailable = (ship: Ship) => Boolean(ship) && !isLobby() && !ship.flight && !ship.mine
     && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);
 
@@ -2717,71 +2265,12 @@ const sortIntoLocations = (ship: Ship): SystemsByLocation => {
     return locations;
 }
 
-/*Grid template rows, built from whichever locations exist so absent sections collapse:
-      "ctrl fwd   ew"      always - window chrome (buttons / Forward / EW panel)
-      "lfwd prim  rfwd"    six-sided ships / big bases (31/41)
-      "left prim  right"   ships with Port/Starboard (3/4)
-      "laft prim  raft"    six-sided ships / big bases (32/42)
-      ".    aft   ."       always when Aft exists
-  Primary spans every middle row present (a contiguous rectangle, as grid requires).
-  The three port-side rows are ordered fore→amidships→aft (lfwd, left, laft) so that
-  a rare ship carrying BOTH a mid Port section (loc 3) AND its quarter sections
-  (31 Port Fwd / 32 Port Aft) draws Port BETWEEN the two quarters rather than above
-  them (user request 2026-07-18, aimed at Vree hulls). Ships with only the mid row,
-  or only the quarter rows, are unaffected - just one of the three exists.
-
-  The chrome areas then EXTEND DOWNWARD through consecutive rows whose side cell is
-  otherwise empty (ctrl in column 1, ew in column 3). Without this, a tall
-  buttons/stats or EW/datasheet stack inflates row 1 and Forward floats away from
-  Primary (Stage 3 feedback round 2: huge Forward↔Primary gap on ships without side
-  sections). Side-section rows always name BOTH side areas (left+right etc. as a
-  pair) so a rolled ship's mirrored displayLocation always finds its area.
-
-  withEnhArea (ship has purchased enhancements): an `enh` area is carved out
-  of the BOTTOM-RIGHT cell (feedback round 3: keeping Enhancements out of the `ew`
-  stack stops it lengthening row 1 further); the ew span stops above it.*/
-const buildTemplateAreas = (locations: SystemsByLocation, withEnhArea: boolean) => {
-    //rows as [col1, col2, col3]; null = free cell (becomes "." unless a chrome span claims it)
-    const rows: TemplateRow[] = [['ctrl', 'fwd', 'ew']];
-    let middleRows = 0;
-
-    //fore→amidships→aft: quarter-forward (31/41), then mid Port/Starboard (3/4), then
-    //quarter-aft (32/42) - so a mid section coexisting with quarters sits between them
-    if (locations[31].length || locations[41].length) { rows.push(['lfwd', 'prim', 'rfwd']); middleRows++; }
-    if (locations[3].length || locations[4].length) { rows.push(['left', 'prim', 'right']); middleRows++; }
-    if (locations[32].length || locations[42].length) { rows.push(['laft', 'prim', 'raft']); middleRows++; }
-    if (middleRows === 0 && locations[0].length) rows.push([null, 'prim', null]);
-    if (locations[2].length) rows.push([null, 'aft', null]);
-
-    if (withEnhArea) {
-        const last = rows[rows.length - 1] as TemplateRow; // rows is never empty
-        if (rows.length > 1 && last[2] === null) {
-            last[2] = 'enh'; //usually the Aft row's free right cell
-        } else {
-            rows.push([null, null, 'enh']); //last row's right cell occupied (e.g. quarter sections with no Aft)
-        }
-    }
-
-    for (let i = 1; i < rows.length && (rows[i] as TemplateRow)[0] === null; i++) (rows[i] as TemplateRow)[0] = 'ctrl'; // i < length
-    for (let i = 1; i < rows.length && (rows[i] as TemplateRow)[2] === null; i++) (rows[i] as TemplateRow)[2] = 'ew'; // i < length
-
-    return rows.map(row => `"${row[0] || '.'}  ${row[1] || '.'}  ${row[2] || '.'}"`).join(' ');
-}
-
-/*>>> STAGGER THRESHOLD <<< a big base switches to the staggered layout (StaggerCell) once any
-  quarter section needs MORE than this many icon rows - 4 to a row, since big-base quarters are
-  drawn wide. At 4 the Kirishiac Citadel (26 systems a quarter = 7 rows) is the only base that
-  staggers; the next tallest, Hyach Utara Tor (14 = 4 rows), keeps the ordinary grid. Lower it
-  to stagger more bases.*/
-const STAGGER_QUARTER_ROWS = 4;
-
-//icon rows a wide (4-to-a-row) section draws. Structure is the section header, not an icon
-//(ShipSection's filterStructure) - matched by name, since lobby blueprints are jQuery.extend
-//clones that fail instanceof
-const wideIconRows = (systems: ShipSystem[]) => Math.ceil(systems.filter(system => system.name !== 'structure').length / 4);
-
-const isStaggeredBase = (ship: Ship, locations: SystemsByLocation) => Boolean(ship.base && !ship.smallBase)
-    && QUARTER_LOCATIONS.some(location => wideIconRows(locations[location]) > STAGGER_QUARTER_ROWS);
-
+/*SectionGrid's rows, only for the sections the ship has. The middle row names both sides as a pair, so a rolled ship's
+  mirrored section always finds its area.*/
+const buildTemplateAreas = (locations: SystemsByLocation) => [
+    locations[1].length > 0 && '". fwd ."',
+    (locations[0].length > 0 || locations[3].length > 0 || locations[4].length > 0) && '"left prim right"',
+    locations[2].length > 0 && '". aft ."',
+].filter(Boolean).join(' ');
 
 export default ShipWindow;

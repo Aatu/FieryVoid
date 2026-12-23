@@ -50,11 +50,9 @@ interface HealthBarProps {
     $docked?: boolean;
     $criticals?: boolean;
     $criticalsBenign?: boolean;
-    $scs?: boolean;
 }
 
 interface SystemStyleProps {
-    $scs?: boolean;
     $background?: string;
     $mirror?: boolean;
     $destroyed?: boolean;
@@ -109,7 +107,7 @@ const HealthBar = styled.div<HealthBarProps>`
   2026-11-12: a whole row of numbers clipped). Which rows suffer depends on where each row lands on the device-pixel
   grid, so anything that moves the rows changes it (window position, scale, or what sits above). 6.5px renders exactly like 6px at 100% (a 1px gap) but keeps
   the digits clear at every scale measured; 6px alone still touched the bar in a shrunk window on a 110% screen.*/
-const SystemText = styled.div`
+export const SystemText = styled.div`
     width:100%;
     height: calc(100% - 6.5px);
     color: white;
@@ -187,7 +185,7 @@ export const OfficerInsignia = ({ state, title }: { state: InsigniaState; title:
 
 /* ☄ - "committed to meteor defence this turn", top RIGHT so it never sits on the enhancement star.
    The amber state colour alone would leave it to colour vision. */
-const MeteorBadge = styled.div`
+export const MeteorBadge = styled.div`
     position: absolute;
     top: 0px;
     right: 1px;
@@ -201,16 +199,17 @@ const MeteorBadge = styled.div`
 
 /* ⚡ - an EM shield under a standing Storm Defence order (EM_STORM_PLAN.md). Same corner as the meteor badge: a shield
    never carries that one. */
-const StormBadge = styled(MeteorBadge)`
+export const StormBadge = styled(MeteorBadge)`
     color: #9fe3ff;
 `;
 
+/* The icon in the weapon list at the bottom of the screen. The ship windows draw WindowSystem, below. */
 const System = styled.div<SystemStyleProps>`
     position: relative;
     box-sizing: border-box;
     width: 32px;
     height: 32px;
-    margin: ${props => props.$scs ? '3px 0' : '2px'};
+    margin: 2px;
    border: ${props => {
         if (props.$firing && props.$calledShot) {
             return '2px solid #ff3366'; // Called shot - magenta border
@@ -246,8 +245,7 @@ const System = styled.div<SystemStyleProps>`
         } else if (props.$loading && props.$loadedAlternate) { //weapon not ready in current mode, but  alternate mode is ready
             return '#CD9E9E'; //pale red
         } else {
-            //slightly translucent so the ship-window watermark ghosts through idle
-            //icons; state colours above stay fully opaque for readability
+            //slightly translucent; state colours above stay fully opaque for readability
             return 'rgba(0, 0, 0, 0.7)';
         }
     }};
@@ -353,6 +351,114 @@ const System = styled.div<SystemStyleProps>`
     }};
     }
 `
+
+/* ── The ship windows' icon (design of 2026-12-23) ────────────────────────────────────────────────
+   No border: the BACKGROUND shows the weapon's orders and the bar at the bottom what is wrong with the system (yellow
+   damage, red critical, none when healthy). LegendPanel draws these same parts, so the "Legend" tab cannot drift. */
+interface WindowSystemProps extends SystemStyleProps {
+    $overPicture?: boolean; // on a fighter's card: no black square over the craft's picture
+}
+
+const windowBackground = (props: WindowSystemProps) => {
+    if (props.$selected) return '#4e6c91';
+    if (props.$meteorDefence) return '#5c4318'; //dark amber - may not fire or intercept this turn
+    if (props.$firing && props.$intercepting) return '#2f7a3a';
+    if (props.$firing) return '#e06f01';
+    if (props.$boosted) return '#cca300';
+    return props.$overPicture ? 'transparent' : 'black';
+};
+
+const windowGlow = (props: WindowSystemProps) => {
+    if (props.$officerPick) return `0 0 8px ${OFFICER_BLUE}`;
+    if (props.$menuTarget) return `0 0 8px ${MENU_CHROME.focus}`;
+    if (props.$selected) return '0 0 10px #0099ff';
+    if (props.$firing && props.$calledShot) return '0 0 6px 2px #ff3399';
+    if (props.$meteorDefence) return '0 0 10px #d9a441';
+    if (props.$firing && props.$intercepting) return '0 0 10px #52b352';
+    if (props.$firing) return '0 0 10px #eb5c15';
+    if (props.$orderPending) return '0 0 10px 1px #00e5ff'; //an Orbital docking or deploying next turn
+    if (props.$highlight === 'Yellow') return '0 0 10px 1px #e1b000';
+    if (props.$highlight === 'Orange') return '0 0 10px 1px #ff6d3c';
+    if (props.$highlight === 'Red') return '0 0 10px 1px #ff0000';
+    return 'none';
+};
+
+const isWindowDead = (props: WindowSystemProps) => props.$destroyed && !props.$docked; //a destroyed Orbital regenerates while docked
+const isWindowLoading = (props: WindowSystemProps) => props.$loading && !props.$firing && !props.$offline;
+
+/* What lies over the picture and the background, under the number: the lightning bolt, the loading dark, the docked blue. */
+const windowOverlay = (props: WindowSystemProps) => {
+    if (isWindowDead(props)) return 'background: none;';
+    if (props.$offline) return `background: ${props.$overPicture ? 'transparent' : 'black'} url(./img/offline.png); opacity: 0.5;`;
+    if (isWindowLoading(props) && !(props.$overPicture && !props.$boosted)) return 'background: rgba(0, 0, 0, 0.72);';
+    if (props.$docked) return 'background: #1a4a6e; opacity: 0.5;';
+    return 'background: none;';
+};
+
+/* On a fighter's card the weapon alone goes dark while loading, not the square around it. */
+const windowArtFilter = (props: WindowSystemProps) => {
+    if (isWindowDead(props)) return 'grayscale(1) brightness(0.4)';
+    if (isWindowLoading(props) && props.$overPicture && !props.$boosted) return 'brightness(0.28)';
+    return 'none';
+};
+
+export const WindowSystem = styled.div<WindowSystemProps>`
+    position: relative;
+    z-index: 0; /*own stacking context: keeps the art layer (z -1) inside this icon*/
+    width: 32px;
+    height: 32px;
+    margin: 3px 0;
+    background-color: ${windowBackground};
+    box-shadow: ${windowGlow};
+    ${props => props.$menuTarget || props.$officerPick ? `
+        outline: 2px solid ${props.$officerPick ? OFFICER_BLUE : MENU_CHROME.focus};
+        outline-offset: -2px;
+    ` : ''}
+    cursor: pointer;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+
+    /*the picture, on a layer of its own so that greying or flipping it (a rolled ship) leaves the badges and the number alone*/
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url(${props => props.$background}) center / cover no-repeat;
+        filter: ${windowArtFilter};
+        ${props => props.$mirror ? 'transform: scaleX(-1);' : ''}
+    }
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        ${windowOverlay}
+    }
+
+    ${SystemText} {
+        position: relative;
+        z-index: 1;
+        display: ${props => isWindowDead(props) || props.$offline || (props.$firing && props.$calledShot) ? 'none' : 'flex'};
+        color: ${props => isWindowLoading(props) ? '#ffb52e' : 'white'};
+    }
+`;
+
+/* $criticals: red, full when the system has no damage; $docked and $criticalsBenign: cyan; else yellow, for damage. */
+export const WindowHealthBar = styled.div<HealthBarProps>`
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    border-top: 1px solid black;
+    background: ${props => {
+        const [full, empty] = props.$docked || (props.$criticals && props.$criticalsBenign) ? ['#00ffff', '#064a4a']
+            : props.$criticals ? ['#ff2d20', '#4d0b07'] : ['#ffc83d', '#4a3305'];
+        return `linear-gradient(90deg, ${full} ${props.$health}%, ${empty} ${props.$health}%)`;
+    }};
+`;
 
 class SystemIcon extends React.Component<SystemIconProps> {
     declare longPressTimer: ReturnType<typeof setTimeout> | null;
@@ -689,6 +795,28 @@ class SystemIcon extends React.Component<SystemIconProps> {
         }
     }
 
+    renderBar(system: IconSystem) {
+        const { ship, fighter, destroyed } = this.props;
+        if (fighter && !hasCriticals(system)) return null;
+        /*A destroyed system shows an EMPTY bar, matching the non-interactive render below. It cannot just read
+          getStructureLeft: a system destroyed by the STRUCTURE CASCADE (its block is gone, or the lobby preview said so)
+          carries no damage of its own, so the bar would draw full.*/
+        return <HealthBar $health={(getDestroyed(ship, system) || destroyed) ? 0 : getStructureLeft(ship, system)} $criticals={hasCriticals(system)} $criticalsBenign={hasOnlyHangarOps(system)} $docked={hasDockedHealthbar(system)} />;
+    }
+
+    /* The ship windows' bar: only when something is wrong (or the system is docked). A fighter's damage is on its card. */
+    renderWindowBar(system: IconSystem) {
+        const { ship, fighter, destroyed } = this.props;
+        const dead = getDestroyed(ship, system) || destroyed;
+        const docked = hasDockedHealthbar(system);
+        if (dead && !docked) return null;
+
+        const criticals = hasCriticals(system);
+        const health = dead ? 0 : getStructureLeft(ship, system);
+        if (!criticals && !docked && (fighter || !(health < 100))) return null;
+        return <WindowHealthBar $health={health} $criticals={criticals} $criticalsBenign={hasOnlyHangarOps(system)} $docked={docked} />;
+    }
+
     override render() {
         let { system, ship, scs, fighter, destroyed, mirror } = this.props;
 
@@ -705,6 +833,9 @@ class SystemIcon extends React.Component<SystemIconProps> {
         });
         */
 
+        const Frame = scs ? WindowSystem : System;
+        const onPicture = scs && fighter ? { $overPicture: true } : {};
+
         //clickableWhenDestroyed systems (Kirishiac Orbital) keep the interactive render - a
         //destroyed orbital can still be recovered (docked) for regeneration.
         //PRE-BATTLE DAMAGE keeps it too: clickSystem already lets that case through its
@@ -715,18 +846,16 @@ class SystemIcon extends React.Component<SystemIconProps> {
             && !system.clickableWhenDestroyed
             && !canApplyPreBattleDamage(ship, system)) {
             return (
-                /*$scs too: without it a destroyed icon fell back to the non-SCS margin (2px all round instead of
-                  3px 0), so a block shrank 2px per row when it died and everything below it moved.*/
-                <System $scs={scs} $background={getBackgroundImage(system)} $destroyed $mirror={mirror}>
+                <Frame $background={getBackgroundImage(system)} $destroyed $mirror={mirror} {...onPicture}>
                     {renderBadges(ship, system)}
-                    <HealthBar $health="0" />
-                </System>
+                    {!scs && <HealthBar $health="0" />}
+                </Frame>
             )
         }
 
         return (
-            <System
-                $scs={scs}
+            <Frame
+                {...onPicture}
                 $highlight={hasBorderHighlight(ship, system)} // Pass criticals here to System
                 $destroyed={getDestroyed(ship, system) || destroyed}
                 onClick={this.clickSystem.bind(this)}
@@ -757,12 +886,8 @@ class SystemIcon extends React.Component<SystemIconProps> {
                 {isMeteorDefence(ship, system) && <MeteorBadge title="Committed to meteor defence this turn">☄</MeteorBadge>}
                 {isStormDefence(system) && <StormBadge title="Storm Defence (until withdrawn): takes an EM storm strike on a side it faces">⚡</StormBadge>}
                 <SystemText>{getText(ship, system)}</SystemText>
-                {/*A destroyed system shows an EMPTY bar, matching the non-interactive
-                   render above. It cannot just read getStructureLeft: a system destroyed
-                   by the STRUCTURE CASCADE (its block is gone, or the lobby preview said
-                   so) carries no damage of its own, so the bar would draw full.*/}
-                {(!fighter || hasCriticals(system)) && <HealthBar $scs={scs} $health={(getDestroyed(ship, system) || destroyed) ? 0 : getStructureLeft(ship, system)} $criticals={hasCriticals(system)} $criticalsBenign={hasOnlyHangarOps(system)} $docked={hasDockedHealthbar(system)} />}
-            </System>
+                {scs ? this.renderWindowBar(system) : this.renderBar(system)}
+            </Frame>
         )
     }
 }

@@ -3,6 +3,7 @@ import styled from "styled-components"
 import { Header, Entry, OfficerHeading, OfficerEntry, OfficerName, critLines, sensorDownObPenalty } from './SystemInfo';
 import theme from "../styled/theme";
 import buildHitChart from "../helpers/buildHitChart";
+import { rammingDamage } from "../helpers/ramming";
 import type { InfoCritLine } from './SystemInfo';
 import type { Ship } from "../../../model/ship";
 import type { Fighter, ShipSystem } from "../../../model/shipSystem";
@@ -211,6 +212,9 @@ class ShipInfo extends React.Component<ShipInfoProps> {
 			officerLines.forEach(line => { if (line.count > 1) line.name += ' (' + line.count + ')'; });
 		}
 
+		//a flight's ramming damage is each craft's own: the hovered one's, else the first craft's
+		const ramming = ship.flight ? rammingDamage((craft || (Object.values(ship.systems || {})[0] as Fighter | undefined))?.systems) : null;
+
 		var reactKey = 0; //needed for react so each line has unique key!
 
 		var isRevealed = true;
@@ -240,6 +244,7 @@ class ShipInfo extends React.Component<ShipInfoProps> {
 				{ship.flight && isRevealed && <Entry key={reactKey++}><Header>Turn Cost: </Header>{ship.turncost}</Entry>}										
 				{/* ts-client-fixes: !! - a flight with turndelay 0 (Circasian fighters) printed a stray "0" */}
 				{ship.flight && isRevealed && !!ship.turndelay && <Entry key={reactKey++}><Header>Turn Delay: </Header>{ship.turndelaycost}</Entry>}											
+				{ramming && isRevealed && <Entry key={reactKey++}><Header>Ramming damage: </Header>{ramming}</Entry>}
 				{ship.flight && isRevealed && <Entry key={reactKey++}>&nbsp;</Entry>}
 
 				{crits.flight.length > 0 && <Entry key={reactKey++}><CritHeading>CRITICALS (WHOLE FLIGHT):</CritHeading>&nbsp;</Entry>}

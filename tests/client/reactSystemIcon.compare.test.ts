@@ -452,7 +452,7 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
             calledShot: '2px solid #ff3366', meteor: '1px solid #d9a441', intercept: '1px solid #52b352', firing: '1px solid #eb5c15',
             pending: '2px solid #00e5ff', yellow: '1px solid #e1b000', orange: '2px solid #ff6d3c', red: '2px solid #ff0000',
             plain: '1px solid #496791', selected: '#4e6c91', boosted: '#cca300', loadedAlt: '#CD9E9E',
-            blur: 'blur(1px)', offline: 'offline.png', mirror: 'scaleX(-1)', scs: '3px 0', loadingFade: 'orange', dockFade: '#1a4a6e',
+            blur: 'blur(1px)', offline: 'offline.png', mirror: 'scaleX(-1)', scs: '3px 0', windowDead: 'grayscale(1)', windowDark: 'rgba(0, 0, 0, 0.72)', windowArtDark: 'brightness(0.28)', windowDamage: '#ffc83d', windowCrit: '#ff2d20', windowOrangeText: '#ffb52e', loadingFade: 'orange', dockFade: '#1a4a6e',
             dockedText: 'position:relative;z-index:1;', outline: 'outline:2px solid', comet: '☄', storm: '⚡', star: '✦',
             infinity: '∞', tick: '✓', crosshair: '⊕', overloadShots: '"S2"', overloadTurns: '(1)/', thrusterArt: 'asset:./img/systemicons/thruster',
             iconPath: 'asset:./img/systemicons/laser.png', nameArt: 'asset:./img/systemicons/scanner.png', critBar: '#ed6738',

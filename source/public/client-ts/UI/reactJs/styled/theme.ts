@@ -18,6 +18,19 @@ const theme = {
         text: "#ffffff",
         textAccent: "#C6E2FF",                  //bluish-white value text
         textDim: "#7f9bb8",                     //secondary labels
+        /* THE SHIP WINDOWS (design of 2026-12-23): near-black behind the systems, one dark blue for every healthy bar and
+           quiet button, yellow for damage; red only for a critical or something lost. */
+        scsBg: "#060c14",                       //window body
+        scsPanel: "#0a1420",                    //a tab's panel, open over the systems
+        scsBar: "#16273c",                      //healthy section header / fighter health bar; quiet dividers
+        scsLine: "#2b415f",                     //section and card borders
+        scsTab: "#142233",                      //a tab; the EW tab's cells
+        scsTabOpen: "#2c4d78",
+        scsTabLine: "#7fa3cf",                  //the open tab's and its panel's border
+        scsDamage: "#7d5a10",                   //what is left of a damaged section or fighter
+        scsCrit: "#b3261c",                     //the same, with a critical
+        scsLost: "#4a1512",                     //a destroyed section or fighter
+        scsLostText: "#ff8a80",
         healthOk: "#427231",                    //structure bar fill, healthy
         healthCrit: "#ed6738",                  //structure bar fill when criticals present
         warning: "#e1b000",

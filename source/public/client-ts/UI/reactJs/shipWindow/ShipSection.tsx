@@ -9,16 +9,11 @@ import theme from "../styled/theme";
 import type { Ship } from "../../../model/ship";
 import type { ShipSystem } from "../../../model/shipSystem";
 
-/*SCS-style section panel (SHIPWINDOW_REDESIGN_PLAN.md Stage 1a): dotted panel with a
-  header line reading "PORT 54/60 A6" whose background fill IS the structure health bar
-  (same colour semantics as the old bottom bar: green, orange when criticals). The panel
-  background is translucent so the window's watermark hull art reads through the gaps.
+/*A section of the ship: a header reading "PORT 54/60 A6", whose fill is the structure's health, over the section's systems.
 
-  Grid placement (grid-area / vertical alignment / width class) is decided by ShipWindow
-  and passed in via props; outside the grid (terrain / mine compact windows) those props
-  are simply omitted. `displayLocation` is the location whose *visual side* this section
-  is drawn on - it differs from `location` only for rolled ships (port/starboard swap)
-  and only affects the icon mirroring, never the section name.*/
+  Where it stands is decided by ShipWindow and passed in; the compact windows (terrain / mines) omit it.
+  `displayLocation` is the location whose *visual side* this section is drawn on - it differs from `location` only for
+  rolled ships (port/starboard swap) and only affects the icon mirroring, never the section name.*/
 
 const SECTION_NAMES: Record<number, string> = {
     0: "Primary",
@@ -44,19 +39,17 @@ interface ShipSectionProps {
     justify?: string;
     wide?: boolean;
     isTerrain?: boolean;
-    minHeight?: number;
     nameOverride?: string;
     hidden?: boolean;
 }
 
 interface ContainerProps {
-    $location: number;
+    $destroyed: boolean;
     $area?: string;
     $valign?: string;
     $justify?: string;
     $wide?: boolean;
     $isTerrain?: boolean;
-    $minHeight?: number;
     $hidden?: boolean;
 }
 
@@ -70,11 +63,11 @@ interface HeaderProps {
 
 const ShipSectionContainer = styled.div<ContainerProps>`
     position: relative;
-    z-index: 1; /*above the watermark + ship-hover underlay*/
+    z-index: 1; /*above the ship-click underlay*/
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    background-color: ${theme.colors.panelBgGlass};
+    background-color: ${props => props.$destroyed ? 'rgba(0, 0, 0, 0.4)' : 'rgba(20, 32, 48, 0.55)'};
     ${props => props.$area ? `grid-area: ${props.$area};` : ''}
     ${props => props.$valign ? `align-self: ${props.$valign};` : ''}
     ${props => props.$justify ? `justify-self: ${props.$justify};` : ''}
@@ -88,9 +81,7 @@ const ShipSectionContainer = styled.div<ContainerProps>`
         //4th 32px icon (zero horizontal margin) would fit and break the symmetric layout.
         return props.$wide ? '156px' : '128px';
     }};
-    ${props => props.$minHeight ? `min-height: ${props.$minHeight}px;` : ''}
-    /*Ship Art toggle (item 3, 2026-07-22): hide the whole section (header + icons) but
-      keep its grid footprint so the window/watermark never resize while the art shows*/
+    /*Ship Art tab: hide the whole section but keep its place, so the window never resizes while the art shows*/
     ${props => props.$hidden ? 'visibility: hidden;' : ''}
     margin: ${props => props.$area ? '0' : '2px'};
 
@@ -98,15 +89,7 @@ const ShipSectionContainer = styled.div<ContainerProps>`
     -webkit-touch-callout: none;
     user-select: none;
 
-    border: ${props => {
-        switch (props.$location) {
-            case 0:
-                //Primary keeps the heavier solid border for emphasis, in the shared line colour
-                return `1px solid ${theme.colors.line}`;
-            default:
-                return `1px dotted ${theme.colors.line}`;
-        }
-    }};
+    border: 1px solid ${props => props.$destroyed ? theme.colors.scsLost : theme.colors.scsLine};
 `;
 
 const SectionHeader = styled.div<HeaderProps>`
@@ -119,8 +102,8 @@ const SectionHeader = styled.div<HeaderProps>`
     gap: 4px;
     padding: 0 4px;
     box-sizing: border-box;
-    background-color: black;
-    border-bottom: 1px solid ${theme.colors.healthOk};
+    background-color: ${props => props.$health > 0 ? theme.colors.scsBar : theme.colors.scsLost};
+    border-bottom: 1px solid ${props => props.$health > 0 ? theme.colors.scsLine : theme.colors.scsLost};
     overflow: hidden;
     /*lobby pre-battle damage: the bar is the only way to reach a section's Structure,
       which has no icon of its own in the grid - and (OFFICERS_PLAN.md Stage 19) an Expert Targeter's menu or pick*/
@@ -141,7 +124,8 @@ const SectionHeader = styled.div<HeaderProps>`
         box-shadow: 0 0 8px ${MENU_CHROME.focus};
     ` : ''}
 
-    /*structure health fill - the header line doubles as the section's health bar*/
+    /*structure health fill - the header line doubles as the section's health bar. Nothing when healthy, yellow however
+      little is left (red is for criticals and for a destroyed section - user, 2026-12-23)*/
     &::before {
         content: "";
         position: absolute;
@@ -149,7 +133,7 @@ const SectionHeader = styled.div<HeaderProps>`
         left: 0;
         bottom: 0;
         width: ${props => props.$health}%;
-        background-color: ${props => props.$criticals ? theme.colors.healthCrit : theme.colors.healthOk};
+        background-color: ${props => props.$criticals ? theme.colors.scsCrit : props.$health < 100 ? theme.colors.scsDamage : 'transparent'};
     }
 `;
 
@@ -208,8 +192,7 @@ const StructureText = styled.span<{ $destroyed: boolean }>`
     font-size: 10px;
     line-height: 1;
     white-space: nowrap;
-    color: ${props => props.$destroyed ? 'transparent' : theme.colors.text};
-    filter: ${props => props.$destroyed ? 'blur(1px)' : 'none'};
+    color: ${props => props.$destroyed ? theme.colors.scsLostText : theme.colors.text};
     text-shadow: black 0 0 6px, black 0 0 6px;
 `;
 
@@ -418,7 +401,7 @@ class ShipSection extends React.Component<ShipSectionProps> {
     }
 
     override render() {
-        const { ship, systems, location, displayLocation, area, valign, justify, wide, isTerrain, minHeight, nameOverride, hidden } = this.props;
+        const { ship, systems, location, displayLocation, area, valign, justify, wide, isTerrain, nameOverride, hidden } = this.props;
 
         const structure = getStructure(systems);
         /*A bought bulk mine draws ONE window for N mines, and that window is MINE 1 - the
@@ -448,7 +431,7 @@ class ShipSection extends React.Component<ShipSectionProps> {
         const shownName = ((star || officerState) && sectionName === "Starboard") ? "Stbd" : sectionName;
 
         return (
-            <ShipSectionContainer $location={location} $area={area} $valign={valign} $justify={justify} $wide={wide} $isTerrain={isTerrain} $minHeight={minHeight} $hidden={hidden}>
+            <ShipSectionContainer $destroyed={Boolean(structure) && health <= 0} $area={area} $valign={valign} $justify={justify} $wide={wide} $isTerrain={isTerrain} $hidden={hidden}>
                 {/*sections without structure exist purely for icon placement - no header*/}
                 {/*nameOverride: ships with a single side structure spread over both
                    quarter sections read plain "Port"/"Starboard" (set by ShipWindow)*/}
@@ -473,8 +456,8 @@ class ShipSection extends React.Component<ShipSectionProps> {
                             {officerState && <OfficerInsignia state={officerState} title={window.officers.describePost(ship, structure.id)} />}
                         </BadgeSlot>}
                     </SectionLabel>
-                    <StructureText $destroyed={health === 0}>
-                        {mineDamage ? mineLeft : structure.maxhealth - window.damageManager.getDamage(ship, structure)}/{mineDamage ? mineMax : structure.maxhealth} A{window.shipManager.systems.getArmour(ship, structure)}
+                    <StructureText $destroyed={health <= 0}>
+                        {health <= 0 ? 'DESTROYED' : <>{mineDamage ? mineLeft : structure.maxhealth - window.damageManager.getDamage(ship, structure)}/{mineDamage ? mineMax : structure.maxhealth} A{window.shipManager.systems.getArmour(ship, structure)}</>}
                     </StructureText>
                 </SectionHeader>}
                 <IconArea>

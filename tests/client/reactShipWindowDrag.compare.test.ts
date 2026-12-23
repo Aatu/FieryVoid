@@ -356,7 +356,7 @@ function targetEl(win: HTMLElement, target: Target): Element | null {
         case 'close': return header ? header.querySelector('.shipwindow-nodrag') : null;
         case 'grip': return win.querySelector('.shipwindow-resize-grip');
         case 'slop': return win.querySelector('.shipwindow-grab-slop');
-        case 'body': return win.querySelector('.shipwindow-grab-slop')?.nextElementSibling ?? null;
+        case 'body': return win.querySelector('.shipwindow-grab-slop')?.parentElement ?? null;
         default: return win;
     }
 }

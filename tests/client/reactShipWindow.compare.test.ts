@@ -530,7 +530,7 @@ const lastTouch = () => {
 const record = (what: string, extra?: unknown) => current?.tools.log.push(['dispatched', what, lastTouch(), extra]);
 
 const windowOf = (c: HTMLElement, index = 0) => c.querySelectorAll<HTMLElement>('[data-ship-window]')[index] ?? null;
-/** The element whose own text is `text` (a control button: "⊕" icon span + "Hit Chart" text node). */
+/** The element whose own text is `text` (a tab). */
 function byOwnText(root: Element | null, text: string): HTMLElement | null {
     if (!root) return null;
     for (const el of Array.from(root.querySelectorAll<HTMLElement>('*'))) {
@@ -538,8 +538,8 @@ function byOwnText(root: Element | null, text: string): HTMLElement | null {
     }
     return null;
 }
-type Button = 'Hit Chart' | 'Ship Art' | 'Ship Stats' | 'Notes';
-const BUTTONS: Button[] = ['Hit Chart', 'Ship Art', 'Ship Stats', 'Notes'];
+type Button = 'Hit chart' | 'Ship art' | 'Ship stats' | 'EW' | 'Notes' | 'Legend';
+const BUTTONS: Button[] = ['Hit chart', 'Ship art', 'Ship stats', 'EW', 'Notes', 'Legend'];
 
 function clickEl(el: Element | null, label: string) {
     if (!el) return;
@@ -573,14 +573,11 @@ function advance(ms: number) {
     vi.advanceTimersByTime(ms);
     current?.tools.log.push(['advanced', ms, lastTouch()]);
 }
-/** The popup (renderPopup draws it last) when it is open, else null. */
+/** The open tab's panel, else null: the box in the zero-height anchor right after the row of tabs. */
 function popupOf(c: HTMLElement): HTMLElement | null {
-    const w = windowOf(c);
-    const last = w?.lastElementChild as HTMLElement | null;
-    if (!last || last.classList.contains('shipwindow-resize-grip')) return null;
-    const text = last.textContent ?? '';
-    if (text.includes('—') || text.includes('Rolled')) return null; // a status banner
-    return last;
+    const tabs = (byOwnText(windowOf(c), 'Hit chart') ?? byOwnText(windowOf(c), 'Legend') ?? byOwnText(windowOf(c), 'Notes'))?.parentElement;
+    const anchor = tabs?.nextElementSibling;
+    return anchor && getComputedStyle(anchor).height === '0px' ? anchor.firstElementChild as HTMLElement : null;
 }
 const unknownIcon = (c: HTMLElement) => {
     const w = windowOf(c);
@@ -652,7 +649,7 @@ function makeSteps(seed: number): Step[] {
     };
     // hover peek: enter a peek button, leave it, maybe cross into the popup, let the 150 ms timer run
     const hoverPeek = () => {
-        const b = random.pick(['Ship Stats', 'Notes'] as const);
+        const b = random.pick(['Ship stats', 'EW', 'Notes'] as const);
         add(`peek enter ${b}`, (c) => mouse(byOwnText(windowOf(c), b), 'mouseover', document.body, `enter ${b}`));
         if (random.chance(0.4)) buttonStep();
         add(`peek leave ${b}`, (c) => mouse(byOwnText(windowOf(c), b), 'mouseout', document.body, `leave ${b}`));
@@ -836,15 +833,15 @@ describe('ShipWindow / ShipWindowsContainer: layouts, banners, controls, popups,
             attAft: [texts, '[Aft]'], attPort: [texts, '[Port]'], attStbd: [texts, '[Starboard]'], boarded: [texts, 'Ship is being boarded!'],
             edf: [texts, 'Energy Drained - cannot fire'],
             // variants and chrome
-            unknownIcon: [firstDoms, '"children":["?"]'], fallback: [texts, 'window failed to render'], hitChart: [texts, 'Hit Chart'],
-            shipArt: [texts, 'Ship Art'], shipStats: [texts, 'Ship Stats'], notes: [texts, 'Notes'], enhArea: [firstDoms, '  enh'], aftEnh: [firstDoms, 'aft  enh'], newEnhRow: [firstDoms, '.  .  enh'],
-            stagger: [firstDoms, 'lup'], quarters: [firstDoms, 'lfwd'], mids: [firstDoms, 'left  prim  right'], allSix: [firstDoms, 'rfwd\\" \\"left'], primOnly: [firstDoms, 'ctrl  prim  ew'], primEnh: [firstDoms, 'ctrl  prim  enh'],
-            ctrlSpan: [firstDoms, 'ctrl  aft'], ewSpan: [firstDoms, 'prim  ew'], portOverride: [firstDoms, '"Port"'], stbdOverride: [firstDoms, '"Starboard"'],
-            artOn: [allDoms, 'filter:none'], mineOffset: [firstDoms, '20px'], lobbyOffset: [firstDoms, '35px'], popupTop: [allDoms, 'top:'],
+            unknownIcon: [firstDoms, '"children":["?"]'], fallback: [texts, 'window failed to render'], hitChart: [texts, 'Hit chart'],
+            shipArt: [texts, 'Ship art'], shipStats: [texts, 'Ship stats'], notes: [texts, 'Notes'], legend: [texts, 'Legend'],
+            enhStrip: [texts, 'Enhancements'], mids: [firstDoms, 'left prim right'], primOnly: [firstDoms, 'grid-template-areas:\\"left prim right\\";'],
+            quarters: [firstDoms, 'align-items:flex-end'], portOverride: [firstDoms, '"Port"'], stbdOverride: [firstDoms, '"Starboard"'],
+            artOn: [allDoms, 'rotate(-90deg)'], legendOpen: [texts, 'Orbital docking or deploying next turn'], ewOpen: [texts, 'DEW'],
             popupNotes: [allDoms, 'Fast hull'], hitChartTable: [allDoms, 'Thruster']
         };
         const RARE_LOOKS = ['attFront', 'attAft', 'attPort', 'attStbd', 'missionWarn', 'missionInfo', 'revealed', 'notRevealed', 'wouldBe',
-            'detectedPlain', 'abducted', 'hangarLaunch', 'newEnhRow', 'allSix', 'primEnh', 'popupNotes'];
+            'detectedPlain', 'abducted', 'hangarLaunch', 'primOnly', 'popupNotes'];
         const counts: Record<string, number> = {};
         for (const [key, [list, needle]] of Object.entries(looks)) {
             counts[key] = countIn(list, needle);

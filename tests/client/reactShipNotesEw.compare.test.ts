@@ -4,8 +4,7 @@
  *
  * ShipNotesPanel (read-only): the datasheet rail (Flight Stats, Hangar Capacity through the real buildComplement,
  * Notes with the metadata lines and the custom flag, Enhancements with the officers' line), plus the named
- * exports ManoeuvreStats (blueprint and live figures, framed and bare), EnhancementsPanel, officerSummaryLine and the
- * StatsIcon glyph. Each piece renders inside its own error boundary so one crash does not hide the others.
+ * exports ManoeuvreStats (blueprint and live figures, framed and bare), EnhancementsPanel and officerSummaryLine. Each piece renders inside its own error boundary so one crash does not hide the others.
  *
  * ShipWindowEw: the EW panel of a ship or a flight (DEW, ELINT, CCEW, BDEW, Detect Mines/Stealth, Saved EW, the
  * per-target OEW/DIST/SOEW/SDEW rows) and what its target clicks, target hovers, BDEW/MDEW row hovers and its unmount
@@ -216,8 +215,7 @@ function notesFixture(seed: number): NotesFixture {
         rail: Boolean(railOk) && random.chance(0.85),
         manoeuvre: random.chance(0.8),
         enhancements: random.chance(0.5),
-        summary: random.chance(0.5),
-        icon: random.chance(0.2)
+        summary: random.chance(0.5)
     };
     const props = {
         ship,
@@ -241,7 +239,6 @@ function notesView(M: Any) {
             const line = M.officerSummaryLine(p.summaryArg === 'ship' ? props.ship : p.summaryArg === 'null' ? null : undefined);
             parts.push(React.createElement('u', { key: 'sum' }, JSON.stringify(line === undefined ? '<undefined>' : line)));
         }
-        if (pieces.icon) parts.push(React.createElement(M.StatsIcon, { key: 'icon' }, React.createElement('i'), React.createElement('i'), React.createElement('i')));
         return inHost(React.createElement('div', null, ...parts));
     };
 }
@@ -368,8 +365,9 @@ function ewWrapped(Component: React.ComponentType<Any>): React.ComponentType<Any
 const TsEwWrapped = ewWrapped(TsEw);
 
 const panelOf = (c: HTMLElement) => c.firstElementChild?.firstElementChild as HTMLElement | null;
-const targetSpans = (c: HTMLElement) => Array.from(panelOf(c)?.querySelectorAll<HTMLElement>(':scope > div > div > span:nth-child(2)') ?? []);
-const rangeRows = (c: HTMLElement) => Array.from(panelOf(c)?.querySelectorAll<HTMLElement>(':scope > div') ?? [])
+const targetSpans = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('div > div > span:nth-child(2)'))
+    .filter((span) => span.parentElement?.parentElement?.querySelector(':scope > span')); // (in a target's row, beside its number)
+const rangeRows = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>('div'))
     .filter((row) => /^(BDEW|Detect Mines|Detect Stealth|DEW)$/.test(row.firstElementChild?.textContent ?? ''));
 
 function dispatch(el: HTMLElement | undefined, type: string, related: Element | null) {
@@ -426,7 +424,7 @@ describe('ShipWindowEw: rows, target and range hovers, clicks and unmount', () =
             'SOEWTarget', 'SDEWTarget', ' / ']) guards[t] = count(texts, t);
         guards.hostileOew = count(doms, '#e49b9b');
         guards.greenOew = doms.filter((d) => /color:#acd7a8[^"]*"\]\},"children":\["OEW"/.test(d)).length;
-        guards.flightPanels = count(doms, 'width:150px;box-sizing:border-box') - count(doms, 'grid-area:ew');
+        guards.flightPanels = count(doms, 'width:150px');
         guards.interactive = count(doms, 'cursor:pointer');
         const calls = runs.flatMap((r) => r.calls);
         const relays = calls.filter((e) => e[1] === 'uiEvents.relay');

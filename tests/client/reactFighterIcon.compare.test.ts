@@ -283,7 +283,7 @@ function record(type: string, notPrevented: boolean) {
 }
 
 /* Where an event lands: the card itself, the health bar, its text, a system icon, the overlay label. */
-type Where = 'card' | 'bar' | 'barText' | 'icon' | 'overlay';
+type Where = 'card' | 'bar' | 'barText' | 'icon' | 'overlay'; // (the bar's text is its own: 'barText' is the bar)
 let listMode = false;
 let cardIndex = 0;
 function cardOf(c: HTMLElement): HTMLElement | null {
@@ -297,15 +297,15 @@ function cardOf(c: HTMLElement): HTMLElement | null {
 function targetOf(c: HTMLElement, where: Where): HTMLElement | null {
     const card = cardOf(c);
     if (!card) return null;
-    const faded = card.firstElementChild as HTMLElement | null;
-    const bar = faded?.lastElementChild as HTMLElement | null;
+    const bar = card.firstElementChild as HTMLElement | null;
+    const body = card.children[1] as HTMLElement | undefined;
     switch (where) {
         case 'card': return card;
         case 'bar': return bar ?? card;
-        case 'barText': return (bar?.firstElementChild as HTMLElement | null) ?? card;
-        case 'icon': return (faded?.firstElementChild?.firstElementChild as HTMLElement | null)
-            ?? (faded?.children[1]?.firstElementChild as HTMLElement | null) ?? card;
-        case 'overlay': return (card.children[1] as HTMLElement | undefined) ?? card;
+        case 'barText': return bar ?? card;
+        case 'icon': return (body?.firstElementChild?.firstElementChild as HTMLElement | null)
+            ?? (body?.children[1]?.firstElementChild as HTMLElement | null) ?? card;
+        case 'overlay': return (card.children[2] as HTMLElement | undefined) ?? card;
     }
 }
 
@@ -451,9 +451,8 @@ describe('FighterIcon: rendered craft card and what its hovers, touches and heal
         const doms = runs.map((r) => JSON.stringify(r.snapshots[0]?.dom ?? null));
         const looks: Record<string, string> = {
             docked: '"DOCKED"', split: '"SPLIT"', dropout: '"DROPOUT"', jumped: '"JUMPED"', destroyedLabel: '"DESTROYED"', cutOff: '"CUT OFF"',
-            fade: 'opacity:0.5', preBattleTitle: 'Apply pre-battle damage', dockedBar: '#00b8e6',
-            benign: '#00ccff', critBar: '#ed6738', greenBar: '#427231', insignia: 'Post ', art: 'asset:img/ships/raptor.png',
-            transparentText: 'color:transparent'
+            fade: 'grayscale(1)', preBattleTitle: 'Apply pre-battle damage', leftCard: '#54400f', lostCard: '#4a1512',
+            benign: '#007a99', critBar: '#b3261c', damagedBar: '#7d5a10', insignia: 'Post ', art: 'asset:img/ships/raptor.png'
         };
         const counts: Record<string, number> = {};
         for (const [key, text] of Object.entries(looks)) counts[key] = doms.filter((d) => d.includes(text) || d.includes(text.replace(/"/g, '\\"'))).length;
@@ -479,7 +478,7 @@ describe('FighterIcon: rendered craft card and what its hovers, touches and heal
 describe('FighterList: one card per craft', () => {
     it('300 seeded flights of 0-5 craft', async () => {
         const runs = await runAll('reactFighterIcon.list', 300, true, 1);
-        const cards = runs.map((r) => (JSON.stringify(r.snapshots[0]?.dom).match(/"(?:\d+(?:\.\d+)?|NaN) \/ \d+"/g) ?? []).length);
+        const cards = runs.map((r) => (JSON.stringify(r.snapshots[0]?.dom).match(/height:(?:150|124)px/g) ?? []).length);
         expect(cards.filter((n) => n >= 3).length, 'lists of three or more cards').toBeGreaterThan(50);
         expect(cards.filter((n) => n === 0).length, 'empty lists').toBeGreaterThan(5);
         expect(runs.flatMap((r) => r.calls).filter((e) => e[1] === 'uiEvents.relay').length, 'relays from list cards').toBeGreaterThan(30);
