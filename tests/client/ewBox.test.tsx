@@ -1,5 +1,5 @@
 /**
- * The EW box beside the bottom weapon icons (EwBox.tsx, in WeaponList) with the real ew.ts, the real ship card buttons and
+ * The EW box above the bottom weapon icons (EwBox.tsx, in WeaponList) with the real ew.ts, the real ship card buttons and
  * the real ShipTooltip helpers: which lines it has, what − and + do, and when they are off or missing.
  */
 import * as React from 'react';
@@ -83,12 +83,12 @@ afterEach(() => {
 });
 
 describe('the EW box', () => {
-    it('has the targets on top and the own lines under them, DEW last and without buttons', () => {
+    it('has the targets on top and the own numbers under them, DEW first and without buttons', () => {
         entry(me, 'OEW', 2, foe.id);
         entry(me, 'OEW', 5, foe2.id, TURN - 1); // last turn's
         entry(me, 'CCEW', 1);
         draw(me);
-        expect(lines()).toEqual(['OEW Primus 2', 'CCEW 1', 'DEW 3']);
+        expect(lines()).toEqual(['OEW Primus 2', 'DEW 3', 'CCEW 1']);
         expect(host.querySelectorAll('button').length).toBe(4);
         expect(button('Add DEW')).toBeNull();
     });
@@ -98,12 +98,12 @@ describe('the EW box', () => {
         draw(me);
         press('Add OEW on Primus');
         press('Add CCEW');
-        expect(lines()).toEqual(['OEW Primus 2', 'CCEW 1', 'DEW 3']);
+        expect(lines()).toEqual(['OEW Primus 2', 'DEW 3', 'CCEW 1']);
         press('Remove CCEW');
-        expect(lines()).toEqual(['OEW Primus 2', 'CCEW 0', 'DEW 4']);
+        expect(lines()).toEqual(['OEW Primus 2', 'DEW 4', 'CCEW 0']);
         expect(button('Remove CCEW').disabled).toBe(true);
         press('Add OEW on Primus', 'contextmenu'); // right-click: all that is left
-        expect(lines()).toEqual(['OEW Primus 6', 'CCEW 0', 'DEW 0']);
+        expect(lines()).toEqual(['OEW Primus 6', 'DEW 0', 'CCEW 0']);
         expect(button('Add CCEW').disabled).toBe(true);
     });
 
@@ -112,28 +112,28 @@ describe('the EW box', () => {
         entry(me, 'OEW', 1, foe2.id);
         draw(me);
         press('Remove OEW on Primus');
-        expect(lines()).toEqual(['OEW Primus 0', 'OEW Demos 1', 'CCEW 0', 'DEW 5']);
+        expect(lines()).toEqual(['OEW Primus 0', 'OEW Demos 1', 'DEW 5', 'CCEW 0']);
         press('Add OEW on Primus');
         expect(lines()[0]).toBe('OEW Primus 1');
         press('Remove OEW on Primus');
         draw(elint);
         draw(me);
-        expect(lines()).toEqual(['OEW Demos 1', 'CCEW 0', 'DEW 5']);
+        expect(lines()).toEqual(['OEW Demos 1', 'DEW 5', 'CCEW 0']);
     });
 
     it('BDEW is for ELINT ships and off beside other ELINT functions; mine and stealth detection are not listed', () => {
         entry(elint, 'Detect Mines', 1);
         entry(elint, 'Detect Stealth', 1);
         draw(elint);
-        expect(lines()).toEqual(['BDEW 0', 'CCEW 0', 'DEW 6']);
+        expect(lines()).toEqual(['DEW 6', 'CCEW 0', 'BDEW 0']);
         elint.EW = [];
         draw(elint);
         press('Add BDEW');
-        expect(lines()).toEqual(['BDEW 0.25', 'CCEW 0', 'DEW 7']);
+        expect(lines()).toEqual(['DEW 7', 'CCEW 0', 'BDEW 0.25']);
         elint.EW = [];
         entry(elint, 'DIST', 3, foe.id);
         draw(elint);
-        expect(lines()).toEqual(['DIST Primus 1', 'BDEW 0', 'CCEW 0', 'DEW 5']);
+        expect(lines()).toEqual(['DIST Primus 1', 'DEW 5', 'CCEW 0', 'BDEW 0']);
         expect(button('Add BDEW').disabled).toBe(true);
         press('Add DIST on Primus');
         expect(lines()[0]).toBe('DIST Primus 2');
@@ -144,7 +144,7 @@ describe('the EW box', () => {
         for (const state of [{ gamephase: 2 }, { gamephase: 3 }, { waiting: true }, { replay: true }]) {
             Object.assign(W.gamedata, { gamephase: 1, waiting: false, replay: false }, state);
             draw(me);
-            expect(lines(), JSON.stringify(state)).toEqual(['OEW Primus 2', 'CCEW 0', 'DEW 4']);
+            expect(lines(), JSON.stringify(state)).toEqual(['OEW Primus 2', 'DEW 4', 'CCEW 0']);
             expect(host.querySelector('button'), JSON.stringify(state)).toBeNull();
         }
         Object.assign(W.gamedata, { gamephase: 1, waiting: false, replay: false });

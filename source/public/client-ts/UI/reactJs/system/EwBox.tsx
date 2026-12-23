@@ -7,8 +7,8 @@ import type { EWEntry } from "../../../types/entries";
 import type { MenuButton } from "../../shipTooltipMenu";
 import type { ShipTooltipInitialOrdersMenu } from "../../shipTooltipInitialOrdersMenu";
 
-/* The selected ship's electronic warfare beside the bottom weapon icons, desktop only (user 2026-12-23): its targets as a
-   table, and under them its own lines. Each line but DEW has − and +; DEW is what is left unspent, never set by hand.
+/* The selected ship's electronic warfare above the bottom weapon icons, desktop only (user 2026-12-23): its targets as a
+   table, and under them its own numbers in one row. Each but DEW has − and +; DEW is what is left unspent, never set by hand.
    Mine and stealth detection are left to the ship card, as rare.
 
    The − and + are the ship card's own buttons (ShipTooltipInitialOrdersMenu.ewButtons: conditions, action, right-click for
@@ -141,32 +141,30 @@ class EwBox extends React.Component<EwBoxProps> {
                     </Row>
                 ))}
             </Targets>}
-            {own.slice().reverse().map((type) => (
-                <Row key={type} {...(type === "BDEW" ? this.hover("EwRangeHover", { type }) : {})}>
-                    <Label $color={ewLabelColor(type, ship)}>{type}</Label>
-                    <Target as="span" />
-                    {steps(type, window.ShipTooltip.ewValue(type, ship))}
+            <Own>
+                <Row title="Defensive EW: the points you have not spent">
+                    <Label $color={ewLabelColor("DEW", ship)}>DEW</Label>
+                    <Value>{formatEW(dew)}</Value>
                 </Row>
-            ))}
-            <Row title="Defensive EW: the points you have not spent">
-                <Label $color={ewLabelColor("DEW", ship)}>DEW</Label>
-                <Target as="span" />
-                {editable && <Gap />}
-                <Value>{formatEW(dew)}</Value>
-                {editable && <Gap />}
-            </Row>
+                {own.map((type) => (
+                    <Row key={type} {...(type === "BDEW" ? this.hover("EwRangeHover", { type }) : {})}>
+                        <Label $color={ewLabelColor(type, ship)}>{type}</Label>
+                        {steps(type, window.ShipTooltip.ewValue(type, ship))}
+                    </Row>
+                ))}
+            </Own>
         </Box>);
     }
 }
 
 const Box = styled.div`
     flex: none;
-    width: 260px;
+    width: 480px;
+    max-width: 100%;
     box-sizing: border-box;
     background-color: rgba(0, 0, 0, 0.65);
     border: 1px solid ${theme.colors.scsLine};
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
+    border-radius: 6px;
     padding: 3px 0;
     font-family: Arial, sans-serif;
     font-size: 12px;
@@ -174,18 +172,15 @@ const Box = styled.div`
     user-select: none;
     pointer-events: auto;
 
-    /* standing on the icons (WeaponList's BottomBar) */
-    @media (max-width: 1500px) {
-        border-bottom: 1px solid ${theme.colors.scsLine};
-        border-radius: 6px;
-    }
-
     @media (max-width: 1024px), (max-height: 500px) {
         display: none;
     }
 `;
 
 const Targets = styled.div`
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    column-gap: 8px;
     max-height: min(168px, 25vh);
     overflow-y: auto;
     scrollbar-width: thin;
@@ -195,7 +190,15 @@ const Targets = styled.div`
     border-bottom: 1px solid ${theme.colors.scsLine};
 `;
 
+/* Under the table: DEW, CCEW, BDEW side by side. */
+const Own = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+`;
+
 const Row = styled.div`
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -221,10 +224,6 @@ const Target = styled.span`
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
-
-    &:empty {
-        cursor: default;
-    }
 `;
 
 const Value = styled.span`
@@ -252,10 +251,6 @@ const StepButton = styled.button`
         opacity: 0.3;
         cursor: default;
     }
-`;
-
-const Gap = styled.span`
-    flex: 0 0 20px;
 `;
 
 export default EwBox;

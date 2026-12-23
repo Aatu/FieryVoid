@@ -99,6 +99,7 @@ describe('the system icon', () => {
 
     it('has no black square over a fighter\'s picture', () => {
         expect(icon(weapon(), {}, { fighter: true, noSquare: true })).toContain('background-color:transparent');
+        expect(icon(weapon(), {}, { seeThroughSquare: true })).toMatch(/background-color:rgba\(0,\s*0,\s*0,\s*0\.65\)/);
         expect(icon(weapon())).toContain('background-color:black');
     });
 });

@@ -11,23 +11,18 @@ interface WeaponListProps {
 }
 
 
-/* The bottom of the screen right of the log panel: the EW box, then the icons; on a narrower screen the box stands on them. */
+/* The bottom of the screen right of the log panel: the EW box, and the icons under it. */
 const BottomBar = styled.div`
     display: flex;
-    align-items: flex-end;
-    gap: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
     z-index: 2;
     position: fixed;
     left: 805px;
     width: calc(100% - 810px);
     bottom: 0;
     pointer-events: none; /* the empty part beside the box is map */
-
-    @media (max-width: 1500px) {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-    }
 
     @media (max-width: 1024px) {
         left: 0;
@@ -76,7 +71,7 @@ class WeaponList extends React.Component<WeaponListProps> {
             <BottomBar>
                 {hasEwBox(ship) && <EwBox ship={ship} />}
                 <Icons>{
-                    weapons.map((weapon, index) => (<SystemIcon noSquare fighter={ship.flight} key={`system-${index}`} system={weapon} ship={ship}/>))
+                    weapons.map((weapon, index) => (<SystemIcon seeThroughSquare fighter={ship.flight} key={`system-${index}`} system={weapon} ship={ship}/>))
                 }</Icons>
             </BottomBar>
         )

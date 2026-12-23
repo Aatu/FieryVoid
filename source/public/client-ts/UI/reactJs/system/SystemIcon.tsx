@@ -31,7 +31,8 @@ export interface IconSystem extends ShipSystem {
 interface SystemIconProps {
     ship: Ship;
     system: IconSystem;
-    noSquare?: boolean; // no black square: on a fighter's card (over the craft's picture) and in the bottom bar (over the map)
+    noSquare?: boolean; // no black square: on a fighter's card, over the craft's picture
+    seeThroughSquare?: boolean; // a see-through one: in the bottom bar, over the map (as dark as the Order of Battle)
     fighter?: boolean;
     destroyed?: boolean;
     mirror?: boolean;
@@ -181,6 +182,7 @@ export const StormBadge = styled(MeteorBadge)`
    damage, red critical, none when healthy). LegendPanel draws these same parts, so the "Legend" tab cannot drift. */
 interface WindowSystemProps extends SystemStyleProps {
     $noSquare?: boolean; // no black square behind the picture
+    $seeThroughSquare?: boolean; // with $noSquare: a see-through one instead of none
 }
 
 const windowBackground = (props: WindowSystemProps) => {
@@ -189,6 +191,7 @@ const windowBackground = (props: WindowSystemProps) => {
     if (props.$firing && props.$intercepting) return '#2f7a3a';
     if (props.$firing) return '#e06f01';
     if (props.$boosted) return '#cca300';
+    if (props.$seeThroughSquare) return 'rgba(0, 0, 0, 0.65)'; //the Order of Battle's fill (tactical.css)
     return props.$noSquare ? 'transparent' : 'black';
 };
 
@@ -633,7 +636,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
     }
 
     override render() {
-        let { system, ship, noSquare, destroyed, mirror } = this.props;
+        let { system, ship, seeThroughSquare, noSquare = seeThroughSquare, destroyed, mirror } = this.props;
 
         system = window.shipManager.systems.initializeSystem(system);
 
@@ -658,7 +661,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
             && !system.clickableWhenDestroyed
             && !canApplyPreBattleDamage(ship, system)) {
             return (
-                <WindowSystem $background={getBackgroundImage(system)} $destroyed $mirror={mirror} $noSquare={noSquare}>
+                <WindowSystem $background={getBackgroundImage(system)} $destroyed $mirror={mirror} $noSquare={noSquare} $seeThroughSquare={seeThroughSquare}>
                     {renderBadges(ship, system)}
                 </WindowSystem>
             )
@@ -667,6 +670,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
         return (
             <WindowSystem
                 $noSquare={noSquare}
+                $seeThroughSquare={seeThroughSquare}
                 $highlight={hasBorderHighlight(ship, system)} // Pass criticals here to System
                 $destroyed={getDestroyed(ship, system) || destroyed}
                 onClick={this.clickSystem.bind(this)}
