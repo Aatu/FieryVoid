@@ -18,6 +18,7 @@ const WeaponListContainer = styled.div`
     width: calc(100% - 810px);
     bottom: 0;
     flex-wrap: wrap-reverse;
+    && > * { margin: 2px; }
 
     @media (max-width: 1024px) {
         left: 0;

@@ -2356,7 +2356,7 @@
     left: 0;
     top: 0;
     width: 100%;
-    height: calc(100% - 7.5px); /* SystemText's 6.5px, plus the 1px border the ship window's icon has and this one has not */
+    height: calc(100% - 6.5px); /* SystemText's */
     display: flex;
     align-items: flex-end;
     justify-content: center;

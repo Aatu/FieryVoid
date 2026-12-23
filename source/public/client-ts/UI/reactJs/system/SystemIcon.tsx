@@ -31,7 +31,7 @@ export interface IconSystem extends ShipSystem {
 interface SystemIconProps {
     ship: Ship;
     system: IconSystem;
-    scs?: boolean;
+    overPicture?: boolean; // on a fighter's card, over the craft's picture
     fighter?: boolean;
     destroyed?: boolean;
     mirror?: boolean;
@@ -59,7 +59,6 @@ interface SystemStyleProps {
     $highlight?: string | false | null; // hasBorderHighlight: a colour name, false or null
     $offline?: boolean;
     $loading?: boolean;
-    $loadedAlternate?: boolean;
     $selected?: boolean;
     $firing?: unknown; // hasFiringOrder's answer: an order, "self", or falsy
     $intercepting?: boolean;
@@ -73,32 +72,6 @@ interface SystemStyleProps {
 }
 
 type InsigniaState = keyof typeof INSIGNIA_COLOUR;
-
-const HealthBar = styled.div<HealthBarProps>`
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 7px;
-    border: 2px solid black;
-    box-sizing: border-box;
-    
-    background-color: black;
-
-    &::before {
-        content: "";
-        position:absolute;
-        width:  ${props => props.$health}%;
-        height: 100%;
-        left: 0;
-        bottom: 0;
-        background-color: ${props => {
-        if (props.$docked) return '#00ffff'; //docked Kirishiac Orbital - same cyan as docked fighters
-        if (!props.$criticals) return '#427231';
-        return props.$criticalsBenign ? '#00ffff' : '#ed6738'; //cyan when the only crit is HangarOperations
-    }};
-    }
-`;
 
 /*The number sits on the health bar, so the text box stops 6.5px above the icon's inner bottom edge (the bar is 7px tall).
   It was 5px, which put the digits' baseline only ~0.3px above the bar. That held at 100%, but at a fractional scale
@@ -203,156 +176,7 @@ export const StormBadge = styled(MeteorBadge)`
     color: #9fe3ff;
 `;
 
-/* The icon in the weapon list at the bottom of the screen. The ship windows draw WindowSystem, below. */
-const System = styled.div<SystemStyleProps>`
-    position: relative;
-    box-sizing: border-box;
-    width: 32px;
-    height: 32px;
-    margin: 2px;
-   border: ${props => {
-        if (props.$firing && props.$calledShot) {
-            return '2px solid #ff3366'; // Called shot - magenta border
-        } else if (props.$meteorDefence) {
-            return '1px solid #d9a441'; // Committed to meteor defence for the turn - amber, not the offensive orange
-        } else if (props.$firing && props.$intercepting) {
-            return '1px solid #52b352'; // Interception only - green, not the offensive orange
-        } else if (props.$firing) {
-            return '1px solid #eb5c15';
-        } else if (props.$orderPending) {
-            return '2px solid #00e5ff'; //Kirishiac Orbital with a pending dock/deploy order - status changes next turn
-        } else if (props.$highlight === 'Yellow') {
-            return '1px solid #e1b000'; // Some systems get a different border
-        } else if (props.$highlight === 'Orange') {
-            return '2px solid #ff6d3c'; // Some systems get a different border            
-        } else if (props.$highlight === 'Red') {
-            return '2px solid #ff0000'; // Some systems get a different border            
-        } else {
-            return '1px solid #496791';
-        }
-    }};
-     background-color:  ${props => {
-        if (props.$selected) {
-            return '#4e6c91';
-        } else if (props.$meteorDefence) {
-            return '#5c4318'; //dark amber - committed to meteor defence, may not fire or intercept this turn
-        } else if (props.$firing && props.$intercepting) {
-            return '#2f7a3a'; //green - this weapon has committed to interception only
-        } else if (props.$firing) {
-            return '#e06f01'; //orange
-        } else if (props.$boosted) {
-            return '#cca300'; //darkyellow
-        } else if (props.$loading && props.$loadedAlternate) { //weapon not ready in current mode, but  alternate mode is ready
-            return '#CD9E9E'; //pale red
-        } else {
-            //slightly translucent; state colours above stay fully opaque for readability
-            return 'rgba(0, 0, 0, 0.7)';
-        }
-    }};
-    box-shadow: ${props => {
-        if (props.$selected) {
-            return '0px 0px 15px #0099ff';
-        } else if (props.$firing && props.$calledShot) {
-            return '0px 0px 12px #ff3366'; // Called shot glow
-        } else if (props.$meteorDefence) {
-            return '0px 0px 12px #d9a441'; // Meteor defence glow
-        } else if (props.$firing && props.$intercepting) {
-            return '0px 0px 15px #52b352'; // Interception-only glow
-        } else if (props.$firing) {
-            return '0px 0px 15px #eb5c15'; // ts-client-fixes: was 'box-shadow: ...' inside the value (invalid CSS, no glow)
-        } else if (props.$orderPending) {
-            return '0px 0px 12px #00e5ff'; //pending dock/deploy order glow
-        } else {
-            return 'none';
-        }
-    }};
-    /*The lobby's system menu is open on this system (helpers/menuTarget, user request 2026-10-16): an outline
-      drawn just inside the edge, so no border state moves and nothing reflows, in the menu's own focus blue.*/
-    ${props => props.$menuTarget ? `
-        outline: 2px solid ${MENU_CHROME.focus};
-        outline-offset: -2px;
-        box-shadow: 0 0 8px ${MENU_CHROME.focus};
-    ` : ''}
-    /*A post the officer being moved may go to (OFFICERS_PLAN.md Stage 10, officers.isPickTarget): the same inset
-      outline, in the Officers blue, while "Move Officer" waits for the player's click.*/
-    ${props => props.$officerPick ? `
-        outline: 2px solid ${OFFICER_BLUE};
-        outline-offset: -2px;
-        box-shadow: 0 0 8px ${OFFICER_BLUE};
-    ` : ''}
-    /*$mirror (rolled ship, port/starboard drawn swapped): the icon ART is flipped
-      horizontally on an ::after layer so its facing matches the drawn side, while
-      text, health bar and state overlays stay unflipped and readable*/
-    background-image: ${props => props.$mirror ? 'none' : `url(${props.$background})`};
-    background-size: cover;
-    ${props => props.$mirror ? 'z-index: 0;' : ''} /*own stacking context keeps the z:-1 art layer inside this icon*/
-    ${props => props.$mirror ? `
-    &::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: url(${props.$background});
-        background-size: cover;
-        transform: scaleX(-1);
-        z-index: -1;
-    }
-    ` : ''}
-    filter: ${props => props.$destroyed ? 'blur(1px)' : 'none'};
-    cursor: pointer;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    
-    ${SystemText} {
-        display: ${props => props.$offline ? 'none' : 'flex'};
-        /*docked Kirishiac Orbital: keep the icon text ([n/5] regeneration counter) fully
-        readable above the blue fade - the ::before overlay is positioned, so the static
-        text would otherwise paint underneath it*/
-        ${props => props.$docked ? 'position: relative; z-index: 1;' : ''}
-    }
-
-
-    &::before {
-        content: "";
-        position:absolute;
-        width: 100%;
-        height: 100%;
-        opacity: ${props => {
-        if (props.$destroyed || props.$offline || props.$loading || props.$docked) {
-            return '0.5';
-        }
-
-        return '0';
-    }};
-
-        background-color: ${props => {
-        if (props.$destroyed || props.$offline) {
-            return 'black';
-        } else if (props.$loading) {
-            return 'orange'
-        } else if (props.$docked) {
-            return '#1a4a6e'; //deep blue fade - docked Kirishiac Orbital
-        }
-
-        return 'transparent';
-    }};
-
-        background-image: ${props => {
-        if (props.$offline) {
-            return 'url(./img/offline.png)';
-        }
-
-        return 'none';
-    }};
-    }
-`
-
-/* ── The ship windows' icon (design of 2026-12-23) ────────────────────────────────────────────────
+/* ── The icon, in the ship windows and in the weapon list at the bottom of the screen (design of 2026-12-23) ────────────────────────────────────────────────
    No border: the BACKGROUND shows the weapon's orders and the bar at the bottom what is wrong with the system (yellow
    damage, red critical, none when healthy). LegendPanel draws these same parts, so the "Legend" tab cannot drift. */
 interface WindowSystemProps extends SystemStyleProps {
@@ -795,17 +619,8 @@ class SystemIcon extends React.Component<SystemIconProps> {
         }
     }
 
+    /* The bar: only when something is wrong (or the system is docked). A fighter's damage is on its card. */
     renderBar(system: IconSystem) {
-        const { ship, fighter, destroyed } = this.props;
-        if (fighter && !hasCriticals(system)) return null;
-        /*A destroyed system shows an EMPTY bar, matching the non-interactive render below. It cannot just read
-          getStructureLeft: a system destroyed by the STRUCTURE CASCADE (its block is gone, or the lobby preview said so)
-          carries no damage of its own, so the bar would draw full.*/
-        return <HealthBar $health={(getDestroyed(ship, system) || destroyed) ? 0 : getStructureLeft(ship, system)} $criticals={hasCriticals(system)} $criticalsBenign={hasOnlyHangarOps(system)} $docked={hasDockedHealthbar(system)} />;
-    }
-
-    /* The ship windows' bar: only when something is wrong (or the system is docked). A fighter's damage is on its card. */
-    renderWindowBar(system: IconSystem) {
         const { ship, fighter, destroyed } = this.props;
         const dead = getDestroyed(ship, system) || destroyed;
         const docked = hasDockedHealthbar(system);
@@ -818,7 +633,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
     }
 
     override render() {
-        let { system, ship, scs, fighter, destroyed, mirror } = this.props;
+        let { system, ship, overPicture, destroyed, mirror } = this.props;
 
         system = window.shipManager.systems.initializeSystem(system);
 
@@ -833,9 +648,6 @@ class SystemIcon extends React.Component<SystemIconProps> {
         });
         */
 
-        const Frame = scs ? WindowSystem : System;
-        const onPicture = scs && fighter ? { $overPicture: true } : {};
-
         //clickableWhenDestroyed systems (Kirishiac Orbital) keep the interactive render - a
         //destroyed orbital can still be recovered (docked) for regeneration.
         //PRE-BATTLE DAMAGE keeps it too: clickSystem already lets that case through its
@@ -846,16 +658,15 @@ class SystemIcon extends React.Component<SystemIconProps> {
             && !system.clickableWhenDestroyed
             && !canApplyPreBattleDamage(ship, system)) {
             return (
-                <Frame $background={getBackgroundImage(system)} $destroyed $mirror={mirror} {...onPicture}>
+                <WindowSystem $background={getBackgroundImage(system)} $destroyed $mirror={mirror} $overPicture={overPicture}>
                     {renderBadges(ship, system)}
-                    {!scs && <HealthBar $health="0" />}
-                </Frame>
+                </WindowSystem>
             )
         }
 
         return (
-            <Frame
-                {...onPicture}
+            <WindowSystem
+                $overPicture={overPicture}
                 $highlight={hasBorderHighlight(ship, system)} // Pass criticals here to System
                 $destroyed={getDestroyed(ship, system) || destroyed}
                 onClick={this.clickSystem.bind(this)}
@@ -870,7 +681,6 @@ class SystemIcon extends React.Component<SystemIconProps> {
                 $mirror={mirror}
                 $offline={isOffline(ship, system) || isOff(system)}
                 $loading={isLoading(system)}
-                $loadedAlternate={isLoadedAlternate(system)} //alternate mode ready while primary is not
                 $selected={isSelected(system)}
                 $firing={isFiring(ship, system)}
                 $intercepting={isIntercepting(ship, system)}
@@ -886,8 +696,8 @@ class SystemIcon extends React.Component<SystemIconProps> {
                 {isMeteorDefence(ship, system) && <MeteorBadge title="Committed to meteor defence this turn">☄</MeteorBadge>}
                 {isStormDefence(system) && <StormBadge title="Storm Defence (until withdrawn): takes an EM storm strike on a side it faces">⚡</StormBadge>}
                 <SystemText>{getText(ship, system)}</SystemText>
-                {scs ? this.renderWindowBar(system) : this.renderBar(system)}
-            </Frame>
+                {this.renderBar(system)}
+            </WindowSystem>
         )
     }
 }
@@ -955,7 +765,6 @@ const isLoading = (system: IconSystem) => system.weapon
     && (!window.weaponManager.isLoaded(system as Weapon) // behind system.weapon
         || (typeof system.isSpentLocked === 'function' && system.isSpentLocked()));
 
-const isLoadedAlternate = (system: IconSystem) => system.weapon && window.weaponManager.isLoadedAlternate(system as Weapon); // behind system.weapon
 
 const isOffline = (ship: Ship, system: IconSystem) => window.shipManager.power.isOffline(ship, system);
 

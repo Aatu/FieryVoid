@@ -264,7 +264,7 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
     const props = {
         ship,
         system,
-        scs: random.chance(0.3),
+        overPicture: random.chance(0.3),
         fighter: random.chance(0.2),
         destroyed: random.chance(focus === 'destroyed' ? 0.4 : 0.05),
         mirror: random.chance(0.25)
@@ -449,14 +449,14 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
         const doms = runs.map((r) => JSON.stringify(r.snapshots[0]?.dom ?? null));
         const counts: Record<string, number> = {};
         const looks: Record<string, string> = {
-            calledShot: '2px solid #ff3366', meteor: '1px solid #d9a441', intercept: '1px solid #52b352', firing: '1px solid #eb5c15',
-            pending: '2px solid #00e5ff', yellow: '1px solid #e1b000', orange: '2px solid #ff6d3c', red: '2px solid #ff0000',
-            plain: '1px solid #496791', selected: '#4e6c91', boosted: '#cca300', loadedAlt: '#CD9E9E',
-            blur: 'blur(1px)', offline: 'offline.png', mirror: 'scaleX(-1)', scs: '3px 0', windowDead: 'grayscale(1)', windowDark: 'rgba(0, 0, 0, 0.72)', windowArtDark: 'brightness(0.28)', windowDamage: '#ffc83d', windowCrit: '#ff2d20', windowOrangeText: '#ffb52e', loadingFade: 'orange', dockFade: '#1a4a6e',
-            dockedText: 'position:relative;z-index:1;', outline: 'outline:2px solid', comet: '☄', storm: '⚡', star: '✦',
+            calledShot: '#ff3399', meteor: '0 0 10px #d9a441', intercept: '#2f7a3a', firing: '#e06f01', pending: '#00e5ff',
+            yellow: '1px #e1b000', orange: '1px #ff6d3c', red: '1px #ff0000', selected: '#4e6c91', boosted: '#cca300',
+            plain: 'background-color:black', onPicture: 'background-color:transparent',
+            dead: 'grayscale(1)', offline: 'offline.png', mirror: 'scaleX(-1)', loadingDark: 'rgba(0, 0, 0, 0.72)', loadingArt: 'brightness(0.28)',
+            loadingNumber: '#ffb52e', dockFade: '#1a4a6e', outline: 'outline:2px solid', comet: '☄', storm: '⚡', star: '✦',
             infinity: '∞', tick: '✓', crosshair: '⊕', overloadShots: '"S2"', overloadTurns: '(1)/', thrusterArt: 'asset:./img/systemicons/thruster',
-            iconPath: 'asset:./img/systemicons/laser.png', nameArt: 'asset:./img/systemicons/scanner.png', critBar: '#ed6738',
-            cyanBar: '#00ffff', greenBar: '#427231', insigniaKilled: '#ff4d4f', postTitle: 'Post ', fullBar: 'width:100%'
+            iconPath: 'asset:./img/systemicons/laser.png', nameArt: 'asset:./img/systemicons/scanner.png',
+            damageBar: '#ffc83d', critBar: '#ff2d20', cyanBar: '#00ffff', insigniaKilled: '#ff4d4f', postTitle: 'Post '
         };
         for (const [key, text] of Object.entries(looks)) counts[key] = doms.filter((d) => d.includes(text)).length;
         const calls = runs.flatMap((r) => r.calls);
@@ -466,8 +466,8 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
                 errors: runs.flatMap((r) => r.errors).slice(0, 5), nErr: runs.filter((r) => r.errors.length).length }));
         }
         for (const [key, n] of Object.entries(counts)) expect(n, `look ${key}`).toBeGreaterThan(8);
-        const noBar = doms.filter((d) => !d.includes('height:7px') && !d.includes('height: 7px')).length;
-        expect(noBar, 'fighter icons without a health bar').toBeGreaterThan(8);
+        const noBar = doms.filter((d) => !d.includes('linear-gradient')).length;
+        expect(noBar, 'icons without a health bar').toBeGreaterThan(8);
 
         const relays = calls.filter((e) => e[1] === 'uiEvents.relay').map((e) => String(e[2]));
         for (const name of ['SystemClicked', 'SystemTargeted', 'SystemMouseOver', 'SystemMouseOut']) {

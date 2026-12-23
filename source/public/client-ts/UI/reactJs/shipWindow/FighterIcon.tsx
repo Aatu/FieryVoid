@@ -394,7 +394,7 @@ const getAftSystems = (fighter: Fighter): ShipSystem[] => fighter.systems.filter
 
 const toIcons = (ship: Ship, fighter: Fighter, systems: ShipSystem[], destroyed: boolean) => {
     return systems.map((system, i) => {
-        return <SystemIcon $destroyed={destroyed} fighter={true} scs key={`system-scs-fighter${fighter.id}-${ship.id}-${system.id}-${i}`} system={system} ship={ship} />
+        return <SystemIcon $destroyed={destroyed} fighter={true} overPicture key={`system-scs-fighter${fighter.id}-${ship.id}-${system.id}-${i}`} system={system} ship={ship} />
     })
 }
 

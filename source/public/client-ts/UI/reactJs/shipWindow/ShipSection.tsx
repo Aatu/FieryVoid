@@ -461,7 +461,7 @@ class ShipSection extends React.Component<ShipSectionProps> {
                     </StructureText>
                 </SectionHeader>}
                 <IconArea>
-                    {orderSystems(systems, orderLocation, wide).map(system => (<SystemIcon scs mirror={mirrored} key={`system-scs-${location}-${ship.id}-${system.id}`} system={system} ship={ship} />))}
+                    {orderSystems(systems, orderLocation, wide).map(system => (<SystemIcon mirror={mirrored} key={`system-scs-${location}-${ship.id}-${system.id}`} system={system} ship={ship} />))}
                 </IconArea>
             </ShipSectionContainer>
         )

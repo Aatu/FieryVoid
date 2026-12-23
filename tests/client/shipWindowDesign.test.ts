@@ -52,7 +52,7 @@ const render = (component: Any, props: Any, globals: Any = world(), steps: Any[]
 const domOf = (run: Any, i = 0) => JSON.stringify(run.snapshots[i].dom);
 
 const weapon = (over: Any = {}) => ({ id: 1, name: 'laser', weapon: true, maxhealth: 6, loadingtime: 3, normalload: 0, location: 1, ...over });
-const icon = (system: Any, damage = {}, props: Any = {}) => domOf(render(SystemIcon, { ship: { id: 1 }, system, scs: true, ...props }, world(damage)));
+const icon = (system: Any, damage = {}, props: Any = {}) => domOf(render(SystemIcon, { ship: { id: 1 }, system, ...props }, world(damage)));
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -72,7 +72,7 @@ describe('ramming', () => {
     });
 });
 
-describe('the system icon in a ship window', () => {
+describe('the system icon', () => {
     it('has no bar when healthy, a yellow one for damage and a full red one for a critical', () => {
         expect(icon(weapon())).not.toContain('linear-gradient');
         expect(icon(weapon(), { 1: 3 })).toContain('#ffc83d 50%');
@@ -98,7 +98,7 @@ describe('the system icon in a ship window', () => {
     });
 
     it('has no black square over a fighter\'s picture', () => {
-        expect(icon(weapon(), {}, { fighter: true })).toContain('background-color:transparent');
+        expect(icon(weapon(), {}, { fighter: true, overPicture: true })).toContain('background-color:transparent');
         expect(icon(weapon())).toContain('background-color:black');
     });
 });
