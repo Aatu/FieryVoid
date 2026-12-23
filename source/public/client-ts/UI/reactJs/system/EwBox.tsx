@@ -8,7 +8,7 @@ import type { MenuButton } from "../../shipTooltipMenu";
 import type { ShipTooltipInitialOrdersMenu } from "../../shipTooltipInitialOrdersMenu";
 
 /* The selected ship's electronic warfare above the bottom weapon icons, desktop only (user 2026-12-23): its targets as a
-   table, and under them its own numbers in one row. Each but DEW has − and +; DEW is what is left unspent, never set by hand.
+   table in two columns, and under them its own numbers in a row of cells: the EW table of the ship window's design. Each but DEW has − and +; DEW is what is left unspent, never set by hand.
    Mine and stealth detection are left to the ship card, as rare.
 
    The − and + are the ship card's own buttons (ShipTooltipInitialOrdersMenu.ewButtons: conditions, action, right-click for
@@ -119,12 +119,6 @@ class EwBox extends React.Component<EwBoxProps> {
         const own = ship.flight ? [] : ["CCEW"];
         if (!ship.flight && (window.shipManager.isElint(ship) || window.ew.getBDEW(ship) > 0)) own.push("BDEW");
 
-        const steps = (type: string, value: number, target?: Ship) => (<>
-            {editable && <Step role="remove" type={type} ship={ship} target={target} />}
-            <Value>{formatEW(value)}</Value>
-            {editable && <Step role="add" type={type} ship={ship} target={target} />}
-        </>);
-
         const targets = this.targetLines(ship, editable)
             .map((line) => ({ type: line.type, target: window.gamedata.getShip(line.targetid) }))
             .filter((line) => line.target);
@@ -137,20 +131,29 @@ class EwBox extends React.Component<EwBoxProps> {
                         <Target title={target.name} onClick={() => {
                             if (!window.shipManager.shouldBeHidden(target)) window.uiEvents.relay("ScrollToShip", { shipId: target.id });
                         }}>{target.name}</Target>
-                        {steps(type, window.ShipTooltip.ewValue(type, ship, target), target)}
+                        {editable && <Step role="remove" type={type} ship={ship} target={target} />}
+                        <Value>{formatEW(window.ShipTooltip.ewValue(type, ship, target))}</Value>
+                        {editable && <Step role="add" type={type} ship={ship} target={target} />}
                     </Row>
                 ))}
+                {targets.length % 2 === 1 && <EmptyRow />}
             </Targets>}
             <Own>
-                <Row title="Defensive EW: the points you have not spent">
-                    <Label $color={ewLabelColor("DEW", ship)}>DEW</Label>
-                    <Value>{formatEW(dew)}</Value>
-                </Row>
+                <Cell title="Defensive EW: the points you have not spent">
+                    <Reading>
+                        <Label $color={ewLabelColor("DEW", ship)}>DEW</Label>
+                        <Value>{formatEW(dew)}</Value>
+                    </Reading>
+                </Cell>
                 {own.map((type) => (
-                    <Row key={type} {...(type === "BDEW" ? this.hover("EwRangeHover", { type }) : {})}>
-                        <Label $color={ewLabelColor(type, ship)}>{type}</Label>
-                        {steps(type, window.ShipTooltip.ewValue(type, ship))}
-                    </Row>
+                    <Cell key={type} {...(type === "BDEW" ? this.hover("EwRangeHover", { type }) : {})}>
+                        {editable && <Step role="remove" type={type} ship={ship} />}
+                        <Reading>
+                            <Label $color={ewLabelColor(type, ship)}>{type}</Label>
+                            <Value>{formatEW(window.ShipTooltip.ewValue(type, ship))}</Value>
+                        </Reading>
+                        {editable && <Step role="add" type={type} ship={ship} />}
+                    </Cell>
                 ))}
             </Own>
         </Box>);
@@ -159,15 +162,13 @@ class EwBox extends React.Component<EwBoxProps> {
 
 const Box = styled.div`
     flex: none;
-    width: 480px;
+    width: 490px;
     max-width: 100%;
     box-sizing: border-box;
     background-color: rgba(0, 0, 0, 0.65);
     border: 1px solid ${theme.colors.scsLine};
-    border-radius: 6px;
-    padding: 3px 0;
+    padding: 5px 6px;
     font-family: Arial, sans-serif;
-    font-size: 12px;
     color: ${theme.colors.text};
     user-select: none;
     pointer-events: auto;
@@ -179,42 +180,77 @@ const Box = styled.div`
 
 const Targets = styled.div`
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-    column-gap: 8px;
-    max-height: min(168px, 25vh);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+    max-height: min(152px, 25vh);
+    margin-bottom: 5px;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #3c5574 #0d1620;
-    margin-bottom: 3px;
-    padding-bottom: 3px;
-    border-bottom: 1px solid ${theme.colors.scsLine};
-`;
 
-/* Under the table: DEW, CCEW, BDEW side by side. */
-const Own = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 12px;
+    @media (max-width: 1250px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
 `;
 
 const Row = styled.div`
-    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 8px;
+    height: 19px;
+    box-sizing: border-box;
+    padding-left: 4px;
+    border-bottom: 1px solid #16273c;
 
     &:hover {
         background-color: rgba(73, 103, 145, 0.25);
     }
 `;
 
+/* Completes the last line of the table when the targets are odd. */
+const EmptyRow = styled(Row)`
+    &:hover {
+        background: none;
+    }
+
+    @media (max-width: 1250px) {
+        display: none;
+    }
+`;
+
+const Own = styled.div`
+    display: flex;
+    flex-wrap: wrap; /* only in a narrow window */
+    gap: 4px;
+`;
+
+const Cell = styled.div`
+    flex: 1 1 0;
+    min-width: max-content;
+    display: flex;
+    height: 21px;
+    box-sizing: border-box;
+    background-color: ${theme.colors.scsTab};
+    border: 1px solid ${theme.colors.scsLine};
+`;
+
+const Reading = styled.div`
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+`;
+
 const Label = styled.span<{ $color?: string }>`
-    flex: 0 0 38px;
-    font-size: 11px;
+    font-size: 9px;
     font-weight: bold;
+    letter-spacing: 0.6px;
     color: ${(props) => props.$color};
+
+    ${Row} > & {
+        flex: 0 0 36px;
+    }
 `;
 
 const Target = styled.span`
@@ -223,32 +259,46 @@ const Target = styled.span`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 11px;
+    color: #c6d8ec;
     cursor: pointer;
+
+    &:hover {
+        color: #fff;
+    }
 `;
 
 const Value = styled.span`
-    flex: 0 0 30px;
-    text-align: center;
-    font-weight: bold;
+    font-family: ${theme.fonts.mono};
+    font-size: 12px;
+    color: #fff;
+
+    ${Row} > & {
+        flex: 0 0 auto;
+        min-width: 22px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        text-align: center;
+    }
 `;
 
 const StepButton = styled.button`
-    flex: 0 0 20px;
-    height: 20px;
+    flex: 0 0 22px;
+    height: 100%;
     padding: 0;
-    font: bold 14px/1 Arial, sans-serif;
-    color: ${theme.colors.text};
-    background-color: rgba(73, 103, 145, 0.35);
-    border: 1px solid ${theme.colors.scsLine};
-    border-radius: 3px;
+    font: bold 13px/1 Arial, sans-serif;
+    color: ${theme.colors.textAccent};
+    background: none;
+    border: none;
     cursor: pointer;
 
     &:hover:not(:disabled) {
-        background-color: rgba(73, 103, 145, 0.75);
+        color: #fff;
+        background-color: rgba(73, 103, 145, 0.6);
     }
 
     &:disabled {
-        opacity: 0.3;
+        opacity: 0.25;
         cursor: default;
     }
 `;
