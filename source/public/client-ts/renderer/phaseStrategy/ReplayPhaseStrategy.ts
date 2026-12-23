@@ -98,7 +98,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.shipWindowManager = shipWindowManager;
         gamedata.replay = true;
 
-        /* OPTIONS tab -> "Play Sound Effects" off: every replay starts muted. Here in activate,
+        /* Settings dialog -> "Play Sound Effects" off: every replay starts muted. Here in activate,
            NOT update - a new strategy is built on each replay ENTRY, while update runs on every
            turn stepped inside one, and must not undo a player who turned the speaker back on.
            ⚠️ On a page that opens straight into replay (observer, finished game) this runs

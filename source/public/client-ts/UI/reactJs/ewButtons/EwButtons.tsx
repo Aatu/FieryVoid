@@ -16,7 +16,7 @@ interface EwButtonsState {
     view3D: boolean; // the board shows the 3D view (webglScene.setView3D)
 }
 
-/** BackgroundPreferenceChanged's detail (the OPTIONS tab); read guarded. */
+/** BackgroundPreferenceChanged's detail (the settings dialog); read guarded. */
 type BackgroundPreferenceEvent = CustomEvent<{ off?: unknown } | null | undefined>;
 
 class EwButtons extends React.Component<object, EwButtonsState> {
@@ -29,7 +29,7 @@ class EwButtons extends React.Component<object, EwButtonsState> {
             losToggled: false,
             hexToggled: false,
             // NOT a hard-coded true: a page that opens straight into replay may already have
-            // been muted by the OPTIONS tab preference before this component mounted.
+            // been muted by the settings dialog preference before this component mounted.
             soundToggled: window.gamedata.playAudio !== false,
             bgToggled: false,
             ebToggled: false,
@@ -69,7 +69,7 @@ class EwButtons extends React.Component<object, EwButtonsState> {
         window.addEventListener("soundToggled", this.externalToggleSound);
         window.addEventListener("View3DToggled", this.externalView3D as EventListener);
 
-        // OPTIONS tab -> "Never show map background": the standing preference, applied once
+        // Settings dialog -> "Never show map background": the standing preference, applied once
         // here. Clicking the button afterwards is a per-session override and is not saved.
         if (window.gameOptions && window.gameOptions.get("hideMapBackground")) {
             this.setBackground(true);

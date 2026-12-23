@@ -123,7 +123,7 @@ const CARD_ZOOM = 0.75;
 const CARD_OPACITY = 0.95;
 const CARD_BG_OPACITY = 0.9;
 const zoomWorks = () => typeof CSS !== "undefined" && Boolean(CSS.supports) && CSS.supports("zoom", "0.5");
-/* x the OPTIONS tab's "System tooltip size" (gameOptions systemCardSize, 2026-12-02): 100% = CARD_ZOOM. Without
+/* x the settings dialog's "System tooltip size" (gameOptions systemCardSize, 2026-12-02): 100% = CARD_ZOOM. Without
    gameOptions (the lobby, a harness) the standing size. */
 const playerScale = () => {
     try {

@@ -1,9 +1,7 @@
 /* Port of client/gameOptions.js (published as window.gameOptions on game.php).
 
-   THE OPTIONS TAB'S PLAYER PREFERENCES — game.php's bottom log panel.
-
-   The tab used to be SAVE FLEET and hold exactly one thing. It is OPTIONS now, and Save
-   Fleet is the section at the bottom of it; this file owns everything ABOVE that: a list
+   THE PLAYER'S DISPLAY PREFERENCES, in the settings dialog behind the gear (the log panel's
+   OPTIONS tab until 2026-12-23). Saved Orders and Save Fleet are sections under them. A list
    of checkboxes whose state follows the player from game to game.
 
    ⭐ ADDING AN OPTION IS ONE ENTRY IN `OPTIONS` AND NOTHING ELSE. The row, its label, its
@@ -96,7 +94,7 @@ export function createGameOptions() {
         /* The system card's slider (user, 2026-12-02), under the ship card's. 100% is the card's
            standing 0.75 zoom (SystemCard CARD_ZOOM, where its body text is already 9px - so the
            floor is 80% here, not 60%). Read at every layout(), so the next card shown takes it;
-           there is no card open while the player is on the Options tab, so no onChange. */
+           there is no card open while the player is on the settings dialog, so no onChange. */
         {
             key: "systemCardSize",
             type: "range",
@@ -327,8 +325,8 @@ export type GameOptions = ReturnType<typeof createGameOptions>;
 
 export const gameOptions = createGameOptions();
 
-/* What else loading client/gameOptions.js did: the game.php bootstrap. The generic data-select
-   handler in UI/botPanel.js switches the panels and fires "onshow" on the one it reveals;
+/* What else loading client/gameOptions.js did: the game.php bootstrap. The settings dialog
+   (PlayerSettingsForm.tsx) fires "onshow" on #gameoptions when it opens;
    savedFleets.js binds its own "onshow" to the same #gameoptions element for the Save Fleet
    section below these rows. */
 export function registerGameOptionsBootstrap(): void {

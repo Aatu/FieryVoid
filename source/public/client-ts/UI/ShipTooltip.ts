@@ -199,7 +199,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
            on a log curve - every wheel notch out is x1.5 - down to MAP_SHRINK_FLOOR at the
            farthest zoom-out (webglScene ZOOM_MAX, 7). Notches: 1.5 -> 96%, 2.25 -> 92%,
            3.4 -> 87.5%, 5 -> 83%, 7 -> 80%;
-         - the player's own size, the OPTIONS tab's "Ship tooltip size" slider (gameOptions.ts).
+         - the player's own size, the settings dialog's "Ship tooltip size" slider (gameOptions.ts).
        Rounded to 1%, and written only when it changes: a zoom animates over many frames and a
        custom property on <html> restyles the page. */
     const MAP_SHRINK_FLOOR = 0.8;
@@ -2628,10 +2628,10 @@ export function createShipTooltip(): ShipTooltipConstructor {
     ShipTooltip.EDF_PURPLE = EDF_PURPLE;
 
     //The card's size (see applyScale): PhaseStrategy.onZoomEvent passes the new map zoom, the
-    //OPTIONS tab's slider calls it bare (the current zoom is read from webglScene).
+    //settings dialog's slider calls it bare (the current zoom is read from webglScene).
     ShipTooltip.applyScale = applyScale;
 
-    //The OPTIONS tab's switch, for the cards already open (gameOptions.js applyShipTooltipOpacity).
+    //The settings dialog's switch, for the cards already open (gameOptions.js applyShipTooltipOpacity).
     ShipTooltip.applyTranslucency = function (on?: boolean) {
         window.jQuery('.shipNameContainer.fv-shipcard, .fv-shipcard-caret').toggleClass(TRANSLUCENT, !!on);
     };

@@ -74,7 +74,9 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
                     <CloseButton onClick={this.props.close} title="Close">✕</CloseButton>
                 </Header>
                 <Body>
-                    <Intro>Settings apply to this browser and device only. Reload the page for changes to take effect.</Intro>
+                    <Intro>Settings apply to this browser and device only.</Intro>
+
+                    <GameOptionsSection close={this.props.close} />
 
                     <SectionLabel>Keys</SectionLabel>
                     <InputAndLabel label={"Display ALL Electronic Warfare (EW)"} onChange={() => { }} onKeydown={this.getOnKeyDown.call(this, "ShowAllEW")} value={this.getKey.call(this, "ShowAllEW")} />
@@ -109,6 +111,33 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
             </Panel>
         </Overlay>)
     }
+}
+
+/** game.php's #gameoptions: display options, Saved Orders and Save Fleet, filled by gameOptions.ts, savedOrders.ts
+ *  and savedFleets.ts. The dialog borrows the element while it is open. Draws nothing on a page without it. */
+function GameOptionsSection({ close }: { close: () => void }) {
+    const host = React.useRef<HTMLDivElement>(null);
+    const [panel] = React.useState(() => document.getElementById("gameoptions"));
+
+    React.useLayoutEffect(() => {
+        if (!panel || !host.current) return;
+        const home = panel.parentNode;
+        const next = panel.nextSibling;
+        host.current.appendChild(panel);
+        panel.style.display = "";
+        window.$(panel).trigger("onshow");
+        return () => {
+            panel.style.display = "none";
+            home?.insertBefore(panel, next && next.parentNode === home ? next : null);
+        };
+    }, [panel]);
+
+    if (!panel) return null;
+
+    // The two buttons open a dialog or a notice of their own: get out of its way.
+    return (<GameOptions ref={host} onClick={(e) => {
+        if ((e.target as HTMLElement).matches("input[type='button']")) close();
+    }} />);
 }
 
 const MOUSE_BUTTONS: { button: number; name: string }[] = [
@@ -378,6 +407,133 @@ const SectionLabel = styled.div`
 
     @media (max-width: 765px), (max-height: 500px) and (orientation: landscape) {
         margin: 10px 10px 2px;
+    }
+`;
+
+/* The borrowed #gameoptions, dressed as the rows and section labels around it. */
+const GameOptions = styled.div`
+    .fv-opt-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 14px 4px;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #49c4d4;
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(73, 196, 212, 0.4), transparent);
+        }
+    }
+
+    .fv-opt-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 7px 14px;
+        border-bottom: 1px solid rgba(88, 126, 141, 0.14);
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+            background-color: rgba(73, 196, 212, 0.05);
+        }
+    }
+
+    .fv-opt-row--range {
+        cursor: default;
+    }
+
+    .fv-opt-label {
+        flex: 1;
+        min-width: 0;
+        font-size: 13px;
+        line-height: 1.3;
+        color: #b8cfe6;
+    }
+
+    .fv-opt-check {
+        order: 1; /* on the right, as every other control here */
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #49c4d4;
+        cursor: pointer;
+    }
+
+    .fv-opt-range {
+        flex: none;
+        width: 120px;
+        margin: 0;
+        accent-color: #49c4d4;
+        cursor: pointer;
+    }
+
+    .fv-opt-value {
+        flex: none;
+        min-width: 4ch;
+        text-align: right;
+        font-size: 12px;
+        color: #d6f7fd;
+    }
+
+    p {
+        margin: 4px 14px 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #6689ba;
+    }
+
+    .fv-opt-action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 14px 4px;
+
+        p {
+            margin: 0;
+            min-width: 0;
+        }
+
+        input {
+            flex: none;
+            height: 26px;
+        }
+
+        input:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    }
+
+    @media (max-width: 765px), (max-height: 500px) and (orientation: landscape) {
+        .fv-opt-heading {
+            margin: 10px 10px 2px;
+        }
+
+        .fv-opt-row {
+            padding: 5px 10px;
+            gap: 8px;
+        }
+
+        .fv-opt-label,
+        p {
+            font-size: 11px;
+        }
+
+        p {
+            margin: 4px 10px 6px;
+        }
+
+        .fv-opt-action {
+            padding: 0 10px 4px;
+        }
     }
 `;
 

@@ -646,7 +646,7 @@ export function createShipIcon(): ShipIconConstructor {
        MovementPhaseStrategy, which owns the "one badge per stacked hex, lowest group wins, '+' if
        there are more" rule - an icon has no idea what else is standing in its hex.
 
-       ⭐ THE PLAYER CAN TURN THE BADGE OFF (OPTIONS tab -> "Show Initiative Overlay"). The gate
+       ⭐ THE PLAYER CAN TURN THE BADGE OFF (Settings dialog -> "Show Initiative Overlay"). The gate
        is HERE rather than in MovementPhaseStrategy's badge loop on purpose: this is the single
        door every path to the sprite goes through - FlightIcon inherits this method rather than
        carrying its own - so no caller can reach the sprite around the preference. Toggling it

@@ -754,6 +754,45 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <div class="ewentry deletable"><span class="valueheader"></span><span class="value"></span><div class="button1"></div><div class="button2" ></div></div>
 
 </div>
+<!-- The player's display options, Saved Orders and Save Fleet. They show in the settings dialog behind the
+     gear (PlayerSettingsForm.tsx), which borrows this element while it is open and puts it back when it
+     closes; it lives here so gameOptions.ts, savedOrders.ts and savedFleets.ts can fill it at any time.
+     gameOptions.ts draws one row per entry in its OPTIONS list. -->
+<div id="gameoptions" style="display:none;">
+    <div id="gameOptionsPanel">
+        <h4 class="fv-opt-heading">Display and sound</h4>
+        <!-- gameOptions.ts appends one .fv-opt-row per registered option here. -->
+        <div id="gameOptionsList"></div>
+
+        <!-- Saved Orders (SAVE_ORDERS_PLAN.md §1.8). Hidden until client/savedOrders.js
+             refreshPanel finds a player who can save right now (any phase but Movement, not
+             waiting, not in replay). Discard deletes the saved copy, then reloads. -->
+        <div id="savedOrdersPanel" style="display:none;">
+            <h4 class="fv-opt-heading">Saved Orders</h4>
+            <p>
+                Keeps the orders you have given this phase so you can finish them
+                later. Committing clears them.
+            </p>
+            <div class="fv-opt-action">
+                <input type="button" id="savedOrdersDiscard" class="fv-log-chip fv-log-chip--link" value="Discard Saved Orders" disabled>
+                <p id="savedOrdersStatus"></p>
+            </div>
+        </div>
+
+        <div id="fleetSavePanel">
+            <h4 class="fv-opt-heading">Save Fleet</h4>
+            <p>
+                Saves your current ships, enhancements, ammo, and battle
+                damage. Load it from the game lobby.
+            </p>
+            <div class="fv-opt-action">
+                <input type="button" id="fleetSaveButton" class="fv-log-chip fv-log-chip--link" value="Save Current Fleet">
+                <p id="fleetSaveSummary"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- ══ THE LOG PANEL ═════════════════════════════════════════════════════════════
      LOG_PANEL_REDESIGN_PLAN.md. Styles live in styles/logPanel.css, NOT tactical.css.
 
@@ -767,7 +806,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
      depends on the tab's rendered height or on its ordinal position.
 
      DOM ORDER IS NOW VISUAL ORDER, so the tabs are listed here in the order the old
-     "left" rules painted them: LOG, INFO, GAME CHAT, CHAT, DECLARATIONS, SAVE FLEET.
+     "left" rules painted them: LOG, INFO, GAME CHAT, CHAT, DECLARATIONS.
 
      The panel FILL and BORDERS live on #logBody rather than on #logcontainer, so the
      gaps between the tabs stay transparent to the map exactly as they were. -->
@@ -787,9 +826,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         </div>
         <div id="declarationsTab" data-select="#declarations" class="logUiEntry"> <!-- fire and EW declarations review -->
             <span>DECLARATIONS</span>
-        </div>
-        <div id="optionsTab" data-select="#gameoptions" class="logUiEntry"> <!-- display options + save this game's fleet for reuse -->
-            <span>OPTIONS</span>
         </div>
         <!-- Was the literal string "Click!". A chevron plus a real title / aria-expanded
              pair says the same thing without needing a word for it; botPanel.js flips
@@ -850,50 +886,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	<?php
 	    include("declarations.php");
 	?>
-    </div>
-
-    <!-- OPTIONS: the player's own display preferences, with Save Current Fleet
-         (PREBATTLE_DAMAGE_PLAN.md §7.3) underneath them. Colours come from
-         styles/tokens.css only - no new :root block.
-
-         The checkbox rows are NOT written here: client/gameOptions.js renders one per entry
-         in its own OPTIONS list, so adding another is one entry there and no markup at all.
-
-         ⚠️ THE TAB IS ALWAYS AVAILABLE NOW. It used to be SAVE FLEET, and savedFleets.js hid
-         the whole tab from a viewer with no units of their own - which would now take the
-         display options away with it. It hides #fleetSavePanel instead. -->
-    <div id="gameoptions" class="logPanelEntry" style="display:none;">
-        <div id="gameOptionsPanel">
-            <!-- gameOptions.js appends one .fv-opt-row per registered option here. -->
-            <div id="gameOptionsList"></div>
-
-            <!-- Saved Orders (SAVE_ORDERS_PLAN.md §1.8). Hidden until client/savedOrders.js
-                 refreshPanel finds a player who can save right now (any phase but Movement, not
-                 waiting, not in replay). Discard deletes the saved copy, then reloads. -->
-            <div id="savedOrdersPanel" style="display:none;">
-                <h4 class="fv-opt-heading">Saved Orders</h4>
-                <p>
-                    Keeps the orders you have given this phase so you can finish them
-                    later. Committing clears them.
-                </p>
-                <div class="fv-opt-action">
-                    <input type="button" id="savedOrdersDiscard" class="fv-log-chip fv-log-chip--link" value="Discard Saved Orders" disabled>
-                    <p id="savedOrdersStatus"></p>
-                </div>
-            </div>
-
-            <div id="fleetSavePanel">
-                <h4 class="fv-opt-heading">Save Fleet</h4>
-                <p>
-                    Saves your current ships, enhancements, ammo, and battle
-                    damage. Load it from the game lobby.
-                </p>
-                <div class="fv-opt-action">
-                    <input type="button" id="fleetSaveButton" class="fv-log-chip fv-log-chip--link" value="Save Current Fleet">
-                    <p id="fleetSaveSummary"></p>
-                </div>
-            </div>
-        </div>
     </div>
 
     <?php

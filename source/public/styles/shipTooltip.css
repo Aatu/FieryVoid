@@ -1399,7 +1399,7 @@
    Only where zoom works, so a browser without it never gets the divided vh caps.
 
    2026-12-02 (user: "a bit too large when I zoom out"): the screen-size step is --tt-screen-zoom
-   now, and --tt-zoom is that x --tt-scale - the map-zoom shrink times the OPTIONS tab's "Ship
+   now, and --tt-zoom is that x --tt-scale - the map-zoom shrink times the settings dialog's "Ship
    tooltip size", which ShipTooltip.js applyScale writes on <html> so the card and the sheet inherit
    the same number. Declared on BOTH (a custom property's var()s resolve where it is declared). */
 @supports (zoom: 0.5) {
@@ -2206,7 +2206,7 @@
 
 /* ── 90% opacity (user, 2026-11-16) ──────────────────────────────────────────
    The whole card - peek, pinned, stack grid - and its dock caret, so the map shows through. The
-   player's switch is the OPTIONS tab's "See-through ship tooltips" (gameOptions.js; ShipTooltip.js
+   player's switch is the settings dialog's "See-through ship tooltips" (gameOptions.js; ShipTooltip.js
    puts the class on). Not the card inside the picker's sheet: there is no map under it. */
 .shipNameContainer.fv-shipcard.fv-shipcard--translucent:not(.fv-shipcard--insheet),
 .fv-shipcard-caret.fv-shipcard--translucent {

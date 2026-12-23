@@ -2,7 +2,7 @@
  * React UI, first group (Phase 4): styled/ (theme and the shared shells), common/ (Tooltip,
  * InputAndLabel) and playerSettings/ (the ⚙ button and the key-binding form), the .tsx against recorded runs
  * (data/recorded/reactSettings.*.json, recorded while still compared with the legacy .js, so they hold what legacy
- * did, except the TS-only View section of the settings form: default 2D/3D view, a5072ae0c, and the 3D camera mouse
+ * did, except the intro line (no "Reload the page", 2026-12-23) and the TS-only View section of the settings form: default 2D/3D view, a5072ae0c, and the 3D camera mouse
  * buttons, 3400aebf6), through the component harness (support/reactHarness.ts): seeded props, clicks, keys and
  * input changes; recorded: the rendered DOM (with each styled class as its CSS rules), the calls that leave the
  * component, and the errors React reports.

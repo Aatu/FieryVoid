@@ -491,7 +491,7 @@ return {
 			//A draft that cannot be applied must never take the phase down with it. Whatever went
 			//in before the throw stays; Discard in OPTIONS gives the player a clean phase.
 			console.error("Save Orders: restore failed", e);
-			window.savedOrders.showNotice("Your saved orders could not be restored. Discard them in the OPTIONS tab.");
+			window.savedOrders.showNotice("Your saved orders could not be restored. Discard them in the settings (the gear, top right).");
 			return;
 		}
 
@@ -499,7 +499,7 @@ return {
 		if (result.skipped > 0) {
 			text += " " + result.skipped + (result.skipped === 1 ? " order" : " orders") + " could not be placed.";
 		}
-		text += " Discard them in the OPTIONS tab.";
+		text += " Discard them in the settings (the gear, top right).";
 		window.savedOrders.showNotice(text);
 	},
 
@@ -1033,7 +1033,7 @@ return {
 
 	/* ============================== OPTIONS BLOCK + FLOPPY TITLE ============================== */
 
-	/* The Saved Orders block in the OPTIONS tab, and the floppy's tooltip. Called from
+	/* The Saved Orders block in the settings dialog, and the floppy's tooltip. Called from
 	   parseServerData - i.e. on EVERY POLL - so the DOM is only written when the state string
 	   moves (trap T12), exactly as savedFleets.refreshSavePanel does. */
 	refreshPanel: function refreshPanel() {
@@ -1066,8 +1066,8 @@ return {
 
 // What else loading client/savedOrders.js did: its jQuery ready handler(s), registered by the loader.
 export function registerSavedOrdersBootstrap(): void {
-    /* game.php bootstrap. The floppy's click, and the OPTIONS block's button and refresh - the tab's
-       generic data-select handler (UI/botPanel.js) fires "onshow" on the panel it reveals. */
+    /* game.php bootstrap. The floppy's click, and the OPTIONS block's button and refresh - the settings
+       dialog (PlayerSettingsForm.tsx) fires "onshow" on the panel when it opens. */
     window.jQuery(function () {
     	window.$(".saveturn").on("click", window.savedOrders.onSaveClicked);
 

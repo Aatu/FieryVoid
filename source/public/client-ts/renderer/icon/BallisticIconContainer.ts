@@ -320,7 +320,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	/* WHOLE-BOARD TERRAIN FOLLOWS THE MAP BACKGROUND (user, play-test game 4545). A plane over the entire board - 100%
 	   dust, a nebula (buildBoardPlane tags it userData.fullBoard) - is part of the backdrop, so the EW strip's Disable
-	   Background button and the OPTIONS tab's "Never show map background" take it away with the image.
+	   Background button and the settings dialog's "Never show map background" take it away with the image.
 	   ⛔ ONLY the whole-board planes: a 50% / 25% dust clump stays drawn whatever the background does - players must
 	   always see where it is (user ruling 2026-11-05, when tying ALL dust to the toggle was built and rolled back).
 	   The state is read off #background itself - EwButtons.setBackground sets its image to 'none' - so a plane built

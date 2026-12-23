@@ -120,7 +120,7 @@ export function createSavedFleets() {
 	//Last state written to the DOM, so an unchanged poll costs nothing - see below.
 	panelState: null as Any,
 
-	/* game.php's Save Fleet SECTION, at the bottom of the OPTIONS tab: its visibility,
+	/* game.php's Save Fleet SECTION, at the bottom of the settings dialog: its visibility,
 	   the button's state and the "N units will be saved" line. No-op in the lobby, which
 	   has no such panel.
 	   ⚠️ Called from gamedata.parseServerData, i.e. on EVERY POLL - that is what keeps the
@@ -173,8 +173,8 @@ export function createSavedFleets() {
 };
 }
 
-/* game.php bootstrap. The generic data-select handler in UI/botPanel.js already switches
-   the panels and fires "onshow" on the one it reveals. Availability is gated on "the
+/* game.php bootstrap. The settings dialog (PlayerSettingsForm.tsx) fires "onshow" on
+   #gameoptions when it opens. Availability is gated on "the
    viewer has ships in this game", NOT on the phase: this panel reads no orders, so it is
    deliberately usable in every phase including FINISHED games and replay - reloading from
    the end of the previous battle is exactly what it is for. */
