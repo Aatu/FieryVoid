@@ -241,7 +241,9 @@ $defaultCampaignName = $displayName . "'s Campaign";
               <button id="btnOpenMapSetup" type="button" class="cmp-mini-btn cmp-mini-btn--accent">Setup Campaign Map</button>
             </div>
             <div class="cmp-preview-box">
-              <canvas id="cmpSetupMapPreview" width="460" height="220"></canvas>
+              <div id="cmpSetupMapPreviewWrap" class="cmp-preview-canvas-wrap" title="Drag bottom-right corner to resize map preview">
+                <canvas id="cmpSetupMapPreview" width="820" height="420"></canvas>
+              </div>
               <div id="cmpSetupMapSummary" class="cmp-preview-meta"></div>
             </div>
           </div>
@@ -349,6 +351,30 @@ $defaultCampaignName = $displayName . "'s Campaign";
                 <span id="cmpRegionCountVal" class="cmp-val-readout">4</span>
               </div>
               <input id="cmpRegionCount" type="range" class="cmp-range" min="2" max="8" step="1" value="4">
+            </div>
+
+            <div class="cmp-field">
+              <div class="cmp-label-row">
+                <label for="cmpMinStarSpacing" class="cmp-label">Min Star Spacing (Units)</label>
+                <span id="cmpMinStarSpacingVal" class="cmp-val-readout">0.8u</span>
+              </div>
+              <input id="cmpMinStarSpacing" type="range" class="cmp-range" min="0.3" max="2.0" step="0.1" value="0.8">
+            </div>
+
+            <div class="cmp-field">
+              <div class="cmp-label-row">
+                <label for="cmpStartZoneDiameter" class="cmp-label">Player Start Area Diameter (Units)</label>
+                <span id="cmpStartZoneDiameterVal" class="cmp-val-readout">2.5u</span>
+              </div>
+              <input id="cmpStartZoneDiameter" type="range" class="cmp-range" min="1.5" max="5.0" step="0.1" value="2.5">
+            </div>
+
+            <div class="cmp-field">
+              <div class="cmp-label-row">
+                <label for="cmpJumpGateCorridors" class="cmp-label">Jump Gate Corridors (Between Players)</label>
+                <span id="cmpJumpGateCorridorsVal" class="cmp-val-readout">1</span>
+              </div>
+              <input id="cmpJumpGateCorridors" type="range" class="cmp-range" min="1" max="4" step="1" value="1">
             </div>
 
             <div class="cmp-field">

@@ -94,6 +94,15 @@ class CampaignDB
             'category' => 'orbital',
             'description' => 'Extends system sensor coverage from 1 unit to 3 units.',
         ],
+        'supply_base' => [
+            'type' => 'supply_base',
+            'label' => 'Supply Base',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 450,
+            'turns' => 1,
+            'category' => 'orbital',
+            'description' => 'Provides supply through the Jump Gate corridor network for fleets and structures.',
+        ],
         'star_base' => [
             'type' => 'star_base',
             'label' => 'Star Base',
@@ -134,6 +143,37 @@ class CampaignDB
             return true;
         }
         return false;
+    }
+
+    private function isShipJumpCapable(array $ship): bool
+    {
+        $st = is_array($ship['state'] ?? null) ? $ship['state'] : [];
+        if (array_key_exists('hasJumpEngine', $st)) {
+            return !empty($st['hasJumpEngine']);
+        }
+        if (array_key_exists('jumpEngine', $st)) {
+            return !empty($st['jumpEngine']);
+        }
+        if (array_key_exists('hasJumpDrive', $st)) {
+            return !empty($st['hasJumpDrive']);
+        }
+        $hay = strtolower(trim(
+            (string)($ship['shipClass'] ?? '') . ' ' .
+            (string)($ship['phpclass'] ?? '') . ' ' .
+            (string)($st['category'] ?? '')
+        ));
+        if ($hay === '') {
+            return false;
+        }
+        // Small craft, escorts, freighters, OSATs, and bases without explicit jumpEngine are not jump-capable
+        if (preg_match('/\b(freighter|cargo|transport|hauler|corvette|frigate|patrol|gunboat|fighter|osat|base|mine|cutter|skirmisher|raider)\b/i', $hay)) {
+            return false;
+        }
+        // Capital warships, cruisers, destroyers, carriers, scouts/explorers are jump-capable by default
+        if (preg_match('/\b(dreadnought|battleship|battlecruiser|carrier|cruiser|destroyer|command|warlock|omega|primus|sharlin|bintak|bin\'tak|explorer|scout|capital|heavy)\b/i', $hay)) {
+            return true;
+        }
+        return ((int)($ship['pointCost'] ?? 0)) >= 500;
     }
 
     private function computeFleetSensorRange(array $fleet): float
@@ -184,6 +224,7 @@ class CampaignDB
             'customFallbacks' => $map['customFallbacks'] ?? [],
             'startZones' => $map['startZones'] ?? [],
             'raceTemplates' => $map['raceTemplates'] ?? [],
+            'jumpGateCorridors' => max(1, min(4, (int)($map['jumpGateCorridors'] ?? 1))),
         ], JSON_UNESCAPED_UNICODE);
 
         $acceptedJson = json_encode(array_values($acceptedRaces), JSON_UNESCAPED_UNICODE);
@@ -441,7 +482,7 @@ class CampaignDB
     }
 
     /**
-     * Private campaign action history — only accessible to joined players or the campaign's CM.
+     * Private campaign action history â€” only accessible to joined players or the campaign's CM.
      */
     public function getCampaignHistory(int $campaignId, int $userid): array
     {
@@ -507,7 +548,7 @@ class CampaignDB
     }
 
     /**
-     * Public campaign overview — viewable by any logged-in player from Recent Campaign Activity.
+     * Public campaign overview â€” viewable by any logged-in player from Recent Campaign Activity.
      * Exposes only public campaign info (metadata, participating factions, and phase changes).
      */
     public function getPublicCampaignInfo(int $campaignId): array
@@ -863,21 +904,58 @@ class CampaignDB
 
         $phase = !empty($camp['phase']) ? $camp['phase'] : ($camp['status'] === 'ACTIVE' ? CampaignPhases::INITIAL : CampaignPhases::SETUP);
 
-        // Annotate fleets with ELINT flag, sensor range, and jump-path travel speed
+        // Load viewer's pending MOVE_FLEET orders
+        $pendingMovesByFleet = [];
+        $moStmt = $this->conn->prepare(
+            "SELECT id, payload_json FROM campaign_order
+             WHERE campaign_id = ? AND playerid = ? AND order_type = 'MOVE_FLEET' AND status = 'PENDING'
+             ORDER BY id ASC"
+        );
+        if ($moStmt) {
+            $moStmt->bind_param('ii', $campaignId, $userid);
+            $moStmt->execute();
+            $moRes = $moStmt->get_result();
+            while ($mr = $moRes->fetch_assoc()) {
+                $pl = json_decode($mr['payload_json'] ?? '{}', true);
+                if (is_array($pl) && !empty($pl['fleetId'])) {
+                    $pendingMovesByFleet[(int)$pl['fleetId']] = [
+                        'orderId' => (int)$mr['id'],
+                        'fleetId' => (int)$pl['fleetId'],
+                        'fromSystemId' => (int)($pl['fromSystemId'] ?? 0),
+                        'toSystemId' => (int)($pl['toSystemId'] ?? 0),
+                        'routeType' => (string)($pl['routeType'] ?? 'GATE'),
+                        'distanceUnits' => (float)($pl['distanceUnits'] ?? 0),
+                    ];
+                }
+            }
+            $moStmt->close();
+        }
+
+        // Annotate fleets with ELINT flag, jump drive capability, sensor range, travel speed, and pending move
         foreach ($fleets as &$flRef) {
             $hasElint = false;
+            $hasJumpDrive = false;
             foreach ($flRef['ships'] as $shItem) {
+                if (strtoupper((string)($shItem['status'] ?? '')) === 'DESTROYED') continue;
                 if ($this->isShipElint($shItem)) {
                     $hasElint = true;
-                    break;
+                }
+                if ($this->isShipJumpCapable($shItem)) {
+                    $hasJumpDrive = true;
                 }
             }
             $flRef['hasElint'] = $hasElint;
+            $flRef['hasJumpDrive'] = $hasJumpDrive;
             $flRef['sensorRange'] = $this->computeFleetSensorRange($flRef);
             $flRef['travelSpeed'] = ($flRef['stance'] === 'FAST_MOVE')
                 ? self::SENSOR_RULES['flankSpeed']
                 : self::SENSOR_RULES['normalSpeed'];
             $flRef['intelTier'] = 3;
+            if ($flRef['playerId'] === $userid && isset($pendingMovesByFleet[$flRef['id']])) {
+                $flRef['pendingMove'] = $pendingMovesByFleet[$flRef['id']];
+            } else {
+                $flRef['pendingMove'] = null;
+            }
         }
         unset($flRef);
 
@@ -1065,6 +1143,17 @@ class CampaignDB
             unset($sRef);
         }
 
+        $gatedSysIds = [];
+        foreach ($gates as $jg) {
+            $gatedSysIds[(int)$jg['from']] = true;
+            $gatedSysIds[(int)$jg['to']] = true;
+        }
+        foreach ($systems as &$sGateRef) {
+            $sGateRef['hasJumpGate'] = isset($gatedSysIds[$sGateRef['id']]) || !empty($sGateRef['isHomeworld']);
+            $sGateRef['hasHyperspaceBeacon'] = true;
+        }
+        unset($sGateRef);
+
         return [
             'id' => (int)$camp['id'],
             'name' => $camp['name'],
@@ -1094,6 +1183,7 @@ class CampaignDB
                 'seed' => (int)$camp['map_seed'],
                 'resourceAbundance' => $camp['resource_abundance'],
                 'habitableRate' => (int)$camp['habitable_rate'],
+                'jumpGateCorridors' => (int)($fallbackCfg['jumpGateCorridors'] ?? 1),
                 'systems' => $systems,
                 'jumpGates' => $gates,
                 'terrainFeatures' => $terrain,
@@ -1331,22 +1421,12 @@ class CampaignDB
         }
         $sysStmt->close();
 
-        $gates = is_array($tpl['gates'] ?? null) ? $tpl['gates'] : [[0, 1], [0, 2]];
+        // Only the homeworld gets a Jump Gate (colonies use Hyperspace Beacons); connect homeworld to the corridor gateway star
         $gateStmt = $this->conn->prepare(
             "INSERT INTO campaign_jump_gate (campaign_id, from_system_id, to_system_id) VALUES (?, ?, ?)"
         );
-        foreach ($gates as $g) {
-            $iA = (int)($g[0] ?? -1);
-            $iB = (int)($g[1] ?? -1);
-            if (isset($insertedStars[$iA], $insertedStars[$iB]) && $iA !== $iB) {
-                $fromId = $insertedStars[$iA]['id'];
-                $toId = $insertedStars[$iB]['id'];
-                $gateStmt->bind_param('iii', $campaignId, $fromId, $toId);
-                $gateStmt->execute();
-            }
-        }
 
-        // Auto-connect the CM-configured gateway star (or closest neutral galaxy star) to the closest star in this home cluster
+        // Auto-connect the CM-configured gateway star (or closest neutral galaxy star) to the homeworld Jump Gate
         $gatewayId = isset($zone['gatewaySystemId']) ? (int)$zone['gatewaySystemId'] : 0;
         $gwStar = null;
 
@@ -1380,21 +1460,10 @@ class CampaignDB
         }
 
         if ($gwStar && count($insertedStars) > 0) {
-            $gwX = (float)$gwStar['x'];
-            $gwY = (float)$gwStar['y'];
             $gwLocalId = (int)$gwStar['local_system_id'];
-
-            $closestClusterStar = $insertedStars[0];
-            $bestDist = INF;
-            foreach ($insertedStars as $cs) {
-                $d = hypot($cs['x'] - $gwX, $cs['y'] - $gwY);
-                if ($d < $bestDist) {
-                    $bestDist = $d;
-                    $closestClusterStar = $cs;
-                }
-            }
-
-            $fromId = $closestClusterStar['id'];
+            // Homeworld is always index 0 in the cluster template
+            $homeClusterStar = $insertedStars[0];
+            $fromId = $homeClusterStar['id'];
             $gateStmt->bind_param('iii', $campaignId, $fromId, $gwLocalId);
             $gateStmt->execute();
         }
@@ -1488,7 +1557,7 @@ class CampaignDB
         $startStmt->close();
 
         CampaignPhases::getHandler(CampaignPhases::INITIAL)->onEnter($this, $campaignId);
-        $this->logActivity($campaignId, null, 'STARTED', 'All players ready — entering Initial Fleet Build (3000 pts).');
+        $this->logActivity($campaignId, null, 'STARTED', 'All players ready â€” entering Initial Fleet Build (3000 pts).');
         return true;
     }
 
@@ -1636,6 +1705,28 @@ class CampaignDB
                     $insS->bind_param('iiisssi', $campaignId, $pid, $sysId, $yardClass, $sensorName, $sensorJson, $now);
                     $insS->execute();
                     $insS->close();
+                }
+
+                // Spawn Supply Base at each player's homeworld if not already present
+                $chkSup = $this->conn->prepare(
+                    "SELECT id FROM campaign_building WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'supply_base' LIMIT 1"
+                );
+                $chkSup->bind_param('iii', $campaignId, $pid, $sysId);
+                $chkSup->execute();
+                $hasSup = $chkSup->get_result()->fetch_assoc();
+                $chkSup->close();
+
+                if (!$hasSup) {
+                    $supName = $hwName . ' Supply Base';
+                    $supJson = json_encode(['role' => 'Supply Base', 'providesSupply' => true]);
+                    $insSup = $this->conn->prepare(
+                        "INSERT INTO campaign_building
+                         (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
+                         VALUES (?, ?, ?, 'supply_base', ?, ?, 100, 1, 'ACTIVE', ?, ?)"
+                    );
+                    $insSup->bind_param('iiisssi', $campaignId, $pid, $sysId, $yardClass, $supName, $supJson, $now);
+                    $insSup->execute();
+                    $insSup->close();
                 }
 
                 // Create starting Home Fleet if not already present
@@ -2527,6 +2618,7 @@ class CampaignDB
         }
     }
 
+
     /**
      * Queue construction of a facility/structure in an owned system during the Orders phase.
      */
@@ -2685,6 +2777,304 @@ class CampaignDB
         }
     }
 
+    /**
+     * Queue a fleet movement order during the Orders phase.
+     * - Any fleet (with or without a jump-capable ship) may move along the Jump Gate network (gate to gate, up to 3 units).
+     * - Only fleets with at least one jump-capable ship may move HSB-to-HSB to any system within 1 or 2 units.
+     */
+    public function orderFleetMove(int $campaignId, int $userid, int $fleetId, int $toSystemId): array
+    {
+        $campStmt = $this->conn->prepare("SELECT phase, current_turn, map_width FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Fleet movement orders can only be issued during the Orders phase.');
+        }
+
+        $turn = max(1, (int)$camp['current_turn']);
+        $mapW = (int)($camp['map_width'] ?? 12);
+        $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
+
+        $fStmt = $this->conn->prepare(
+            "SELECT id, local_system_id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+        );
+        $fStmt->bind_param('iii', $fleetId, $campaignId, $userid);
+        $fStmt->execute();
+        $fRow = $fStmt->get_result()->fetch_assoc();
+        $fStmt->close();
+        if (!$fRow) {
+            throw new Exception('Fleet not found or not owned by you.');
+        }
+
+        $fromSystemId = (int)$fRow['local_system_id'];
+        if ($toSystemId <= 0 || $toSystemId === $fromSystemId) {
+            throw new Exception('Please choose a different destination star system.');
+        }
+
+        // Load ships in this fleet to check jump capability
+        $shStmt = $this->conn->prepare(
+            "SELECT phpclass, ship_class, point_cost, status, state_json FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ?"
+        );
+        $shStmt->bind_param('ii', $campaignId, $fleetId);
+        $shStmt->execute();
+        $shRes = $shStmt->get_result();
+        $shipCount = 0;
+        $hasJumpDrive = false;
+        while ($sr = $shRes->fetch_assoc()) {
+            if (strtoupper((string)$sr['status']) === 'DESTROYED') continue;
+            $shipCount++;
+            $shipArr = [
+                'phpclass' => $sr['phpclass'],
+                'shipClass' => $sr['ship_class'],
+                'pointCost' => (int)$sr['point_cost'],
+                'state' => json_decode($sr['state_json'] ?? '{}', true) ?: [],
+            ];
+            if ($this->isShipJumpCapable($shipArr)) {
+                $hasJumpDrive = true;
+            }
+        }
+        $shStmt->close();
+        if ($shipCount === 0) {
+            throw new Exception('Cannot move an empty fleet.');
+        }
+
+        // Load systems & jump gates
+        $sysCoords = [];
+        $sStmt = $this->conn->prepare("SELECT local_system_id, x, y FROM campaign_system WHERE campaign_id = ?");
+        $sStmt->bind_param('i', $campaignId);
+        $sStmt->execute();
+        $sRes = $sStmt->get_result();
+        while ($row = $sRes->fetch_assoc()) {
+            $sysCoords[(int)$row['local_system_id']] = ['x' => (float)$row['x'], 'y' => (float)$row['y']];
+        }
+        $sStmt->close();
+
+        if (!isset($sysCoords[$fromSystemId]) || !isset($sysCoords[$toSystemId])) {
+            throw new Exception('Destination star system not found.');
+        }
+
+        $directDistU = hypot(
+            $sysCoords[$toSystemId]['x'] - $sysCoords[$fromSystemId]['x'],
+            $sysCoords[$toSystemId]['y'] - $sysCoords[$fromSystemId]['y']
+        ) / $gridStep;
+
+        // Check Jump Gate network path (gate to gate, up to 3.0 units total or direct gate hop)
+        $gateAdj = [];
+        $gStmt = $this->conn->prepare("SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?");
+        $gStmt->bind_param('i', $campaignId);
+        $gStmt->execute();
+        $gRes = $gStmt->get_result();
+        while ($g = $gRes->fetch_assoc()) {
+            $a = (int)$g['from_system_id'];
+            $b = (int)$g['to_system_id'];
+            if (!isset($sysCoords[$a], $sysCoords[$b])) continue;
+            $du = hypot($sysCoords[$a]['x'] - $sysCoords[$b]['x'], $sysCoords[$a]['y'] - $sysCoords[$b]['y']) / $gridStep;
+            $gateAdj[$a][] = ['to' => $b, 'du' => $du];
+            $gateAdj[$b][] = ['to' => $a, 'du' => $du];
+        }
+        $gStmt->close();
+
+        $gatePathDist = null;
+        if (isset($gateAdj[$fromSystemId])) {
+            // Dijkstra along Jump Gate edges up to 3.0 units (also allowing any direct single gate edge)
+            $best = [$fromSystemId => 0.0];
+            $visited = [];
+            $queue = [['id' => $fromSystemId, 'd' => 0.0, 'hops' => 0]];
+            while (!empty($queue)) {
+                usort($queue, fn($x, $y) => $x['d'] <=> $y['d']);
+                $cur = array_shift($queue);
+                $cidNode = $cur['id'];
+                if (isset($visited[$cidNode])) continue;
+                $visited[$cidNode] = true;
+                if ($cidNode === $toSystemId) {
+                    $gatePathDist = $cur['d'];
+                    break;
+                }
+                foreach ($gateAdj[$cidNode] ?? [] as $nb) {
+                    $nd = $cur['d'] + $nb['du'];
+                    $isDirectFirstHop = ($cur['hops'] === 0 && $nb['to'] === $toSystemId);
+                    if (!$isDirectFirstHop && $nd > 3.0 + 1e-6) continue;
+                    if (!isset($best[$nb['to']]) || $nd < $best[$nb['to']]) {
+                        $best[$nb['to']] = $nd;
+                        $queue[] = ['id' => $nb['to'], 'd' => $nd, 'hops' => $cur['hops'] + 1];
+                    }
+                }
+            }
+        }
+
+        $routeType = null;
+        $usedDist = $directDistU;
+        if ($gatePathDist !== null) {
+            $routeType = 'GATE';
+            $usedDist = $gatePathDist;
+        } elseif ($hasJumpDrive && $directDistU <= 2.0 + 1e-6) {
+            $routeType = 'HSB';
+            $usedDist = $directDistU;
+        } else {
+            if (!$hasJumpDrive) {
+                throw new Exception('This fleet has no jump-capable ship and can only move along the Jump Gate network (gate to gate).');
+            }
+            throw new Exception('Destination is out of range (max 2 units HSB-to-HSB, or 3 units along the Jump Gate network).');
+        }
+
+        $payload = json_encode([
+            'fleetId' => $fleetId,
+            'fromSystemId' => $fromSystemId,
+            'toSystemId' => $toSystemId,
+            'routeType' => $routeType,
+            'distanceUnits' => round($usedDist, 2),
+        ], JSON_UNESCAPED_UNICODE);
+        $now = time();
+
+        $this->conn->begin_transaction();
+        try {
+            // Replace any existing pending MOVE_FLEET order for this fleet
+            $oldStmt = $this->conn->prepare(
+                "SELECT id, payload_json FROM campaign_order
+                 WHERE campaign_id = ? AND playerid = ? AND order_type = 'MOVE_FLEET' AND status = 'PENDING'"
+            );
+            $oldStmt->bind_param('ii', $campaignId, $userid);
+            $oldStmt->execute();
+            $oldRes = $oldStmt->get_result();
+            $toDel = [];
+            while ($or = $oldRes->fetch_assoc()) {
+                $op = json_decode($or['payload_json'] ?? '{}', true);
+                if (is_array($op) && (int)($op['fleetId'] ?? 0) === $fleetId) {
+                    $toDel[] = (int)$or['id'];
+                }
+            }
+            $oldStmt->close();
+            foreach ($toDel as $oid) {
+                $dStmt = $this->conn->prepare("DELETE FROM campaign_order WHERE id = ?");
+                $dStmt->bind_param('i', $oid);
+                $dStmt->execute();
+                $dStmt->close();
+            }
+
+            $ins = $this->conn->prepare(
+                "INSERT INTO campaign_order (campaign_id, playerid, turn, order_type, payload_json, status, created_at)
+                 VALUES (?, ?, ?, 'MOVE_FLEET', ?, 'PENDING', ?)"
+            );
+            $ins->bind_param('iiisi', $campaignId, $userid, $turn, $payload, $now);
+            $ins->execute();
+            $orderId = (int)$this->conn->insert_id;
+            $ins->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'orderId' => $orderId,
+                'fleetId' => $fleetId,
+                'fromSystemId' => $fromSystemId,
+                'toSystemId' => $toSystemId,
+                'routeType' => $routeType,
+                'distanceUnits' => round($usedDist, 2),
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Cancel a pending MOVE_FLEET order during the Orders phase.
+     */
+    public function cancelFleetMove(int $campaignId, int $userid, int $fleetId): bool
+    {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Fleet movement orders can only be cancelled during the Orders phase.');
+        }
+
+        $stmt = $this->conn->prepare(
+            "SELECT id, payload_json FROM campaign_order
+             WHERE campaign_id = ? AND playerid = ? AND order_type = 'MOVE_FLEET' AND status = 'PENDING'"
+        );
+        $stmt->bind_param('ii', $campaignId, $userid);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $deleted = false;
+        $ids = [];
+        while ($r = $res->fetch_assoc()) {
+            $p = json_decode($r['payload_json'] ?? '{}', true);
+            if (is_array($p) && (int)($p['fleetId'] ?? 0) === $fleetId) {
+                $ids[] = (int)$r['id'];
+            }
+        }
+        $stmt->close();
+
+        foreach ($ids as $oid) {
+            $del = $this->conn->prepare("DELETE FROM campaign_order WHERE id = ?");
+            $del->bind_param('i', $oid);
+            $del->execute();
+            $del->close();
+            $deleted = true;
+        }
+        if ($deleted) {
+            $this->touchCampaign($campaignId);
+        }
+        return $deleted;
+    }
+
+    /**
+     * Execute all PENDING MOVE_FLEET orders during ProcessOrdersPhase.
+     */
+    public function processPendingOrders(int $campaignId): int
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, playerid, payload_json FROM campaign_order
+             WHERE campaign_id = ? AND order_type = 'MOVE_FLEET' AND status = 'PENDING'
+             ORDER BY id ASC"
+        );
+        if (!$stmt) return 0;
+        $stmt->bind_param('i', $campaignId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $orders = [];
+        while ($row = $res->fetch_assoc()) {
+            $orders[] = $row;
+        }
+        $stmt->close();
+
+        $executed = 0;
+        foreach ($orders as $ord) {
+            $oid = (int)$ord['id'];
+            $pid = (int)$ord['playerid'];
+            $pl = json_decode($ord['payload_json'] ?? '{}', true);
+            $fid = (int)($pl['fleetId'] ?? 0);
+            $toSys = (int)($pl['toSystemId'] ?? 0);
+            if ($fid > 0 && $toSys > 0) {
+                $uF = $this->conn->prepare(
+                    "UPDATE campaign_fleet SET local_system_id = ? WHERE id = ? AND campaign_id = ? AND playerid = ?"
+                );
+                $uF->bind_param('iiii', $toSys, $fid, $campaignId, $pid);
+                $uF->execute();
+                $uF->close();
+
+                $uS = $this->conn->prepare(
+                    "UPDATE campaign_ship SET local_system_id = ? WHERE fleet_id = ? AND campaign_id = ? AND playerid = ?"
+                );
+                $uS->bind_param('iiii', $toSys, $fid, $campaignId, $pid);
+                $uS->execute();
+                $uS->close();
+                $executed++;
+            }
+            $uO = $this->conn->prepare("UPDATE campaign_order SET status = 'EXECUTED' WHERE id = ?");
+            $uO->bind_param('i', $oid);
+            $uO->execute();
+            $uO->close();
+        }
+        return $executed;
+    }
+
     public function completeInitialFleet(int $campaignId, int $userid, bool $ready): array
     {
         return $this->submitPhaseReady($campaignId, $userid, $ready);
@@ -2762,7 +3152,7 @@ class CampaignDB
 
         $this->resetAllPlayersReady($campaignId);
         $label = $defs[$phase]['label'] ?? $phase;
-        $this->logActivity($campaignId, null, 'PHASE', 'All players ready — moved to ' . $label . '.');
+        $this->logActivity($campaignId, null, 'PHASE', 'All players ready â€” moved to ' . $label . '.');
         return $phase;
     }
 
@@ -2812,9 +3202,18 @@ class CampaignDB
     {
         $ownedByPlayer = [];
         $homesByPlayer = [];
+        $ownedCoords = [];
+
+        $wStmt = $this->conn->prepare("SELECT map_width FROM campaign WHERE id = ?");
+        $wStmt->bind_param('i', $campaignId);
+        $wStmt->execute();
+        $mwRow = $wStmt->get_result()->fetch_assoc();
+        $wStmt->close();
+        $mw = (int)($mwRow['map_width'] ?? 12);
+        $gridStep = $mw > 50 ? 10.0 : ($mw > 25 ? 5.0 : 1.0);
 
         $sStmt = $this->conn->prepare(
-            "SELECT id, owner_playerid, is_homeworld FROM campaign_system WHERE campaign_id = ? AND owner_playerid IS NOT NULL"
+            "SELECT id, local_system_id, x, y, owner_playerid, is_homeworld FROM campaign_system WHERE campaign_id = ? AND owner_playerid IS NOT NULL"
         );
         $sStmt->bind_param('i', $campaignId);
         $sStmt->execute();
@@ -2823,6 +3222,7 @@ class CampaignDB
             $sid = (int)$row['id'];
             $pid = (int)$row['owner_playerid'];
             $ownedByPlayer[$pid][$sid] = true;
+            $ownedCoords[$pid][] = ['id' => $sid, 'x' => (float)$row['x'], 'y' => (float)$row['y']];
             if ((int)$row['is_homeworld'] === 1) {
                 $homesByPlayer[$pid][] = $sid;
             }
@@ -2844,14 +3244,52 @@ class CampaignDB
         }
         $gStmt->close();
 
-        // BFS from each player's homeworld(s) across owned systems
+        // Hyperspace Beacon (HSB) supply links within 2.0 distance units between owned systems
+        foreach ($ownedCoords as $pid => $coords) {
+            $cnt = count($coords);
+            for ($i = 0; $i < $cnt; $i++) {
+                for ($j = $i + 1; $j < $cnt; $j++) {
+                    $du = hypot($coords[$i]['x'] - $coords[$j]['x'], $coords[$i]['y'] - $coords[$j]['y']) / $gridStep;
+                    if ($du <= 2.0 + 1e-6) {
+                        $a = $coords[$i]['id'];
+                        $b = $coords[$j]['id'];
+                        $adj[$a][] = $b;
+                        $adj[$b][] = $a;
+                    }
+                }
+            }
+        }
+
+        // Seed supply BFS from active Supply Bases (with homeworld fallback for legacy campaigns)
+        $supplyBaseSeeds = [];
+        $sbStmt = $this->conn->prepare(
+            "SELECT playerid, local_system_id FROM campaign_building
+             WHERE campaign_id = ? AND building_type = 'supply_base' AND status = 'ACTIVE'"
+        );
+        if ($sbStmt) {
+            $sbStmt->bind_param('i', $campaignId);
+            $sbStmt->execute();
+            $sbRes = $sbStmt->get_result();
+            while ($sb = $sbRes->fetch_assoc()) {
+                $supplyBaseSeeds[(int)$sb['playerid']][] = (int)$sb['local_system_id'];
+            }
+            $sbStmt->close();
+        }
+
+        // BFS from each player's Supply Bases / homeworld(s) across Jump Gate corridors & owned HSB clusters
         $suppliedByPlayer = [];
         foreach ($ownedByPlayer as $pid => $ownedSet) {
-            $seeds = !empty($homesByPlayer[$pid]) ? $homesByPlayer[$pid] : array_keys($ownedSet);
+            $seeds = array_unique(array_merge(
+                $supplyBaseSeeds[$pid] ?? [],
+                $homesByPlayer[$pid] ?? []
+            ));
+            if (empty($seeds)) {
+                $seeds = array_keys($ownedSet);
+            }
             $visited = [];
             $queue = [];
             foreach ($seeds as $seed) {
-                if (isset($ownedSet[$seed]) && !isset($visited[$seed])) {
+                if (!isset($visited[$seed])) {
                     $visited[$seed] = true;
                     $queue[] = $seed;
                 }

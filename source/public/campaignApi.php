@@ -248,6 +248,25 @@ try {
         exit;
     }
 
+    if ($action === 'order_fleet_move') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $fleetId = (int)($body['fleetId'] ?? 0);
+        $toSystemId = (int)($body['toSystemId'] ?? 0);
+        $res = $db->orderFleetMove($campaignId, $userid, $fleetId, $toSystemId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'cancel_fleet_move') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $fleetId = (int)($body['fleetId'] ?? 0);
+        $cancelled = $db->cancelFleetMove($campaignId, $userid, $fleetId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'cancelled' => $cancelled], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'complete_initial_fleet' || $action === 'submit_phase_ready') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $ready = !empty($body['ready']);

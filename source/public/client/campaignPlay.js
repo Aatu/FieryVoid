@@ -9,9 +9,11 @@
   const ICON_META = {
     fleet: { label: "Fleet", short: "Fleet" },
     jump_gate: { label: "Jump Gate", short: "Jump Gate" },
+    hyperspace_beacon: { label: "Hyperspace Beacon", short: "HSB" },
     star_base: { label: "Star Base", short: "Star Base" },
     shipyard: { label: "Ship Yard", short: "Ship Yard" },
     sensor_station: { label: "Long Range Sensor Station", short: "Sensor Station" },
+    supply_base: { label: "Supply Base", short: "Supply Base" },
     mining_facility: { label: "Mining Facility", short: "Mining Facility" },
     freighter: { label: "Freighter", short: "Freighter" },
     mine_field: { label: "Mine Field", short: "Mine Field" }
@@ -20,27 +22,27 @@
   const FLEET_STANCES = {
     COMBAT_READY: {
       key: "COMBAT_READY",
-      label: "Combat Ready",
-      short: "Combat Ready",
+      label: "Normal",
+      short: "Normal",
       tone: "combat",
       description: "All systems normal (weapons, sensors, and engines online)."
     },
-    EXPLORATION: {
-      key: "EXPLORATION",
-      label: "Exploration",
-      short: "Exploration",
-      tone: "explore",
-      description: "Sensors to max; weapons offline, power diverted to sensors."
-    },
     FAST_MOVE: {
       key: "FAST_MOVE",
-      label: "Flank Speed",
-      short: "Flank Speed",
+      label: "Run Quiet",
+      short: "Run Quiet",
       tone: "fast",
-      description: "Sensors and weapons offline; full power to engines."
+      description: "Low emissions; sensors and weapons powered down to minimize detection."
+    },
+    EXPLORATION: {
+      key: "EXPLORATION",
+      label: "Active Scan",
+      short: "Active Scan",
+      tone: "explore",
+      description: "Sensors to max; weapons offline, power diverted to active scanning."
     }
   };
-  const FLEET_STANCE_ORDER = ["COMBAT_READY", "EXPLORATION", "FAST_MOVE"];
+  const FLEET_STANCE_ORDER = ["COMBAT_READY", "FAST_MOVE", "EXPLORATION"];
 
   function getFleetStanceMeta(stance) {
     const k = String(stance || "COMBAT_READY").toUpperCase();
@@ -126,6 +128,8 @@
     sysMgmtPlanetName: "",
     sysMgmtShipSearch: "",
     sysMgmtShipCat: "",
+    movingFleetId: null,
+    moveTargets: new Map(),
     mapIconHits: [],
     hexCells: [],
     hexObjectHits: [],
@@ -178,6 +182,7 @@
     const t = String(bType || "").toLowerCase();
     if (t === "shipyard" || t === "ship_yard") return "shipyard";
     if (t === "sensor_station" || t === "sensorstation" || t === "sensor") return "sensor_station";
+    if (t === "supply_base" || t === "supplybase" || t === "supply") return "supply_base";
     if (t === "star_base" || t === "starbase") return "star_base";
     if (t === "mining_facility" || t === "mining") return "mining_facility";
     if (t === "mine_field" || t === "minefield") return "mine_field";
@@ -645,6 +650,120 @@
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 0.8;
       ctx.stroke();
+    } else if (type === "hyperspace_beacon") {
+      // Shaded Metallic Hyperspace Beacon (HSB): navigational spire buoy + pulsing hyperspace diamond
+      const aura = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.1);
+      aura.addColorStop(0, hexToRgba(col, 0.42));
+      aura.addColorStop(0.65, hexToRgba(col, 0.12));
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle dashed beacon broadcast ring
+      ctx.save();
+      ctx.setLineDash([Math.max(2, r * 0.26), Math.max(2, r * 0.24)]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+      ctx.strokeStyle = hexToRgba(col, 0.72);
+      ctx.lineWidth = Math.max(0.9, r * 0.09);
+      ctx.stroke();
+      ctx.restore();
+
+      // Metallic vertical navigational spire
+      ctx.fillStyle = hullGrad;
+      ctx.strokeStyle = "#dce8f5";
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.96);
+      ctx.lineTo(r * 0.24, -r * 0.22);
+      ctx.lineTo(r * 0.24, r * 0.22);
+      ctx.lineTo(0, r * 0.96);
+      ctx.lineTo(-r * 0.24, r * 0.22);
+      ctx.lineTo(-r * 0.24, -r * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Horizontal stabilizer fins
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, 0);
+      ctx.lineTo(-r * 0.24, -r * 0.14);
+      ctx.lineTo(-r * 0.24, r * 0.14);
+      ctx.closePath();
+      ctx.moveTo(r * 0.72, 0);
+      ctx.lineTo(r * 0.24, -r * 0.14);
+      ctx.lineTo(r * 0.24, r * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing player-colored beacon core diamond
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.34);
+      ctx.lineTo(r * 0.34, 0);
+      ctx.lineTo(0, r * 0.34);
+      ctx.lineTo(-r * 0.34, 0);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    } else if (type === "supply_base") {
+      // Shaded Metallic Supply Base: orbital logistics depot with 4 cargo pods & player-colored docking hub
+      const aura = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 1.12);
+      aura.addColorStop(0, hexToRgba(col, 0.30));
+      aura.addColorStop(0.7, hexToRgba(col, 0.08));
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cross docking arms
+      ctx.strokeStyle = hullGrad;
+      ctx.lineWidth = Math.max(2.0, r * 0.24);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.84, 0);
+      ctx.lineTo(r * 0.84, 0);
+      ctx.moveTo(0, -r * 0.84);
+      ctx.lineTo(0, r * 0.84);
+      ctx.stroke();
+
+      // 4 armored cargo bay pods in the quadrants
+      const bays = [
+        [-r * 0.72, -r * 0.72],
+        [r * 0.26, -r * 0.72],
+        [-r * 0.72, r * 0.26],
+        [r * 0.26, r * 0.26]
+      ];
+      const bw = r * 0.46;
+      bays.forEach(([bx, by]) => {
+        ctx.fillStyle = hullGrad;
+        ctx.fillRect(bx, by, bw, bw);
+        ctx.strokeStyle = "#d8e7f6";
+        ctx.lineWidth = 0.7;
+        ctx.strokeRect(bx, by, bw, bw);
+        // Player-colored cargo stripe
+        ctx.fillStyle = col;
+        ctx.fillRect(bx + bw * 0.18, by + bw * 0.38, bw * 0.64, bw * 0.24);
+      });
+
+      // Central octagonal logistics hub
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = "#18293a";
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.4, r * 0.14);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
     } else if (type === "mining_facility") {
       // Crisp dark circular backing badge + metallic mining deck
       ctx.beginPath();
@@ -764,6 +883,10 @@
       inner = `<rect x="3.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="17.5" y="3.5" width="3" height="17" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="3.5" y="17" width="17" height="3.5" rx="0.6" fill="#9fb5cc" stroke="#dce7f2" stroke-width="0.6"/><rect x="4.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><rect x="18.2" y="5.5" width="1.6" height="3.8" fill="${c}"/><path d="M6.5,8.5 L9.2,8.5 M14.8,8.5 L17.5,8.5 M6.5,13.5 L9.2,13.5 M14.8,13.5 L17.5,13.5" stroke="${c}" stroke-width="1.2"/><polygon points="12,4.5 14.3,10.5 13.8,15.5 12,14.2 10.2,15.5 9.7,10.5" fill="#465c73" stroke="${c}" stroke-width="0.9"/><circle cx="9.2" cy="8.5" r="0.9" fill="#fff7b2"/><circle cx="14.8" cy="13.5" r="0.9" fill="#fff7b2"/>`;
     } else if (type === "sensor_station") {
       inner = `<circle cx="12" cy="12" r="9.5" fill="${c}" fill-opacity="0.14"/><path d="M13,5.5 A7,7 0 0 1 18.5,11" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/><path d="M13,2.5 A10,10 0 0 1 21.5,11" fill="none" stroke="${c}" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/><polygon points="3.5,19.5 8.5,13.8 11,16.2 6.5,20.8" fill="#8da4bc" stroke="#dce7f2" stroke-width="0.6"/><path d="M14.2,17.2 A6.8,6.8 0 0 1 6.8,9.8 Z" fill="#a8bed6" stroke="#e6f2ff" stroke-width="0.9"/><line x1="9.6" y1="14.4" x2="14" y2="10" stroke="${c}" stroke-width="1.5"/><circle cx="14.2" cy="9.8" r="2.1" fill="${c}" stroke="#ffffff" stroke-width="0.8"/>`;
+    } else if (type === "hyperspace_beacon") {
+      inner = `<circle cx="12" cy="12" r="9.2" fill="${c}" fill-opacity="0.14" stroke="${c}" stroke-width="0.9" stroke-dasharray="2.4 2"/><polygon points="12,2 14.4,9.6 14.4,14.4 12,22 9.6,14.4 9.6,9.6" fill="#a8bed6" stroke="#e2edf8" stroke-width="0.7"/><polygon points="4.5,12 9.6,10.5 9.6,13.5" fill="#9eb4cb" stroke="#dce7f2" stroke-width="0.6"/><polygon points="19.5,12 14.4,10.5 14.4,13.5" fill="#9eb4cb" stroke="#dce7f2" stroke-width="0.6"/><polygon points="12,8.4 15.6,12 12,15.6 8.4,12" fill="${c}" stroke="#ffffff" stroke-width="0.85"/>`;
+    } else if (type === "supply_base") {
+      inner = `<path d="M12,3 L12,21 M3,12 L21,12" stroke="#8da4bc" stroke-width="2.1"/><rect x="4" y="4" width="5.2" height="5.2" rx="0.6" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.6"/><rect x="14.8" y="4" width="5.2" height="5.2" rx="0.6" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.6"/><rect x="4" y="14.8" width="5.2" height="5.2" rx="0.6" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.6"/><rect x="14.8" y="14.8" width="5.2" height="5.2" rx="0.6" fill="#9fb5cc" stroke="#e2edf8" stroke-width="0.6"/><rect x="5" y="5.9" width="3.2" height="1.4" fill="${c}"/><rect x="15.8" y="5.9" width="3.2" height="1.4" fill="${c}"/><rect x="5" y="16.7" width="3.2" height="1.4" fill="${c}"/><rect x="15.8" y="16.7" width="3.2" height="1.4" fill="${c}"/><circle cx="12" cy="12" r="4.2" fill="#18293a" stroke="${c}" stroke-width="1.5"/><circle cx="12" cy="12" r="1.6" fill="#ffffff"/>`;
     } else if (type === "mining_facility") {
       inner = `<rect x="4" y="13" width="16" height="6.8" fill="${c}" stroke="#ffffff" stroke-width="0.8"/><polyline points="6.2,13 8.5,3.5 10.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><polyline points="13.2,13 15.5,3.5 17.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><rect x="7.5" y="15" width="3" height="2.4" fill="#fff3b0"/><rect x="13.5" y="15" width="3" height="2.4" fill="#fff3b0"/>`;
     } else if (type === "freighter") {
@@ -1031,6 +1154,104 @@
       }
     }
 
+    // Hyperspace Beacon (HSB) hover range lines: green dashed <= 1u, red dashed <= 2u
+    if (state.hoveredSystemId) {
+      const hoveredSys = sysById.get(state.hoveredSystemId);
+      if (hoveredSys) {
+        const hx = geom.originX + hoveredSys.x * geom.scaleX;
+        const hy = geom.originY + hoveredSys.y * geom.scaleY;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        for (const other of systems) {
+          if (other.id === hoveredSys.id) continue;
+          const du = getSystemDistanceUnits(hoveredSys, other);
+          if (du <= 2.0 + 1e-6) {
+            const ox = geom.originX + other.x * geom.scaleX;
+            const oy = geom.originY + other.y * geom.scaleY;
+            ctx.beginPath();
+            ctx.moveTo(hx, hy);
+            ctx.lineTo(ox, oy);
+            if (du <= 1.0 + 1e-6) {
+              ctx.strokeStyle = "rgba(76, 255, 143, 0.88)";
+              ctx.lineWidth = 1.7;
+            } else {
+              ctx.strokeStyle = "rgba(255, 92, 92, 0.80)";
+              ctx.lineWidth = 1.4;
+            }
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Pending Fleet Movement Order Arrows (dashed path & destination ring in the player's color)
+    const myMoveFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && f.pendingMove && f.pendingMove.toSystemId);
+    if (myMoveFleets.length > 0) {
+      ctx.save();
+      myMoveFleets.forEach(fl => {
+        const fromSys = sysById.get(fl.systemId);
+        const toSys = sysById.get(fl.pendingMove.toSystemId);
+        if (!fromSys || !toSys) return;
+        const x1 = geom.originX + fromSys.x * geom.scaleX;
+        const y1 = geom.originY + fromSys.y * geom.scaleY;
+        const x2 = geom.originX + toSys.x * geom.scaleX;
+        const y2 = geom.originY + toSys.y * geom.scaleY;
+        const arrowCol = getPlayerColor(fl.playerId, "#5cd0ff");
+
+        ctx.beginPath();
+        ctx.setLineDash([7, 4]);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = arrowCol;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Dashed destination ring around target system in player's color
+        ctx.beginPath();
+        ctx.setLineDash([4, 3]);
+        ctx.arc(x2, y2, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = arrowCol;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Arrowhead near destination
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const ax = x2 - Math.cos(ang) * 19;
+        const ay = y2 - Math.sin(ang) * 19;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax - Math.cos(ang - 0.45) * 9, ay - Math.sin(ang - 0.45) * 9);
+        ctx.lineTo(ax - Math.cos(ang + 0.45) * 9, ay - Math.sin(ang + 0.45) * 9);
+        ctx.closePath();
+        ctx.fillStyle = arrowCol;
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // Move Target Mode rings when selecting a fleet destination
+    if (state.movingFleetId && state.moveTargets && state.moveTargets.size > 0) {
+      ctx.save();
+      state.moveTargets.forEach((info, targetSysId) => {
+        const ts = sysById.get(targetSysId);
+        if (!ts) return;
+        const tx = geom.originX + ts.x * geom.scaleX;
+        const ty = geom.originY + ts.y * geom.scaleY;
+        const ringCol = info.routeType === "GATE"
+          ? "#5cd0ff"
+          : (info.routeType === "HSB_1" ? "#4cff8f" : "#ff6b6b");
+        ctx.beginPath();
+        ctx.arc(tx, ty, 20, 0, Math.PI * 2);
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = ringCol;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
     // Systems + Color-Coded Orbiting Map Icons
     let hoveredIconOverlay = null;
     for (const s of systems) {
@@ -1257,7 +1478,7 @@
         connected.push(sysById.get(g.from));
       }
     });
-    if (connected.length > 0) {
+    if (connected.length > 0 || sys.hasJumpGate || sys.isHomeworld) {
       const gateColor = sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff";
       const ownerSlot = sys.ownerRace ? getSlotByFaction(sys.ownerRace) : null;
       entities.push({
@@ -2680,6 +2901,11 @@
       }
       if (ent.playerId === state.userId) {
         if (ent.data && ent.data.id && canChangeFleetStance()) {
+          $menu.append('<div class="cp-ctx-sep"></div>');
+          addItem("Order Move (Select System)", () => startFleetMoveMode(ent.data), true);
+          if (ent.data.pendingMove) {
+            addItem("Cancel Pending Move", () => cancelFleetMoveOrder(ent.data.id));
+          }
           const curStance = getFleetStanceMeta(ent.data.stance).key;
           $menu.append('<div class="cp-ctx-sep"></div>');
           FLEET_STANCE_ORDER.forEach(sKey => {
@@ -2908,6 +3134,7 @@
         ? ent.data.travelSpeed
         : (stanceMeta.key === "FAST_MOVE" ? 3 : 1);
       if (isMineFleet || (ent.data && (ent.data.intelTier || 3) >= 3)) {
+        const hasJump = !!(ent.data && ent.data.hasJumpDrive);
         $body.append(`
           <div class="cp-detail-kv-grid" style="margin-top:8px;">
             <div class="cp-detail-kv">
@@ -2918,8 +3145,38 @@
               <span>Jump Speed</span>
               <strong>${travelSpd}u / turn</strong>
             </div>
+            <div class="cp-detail-kv" style="grid-column: span 2;">
+              <span>Hyperspace Capability</span>
+              <strong>${hasJump ? "Jump Capable (HSB 1–2u · Gate 3u)" : "Gate Network Only (3u)"}</strong>
+            </div>
           </div>
         `);
+      }
+      if (isMineFleet) {
+        const canMove = canChangeFleetStance();
+        const pm = ent.data.pendingMove;
+        const sysList = (state.campaign && state.campaign.mapConfig && state.campaign.mapConfig.systems) || [];
+        const $moveBox = $('<div class="cp-stance-box" style="margin-top:6px;"></div>');
+        if (pm && pm.toSystemId) {
+          const destSys = sysList.find(s => s.id === pm.toSystemId);
+          const destName = destSys ? destSys.name : `System #${pm.toSystemId}`;
+          const routeLabel = pm.routeType === "GATE" ? "Jump Gate" : "HSB Jump";
+          $moveBox.append(`<div class="cp-stance-desc" style="color:#8ce8ff;"><strong>Queued Move:</strong> &rarr; ${escapeHtml(destName)} (${escapeHtml(routeLabel)}, ${pm.distanceUnits || 0}u)</div>`);
+        }
+        const $mRow = $('<div style="display:flex;gap:6px;"></div>');
+        $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="flex:1;"></button>')
+          .prop("disabled", !canMove)
+          .attr("title", canMove ? "Click then select a highlighted destination system on the map" : "Movement orders can only be issued during the Orders phase.")
+          .text(pm ? "Change Move Target" : "Order Move")
+          .on("click", () => startFleetMoveMode(ent.data))
+          .appendTo($mRow);
+        if (pm && canMove) {
+          $('<button type="button" class="cp-mini-btn">Cancel</button>')
+            .on("click", () => cancelFleetMoveOrder(ent.data.id))
+            .appendTo($mRow);
+        }
+        $moveBox.append($mRow);
+        $body.append(`<div class="cp-detail-section-title">Movement Orders</div>`, $moveBox);
       }
       $body.append(`<div class="cp-detail-section-title">Fleet Stance</div>`);
       const $stanceBox = $('<div class="cp-stance-box"></div>');
@@ -4041,10 +4298,135 @@
     );
   }
 
+  // ── Fleet Movement Orders (Orders Phase: Jump Gate 3u / Jump-Capable HSB 1–2u) ──
+  function computeValidMoveTargets(fleet) {
+    const targets = new Map();
+    if (!fleet || !state.campaign || !state.campaign.mapConfig) return targets;
+    const cfg = state.campaign.mapConfig;
+    const systems = cfg.systems || [];
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const fromSys = sysById.get(fleet.systemId);
+    if (!fromSys) return targets;
+
+    // 1. Jump Gate network destinations (any fleet, up to 3.0u total or direct gate hop)
+    const gateAdj = new Map();
+    (cfg.jumpGates || []).forEach(g => {
+      const a = sysById.get(g.from);
+      const b = sysById.get(g.to);
+      if (!a || !b) return;
+      const du = getSystemDistanceUnits(a, b);
+      if (!gateAdj.has(a.id)) gateAdj.set(a.id, []);
+      if (!gateAdj.has(b.id)) gateAdj.set(b.id, []);
+      gateAdj.get(a.id).push({ to: b.id, du });
+      gateAdj.get(b.id).push({ to: a.id, du });
+    });
+
+    if (gateAdj.has(fromSys.id)) {
+      const best = new Map([[fromSys.id, 0]]);
+      const visited = new Set();
+      const queue = [{ id: fromSys.id, d: 0, hops: 0 }];
+      while (queue.length > 0) {
+        queue.sort((a, b) => a.d - b.d);
+        const cur = queue.shift();
+        if (visited.has(cur.id)) continue;
+        visited.add(cur.id);
+        if (cur.id !== fromSys.id) {
+          targets.set(cur.id, { routeType: "GATE", distU: cur.d });
+        }
+        for (const nb of gateAdj.get(cur.id) || []) {
+          const nd = cur.d + nb.du;
+          const isDirectFirst = cur.hops === 0;
+          if (!isDirectFirst && nd > 3.0 + 1e-6) continue;
+          if (!best.has(nb.to) || nd < best.get(nb.to)) {
+            best.set(nb.to, nd);
+            queue.push({ id: nb.to, d: nd, hops: cur.hops + 1 });
+          }
+        }
+      }
+    }
+
+    // 2. HSB-to-HSB destinations (only if fleet has at least one jump-capable ship, <= 2.0u)
+    if (fleet.hasJumpDrive) {
+      for (const s of systems) {
+        if (s.id === fromSys.id || targets.has(s.id)) continue;
+        const du = getSystemDistanceUnits(fromSys, s);
+        if (du <= 2.0 + 1e-6) {
+          targets.set(s.id, { routeType: du <= 1.0 + 1e-6 ? "HSB_1" : "HSB_2", distU: du });
+        }
+      }
+    }
+    return targets;
+  }
+
+  function startFleetMoveMode(fleet) {
+    if (!fleet || !canChangeFleetStance()) return;
+    state.movingFleetId = fleet.id;
+    state.moveTargets = computeValidMoveTargets(fleet);
+    closeContextMenu();
+    if (state.moveTargets.size === 0) {
+      window.alert(fleet.hasJumpDrive
+        ? "No valid destination systems are within 2 units (HSB) or 3 units (Jump Gate)."
+        : "This fleet has no jump-capable ship and is not at a connected Jump Gate.");
+      cancelFleetMoveMode();
+      return;
+    }
+    renderMap();
+  }
+
+  function cancelFleetMoveMode() {
+    state.movingFleetId = null;
+    state.moveTargets = new Map();
+    renderMap();
+  }
+
+  function submitFleetMoveOrder(fleetId, toSystemId) {
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "order_fleet_move",
+        campaignId: state.campaignId,
+        fleetId,
+        toSystemId
+      })
+    })
+      .done(() => {
+        cancelFleetMoveMode();
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not queue fleet movement order.";
+        window.alert(msg);
+        cancelFleetMoveMode();
+      });
+  }
+
+  function cancelFleetMoveOrder(fleetId) {
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "cancel_fleet_move",
+        campaignId: state.campaignId,
+        fleetId
+      })
+    })
+      .done(() => {
+        loadCampaign();
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not cancel movement order.";
+        window.alert(msg);
+      });
+  }
+
   // ── System Management Modal (Shipyard & Facilities) ────────────────────────
   const DEFAULT_FACILITY_CATALOG = [
     { type: "shipyard", label: "Starship Yard", cost: 500, turns: 2, category: "orbital", description: "Constructs and repairs starships in this system." },
     { type: "sensor_station", label: "Long Range Sensor Station", cost: 400, turns: 1, category: "orbital", description: "Extends system sensor coverage from 1 unit to 3 units." },
+    { type: "supply_base", label: "Supply Base", cost: 450, turns: 1, category: "orbital", description: "Provides supply through the Jump Gate corridor network for fleets and structures." },
     { type: "star_base", label: "Star Base", cost: 750, turns: 2, category: "orbital", description: "Fortified orbital defense station guarding the system." },
     { type: "mining_facility", label: "Mining Facility", cost: 300, turns: 1, category: "planetary", description: "Extracts planetary and belt resources for your empire." },
     { type: "mine_field", label: "Mine Field", cost: 200, turns: 1, category: "orbital", description: "Defensive orbital minefield protecting system approaches." }
@@ -4617,6 +4999,12 @@
       }
     });
 
+    $(document).on("keydown", function (e) {
+      if (e.key === "Escape" && state.movingFleetId) {
+        cancelFleetMoveMode();
+      }
+    });
+
     $("#btnCloseSystemHex").on("click", closeSystemHexWindow);
     $("#btnHexManageSystem").on("click", () => {
       if (state.selectedSystemId) openSystemManageModal(state.selectedSystemId, "overview");
@@ -5155,7 +5543,13 @@
                 hit = s;
               }
             }
-            if (hit) {
+            if (state.movingFleetId) {
+              if (hit && state.moveTargets.has(hit.id)) {
+                submitFleetMoveOrder(state.movingFleetId, hit.id);
+              } else {
+                cancelFleetMoveMode();
+              }
+            } else if (hit) {
               selectSystem(hit.id, false);
               openSystemContextMenu(hit, e.clientX, e.clientY);
             } else {

@@ -10,4 +10,9 @@ class ProcessOrdersPhase extends CampaignPhaseHandler
     {
         return CampaignPhases::PROCESS_ORDERS;
     }
+
+    public function process(CampaignDB $db, int $campaignId): void
+    {
+        $db->processPendingOrders($campaignId);
+    }
 }

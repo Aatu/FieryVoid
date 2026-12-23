@@ -293,11 +293,199 @@
     return best;
   }
 
+  function getStartZoneRadius(cfg) {
+    const diam = Math.max(1.5, Math.min(5.0, parseFloat(cfg && cfg.startZoneDiameter) || 2.5));
+    return Math.round((diam * 0.5) * 100) / 100;
+  }
+
+  function validateStartZoneGateLinks(cfg) {
+    const errors = [];
+    const invalidSlots = new Set();
+    if (!cfg || !Array.isArray(cfg.startZones) || cfg.startZones.length === 0) {
+      return { valid: true, errors, invalidSlots };
+    }
+    const systems = Array.isArray(cfg.systems) ? cfg.systems : [];
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const unitStep = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+    const gatedIds = new Set();
+    (cfg.jumpGates || []).forEach(g => {
+      if (g && g.from != null) gatedIds.add(g.from);
+      if (g && g.to != null) gatedIds.add(g.to);
+    });
+
+    for (const z of cfg.startZones) {
+      const gw = z.gatewaySystemId ? sysById.get(z.gatewaySystemId) : null;
+      if (!gw) {
+        invalidSlots.add(z.slotNumber);
+        errors.push(`P${z.slotNumber} Start has no linked Jump Gate system within 3.0 units.`);
+        continue;
+      }
+      const distU = Math.hypot(gw.x - z.x, gw.y - z.y) / unitStep;
+      if (distU > 3.0 + 1e-6) {
+        invalidSlots.add(z.slotNumber);
+        errors.push(`P${z.slotNumber} Start's linked star (${gw.name}) is ${distU.toFixed(1)}u away (must be within 3.0u).`);
+        continue;
+      }
+      if (!gatedIds.has(gw.id)) {
+        invalidSlots.add(z.slotNumber);
+        errors.push(`P${z.slotNumber} Start's linked star (${gw.name}) does not have a connected Jump Gate.`);
+      }
+    }
+    return { valid: errors.length === 0, errors, invalidSlots };
+  }
+
+  function ensureStartZoneGatewayStars(cfg) {
+    if (!cfg || !Array.isArray(cfg.systems) || !Array.isArray(cfg.startZones)) return;
+    const systems = cfg.systems;
+    const zones = cfg.startZones;
+    if (zones.length === 0) return;
+    const unitStep = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+    const maxDist = 3.0 * unitStep;
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const insideAnyZone = (px, py) => {
+      for (const oz of zones) {
+        const zr = (oz.radius || getStartZoneRadius(cfg)) + 0.25;
+        if (Math.hypot(px - oz.x, py - oz.y) < zr) return true;
+      }
+      return false;
+    };
+
+    for (const z of zones) {
+      // Keep existing gateway if it is valid and <= 3.0 units away
+      const cur = z.gatewaySystemId ? sysById.get(z.gatewaySystemId) : null;
+      if (cur && !insideAnyZone(cur.x, cur.y) && Math.hypot(cur.x - z.x, cur.y - z.y) <= maxDist + 1e-6) {
+        continue;
+      }
+      // Find closest star outside all start zones within 3.0 units
+      let best = null, bestD = Infinity;
+      for (const s of systems) {
+        if (insideAnyZone(s.x, s.y)) continue;
+        const d = Math.hypot(s.x - z.x, s.y - z.y);
+        if (d <= maxDist + 1e-6 && d < bestD) {
+          bestD = d;
+          best = s;
+        }
+      }
+      if (best) {
+        z.gatewaySystemId = best.id;
+        continue;
+      }
+      // No star within 3.0 units: place a gateway relay star just outside this Start Zone toward map center
+      const cx = cfg.width * 0.5;
+      const cy = cfg.height * 0.5;
+      const baseAng = Math.atan2(cy - z.y, cx - z.x);
+      const stepDist = Math.min(maxDist - 0.15, (z.radius || getStartZoneRadius(cfg)) + 0.55);
+      let px = null, py = null;
+      for (let k = 0; k < 16; k++) {
+        const ang = baseAng + (k % 2 === 0 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
+        const tx = round1(Math.max(0.4, Math.min(cfg.width - 0.4, z.x + Math.cos(ang) * stepDist)));
+        const ty = round1(Math.max(0.4, Math.min(cfg.height - 0.4, z.y + Math.sin(ang) * stepDist)));
+        if (!insideAnyZone(tx, ty) && Math.hypot(tx - z.x, ty - z.y) <= maxDist + 1e-6) {
+          px = tx;
+          py = ty;
+          break;
+        }
+      }
+      if (px == null) {
+        px = round1(Math.max(0.4, Math.min(cfg.width - 0.4, z.x + Math.cos(baseAng) * stepDist)));
+        py = round1(Math.max(0.4, Math.min(cfg.height - 0.4, z.y + Math.sin(baseAng) * stepDist)));
+      }
+      const newId = nextSystemId(systems);
+      const relay = {
+        id: newId,
+        name: `Gate Relay P${z.slotNumber}`,
+        x: px,
+        y: py,
+        planets: 3,
+        habitablePlanets: 1,
+        resources: 5,
+        asteroidBelts: 0,
+        nebulae: 0,
+        moons: 2,
+        ownerRace: "",
+        isHomeworld: false,
+        hasJumpGate: true
+      };
+      systems.push(relay);
+      sysById.set(newId, relay);
+      z.gatewaySystemId = newId;
+    }
+  }
+
+  function relocateStarsOutsideStartZones(cfg) {
+    if (!cfg || !Array.isArray(cfg.systems) || !Array.isArray(cfg.startZones)) return false;
+    const zones = cfg.startZones;
+    if (zones.length === 0) return false;
+    const unitStep = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+    const minSpacingUnits = Math.max(0.3, Math.min(2.0, parseFloat(cfg.minStarSpacing) || 0.8));
+    const minSpacing = minSpacingUnits * unitStep;
+    const padX = Math.min(1.1, cfg.width * 0.08);
+    const padY = Math.min(1.0, cfg.height * 0.08);
+    const rng = mulberry32((cfg.seed || 104729) + 7919);
+
+    const insideAnyZone = (px, py) => {
+      for (const z of zones) {
+        const zr = (z.radius || getStartZoneRadius(cfg)) + 0.25;
+        if (Math.hypot(px - z.x, py - z.y) < zr) return true;
+      }
+      return false;
+    };
+
+    let movedAny = false;
+    for (const s of cfg.systems) {
+      if (s.ownerRace || s.isHomeworld) continue;
+      if (!insideAnyZone(s.x, s.y)) continue;
+
+      let bestPt = null;
+      let bestMinD = -1;
+      for (let a = 0; a < 90; a++) {
+        const cx = round1(Math.max(0.3, Math.min(cfg.width - 0.3, padX + rng() * (cfg.width - padX * 2))));
+        const cy = round1(Math.max(0.3, Math.min(cfg.height - 0.3, padY + rng() * (cfg.height - padY * 2))));
+        if (insideAnyZone(cx, cy)) continue;
+        let nearestD = Infinity;
+        for (const other of cfg.systems) {
+          if (other.id === s.id) continue;
+          const d = Math.hypot(other.x - cx, other.y - cy);
+          if (d < nearestD) nearestD = d;
+        }
+        if (nearestD >= minSpacing) {
+          bestPt = { x: cx, y: cy };
+          break;
+        }
+        if (nearestD > bestMinD) {
+          bestMinD = nearestD;
+          bestPt = { x: cx, y: cy };
+        }
+      }
+      if (bestPt) {
+        s.x = bestPt.x;
+        s.y = bestPt.y;
+        movedAny = true;
+      }
+    }
+
+    if (movedAny) {
+      zones.forEach(z => { z.gatewaySystemId = null; });
+      ensureStartZoneGatewayStars(cfg);
+      cfg.jumpGates = [];
+      buildJumpGateCorridors(cfg.systems, cfg.jumpGates, cfg);
+    } else {
+      ensureStartZoneGatewayStars(cfg);
+      const chk = validateStartZoneGateLinks(cfg);
+      if (!chk.valid) {
+        cfg.jumpGates = [];
+        buildJumpGateCorridors(cfg.systems, cfg.jumpGates, cfg);
+      }
+    }
+    return movedAny;
+  }
+
   function syncStartZones(cfg, playerCount) {
     if (!cfg) return;
     const count = Math.max(2, Math.min(16, playerCount || 4));
     const existing = Array.isArray(cfg.startZones) ? cfg.startZones : [];
     const validIds = new Set((cfg.systems || []).map(s => s.id));
+    const defaultRadius = getStartZoneRadius(cfg);
     const zones = [];
     const cx = cfg.width / 2;
     const cy = cfg.height / 2;
@@ -311,13 +499,13 @@
       if (prev) {
         zx = round1(Math.max(0.8, Math.min(cfg.width - 0.8, prev.x)));
         zy = round1(Math.max(0.8, Math.min(cfg.height - 0.8, prev.y)));
-        zRad = prev.radius || 1.8;
+        zRad = defaultRadius;
         gwId = (prev.gatewaySystemId && validIds.has(prev.gatewaySystemId)) ? prev.gatewaySystemId : null;
       } else {
         const ang = (Math.PI * 2 * i) / count - Math.PI / 2;
         zx = round1(Math.max(1.0, Math.min(cfg.width - 1.0, cx + Math.cos(ang) * rx)));
         zy = round1(Math.max(1.0, Math.min(cfg.height - 1.0, cy + Math.sin(ang) * ry)));
-        zRad = 1.8;
+        zRad = defaultRadius;
         gwId = null;
       }
 
@@ -396,7 +584,9 @@
     const count = Math.min(cfg.starSystems, totalCells);
     const layout = cfg.galaxyLayout || "clusters";
     const regionCount = Math.max(2, Math.min(8, parseInt(cfg.regionCount, 10) || 4));
-    const minSpacing = Math.max(0.55, Math.min(1.15, Math.sqrt((cfg.width * cfg.height) / Math.max(8, count)) * 0.42));
+    const unitStep = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+    const minSpacingUnits = Math.max(0.3, Math.min(2.0, parseFloat(cfg.minStarSpacing) || 0.8));
+    const minSpacing = minSpacingUnits * unitStep;
 
     const habThreshold = cfg.habitableRate / 100;
     const baseRes = RESOURCE_BASE_SCORE[cfg.resourceAbundance] || 5;
@@ -405,6 +595,20 @@
     const padY = Math.min(1.0, cfg.height * 0.08);
     const cxMid = cfg.width * 0.5;
     const cyMid = cfg.height * 0.5;
+
+    // Ensure Player Start Zones exist BEFORE placing neutral stars so no neutral star spawns inside a start zone
+    const targetPlayers = Math.max(2, Math.min(16, parseInt(cfg.playerCount || state.playerCount, 10) || 4));
+    if (!Array.isArray(cfg.startZones) || cfg.startZones.length !== targetPlayers) {
+      syncStartZones(cfg, targetPlayers);
+    }
+    const startZones = Array.isArray(cfg.startZones) ? cfg.startZones : [];
+    const isInsideAnyStartZone = (px, py) => {
+      for (const z of startZones) {
+        const zr = (z.radius || 1.8) + 0.25;
+        if (Math.hypot(px - z.x, py - z.y) < zr) return true;
+      }
+      return false;
+    };
 
     // Precompute regional anchor centers for cluster/corridor/ring/spiral layouts
     const regionCenters = [];
@@ -439,11 +643,18 @@
 
     function pickStarPoint(idx) {
       let bestPt = null;
-      const attempts = 28;
+      let bestMinD = -1;
+      const attempts = 72;
       for (let a = 0; a < attempts; a++) {
         let x, y, regionId = idx % regionCount;
 
-        if (layout === "clusters") {
+        // After 36 layout attempts, fall back to open scatter to find space outside Start Zones
+        if (a >= 36) {
+          x = padX + rng() * (cfg.width - padX * 2);
+          y = padY + rng() * (cfg.height - padY * 2);
+          const ang = Math.atan2(y - cyMid, x - cxMid);
+          regionId = Math.floor(((ang + Math.PI) / (Math.PI * 2)) * regionCount) % regionCount;
+        } else if (layout === "clusters") {
           regionId = idx % regionCenters.length;
           const c = regionCenters[regionId];
           const spreadX = Math.max(1.2, cfg.width / (Math.sqrt(regionCenters.length) * 2.5));
@@ -490,21 +701,28 @@
         x = round1(Math.max(0.3, Math.min(cfg.width - 0.3, x)));
         y = round1(Math.max(0.3, Math.min(cfg.height - 0.3, y)));
 
-        let tooClose = false;
+        // Never place neutral stars inside any player Start Zone
+        if (isInsideAnyStartZone(x, y)) continue;
+
+        let nearestD = Infinity;
         for (const existing of systems) {
-          if (Math.hypot(existing.x - x, existing.y - y) < minSpacing) {
-            tooClose = true;
-            break;
-          }
+          const d = Math.hypot(existing.x - x, existing.y - y);
+          if (d < nearestD) nearestD = d;
         }
-        bestPt = { x, y, regionId };
-        if (!tooClose) return bestPt;
+        if (nearestD >= minSpacing) {
+          return { x, y, regionId };
+        }
+        if (nearestD > bestMinD) {
+          bestMinD = nearestD;
+          bestPt = { x, y, regionId };
+        }
       }
       return bestPt;
     }
 
     for (let i = 0; i < count; i++) {
       const pt = pickStarPoint(i);
+      if (!pt) continue;
       const planets = 1 + Math.floor(rng() * 7);
       const isHab = rng() < habThreshold;
       const habitablePlanets = isHab ? Math.min(planets, 1 + Math.floor(rng() * 2)) : 0;
@@ -532,16 +750,242 @@
       });
     }
 
-    const jumpGates = [];
-    autoConnectNearestGates(systems, jumpGates, 2.8, {
-      gateDensity: parseFloat(cfg.gateDensity) || 2.5,
-      bottleneckLevel: cfg.bottleneckLevel || "moderate",
-      regionCount
-    });
-
+    // Assign new systems & clear stale gateway links BEFORE building corridors so start zones link to the new stars
     cfg.systems = systems;
+    if (Array.isArray(cfg.startZones)) {
+      cfg.startZones.forEach(z => { z.gatewaySystemId = null; });
+    }
+    const jumpGates = [];
+    buildJumpGateCorridors(systems, jumpGates, cfg);
+
     cfg.jumpGates = jumpGates;
     systems.forEach(s => ensurePlanetBodies(s, rng, cfg));
+  }
+
+  /**
+   * Builds a sparse Jump Gate corridor network between home systems / start zones:
+   * - Every system has a Hyperspace Beacon (HSB); only home systems and corridor relay hubs get Jump Gates.
+   * - Jump Gates have a range of 3 distance units and prefer stepping at ~3 units to keep gates sparse.
+   * - Primary corridor pass maximizes gate sharing across all player-to-player routes;
+   *   additional corridors (cfg.jumpGateCorridors > 1) add distinct secondary routes.
+   * - Finally, any two gated systems within 3 distance units are interconnected.
+   */
+  function buildJumpGateCorridors(systems, jumpGates, cfg) {
+    if (!Array.isArray(systems) || systems.length < 2) return;
+    if (cfg && Array.isArray(cfg.startZones) && cfg.startZones.length > 0) {
+      ensureStartZoneGatewayStars(cfg);
+    }
+    const width = (cfg && cfg.width) || 12;
+    const unitStep = width > 50 ? 10 : (width > 25 ? 5 : 1);
+    const maxGateUnits = 3.0;
+    const corridors = clampInt(cfg && cfg.jumpGateCorridors, 1, 4, 1);
+    const sysById = new Map(systems.map(s => [s.id, s]));
+    const distU = (a, b) => systemDistance(a, b) / unitStep;
+
+    // 1. Collect homeworld / start-zone anchor stars
+    const anchorIds = [];
+    const anchorSet = new Set();
+    const pushAnchor = id => {
+      if (id != null && sysById.has(id) && !anchorSet.has(id)) {
+        anchorSet.add(id);
+        anchorIds.push(id);
+      }
+    };
+
+    systems.forEach(s => {
+      if (s.isHomeworld) pushAnchor(s.id);
+    });
+
+    const startZones = (cfg && Array.isArray(cfg.startZones)) ? cfg.startZones : [];
+    startZones.forEach(z => {
+      // Pick the closest star to this Start Zone as its corridor gateway star (update z.gatewaySystemId too)
+      let best = (z.gatewaySystemId && sysById.has(z.gatewaySystemId)) ? sysById.get(z.gatewaySystemId) : null;
+      if (!best) {
+        let bestD = Infinity;
+        for (const s of systems) {
+          const d = Math.hypot(s.x - z.x, s.y - z.y);
+          if (d < bestD) { bestD = d; best = s; }
+        }
+      }
+      if (best) {
+        z.gatewaySystemId = best.id;
+        pushAnchor(best.id);
+      }
+    });
+
+    // If fewer than 2 anchors exist yet (e.g. initial galaxy generation), pick well-spaced farthest-point anchors
+    const desiredAnchors = Math.min(systems.length, Math.max(2, parseInt((cfg && cfg.playerCount) || state.playerCount, 10) || 4));
+    if (anchorIds.length === 0) {
+      let cx = 0, cy = 0;
+      systems.forEach(s => { cx += s.x; cy += s.y; });
+      cx /= systems.length;
+      cy /= systems.length;
+      let first = systems[0], bestD = -1;
+      systems.forEach(s => {
+        const d = Math.hypot(s.x - cx, s.y - cy);
+        if (d > bestD) { bestD = d; first = s; }
+      });
+      pushAnchor(first.id);
+    }
+    while (anchorIds.length < desiredAnchors) {
+      let best = null, bestMinD = -1;
+      for (const s of systems) {
+        if (anchorSet.has(s.id)) continue;
+        let minD = Infinity;
+        for (const aid of anchorIds) {
+          const d = systemDistance(s, sysById.get(aid));
+          if (d < minD) minD = d;
+        }
+        if (minD > bestMinD) { bestMinD = minD; best = s; }
+      }
+      if (!best) break;
+      pushAnchor(best.id);
+    }
+
+    // Build adjacency list of allowed hops (<= 3.0 units, plus closest-neighbor fallback for isolated stars)
+    const adj = new Map(systems.map(s => [s.id, []]));
+    for (let i = 0; i < systems.length; i++) {
+      let hasWithin = false;
+      let nearestIdx = -1, nearestD = Infinity;
+      for (let j = 0; j < systems.length; j++) {
+        if (i === j) continue;
+        const du = distU(systems[i], systems[j]);
+        if (du < nearestD) { nearestD = du; nearestIdx = j; }
+        if (du <= maxGateUnits + 1e-6) {
+          adj.get(systems[i].id).push({ to: systems[j].id, du });
+          hasWithin = true;
+        }
+      }
+      if (!hasWithin && nearestIdx >= 0) {
+        adj.get(systems[i].id).push({ to: systems[nearestIdx].id, du: nearestD });
+        adj.get(systems[nearestIdx].id).push({ to: systems[i].id, du: nearestD });
+      }
+    }
+
+    const gatedSet = new Set(anchorIds);
+    const usedEdges = new Set();
+    const edgeKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
+
+    function findCorridorPath(startId, goalSet, reuseEdgePenalty) {
+      const dist = new Map([[startId, 0]]);
+      const prev = new Map();
+      const visited = new Set();
+      const queue = [{ id: startId, cost: 0 }];
+
+      while (queue.length > 0) {
+        queue.sort((a, b) => a.cost - b.cost);
+        const cur = queue.shift();
+        if (visited.has(cur.id)) continue;
+        visited.add(cur.id);
+        if (cur.id !== startId && goalSet.has(cur.id)) {
+          const path = [];
+          let p = cur.id;
+          while (p != null) {
+            path.unshift(p);
+            p = prev.has(p) ? prev.get(p) : null;
+          }
+          return path;
+        }
+        for (const nb of adj.get(cur.id) || []) {
+          if (visited.has(nb.to)) continue;
+          // Prefer hops close to 3.0 units so fewer gates are needed
+          let stepCost = 1.0 + Math.abs(maxGateUnits - Math.min(maxGateUnits, nb.du)) * 0.30;
+          if (nb.du > maxGateUnits) stepCost += (nb.du - maxGateUnits) * 2.0;
+          const ek = edgeKey(cur.id, nb.to);
+          if (usedEdges.has(ek)) {
+            stepCost *= reuseEdgePenalty;
+          } else if (gatedSet.has(nb.to) && !goalSet.has(nb.to)) {
+            stepCost *= reuseEdgePenalty > 1 ? 2.5 : 0.35;
+          }
+          const nextCost = cur.cost + stepCost;
+          if (!dist.has(nb.to) || nextCost < dist.get(nb.to)) {
+            dist.set(nb.to, nextCost);
+            prev.set(nb.to, cur.id);
+            queue.push({ id: nb.to, cost: nextCost });
+          }
+        }
+      }
+      return null;
+    }
+
+    // Pass 1: Shared-hub Steiner backbone connecting ALL home anchors into ONE connected network
+    const connectedGated = new Set([anchorIds[0]]);
+    for (let k = 1; k < anchorIds.length; k++) {
+      const targetAnchor = anchorIds[k];
+      if (connectedGated.has(targetAnchor)) continue;
+      let path = findCorridorPath(targetAnchor, connectedGated, 0.12);
+      if (!path || path.length < 2) {
+        // Fallback: bridge directly to the closest star in connectedGated so NO player is ever disconnected
+        let closestInNet = null, bestD = Infinity;
+        const aStar = sysById.get(targetAnchor);
+        connectedGated.forEach(gid => {
+          const gs = sysById.get(gid);
+          if (!aStar || !gs) return;
+          const d = distU(aStar, gs);
+          if (d < bestD) { bestD = d; closestInNet = gid; }
+        });
+        if (closestInNet != null) {
+          path = [targetAnchor, closestInNet];
+        }
+      }
+      if (path && path.length >= 2) {
+        for (let i = 0; i < path.length; i++) {
+          connectedGated.add(path[i]);
+          gatedSet.add(path[i]);
+          if (i > 0) {
+            usedEdges.add(edgeKey(path[i - 1], path[i]));
+            addJumpGate(jumpGates, path[i - 1], path[i]);
+          }
+        }
+      }
+    }
+
+    // Extra corridor passes (corridors >= 2): add alternate routes between home pairs penalizing reused edges & hubs
+    for (let pass = 2; pass <= corridors; pass++) {
+      if (anchorIds.length === 2) {
+        const path = findCorridorPath(anchorIds[0], new Set([anchorIds[1]]), 6.0);
+        if (path && path.length >= 2) {
+          for (let j = 0; j < path.length; j++) {
+            gatedSet.add(path[j]);
+            if (j > 0) {
+              usedEdges.add(edgeKey(path[j - 1], path[j]));
+              addJumpGate(jumpGates, path[j - 1], path[j]);
+            }
+          }
+        }
+      } else {
+        for (let i = 0; i < anchorIds.length; i++) {
+          const aId = anchorIds[i];
+          const offset = 1 + ((pass - 2) % (anchorIds.length - 1));
+          const bId = anchorIds[(i + offset) % anchorIds.length];
+          if (aId === bId) continue;
+          const path = findCorridorPath(aId, new Set([bId]), 6.0);
+          if (path && path.length >= 2) {
+            for (let j = 0; j < path.length; j++) {
+              gatedSet.add(path[j]);
+              if (j > 0) {
+                usedEdges.add(edgeKey(path[j - 1], path[j]));
+                addJumpGate(jumpGates, path[j - 1], path[j]);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Final rule: any two Jump Gates within 3 distance units connect to each other
+    const gatedList = Array.from(gatedSet).map(id => sysById.get(id)).filter(Boolean);
+    for (let i = 0; i < gatedList.length; i++) {
+      for (let j = i + 1; j < gatedList.length; j++) {
+        if (distU(gatedList[i], gatedList[j]) <= maxGateUnits + 1e-6) {
+          addJumpGate(jumpGates, gatedList[i].id, gatedList[j].id);
+        }
+      }
+    }
+
+    systems.forEach(s => {
+      s.hasJumpGate = gatedSet.has(s.id);
+    });
   }
 
   function autoConnectNearestGates(systems, jumpGates, maxRange, opts) {
@@ -739,21 +1183,26 @@
 
   function getCanvasGeometry(canvas, cfg, useView) {
     const pad = 20;
-    const baseW = canvas.width - pad * 2;
-    const baseH = canvas.height - pad * 2;
+    const availW = Math.max(80, canvas.width - pad * 2);
+    const availH = Math.max(80, canvas.height - pad * 2);
+    // Keep sectors perfectly square (uniform scale for X and Y)
+    const unitPx = Math.min(availW / Math.max(1, cfg.width), availH / Math.max(1, cfg.height));
+    const baseW = unitPx * cfg.width;
+    const baseH = unitPx * cfg.height;
     const view = useView ? state.views.galaxy : { zoom: 1, panX: 0, panY: 0 };
     const drawW = baseW * view.zoom;
     const drawH = baseH * view.zoom;
     const originX = canvas.width / 2 - drawW / 2 + view.panX;
     const originY = canvas.height / 2 - drawH / 2 + view.panY;
+    const scale = unitPx * view.zoom;
     return {
       pad,
       originX,
       originY,
       drawW,
       drawH,
-      scaleX: drawW / cfg.width,
-      scaleY: drawH / cfg.height
+      scaleX: scale,
+      scaleY: scale
     };
   }
 
@@ -929,27 +1378,29 @@
     }
 
     // Allocated Player Start Zones (P1 START, P2 START, ...)
+    const zoneValidation = validateStartZoneGateLinks(cfg);
     for (const z of cfg.startZones || []) {
       const zx = geom.originX + z.x * geom.scaleX;
       const zy = geom.originY + z.y * geom.scaleY;
-      const zRad = Math.max(16, (z.radius || 1.8) * avgScale);
+      const zRad = Math.max(16, (z.radius || 1.25) * avgScale);
+      const isInvalidZone = zoneValidation.invalidSlots.has(z.slotNumber);
       const isHighlightZone = opts.highlightSlot && opts.highlightSlot === z.slotNumber;
 
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = isHighlightZone ? "#4cff8f" : "rgba(139, 202, 242, 0.5)";
-      ctx.lineWidth = isHighlightZone ? 2 : 1.2;
+      ctx.strokeStyle = isInvalidZone ? "#ff5c5c" : (isHighlightZone ? "#4cff8f" : "rgba(139, 202, 242, 0.5)");
+      ctx.lineWidth = (isInvalidZone || isHighlightZone) ? 2 : 1.2;
       ctx.beginPath();
       ctx.arc(zx, zy, zRad, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = isHighlightZone ? "rgba(76, 255, 143, 0.08)" : "rgba(139, 202, 242, 0.05)";
+      ctx.fillStyle = isInvalidZone ? "rgba(255, 92, 92, 0.10)" : (isHighlightZone ? "rgba(76, 255, 143, 0.08)" : "rgba(139, 202, 242, 0.05)");
       ctx.fill();
 
       ctx.font = "bold 9px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillStyle = isHighlightZone ? "#4cff8f" : "rgba(139, 202, 242, 0.85)";
-      ctx.fillText(`P${z.slotNumber} START`, zx, zy - zRad - 4);
+      ctx.fillStyle = isInvalidZone ? "#ff8080" : (isHighlightZone ? "#4cff8f" : "rgba(139, 202, 242, 0.85)");
+      ctx.fillText(isInvalidZone ? `P${z.slotNumber} START (! NO GATE ≤3u)` : `P${z.slotNumber} START`, zx, zy - zRad - 4);
 
       // Draw gateway connection line from Start Zone to its designated galaxy star
       if (z.gatewaySystemId) {
@@ -958,7 +1409,7 @@
           const gpx = geom.originX + gwSys.x * geom.scaleX;
           const gpy = geom.originY + gwSys.y * geom.scaleY;
           ctx.setLineDash([4, 3]);
-          ctx.strokeStyle = isHighlightZone ? "#4cff8f" : "rgba(106, 212, 255, 0.7)";
+          ctx.strokeStyle = isInvalidZone ? "#ff5c5c" : (isHighlightZone ? "#4cff8f" : "rgba(106, 212, 255, 0.7)");
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(zx, zy);
@@ -1096,6 +1547,15 @@
 
   function updateSetupMapPreview() {
     const canvas = document.getElementById("cmpSetupMapPreview");
+    const wrap = document.getElementById("cmpSetupMapPreviewWrap");
+    if (canvas && wrap && wrap.clientWidth > 60 && wrap.clientHeight > 60) {
+      const targetW = Math.round(wrap.clientWidth);
+      const targetH = Math.round(wrap.clientHeight);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
     renderMapCanvas(canvas, state.mapConfig, { interactive: false });
     $("#cmpSetupMapSummary").text(formatMapSummary(state.mapConfig));
   }
@@ -3422,6 +3882,15 @@
     $("#cmpGalaxyLayout").val(cfg.galaxyLayout || "clusters");
     $("#cmpRegionCount").val(cfg.regionCount || 4);
     $("#cmpRegionCountVal").text(cfg.regionCount || 4);
+    const mss = Math.max(0.3, Math.min(2.0, parseFloat(cfg.minStarSpacing) || 0.8));
+    $("#cmpMinStarSpacing").val(mss);
+    $("#cmpMinStarSpacingVal").text(`${mss.toFixed(1)}u`);
+    const szd = Math.max(1.5, Math.min(5.0, parseFloat(cfg.startZoneDiameter) || 2.5));
+    $("#cmpStartZoneDiameter").val(szd);
+    $("#cmpStartZoneDiameterVal").text(`${szd.toFixed(1)}u`);
+    const jgc = clampInt(cfg.jumpGateCorridors, 1, 4, 1);
+    $("#cmpJumpGateCorridors").val(jgc);
+    $("#cmpJumpGateCorridorsVal").text(jgc);
     const gd = parseFloat(cfg.gateDensity) || 2.5;
     $("#cmpGateDensity").val(gd);
     $("#cmpGateDensityVal").text(gd.toFixed(1));
@@ -3438,6 +3907,9 @@
       resourceAbundance: state.mapConfig.resourceAbundance,
       galaxyLayout: state.mapConfig.galaxyLayout || "clusters",
       regionCount: state.mapConfig.regionCount || 4,
+      minStarSpacing: Math.max(0.3, Math.min(2.0, parseFloat(state.mapConfig.minStarSpacing) || 0.8)),
+      startZoneDiameter: Math.max(1.5, Math.min(5.0, parseFloat(state.mapConfig.startZoneDiameter) || 2.5)),
+      jumpGateCorridors: clampInt(state.mapConfig.jumpGateCorridors, 1, 4, 1),
       gateDensity: state.mapConfig.gateDensity || 2.5,
       bottleneckLevel: state.mapConfig.bottleneckLevel || "moderate",
       seed: state.mapConfig.seed,
@@ -4557,15 +5029,18 @@
       setMapTool($(this).attr("data-map-tool"));
     });
 
+    const previewWrap = document.getElementById("cmpSetupMapPreviewWrap");
+    if (previewWrap && typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => updateSetupMapPreview());
+      ro.observe(previewWrap);
+    }
+
     $("#btnAutoConnectGates").on("click", function () {
       if (!state.draftMapConfig) return;
       state.draftMapConfig.jumpGates = [];
-      autoConnectNearestGates(state.draftMapConfig.systems, state.draftMapConfig.jumpGates, 2.8, {
-        gateDensity: parseFloat(state.draftMapConfig.gateDensity) || 2.5,
-        bottleneckLevel: state.draftMapConfig.bottleneckLevel || "moderate",
-        regionCount: state.draftMapConfig.regionCount || 4
-      });
+      buildJumpGateCorridors(state.draftMapConfig.systems, state.draftMapConfig.jumpGates, state.draftMapConfig);
       renderSystemInspector();
+      renderStartConnectionsList();
       updateMapEditorCanvas();
     });
 
@@ -4631,6 +5106,35 @@
       $("#cmpRegionCountVal").text(state.draftMapConfig.regionCount);
     });
 
+    $("#cmpMinStarSpacing").on("input change", function () {
+      if (!state.draftMapConfig) return;
+      const val = Math.max(0.3, Math.min(2.0, parseFloat($(this).val()) || 0.8));
+      state.draftMapConfig.minStarSpacing = Math.round(val * 10) / 10;
+      $("#cmpMinStarSpacingVal").text(`${state.draftMapConfig.minStarSpacing.toFixed(1)}u`);
+    });
+
+    $("#cmpStartZoneDiameter").on("input change", function () {
+      if (!state.draftMapConfig) return;
+      const val = Math.max(1.5, Math.min(5.0, parseFloat($(this).val()) || 2.5));
+      state.draftMapConfig.startZoneDiameter = Math.round(val * 10) / 10;
+      $("#cmpStartZoneDiameterVal").text(`${state.draftMapConfig.startZoneDiameter.toFixed(1)}u`);
+      const nextRad = getStartZoneRadius(state.draftMapConfig);
+      (state.draftMapConfig.startZones || []).forEach(z => { z.radius = nextRad; });
+      relocateStarsOutsideStartZones(state.draftMapConfig);
+      renderStartConnectionsList();
+      updateMapEditorCanvas();
+    });
+
+    $("#cmpJumpGateCorridors").on("input change", function () {
+      if (!state.draftMapConfig) return;
+      state.draftMapConfig.jumpGateCorridors = clampInt($(this).val(), 1, 4, 1);
+      $("#cmpJumpGateCorridorsVal").text(state.draftMapConfig.jumpGateCorridors);
+      state.draftMapConfig.jumpGates = [];
+      buildJumpGateCorridors(state.draftMapConfig.systems, state.draftMapConfig.jumpGates, state.draftMapConfig);
+      renderStartConnectionsList();
+      updateMapEditorCanvas();
+    });
+
     $("#cmpGateDensity").on("input change", function () {
       if (!state.draftMapConfig) return;
       const val = Math.max(1.5, Math.min(4.5, parseFloat($(this).val()) || 2.5));
@@ -4646,9 +5150,8 @@
     $("#btnRegenerateMapSeed").on("click", function () {
       if (!state.draftMapConfig) return;
       state.draftMapConfig.seed = Math.floor(Math.random() * 9000000) + 100000;
-      generateSystemsForConfig(state.draftMapConfig);
-      (state.draftMapConfig.startZones || []).forEach(z => { z.gatewaySystemId = null; });
       syncStartZones(state.draftMapConfig, state.playerCount);
+      generateSystemsForConfig(state.draftMapConfig);
       state.selectedSystemId = state.draftMapConfig.systems[0] ? state.draftMapConfig.systems[0].id : null;
       renderSystemInspector();
       renderHomeworldsList();
@@ -5022,8 +5525,51 @@
           renderSystemInspector();
           updateMapEditorCanvas();
         } else if (state.mapTool === "gate") {
+          // Allow CM to link Jump Gates between two stars OR between a Player Start Location and any star
+          const avgScale = (geom.scaleX + geom.scaleY) * 0.5;
+          let hitZone = null;
+          if (!hit && Array.isArray(state.draftMapConfig.startZones)) {
+            let bestZDist = Infinity;
+            for (const z of state.draftMapConfig.startZones) {
+              const zx = geom.originX + z.x * geom.scaleX;
+              const zy = geom.originY + z.y * geom.scaleY;
+              const zr = Math.max(18, (z.radius || 1.8) * avgScale);
+              const d = Math.hypot(px - zx, py - zy);
+              if (d <= zr && d < bestZDist) {
+                bestZDist = d;
+                hitZone = z;
+              }
+            }
+          }
+
+          if (hitZone) {
+            if (state.pendingGateFromId) {
+              // Star -> Start Zone: toggle gateway link
+              hitZone.gatewaySystemId = (hitZone.gatewaySystemId === state.pendingGateFromId) ? null : state.pendingGateFromId;
+              state.pendingGateFromId = null;
+              state.pendingGateFromZone = null;
+              renderStartConnectionsList();
+              updateMapEditorCanvas();
+            } else {
+              // Start Zone clicked first -> wait for target star
+              state.pendingGateFromZone = (state.pendingGateFromZone === hitZone.slotNumber) ? null : hitZone.slotNumber;
+              state.pendingGateFromId = null;
+              updateMapEditorCanvas();
+            }
+            return;
+          }
+
           if (!hit) return;
-          if (!state.pendingGateFromId) {
+          if (state.pendingGateFromZone != null) {
+            // Start Zone -> Star: toggle gateway link
+            const z = (state.draftMapConfig.startZones || []).find(sz => sz.slotNumber === state.pendingGateFromZone);
+            if (z) {
+              z.gatewaySystemId = (z.gatewaySystemId === hit.id) ? null : hit.id;
+            }
+            state.pendingGateFromZone = null;
+            renderStartConnectionsList();
+            updateMapEditorCanvas();
+          } else if (!state.pendingGateFromId) {
             state.pendingGateFromId = hit.id;
             state.selectedSystemId = hit.id;
             state.selectedSystemIds = new Set([hit.id]);
@@ -5134,6 +5680,11 @@
           captureGroupScaleBase();
         }
         state.draggingSystemId = null;
+        if (state.draggingStartZoneSlot && state.draftMapConfig) {
+          relocateStarsOutsideStartZones(state.draftMapConfig);
+          renderStartConnectionsList();
+          updateMapEditorCanvas();
+        }
         state.draggingTerrainId = null;
         state.draggingStartZoneSlot = null;
         state.dragStartGrid = null;
@@ -5143,6 +5694,13 @@
 
     $("#btnApplyMapSetup").on("click", function () {
       if (state.draftMapConfig) {
+        const check = validateStartZoneGateLinks(state.draftMapConfig);
+        if (!check.valid) {
+          showMapStatus(`Cannot apply map settings: ${check.errors.join(" ")}`, true);
+          updateMapEditorCanvas();
+          return;
+        }
+        clearMapStatus();
         state.mapConfig = state.draftMapConfig;
         state.draftMapConfig = null;
       }
@@ -5152,6 +5710,11 @@
 
     $("#btnCreateCampaignSubmit").on("click", function () {
       const name = ($("#cmpNameInput").val() || "").trim();
+      const mapCheck = validateStartZoneGateLinks(state.mapConfig);
+      if (!mapCheck.valid) {
+        showSetupStatus(`Fix map Jump Gate connections before creating campaign: ${mapCheck.errors.join(" ")}`, true);
+        return;
+      }
       if (!name) {
         showSetupStatus("Please enter a campaign name.", true);
         $("#cmpNameInput").trigger("focus");
