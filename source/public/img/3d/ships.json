@@ -4509,6 +4509,14 @@
         "scale": 0.07,
         "height": 25
     },
+    "Octuran": {
+        "model": "img/3d/centauri/octurion.gltf",
+        "scale": 1,
+        "height": 25,
+        "materials": {
+            "centauri-hull": "#86101c"
+        }
+    },
     "Octurion": {
         "model": "img/3d/centauri/octurion.gltf",
         "scale": 1.5,
@@ -5491,6 +5499,11 @@
                 "text": "AA"
             }
         }
+    },
+    "PrimoSecundus": {
+        "model": "img/3d/centauri/primusmaximus.gltf",
+        "scale": 1,
+        "height": 25
     },
     "Primus": {
         "model": "img/3d/centauri/primus.gltf",
@@ -8271,6 +8284,28 @@
                 5,
                 2
             ]
+        },
+        "pearl": {
+            "Minbari base": {
+                "blotches": [
+                    {
+                        "colour": "#1a1f50",
+                        "cover": 0.5,
+                        "size": 100,
+                        "softness": 0.24,
+                        "strength": 0.85
+                    },
+                    {
+                        "colour": "#1d0a26",
+                        "size": 32.1,
+                        "softness": 0.31,
+                        "strength": 0.85
+                    }
+                ],
+                "layers": 3,
+                "noseColour": "#0f0d45",
+                "on": true
+            }
         }
     },
     "WhiteStarCmd": {
@@ -8359,11 +8394,11 @@
         "Dilgar Imperium": {
             "pearl": {
                 "Dilgar main": {
-                    "blotches": {
-                        "0": {
+                    "blotches": [
+                        {
                             "strength": 0
                         }
-                    },
+                    ],
                     "nose": true,
                     "noseColour": "#00230a",
                     "noseLength": 0.7,
@@ -8410,6 +8445,18 @@
                 "EA secondary": "#dfa71a",
                 "centauri-gold": "#e0a81b",
                 "centauri-hull": "#095411"
+            }
+        },
+        "House Valheru": {
+            "decal": {
+                "centauri-symbols": {
+                    "show": true,
+                    "clear": true,
+                    "colour": null
+                }
+            },
+            "materials": {
+                "centauri-hull": "#86101c"
             }
         },
         "Minbari Federation": {
