@@ -1026,21 +1026,31 @@ body {
 
 
 /* The initiative list (Order of Battle). No panel, title or scrollbar (user 2026-12-22): the rows lie straight on the
-   map, each on a dark backdrop, from under the arrow's bar, 500px at most with it and never past whatever holds the bottom left corner - the log
+   map, each on a dark backdrop, from under the arrow's bar (6px clear of it, as of the footer), 500px at most with it and never past whatever holds the bottom left corner - the log
    panel (dragged and expanded by the player) or, on narrow windows, the weapon bar. --fv-ini-bottom is the height those
    take, measured by UI/iniGuiSpace.ts. */
 #iniGui {
     z-index: 10000;
     color: #deebffdc;
-    margin-top: 67px; /* under #backDiv: its 45px + 20px + a 2px gap */
-    width: 238px;
+    margin-top: 71px; /* under #backDiv: its 45px + 20px + a 6px gap */
+    display: flex;
+    flex-direction: column;
+    width: 280px;
     position: absolute;
-    max-height: clamp(60px, calc(100vh - 67px - var(--fv-ini-bottom, 265px) - 6px), 478px);
+    max-height: clamp(60px, calc(100vh - 71px - var(--fv-ini-bottom, 265px) - 6px), 474px);
+}
+
+/* The ships: the only part that scrolls. As high as a whole number of entries (iniGuiSpace.ts) and at rest only at the
+   top of one, so none is ever cut. */
+#iniScroll {
+    flex: none;
+    height: var(--ini-rows-height, auto);
+    scroll-snap-type: y mandatory;
     overflow-y: auto;
     scrollbar-width: none;
 }
 
-#iniGui::-webkit-scrollbar {
+#iniScroll::-webkit-scrollbar {
     display: none;
 }
 
@@ -1050,6 +1060,7 @@ body {
 
 #iniTable {
     width: 100%;
+    table-layout: fixed; /* the name gets what the number and the picture leave */
     border-collapse: separate;
     border-spacing: 0 6px;
     /* the spacing above the first row. Not the one under the last: cut off, it made a list that fits scroll by 6px,
@@ -1064,6 +1075,8 @@ body {
    first cell's, laid out over the whole row (.iniOrder must stay unpositioned). */
 .iniTr {
     --ini-rail: var(--fv-line-scs);
+    scroll-snap-align: start;
+    height: 46px;
     position: relative;
     z-index: 0;
 }
@@ -1079,20 +1092,20 @@ body {
     z-index: -1;
     box-sizing: border-box;
     background: rgba(0, 0, 0, 0.9);
-    border: 2px solid color-mix(in srgb, color-mix(in srgb, var(--ini-rail) 80%, #8f969d) 50%, transparent); /* half as strong as the card's */
-    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--ini-rail) 80%, #8f969d) 50%, transparent); /* half as strong as the card's */
+    border-left: 0; /* it lies against the screen's edge */
+    border-radius: 0 6px 6px 0;
 }
 
 .iniOrder {
-    width: 10%;
+    box-sizing: border-box;
+    width: 32px;
     text-align: center;
     font-size: 18px;
-    padding-left: 5px;
-    padding-right: 5px;
+    padding: 1px 0;
 }
 
 .iniInfo {
-    width: 60%;
     position: relative;
     text-align: center;
     font-size: 12px;
@@ -1105,6 +1118,14 @@ body {
     z-index: -1;
     box-sizing: border-box;
     border-radius: 3px;
+}
+
+/* one line each, whatever their length */
+.iniName,
+.iniClass {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .iniName {
@@ -1121,7 +1142,7 @@ body {
 }
 
 .iniImage {
-    width: 20%;
+    width: 48px;
     position: relative;
     text-align: center;
 }
@@ -1207,11 +1228,11 @@ body {
     z-index: 10000;
     margin-top: 45px;
     left: 0;
-    width: 238px;
+    width: 280px;
     height: 20px;
     padding-left: 9px; /* the arrow over the initiative numbers */
     background-color: rgba(0, 0, 0, 0.9);
-    border-radius: 6px;
+    border-radius: 0 6px 6px 0;
     cursor: pointer;
 }
 
@@ -1234,20 +1255,17 @@ body {
     transform: scaleX(-1);
 }
 
-/* "5 more" over the list's last lines while there are rows below (iniGuiSpace.ts); a click scrolls to them. Its height
-   is taken back by the margin, so showing it does not lengthen the list. */
+/* The list's footer, the header's twin: "5 more", only while there are rows below
+   (iniGuiSpace.ts); a click scrolls to them. */
 #iniMore {
-    position: sticky;
-    z-index: 2;
+    flex: none;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     gap: 6px;
-    box-sizing: border-box;
-    height: 44px;
-    margin-top: -44px;
-    padding-bottom: 5px;
-    background: linear-gradient(transparent, #000 60%);
+    height: 20px;
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 0 6px 6px 0;
     color: var(--fv-text-bright);
     font-family: arial;
     font-size: 11px;
@@ -1284,7 +1302,6 @@ body {
     content: "";
     width: 10px;
     height: 6px;
-    margin-bottom: 3px;
     background-color: currentColor;
     clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
@@ -1413,13 +1430,13 @@ body {
     }
 
     #iniGui {
-        max-height: clamp(60px, calc(100vh - 57px - var(--fv-ini-bottom, 60px) - 6px), 478px);
-        width: 186px;
-        margin-top: 57px;
+        max-height: clamp(60px, calc(100vh - 61px - var(--fv-ini-bottom, 60px) - 6px), 474px);
+        width: 205px;
+        margin-top: 61px;
     }
 
     #backDiv:not(.closed) {
-        width: 186px;
+        width: 205px;
     }
 
     #backDiv {
@@ -1427,8 +1444,17 @@ body {
     }
 
 
+    .iniTr {
+        height: 41px;
+    }
+
     .iniOrder {
+        width: 26px;
         font-size: 12px;
+    }
+
+    .iniImage {
+        width: 34px;
     }
 
     .iniName {
@@ -1508,21 +1534,30 @@ body {
 
     /* iniGui / initiative list — same shrink as portrait, so it does not swamp the short landscape viewport. */
     #iniGui {
-        max-height: clamp(60px, calc(100vh - 57px - var(--fv-ini-bottom, 60px) - 6px), 478px);
-        width: 186px;
-        margin-top: 57px;
+        max-height: clamp(60px, calc(100vh - 61px - var(--fv-ini-bottom, 60px) - 6px), 474px);
+        width: 205px;
+        margin-top: 61px;
     }
 
     #backDiv:not(.closed) {
-        width: 186px;
+        width: 205px;
     }
 
     #backDiv {
         margin-top: 35px;
     }
 
+    .iniTr {
+        height: 41px;
+    }
+
     .iniOrder {
+        width: 26px;
         font-size: 12px;
+    }
+
+    .iniImage {
+        width: 34px;
     }
 
     .iniName {
@@ -1548,32 +1583,37 @@ body {
 /* ─── Mine Deployment Mode ─────────────────────────────────────────────────── */
 
 /* The drawer's button footer (gamedata.drawIniGUI): Deploy Minefield, Auto-Deploy and Manage
-   Reinforcements. STICKY to the bottom of #iniGui, so a long initiative list scrolls behind it
-   and the buttons never need scrolling to. Solid, so the rows do not show through it.
-   Kept compact (user request 2026-11-13): 6px above the first button, 6px below the last. */
+   Reinforcements. Under the scrolling ships, so the buttons never need scrolling to. Each is a bar of
+   the list, 6px from the one above. */
 #iniGuiActions {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    padding: 0 0 6px;
+    flex: none;
     display: flow-root;
-    background: #000;
+}
+
+/* right under the ships: the table's own 6px under its last row are the gap */
+#iniScroll + #iniGuiActions,
+#iniMore[hidden] + #iniGuiActions {
+    margin-top: -6px;
+}
+
+#iniGuiActions button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 6px 0 0;
+    padding: 5px 10px;
+    border-width: 1px 1px 1px 0;
+    border-radius: 0 6px 6px 0;
 }
 
 /* Deploy Mines button — sits in the #iniGuiActions footer at the bottom of #iniGui */
 #mineDeployBtn,
 #autoDeployBtn {
-    display: block;
-    width: 90%;
-    box-sizing: border-box;
-    margin: 6px auto 0px;
-    padding: 3px 10px;
-    background: #3793c82a;
+    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.9);
     /* Border only, as with the other in-panel buttons: it sits inside the converted ini
-       drawer, so a teal outline would read as a miss. Its translucent blue fill and 5px
-       radius are the button's own identity and stay. */
-    border: 1px solid var(--fv-line-scs);
-    border-radius: 5px;
+       drawer, so a teal outline would read as a miss. Its translucent blue fill
+       is the button's own identity and stays. */
+    border: solid var(--fv-line-scs);
     color: var(--fv-text);
     font-family: arial, sans-serif;
     font-size: 13px;
@@ -1581,8 +1621,6 @@ body {
     cursor: pointer;
     letter-spacing: 0.04em;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
-    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-    opacity: 0.9;
 }
 
 #mineDeployBtn:hover,
@@ -1596,7 +1634,7 @@ body {
    deployment zone), so it cannot be taken for Deploy Minefield's blue when both are shown
    (user request 2026-11-13). Quieter than the minefield button's bright ACTIVE green below. */
 #autoDeployBtn {
-    background: color-mix(in srgb, var(--fv-own) 16%, transparent);
+    background: color-mix(in srgb, var(--fv-own) 16%, rgba(0, 0, 0, 0.9));
     border-color: color-mix(in srgb, var(--fv-own) 55%, transparent);
 }
 
@@ -1938,14 +1976,8 @@ body {
    same kind of thing, a switch that arms a bespoke map mode - and differs only in the
    ACTIVE colour, which is the feature's cyan rather than the minefield's green. */
 #reinforcementEntryBtn {
-    display: block;
-    width: 90%;
-    box-sizing: border-box;
-    margin: 6px auto 0px;
-    padding: 3px 10px;
-    background: #3793c82a;
-    border: 1px solid var(--fv-line-scs);
-    border-radius: 5px;
+    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.9);
+    border: solid var(--fv-line-scs);
     color: var(--fv-text);
     font-family: arial, sans-serif;
     font-size: 13px;
@@ -1953,8 +1985,6 @@ body {
     cursor: pointer;
     letter-spacing: 0.04em;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
-    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-    opacity: 0.9;
 }
 
 #reinforcementEntryBtn:hover {

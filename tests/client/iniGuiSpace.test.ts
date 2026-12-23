@@ -1,6 +1,6 @@
 /** UI/iniGuiSpace.ts: the height the Order of Battle leaves to the log panel or the weapon bar in the bottom left corner. */
 import { describe, expect, it } from 'vitest';
-import { rowsAbove, rowsBelow, takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
+import { rowsAbove, rowsBelow, rowsInView, takenAtBottom } from '../../source/public/client-ts/UI/iniGuiSpace';
 
 const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
 
@@ -43,5 +43,22 @@ describe('rowsAbove', () => {
         expect(rowsAbove(rows, 10)).toBe(1);
         expect(rowsAbove(rows, 80)).toBe(2);
         expect(rowsAbove(rows, 120)).toBe(2);
+    });
+});
+
+describe('rowsInView', () => {
+    it('is every row when all fit without the footer', () => {
+        expect(rowsInView(5, 52, 260, 26)).toBe(5);
+        expect(rowsInView(5, 52, 900, 26)).toBe(5);
+    });
+    it('is only the whole rows that fit above the footer when they do not', () => {
+        expect(rowsInView(6, 52, 260, 26)).toBe(4);
+        expect(rowsInView(5, 52, 259, 26)).toBe(4);
+        expect(rowsInView(14, 52, 390, 26)).toBe(7);
+        expect(rowsInView(14, 52, 389, 26)).toBe(6);
+    });
+    it('is at least one row, and none for an empty list', () => {
+        expect(rowsInView(5, 52, 40, 26)).toBe(1);
+        expect(rowsInView(0, 52, 260, 26)).toBe(0);
     });
 });

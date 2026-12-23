@@ -2488,6 +2488,7 @@ getActiveShipName: function getActiveShipName() {
     drawIniGUI: function drawIniGUI() {
 
         let ini_gui = document.getElementById("iniGui") as HTMLElement; // game.php's initiative panel
+        const scrolledTo = document.getElementById("iniScroll")?.scrollTop ?? 0; // a redraw keeps the player's place
         ini_gui.innerHTML = "";
 
         //var allShips = gamedata.ships;
@@ -2626,7 +2627,10 @@ getActiveShipName: function getActiveShipName() {
             table.appendChild(tr);
         }
 
-        ini_gui.appendChild(table);
+        const scroller = document.createElement("div"); // only the ships scroll, between the header bar and the footer
+        scroller.id = "iniScroll";
+        scroller.appendChild(table);
+        ini_gui.appendChild(scroller);
 
         let backDiv = document.getElementById("backDiv") as HTMLElement; // game.php's initiative drawer handle
 
@@ -2661,7 +2665,7 @@ getActiveShipName: function getActiveShipName() {
         backDiv.addEventListener("click", window.gamedata.sliderToggle);
 
         /* The panel's own buttons - Deploy Minefield, Auto-Deploy, Manage Reinforcements - go in ONE
-           footer that sticks to the bottom of the drawer (tactical.css #iniGuiActions): with a long
+           footer under the scrolling ships (tactical.css #iniGuiActions): with a long
            initiative list the list scrolls and the buttons stay in view (user request 2026-11-13).
            Appended at the very end of this method, and only if it holds a button. */
         let iniActions = document.createElement('div');
@@ -2755,6 +2759,7 @@ getActiveShipName: function getActiveShipName() {
         }
 
         if (iniActions.childNodes.length > 0) ini_gui.appendChild(iniActions);
+        if (scrolledTo) scroller.scrollTop = scrolledTo;
     },
 
 
