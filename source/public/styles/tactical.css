@@ -2052,11 +2052,85 @@ body {
    The family's own `max-width: calc(100vw - 32px)` still clamps both, so neither can overhang. */
 .confirm.fleetDialog.reinforcementDialog {
     width: 560px;
+    /* dressed as the ship card and the Order of Battle (user 2026-12-23) */
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid var(--fv-line-scs);
+    border-radius: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.confirm.fleetDialog.reinforcementDialog .fleetDialogTitle {
+    padding: 9px 14px;
+    background: color-mix(in srgb, var(--fv-line-scs) 28%, transparent);
+    border-bottom: 1px solid var(--fv-line-scs);
+    font-size: 12px;
+    letter-spacing: 1.1px;
+    line-height: 1.2;
+    color: var(--fv-text-bright);
+}
+
+.confirm.fleetDialog.reinforcementDialog .fleetDialogSub {
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+.confirm.fleetDialog.reinforcementDialog .fleetDialogBody {
+    padding: 0 14px;
+    border-top: 0;
+}
+
+.confirm.fleetDialog.reinforcementDialog .ui {
+    padding: 12px 14px 14px;
+}
+
+.confirm.fleetDialog.reinforcementDialog .ui .confirmok,
+.confirm.fleetDialog.reinforcementDialog .ui .confirmalt,
+.confirm.fleetDialog.reinforcementDialog .ui .confirmcancel {
+    box-sizing: border-box;
+    background-color: #3793c82a;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.confirm.fleetDialog.reinforcementDialog .ui .confirmok {
+    background-color: rgba(0, 184, 230, 0.25);
+    border-color: #00b8e6;
+    color: #fff;
+}
+
+.confirm.fleetDialog.reinforcementDialog .ui .confirmok:hover {
+    background-color: rgba(0, 184, 230, 0.4);
+}
+
+.confirm.fleetDialog.reinforcementDialog .ui .confirmalt:hover,
+.confirm.fleetDialog.reinforcementDialog .ui .confirmcancel:hover {
+    background-color: #133e56;
+}
+
+.confirm.fleetDialog.reinforcementDialog input[type="radio"],
+.confirm.fleetDialog.reinforcementDialog input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+    accent-color: #00b8e6;
 }
 
 @media (max-width: 765px) {
     .confirm.fleetDialog.reinforcementDialog {
         width: 420px;
+    }
+
+    .confirm.fleetDialog.reinforcementDialog .ui {
+        flex-wrap: wrap;
+    }
+
+    .confirm.fleetDialog.reinforcementDialog .ui .confirmok,
+    .confirm.fleetDialog.reinforcementDialog .ui .confirmalt,
+    .confirm.fleetDialog.reinforcementDialog .ui .confirmcancel {
+        min-width: 0;
+        padding: 0 8px;
+        font-size: 11px;
+        white-space: nowrap;
     }
 }
 
@@ -2066,15 +2140,19 @@ body {
    much of a hit target as the box. */
 .confirm.fleetDialog .reinforcementRow {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 4px 2px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 7px 10px;
     cursor: pointer;
-    border-bottom: 1px solid rgba(33, 90, 122, 0.35);
+    background: rgba(55, 147, 200, 0.08);
+    border: 1px solid color-mix(in srgb, var(--fv-line-scs) 50%, transparent);
+    border-radius: 4px;
 }
 
-.confirm.fleetDialog .reinforcementRow:last-child {
-    border-bottom: none;
+/* the doorway the buttons below act on */
+.confirm.fleetDialog .reinforcementRow:has(input[type="radio"]:checked) {
+    border-color: #00b8e6;
 }
 
 .confirm.fleetDialog .reinforcementRow:hover {
@@ -2096,7 +2174,7 @@ body {
 
 .confirm.fleetDialog .reinforcementRowName {
     display: block;
-    color: #00b8e6;
+    color: var(--fv-text-bright);
     font-weight: bold;
 }
 
@@ -2148,12 +2226,10 @@ body {
 .confirm.fleetDialog .reinforcementRow.reinforcementRowRiding:hover,
 .confirm.fleetDialog .reinforcementRow.reinforcementRowOpen.reinforcementRowRiding:hover,
 .confirm.fleetDialog .reinforcementRow.reinforcementRowPassenger:hover {
-    background: none;
+    background: rgba(55, 147, 200, 0.08);
 }
 
-/* The divider between the two groups. No border of its own: the last jump-capable row above it
-   still carries its own bottom border (it stopped being :last-child the moment this was appended),
-   so a border-top here would draw a second line one margin away from the first.
+/* The divider between the two groups.
    text-align is a real override - .confirm centres its content, and every other child of this
    dialog body is a flex row that never noticed. */
 .confirm.fleetDialog .reinforcementRowHeading {
@@ -2239,15 +2315,12 @@ body {
    whenever Hangar or Speed was touched), and only that label keeps the pointer. */
 .confirm.fleetDialog .reinforcementManifestRow {
     cursor: default;
-    /* Centred, not the family's baseline (user request 2026-09-19): baseline pinned the Hangar and Speed
-       controls to the NAME's first line, so they sat high against the two-line name/class stack. */
-    align-items: center;
 }
 
 .confirm.fleetDialog .reinforcementRowPick {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
     flex: 1 1 auto;
     min-width: 0;
     cursor: pointer;
@@ -2350,6 +2423,27 @@ body {
 .confirm.fleetDialog .reinforcementHangar:disabled {
     opacity: 0.4;
     cursor: default;
+}
+
+/* Phones: no empty Hangar column, and a row that has a Hangar puts its controls on a line of their own. */
+@media (max-width: 765px) {
+    .confirm.fleetDialog .reinforcementHangarPick:empty {
+        display: none;
+    }
+
+    .confirm.fleetDialog .reinforcementManifestRow:has(.reinforcementHangar) {
+        flex-wrap: wrap;
+    }
+
+    .confirm.fleetDialog .reinforcementManifestRow:has(.reinforcementHangar) .reinforcementRowPick {
+        flex-basis: calc(100% - 40px);
+    }
+
+    .confirm.fleetDialog .reinforcementManifestRow:has(.reinforcementHangar) .reinforcementArrival {
+        order: 1;
+        flex: 1 1 100%;
+        justify-content: flex-end;
+    }
 }
 
 /* "X no longer fits in a hangar" - said inline rather than in a pop-up over the dialog the player is

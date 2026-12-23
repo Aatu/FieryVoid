@@ -1344,6 +1344,7 @@
     box-sizing: border-box;
     padding: 0;
     text-align: left;
+    font-family: Arial, Helvetica, sans-serif; /* game.php has no page font: it showed the browser's serif */
     font-size: 13px;
     background-color: var(--fv-well);
     border: 2px solid var(--fv-line-scs);
