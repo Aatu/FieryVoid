@@ -169,8 +169,8 @@
     min-width: 0;
 }
 
-/* The unselected fill (#020E12) is a one-off shade darker than the panel it fronts, which
-   is what makes an unselected tab recede; the selected tab matches the panel exactly.
+/* Every tab has the panel's see-through black; an unselected one recedes by its dim text
+   and the selected one stands out by its rail.
    Squared with the rest of the legacy chrome (--fv-radius-chrome) — see the note in
    tokens.css; the tabs read as tabs from position alone. */
 .logUiEntry {
@@ -195,7 +195,7 @@
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    background-color: #020E12;
+    background-color: var(--fv-well-soft);
     cursor: pointer;
     color: #deebffb6;
     user-select: none;
@@ -216,7 +216,7 @@
 
 .logUiEntry:hover:not(.selected) {
     color: var(--fv-text);
-    background-color: #08202a;
+    background-color: #142233;
 }
 
 /* Unread chat — KEPT AS IS (plan Stage 1). The old rule only lifted the text colour by
@@ -273,14 +273,14 @@
     text-align: center;
     font-size: 9px;
     line-height: 1.3;
-    background-color: #020E12;
+    background-color: var(--fv-well-soft);
     cursor: pointer;
     color: var(--fv-text);
     user-select: none;
 }
 
 #expandBotPanel:hover {
-    background-color: #08202a;
+    background-color: #142233;
     border-top-color: var(--fv-accent);
 }
 
@@ -366,7 +366,7 @@ only screen and (max-height: 500px) and (orientation: landscape) {
        across the top of the body, so any less and it would cover the top edge of the first
        row of controls and make them feel dead to the click. */
     padding: 5px 8px 4px;
-    background: var(--fv-well);
+    background: rgba(0, 0, 0, 0.3); /* on top of the panel's black */
     border-bottom: 1px solid var(--fv-line-soft);
     position: relative;
     z-index: 3;
@@ -685,7 +685,7 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.8px;
     color: var(--fv-text-bright);
-    background: rgba(4, 22, 28, 0.6);
+    background: rgba(0, 0, 0, 0.6);
     border-radius: 0;
     cursor: default;
 }
