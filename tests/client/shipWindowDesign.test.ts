@@ -98,7 +98,7 @@ describe('the system icon', () => {
     });
 
     it('has no black square over a fighter\'s picture', () => {
-        expect(icon(weapon(), {}, { fighter: true, overPicture: true })).toContain('background-color:transparent');
+        expect(icon(weapon(), {}, { fighter: true, noSquare: true })).toContain('background-color:transparent');
         expect(icon(weapon())).toContain('background-color:black');
     });
 });

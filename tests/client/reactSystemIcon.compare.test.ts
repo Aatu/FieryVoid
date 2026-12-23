@@ -264,7 +264,7 @@ function buildFixture(seed: number, log: LogEntry[]): Fixture {
     const props = {
         ship,
         system,
-        overPicture: random.chance(0.3),
+        noSquare: random.chance(0.3),
         fighter: random.chance(0.2),
         destroyed: random.chance(focus === 'destroyed' ? 0.4 : 0.05),
         mirror: random.chance(0.25)

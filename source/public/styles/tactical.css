@@ -1091,7 +1091,7 @@ body {
     inset: 0;
     z-index: -1;
     box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.65);
     border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--ini-rail) 80%, #8f969d) 50%, transparent); /* half as strong as the card's */
     border-left: 0; /* it lies against the screen's edge */
     border-radius: 0 6px 6px 0;
@@ -1231,7 +1231,7 @@ body {
     width: 280px;
     height: 20px;
     padding-left: 9px; /* the arrow over the initiative numbers */
-    background-color: rgba(0, 0, 0, 0.9);
+    background-color: rgba(0, 0, 0, 0.65);
     border-radius: 0 6px 6px 0;
     cursor: pointer;
 }
@@ -1264,7 +1264,7 @@ body {
     justify-content: center;
     gap: 6px;
     height: 20px;
-    background-color: rgba(0, 0, 0, 0.9);
+    background-color: rgba(0, 0, 0, 0.65);
     border-radius: 0 6px 6px 0;
     color: var(--fv-text-bright);
     font-family: arial;
@@ -1609,7 +1609,7 @@ body {
 /* Deploy Mines button — sits in the #iniGuiActions footer at the bottom of #iniGui */
 #mineDeployBtn,
 #autoDeployBtn {
-    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.9);
+    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.65);
     /* Border only, as with the other in-panel buttons: it sits inside the converted ini
        drawer, so a teal outline would read as a miss. Its translucent blue fill
        is the button's own identity and stays. */
@@ -1634,7 +1634,7 @@ body {
    deployment zone), so it cannot be taken for Deploy Minefield's blue when both are shown
    (user request 2026-11-13). Quieter than the minefield button's bright ACTIVE green below. */
 #autoDeployBtn {
-    background: color-mix(in srgb, var(--fv-own) 16%, rgba(0, 0, 0, 0.9));
+    background: color-mix(in srgb, var(--fv-own) 16%, rgba(0, 0, 0, 0.65));
     border-color: color-mix(in srgb, var(--fv-own) 55%, transparent);
 }
 
@@ -1976,7 +1976,7 @@ body {
    same kind of thing, a switch that arms a bespoke map mode - and differs only in the
    ACTIVE colour, which is the feature's cyan rather than the minefield's green. */
 #reinforcementEntryBtn {
-    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.9);
+    background: linear-gradient(#3793c82a, #3793c82a), rgba(0, 0, 0, 0.65);
     border: solid var(--fv-line-scs);
     color: var(--fv-text);
     font-family: arial, sans-serif;

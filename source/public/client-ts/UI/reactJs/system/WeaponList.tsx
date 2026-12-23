@@ -58,7 +58,7 @@ class WeaponList extends React.Component<WeaponListProps> {
         return (
             <WeaponListContainer>
                 {
-                    weapons.map((weapon, index) => (<SystemIcon fighter={ship.flight} key={`system-${index}`} system={weapon} ship={ship}/>))
+                    weapons.map((weapon, index) => (<SystemIcon noSquare fighter={ship.flight} key={`system-${index}`} system={weapon} ship={ship}/>))
                 }
             </WeaponListContainer>
         )

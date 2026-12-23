@@ -31,7 +31,7 @@ export interface IconSystem extends ShipSystem {
 interface SystemIconProps {
     ship: Ship;
     system: IconSystem;
-    overPicture?: boolean; // on a fighter's card, over the craft's picture
+    noSquare?: boolean; // no black square: on a fighter's card (over the craft's picture) and in the bottom bar (over the map)
     fighter?: boolean;
     destroyed?: boolean;
     mirror?: boolean;
@@ -180,7 +180,7 @@ export const StormBadge = styled(MeteorBadge)`
    No border: the BACKGROUND shows the weapon's orders and the bar at the bottom what is wrong with the system (yellow
    damage, red critical, none when healthy). LegendPanel draws these same parts, so the "Legend" tab cannot drift. */
 interface WindowSystemProps extends SystemStyleProps {
-    $overPicture?: boolean; // on a fighter's card: no black square over the craft's picture
+    $noSquare?: boolean; // no black square behind the picture
 }
 
 const windowBackground = (props: WindowSystemProps) => {
@@ -189,7 +189,7 @@ const windowBackground = (props: WindowSystemProps) => {
     if (props.$firing && props.$intercepting) return '#2f7a3a';
     if (props.$firing) return '#e06f01';
     if (props.$boosted) return '#cca300';
-    return props.$overPicture ? 'transparent' : 'black';
+    return props.$noSquare ? 'transparent' : 'black';
 };
 
 const windowGlow = (props: WindowSystemProps) => {
@@ -213,16 +213,16 @@ const isWindowLoading = (props: WindowSystemProps) => props.$loading && !props.$
 /* What lies over the picture and the background, under the number: the lightning bolt, the loading dark, the docked blue. */
 const windowOverlay = (props: WindowSystemProps) => {
     if (isWindowDead(props)) return 'background: none;';
-    if (props.$offline) return `background: ${props.$overPicture ? 'transparent' : 'black'} url(./img/offline.png); opacity: 0.5;`;
-    if (isWindowLoading(props) && !(props.$overPicture && !props.$boosted)) return 'background: rgba(0, 0, 0, 0.72);';
+    if (props.$offline) return `background: ${props.$noSquare ? 'transparent' : 'black'} url(./img/offline.png); opacity: 0.5;`;
+    if (isWindowLoading(props) && !(props.$noSquare && !props.$boosted)) return 'background: rgba(0, 0, 0, 0.72);';
     if (props.$docked) return 'background: #1a4a6e; opacity: 0.5;';
     return 'background: none;';
 };
 
-/* On a fighter's card the weapon alone goes dark while loading, not the square around it. */
+/* Without the square the weapon alone goes dark while loading, not the square around it. */
 const windowArtFilter = (props: WindowSystemProps) => {
     if (isWindowDead(props)) return 'grayscale(1) brightness(0.4)';
-    if (isWindowLoading(props) && props.$overPicture && !props.$boosted) return 'brightness(0.28)';
+    if (isWindowLoading(props) && props.$noSquare && !props.$boosted) return 'brightness(0.28)';
     return 'none';
 };
 
@@ -633,7 +633,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
     }
 
     override render() {
-        let { system, ship, overPicture, destroyed, mirror } = this.props;
+        let { system, ship, noSquare, destroyed, mirror } = this.props;
 
         system = window.shipManager.systems.initializeSystem(system);
 
@@ -658,7 +658,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
             && !system.clickableWhenDestroyed
             && !canApplyPreBattleDamage(ship, system)) {
             return (
-                <WindowSystem $background={getBackgroundImage(system)} $destroyed $mirror={mirror} $overPicture={overPicture}>
+                <WindowSystem $background={getBackgroundImage(system)} $destroyed $mirror={mirror} $noSquare={noSquare}>
                     {renderBadges(ship, system)}
                 </WindowSystem>
             )
@@ -666,7 +666,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
 
         return (
             <WindowSystem
-                $overPicture={overPicture}
+                $noSquare={noSquare}
                 $highlight={hasBorderHighlight(ship, system)} // Pass criticals here to System
                 $destroyed={getDestroyed(ship, system) || destroyed}
                 onClick={this.clickSystem.bind(this)}
