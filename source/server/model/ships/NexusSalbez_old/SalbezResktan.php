@@ -25,24 +25,24 @@ class SalbezResktan extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(3, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 9, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 2));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));        
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
+        $this->addPrimarySystem(0, new Reactor(3, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 9, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 2));
+        $this->addPrimarySystem(4, new Thruster(2, 8, 0, 3, 3));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 3, 4));        
+        $this->addPrimarySystem(6, new Hangar(2, 1, 1));
         
-		$this->addFrontSystem(new NexusBoltTorpedo(2, 5, 2, 300, 60));
-		$this->addFrontSystem(new LaserCutter(2, 6, 4, 240, 360));
-		$this->addFrontSystem(new LaserCutter(2, 6, 4, 0, 120));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new NexusBoltTorpedo(2, 5, 2, 300, 60));
+		$this->addFrontSystem(8, new LaserCutter(2, 6, 4, 240, 360));
+		$this->addFrontSystem(9, new LaserCutter(2, 6, 4, 0, 120));
+        $this->addFrontSystem(10, new Thruster(2, 10, 0, 3, 1));
 	    
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 180, 360));
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 0, 180));
-        $this->addAftSystem(new Thruster(2, 15, 0, 6, 2));    
+		$this->addAftSystem(11, new LightParticleBeamShip(1, 2, 1, 180, 360));
+		$this->addAftSystem(12, new LightParticleBeamShip(1, 2, 1, 0, 180));
+        $this->addAftSystem(13, new Thruster(2, 15, 0, 6, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 36));
+        $this->addPrimarySystem(15, new Structure(3, 36));
 
 	//d20 hit chart
 	$this->hitChart = array(

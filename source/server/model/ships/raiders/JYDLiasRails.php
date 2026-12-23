@@ -29,41 +29,41 @@ class JYDLiasRails extends BaseShip{
 
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 12, 5, 7));
-		$this->addPrimarySystem(new Engine(5, 23, 0, 10, 4));
-		$this->addPrimarySystem(new Hangar(5, 3, 1));
+		$this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 12, 5, 7));
+		$this->addPrimarySystem(3, new Engine(5, 23, 0, 10, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 3, 1));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new MediumPulse(5, 6, 3, 300, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-		$this->addFrontSystem(new CargoBay(4, 28));
-		$this->addFrontSystem(new CargoBay(4, 28));
+		$this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new MediumPulse(5, 6, 3, 300, 60));
+		$this->addFrontSystem(8, new TwinArray(3, 6, 2, 180, 60));
+		$this->addFrontSystem(9, new TwinArray(3, 6, 2, 300, 180));
+		$this->addFrontSystem(10, new CargoBay(4, 28));
+		$this->addFrontSystem(11, new CargoBay(4, 28));
 
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 120, 360));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 0, 240));
-		$this->addAftSystem(new JumpEngine(4, 20, 5, 48));
+		$this->addAftSystem(12, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(13, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(14, new TwinArray(3, 6, 2, 120, 360));
+		$this->addAftSystem(15, new TwinArray(3, 6, 2, 0, 240));
+		$this->addAftSystem(16, new JumpEngine(4, 20, 5, 48));
 
-		$this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
-		$this->addLeftSystem(new LightParticleCannon(4, 6, 5, 240, 60));
-		$this->addLeftSystem(new FighterRail(5, 3, 3, 0, 'light'));
-		$this->addLeftSystem(new FighterRail(5, 3, 3, 0, 'light'));		
+		$this->addLeftSystem(17, new Thruster(4, 15, 0, 5, 3));
+		$this->addLeftSystem(18, new LightParticleCannon(4, 6, 5, 240, 60));
+		$this->addLeftSystem(19, new FighterRail(5, 3, 3, 0, 'light'));
+		$this->addLeftSystem(20, new FighterRail(5, 3, 3, 0, 'light'));		
 
-		$this->addRightSystem(new Thruster(4, 15, 0, 5, 4));
-		$this->addRightSystem(new LightParticleCannon(4, 6, 5, 300, 120));
-		$this->addRightSystem(new FighterRail(5, 3, 3, 0, 'light'));
-		$this->addRightSystem(new FighterRail(5, 3, 3, 0, 'light'));			
+		$this->addRightSystem(21, new Thruster(4, 15, 0, 5, 4));
+		$this->addRightSystem(22, new LightParticleCannon(4, 6, 5, 300, 120));
+		$this->addRightSystem(23, new FighterRail(5, 3, 3, 0, 'light'));
+		$this->addRightSystem(24, new FighterRail(5, 3, 3, 0, 'light'));			
         
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 5, 54));
-        $this->addRightSystem(new Structure( 5, 54));
-        $this->addPrimarySystem(new Structure( 5, 44));
+        $this->addFrontSystem(25, new Structure( 5, 44));
+        $this->addAftSystem(26, new Structure( 5, 44));
+        $this->addLeftSystem(27, new Structure( 5, 54));
+        $this->addRightSystem(28, new Structure( 5, 54));
+        $this->addPrimarySystem(30, new Structure( 5, 44));
 		
 		
 		$this->hitChart = array(

@@ -26,30 +26,30 @@ class gaimGrastRefit extends MediumShip{
         $this->pivotcost = 999;
 		$this->iniativebonus = 0;
 		
-        $this->addPrimarySystem(new Reactor(5, 17, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 14, 5, 6));
-		$this->addPrimarySystem(new CnC(4, 6, 0, 0));
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 17, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(5, 14, 5, 6));
+		$this->addPrimarySystem(2, new CnC(4, 6, 0, 0));
+        $this->addPrimarySystem(3, new Hangar(2, 1, 1));
+		$this->addPrimarySystem(4, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 6, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 3, 1));
-        $this->addFrontSystem(new StdParticleBeam(3, 4, 1, 240, 120));
-		$this->addFrontSystem(new ParticleConcentrator(3, 9, 7, 300, 60));
-		$this->addFrontSystem(new ParticleConcentrator(3, 9, 7, 300, 60));
-		$this->addFrontSystem(new Bulkhead(0, 4));
-		$this->addFrontSystem(new Bulkhead(0, 4));
+        $this->addFrontSystem(6, new Thruster(3, 6, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(3, 6, 0, 3, 1));
+        $this->addFrontSystem(8, new StdParticleBeam(3, 4, 1, 240, 120));
+		$this->addFrontSystem(9, new ParticleConcentrator(3, 9, 7, 300, 60));
+		$this->addFrontSystem(10, new ParticleConcentrator(3, 9, 7, 300, 60));
+		$this->addFrontSystem(11, new Bulkhead(0, 4));
+		$this->addFrontSystem(12, new Bulkhead(0, 4));
 		
-        $this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-        $this->addAftSystem(new Engine(5, 15, 0, 8, 3));
-        $this->addAftSystem(new StdParticleBeam(3, 4, 1, 60, 300));
-		$this->addAftSystem(new CargoBay(3, 24));
-		$this->addAftSystem(new CargoBay(3, 24));
-		$this->addAftSystem(new Bulkhead(0, 4));
+        $this->addAftSystem(13, new Thruster(2, 8, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(2, 8, 0, 4, 2));
+        $this->addAftSystem(15, new Engine(5, 15, 0, 8, 3));
+        $this->addAftSystem(16, new StdParticleBeam(3, 4, 1, 60, 300));
+		$this->addAftSystem(17, new CargoBay(3, 24));
+		$this->addAftSystem(18, new CargoBay(3, 24));
+		$this->addAftSystem(19, new Bulkhead(0, 4));
        
-        $this->addPrimarySystem(new Structure( 4, 52));
+        $this->addPrimarySystem(21, new Structure( 4, 52));
         
         $this->hitChart = array(
         		0=> array(

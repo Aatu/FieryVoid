@@ -24,44 +24,44 @@ class Neshatan extends BaseShip{
         $this->fighters = array("flyers"=>2);
 
         // Ship system arguments: armor, health, power req, output
-        $this->addPrimarySystem(new Reactor(6, 35, 0, -6));
-        $this->addPrimarySystem(new CnC(6, 26, 0, 0));
-        $this->addPrimarySystem(new Scanner(6, 28, 4, 12));
-        $this->addPrimarySystem(new Engine(6, 28, 0, 12, 4));
-        $this->addPrimarySystem(new JumpEngine(5, 30, 4, 10));
-        $this->addPrimarySystem(new Hangar(5, 2, 2));
-        $this->addPrimarySystem(new Jammer(4, 10, 5));
+        $this->addPrimarySystem(0, new Reactor(6, 35, 0, -6));
+        $this->addPrimarySystem(1, new CnC(6, 26, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(6, 28, 4, 12));
+        $this->addPrimarySystem(3, new Engine(6, 28, 0, 12, 4));
+        $this->addPrimarySystem(4, new JumpEngine(5, 30, 4, 10));
+        $this->addPrimarySystem(5, new Hangar(5, 2, 2));
+        $this->addPrimarySystem(6, new Jammer(4, 10, 5));
 
         // weapons arguments: armor, health, power, start arc, end arc
-        $this->addFrontSystem(new NeutronLaser(4, 10, 6, 300, 60));
-        $this->addFrontSystem(new NeutronLaser(4, 10, 6, 300, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 60));
-        $this->addFrontSystem(new GraviticThruster(5, 20, 0, 5, 1));
-        $this->addFrontSystem(new NeutronLaser(4, 10, 6, 300, 60));
-        $this->addFrontSystem(new NeutronLaser(4, 10, 6, 300, 60));
+        $this->addFrontSystem(7, new NeutronLaser(4, 10, 6, 300, 60));
+        $this->addFrontSystem(8, new NeutronLaser(4, 10, 6, 300, 60));
+        $this->addFrontSystem(9, new FusionCannon(3, 8, 1, 300, 60));
+        $this->addFrontSystem(10, new GraviticThruster(5, 20, 0, 5, 1));
+        $this->addFrontSystem(11, new NeutronLaser(4, 10, 6, 300, 60));
+        $this->addFrontSystem(12, new NeutronLaser(4, 10, 6, 300, 60));
 
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 180, 300));
-        $this->addAftSystem(new NeutronLaser(4, 10, 6, 180, 300));
-        $this->addAftSystem(new NeutronLaser(4, 10, 6, 180, 300));
-        $this->addAftSystem(new GraviticThruster(4, 48, 0, 12, 2));
-        $this->addAftSystem(new NeutronLaser(4, 10, 6, 60, 180));
-        $this->addAftSystem(new NeutronLaser(4, 10, 6, 60, 180));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 60, 180));
+        $this->addAftSystem(13, new FusionCannon(3, 8, 1, 180, 300));
+        $this->addAftSystem(14, new NeutronLaser(4, 10, 6, 180, 300));
+        $this->addAftSystem(15, new NeutronLaser(4, 10, 6, 180, 300));
+        $this->addAftSystem(16, new GraviticThruster(4, 48, 0, 12, 2));
+        $this->addAftSystem(17, new NeutronLaser(4, 10, 6, 60, 180));
+        $this->addAftSystem(18, new NeutronLaser(4, 10, 6, 60, 180));
+        $this->addAftSystem(19, new FusionCannon(3, 8, 1, 60, 180));
 
-        $this->addLeftSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addLeftSystem(new NeutronLaser(4, 10, 6, 240, 0));
-        $this->addLeftSystem(new GraviticThruster(4, 16, 0, 5, 3));
+        $this->addLeftSystem(20, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addLeftSystem(21, new NeutronLaser(4, 10, 6, 240, 0));
+        $this->addLeftSystem(22, new GraviticThruster(4, 16, 0, 5, 3));
 
-        $this->addRightSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addRightSystem(new NeutronLaser(4, 10, 6, 0, 120));
-        $this->addRightSystem(new GraviticThruster(4, 16, 0, 5, 4));
+        $this->addRightSystem(23, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addRightSystem(24, new NeutronLaser(4, 10, 6, 0, 120));
+        $this->addRightSystem(25, new GraviticThruster(4, 16, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 60));
-        $this->addAftSystem(new Structure( 4, 60));
-        $this->addLeftSystem(new Structure( 5, 80));
-        $this->addRightSystem(new Structure( 5, 80));
-        $this->addPrimarySystem(new Structure( 6, 66));
+        $this->addFrontSystem(26, new Structure( 5, 60));
+        $this->addAftSystem(27, new Structure( 4, 60));
+        $this->addLeftSystem(28, new Structure( 5, 80));
+        $this->addRightSystem(29, new Structure( 5, 80));
+        $this->addPrimarySystem(31, new Structure( 6, 66));
 		
 		$this->hitChart = array(
             0=> array(

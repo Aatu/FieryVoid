@@ -43,7 +43,7 @@ class OrionAlphaAM extends StarBaseSixSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(72); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 72); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -52,19 +52,20 @@ class OrionAlphaAM extends StarBaseSixSections{
         $this->enhancementOptionsEnabled[] = 'AMMO_L';//add enhancement options for other missiles - Class-L
 		//I assume "Old" EA is Dilgar War era, at the latest - so no Minbari War-designed Piercing Missile, Starburst or Multiwarhead.
 		
-		$this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 27, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(4, 14, 4, 5));
-		$this->addPrimarySystem(new Scanner(4, 14, 4, 5));
-		$this->addPrimarySystem(new Hangar(4, 6, 2));
-		$this->addPrimarySystem(new CargoBay(4, 48));
-		$this->addPrimarySystem(new HeavyPlasma(4, 8, 5, 0, 360));
-		$this->addPrimarySystem(new HeavyPlasma(4, 8, 5, 0, 360));
+		$this->addPrimarySystem(1, new Reactor(4, 20, 0, 0));
+		$this->addPrimarySystem(2, new CnC(4, 27, 0, 0)); 
+		$this->addPrimarySystem(3, new Scanner(4, 14, 4, 5));
+		$this->addPrimarySystem(4, new Scanner(4, 14, 4, 5));
+		$this->addPrimarySystem(5, new Hangar(4, 6, 2));
+		$this->addPrimarySystem(6, new CargoBay(4, 48));
+		$this->addPrimarySystem(7, new HeavyPlasma(4, 8, 5, 0, 360));
+		$this->addPrimarySystem(8, new HeavyPlasma(4, 8, 5, 0, 360));
 
 
-		$this->addPrimarySystem(new Structure( 4, 150));
+		$this->addPrimarySystem(10, new Structure( 4, 150));
 
 
+		$systemId = 11; //the systems this loop adds take ids 11..52, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -106,7 +107,7 @@ class OrionAlphaAM extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

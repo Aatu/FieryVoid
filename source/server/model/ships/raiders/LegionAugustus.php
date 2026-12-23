@@ -26,23 +26,23 @@ class LegionAugustus extends LCV{
 
 	$this->notes = "Used only by the Imperial Star Legion";
 
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-	$this->addPrimarySystem(new Reactor(4, 9, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(4, 9, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(4, 12, 3, 4);
 		$sensors->markLCV();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(4, 13, 0, 6, 1));
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(4, 13, 0, 6, 1));
 
-	$this->addFrontSystem(new FusionCannon(2, 8, 1, 180, 0));
-	$this->addFrontSystem(new MediumLaser(3, 6, 5, 300, 60));
-	$this->addFrontSystem(new FusionCannon(2, 8, 1, 0, 180));
+	$this->addFrontSystem(8, new FusionCannon(2, 8, 1, 180, 0));
+	$this->addFrontSystem(9, new MediumLaser(3, 6, 5, 300, 60));
+	$this->addFrontSystem(10, new FusionCannon(2, 8, 1, 0, 180));
 
-	$this->addPrimarySystem(new Structure( 5, 31));
+	$this->addPrimarySystem(12, new Structure( 5, 31));
   
         $this->hitChart = array(
         		0=> array( //should never happen (...but actually sometimes does!)

@@ -25,32 +25,32 @@ class Caracti extends HeavyCombatVessel{
         $this->iniativebonus = 5;
         $this->fighters = array("ultralight"=>18);
         
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 3, 5));
-        $this->addPrimarySystem(new Engine(3, 14, 0, 6, 8));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 2, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 2, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 3, 5));
+        $this->addPrimarySystem(3, new Engine(3, 14, 0, 6, 8));
+        $this->addPrimarySystem(4, new Thruster(2, 10, 0, 2, 3));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 2, 4));
         
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new DualIonBolter(2, 4, 4, 240, 360));
-        $this->addFrontSystem(new IonCannon(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new Hangar(3, 6));
-        $this->addFrontSystem(new IonCannon(3, 6, 4, 300, 60));
-        $this->addFrontSystem(new DualIonBolter(2, 4, 4, 0, 120));
+        $this->addFrontSystem(6, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(7, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(8, new DualIonBolter(2, 4, 4, 240, 360));
+        $this->addFrontSystem(9, new IonCannon(3, 6, 4, 300, 60));
+        $this->addFrontSystem(10, new Hangar(3, 6));
+        $this->addFrontSystem(11, new IonCannon(3, 6, 4, 300, 60));
+        $this->addFrontSystem(12, new DualIonBolter(2, 4, 4, 0, 120));
         
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new DualIonBolter(2, 4, 4, 180, 300));
-        $this->addAftSystem(new IonCannon(3, 6, 4, 120, 240));
-        $this->addAftSystem(new Hangar(3, 6, 6, 0, 'ultralight', array(), true));
-        $this->addAftSystem(new DualIonBolter(2, 4, 4, 60, 180));
+        $this->addAftSystem(13, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(15, new DualIonBolter(2, 4, 4, 180, 300));
+        $this->addAftSystem(16, new IonCannon(3, 6, 4, 120, 240));
+        $this->addAftSystem(17, new Hangar(3, 6, 6, 0, 'ultralight', array(), true));
+        $this->addAftSystem(18, new DualIonBolter(2, 4, 4, 60, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 40));
-        $this->addAftSystem(new Structure( 3, 40));
-        $this->addPrimarySystem(new Structure( 3, 40));
+        $this->addFrontSystem(19, new Structure( 3, 40));
+        $this->addAftSystem(20, new Structure( 3, 40));
+        $this->addPrimarySystem(22, new Structure( 3, 40));
         
         $this->hitChart = array(
             0=> array(

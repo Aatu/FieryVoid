@@ -30,45 +30,45 @@ class zzunoffTShon extends BaseShip{
         $this->iniativebonus = 0; 
 
 
-        $this->addPrimarySystem(new Reactor(5, 21, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 20, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(5, 24, 6, 8));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-	$this->addPrimarySystem(new JumpEngine(5, 24, 3, 20));
-	$this->addPrimarySystem(new Hangar(5, 14, 12));
+        $this->addPrimarySystem(0, new Reactor(5, 21, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 20, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(5, 24, 6, 8));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+	$this->addPrimarySystem(4, new JumpEngine(5, 24, 3, 20));
+	$this->addPrimarySystem(5, new Hangar(5, 14, 12));
         
 	//fwd
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 270, 90));
+        $this->addFrontSystem(6, new TwinArray(2, 6, 2, 270, 90));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new TwinArray(2, 6, 2, 270, 90));
       
 		//aft
-		$this->addAftSystem(new TwinArray(2, 6, 2, 90, 270));
-		$this->addAftSystem(new TwinArray(2, 6, 2, 90, 270));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(10, new TwinArray(2, 6, 2, 90, 270));
+		$this->addAftSystem(11, new TwinArray(2, 6, 2, 90, 270));
+		$this->addAftSystem(12, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(13, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(14, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(15, new Thruster(4, 9, 0, 3, 2));
         
 		//left
-		$this->addLeftSystem(new TwinArray(2, 6, 2, 180, 0));
-		$this->addLeftSystem(new MediumPlasma(4, 5, 3, 300, 0));
-		$this->addLeftSystem(new MediumPlasma(4, 5, 3, 300, 0));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(16, new TwinArray(2, 6, 2, 180, 0));
+		$this->addLeftSystem(17, new MediumPlasma(4, 5, 3, 300, 0));
+		$this->addLeftSystem(18, new MediumPlasma(4, 5, 3, 300, 0));
+        $this->addLeftSystem(19, new Thruster(4, 15, 0, 4, 3));
               
 		//right
-		$this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));
-		$this->addRightSystem(new MediumPlasma(4, 5, 3, 0, 60));
-		$this->addRightSystem(new MediumPlasma(4, 5, 3, 0, 60));
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(20, new TwinArray(2, 6, 2, 0, 180));
+		$this->addRightSystem(21, new MediumPlasma(4, 5, 3, 0, 60));
+		$this->addRightSystem(22, new MediumPlasma(4, 5, 3, 0, 60));
+		$this->addRightSystem(23, new Thruster(4, 15, 0, 4, 4));
 
 		//structures
-        $this->addFrontSystem(new Structure(4, 44));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 62));
-        $this->addRightSystem(new Structure(4, 62));
-        $this->addPrimarySystem(new Structure(5, 45));
+        $this->addFrontSystem(24, new Structure(4, 44));
+        $this->addAftSystem(25, new Structure(4, 48));
+        $this->addLeftSystem(26, new Structure(4, 62));
+        $this->addRightSystem(27, new Structure(4, 62));
+        $this->addPrimarySystem(29, new Structure(5, 45));
 		
 		
 		$this->hitChart = array(

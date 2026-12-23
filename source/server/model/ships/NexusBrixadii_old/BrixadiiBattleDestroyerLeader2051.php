@@ -25,38 +25,38 @@ class BrixadiiBattleDestroyerLeader2051 extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 45;
          
-        $this->addPrimarySystem(new Reactor(4, 19, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 5, 6));
-        $this->addPrimarySystem(new Engine(4, 14, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-        $this->addPrimarySystem(new Thruster(3, 7, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(3, 7, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(3, 7, 0, 3, 4));
-        $this->addPrimarySystem(new Thruster(3, 7, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 19, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 5, 6));
+        $this->addPrimarySystem(3, new Engine(4, 14, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(3, 7, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 7, 0, 3, 3));
+        $this->addPrimarySystem(7, new Thruster(3, 7, 0, 3, 4));
+        $this->addPrimarySystem(8, new Thruster(3, 7, 0, 3, 4));
 
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-    	$this->addFrontSystem(new HvyParticleProjector(3, 8, 4, 240, 0));
-        $this->addFrontSystem(new HvyParticleProjector(3, 8, 4, 0, 120));
-		$this->addFrontSystem(new NexusKineticBoxLauncher(0, 4, 0, 300, 60));
-		$this->addFrontSystem(new NexusKineticBoxLauncher(0, 4, 0, 300, 60));
-        $this->addFrontSystem(new NexusParticleBolter(2, 6, 2, 240, 60));
-        $this->addFrontSystem(new NexusParticleBolter(2, 6, 2, 300, 120));
+        $this->addFrontSystem(9, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 3, 1));
+    	$this->addFrontSystem(11, new HvyParticleProjector(3, 8, 4, 240, 0));
+        $this->addFrontSystem(12, new HvyParticleProjector(3, 8, 4, 0, 120));
+		$this->addFrontSystem(13, new NexusKineticBoxLauncher(0, 4, 0, 300, 60));
+		$this->addFrontSystem(14, new NexusKineticBoxLauncher(0, 4, 0, 300, 60));
+        $this->addFrontSystem(15, new NexusParticleBolter(2, 6, 2, 240, 60));
+        $this->addFrontSystem(16, new NexusParticleBolter(2, 6, 2, 300, 120));
                 
-        $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 14, 0, 4, 2));
-        $this->addAftSystem(new NexusParticleBolter(2, 6, 2, 180, 360));
-        $this->addAftSystem(new NexusParticleBolter(2, 6, 2, 0, 180));
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 180, 360));
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 0, 180));
-		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
-		$this->addAftSystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
+        $this->addAftSystem(17, new Thruster(3, 14, 0, 4, 2));
+        $this->addAftSystem(18, new Thruster(3, 14, 0, 4, 2));
+        $this->addAftSystem(19, new NexusParticleBolter(2, 6, 2, 180, 360));
+        $this->addAftSystem(20, new NexusParticleBolter(2, 6, 2, 0, 180));
+		$this->addAftSystem(21, new LightParticleBeamShip(1, 2, 1, 180, 360));
+		$this->addAftSystem(22, new LightParticleBeamShip(1, 2, 1, 0, 180));
+		$this->addAftSystem(23, new NexusChaffLauncher(2, 2, 1, 0, 360));
+		$this->addAftSystem(24, new NexusChaffLauncher(2, 2, 1, 0, 360));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 50));
-        $this->addAftSystem(new Structure( 3, 45));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(25, new Structure( 3, 50));
+        $this->addAftSystem(26, new Structure( 3, 45));
+        $this->addPrimarySystem(28, new Structure( 4, 40));
         
         $this->hitChart = array(
             0=> array(

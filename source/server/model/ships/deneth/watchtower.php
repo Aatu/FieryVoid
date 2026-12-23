@@ -35,13 +35,14 @@ class Watchtower extends SmallStarBaseFourSections{
 				20 => "C&C",
 			),
 		);
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 20, 5, 8));
-		$this->addPrimarySystem(new Hangar(5, 8, 2));
-		$this->addPrimarySystem(new CargoBay(5, 48));
-		$this->addPrimarySystem(new Structure( 5, 60));
+		$this->addPrimarySystem(0, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 16, 0, 0)); 
+		$this->addPrimarySystem(2, new Scanner(5, 20, 5, 8));
+		$this->addPrimarySystem(3, new Hangar(5, 8, 2));
+		$this->addPrimarySystem(4, new CargoBay(5, 48));
+		$this->addPrimarySystem(6, new Structure( 5, 60));
 		
+		$systemId = 7; //the systems this loop adds take ids 7..46, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 			$min = (300 + ($i*90)) % 360; 
 			$max = (60 + ($i*90)) % 360;
@@ -76,7 +77,7 @@ class Watchtower extends SmallStarBaseFourSections{
 				20 => "Primary",
 			);
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

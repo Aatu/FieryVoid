@@ -3397,6 +3397,7 @@ export function createShipMovement() {
         if (window.shipManager.movement.extendedTurnForbids(ship, right ? 'turnright' : 'turnleft')) return false;
         if (ship.osat && (!ship.flight)) { //OSAT but not MicroSAT
             for (let i = 0; i < getSystemArray(ship).length; i++) {
+                if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                 let system = getSystemAt(ship, i);
                 if (system.name === "thruster") {
                     if (system.destroyed) {

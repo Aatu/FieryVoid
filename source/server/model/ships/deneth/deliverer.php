@@ -27,52 +27,52 @@ class Deliverer extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 3;
          
-        $this->addPrimarySystem(new Reactor(5, 27, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 17, 5, 7));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 2));
-		$this->addPrimarySystem(new CargoBay(5, 12));
-        $this->addPrimarySystem(new Hangar(5, 2, 2));
-        $this->addPrimarySystem(new JumpEngine(5, 15, 4, 24));
+        $this->addPrimarySystem(0, new Reactor(5, 27, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 17, 5, 7));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 2));
+		$this->addPrimarySystem(4, new CargoBay(5, 12));
+        $this->addPrimarySystem(5, new Hangar(5, 2, 2));
+        $this->addPrimarySystem(6, new JumpEngine(5, 15, 4, 24));
   
-        $this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-        $this->addFrontSystem(new AssaultLaser(4, 6, 4, 300, 60));
-		$this->addFrontSystem(new AssaultLaser(4, 6, 4, 300, 60));
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 240, 60));
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 300, 120));
+        $this->addFrontSystem(7, new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(8, new Thruster(4, 15, 0, 4, 1));
+        $this->addFrontSystem(9, new AssaultLaser(4, 6, 4, 300, 60));
+		$this->addFrontSystem(10, new AssaultLaser(4, 6, 4, 300, 60));
+        $this->addFrontSystem(11, new TwinArray(2, 6, 2, 240, 60));
+        $this->addFrontSystem(12, new TwinArray(2, 6, 2, 300, 120));
 
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-        $this->addFrontSystem($LCVRail);
+        $this->addFrontSystem(13, $LCVRail);
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";
-		$this->addFrontSystem($LCVRail);
+		$this->addFrontSystem(14, $LCVRail);
 
-        $this->addAftSystem(new TwinArray(2, 6, 2, 120, 300));
-        $this->addAftSystem(new TwinArray(2, 6, 2, 60, 240));
-        $this->addAftSystem(new Thruster(4, 16, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 16, 0, 4, 2));
+        $this->addAftSystem(15, new TwinArray(2, 6, 2, 120, 300));
+        $this->addAftSystem(16, new TwinArray(2, 6, 2, 60, 240));
+        $this->addAftSystem(17, new Thruster(4, 16, 0, 4, 2));
+        $this->addAftSystem(18, new Thruster(4, 16, 0, 4, 2));
                 
-        $this->addLeftSystem(new Thruster(4, 15, 0, 6, 3));
+        $this->addLeftSystem(19, new Thruster(4, 15, 0, 6, 3));
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";        
-        $this->addLeftSystem($LCVRail);
-        $this->addLeftSystem(new TwinArray(2, 6, 2, 180, 360));
+        $this->addLeftSystem(20, $LCVRail);
+        $this->addLeftSystem(21, new TwinArray(2, 6, 2, 180, 360));
   
-        $this->addRightSystem(new Thruster(4, 15, 0, 6, 4));
+        $this->addRightSystem(22, new Thruster(4, 15, 0, 6, 4));
         $LCVRail = new DockingCollar(3, 8);
         $LCVRail->displayName = "LCV Rail";        
-        $this->addRightSystem($LCVRail);
-        $this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));
+        $this->addRightSystem(23, $LCVRail);
+        $this->addRightSystem(24, new TwinArray(2, 6, 2, 0, 180));
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 52));
-        $this->addAftSystem(new Structure( 4, 52));
-        $this->addLeftSystem(new Structure( 5, 52));
-        $this->addRightSystem(new Structure( 5, 52));
-        $this->addPrimarySystem(new Structure( 5, 55));
+        $this->addFrontSystem(25, new Structure( 5, 52));
+        $this->addAftSystem(26, new Structure( 4, 52));
+        $this->addLeftSystem(27, new Structure( 5, 52));
+        $this->addRightSystem(28, new Structure( 5, 52));
+        $this->addPrimarySystem(30, new Structure( 5, 55));
         
         $this->hitChart = array(
         		0=> array(

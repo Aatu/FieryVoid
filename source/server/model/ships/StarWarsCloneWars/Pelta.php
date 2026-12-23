@@ -23,29 +23,29 @@ class Pelta extends MediumShip{
         $this->pivotcost = 2;
 	$this->iniativebonus = 12 *5; 
 	
-	$this->addPrimarySystem(new Reactor(5, 12, 0, 0));
-    $this->addPrimarySystem(new Scanner(5, 10, 3, 5));
-    $this->addPrimarySystem(new Engine(5, 14, 0, 10, 3));
-    $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-	$this->addPrimarySystem(new Hangar(4, 2));
-	$this->addPrimarySystem(new Thruster(4, 10, 0, 4, 3));
-	$this->addPrimarySystem(new Thruster(4, 10, 0, 4, 4));
-	$this->addPrimarySystem(new JumpEngine(5, 10, 3, 30));
-	$this->addPrimarySystem(new EMShield(5,6,0,2,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+	$this->addPrimarySystem(0, new Reactor(5, 12, 0, 0));
+    $this->addPrimarySystem(1, new Scanner(5, 10, 3, 5));
+    $this->addPrimarySystem(2, new Engine(5, 14, 0, 10, 3));
+    $this->addPrimarySystem(3, new CnC(5, 8, 0, 0));
+	$this->addPrimarySystem(4, new Hangar(4, 2));
+	$this->addPrimarySystem(5, new Thruster(4, 10, 0, 4, 3));
+	$this->addPrimarySystem(6, new Thruster(4, 10, 0, 4, 4));
+	$this->addPrimarySystem(7, new JumpEngine(5, 10, 3, 30));
+	$this->addPrimarySystem(8, new EMShield(5,6,0,2,0,360)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
 	    
-    $this->addFrontSystem(new Thruster(4, 7, 0, 4, 1));
-    $this->addFrontSystem(new Thruster(4, 7, 0, 4, 1));
-    $this->addFrontSystem(new CWTurbolaser(2, 4, 2, 240, 60));
-    $this->addFrontSystem(new CWPointDefenseLaser(3, 4, 1, 240, 120));
-    $this->addFrontSystem(new CWTurbolaser(2, 4, 2, 300, 120));
+    $this->addFrontSystem(9, new Thruster(4, 7, 0, 4, 1));
+    $this->addFrontSystem(10, new Thruster(4, 7, 0, 4, 1));
+    $this->addFrontSystem(11, new CWTurbolaser(2, 4, 2, 240, 60));
+    $this->addFrontSystem(12, new CWPointDefenseLaser(3, 4, 1, 240, 120));
+    $this->addFrontSystem(13, new CWTurbolaser(2, 4, 2, 300, 120));
 		
-    $this->addAftSystem(new Thruster(3, 5, 0, 2, 2));
-    $this->addAftSystem(new Thruster(3, 12, 0, 6, 2));
-	$this->addAftSystem(new Thruster(3, 5, 0, 2, 2));
-    $this->addAftSystem(new CWPointDefenseLaser(3, 4, 1, 180, 60));
-    $this->addAftSystem(new CWPointDefenseLaser(3, 4, 1, 300, 180));
+    $this->addAftSystem(14, new Thruster(3, 5, 0, 2, 2));
+    $this->addAftSystem(15, new Thruster(3, 12, 0, 6, 2));
+	$this->addAftSystem(16, new Thruster(3, 5, 0, 2, 2));
+    $this->addAftSystem(17, new CWPointDefenseLaser(3, 4, 1, 180, 60));
+    $this->addAftSystem(18, new CWPointDefenseLaser(3, 4, 1, 300, 180));
        
-    $this->addPrimarySystem(new Structure( 5, 46));
+    $this->addPrimarySystem(20, new Structure( 5, 46));
 
         $this->hitChart = array(
         		0=> array(

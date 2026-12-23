@@ -27,39 +27,39 @@ class SshelathNasarra extends BaseShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 10;
         
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 13, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 9, 4));
-		$this->addPrimarySystem(new Hangar(3, 7, 6));
+        $this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 13, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 9, 4));
+		$this->addPrimarySystem(4, new Hangar(3, 7, 6));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new EWEMTorpedo(3, 6, 5, 300, 60));
-		$this->addFrontSystem(new LaserCutter(3, 6, 4, 300, 60));
-		$this->addFrontSystem(new LaserCutter(3, 6, 4, 300, 60));
+        $this->addFrontSystem(5, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(8, new EWEMTorpedo(3, 6, 5, 300, 60));
+		$this->addFrontSystem(9, new LaserCutter(3, 6, 4, 300, 60));
+		$this->addFrontSystem(10, new LaserCutter(3, 6, 4, 300, 60));
 
-        $this->addAftSystem(new Thruster(3, 20, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 20, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 20, 0, 4, 2));
+        $this->addAftSystem(11, new Thruster(3, 20, 0, 4, 2));
+        $this->addAftSystem(12, new Thruster(3, 20, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(3, 20, 0, 4, 2));
 
-        $this->addLeftSystem(new EWEMTorpedo(3, 6, 5, 240, 360));
-		$this->addLeftSystem(new LaserCutter(3, 6, 4, 240, 360));
-		$this->addLeftSystem(new LaserCutter(3, 6, 4, 240, 360));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 5, 3));
+        $this->addLeftSystem(14, new EWEMTorpedo(3, 6, 5, 240, 360));
+		$this->addLeftSystem(15, new LaserCutter(3, 6, 4, 240, 360));
+		$this->addLeftSystem(16, new LaserCutter(3, 6, 4, 240, 360));
+        $this->addLeftSystem(17, new Thruster(3, 15, 0, 5, 3));
 
-        $this->addRightSystem(new EWEMTorpedo(3, 6, 5, 0, 120));
-		$this->addRightSystem(new LaserCutter(3, 6, 4, 0, 120));
-		$this->addRightSystem(new LaserCutter(3, 6, 4, 0, 120));
-        $this->addRightSystem(new Thruster(3, 15, 0, 5, 4));
+        $this->addRightSystem(18, new EWEMTorpedo(3, 6, 5, 0, 120));
+		$this->addRightSystem(19, new LaserCutter(3, 6, 4, 0, 120));
+		$this->addRightSystem(20, new LaserCutter(3, 6, 4, 0, 120));
+        $this->addRightSystem(21, new Thruster(3, 15, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 36));
-        $this->addAftSystem(new Structure(4, 36));
-        $this->addLeftSystem(new Structure(4, 36));
-        $this->addRightSystem(new Structure(4, 36));
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addFrontSystem(22, new Structure(4, 36));
+        $this->addAftSystem(23, new Structure(4, 36));
+        $this->addLeftSystem(24, new Structure(4, 36));
+        $this->addRightSystem(25, new Structure(4, 36));
+        $this->addPrimarySystem(27, new Structure(4, 40));
 		
 		$this->hitChart = array(
 			0=> array(

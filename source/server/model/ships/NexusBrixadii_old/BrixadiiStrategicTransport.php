@@ -24,31 +24,31 @@ class BrixadiiStrategicTransport extends HeavyCombatVessel{
         $this->pivotcost = 999;
         $this->iniativebonus = 0;
          
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 9, 4, 4));
-        $this->addPrimarySystem(new Engine(3, 25, 0, 10, 3));
-        $this->addPrimarySystem(new Thruster(3, 23, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(3, 23, 0, 5, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 9, 4, 4));
+        $this->addPrimarySystem(3, new Engine(3, 25, 0, 10, 3));
+        $this->addPrimarySystem(4, new Thruster(3, 23, 0, 5, 3));
+        $this->addPrimarySystem(5, new Thruster(3, 23, 0, 5, 4));
       
-        $this->addFrontSystem(new Thruster(3, 15, 0, 5, 1));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 5, 1));
-    	$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 240, 60));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 300, 120));
-        $this->addFrontSystem(new CargoBay(2, 40));
-        $this->addFrontSystem(new CargoBay(2, 40));
+        $this->addFrontSystem(6, new Thruster(3, 15, 0, 5, 1));
+        $this->addFrontSystem(7, new Thruster(3, 15, 0, 5, 1));
+    	$this->addFrontSystem(8, new LightParticleBeamShip(1, 2, 1, 240, 60));
+        $this->addFrontSystem(9, new LightParticleBeamShip(1, 2, 1, 300, 120));
+        $this->addFrontSystem(10, new CargoBay(2, 40));
+        $this->addFrontSystem(11, new CargoBay(2, 40));
                 
-        $this->addAftSystem(new Thruster(3, 20, 0, 5, 2));
-        $this->addAftSystem(new Thruster(3, 20, 0, 5, 2));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 90, 270));
-        $this->addAftSystem(new Hangar(1, 2, 2));
-        $this->addAftSystem(new CargoBay(2, 40));
-        $this->addAftSystem(new CargoBay(2, 40));
+        $this->addAftSystem(12, new Thruster(3, 20, 0, 5, 2));
+        $this->addAftSystem(13, new Thruster(3, 20, 0, 5, 2));
+        $this->addAftSystem(14, new LightParticleBeamShip(1, 2, 1, 90, 270));
+        $this->addAftSystem(15, new Hangar(1, 2, 2));
+        $this->addAftSystem(16, new CargoBay(2, 40));
+        $this->addAftSystem(17, new CargoBay(2, 40));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 36));
-        $this->addAftSystem(new Structure( 3, 31));
-        $this->addPrimarySystem(new Structure( 3, 40));
+        $this->addFrontSystem(18, new Structure( 3, 36));
+        $this->addAftSystem(19, new Structure( 3, 31));
+        $this->addPrimarySystem(21, new Structure( 3, 40));
         
         $this->hitChart = array(
             0=> array(

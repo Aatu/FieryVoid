@@ -31,7 +31,7 @@ class FlameOfPurityGCAM extends BaseShip{
         
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(120); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 120); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C        
@@ -40,65 +40,65 @@ class FlameOfPurityGCAM extends BaseShip{
         $this->enhancementOptionsEnabled[] = 'AMMO_L';//add enhancement options for other missiles - Class-L
 		//By the Book Orieni should have access to missie types: KK, B, A, H, L, C
 		
-        $this->addPrimarySystem(new Reactor(5, 42, 0, 0));
-		$this->addPrimarySystem(new FlagBridge(6, 30, 0, 1, 'Orieni Command Bonus', 10,  true, true, true, false, array("Great Crusade Orieni Imperium", "Orieni Imperium")));
-        $this->addPrimarySystem(new Scanner(5, 30, 5, 8));
-        $this->addPrimarySystem(new Engine(5, 30, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(5, 38, 12));
-        $this->addPrimarySystem(new JumpEngine(5, 40, 6, 25));
-        $this->addPrimarySystem(new HKControlNodeOrieni(5, 24, 3, 3));
-        $this->addPrimarySystem(new LightLaserLance(3, 6, 5, 0, 360));
-        $this->addPrimarySystem(new LightLaserLance(3, 6, 5, 0, 360));
-		$this->addPrimarySystem(new AmmoMissileRackR(5, 0, 0, 0, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(1, new Reactor(5, 42, 0, 0));
+		$this->addPrimarySystem(2, new FlagBridge(6, 30, 0, 1, 'Orieni Command Bonus', 10,  true, true, true, false, array("Great Crusade Orieni Imperium", "Orieni Imperium")));
+        $this->addPrimarySystem(3, new Scanner(5, 30, 5, 8));
+        $this->addPrimarySystem(4, new Engine(5, 30, 0, 8, 4));
+        $this->addPrimarySystem(5, new Hangar(5, 38, 12));
+        $this->addPrimarySystem(6, new JumpEngine(5, 40, 6, 25));
+        $this->addPrimarySystem(7, new HKControlNodeOrieni(5, 24, 3, 3));
+        $this->addPrimarySystem(8, new LightLaserLance(3, 6, 5, 0, 360));
+        $this->addPrimarySystem(9, new LightLaserLance(3, 6, 5, 0, 360));
+		$this->addPrimarySystem(10, new AmmoMissileRackR(5, 0, 0, 0, 360, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
         
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 15, 0, 2, 1));
-        $this->addFrontSystem(new OrieniFlakArray(2, 6, 3, 240, 120));
-        $this->addFrontSystem(new OrieniFlakArray(2, 6, 3, 240, 120));
-        $this->addFrontSystem(new OrieniFlakArray(2, 6, 3, 240, 120));
-        $this->addFrontSystem(new HeavyGaussRifle(4, 12, 5, 270, 90));
-        $this->addFrontSystem(new HeavyGaussRifle(4, 12, 5, 270, 90));
-		$this->addFrontSystem(new AmmoMissileRackR(5, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new AmmoMissileRackR(5, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(11, new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(12, new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(13, new Thruster(3, 15, 0, 2, 1));
+        $this->addFrontSystem(14, new OrieniFlakArray(2, 6, 3, 240, 120));
+        $this->addFrontSystem(15, new OrieniFlakArray(2, 6, 3, 240, 120));
+        $this->addFrontSystem(16, new OrieniFlakArray(2, 6, 3, 240, 120));
+        $this->addFrontSystem(17, new HeavyGaussRifle(4, 12, 5, 270, 90));
+        $this->addFrontSystem(18, new HeavyGaussRifle(4, 12, 5, 270, 90));
+		$this->addFrontSystem(19, new AmmoMissileRackR(5, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(20, new AmmoMissileRackR(5, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 2, 2));
-        $this->addAftSystem(new OrieniFlakArray(2, 6, 3, 60, 300));
-        $this->addAftSystem(new OrieniFlakArray(2, 6, 3, 60, 300));
-        $this->addAftSystem(new OrieniFlakArray(2, 6, 3, 60, 300));
-        $this->addAftSystem(new HeavyGaussRifle(4, 12, 5, 90, 270));
-        $this->addAftSystem(new HeavyGaussRifle(4, 12, 5, 90, 270));
-		$this->addAftSystem(new AmmoMissileRackR(5, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(21, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(22, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(23, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(24, new Thruster(3, 15, 0, 2, 2));
+        $this->addAftSystem(25, new OrieniFlakArray(2, 6, 3, 60, 300));
+        $this->addAftSystem(26, new OrieniFlakArray(2, 6, 3, 60, 300));
+        $this->addAftSystem(27, new OrieniFlakArray(2, 6, 3, 60, 300));
+        $this->addAftSystem(28, new HeavyGaussRifle(4, 12, 5, 90, 270));
+        $this->addAftSystem(29, new HeavyGaussRifle(4, 12, 5, 90, 270));
+		$this->addAftSystem(30, new AmmoMissileRackR(5, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
-        $this->addLeftSystem(new Thruster(4, 25, 0, 6, 3));
-        $this->addLeftSystem(new WarLance(3, 9, 6, 180, 360));
-        $this->addLeftSystem(new WarLance(3, 9, 6, 180, 360));
-        $this->addLeftSystem(new HeavyGaussRifle(4, 12, 5, 180, 360));
-        $this->addLeftSystem(new HeavyGaussRifle(4, 12, 5, 180, 360));
-        $this->addLeftSystem(new OrieniFlakArray(2, 6, 3, 180, 360));
-        $this->addLeftSystem(new OrieniFlakArray(2, 6, 3, 180, 360));
-        $this->addLeftSystem(new OrieniFlakArray(2, 6, 3, 180, 360));
-		$this->addLeftSystem(new AmmoMissileRackR(5, 0, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftSystem(31, new Thruster(4, 25, 0, 6, 3));
+        $this->addLeftSystem(32, new WarLance(3, 9, 6, 180, 360));
+        $this->addLeftSystem(33, new WarLance(3, 9, 6, 180, 360));
+        $this->addLeftSystem(34, new HeavyGaussRifle(4, 12, 5, 180, 360));
+        $this->addLeftSystem(35, new HeavyGaussRifle(4, 12, 5, 180, 360));
+        $this->addLeftSystem(36, new OrieniFlakArray(2, 6, 3, 180, 360));
+        $this->addLeftSystem(37, new OrieniFlakArray(2, 6, 3, 180, 360));
+        $this->addLeftSystem(38, new OrieniFlakArray(2, 6, 3, 180, 360));
+		$this->addLeftSystem(39, new AmmoMissileRackR(5, 0, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
-        $this->addRightSystem(new Thruster(4, 25, 0, 6, 4));
-        $this->addRightSystem(new WarLance(3, 9, 6, 0, 180));
-        $this->addRightSystem(new WarLance(3, 9, 6, 0, 180));
-        $this->addRightSystem(new HeavyGaussRifle(4, 12, 5, 0, 180));
-        $this->addRightSystem(new HeavyGaussRifle(4, 12, 5, 0, 180));
-        $this->addRightSystem(new OrieniFlakArray(2, 6, 3, 0, 180));
-        $this->addRightSystem(new OrieniFlakArray(2, 6, 3, 0, 180));
-        $this->addRightSystem(new OrieniFlakArray(2, 6, 3, 0, 180));
-		$this->addRightSystem(new AmmoMissileRackR(5, 0, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightSystem(40, new Thruster(4, 25, 0, 6, 4));
+        $this->addRightSystem(41, new WarLance(3, 9, 6, 0, 180));
+        $this->addRightSystem(42, new WarLance(3, 9, 6, 0, 180));
+        $this->addRightSystem(43, new HeavyGaussRifle(4, 12, 5, 0, 180));
+        $this->addRightSystem(44, new HeavyGaussRifle(4, 12, 5, 0, 180));
+        $this->addRightSystem(45, new OrieniFlakArray(2, 6, 3, 0, 180));
+        $this->addRightSystem(46, new OrieniFlakArray(2, 6, 3, 0, 180));
+        $this->addRightSystem(47, new OrieniFlakArray(2, 6, 3, 0, 180));
+		$this->addRightSystem(48, new AmmoMissileRackR(5, 0, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
 		//structures
-        $this->addFrontSystem(new Structure(6, 60));
-        $this->addAftSystem(new Structure(5, 60));
-        $this->addLeftSystem(new Structure(5, 68));
-        $this->addRightSystem(new Structure(5, 68));
-        $this->addPrimarySystem(new Structure(6, 60));
+        $this->addFrontSystem(49, new Structure(6, 60));
+        $this->addAftSystem(50, new Structure(5, 60));
+        $this->addLeftSystem(51, new Structure(5, 68));
+        $this->addRightSystem(52, new Structure(5, 68));
+        $this->addPrimarySystem(54, new Structure(6, 60));
 
 	//d20 hit chart
 	$this->hitChart = array(

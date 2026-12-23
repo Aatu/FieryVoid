@@ -26,43 +26,43 @@ class Gkarith extends BaseShip{
         $this->iniativebonus = 1*5;
 
         
-        $this->addPrimarySystem(new Reactor(6, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 18, 0, 12, 3));
-		$this->addPrimarySystem(new JumpEngine(5, 24, 3, 20));
-		$this->addPrimarySystem(new Hangar(5, 8));
+        $this->addPrimarySystem(0, new Reactor(6, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 18, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 18, 0, 12, 3));
+		$this->addPrimarySystem(4, new JumpEngine(5, 24, 3, 20));
+		$this->addPrimarySystem(5, new Hangar(5, 8));
 		
 		
-        $this->addFrontSystem(new PulsarMine(5, 0, 0, 240, 120));        
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 270, 90));
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(6, new PulsarMine(5, 0, 0, 240, 120));        
+        $this->addFrontSystem(7, new LightPulse(2, 4, 2, 270, 90));
+        $this->addFrontSystem(8, new LightPulse(2, 4, 2, 270, 90));
+        $this->addFrontSystem(9, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(10, new Thruster(4, 10, 0, 4, 1));
         
 
 		
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 16, 0, 6, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 3, 2));
-        $this->addAftSystem(new LightPulse(2, 4, 2, 90, 270));
-		$this->addAftSystem(new LightPulse(2, 4, 2, 90, 270));
-        $this->addAftSystem(new PulsarMine(5, 0, 0, 60, 300));        		
+        $this->addAftSystem(11, new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(12, new Thruster(4, 16, 0, 6, 2));
+        $this->addAftSystem(13, new Thruster(4, 8, 0, 3, 2));
+        $this->addAftSystem(14, new LightPulse(2, 4, 2, 90, 270));
+		$this->addAftSystem(15, new LightPulse(2, 4, 2, 90, 270));
+        $this->addAftSystem(16, new PulsarMine(5, 0, 0, 60, 300));        		
 		
-		$this->addLeftSystem(new mediumPulse(3, 6, 3, 240, 0));
-        $this->addLeftSystem(new mediumPulse(3, 6, 3, 240, 0));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(17, new mediumPulse(3, 6, 3, 240, 0));
+        $this->addLeftSystem(18, new mediumPulse(3, 6, 3, 240, 0));
+        $this->addLeftSystem(19, new Thruster(4, 15, 0, 4, 3));
 		
-		$this->addRightSystem(new mediumPulse(3, 6, 3, 0, 120));
-        $this->addRightSystem(new mediumPulse(3, 6, 3, 0, 120));
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(20, new mediumPulse(3, 6, 3, 0, 120));
+        $this->addRightSystem(21, new mediumPulse(3, 6, 3, 0, 120));
+		$this->addRightSystem(22, new Thruster(4, 15, 0, 4, 4));
 		
 		//structures
-        $this->addFrontSystem(new Structure(5, 54));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 56));
-        $this->addRightSystem(new Structure(4, 56));
-        $this->addPrimarySystem(new Structure(6, 50));
+        $this->addFrontSystem(23, new Structure(5, 54));
+        $this->addAftSystem(24, new Structure(4, 48));
+        $this->addLeftSystem(25, new Structure(4, 56));
+        $this->addRightSystem(26, new Structure(4, 56));
+        $this->addPrimarySystem(28, new Structure(6, 50));
 		
 		
 		$this->hitChart = array(

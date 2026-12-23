@@ -30,42 +30,42 @@ class BrakiriTransport extends BaseShip{
         $this->pivotcost = 999;
         $this->iniativebonus = -30;
          
-        $this->addPrimarySystem(new Reactor(3, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 16, 2, 3));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 6, 4));
-        $this->addPrimarySystem(new Hangar(2, 4, 1));
+        $this->addPrimarySystem(0, new Reactor(3, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 16, 2, 3));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 6, 4));
+        $this->addPrimarySystem(4, new Hangar(2, 4, 1));
   
-        $this->addFrontSystem(new GraviticThruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(5, new GraviticThruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new GraviticThruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new GraviticBolt(3, 5, 2, 240, 60));
+        $this->addFrontSystem(8, new GraviticBolt(3, 5, 2, 300, 120));
 
 		
 		
-        $this->addRightSystem(new GraviticThruster(3, 13, 0, 3, 4));
-        $this->addRightSystem(new CargoBay(1, 40));
+        $this->addRightSystem(9, new GraviticThruster(3, 13, 0, 3, 4));
+        $this->addRightSystem(10, new CargoBay(1, 40));
 
 
         
-        $this->addLeftSystem(new GraviticThruster(3, 13, 0, 3, 3));
-        $this->addLeftSystem(new CargoBay(1, 40));
+        $this->addLeftSystem(11, new GraviticThruster(3, 13, 0, 3, 3));
+        $this->addLeftSystem(12, new CargoBay(1, 40));
 
 
-        $this->addAftSystem(new GraviticThruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new GraviticThruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new CargoBay(1, 30));
-        $this->addAftSystem(new CargoBay(1, 30));
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 120, 300));
-        $this->addAftSystem(new GraviticBolt(3, 5, 2, 60, 240));
+        $this->addAftSystem(13, new GraviticThruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(14, new GraviticThruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(15, new CargoBay(1, 30));
+        $this->addAftSystem(16, new CargoBay(1, 30));
+        $this->addAftSystem(17, new GraviticBolt(3, 5, 2, 120, 300));
+        $this->addAftSystem(18, new GraviticBolt(3, 5, 2, 60, 240));
 		
 		
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 32));
-        $this->addAftSystem(new Structure( 5, 32));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 4, 64));       
+        $this->addFrontSystem(19, new Structure( 4, 32));
+        $this->addAftSystem(20, new Structure( 5, 32));
+        $this->addLeftSystem(21, new Structure( 4, 40));
+        $this->addRightSystem(22, new Structure( 4, 40));
+        $this->addPrimarySystem(24, new Structure( 4, 64));       
         
         $this->hitChart = array(
         		0=> array(

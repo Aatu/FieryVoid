@@ -26,25 +26,25 @@ class KastanDullknife extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 70;
          
-		$this->addPrimarySystem(new Reactor(3, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 3));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(2, 3, 1));
-        $this->addPrimarySystem(new Thruster(2, 9, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 9, 0, 3, 4));        
+		$this->addPrimarySystem(0, new Reactor(3, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 3));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 3, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 9, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 9, 0, 3, 4));        
         
-		$this->addFrontSystem(new CargoBay(2, 15));
-        $this->addFrontSystem(new EWLaserBolt(2, 4, 2, 240, 120));
-		$this->addFrontSystem(new CargoBay(2, 15));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 4, 1));
+		$this->addFrontSystem(7, new CargoBay(2, 15));
+        $this->addFrontSystem(8, new EWLaserBolt(2, 4, 2, 240, 120));
+		$this->addFrontSystem(9, new CargoBay(2, 15));
+        $this->addFrontSystem(10, new Thruster(2, 6, 0, 4, 1));
+        $this->addFrontSystem(11, new Thruster(2, 6, 0, 4, 1));
 	    
-		$this->addAftSystem(new EWLaserBolt(2, 4, 2, 180, 60));
-		$this->addAftSystem(new EWLaserBolt(2, 4, 2, 300, 180));
-        $this->addAftSystem(new Thruster(2, 12, 0, 10, 2));    
+		$this->addAftSystem(12, new EWLaserBolt(2, 4, 2, 180, 60));
+		$this->addAftSystem(13, new EWLaserBolt(2, 4, 2, 300, 180));
+        $this->addAftSystem(14, new Thruster(2, 12, 0, 10, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(16, new Structure(3, 30));
 
 	//d20 hit chart
 	$this->hitChart = array(

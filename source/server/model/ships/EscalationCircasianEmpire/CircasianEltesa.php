@@ -25,42 +25,42 @@ class CircasianEltesa extends BaseShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 0;
         
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 13, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(3, 2, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 13, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(3, 2, 2));
    
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 240, 60));
-        $this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 300, 60));
-        $this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 300, 60));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 300, 120));
+        $this->addFrontSystem(5, new Thruster(2, 8, 0, 3, 1));
+        $this->addFrontSystem(6, new Thruster(2, 8, 0, 3, 1));
+        $this->addFrontSystem(7, new LightPlasma(2, 4, 2, 240, 60));
+        $this->addFrontSystem(8, new EWRocketLauncher(3, 4, 1, 300, 60));
+        $this->addFrontSystem(9, new EWRocketLauncher(3, 4, 1, 300, 60));
+        $this->addFrontSystem(10, new LightPlasma(2, 4, 2, 300, 120));
 
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 6, 0, 2, 2));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 180, 300));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 60, 180));
+        $this->addAftSystem(11, new Thruster(2, 6, 0, 2, 2));
+        $this->addAftSystem(12, new Thruster(2, 9, 0, 3, 2));
+        $this->addAftSystem(13, new Thruster(2, 9, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(2, 6, 0, 2, 2));
+		$this->addAftSystem(15, new LightParticleBeamShip(2, 2, 1, 180, 300));
+		$this->addAftSystem(16, new LightParticleBeamShip(2, 2, 1, 60, 180));
 
-		$this->addLeftSystem(new LightParticleBeamShip(1, 2, 1, 240, 120));
-		$this->addLeftSystem(new LightParticleBeamShip(1, 2, 1, 60, 300));
-        $this->addLeftSystem(new ParticleCannon(3, 8, 7, 300, 360));
-        $this->addLeftSystem(new Thruster(2, 11, 0, 4, 3));
+		$this->addLeftSystem(17, new LightParticleBeamShip(1, 2, 1, 240, 120));
+		$this->addLeftSystem(18, new LightParticleBeamShip(1, 2, 1, 60, 300));
+        $this->addLeftSystem(19, new ParticleCannon(3, 8, 7, 300, 360));
+        $this->addLeftSystem(20, new Thruster(2, 11, 0, 4, 3));
 
-		$this->addRightSystem(new LightParticleBeamShip(1, 2, 1, 240, 120));
-		$this->addRightSystem(new LightParticleBeamShip(1, 2, 1, 60, 300));
-        $this->addRightSystem(new ParticleCannon(3, 8, 7, 0, 60));
-        $this->addRightSystem(new Thruster(2, 11, 0, 4, 4));
+		$this->addRightSystem(21, new LightParticleBeamShip(1, 2, 1, 240, 120));
+		$this->addRightSystem(22, new LightParticleBeamShip(1, 2, 1, 60, 300));
+        $this->addRightSystem(23, new ParticleCannon(3, 8, 7, 0, 60));
+        $this->addRightSystem(24, new Thruster(2, 11, 0, 4, 4));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(3, 30));
-        $this->addAftSystem(new Structure(3, 32));
-        $this->addLeftSystem(new Structure(3, 34));
-        $this->addRightSystem(new Structure(3, 34));
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addFrontSystem(25, new Structure(3, 30));
+        $this->addAftSystem(26, new Structure(3, 32));
+        $this->addLeftSystem(27, new Structure(3, 34));
+        $this->addRightSystem(28, new Structure(3, 34));
+        $this->addPrimarySystem(30, new Structure(4, 30));
 		
 		$this->hitChart = array(
 			0=> array(

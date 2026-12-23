@@ -22,19 +22,19 @@ class Phalanx extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 	
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(5, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 7, 2, 8)); 
-        $this->addAftSystem(new Thruster(4, 6, 0, 0, 2)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(5, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 7, 2, 8)); 
+        $this->addAftSystem(3, new Thruster(4, 6, 0, 0, 2)); 
 
-        $this->addFrontSystem(new BattleLaser(4, 6, 6, 270, 90)); 
-        $this->addFrontSystem(new BattleLaser(4, 6, 6, 270, 90)); 
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 180, 360));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 0, 180));  
+        $this->addFrontSystem(4, new BattleLaser(4, 6, 6, 270, 90)); 
+        $this->addFrontSystem(5, new BattleLaser(4, 6, 6, 270, 90)); 
+        $this->addFrontSystem(6, new TwinArray(3, 6, 2, 180, 360));
+        $this->addFrontSystem(7, new TwinArray(3, 6, 2, 0, 180));  
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(5, 26));
+        $this->addPrimarySystem(9, new Structure(5, 26));
 
         //Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');        

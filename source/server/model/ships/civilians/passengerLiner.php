@@ -33,31 +33,31 @@ class PassengerLiner extends HeavyCombatVessel{
         $cC->displayName = "Cargo Bay C";
         $cD->displayName = "Cargo Bay D";
         
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 3, 3));
-        $this->addPrimarySystem(new Engine(3, 16, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(2, 8, 2));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));        
-		$this->addPrimarySystem($cA);
-		$this->addPrimarySystem($cB);
-		$this->addPrimarySystem($cC);
-		$this->addPrimarySystem($cD);
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 3, 3));
+        $this->addPrimarySystem(3, new Engine(3, 16, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(2, 8, 2));
+        $this->addPrimarySystem(5, new Thruster(3, 13, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 13, 0, 4, 4));        
+		$this->addPrimarySystem(7, $cA);
+		$this->addPrimarySystem(8, $cB);
+		$this->addPrimarySystem(9, $cC);
+		$this->addPrimarySystem(10, $cD);
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 120));
+        $this->addFrontSystem(11, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 240, 60));
+		$this->addFrontSystem(13, new StdParticleBeam(2, 4, 1, 300, 120));
 		
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 60, 240));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 120, 300));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(3, 12, 0, 4, 2));
+		$this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 60, 240));
+		$this->addAftSystem(17, new StdParticleBeam(2, 4, 1, 120, 300));
 		
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(3, 48));
-        $this->addAftSystem(new Structure(3, 44));
-        $this->addPrimarySystem(new Structure(3, 60));
+        $this->addFrontSystem(18, new Structure(3, 48));
+        $this->addAftSystem(19, new Structure(3, 44));
+        $this->addPrimarySystem(21, new Structure(3, 60));
         $this->hitChart = array(
             0=> array(
                     6 => "Structure",

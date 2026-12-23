@@ -26,45 +26,45 @@ class Vastar extends VreeHCV{
 		$this->imagePath = "img/ships/RaiderVSGVastar.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(4, 14, 0, 0));
-		$this->addPrimarySystem(new Hangar(4, 2));
-		$this->addPrimarySystem(new CnC(4, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 12, 5, 6));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 7, 4));
-		$this->addPrimarySystem(new CargoBay(3, 20));            			
-		$this->addPrimarySystem(new HeavyPlasma(2, 8, 5, 0, 360));
-		$this->addPrimarySystem(new HeavyPlasma(2, 8, 5, 0, 360));				
+		$this->addPrimarySystem(0, new Reactor(4, 14, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(4, 2));
+		$this->addPrimarySystem(2, new CnC(4, 12, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(4, 12, 5, 6));
+        $this->addPrimarySystem(4, new Engine(4, 11, 0, 7, 4));
+		$this->addPrimarySystem(5, new CargoBay(3, 20));            			
+		$this->addPrimarySystem(6, new HeavyPlasma(2, 8, 5, 0, 360));
+		$this->addPrimarySystem(7, new HeavyPlasma(2, 8, 5, 0, 360));				
 		$thrust = new GraviticThruster(3, 12, 0, 7, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
-		$this->addPrimarySystem($thrust);
+		$this->addPrimarySystem(8, $thrust);
 		$thrust = new GraviticThruster(3, 12, 0, 7, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addPrimarySystem($thrust);		
+		$this->addPrimarySystem(9, $thrust);		
         $thrust = new GraviticThruster(3, 12, 0, 7, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addPrimarySystem($thrust);	
+		$this->addPrimarySystem(10, $thrust);	
 		$thrust = new GraviticThruster(3, 12, 0, 7, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
-		$this->addPrimarySystem($thrust);							
+		$this->addPrimarySystem(11, $thrust);							
 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 240, 0));
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 300, 60)); 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 300, 60)); 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 0, 120)); 
+		$this->addFrontSystem(12, new AntiprotonDefender(2, 0, 0, 240, 0));
+		$this->addFrontSystem(13, new AntiprotonDefender(2, 0, 0, 300, 60)); 
+		$this->addFrontSystem(14, new AntiprotonDefender(2, 0, 0, 300, 60)); 
+		$this->addFrontSystem(15, new AntiprotonDefender(2, 0, 0, 0, 120)); 
 
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 180, 300));  
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 120, 240)); 		
- 		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 120, 240));
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 60, 180));	      
+		$this->addAftSystem(16, new AntiprotonDefender(2, 0, 0, 180, 300));  
+		$this->addAftSystem(17, new AntiprotonDefender(2, 0, 0, 120, 240)); 		
+ 		$this->addAftSystem(18, new AntiprotonDefender(2, 0, 0, 120, 240));
+		$this->addAftSystem(19, new AntiprotonDefender(2, 0, 0, 60, 180));	      
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 50, true));
-        $this->addAftSystem(new Structure( 4, 50, true));
-        $this->addPrimarySystem(new Structure( 4, 50));
+        $this->addFrontSystem(20, new Structure( 4, 50, true));
+        $this->addAftSystem(21, new Structure( 4, 50, true));
+        $this->addPrimarySystem(23, new Structure( 4, 50));
 	    
 	//d20 hit chart
         $this->hitChart = array(

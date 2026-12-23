@@ -25,27 +25,27 @@ class JonkurFreighter extends MediumShip{
         $this->iniativebonus = -20;
 
 
-        $this->addPrimarySystem(new ScatterPulsar(2, 4, 2, 0, 360));        
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 9, 1, 3));
-        $this->addPrimarySystem(new Engine(3, 8, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));
+        $this->addPrimarySystem(0, new ScatterPulsar(2, 4, 2, 0, 360));        
+        $this->addPrimarySystem(1, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(2, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 9, 1, 3));
+        $this->addPrimarySystem(4, new Engine(3, 8, 0, 4, 3));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 8, 0, 3, 4));
 
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Hangar(2, 2, 1));
-        $this->addFrontSystem(new CargoBay(1, 25));
-        $this->addFrontSystem(new CargoBay(1, 25));
+        $this->addFrontSystem(7, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(8, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(9, new Hangar(2, 2, 1));
+        $this->addFrontSystem(10, new CargoBay(1, 25));
+        $this->addFrontSystem(11, new CargoBay(1, 25));
 
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new Engine(2, 6, 0, 2, 3));
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new CargoBay(1, 25));
-        $this->addAftSystem(new CargoBay(1, 25));
+        $this->addAftSystem(12, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(13, new Engine(2, 6, 0, 2, 3));
+        $this->addAftSystem(14, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(15, new CargoBay(1, 25));
+        $this->addAftSystem(16, new CargoBay(1, 25));
 
-        $this->addPrimarySystem(new Structure( 4, 42));
+        $this->addPrimarySystem(18, new Structure( 4, 42));
 	
 	$this->hitChart = array(
 		0=> array(

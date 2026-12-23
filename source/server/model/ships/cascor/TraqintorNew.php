@@ -28,56 +28,56 @@ class TraqintorNew extends SmallStarBaseFourSections{
 		$cnc = new CnC(5, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(5, 20, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(5, 26, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 7));
-		$this->addPrimarySystem(new Scanner(5, 18, 5, 7));
-		$this->addPrimarySystem(new Hangar(5, 4, 1));
-		$this->addPrimarySystem(new IonTorpedo(5, 5, 4, 0, 360));
-		$this->addPrimarySystem(new IonTorpedo(5, 5, 4, 0, 360));
+		$this->addPrimarySystem(2, new Reactor(5, 26, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 18, 5, 7));
+		$this->addPrimarySystem(4, new Scanner(5, 18, 5, 7));
+		$this->addPrimarySystem(5, new Hangar(5, 4, 1));
+		$this->addPrimarySystem(6, new IonTorpedo(5, 5, 4, 0, 360));
+		$this->addPrimarySystem(7, new IonTorpedo(5, 5, 4, 0, 360));
 
 		//Forward	
-		$this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-		$this->addFrontSystem(new DualIonBolter(4, 4, 4, 300, 60));
-		$this->addFrontSystem(new IonTorpedo(4, 5, 4, 300, 60));
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));		
+		$this->addFrontSystem(8, new IonTorpedo(4, 5, 4, 300, 60));
+		$this->addFrontSystem(9, new DualIonBolter(4, 4, 4, 300, 60));
+		$this->addFrontSystem(10, new IonTorpedo(4, 5, 4, 300, 60));
+		$this->addFrontSystem(11, new IonCannon(4, 6, 4, 300, 60));
+		$this->addFrontSystem(12, new IonCannon(4, 6, 4, 300, 60));		
 			/*Cargo Bays, Hangars and SubReactors need to have arc defined for TAG to work*/
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 300;
 			$cargoBay->endArc = 60;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(13, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 300;
 			$subReactor->endArc = 60;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(14, $subReactor);
 			$hangar = new Hangar(4, 6, 6);			
 			$hangar->startArc = 300;
 			$hangar->endArc = 60;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(15, $hangar);
 
 		
 		//Aft
-		$this->addAftSystem(new IonTorpedo(4, 5, 4, 120, 240));
-		$this->addAftSystem(new DualIonBolter(4, 4, 4, 120, 240));
-		$this->addAftSystem(new IonTorpedo(4, 5, 4, 120, 240));
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
+		$this->addAftSystem(16, new IonTorpedo(4, 5, 4, 120, 240));
+		$this->addAftSystem(17, new DualIonBolter(4, 4, 4, 120, 240));
+		$this->addAftSystem(18, new IonTorpedo(4, 5, 4, 120, 240));
+		$this->addAftSystem(19, new IonCannon(4, 6, 4, 120, 240));
+		$this->addAftSystem(20, new IonCannon(4, 6, 4, 120, 240));
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 120;
 			$cargoBay->endArc = 240;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(21, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 25, 0, 0);
 			$subReactor->startArc = 120;
 			$subReactor->endArc = 240;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(22, $subReactor);
 			$hangar = new Hangar(5, 6, 6);	
 			$hangar->startArc = 120;
 			$hangar->endArc = 240;
-			$this->addAftSystem($hangar);		
+			$this->addAftSystem(23, $hangar);		
 
 		//Fwd Port
 			$hangar = new Hangar(4, 6, 6);	
@@ -85,41 +85,41 @@ class TraqintorNew extends SmallStarBaseFourSections{
 			$hangar->endArc = 360;
 			$hangar->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($hangar);
+			$this->addLeftFrontSystem(24, $hangar);
 			$subReactor = new SubReactorUniversal(5, 14, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 360;
 			$subReactor->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$subReactor->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($subReactor);	
+			$this->addLeftFrontSystem(25, $subReactor);	
 			$bolter1 = new DualIonBolter(5, 4, 4, 270, 360);
 			$bolter1->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$bolter1->setStructureHome(array(1, 3));	
-			$this->addLeftFrontSystem($bolter1);
+			$this->addLeftFrontSystem(26, $bolter1);
 			$bolter2 = new DualIonBolter(5, 4, 4, 270, 360);
 			$bolter2->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$bolter2->setStructureHome(array(1, 3));	
-			$this->addLeftFrontSystem($bolter2);												
+			$this->addLeftFrontSystem(27, $bolter2);												
 
 
 		//Port Section
-		$this->addLeftSystem(new IonTorpedo(4, 5, 4, 210, 330));
-		$this->addLeftSystem(new DualIonBolter(4, 4, 4, 210, 330));
-		$this->addLeftSystem(new IonTorpedo(4, 5, 4, 210, 330));
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));
+		$this->addLeftSystem(28, new IonTorpedo(4, 5, 4, 210, 330));
+		$this->addLeftSystem(29, new DualIonBolter(4, 4, 4, 210, 330));
+		$this->addLeftSystem(30, new IonTorpedo(4, 5, 4, 210, 330));
+		$this->addLeftSystem(31, new IonCannon(4, 6, 4, 210, 330));
+		$this->addLeftSystem(32, new IonCannon(4, 6, 4, 210, 330));
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 210;
 			$cargoBay->endArc = 330;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(33, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 210;
 			$subReactor->endArc = 330;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(34, $subReactor);
 			$hangar = new Hangar(5, 6, 6);
 			$hangar->startArc = 210;
 			$hangar->endArc = 330;
-			$this->addLeftSystem($hangar);			
+			$this->addLeftSystem(35, $hangar);			
 
 
 		//Aft Port
@@ -128,21 +128,21 @@ class TraqintorNew extends SmallStarBaseFourSections{
 			$hangar->endArc = 270;
 			$hangar->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($hangar);
+			$this->addLeftAftSystem(36, $hangar);
 			$subReactor = new SubReactorUniversal(5, 14, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 270;
 			$subReactor->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$subReactor->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($subReactor);	
+			$this->addLeftAftSystem(37, $subReactor);	
 			$bolter1 = new DualIonBolter(5, 4, 4, 180, 270);
 			$bolter1->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$bolter1->setStructureHome(array(2, 3));	
-			$this->addLeftAftSystem($bolter1);
+			$this->addLeftAftSystem(38, $bolter1);
 			$bolter2 = new DualIonBolter(5, 4, 4, 180, 270);
 			$bolter2->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$bolter2->setStructureHome(array(2, 3));	
-			$this->addLeftAftSystem($bolter2);	
+			$this->addLeftAftSystem(39, $bolter2);	
 
 
 		//Fwd Stbd
@@ -151,41 +151,41 @@ class TraqintorNew extends SmallStarBaseFourSections{
 			$hangar->endArc = 90;
 			$hangar->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($hangar);
+			$this->addRightFrontSystem(40, $hangar);
 			$subReactor = new SubReactorUniversal(5, 14, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 90;
 			$subReactor->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$subReactor->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($subReactor);	
+			$this->addRightFrontSystem(41, $subReactor);	
 			$bolter1 = new DualIonBolter(5, 4, 4, 0, 90);
 			$bolter1->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$bolter1->setStructureHome(array(1, 4));	
-			$this->addRightFrontSystem($bolter1);
+			$this->addRightFrontSystem(42, $bolter1);
 			$bolter2 = new DualIonBolter(5, 4, 4, 0, 90);
 			$bolter2->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$bolter2->setStructureHome(array(1, 4));	
-			$this->addRightFrontSystem($bolter2);	
+			$this->addRightFrontSystem(43, $bolter2);	
 
 
 		//Stbd Section
-		$this->addRightSystem(new IonTorpedo(4, 5, 4, 30, 150));
-		$this->addRightSystem(new DualIonBolter(4, 4, 4, 30, 150));
-		$this->addRightSystem(new IonTorpedo(4, 5, 4, 30, 150));
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
+		$this->addRightSystem(44, new IonTorpedo(4, 5, 4, 30, 150));
+		$this->addRightSystem(45, new DualIonBolter(4, 4, 4, 30, 150));
+		$this->addRightSystem(46, new IonTorpedo(4, 5, 4, 30, 150));
+		$this->addRightSystem(47, new IonCannon(4, 6, 4, 30, 150));
+		$this->addRightSystem(48, new IonCannon(4, 6, 4, 30, 150));
 			$cargoBay = new CargoBay(4, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(49, $cargoBay);
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(50, $subReactor);
 			$hangar = new Hangar(5, 6);	
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);		
+			$this->addRightSystem(51, $hangar);		
 	
 
 		//Fwd Stbd
@@ -194,28 +194,28 @@ class TraqintorNew extends SmallStarBaseFourSections{
 			$hangar->endArc = 180;
 			$hangar->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($hangar);
+			$this->addRightAftSystem(52, $hangar);
 			$subReactor = new SubReactorUniversal(5, 14, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 180;
 			$subReactor->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$subReactor->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($subReactor);	
+			$this->addRightAftSystem(53, $subReactor);	
 			$bolter1 = new DualIonBolter(5, 4, 4, 90, 180);
 			$bolter1->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$bolter1->setStructureHome(array(2, 4));	
-			$this->addRightAftSystem($bolter1);
+			$this->addRightAftSystem(54, $bolter1);
 			$bolter2 = new DualIonBolter(5, 4, 4, 90, 180);
 			$bolter2->overkillArcStructures = array(2, 4); //overksill spills to whichever Port quarter is in arc					
 			$bolter2->setStructureHome(array(2, 4));	
-			$this->addRightAftSystem($bolter2);			
+			$this->addRightAftSystem(55, $bolter2);			
 
 
-		$this->addPrimarySystem(new Structure( 5, 120));
-		$this->addFrontSystem(Structure::createAsOuter(4, 120, 300, 60));
-		$this->addAftSystem(Structure::createAsOuter(4, 120, 120, 240));
-		$this->addLeftSystem(Structure::createAsOuter(4, 120, 210, 330));
-		$this->addRightSystem(Structure::createAsOuter(4, 120, 30, 150));
+		$this->addPrimarySystem(57, new Structure( 5, 120));
+		$this->addFrontSystem(58, Structure::createAsOuter(4, 120, 300, 60));
+		$this->addAftSystem(59, Structure::createAsOuter(4, 120, 120, 240));
+		$this->addLeftSystem(60, Structure::createAsOuter(4, 120, 210, 330));
+		$this->addRightSystem(61, Structure::createAsOuter(4, 120, 30, 150));
 
 
 			$this->hitChart = array(			

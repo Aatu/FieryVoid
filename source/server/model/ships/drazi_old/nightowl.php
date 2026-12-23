@@ -24,35 +24,35 @@ class Nightowl extends BaseShipNoAft{
         $this->rollcost = 4;
         $this->pivotcost = 4;
         
-        $this->addPrimarySystem(new Reactor(5, 15, 0, 4));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(5, 20, 6, 8));
-        $this->addPrimarySystem(new Engine(5, 15, 0, 8, 3));
-        $this->addAftSystem(new JumpEngine(5, 15, 4, 38));
-        $this->addAftSystem(new Hangar(3, 8, 6, 3));
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 15, 0, 4));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(5, 20, 6, 8));
+        $this->addPrimarySystem(3, new Engine(5, 15, 0, 8, 3));
+        $this->addAftSystem(4, new JumpEngine(5, 15, 4, 38));
+        $this->addAftSystem(5, new Hangar(3, 8, 6, 3));
+        $this->addAftSystem(6, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(7, new Thruster(4, 12, 0, 4, 2));
 
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 120));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 120));
-        $this->addFrontSystem(new Thruster(3, 9, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 9, 0, 4, 1));
+        $this->addFrontSystem(8, new StdParticleBeam(2, 4, 1, 240, 120));
+        $this->addFrontSystem(9, new StdParticleBeam(2, 4, 1, 240, 120));
+        $this->addFrontSystem(10, new Thruster(3, 9, 0, 4, 1));
+        $this->addFrontSystem(11, new Thruster(3, 9, 0, 4, 1));
 
-        $this->addLeftSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-        $this->addLeftSystem(new RepeaterGun(3, 6, 4, 240, 60));
-        $this->addLeftSystem(new CargoBay(3, 20));
-        $this->addLeftSystem(new Thruster(4, 16, 0, 4, 3));
+        $this->addLeftSystem(12, new StdParticleBeam(2, 4, 1, 240, 60));
+        $this->addLeftSystem(13, new RepeaterGun(3, 6, 4, 240, 60));
+        $this->addLeftSystem(14, new CargoBay(3, 20));
+        $this->addLeftSystem(15, new Thruster(4, 16, 0, 4, 3));
 
-        $this->addRightSystem(new StdParticleBeam(2, 4, 1, 300, 120));
-        $this->addRightSystem(new RepeaterGun(3, 6, 4, 300, 120));
-        $this->addRightSystem(new CargoBay(3, 20));
-        $this->addRightSystem(new Thruster(4, 16, 0, 4, 4));
+        $this->addRightSystem(16, new StdParticleBeam(2, 4, 1, 300, 120));
+        $this->addRightSystem(17, new RepeaterGun(3, 6, 4, 300, 120));
+        $this->addRightSystem(18, new CargoBay(3, 20));
+        $this->addRightSystem(19, new Thruster(4, 16, 0, 4, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 55));
-        $this->addLeftSystem(new Structure( 4, 52));
-        $this->addRightSystem(new Structure( 4, 52));
-        $this->addPrimarySystem(new Structure( 5, 55));
+        $this->addFrontSystem(20, new Structure( 4, 55));
+        $this->addLeftSystem(21, new Structure( 4, 52));
+        $this->addRightSystem(22, new Structure( 4, 52));
+        $this->addPrimarySystem(24, new Structure( 5, 55));
         
         
 

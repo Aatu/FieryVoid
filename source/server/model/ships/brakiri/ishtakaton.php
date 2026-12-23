@@ -46,18 +46,19 @@ class Ishtakaton extends StarBaseSixSections
 		$cnc = new CnC(5, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(5, 20, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
-		$this->addPrimarySystem(new Reactor(5, 25, 0, 12));
-		$this->addPrimarySystem(new Hangar(5, 15));
-		$this->addPrimarySystem(new Hangar(5, 15));		
-		$this->addPrimarySystem(new Scanner(5, 18, 6, 9));
-		$this->addPrimarySystem(new Scanner(5, 18, 6, 9));
-		$this->addPrimarySystem(new ShieldGenerator(5, 20, 6, 4));        					
-        $this->addPrimarySystem(new Structure( 5, 120));
+        $this->addPrimarySystem(1, $cnc);
+		$this->addPrimarySystem(2, new Reactor(5, 25, 0, 12));
+		$this->addPrimarySystem(3, new Hangar(5, 15));
+		$this->addPrimarySystem(4, new Hangar(5, 15));		
+		$this->addPrimarySystem(5, new Scanner(5, 18, 6, 9));
+		$this->addPrimarySystem(6, new Scanner(5, 18, 6, 9));
+		$this->addPrimarySystem(7, new ShieldGenerator(5, 20, 6, 4));        					
+        $this->addPrimarySystem(9, new Structure( 5, 120));
 
 
+		$systemId = 10; //the systems this loop adds take ids 10..63, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -99,7 +100,7 @@ class Ishtakaton extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

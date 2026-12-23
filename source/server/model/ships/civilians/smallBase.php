@@ -32,11 +32,11 @@ class smallBase extends SmallStarBaseFourSections{
 		$this->addPrimarySystem(new Structure( 4, 70));
 
 		*/
-		$this->addPrimarySystem(new Structure( 6, 50));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(5, 50, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(5, 50, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(5, 50, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(5, 50, 0, 180));		
+		$this->addPrimarySystem(1, new Structure( 6, 50));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(2, Structure::createAsOuter(5, 50, 270,90));
+		$this->addAftSystem(3, Structure::createAsOuter(5, 50, 90, 270));
+		$this->addLeftSystem(4, Structure::createAsOuter(5, 50, 180, 360));
+		$this->addRightSystem(5, Structure::createAsOuter(5, 50, 0, 180));		
 
 		$this->hitChart = array(			
 			0=> array(
@@ -82,67 +82,67 @@ class smallBase extends SmallStarBaseFourSections{
 		);
 
 
-		$this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 15, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(4, 14, 3, 4));
-		$this->addPrimarySystem(new Hangar(4, 6, 6, 0, 'fighters', array(), true));
-		$this->addPrimarySystem(new CargoBay(4, 36));
+		$this->addPrimarySystem(6, new Reactor(4, 20, 0, 0));
+		$this->addPrimarySystem(7, new CnC(4, 15, 0, 0)); 
+		$this->addPrimarySystem(8, new Scanner(4, 14, 3, 4));
+		$this->addPrimarySystem(9, new Hangar(4, 6, 6, 0, 'fighters', array(), true));
+		$this->addPrimarySystem(10, new CargoBay(4, 36));
 
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 270, 90));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 270, 90));
+		$this->addFrontSystem(11, new MediumPlasma(2, 5, 3, 270, 90));
+		$this->addFrontSystem(12, new StdParticleBeam(2, 4, 1, 270, 90));
 		//$this->addFrontSystem(new Hangar(2, 1));
 		//$this->addFrontSystem(new CargoBay(2, 36));
 
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem(system: $cargoBay);
+			$this->addFrontSystem(13, $cargoBay);
 			$hangar = new Hangar(2, 1, 1);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);	
+			$this->addFrontSystem(14, $hangar);	
 
-		$this->addAftSystem(new MediumPlasma(2, 5, 3, 90, 270));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 90, 270));
+		$this->addAftSystem(15, new MediumPlasma(2, 5, 3, 90, 270));
+		$this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 90, 270));
 		//$this->addAftSystem(new Hangar(2, 1));
 		//$this->addAftSystem(new CargoBay(2, 36));
 
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem(system: $cargoBay);
+			$this->addAftSystem(17, $cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);			
+			$this->addAftSystem(18, $hangar);			
 		
-		$this->addRightSystem(new MediumPlasma(2, 5, 3, 0, 180));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(19, new MediumPlasma(2, 5, 3, 0, 180));
+		$this->addRightSystem(20, new StdParticleBeam(2, 4, 1, 0, 180));
 		//$this->addRightSystem(new Hangar(2, 1));
 		//$this->addRightSystem(new CargoBay(2, 36));
 
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem(system: $cargoBay);
+			$this->addRightSystem(21, $cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);		
+			$this->addRightSystem(22, $hangar);		
 
-		$this->addLeftSystem(new MediumPlasma(2, 5, 3, 180, 0));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 0));
+		$this->addLeftSystem(23, new MediumPlasma(2, 5, 3, 180, 0));
+		$this->addLeftSystem(24, new StdParticleBeam(2, 4, 1, 180, 0));
 		//$this->addLeftSystem(new Hangar(2, 1));
 		//$this->addLeftSystem(new CargoBay(2, 36));
 
 			$cargoBay = new CargoBay(2, 36);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem(system: $cargoBay);
+			$this->addLeftSystem(25, $cargoBay);
 			$hangar = new Hangar(2, 1);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);			
+			$this->addLeftSystem(26, $hangar);			
 		
 		}
     }

@@ -25,44 +25,44 @@ class gaimTiac extends BaseShip{
 
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(5, 22, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new ELINTScanner(5, 20, 9, 10));
-		$this->addPrimarySystem(new Engine(5, 20, 0, 10, 4));
-		$this->addPrimarySystem(new Hangar(5, 5, 1));
+		$this->addPrimarySystem(0, new Reactor(5, 22, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(2, new ELINTScanner(5, 20, 9, 10));
+		$this->addPrimarySystem(3, new Engine(5, 20, 0, 10, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 5, 1));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new BattleLaser(4, 6, 6, 240, 360));
-		$this->addFrontSystem(new BattleLaser(4, 6, 6, 0, 120));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-		$this->addFrontSystem(new Bulkhead(0, 4));
-		$this->addFrontSystem(new Bulkhead(0, 4));
+		$this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new BattleLaser(4, 6, 6, 240, 360));
+		$this->addFrontSystem(8, new BattleLaser(4, 6, 6, 0, 120));
+		$this->addFrontSystem(9, new TwinArray(3, 6, 2, 180, 60));
+		$this->addFrontSystem(10, new TwinArray(3, 6, 2, 300, 180));
+		$this->addFrontSystem(11, new Bulkhead(0, 4));
+		$this->addFrontSystem(12, new Bulkhead(0, 4));
 
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 120, 360));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 0, 240));
-		$this->addAftSystem(new JumpEngine(4, 20, 5, 48));
-		$this->addAftSystem(new Bulkhead(0, 4));
-		$this->addAftSystem(new Bulkhead(0, 4));
+		$this->addAftSystem(13, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(14, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(15, new TwinArray(3, 6, 2, 120, 360));
+		$this->addAftSystem(16, new TwinArray(3, 6, 2, 0, 240));
+		$this->addAftSystem(17, new JumpEngine(4, 20, 5, 48));
+		$this->addAftSystem(18, new Bulkhead(0, 4));
+		$this->addAftSystem(19, new Bulkhead(0, 4));
 
-		$this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
-		$this->addLeftSystem(new PacketTorpedo(4, 6, 5, 240, 360));
-		$this->addLeftSystem(new Bulkhead(0, 4));
-		$this->addLeftSystem(new Bulkhead(0, 4));
+		$this->addLeftSystem(20, new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(21, new PacketTorpedo(4, 6, 5, 240, 360));
+		$this->addLeftSystem(22, new Bulkhead(0, 4));
+		$this->addLeftSystem(23, new Bulkhead(0, 4));
 
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
-		$this->addRightSystem(new PacketTorpedo(4, 6, 5, 0, 120));
-		$this->addRightSystem(new Bulkhead(0, 4));
-		$this->addRightSystem(new Bulkhead(0, 4));
+		$this->addRightSystem(24, new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(25, new PacketTorpedo(4, 6, 5, 0, 120));
+		$this->addRightSystem(26, new Bulkhead(0, 4));
+		$this->addRightSystem(27, new Bulkhead(0, 4));
         
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 5, 48));
-        $this->addRightSystem(new Structure( 5, 48));
-        $this->addPrimarySystem(new Structure( 5, 44));
+        $this->addFrontSystem(28, new Structure( 5, 44));
+        $this->addAftSystem(29, new Structure( 5, 44));
+        $this->addLeftSystem(30, new Structure( 5, 48));
+        $this->addRightSystem(31, new Structure( 5, 48));
+        $this->addPrimarySystem(33, new Structure( 5, 44));
 		
 		
 		$this->hitChart = array(

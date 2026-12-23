@@ -27,43 +27,43 @@ class AcceleratorPrimus extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 3;
 
-        $this->addPrimarySystem(new Reactor(8, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(7, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(7, 18, 5, 8));
-        $this->addPrimarySystem(new Engine(7, 18, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(7, 14));
+        $this->addPrimarySystem(0, new Reactor(8, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(7, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(7, 18, 5, 8));
+        $this->addPrimarySystem(3, new Engine(7, 18, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(7, 14));
 
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
-        $this->addFrontSystem(new Thruster(6, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(6, 10, 0, 3, 1));
+        $this->addFrontSystem(5, new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(6, new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(7, new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(8, new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(9, new Thruster(6, 10, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(6, 10, 0, 3, 1));
 
-        $this->addAftSystem(new JumpEngine(6, 25, 3, 16));
-        $this->addAftSystem(new Thruster(5, 8, 0, 2, 2));
-        $this->addAftSystem(new Thruster(5, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(5, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(5, 8, 0, 2, 2));
+        $this->addAftSystem(11, new JumpEngine(6, 25, 3, 16));
+        $this->addAftSystem(12, new Thruster(5, 8, 0, 2, 2));
+        $this->addAftSystem(13, new Thruster(5, 8, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(5, 8, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(5, 8, 0, 2, 2));
 
-        $this->addLeftSystem(new PlasmaAccelerator(5, 10, 5, 240, 0));
-        $this->addLeftSystem(new PlasmaAccelerator(5, 10, 5, 240, 0));
-        $this->addLeftSystem(new TwinArray(3, 6, 2, 180, 60));
-        $this->addLeftSystem(new TwinArray(3, 6, 2, 180, 60));
-        $this->addLeftSystem(new Thruster(5, 15, 0, 5, 3));
+        $this->addLeftSystem(16, new PlasmaAccelerator(5, 10, 5, 240, 0));
+        $this->addLeftSystem(17, new PlasmaAccelerator(5, 10, 5, 240, 0));
+        $this->addLeftSystem(18, new TwinArray(3, 6, 2, 180, 60));
+        $this->addLeftSystem(19, new TwinArray(3, 6, 2, 180, 60));
+        $this->addLeftSystem(20, new Thruster(5, 15, 0, 5, 3));
 
-        $this->addRightSystem(new PlasmaAccelerator(5, 10, 5, 0, 120));
-        $this->addRightSystem(new PlasmaAccelerator(5, 10, 5, 0, 120));
-        $this->addRightSystem(new TwinArray(3, 6, 2, 300, 180));
-        $this->addRightSystem(new TwinArray(3, 6, 2, 300, 180));
-        $this->addRightSystem(new Thruster(5, 15, 0, 5, 4));
+        $this->addRightSystem(21, new PlasmaAccelerator(5, 10, 5, 0, 120));
+        $this->addRightSystem(22, new PlasmaAccelerator(5, 10, 5, 0, 120));
+        $this->addRightSystem(23, new TwinArray(3, 6, 2, 300, 180));
+        $this->addRightSystem(24, new TwinArray(3, 6, 2, 300, 180));
+        $this->addRightSystem(25, new Thruster(5, 15, 0, 5, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 42));
-        $this->addAftSystem(new Structure( 5, 40));
-        $this->addLeftSystem(new Structure( 5, 56));
-        $this->addRightSystem(new Structure( 5, 56));
-        $this->addPrimarySystem(new Structure( 7, 40));
+        $this->addFrontSystem(26, new Structure( 5, 42));
+        $this->addAftSystem(27, new Structure( 5, 40));
+        $this->addLeftSystem(28, new Structure( 5, 56));
+        $this->addRightSystem(29, new Structure( 5, 56));
+        $this->addPrimarySystem(31, new Structure( 7, 40));
 
 
 	    

@@ -26,26 +26,26 @@ class Obedient1780 extends MediumShip{
         $this->iniativebonus = 60;
         
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 11, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 16, 0, 12, 2));
-        $this->addPrimarySystem(new Hangar(1, 1, 1));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 6, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 6, 4));        
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 11, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 16, 0, 12, 2));
+        $this->addPrimarySystem(4, new Hangar(1, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 6, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 10, 0, 6, 4));        
         
-        $this->addFrontSystem(new Thruster(1, 7, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(1, 7, 0, 3, 1));
-        $this->addFrontSystem(new GaussCannon(1, 10, 4, 300, 60));  
-        $this->addFrontSystem(new LightLaser(1, 4, 3, 270, 90));
-        $this->addFrontSystem(new OrieniGatlingRG(1, 4, 1, 240, 120));
-        $this->addAftSystem(new Thruster(1, 6, 0, 4, 2));
-        $this->addAftSystem(new Thruster(1, 6, 0, 4, 2));
-        $this->addAftSystem(new Thruster(1, 6, 0, 4, 2));    
-        $this->addAftSystem(new OrieniGatlingRG(1, 4, 1, 120, 360));
-        $this->addAftSystem(new OrieniGatlingRG(1, 4, 1, 0, 240));
+        $this->addFrontSystem(7, new Thruster(1, 7, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(1, 7, 0, 3, 1));
+        $this->addFrontSystem(9, new GaussCannon(1, 10, 4, 300, 60));  
+        $this->addFrontSystem(10, new LightLaser(1, 4, 3, 270, 90));
+        $this->addFrontSystem(11, new OrieniGatlingRG(1, 4, 1, 240, 120));
+        $this->addAftSystem(12, new Thruster(1, 6, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(1, 6, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(1, 6, 0, 4, 2));    
+        $this->addAftSystem(15, new OrieniGatlingRG(1, 4, 1, 120, 360));
+        $this->addAftSystem(16, new OrieniGatlingRG(1, 4, 1, 0, 240));
        
-        $this->addPrimarySystem(new Structure(4, 36));
+        $this->addPrimarySystem(18, new Structure(4, 36));
         
         //d20 hit chart
 	$this->hitChart = array(

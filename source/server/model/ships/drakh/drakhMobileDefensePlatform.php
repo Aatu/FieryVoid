@@ -36,24 +36,24 @@ class DrakhMobileDefensePlatform extends MediumShip{
 	$this->pivotcost = 2;
 	$this->iniativebonus = 12 *5;
 	    
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance	    
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance	    
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 	    
-	$this->addPrimarySystem(new Reactor(4, 14, 0, 4));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(4, 14, 0, 4));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
 	    $sensors = new Scanner(4, 12, 4, 6);
 		$sensors->markImproved();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(4, 9, 0, 4, 3));
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(4, 9, 0, 4, 3));
 	
-	$this->addFrontSystem(new customPhaseDisruptor(3, 0, 0, 240, 30));
-	$this->addFrontSystem(new customPhaseDisruptor(3, 0, 0, 330, 120));
-	$this->addFrontSystem(new customLtPolarityPulsar(2, 0, 0, 0,360));  
+	$this->addFrontSystem(8, new customPhaseDisruptor(3, 0, 0, 240, 30));
+	$this->addFrontSystem(9, new customPhaseDisruptor(3, 0, 0, 330, 120));
+	$this->addFrontSystem(10, new customLtPolarityPulsar(2, 0, 0, 0,360));  
 	
-	$this->addPrimarySystem(new AbsorbtionShield(2,6,4,1,0,360));
-	$this->addPrimarySystem(new Structure( 4, 30));
+	$this->addPrimarySystem(11, new AbsorbtionShield(2,6,4,1,0,360));
+	$this->addPrimarySystem(13, new Structure( 4, 30));
 	    
         $this->hitChart = array(
         		0=> array( 

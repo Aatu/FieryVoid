@@ -28,7 +28,7 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 
 	//ammo magazine itself (AND its missile options)
 	$ammoMagazine = new AmmoMagazine(640); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 560); //add full load of basic missiles 
 	    $ammoMagazine->addAmmoEntry(new AmmoMissileI(), 80); //add full load of basic missiles  	      
 
@@ -49,40 +49,40 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 
 		$this->locations = array(41, 42, 2, 32, 31, 1);
 
-		$this->addPrimarySystem(new Reactor(4, 25, 0, 0));
+		$this->addPrimarySystem(1, new Reactor(4, 25, 0, 0));
 //		$this->addPrimarySystem(new CnC(4, 32, 0, 0)); 
 
 		$cnc = new CnC(4, 16, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(2, $cnc);
 		$cnc = new SecondaryCnC(4, 16, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(3, $cnc);
          
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new CargoBay(4, 75));
-		$this->addPrimarySystem(new CargoBay(4, 75));
-		$this->addPrimarySystem(new ReloadRack(4, 9));
-		$this->addPrimarySystem(new ReloadRack(4, 9));
-		$this->addPrimarySystem(new ReloadRack(4, 9));
-        $this->addPrimarySystem(new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
-        $this->addPrimarySystem(new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
-        $this->addPrimarySystem(new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
-        $this->addPrimarySystem(new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
+		$this->addPrimarySystem(4, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(5, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(6, new CargoBay(4, 75));
+		$this->addPrimarySystem(7, new CargoBay(4, 75));
+		$this->addPrimarySystem(8, new ReloadRack(4, 9));
+		$this->addPrimarySystem(9, new ReloadRack(4, 9));
+		$this->addPrimarySystem(10, new ReloadRack(4, 9));
+        $this->addPrimarySystem(11, new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(12, new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(13, new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(14, new AmmoMissileRackD(4, 0, 0, 0, 360, $ammoMagazine, false));
 
 		//$this->addFrontSystem(new Hangar(4, 14));
 		//$this->addFrontSystem(new SubReactorUniversal(4, 20, 0, 0));
-		$this->addFrontSystem(new ParticleCannon(4, 8, 7, 270, 90));
+		$this->addFrontSystem(15, new ParticleCannon(4, 8, 7, 270, 90));
 
 			$hangar = new Hangar(4, 14);
 			$hangar->startArc = 300;
 			$hangar->endArc = 60;
-			$this->addFrontSystem($hangar);		
+			$this->addFrontSystem(16, $hangar);		
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 300;
 			$subReactor->endArc = 60;
-			$this->addFrontSystem($subReactor);	
+			$this->addFrontSystem(17, $subReactor);	
 
 		/*
 		$TargeterA = new ProximityLaser(0, 1, 0, 0, 360, 'A');		
@@ -92,9 +92,9 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 		$this->addFrontSystem($LauncherA);
 		$TargeterA->addTag("Front Proximity Laser");	
 		*/	
-		$this->addFrontSystem(new ProximityLaserNew(4, 0, 0, 270, 90));		
-		$this->addFrontSystem(new LimpetBoreTorpedoBase(4, 0, 0, 270, 90));
-		$this->addFrontSystem(new ProximityLaserNew(4, 0, 0, 270, 90));
+		$this->addFrontSystem(18, new ProximityLaserNew(4, 0, 0, 270, 90));		
+		$this->addFrontSystem(19, new LimpetBoreTorpedoBase(4, 0, 0, 270, 90));
+		$this->addFrontSystem(20, new ProximityLaserNew(4, 0, 0, 270, 90));
 		/*
 		$TargeterB = new ProximityLaser(0, 1, 0, 0, 360, 'B');		
 		$LauncherB = new ProximityLaserLauncher(4, 0, 0, 270, 90, 'B'); 
@@ -103,21 +103,21 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 		$this->addFrontSystem($LauncherB);
 		$TargeterB->addTag("Front Proximity Laser");	
 		*/			
-		$this->addFrontSystem(new ParticleCannon(4, 8, 7, 270, 90));
+		$this->addFrontSystem(21, new ParticleCannon(4, 8, 7, 270, 90));
 		
 		//$this->addAftSystem(new Hangar(4, 14));
 		//$this->addAftSystem(new SubReactorUniversal(4, 20, 0, 0));
-		$this->addAftSystem(new ParticleCannon(4, 8, 7, 90, 270));
+		$this->addAftSystem(22, new ParticleCannon(4, 8, 7, 90, 270));
 
 
 			$hangar = new Hangar(4, 14);
 			$hangar->startArc = 120;
 			$hangar->endArc = 240;
-			$this->addAftSystem($hangar);		
+			$this->addAftSystem(23, $hangar);		
 			$subReactor = new SubReactorUniversal(4, 20, 0, 0);
 			$subReactor->startArc = 120;
 			$subReactor->endArc = 240;
-			$this->addAftSystem($subReactor);	
+			$this->addAftSystem(24, $subReactor);	
 
 
 		/*
@@ -128,9 +128,9 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 		$this->addAftSystem($LauncherC);
 		$TargeterC->addTag("Aft Proximity Laser");	
 		*/
-		$this->addAftSystem(new ProximityLaserNew(4, 0, 0, 90, 270));		
-		$this->addAftSystem(new LimpetBoreTorpedoBase(4, 0, 0, 90, 270));
-		$this->addAftSystem(new ProximityLaserNew(4, 0, 0, 90, 270));
+		$this->addAftSystem(25, new ProximityLaserNew(4, 0, 0, 90, 270));		
+		$this->addAftSystem(26, new LimpetBoreTorpedoBase(4, 0, 0, 90, 270));
+		$this->addAftSystem(27, new ProximityLaserNew(4, 0, 0, 90, 270));
 		/*
 		$TargeterD = new ProximityLaser(0, 1, 0, 0, 360, 'D');		
 		$LauncherD = new ProximityLaserLauncher(4, 0, 0, 90, 270, 'D'); 
@@ -139,75 +139,75 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
 		$this->addAftSystem($LauncherD);
 		$TargeterD->addTag("Aft Proximity Laser");	
 		*/			
-		$this->addAftSystem(new ParticleCannon(4, 8, 7, 90, 270));
+		$this->addAftSystem(28, new ParticleCannon(4, 8, 7, 90, 270));
 		
 		//$this->addLeftFrontSystem(new SubReactorUniversal(4, 18, 0, 0));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftFrontSystem(new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftFrontSystem(new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftFrontSystem(new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftFrontSystem(new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftFrontSystem(29, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(30, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(31, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(32, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(33, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(34, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftFrontSystem(35, new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftFrontSystem(36, new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftFrontSystem(37, new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftFrontSystem(38, new AmmoMissileRackL(4, 0, 0, 240, 60, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 	
 			$subReactor = new SubReactorUniversal(4, 18, 0, 0);
 			$subReactor->startArc = 240;
 			$subReactor->endArc = 360;
-			$this->addLeftFrontSystem($subReactor);	
+			$this->addLeftFrontSystem(39, $subReactor);	
 
 		//$this->addLeftAftSystem(new SubReactorUniversal(4, 18, 0, 0));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new StdParticleBeam(4, 4, 1, 120, 300));
-        $this->addLeftAftSystem(new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftAftSystem(new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftAftSystem(new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftAftSystem(new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftAftSystem(40, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(41, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(42, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(43, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(44, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(45, new StdParticleBeam(4, 4, 1, 120, 300));
+        $this->addLeftAftSystem(46, new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftAftSystem(47, new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftAftSystem(48, new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftAftSystem(49, new AmmoMissileRackL(4, 0, 0, 120, 300, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
 			$subReactor = new SubReactorUniversal(4, 18, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 300;
-			$this->addLeftAftSystem($subReactor);	
+			$this->addLeftAftSystem(50, $subReactor);	
 
 		//$this->addRightFrontSystem(new SubReactorUniversal(4, 18, 0, 0));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightFrontSystem(new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightFrontSystem(new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightFrontSystem(new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightFrontSystem(new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightFrontSystem(51, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(52, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(53, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(54, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(55, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(56, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightFrontSystem(57, new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightFrontSystem(58, new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightFrontSystem(59, new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightFrontSystem(60, new AmmoMissileRackL(4, 0, 0, 300, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
 			$subReactor = new SubReactorUniversal(4, 18, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 120;
-			$this->addRightFrontSystem($subReactor);
+			$this->addRightFrontSystem(61, $subReactor);
 
 		//$this->addRightAftSystem(new SubReactorUniversal(4, 18, 0, 0));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new StdParticleBeam(4, 4, 1, 60, 240));
-        $this->addRightAftSystem(new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightAftSystem(new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightAftSystem(new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightAftSystem(new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightAftSystem(62, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(63, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(64, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(65, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(66, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(67, new StdParticleBeam(4, 4, 1, 60, 240));
+        $this->addRightAftSystem(68, new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightAftSystem(69, new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightAftSystem(70, new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightAftSystem(71, new AmmoMissileRackL(4, 0, 0, 60, 240, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
 			$subReactor = new SubReactorUniversal(4, 18, 0, 0);
 			$subReactor->startArc = 60;
 			$subReactor->endArc = 180;
-			$this->addRightAftSystem($subReactor);
+			$this->addRightAftSystem(72, $subReactor);
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*replaced by TAGed versions!	
@@ -219,13 +219,13 @@ class TalokiEarlyAMNew extends StarBaseSixSections{
         $this->addRightAftSystem(new Structure( 4, 180));        
 		$this->addPrimarySystem(new Structure( 4, 182));
 		*/
-		$this->addPrimarySystem(new Structure( 4, 182));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(4, 150, 300, 60));
-		$this->addAftSystem(Structure::createAsOuter(4, 136, 120, 240));
-		$this->addLeftFrontSystem(Structure::createAsOuter(4, 180, 240, 360));
-		$this->addLeftAftSystem(Structure::createAsOuter(4, 180, 180, 300));
-		$this->addRightFrontSystem(Structure::createAsOuter(4, 180, 0, 120));
-		$this->addRightAftSystem(Structure::createAsOuter(4, 180, 60, 180));
+		$this->addPrimarySystem(74, new Structure( 4, 182));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(75, Structure::createAsOuter(4, 150, 300, 60));
+		$this->addAftSystem(76, Structure::createAsOuter(4, 136, 120, 240));
+		$this->addLeftFrontSystem(77, Structure::createAsOuter(4, 180, 240, 360));
+		$this->addLeftAftSystem(78, Structure::createAsOuter(4, 180, 180, 300));
+		$this->addRightFrontSystem(79, Structure::createAsOuter(4, 180, 0, 120));
+		$this->addRightAftSystem(80, Structure::createAsOuter(4, 180, 60, 180));
 
 	//d20 hit chart
         $this->hitChart = array(

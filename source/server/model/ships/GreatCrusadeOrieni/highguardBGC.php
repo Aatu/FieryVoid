@@ -27,18 +27,18 @@ class highguardBGC extends OSAT
 		$this->pivotcost = 0;
 		$this->iniativebonus = 12 *5;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 4, 2, 7));
-		$this->addAftSystem(new Thruster(4, 4, 0, 0, 2));
-		$this->addFrontSystem(new WarLance(3, 9, 6, 270, 90));
-		$this->addFrontSystem(new WarLance(3, 9, 6, 270, 90));
-		$this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
-		$this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(1, new Reactor(4, 6, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 4, 2, 7));
+		$this->addAftSystem(3, new Thruster(4, 4, 0, 0, 2));
+		$this->addFrontSystem(4, new WarLance(3, 9, 6, 270, 90));
+		$this->addFrontSystem(5, new WarLance(3, 9, 6, 270, 90));
+		$this->addFrontSystem(6, new ImpRapidGatling(2, 4, 2, 180, 360));
+		$this->addFrontSystem(7, new ImpRapidGatling(2, 4, 2, 0, 180));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(4, 20));
+		$this->addPrimarySystem(9, new Structure(4, 20));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

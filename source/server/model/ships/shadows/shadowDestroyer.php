@@ -46,96 +46,96 @@ class ShadowDestroyer extends MediumShip{
 		
 		$bioThruster = new BioThruster(5,6,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(0, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,6,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(1, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,6,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(2, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,6,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(3, $bioThruster);
 				
-       		$this->addPrimarySystem($bioDrive);
+       		$this->addPrimarySystem(4, $bioDrive);
 	    
 	    
          
         	//Primary systems
-		$this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-		$this->addPrimarySystem(new ShadowPilot(5, 8, 0, 0));
+		$this->addPrimarySystem(5, new Reactor(5, 18, 0, 0));
+		$this->addPrimarySystem(6, new ShadowPilot(5, 8, 0, 0));
 		$scanner = new Scanner(5, 13, 3, 12);
 		$scanner->markAdvanced();
-       		$this->addPrimarySystem($scanner);
-		$this->addPrimarySystem(new PhasingDrive(5, 15, 4, 8));		
+       		$this->addPrimarySystem(7, $scanner);
+		$this->addPrimarySystem(8, new PhasingDrive(5, 15, 4, 8));		
 		//$this->addPrimarySystem(new Hangar(3, 1));
-        	$this->addPrimarySystem(new SelfRepair(2, 3, 2)); //armor, structure, output
+        	$this->addPrimarySystem(9, new SelfRepair(2, 3, 2)); //armor, structure, output
 		
 		
 		//EnergyDiffuser		
 		$diffuserPort = new EnergyDiffuser(4, 12, 10, 180, 0);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(10, $tendril);
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(11, $tendril);
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(12, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(13, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(14, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
-        	$this->addPrimarySystem($diffuserPort);
+		$this->addLeftSystem(15, $tendril);
+        	$this->addPrimarySystem(16, $diffuserPort);
 		
 		$diffuserStbd = new EnergyDiffuser(4, 12, 10, 0, 180);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(17, $tendril);
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);		
+		$this->addRightSystem(18, $tendril);		
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(19, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(20, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(21, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
-        	$this->addPrimarySystem($diffuserStbd);
+		$this->addRightSystem(22, $tendril);
+        	$this->addPrimarySystem(23, $diffuserStbd);
 		
 				
 		
 		//weapons - Forward for visual reasons!
-        	$this->addFrontSystem(new PhasingPulseCannonH(4, 0, 0, 240, 0));
-        	$this->addFrontSystem(new PhasingPulseCannonH(4, 0, 0, 0, 120));
-        	$this->addFrontSystem(new MultiphasedCutter(4, 0, 0, 180, 0));
-        	$this->addFrontSystem(new MultiphasedCutter(4, 0, 0, 0, 180));
+        	$this->addFrontSystem(24, new PhasingPulseCannonH(4, 0, 0, 240, 0));
+        	$this->addFrontSystem(25, new PhasingPulseCannonH(4, 0, 0, 0, 120));
+        	$this->addFrontSystem(26, new MultiphasedCutter(4, 0, 0, 180, 0));
+        	$this->addFrontSystem(27, new MultiphasedCutter(4, 0, 0, 0, 180));
         
 		
 		//technical thrusters - unlimited, like for MCVs		
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(28, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(29, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(30, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(31, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 
        	   
 	    	//Structure
-        	$this->addPrimarySystem(new Structure( 5, 30));
+        	$this->addPrimarySystem(33, new Structure( 5, 30));
 		
 		/*systems on Shadow ships CANNOT be targeted by called shots!*/
 		$this->notes .= "<br>Cannot be targeted by called shots.";

@@ -28,29 +28,29 @@ class Consular extends MediumShip{
         $this->pivotcost = 3;
 	$this->iniativebonus = 12 *5; 
 	
-	$this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-    $this->addPrimarySystem(new Scanner(3, 10, 3, 5));
-    $this->addPrimarySystem(new Engine(3, 13, 0, 6, 3));
-    $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-	$this->addPrimarySystem(new Hangar(1, 2));
-	$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 3));
-	$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 4));
-	$this->addPrimarySystem(new JumpEngine(3, 10, 3, 30));
+	$this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+    $this->addPrimarySystem(1, new Scanner(3, 10, 3, 5));
+    $this->addPrimarySystem(2, new Engine(3, 13, 0, 6, 3));
+    $this->addPrimarySystem(3, new CnC(3, 8, 0, 0));
+	$this->addPrimarySystem(4, new Hangar(1, 2));
+	$this->addPrimarySystem(5, new Thruster(2, 10, 0, 4, 3));
+	$this->addPrimarySystem(6, new Thruster(2, 10, 0, 4, 4));
+	$this->addPrimarySystem(7, new JumpEngine(3, 10, 3, 30));
 	    
-    $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-    $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-    $this->addFrontSystem(new CWPointDefenseLaser(2, 4, 1, 0, 360));
-    $this->addFrontSystem(new CWTwinTurbolaser(2, 6, 3, 240, 360));
-    $this->addFrontSystem(new CWTwinTurbolaser(2, 6, 3, 0, 120));
-	$this->addFrontSystem(new EMShield(3,6,0,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+    $this->addFrontSystem(8, new Thruster(2, 8, 0, 2, 1));
+    $this->addFrontSystem(9, new Thruster(2, 8, 0, 2, 1));
+    $this->addFrontSystem(10, new CWPointDefenseLaser(2, 4, 1, 0, 360));
+    $this->addFrontSystem(11, new CWTwinTurbolaser(2, 6, 3, 240, 360));
+    $this->addFrontSystem(12, new CWTwinTurbolaser(2, 6, 3, 0, 120));
+	$this->addFrontSystem(13, new EMShield(3,6,0,2,270,90)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
 		
-    $this->addAftSystem(new Thruster(2, 9, 0, 2, 2));
-    $this->addAftSystem(new Thruster(2, 9, 0, 2, 2));
-	$this->addAftSystem(new Thruster(2, 9, 0, 2, 2));
-    $this->addAftSystem(new CWTwinTurbolaser(2, 6, 3, 90, 270));
-	$this->addAftSystem(new EMShield(3,6,0,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
+    $this->addAftSystem(14, new Thruster(2, 9, 0, 2, 2));
+    $this->addAftSystem(15, new Thruster(2, 9, 0, 2, 2));
+	$this->addAftSystem(16, new Thruster(2, 9, 0, 2, 2));
+    $this->addAftSystem(17, new CWTwinTurbolaser(2, 6, 3, 90, 270));
+	$this->addAftSystem(18, new EMShield(3,6,0,2,90,270)); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc
        
-    $this->addPrimarySystem(new Structure( 3, 40));
+    $this->addPrimarySystem(20, new Structure( 3, 40));
 
         $this->hitChart = array(
         		0=> array(

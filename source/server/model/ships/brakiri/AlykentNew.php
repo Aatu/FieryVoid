@@ -24,58 +24,58 @@ class AlykentNew extends SmallStarBaseFourSections{
 		$this->sideDefense = 17;
 
 
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 4));
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 8));
-		$this->addPrimarySystem(new Hangar(5, 4, 1));
-		$this->addPrimarySystem(new ShieldGenerator(5, 12, 4, 4));		
+		$this->addPrimarySystem(0, new Reactor(5, 30, 0, 4));
+		$this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 6, 8));
+		$this->addPrimarySystem(3, new Hangar(5, 4, 1));
+		$this->addPrimarySystem(4, new ShieldGenerator(5, 12, 4, 4));		
 		
-		$this->addFrontSystem(new GraviticCannon(4, 6, 5, 300, 60));
-		$this->addFrontSystem(new GraviticCannon(4, 6, 5, 300, 60));
-		$this->addFrontSystem(new GraviticBolt(3, 5, 2, 240, 60));
-		$this->addFrontSystem(new GraviticBolt(3, 5, 2, 300, 120));
+		$this->addFrontSystem(5, new GraviticCannon(4, 6, 5, 300, 60));
+		$this->addFrontSystem(6, new GraviticCannon(4, 6, 5, 300, 60));
+		$this->addFrontSystem(7, new GraviticBolt(3, 5, 2, 240, 60));
+		$this->addFrontSystem(8, new GraviticBolt(3, 5, 2, 300, 120));
 
-		$this->addAftSystem(new GraviticCannon(4, 6, 5, 120, 240));
-		$this->addAftSystem(new GraviticCannon(4, 6, 5, 120, 240));
-		$this->addAftSystem(new GraviticBolt(3, 5, 2, 60, 240));
-		$this->addAftSystem(new GraviticBolt(3, 5, 2, 120, 300));
+		$this->addAftSystem(9, new GraviticCannon(4, 6, 5, 120, 240));
+		$this->addAftSystem(10, new GraviticCannon(4, 6, 5, 120, 240));
+		$this->addAftSystem(11, new GraviticBolt(3, 5, 2, 60, 240));
+		$this->addAftSystem(12, new GraviticBolt(3, 5, 2, 120, 300));
 
 			$shield = new GraviticShield(0, 6, 0, 2, 240, 0);			
 			$shield->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$shield->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($shield);		
+			$this->addLeftFrontSystem(13, $shield);		
 
-		$this->addLeftSystem(new GraviticCannon(4, 6, 5, 210, 330));
-		$this->addLeftSystem(new GraviticCannon(4, 6, 5, 210, 330));
-		$this->addLeftSystem(new GraviticBolt(3, 5, 2, 180, 360));
-		$this->addLeftSystem(new GraviticBolt(3, 5, 2, 180, 360));
+		$this->addLeftSystem(14, new GraviticCannon(4, 6, 5, 210, 330));
+		$this->addLeftSystem(15, new GraviticCannon(4, 6, 5, 210, 330));
+		$this->addLeftSystem(16, new GraviticBolt(3, 5, 2, 180, 360));
+		$this->addLeftSystem(17, new GraviticBolt(3, 5, 2, 180, 360));
 
 			$shield = new GraviticShield(0, 6, 0, 2, 180, 300);			
 			$shield->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$shield->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($shield);		
+			$this->addLeftAftSystem(18, $shield);		
 
 			$shield = new GraviticShield(0, 6, 0, 2, 0, 120);			
 			$shield->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$shield->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($shield);				
+			$this->addRightFrontSystem(19, $shield);				
 
-		$this->addRightSystem(new GraviticCannon(4, 6, 5, 30, 150));
-		$this->addRightSystem(new GraviticCannon(4, 6, 5, 30, 150));
-		$this->addRightSystem(new GraviticBolt(3, 5, 2, 0, 180));
-		$this->addRightSystem(new GraviticBolt(3, 5, 2, 0, 180));
+		$this->addRightSystem(20, new GraviticCannon(4, 6, 5, 30, 150));
+		$this->addRightSystem(21, new GraviticCannon(4, 6, 5, 30, 150));
+		$this->addRightSystem(22, new GraviticBolt(3, 5, 2, 0, 180));
+		$this->addRightSystem(23, new GraviticBolt(3, 5, 2, 0, 180));
 
 			$shield = new GraviticShield(0, 6, 0, 2, 60, 180);			
 			$shield->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$shield->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($shield);	
+			$this->addRightAftSystem(24, $shield);	
 
 
-		$this->addPrimarySystem(new Structure( 5, 52));
-		$this->addFrontSystem(Structure::createAsOuter(5, 56, 300, 60));
-		$this->addAftSystem(Structure::createAsOuter(5, 56, 120, 240));
-		$this->addLeftSystem(Structure::createAsOuter(5, 56, 210, 330));
-		$this->addRightSystem(Structure::createAsOuter(5, 56, 30, 150));
+		$this->addPrimarySystem(26, new Structure( 5, 52));
+		$this->addFrontSystem(27, Structure::createAsOuter(5, 56, 300, 60));
+		$this->addAftSystem(28, Structure::createAsOuter(5, 56, 120, 240));
+		$this->addLeftSystem(29, Structure::createAsOuter(5, 56, 210, 330));
+		$this->addRightSystem(30, Structure::createAsOuter(5, 56, 30, 150));
 		
 		$this->hitChart = array(			
 			0=> array(

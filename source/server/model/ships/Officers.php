@@ -5756,8 +5756,7 @@ class Officers{
 
 		$missing = self::ballisticPicks($ship) - self::ballisticPicksUsed($ship);
 		if ($missing > 0){
-			$class = get_class($ship);
-			$blueprint = new $class(-1, -1, 'offers', -1);
+			$blueprint = ShipVariant::fresh($ship);
 			/* the server's own offers - labels, limits and prices - made for the magazine HIS slots enlarge: "the per-type limit is simply derived
 			   from the magazine total" (user ruling 2026-10-24, after play test 4512), so a Solyrn's Heavy may reach 290 and its Stealth 29 */
 			foreach (self::ballisticSlots($blueprint) as $pair) $pair[0]->addCapacity($pair[1]);
@@ -5918,8 +5917,7 @@ class Officers{
 		if (!TacGamedata::$officersPresent || self::quartermasterIndex($ship) === null || !self::isBought($ship, 'IMPR_REA')) return $chance;
 		$improved = self::findPost($ship, 'reactor');
 		if ($improved === null || (int)$improved->id !== (int)$reactor->id) return $chance;
-		$class = get_class($ship);
-		$choice = self::quartermasterRefit($ship, (array)$ship->systemEnhancements, array(), new $class(-1, -1, 'blueprint', -1));
+		$choice = self::quartermasterRefit($ship, (array)$ship->systemEnhancements, array(), ShipVariant::fresh($ship, 'blueprint'));
 		if ($choice === null || $choice['option'] !== 'IMPR_REA') return $chance;
 		return min(100, $chance * self::QM_BREACH_FACTOR);
 	}
@@ -5998,9 +5996,9 @@ class Officers{
 	   client's row, whose price a POST-side ship carries as sent. One per class and request. */
 	private static $quartermasterOffers = array();
 	private static function quartermasterOfferPrice(BaseShip $ship, string $id): int{
-		$class = get_class($ship);
+		$class = get_class($ship) . '#' . (int)$ship->variantVersionId; //two variants of one class may offer it at other prices
 		if (!isset(self::$quartermasterOffers[$class])){
-			$blueprint = new $class(-1, -1, 'offers', -1);
+			$blueprint = ShipVariant::fresh($ship);
 			Enhancements::setEnhancementOptions($blueprint);
 			self::$quartermasterOffers[$class] = array();
 			foreach ($blueprint->enhancementOptions as $offer) self::$quartermasterOffers[$class][$offer[0]] = (int)$offer[4];
@@ -6130,8 +6128,7 @@ class Officers{
 		$ballistic = self::ballisticAboard($ship);
 		$missing = self::quartermasterPicks($ship) - max(0, $bought - ($ballistic ? self::ballisticPicksUsed($ship) : 0));
 		if ($missing <= 0) return;
-		$class = get_class($ship);
-		$blueprint = new $class(-1, -1, 'offers', -1);
+		$blueprint = ShipVariant::fresh($ship);
 		//the server's own offers - an Expert Ballistic Officer's enlarged magazine's limits, with him aboard (placeBallisticPicks)
 		if ($ballistic) foreach (self::ballisticSlots($blueprint) as $pair) $pair[0]->addCapacity($pair[1]);
 		Enhancements::setEnhancementOptions($blueprint);

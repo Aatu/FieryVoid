@@ -44,24 +44,25 @@ class Urshtalu extends StarBaseSixSections
 		$cnc = new CnC(6, 16, 0, 0); //regular, not Pak C&C - no point with a starbase...
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
-		$this->addPrimarySystem(new SecondaryCnC(6, 16, 0, 0));//all-around by default
-		$this->addPrimarySystem(new SecondaryCnC(6, 16, 0, 0));//all-around by default	
+        $this->addPrimarySystem(0, $cnc);
+		$this->addPrimarySystem(1, new SecondaryCnC(6, 16, 0, 0));//all-around by default
+		$this->addPrimarySystem(2, new SecondaryCnC(6, 16, 0, 0));//all-around by default	
         
-		$this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-		$this->addPrimarySystem(new Hangar(6, 6, 1));
-		$this->addPrimarySystem(new Scanner(6, 18, 6, 8));
-		$this->addPrimarySystem(new Scanner(6, 18, 6, 8));
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	         				
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	 
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	          				
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	 
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	         				
-		$this->addPrimarySystem(new MediumPlasma(6, 5, 3, 0, 360));	   
+		$this->addPrimarySystem(3, new Reactor(6, 25, 0, 0));
+		$this->addPrimarySystem(4, new Hangar(6, 6, 1));
+		$this->addPrimarySystem(5, new Scanner(6, 18, 6, 8));
+		$this->addPrimarySystem(6, new Scanner(6, 18, 6, 8));
+		$this->addPrimarySystem(7, new MediumPlasma(6, 5, 3, 0, 360));	         				
+		$this->addPrimarySystem(8, new MediumPlasma(6, 5, 3, 0, 360));	 
+		$this->addPrimarySystem(9, new MediumPlasma(6, 5, 3, 0, 360));	          				
+		$this->addPrimarySystem(10, new MediumPlasma(6, 5, 3, 0, 360));	 
+		$this->addPrimarySystem(11, new MediumPlasma(6, 5, 3, 0, 360));	         				
+		$this->addPrimarySystem(12, new MediumPlasma(6, 5, 3, 0, 360));	   
 		
-        $this->addPrimarySystem(new Structure(6, 100));
+        $this->addPrimarySystem(14, new Structure(6, 100));
 
 
+		$systemId = 15; //the systems this loop adds take ids 15..74, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -112,7 +113,7 @@ class Urshtalu extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

@@ -210,6 +210,14 @@ describe('Pick Random Fleet (TS-only)', () => {
             gd.storeFaction = 'Civilians';
             expect(gd.randomFleetOffered()).toBe(false);
         });
+        it('not for the players\' own ship variants: FleetComposer knows no such faction', () => {
+            const { gd } = setUp();
+            document.querySelector('.lb-store-faction')!.setAttribute('data-faction', 'Ship Variants');
+            gd.storeFaction = 'Ship Variants';
+            expect(gd.randomFleetOffered()).toBe(true); //only the pool's name decides
+            window.variantBlueprints = { pool: 'Ship Variants', buyable: {}, inGame: {} };
+            try { expect(gd.randomFleetOffered()).toBe(false); } finally { delete window.variantBlueprints; }
+        });
         it('not for Nexus Support Units either (ruling R5: as the Civilians)', () => {
             const { gd } = setUp();
             document.querySelector('.lb-store-faction')!.setAttribute('data-faction', 'Nexus Support Units');

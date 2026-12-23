@@ -38,53 +38,53 @@ class Jia extends VreeCapital{
 		$this->imagePath = "img/ships/RaiderVSGJia.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 6));
-		$this->addPrimarySystem(new Hangar(5, 6));
-		$this->addPrimarySystem(new Hangar(5, 2));				
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 10, 6, 5));
+		$this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(5, 6));
+		$this->addPrimarySystem(2, new Hangar(5, 6));
+		$this->addPrimarySystem(3, new Hangar(5, 2));				
+		$this->addPrimarySystem(4, new CnC(5, 16, 0, 0));
+		$this->addPrimarySystem(5, new Scanner(5, 10, 6, 5));
 		$engine = new Engine(5, 11, 0, 6, 6);
 			$engine->markEngineFlux();
-			$this->addPrimarySystem($engine);
-		$this->addPrimarySystem(new CargoBay(4, 25));
-        $this->addPrimarySystem(new JumpEngine(4, 10, 5, 36));		
-		$this->addPrimarySystem(new TractorBeam(4, 4, 0, 0));
-		$this->addPrimarySystem(new TractorBeam(4, 4, 0, 0));		
+			$this->addPrimarySystem(6, $engine);
+		$this->addPrimarySystem(7, new CargoBay(4, 25));
+        $this->addPrimarySystem(8, new JumpEngine(4, 10, 5, 36));		
+		$this->addPrimarySystem(9, new TractorBeam(4, 4, 0, 0));
+		$this->addPrimarySystem(10, new TractorBeam(4, 4, 0, 0));		
 
-        $this->addFrontSystem(new AntiprotonDefender(3, 0, 0, 300, 60));
+        $this->addFrontSystem(11, new AntiprotonDefender(3, 0, 0, 300, 60));
 		$thrust = new GraviticThruster(4, 14, 0, 6, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);   
-		$this->addFrontSystem(new CargoBay(3, 15));        
+		$this->addFrontSystem(12, $thrust);   
+		$this->addFrontSystem(13, new CargoBay(3, 15));        
      	
-        $this->addAftSystem(new AntiprotonDefender(3, 0, 0, 120, 240));
+        $this->addAftSystem(14, new AntiprotonDefender(3, 0, 0, 120, 240));
 		$thrust = new GraviticThruster(4, 14, 0, 6, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust); 
-		$this->addAftSystem(new CargoBay(3, 15));        
+		$this->addAftSystem(15, $thrust); 
+		$this->addAftSystem(16, new CargoBay(3, 15));        
      
-		$this->addLeftFrontSystem(new AntiprotonDefender(3, 0, 0, 240, 360));
-		$this->addLeftFrontSystem(new CargoBay(3, 15));		
+		$this->addLeftFrontSystem(17, new AntiprotonDefender(3, 0, 0, 240, 360));
+		$this->addLeftFrontSystem(18, new CargoBay(3, 15));		
 				
 		$thrust = new GraviticThruster(4, 14, 0, 6, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
-		$this->addLeftAftSystem($thrust);
-		$this->addLeftAftSystem(new AntiprotonDefender(3, 0, 0, 180, 300));
-		$this->addLeftAftSystem(new CargoBay(3, 15));		
+		$this->addLeftAftSystem(19, $thrust);
+		$this->addLeftAftSystem(20, new AntiprotonDefender(3, 0, 0, 180, 300));
+		$this->addLeftAftSystem(21, new CargoBay(3, 15));		
 		
-		$this->addRightFrontSystem(new AntiprotonDefender(3, 0, 0, 0, 120));
-		$this->addRightFrontSystem(new CargoBay(3, 15));					
+		$this->addRightFrontSystem(22, new AntiprotonDefender(3, 0, 0, 0, 120));
+		$this->addRightFrontSystem(23, new CargoBay(3, 15));					
 	
 		$thrust = new GraviticThruster(4, 14, 0, 6, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
-		$this->addRightAftSystem($thrust);	
-		$this->addRightAftSystem(new AntiprotonDefender(3, 0, 0, 60, 180));
-		$this->addRightAftSystem(new CargoBay(3, 15));
+		$this->addRightAftSystem(24, $thrust);	
+		$this->addRightAftSystem(25, new AntiprotonDefender(3, 0, 0, 60, 180));
+		$this->addRightAftSystem(26, new CargoBay(3, 15));
        
 		/*
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
@@ -103,39 +103,39 @@ class Jia extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(27, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(28, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(29, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(30, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(31, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(32, $struct);  
 		
-        $this->addPrimarySystem(new Structure( 5, 63));		
+        $this->addPrimarySystem(34, new Structure( 5, 63));		
 
 	//d20 hit chart
         $this->hitChart = array(

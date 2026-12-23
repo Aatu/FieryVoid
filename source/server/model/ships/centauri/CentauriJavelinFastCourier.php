@@ -31,31 +31,31 @@ class CentauriJavelinFastCourier extends MediumShip{
         $this->iniativebonus = 12 *5;
 
          
-        $this->addPrimarySystem(new Reactor(5, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 10, 3, 7));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addFrontSystem(new CargoBay(4, 8));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
-        $this->addPrimarySystem(new Quarters(2, 6));
+        $this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 10, 3, 7));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addFrontSystem(5, new CargoBay(4, 8));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(8, new Quarters(2, 6));
 		        		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new CargoBay(2, 20));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(9, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(11, new CargoBay(2, 20));
+		$this->addFrontSystem(12, new TwinArray(3, 6, 2, 240, 120));
+        $this->addFrontSystem(13, new TwinArray(3, 6, 2, 240, 120));
 
 		
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 60, 300));  
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 5, 2));
+        $this->addAftSystem(15, new Thruster(3, 12, 0, 5, 2));
+		$this->addAftSystem(16, new TwinArray(3, 6, 2, 60, 300));  
 
 
      
                
-        $this->addPrimarySystem(new Structure(5, 45));
+        $this->addPrimarySystem(18, new Structure(5, 45));
 		
         $this->hitChart = array (
         		0=> array (

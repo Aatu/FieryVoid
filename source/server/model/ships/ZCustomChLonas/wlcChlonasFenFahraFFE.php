@@ -29,26 +29,26 @@ class wlcChlonasFenFahraFFE extends MediumShipLeftRight{
          
 		 
 		 
-		$this->addPrimarySystem(new Reactor(5, 10, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 8, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-		$this->addPrimarySystem(new Engine(5, 10, 0, 5, 2));
-		$this->addPrimarySystem(new Hangar(4, 1));
-		$this->addAftSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addAftSystem(new Thruster(3, 14, 0, 5, 2));
-		$this->addFrontSystem(new CustomGatlingMattergunMedium(3, 0, 0, 270, 90));
-		$this->addFrontSystem(new CustomGatlingMattergunLight(3, 0, 0, 240, 120));
+		$this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 10, 3, 5));
+		$this->addPrimarySystem(3, new Engine(5, 10, 0, 5, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1));
+		$this->addAftSystem(5, new Thruster(3, 10, 0, 3, 1));
+		$this->addAftSystem(6, new Thruster(3, 14, 0, 5, 2));
+		$this->addFrontSystem(7, new CustomGatlingMattergunMedium(3, 0, 0, 270, 90));
+		$this->addFrontSystem(8, new CustomGatlingMattergunLight(3, 0, 0, 240, 120));
 
 		
-        $this->addLeftSystem(new Thruster(3, 11, 0, 3, 3));
-        $this->addLeftSystem(new CustomLightMatterCannon(3, 0, 0, 240, 0));
-		$this->addLeftSystem(new CustomGatlingMattergunLight(3, 0, 0, 180, 60));
+        $this->addLeftSystem(9, new Thruster(3, 11, 0, 3, 3));
+        $this->addLeftSystem(10, new CustomLightMatterCannon(3, 0, 0, 240, 0));
+		$this->addLeftSystem(11, new CustomGatlingMattergunLight(3, 0, 0, 180, 60));
 		
-        $this->addRightSystem(new Thruster(3, 11, 0, 3, 4));
-        $this->addRightSystem(new CustomLightMatterCannon(3, 0, 0, 0, 120));
-		$this->addRightSystem(new CustomGatlingMattergunLight(3, 0, 0, 300, 180));
+        $this->addRightSystem(12, new Thruster(3, 11, 0, 3, 4));
+        $this->addRightSystem(13, new CustomLightMatterCannon(3, 0, 0, 0, 120));
+		$this->addRightSystem(14, new CustomGatlingMattergunLight(3, 0, 0, 300, 180));
        
-        $this->addPrimarySystem(new Structure( 4, 45));
+        $this->addPrimarySystem(16, new Structure( 4, 45));
 
 
 	//d20 hit chart

@@ -25,25 +25,25 @@ class Mogortha extends MediumShip{
 		$this->pivotcost = 2;
 		$this->iniativebonus = 60;
 		 
-		$this->addPrimarySystem(new Reactor(5, 10, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 8, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 12, 4, 6));
-		$this->addPrimarySystem(new Engine(4, 11, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(4, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
-		$this->addPrimarySystem(new TwinArray(4, 6, 2, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(5, 10, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 12, 4, 6));
+		$this->addPrimarySystem(3, new Engine(4, 11, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
+		$this->addPrimarySystem(7, new TwinArray(4, 6, 2, 0, 0));
 
-		$this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new TwinArray(2, 6, 2, 180, 60));
-		$this->addFrontSystem(new TwinArray(2, 6, 2, 300, 180));
-		$this->addFrontSystem(new PlasmaAccelerator(3, 10, 5, 300, 60));
+		$this->addFrontSystem(8, new Thruster(3, 10, 0, 3, 1));
+		$this->addFrontSystem(9, new Thruster(3, 10, 0, 3, 1));
+		$this->addFrontSystem(10, new TwinArray(2, 6, 2, 180, 60));
+		$this->addFrontSystem(11, new TwinArray(2, 6, 2, 300, 180));
+		$this->addFrontSystem(12, new PlasmaAccelerator(3, 10, 5, 300, 60));
 
-		$this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
-		$this->addAftSystem(new Thruster(3, 12, 0, 5, 2));
+		$this->addAftSystem(13, new Thruster(3, 12, 0, 5, 2));
+		$this->addAftSystem(14, new Thruster(3, 12, 0, 5, 2));
 
-		$this->addPrimarySystem(new Structure( 5, 50));
+		$this->addPrimarySystem(16, new Structure( 5, 50));
 
 
 		//d20 hit chart

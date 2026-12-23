@@ -839,6 +839,7 @@ return {
         } else dmg = 70;
 
         for (let i = 0; i < getSystemArray(ship).length; i++) {
+            if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
             let sys = getSystemAt(ship, i);
             for (const entry of items(sys.damage)) {
                 if (entry.destroyed == 1) {

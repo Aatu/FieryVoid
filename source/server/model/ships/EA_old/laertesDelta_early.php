@@ -26,29 +26,29 @@ class LaertesDelta_early extends MediumShip{
         $this->pivotcost = 2;
 		$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 4, 5));
-		$this->addPrimarySystem(new Hangar(3, 2, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 4, 5));
+		$this->addPrimarySystem(3, new Hangar(3, 2, 1));
+		$this->addPrimarySystem(4, new Thruster(3, 10, 0, 3, 3));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 3, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 120));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
+        $this->addFrontSystem(6, new Thruster(3, 8, 0, 2, 1));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 2, 1));
+        $this->addFrontSystem(8, new MediumPlasma(3, 5, 3, 300, 60));
+        $this->addFrontSystem(9, new StdParticleBeam(2, 4, 1, 240, 60));
+        $this->addFrontSystem(10, new InterceptorMkI(2, 4, 1, 270, 90));
+        $this->addFrontSystem(11, new StdParticleBeam(2, 4, 1, 300, 120));
+        $this->addFrontSystem(12, new MediumPlasma(3, 5, 3, 300, 60));
 		
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Engine(3, 11, 0, 6, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 0));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 90, 270));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addAftSystem(13, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(15, new Engine(3, 11, 0, 6, 2));
+        $this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 180, 0));
+        $this->addAftSystem(17, new InterceptorMkI(2, 4, 1, 90, 270));
+        $this->addAftSystem(18, new StdParticleBeam(2, 4, 1, 0, 180));
 	
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addPrimarySystem(20, new Structure( 4, 40));
 		
         $this->hitChart = array(
             0=> array(

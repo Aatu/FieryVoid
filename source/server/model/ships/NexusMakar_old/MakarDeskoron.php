@@ -23,26 +23,26 @@ class MakarDeskoron extends MediumShip{
         $this->pivotcost = 999;
 		$this->iniativebonus = 0;
 		
-        $this->addPrimarySystem(new Reactor(3, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 3, 3));
-        $this->addPrimarySystem(new Engine(3, 6, 0, 6, 4));
-		$this->addPrimarySystem(new Hangar(3, 4, 2));
-		$this->addPrimarySystem(new PlasmaTorch(1, 4, 2, 0, 360));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 6, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 6, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 3, 3));
+        $this->addPrimarySystem(3, new Engine(3, 6, 0, 6, 4));
+		$this->addPrimarySystem(4, new Hangar(3, 4, 2));
+		$this->addPrimarySystem(5, new PlasmaTorch(1, 4, 2, 0, 360));
+		$this->addPrimarySystem(6, new Thruster(2, 10, 0, 6, 3));
+		$this->addPrimarySystem(7, new Thruster(2, 10, 0, 6, 4));
 		
-        $this->addFrontSystem(new Thruster(2, 15, 0, 6, 1));
-		$this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 240, 60));
-		$this->addFrontSystem(new EWRocketLauncher(3, 4, 1, 300, 120));
+        $this->addFrontSystem(8, new Thruster(2, 15, 0, 6, 1));
+		$this->addFrontSystem(9, new EWRocketLauncher(3, 4, 1, 240, 60));
+		$this->addFrontSystem(10, new EWRocketLauncher(3, 4, 1, 300, 120));
 		
-        $this->addAftSystem(new Thruster(2, 15, 0, 6, 2));
-		$this->addAftSystem(new NexusDefenseGun(2, 4, 1, 180, 360));
-		$this->addAftSystem(new NexusDefenseGun(2, 4, 1, 180, 360));
-		$this->addAftSystem(new NexusDefenseGun(2, 4, 1, 0, 180));
-		$this->addAftSystem(new NexusDefenseGun(2, 4, 1, 0, 180));
+        $this->addAftSystem(11, new Thruster(2, 15, 0, 6, 2));
+		$this->addAftSystem(12, new NexusDefenseGun(2, 4, 1, 180, 360));
+		$this->addAftSystem(13, new NexusDefenseGun(2, 4, 1, 180, 360));
+		$this->addAftSystem(14, new NexusDefenseGun(2, 4, 1, 0, 180));
+		$this->addAftSystem(15, new NexusDefenseGun(2, 4, 1, 0, 180));
        
-        $this->addPrimarySystem(new Structure( 3, 48));
+        $this->addPrimarySystem(17, new Structure( 3, 48));
         
         $this->hitChart = array(
         		0=> array(

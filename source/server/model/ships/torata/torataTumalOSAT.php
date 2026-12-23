@@ -24,19 +24,19 @@ class TorataTumalOSAT extends OSAT
 		$this->pivotcost = 0;
 		$this->iniativebonus = 12 *5;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 7, 2, 5));
-		$this->addAftSystem(new Thruster(4, 6, 0, 0, 2));
-		$this->addFrontSystem(new LaserAccelerator(3, 7, 6, 270, 90));
-		$this->addFrontSystem(new LaserAccelerator(3, 7, 6, 270, 90));
-		$this->addFrontSystem(new ParticleAccelerator(3, 8, 8, 180, 0));
-		$this->addFrontSystem(new ParticleAccelerator(3, 8, 8, 0, 180));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 360));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(1, new Reactor(4, 8, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 7, 2, 5));
+		$this->addAftSystem(3, new Thruster(4, 6, 0, 0, 2));
+		$this->addFrontSystem(4, new LaserAccelerator(3, 7, 6, 270, 90));
+		$this->addFrontSystem(5, new LaserAccelerator(3, 7, 6, 270, 90));
+		$this->addFrontSystem(6, new ParticleAccelerator(3, 8, 8, 180, 0));
+		$this->addFrontSystem(7, new ParticleAccelerator(3, 8, 8, 0, 180));
+		$this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 0, 360));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(4, 30));
+		$this->addPrimarySystem(10, new Structure(4, 30));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

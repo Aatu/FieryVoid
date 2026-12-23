@@ -35,45 +35,45 @@ class Garut2006 extends BaseShip{
         $this->rollcost = 6;
         $this->pivotcost = 6;
        
-        $this->addPrimarySystem(new Reactor(6, 25, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 25, 0, 0)); 
-        $this->addPrimarySystem(new ElintScanner(5, 30, 6, 10));
-        $this->addPrimarySystem(new Engine(5, 36, 0, 12, 3));
-	$this->addPrimarySystem(new Hangar(5, 8, 2));
-	$this->addPrimarySystem(new AssaultLaser(4, 6, 4, 0, 360));
-	$this->addPrimarySystem(new LightParticleBeamShip(3, 2, 1, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(6, 25, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 25, 0, 0)); 
+        $this->addPrimarySystem(2, new ElintScanner(5, 30, 6, 10));
+        $this->addPrimarySystem(3, new Engine(5, 36, 0, 12, 3));
+	$this->addPrimarySystem(4, new Hangar(5, 8, 2));
+	$this->addPrimarySystem(5, new AssaultLaser(4, 6, 4, 0, 360));
+	$this->addPrimarySystem(6, new LightParticleBeamShip(3, 2, 1, 0, 360));
         
-	$this->addFrontSystem(new Thruster(3, 20, 0, 5, 1));
-        $this->addFrontSystem(new Thruster(3, 20, 0, 5, 1));
-	$this->addFrontSystem(new Hangar(3, 18));
-        $this->addFrontSystem(new AssaultLaser(3, 6, 4, 240, 360));
-	$this->addFrontSystem(new AssaultLaser(3, 6, 4, 0, 120));
-	$this->addFrontSystem(new SentinelPointDefense(2, 4, 2, 240, 60));
-	$this->addFrontSystem(new SentinelPointDefense(2, 4, 2, 300, 120));
+	$this->addFrontSystem(7, new Thruster(3, 20, 0, 5, 1));
+        $this->addFrontSystem(8, new Thruster(3, 20, 0, 5, 1));
+	$this->addFrontSystem(9, new Hangar(3, 18));
+        $this->addFrontSystem(10, new AssaultLaser(3, 6, 4, 240, 360));
+	$this->addFrontSystem(11, new AssaultLaser(3, 6, 4, 0, 120));
+	$this->addFrontSystem(12, new SentinelPointDefense(2, 4, 2, 240, 60));
+	$this->addFrontSystem(13, new SentinelPointDefense(2, 4, 2, 300, 120));
 		
-        $this->addAftSystem(new Thruster(4, 16, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 16, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 16, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 16, 0, 3, 2));
-	$this->addAftSystem(new JumpEngine(5, 32, 6, 20));
-	$this->addAftSystem(new SentinelPointDefense(2, 4, 2, 90, 270));
+        $this->addAftSystem(14, new Thruster(4, 16, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(4, 16, 0, 3, 2));
+        $this->addAftSystem(16, new Thruster(4, 16, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(4, 16, 0, 3, 2));
+	$this->addAftSystem(18, new JumpEngine(5, 32, 6, 20));
+	$this->addAftSystem(19, new SentinelPointDefense(2, 4, 2, 90, 270));
 		
-	$this->addLeftSystem(new Thruster(4, 30, 0, 8, 3));
-	$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-	$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 360));
-	$this->addLeftSystem(new CargoBay(3, 64));
+	$this->addLeftSystem(20, new Thruster(4, 30, 0, 8, 3));
+	$this->addLeftSystem(21, new LightParticleBeamShip(2, 2, 1, 180, 360));
+	$this->addLeftSystem(22, new LightParticleBeamShip(2, 2, 1, 180, 360));
+	$this->addLeftSystem(23, new CargoBay(3, 64));
 		
-	$this->addRightSystem(new Thruster(4, 30, 0, 8, 4));
-	$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-	$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 180));
-	$this->addRightSystem(new CargoBay(3, 64));
+	$this->addRightSystem(24, new Thruster(4, 30, 0, 8, 4));
+	$this->addRightSystem(25, new LightParticleBeamShip(2, 2, 1, 0, 180));
+	$this->addRightSystem(26, new LightParticleBeamShip(2, 2, 1, 0, 180));
+	$this->addRightSystem(27, new CargoBay(3, 64));
 		
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 110));
-        $this->addAftSystem(new Structure( 4, 140));
-        $this->addLeftSystem(new Structure( 4, 120));
-        $this->addRightSystem(new Structure( 4, 120));
-        $this->addPrimarySystem(new Structure( 5, 112));
+        $this->addFrontSystem(28, new Structure( 4, 110));
+        $this->addAftSystem(29, new Structure( 4, 140));
+        $this->addLeftSystem(30, new Structure( 4, 120));
+        $this->addRightSystem(31, new Structure( 4, 120));
+        $this->addPrimarySystem(33, new Structure( 5, 112));
 
 
        

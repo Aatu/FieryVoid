@@ -26,44 +26,44 @@ class Shakara extends BaseShip{
         $this->iniativebonus = 2*5;
         $this->gravitic = true;
 
-        $this->addPrimarySystem(new Reactor(5, 22, 0, 3));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(5, 20, 9, 12));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 14, 3));
-	    $this->addPrimarySystem(new ShieldGenerator(5, 14, 4, 4));
-        $this->addPrimarySystem(new JumpEngine(5, 20, 6, 20));
-	    $this->addPrimarySystem(new Hangar(5, 3, 1));
+        $this->addPrimarySystem(0, new Reactor(5, 22, 0, 3));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(5, 20, 9, 12));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 14, 3));
+	    $this->addPrimarySystem(4, new ShieldGenerator(5, 14, 4, 4));
+        $this->addPrimarySystem(5, new JumpEngine(5, 20, 6, 20));
+	    $this->addPrimarySystem(6, new Hangar(5, 3, 1));
    
 
 	
-        $this->addFrontSystem(new GravitonPulsar(3, 5, 2, 240, 60));
-        $this->addFrontSystem(new GraviticShield(0, 6, 0, 2, 300, 60));
-        $this->addFrontSystem(new GravitonPulsar(3, 5, 2, 300, 120));
-        $this->addFrontSystem(new GraviticThruster(5, 10, 0, 5, 1));
-        $this->addFrontSystem(new GraviticThruster(5, 10, 0, 5, 1));
+        $this->addFrontSystem(7, new GravitonPulsar(3, 5, 2, 240, 60));
+        $this->addFrontSystem(8, new GraviticShield(0, 6, 0, 2, 300, 60));
+        $this->addFrontSystem(9, new GravitonPulsar(3, 5, 2, 300, 120));
+        $this->addFrontSystem(10, new GraviticThruster(5, 10, 0, 5, 1));
+        $this->addFrontSystem(11, new GraviticThruster(5, 10, 0, 5, 1));
    
-        $this->addAftSystem(new GravitonPulsar(3, 5, 2, 120, 300));
-        $this->addAftSystem(new GraviticShield(0, 6, 0, 2, 120, 240));
-        $this->addAftSystem(new GravitonPulsar(3, 5, 2, 60, 240));
-        $this->addAftSystem(new GraviticThruster(5, 13, 0, 7, 2));
-        $this->addAftSystem(new GraviticThruster(5, 13, 0, 7, 2));
+        $this->addAftSystem(12, new GravitonPulsar(3, 5, 2, 120, 300));
+        $this->addAftSystem(13, new GraviticShield(0, 6, 0, 2, 120, 240));
+        $this->addAftSystem(14, new GravitonPulsar(3, 5, 2, 60, 240));
+        $this->addAftSystem(15, new GraviticThruster(5, 13, 0, 7, 2));
+        $this->addAftSystem(16, new GraviticThruster(5, 13, 0, 7, 2));
 
 
-	$this->addLeftSystem(new GraviticShifter(4, 0, 0, 240, 0));
-        $this->addLeftSystem(new GraviticShield(0, 6, 0, 2, 240, 300));
-        $this->addLeftSystem(new GraviticThruster(5, 13, 0, 6, 3));
+	$this->addLeftSystem(17, new GraviticShifter(4, 0, 0, 240, 0));
+        $this->addLeftSystem(18, new GraviticShield(0, 6, 0, 2, 240, 300));
+        $this->addLeftSystem(19, new GraviticThruster(5, 13, 0, 6, 3));
 
-	$this->addRightSystem(new GraviticShifter(4, 0, 0, 0, 120));
-        $this->addRightSystem(new GraviticShield(0, 6, 0, 2, 60, 120));
-        $this->addRightSystem(new GraviticThruster(5, 13, 0, 6, 4));
+	$this->addRightSystem(20, new GraviticShifter(4, 0, 0, 0, 120));
+        $this->addRightSystem(21, new GraviticShield(0, 6, 0, 2, 60, 120));
+        $this->addRightSystem(22, new GraviticThruster(5, 13, 0, 6, 4));
 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(5, 36));
-        $this->addAftSystem(new Structure(5, 36));
-        $this->addLeftSystem(new Structure(5, 44));
-        $this->addRightSystem(new Structure(5, 44));
-        $this->addPrimarySystem(new Structure(5, 40));
+        $this->addFrontSystem(23, new Structure(5, 36));
+        $this->addAftSystem(24, new Structure(5, 36));
+        $this->addLeftSystem(25, new Structure(5, 44));
+        $this->addRightSystem(26, new Structure(5, 44));
+        $this->addPrimarySystem(28, new Structure(5, 40));
 		
 		$this->hitChart = array(
 			0=> array(

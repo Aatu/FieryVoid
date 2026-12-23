@@ -23,22 +23,22 @@ class CraytanDeprin extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 24, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 3, 5));   
-		$this->addPrimarySystem(new Magazine(4, 18));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 180, 360));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 180, 360));
-		$this->addFrontSystem(new NexusHeavySentryGun(3, 7, 3, 300, 60));
-		$this->addFrontSystem(new NexusAssaultCannonBattery(4, 16, 10, 0, 360));
-		$this->addFrontSystem(new NexusAssaultCannonBattery(4, 16, 10, 0, 360));
-		$this->addFrontSystem(new NexusHeavySentryGun(3, 7, 3, 300, 60));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 0, 180));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 0, 180));
-        $this->addAftSystem(new Thruster(4, 20, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 24, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 3, 5));   
+		$this->addPrimarySystem(3, new Magazine(4, 18));
+		$this->addAftSystem(4, new NexusCIDS(2, 4, 2, 180, 360));
+		$this->addAftSystem(5, new NexusCIDS(2, 4, 2, 180, 360));
+		$this->addFrontSystem(6, new NexusHeavySentryGun(3, 7, 3, 300, 60));
+		$this->addFrontSystem(7, new NexusAssaultCannonBattery(4, 16, 10, 0, 360));
+		$this->addFrontSystem(8, new NexusAssaultCannonBattery(4, 16, 10, 0, 360));
+		$this->addFrontSystem(9, new NexusHeavySentryGun(3, 7, 3, 300, 60));
+		$this->addAftSystem(10, new NexusCIDS(2, 4, 2, 0, 180));
+		$this->addAftSystem(11, new NexusCIDS(2, 4, 2, 0, 180));
+        $this->addAftSystem(12, new Thruster(4, 20, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 80));
+        $this->addPrimarySystem(14, new Structure(4, 80));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

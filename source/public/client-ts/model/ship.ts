@@ -12,6 +12,7 @@ import type { LobbyShipFields, ShipData } from '../types/ship';
 import type { ShipSystem, Weapon } from './shipSystem';
 import type { Offset } from './hexagon/Offset';
 import { valueAt, valuesOf } from './accessors';
+import { blueprintKey } from './shipVariants';
 
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
  *
@@ -167,8 +168,8 @@ export function createShip(): ShipConstructor {
         let inputSystems: ShipData['systems'] | null = null;
         let staticSystems: Any = null; // the blueprint's raw systems JSON (staticShip is copied by name)
 
-        if (window.staticShips && window.staticShips[json.faction] && (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]) { // the faction entry was just checked
-            let staticShip: Any = (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]; // fields copied by name: no static type
+        if (window.staticShips && window.staticShips[json.faction] && (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[blueprintKey(json)]) { // the faction entry was just checked
+            let staticShip: Any = (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[blueprintKey(json)]; // fields copied by name: no static type; a ship variant's own data (shipVariants.ts)
             Object.keys(staticShip).forEach(function (this: Ship, key: string) {
                 if (key !== 'systems') {
                     if (staticShip[key] !== null && typeof staticShip[key] === 'object') {

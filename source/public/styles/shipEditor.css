@@ -462,7 +462,8 @@ a.se-showcase-ship {
   margin: 6px 0;
 }
 /* a field's use-default button: always there, live on a field set at this level (the ship's own, the faction's in the showcase) */
-.se-material-window .se-mw-default {
+.se-material-window .se-mw-default,
+.se-variant .se-mw-default {
   margin-left: 6px;
   padding: 0 5px;
   border: 1px solid var(--fv-rule);
@@ -613,4 +614,279 @@ a.se-showcase-ship--nomodel .lb-faction-name {
 }
 .se-showcase-tip[hidden] {
   display: none;
+}
+/* The Ship variant editor (#seVariant, editor/variantPanel.ts): the whole screen, the 3D view and the
+   other panels hidden (body.se-variant-mode). Three columns: the player's variants, the form, and room on
+   the right for the lobby's ship window (#shipWindowsReact, above it), docked there. */
+.se-variant {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-height: none;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: rgb(8, 14, 24);
+  z-index: 10000; /* under the ship window (#shipWindowsReact, 10001) and the system info (20000) */
+  display: flex;
+  flex-direction: column;
+}
+.se-variant[hidden] {
+  display: none;
+}
+body.se-variant-mode .se-view,
+body.se-variant-mode #background,
+body.se-variant-mode aside:not(#seVariant) {
+  display: none !important;
+}
+/* docked top right, zoomed from that corner (its own UI scale, or less when the page is narrow: shipEditor.ts) */
+body.se-variant-mode #shipWindowsReact [data-ship-window] {
+  left: auto !important;
+  right: 16px !important;
+  top: 12px !important;
+  transform-origin: right top !important;
+  transform: scale(var(--se-variant-ship-scale, 1)) !important;
+  max-height: calc((100vh - 24px) / var(--se-variant-ship-scale, 1)) !important;
+  overflow-y: auto;
+}
+.se-variant-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px minmax(320px, 1fr) var(--se-variant-ship-width, 40%);
+  gap: 16px;
+}
+.se-variant-list,
+.se-variant-main {
+  color-scheme: dark; /* dark scrollbars */
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+}
+.se-variant-ship {
+  color: var(--fv-text-dim);
+  font-size: 11px;
+  text-align: center;
+  padding-top: 40vh;
+  border-left: 1px solid var(--fv-rule);
+}
+.se-variant-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 2px 0;
+  padding: 4px 6px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.se-variant-item:hover {
+  border-color: var(--fv-rule);
+}
+.se-variant-item.is-current {
+  border-color: var(--fv-accent);
+}
+.se-variant-item.is-broken strong {
+  color: #ff8a80;
+}
+.se-variant-new {
+  margin-bottom: 6px;
+}
+.se-variant-editing {
+  margin: 0;
+  font-size: 15px;
+}
+.se-variant-system.is-picked {
+  outline: 1px solid var(--fv-accent);
+  background: rgba(255, 255, 255, 0.09);
+}
+.se-variant input,
+.se-variant select {
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  min-width: 0;
+}
+.se-variant-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.se-variant-title {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: var(--fv-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.se-variant-location h4 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+.se-variant-values,
+.se-variant-args {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 4px 6px;
+}
+.se-variant-values {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+.se-variant-arg {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--fv-text-dim);
+  font-size: 11px;
+  overflow: hidden;
+}
+.se-variant-arg span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.se-variant-arg.is-changed input {
+  border-color: var(--fv-accent);
+}
+/* a field's ↺ back to the base class's value: beside its name, shown only while it differs (variantPanel.ts revertButton) */
+.se-variant-arg {
+  position: relative;
+}
+.se-variant-arg .se-variant-revert {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  padding: 0 3px;
+  line-height: 12px;
+}
+.se-variant-arg.is-changed span {
+  color: var(--fv-accent);
+  padding-right: 18px;
+}
+/* the system's icon at the front of its row, as the ship window draws it (variantPanel.ts iconFor) */
+.se-variant-icon {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  background: center / contain no-repeat;
+}
+.se-variant-system {
+  position: relative;
+  padding: 4px 6px 4px 46px;
+  min-height: 44px;
+  margin: 3px 0;
+  border-left: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+}
+.se-variant-system.is-changed,
+.se-variant-system.is-replaced,
+.se-variant-system.is-added {
+  border-left-color: var(--fv-accent);
+}
+.se-variant-system.is-removed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.se-variant-system.is-removed button {
+  text-decoration: none;
+}
+.se-variant-system.is-locked {
+  opacity: 0.45;
+}
+.se-variant-actions,
+.se-variant-buttons,
+.se-variant-add,
+.se-variant-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+}
+.se-variant-add {
+  margin-top: 10px;
+}
+.se-variant-note {
+  width: 100%;
+  margin-top: 10px;
+}
+.se-variant-error {
+  color: #ff8a80;
+}
+.se-variant-chart-location h4 {
+  /* a fixed height: the ↺ that shows on a changed section must not push the bands down */
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+.se-variant-chart-location h4 .se-variant-chart-reset {
+  margin-left: 8px;
+}
+/* a band of rolls: "from–" [to] [name] Split × (variantPanel.ts renderChart) */
+.se-variant-chart-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0;
+  min-height: 24px;
+  max-width: 520px;
+  padding-left: 4px;
+  border-left: 2px solid transparent;
+  box-sizing: border-box;
+}
+.se-variant-chart-row.is-changed {
+  border-left-color: var(--fv-accent);
+}
+.se-variant-chart-row.is-broken .se-variant-chart-name {
+  border-color: #ffcc80;
+  color: #ffcc80;
+}
+.se-variant-roll-from {
+  width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.se-variant-roll {
+  width: 48px;
+}
+.se-variant-chart-name {
+  flex: 1;
+  min-width: 0;
+}
+.se-variant-warning {
+  color: #ffcc80;
+}
+/* the close button top left: the ship window is docked over the top right */
+.se-variant > .se-close {
+  right: auto;
+  left: 8px;
+}
+.se-variant > .se-system-head {
+  padding-left: 22px;
+}
+/* Delete variant, below the save buttons; asks in place (variantPanel.ts deleteBox) */
+.se-variant-delete {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--fv-rule);
+}
+.se-variant-delete.is-asking {
+  padding: 8px;
+  border: 1px solid #ff8a80;
+}
+.se-variant-delete p {
+  margin: 0 0 6px;
+}
+.se-variant-delete-ask,
+.se-variant-delete-yes {
+  color: #ff8a80;
 }

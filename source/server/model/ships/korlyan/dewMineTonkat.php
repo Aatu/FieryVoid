@@ -40,18 +40,18 @@ class dewMineTonkat extends Mine{
         
 	    //ammo magazine itself (AND its missile options)
 	    $ammoMagazine = new AmmoMagazine(4); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 4); //add full load of basic missiles                 
 
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 1));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 30, 3, true)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new AmmoMissileRackL(0, 1, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(2, new MagGravReactorTechnical(0, 1, 0, 1));
+        $this->addPrimarySystem(3, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(4, new MineControllerDEW(0, 1, 0, 30, 3, true)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(5, new AmmoMissileRackL(0, 1, 0, 0, 360, $ammoMagazine, false));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(0, 8));
+        $this->addPrimarySystem(7, new Structure(0, 8));
         
         	//d20 hit chart
         $this->hitChart = array(

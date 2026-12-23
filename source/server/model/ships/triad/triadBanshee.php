@@ -31,7 +31,7 @@ class triadBanshee extends HeavyCombatVessel{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
         
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
@@ -51,42 +51,42 @@ class triadBanshee extends HeavyCombatVessel{
 		/*Triad use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'TriadShip');
          
-        $this->addPrimarySystem(new Reactor(7, 24, 0, 0));
-        $this->addPrimarySystem(new CnC(8, 16, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(7, 24, 0, 0));
+        $this->addPrimarySystem(2, new CnC(8, 16, 0, 0));
 		$scanner = new Scanner(8, 24, 0, 13);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(7, 25, 0, 16, 4));
-        $this->addPrimarySystem(new StructureSelfRepair(7, 20, 9)); //armor, structure, output
-        $this->addPrimarySystem(new AdvParticleBlastGun(7, 16, 7, 0, 360));	
-        $this->addPrimarySystem(new GraviticThruster(7, 20, 0, 9, 3)); 		
-        $this->addPrimarySystem(new GraviticThruster(7, 20, 0, 9, 4)); 				
+			$this->addPrimarySystem(3, $scanner);			
+		$this->addPrimarySystem(4, new Engine(7, 25, 0, 16, 4));
+        $this->addPrimarySystem(5, new StructureSelfRepair(7, 20, 9)); //armor, structure, output
+        $this->addPrimarySystem(6, new AdvParticleBlastGun(7, 16, 7, 0, 360));	
+        $this->addPrimarySystem(7, new GraviticThruster(7, 20, 0, 9, 3)); 		
+        $this->addPrimarySystem(8, new GraviticThruster(7, 20, 0, 9, 4)); 				
 
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 5, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 13, 0, 5, 1));
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 240, 360));	
-        $this->addFrontSystem(new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AsteroidSalvo(8, 30, 10, 270, 90));	
-        $this->addFrontSystem(new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 0, 120));	
+        $this->addFrontSystem(9, new GraviticThruster(6, 13, 0, 5, 1));
+        $this->addFrontSystem(10, new GraviticThruster(6, 13, 0, 5, 1));
+        $this->addFrontSystem(11, new AdvParticleBlastGun(6, 16, 8, 240, 360));	
+        $this->addFrontSystem(12, new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(13, new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(14, new AsteroidSalvo(8, 30, 10, 270, 90));	
+        $this->addFrontSystem(15, new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(16, new AmmoMissileRackTriad(7, 6, 0, 240, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(17, new AdvParticleBlastGun(6, 16, 8, 0, 120));	
         
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 5, 2));
-        $this->addAftSystem(new GraviticThruster(6, 15, 0, 6, 2));
-        $this->addAftSystem(new GraviticThruster(6, 13, 0, 5, 2));
-        $this->addAftSystem(new AmmoMissileRackTriad(7, 6, 0, 150, 30, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new AmmoMissileRackTriad(7, 6, 0, 60, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new AdvParticleBlastGun(6, 16, 8, 120, 240));	
-		$this->addAftSystem((new JumpEngine(7, 20, 6, 8))->markAncient());        
-        $this->addAftSystem(new SelfRepair(7, 6, 3)); //armor, structure, output
-        $this->addAftSystem(new AmmoMissileRackTriad(7, 6, 0, 60, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new AmmoMissileRackTriad(7, 6, 0, 330, 210, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(18, new GraviticThruster(6, 13, 0, 5, 2));
+        $this->addAftSystem(19, new GraviticThruster(6, 15, 0, 6, 2));
+        $this->addAftSystem(20, new GraviticThruster(6, 13, 0, 5, 2));
+        $this->addAftSystem(21, new AmmoMissileRackTriad(7, 6, 0, 150, 30, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(22, new AmmoMissileRackTriad(7, 6, 0, 60, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(23, new AdvParticleBlastGun(6, 16, 8, 120, 240));	
+		$this->addAftSystem(24, (new JumpEngine(7, 20, 6, 8))->markAncient());        
+        $this->addAftSystem(25, new SelfRepair(7, 6, 3)); //armor, structure, output
+        $this->addAftSystem(26, new AmmoMissileRackTriad(7, 6, 0, 60, 300, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(27, new AmmoMissileRackTriad(7, 6, 0, 330, 210, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 63));
-        $this->addAftSystem(new Structure( 7, 60));
-        $this->addPrimarySystem(new Structure( 8, 60));
+        $this->addFrontSystem(28, new Structure( 7, 63));
+        $this->addAftSystem(29, new Structure( 7, 60));
+        $this->addPrimarySystem(31, new Structure( 8, 60));
 
         $this->hitChart = array(
             0=> array(

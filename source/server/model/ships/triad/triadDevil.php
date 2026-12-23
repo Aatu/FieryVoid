@@ -36,31 +36,31 @@ class triadDevil extends MediumShip{
 		/*Triad use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'TriadShip');
 
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(8, 12, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(8, 25, 0, 0));
+		$this->addPrimarySystem(1, new CnC(8, 12, 0, 0));
 		$scanner = new Scanner(8, 16, 0, 12);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(8, 18, 0, 12, 3));
-        $this->addPrimarySystem(new StructureSelfRepair(8, 12, 12)); //armor, structure, output
-        $this->addPrimarySystem(new GraviticThruster(7, 15, 0, 4, 3)); 		
-        $this->addPrimarySystem(new GraviticThruster(7, 15, 0, 4, 4)); 				
+			$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(8, 18, 0, 12, 3));
+        $this->addPrimarySystem(4, new StructureSelfRepair(8, 12, 12)); //armor, structure, output
+        $this->addPrimarySystem(5, new GraviticThruster(7, 15, 0, 4, 3)); 		
+        $this->addPrimarySystem(6, new GraviticThruster(7, 15, 0, 4, 4)); 				
 
-		$this->addFrontSystem(new GraviticThruster(7, 10, 0, 3, 1));
-		$this->addFrontSystem(new GraviticThruster(7, 10, 0, 3, 1));
-        $this->addFrontSystem(new PlasmaDriver(7, 6, 6, 300, 60));	
-        $this->addFrontSystem(new PlasmaDriver(7, 6, 6, 300, 60));	
-        $this->addFrontSystem(new AntimatterWave(5, 20, 8, 270, 90));	
-        $this->addFrontSystem(new SpatialCutter(7, 22, 8, 180, 360));	
-        $this->addFrontSystem(new SpatialCutter(7, 22, 8, 0, 180));	
+		$this->addFrontSystem(7, new GraviticThruster(7, 10, 0, 3, 1));
+		$this->addFrontSystem(8, new GraviticThruster(7, 10, 0, 3, 1));
+        $this->addFrontSystem(9, new PlasmaDriver(7, 6, 6, 300, 60));	
+        $this->addFrontSystem(10, new PlasmaDriver(7, 6, 6, 300, 60));	
+        $this->addFrontSystem(11, new AntimatterWave(5, 20, 8, 270, 90));	
+        $this->addFrontSystem(12, new SpatialCutter(7, 22, 8, 180, 360));	
+        $this->addFrontSystem(13, new SpatialCutter(7, 22, 8, 0, 180));	
 
-		$this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-        $this->addAftSystem(new SelfRepair(8, 9, 4)); //armor, structure, output
-		$this->addAftSystem((new JumpEngine(8, 15, 5, 8))->markAncient());        
+		$this->addAftSystem(14, new GraviticThruster(7, 15, 0, 4, 2));
+		$this->addAftSystem(15, new GraviticThruster(7, 15, 0, 4, 2));
+		$this->addAftSystem(16, new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(17, new SelfRepair(8, 9, 4)); //armor, structure, output
+		$this->addAftSystem(18, (new JumpEngine(8, 15, 5, 8))->markAncient());        
 	
-        $this->addPrimarySystem(new Structure( 8, 90));
+        $this->addPrimarySystem(20, new Structure( 8, 90));
 		
 				$this->hitChart = array(
                 0=> array(

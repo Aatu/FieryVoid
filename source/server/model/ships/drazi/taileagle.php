@@ -26,25 +26,25 @@ class Taileagle extends MediumShipLeftRight{
         $this->pivotcost = 1;
 		$this->iniativebonus = 12 *3; //lowered due to low crew training
 
-        $this->addFrontSystem(new StdParticleBeam(4, 4, 1, 240, 120));
-        $this->addPrimarySystem(new Reactor(5, 10, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 6));
-        $this->addPrimarySystem(new Engine(5, 10, 0, 7, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addAftSystem(new Thruster(4, 10, 0, 4, 1));
-		$this->addAftSystem(new Thruster(4, 8, 0, 3, 1));
-		$this->addAftSystem(new Thruster(5, 14, 0, 7, 2));
+        $this->addFrontSystem(0, new StdParticleBeam(4, 4, 1, 240, 120));
+        $this->addPrimarySystem(1, new Reactor(5, 10, 0, 2));
+        $this->addPrimarySystem(2, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(4, 10, 3, 6));
+        $this->addPrimarySystem(4, new Engine(5, 10, 0, 7, 2));
+		$this->addPrimarySystem(5, new Hangar(4, 1, 1));
+		$this->addAftSystem(6, new Thruster(4, 10, 0, 4, 1));
+		$this->addAftSystem(7, new Thruster(4, 8, 0, 3, 1));
+		$this->addAftSystem(8, new Thruster(5, 14, 0, 7, 2));
 		
-        $this->addLeftSystem(new Thruster(4, 11, 0, 4, 3));
-        $this->addLeftSystem(new StdParticleBeam(4, 4, 1, 240, 60));
-        $this->addLeftSystem(new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftSystem(9, new Thruster(4, 11, 0, 4, 3));
+        $this->addLeftSystem(10, new StdParticleBeam(4, 4, 1, 240, 60));
+        $this->addLeftSystem(11, new StdParticleBeam(4, 4, 1, 240, 60));
 		
-        $this->addRightSystem(new Thruster(4, 11, 0, 4, 4));
-        $this->addRightSystem(new StdParticleBeam(4, 4, 1, 300, 120));
-        $this->addRightSystem(new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightSystem(12, new Thruster(4, 11, 0, 4, 4));
+        $this->addRightSystem(13, new StdParticleBeam(4, 4, 1, 300, 120));
+        $this->addRightSystem(14, new StdParticleBeam(4, 4, 1, 300, 120));
 		
-        $this->addPrimarySystem(new Structure( 5, 36));
+        $this->addPrimarySystem(16, new Structure( 5, 36));
     
                     $this->hitChart = array(
         		0=> array(

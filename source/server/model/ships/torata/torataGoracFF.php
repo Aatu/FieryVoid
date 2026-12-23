@@ -25,26 +25,26 @@ class torataGoracFF extends MediumShip
 		$this->pivotcost = 1;
 		$this->iniativebonus = 12 *5;
 
-		$this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 12, 3, 5));
-		$this->addPrimarySystem(new Engine(4, 12, 0, 12, 2));
-		$this->addPrimarySystem(new Hangar(1, 1, 1));
-		$this->addPrimarySystem(new Thruster(4, 13, 0, 5, 3));
-		$this->addPrimarySystem(new Thruster(4, 13, 0, 5, 4));
-		$this->addPrimarySystem(new LightParticleBeamShip(2, 2, 1, 120, 300));
-		$this->addPrimarySystem(new LightParticleBeamShip(2, 2, 1, 60, 240));
+		$this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 12, 3, 5));
+		$this->addPrimarySystem(3, new Engine(4, 12, 0, 12, 2));
+		$this->addPrimarySystem(4, new Hangar(1, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(4, 13, 0, 5, 3));
+		$this->addPrimarySystem(6, new Thruster(4, 13, 0, 5, 4));
+		$this->addPrimarySystem(7, new LightParticleBeamShip(2, 2, 1, 120, 300));
+		$this->addPrimarySystem(8, new LightParticleBeamShip(2, 2, 1, 60, 240));
 		
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 120));
-		$this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new ParticleAccelerator(3, 8, 8, 300, 60));
+		$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 240, 60));
+		$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 300, 120));
+		$this->addFrontSystem(11, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(12, new ParticleAccelerator(3, 8, 8, 300, 60));
 		
-		$this->addAftSystem(new Thruster(4, 12, 0, 6, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 6, 2));
+		$this->addAftSystem(13, new Thruster(4, 12, 0, 6, 2));
+		$this->addAftSystem(14, new Thruster(4, 12, 0, 6, 2));
 
 
-		$this->addPrimarySystem(new Structure(4, 36));
+		$this->addPrimarySystem(16, new Structure(4, 36));
 
 
 			$this->hitChart = array(

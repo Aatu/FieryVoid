@@ -27,30 +27,30 @@ class ChoukaBrimstoneHeavyOSATAM extends OSAT
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(80); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 80); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
 	    $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-H
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 12, 5, 5));
-		$this->addAftSystem(new Thruster(2, 10, 0, 0, 2));
-        $this->addPrimarySystem(new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addPrimarySystem(new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new EWTwinLaserCannon(2, 8, 4, 270, 90));
-		$this->addFrontSystem(new EWTwinLaserCannon(2, 8, 4, 270, 90));
-   		$this->addFrontSystem(new HeavyPlasma(3, 8, 5, 300, 60)); 
-       	$this->addFrontSystem(new HeavyPlasma(3, 8, 5, 300, 60)); 
-		$this->addAftSystem(new EWHeavyPointPlasmaGun(2, 7, 3, 0, 360));
-		$this->addAftSystem(new EWHeavyPointPlasmaGun(2, 7, 3, 0, 360));
-        $this->addPrimarySystem(new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addPrimarySystem(new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(2, new Reactor(4, 16, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(4, 12, 5, 5));
+		$this->addAftSystem(4, new Thruster(2, 10, 0, 0, 2));
+        $this->addPrimarySystem(5, new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(6, new AmmoMissileRackS(3, 0, 0, 240, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(7, new EWTwinLaserCannon(2, 8, 4, 270, 90));
+		$this->addFrontSystem(8, new EWTwinLaserCannon(2, 8, 4, 270, 90));
+   		$this->addFrontSystem(9, new HeavyPlasma(3, 8, 5, 300, 60)); 
+       	$this->addFrontSystem(10, new HeavyPlasma(3, 8, 5, 300, 60)); 
+		$this->addAftSystem(11, new EWHeavyPointPlasmaGun(2, 7, 3, 0, 360));
+		$this->addAftSystem(12, new EWHeavyPointPlasmaGun(2, 7, 3, 0, 360));
+        $this->addPrimarySystem(13, new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addPrimarySystem(14, new AmmoMissileRackS(3, 0, 0, 0, 120, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(4, 60));
+		$this->addPrimarySystem(16, new Structure(4, 60));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

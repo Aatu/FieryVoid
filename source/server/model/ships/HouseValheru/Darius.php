@@ -25,31 +25,31 @@ class Darius extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 40;
          
-        $this->addPrimarySystem(new Reactor(5, 17, 0, 4));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 14, 5, 8));
-        $this->addPrimarySystem(new Engine(5, 18, 0, 12, 3));
-        $this->addPrimarySystem(new Hangar(4, 1, 1));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(4, 10, 0, 5, 4));
+        $this->addPrimarySystem(0, new Reactor(5, 17, 0, 4));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 14, 5, 8));
+        $this->addPrimarySystem(3, new Engine(5, 18, 0, 12, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(4, 10, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 10, 0, 5, 4));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new AssaultLaser(4, 6, 4, 240, 360));
-        $this->addFrontSystem(new AssaultLaser(4, 6, 4, 0, 120));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 180, 360));
-        $this->addFrontSystem(new TwinArray(3, 6, 2, 0, 180));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new AssaultLaser(4, 6, 4, 240, 360));
+        $this->addFrontSystem(10, new AssaultLaser(4, 6, 4, 0, 120));
+        $this->addFrontSystem(11, new TwinArray(3, 6, 2, 180, 360));
+        $this->addFrontSystem(12, new TwinArray(3, 6, 2, 0, 180));
         
-        $this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
-        $this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
-        $this->addAftSystem(new JumpEngine(4, 15, 4, 20));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 180, 360));
-        $this->addAftSystem(new TwinArray(3, 6, 2, 0, 180));
+        $this->addAftSystem(13, new Thruster(4, 14, 0, 6, 2));
+        $this->addAftSystem(14, new Thruster(4, 14, 0, 6, 2));
+        $this->addAftSystem(15, new JumpEngine(4, 15, 4, 20));
+        $this->addAftSystem(16, new TwinArray(3, 6, 2, 180, 360));
+        $this->addAftSystem(17, new TwinArray(3, 6, 2, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 42));
-        $this->addAftSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 32));
+        $this->addFrontSystem(18, new Structure( 4, 42));
+        $this->addAftSystem(19, new Structure( 4, 40));
+        $this->addPrimarySystem(21, new Structure( 5, 32));
     
         $this->hitChart = array(
                 0=> array(

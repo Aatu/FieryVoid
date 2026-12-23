@@ -33,21 +33,22 @@ class wlcChlonasVaLothar extends SmallStarBaseThreeSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(5, 26, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 18, 0, 0)); 
-		$this->addPrimarySystem(new SecondaryCnC(5, 18, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 7));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 7));
-		$this->addPrimarySystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
-		$this->addPrimarySystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
-		$this->addPrimarySystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
-		$this->addPrimarySystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
-		$this->addPrimarySystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(5, 26, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 18, 0, 0)); 
+		$this->addPrimarySystem(2, new SecondaryCnC(5, 18, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 16, 6, 7));
+		$this->addPrimarySystem(4, new Scanner(5, 16, 6, 7));
+		$this->addPrimarySystem(5, new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
+		$this->addPrimarySystem(6, new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
+		$this->addPrimarySystem(7, new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
+		$this->addPrimarySystem(8, new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
+		$this->addPrimarySystem(9, new CustomGatlingMattergunLight(2, 0, 0, 0, 360));
 
 
-		$this->addPrimarySystem(new Structure(5, 120));
+		$this->addPrimarySystem(11, new Structure(5, 120));
 
 
+		$systemId = 12; //the systems this loop adds take ids 12..53, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (270 + ($i*120)) % 360;
@@ -101,7 +102,7 @@ class wlcChlonasVaLothar extends SmallStarBaseThreeSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

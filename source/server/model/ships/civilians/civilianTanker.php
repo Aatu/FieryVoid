@@ -38,29 +38,29 @@ class CivilianTanker extends MediumShip{
 		$cE->displayName = "Cargo Bay E";
 		$cF->displayName = "Cargo Bay F";
          
-        $this->addPrimarySystem(new Reactor(3, 3, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 2));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 2, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 2, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 3, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(3, 8, 2, 2));
+		$this->addPrimarySystem(2, new Thruster(2, 10, 0, 2, 3));
+		$this->addPrimarySystem(3, new Thruster(2, 10, 0, 2, 4));
 		
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new CnC(3, 5, 0, 0));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 2, 240, 120));
-        $this->addFrontSystem($cA);
-        $this->addFrontSystem($cB);
-        $this->addFrontSystem($cC);
+        $this->addFrontSystem(4, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(5, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(6, new CnC(3, 5, 0, 0));
+        $this->addFrontSystem(7, new StdParticleBeam(2, 4, 2, 240, 120));
+        $this->addFrontSystem(8, $cA);
+        $this->addFrontSystem(9, $cB);
+        $this->addFrontSystem(10, $cC);
 		
-        $this->addAftSystem(new Thruster(2, 8, 0, 2, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 2, 2));
-        $this->addAftSystem(new Hangar(3, 4, 1));
-        $this->addAftSystem(new Engine(3, 6, 0, 4, 4));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 2, 60, 300));
-        $this->addAftSystem($cD);
-        $this->addAftSystem($cE);
-        $this->addAftSystem($cF);
+        $this->addAftSystem(11, new Thruster(2, 8, 0, 2, 2));
+        $this->addAftSystem(12, new Thruster(2, 8, 0, 2, 2));
+        $this->addAftSystem(13, new Hangar(3, 4, 1));
+        $this->addAftSystem(14, new Engine(3, 6, 0, 4, 4));
+        $this->addAftSystem(15, new StdParticleBeam(2, 4, 2, 60, 300));
+        $this->addAftSystem(16, $cD);
+        $this->addAftSystem(17, $cE);
+        $this->addAftSystem(18, $cF);
        
-        $this->addPrimarySystem(new Structure( 3, 52));
+        $this->addPrimarySystem(20, new Structure( 3, 52));
         
         $this->hitChart = array(
         		0=> array(

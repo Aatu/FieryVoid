@@ -339,7 +339,8 @@ class ShipCompactor
            per ship rather than inheriting one through a clone. */
         $serverOnlyShipKeys = ['chameleonDisguiseClass','chameleonBlueprint','chameleonDisguisedForViewer',
                                'chameleonPhantom','chameleonIsPhantom','chameleonWeaponMap',
-                               'preBattleDamage','preBattleAvailable','systemEnhancements'];
+                               'preBattleDamage','preBattleAvailable','systemEnhancements',
+                               'variantDefinition','variantVersionId']; //null on a class's blueprint; ShipVariantStore::blueprint adds a variant's version itself
         foreach ($serverOnlyShipKeys as $key) {
             unset($ship[$key]);
         }

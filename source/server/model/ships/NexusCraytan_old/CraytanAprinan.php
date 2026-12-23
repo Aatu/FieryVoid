@@ -25,27 +25,27 @@ class CraytanAprinan extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(3, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 9, 3, 4));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 2, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 2, 4));        
-        $this->addPrimarySystem(new Magazine(3, 8));
+        $this->addPrimarySystem(0, new Reactor(3, 9, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 9, 3, 4));
+        $this->addPrimarySystem(3, new Thruster(2, 8, 0, 2, 3));
+        $this->addPrimarySystem(4, new Thruster(2, 8, 0, 2, 4));        
+        $this->addPrimarySystem(5, new Magazine(3, 8));
         
-		$this->addFrontSystem(new NexusMedSentryGun(2, 6, 2, 300, 60));
-		$this->addFrontSystem(new NexusLightSentryGun(2, 5, 1, 240, 60));
-		$this->addFrontSystem(new NexusLightSentryGun(2, 5, 1, 300, 120));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
+		$this->addFrontSystem(6, new NexusMedSentryGun(2, 6, 2, 300, 60));
+		$this->addFrontSystem(7, new NexusLightSentryGun(2, 5, 1, 240, 60));
+		$this->addFrontSystem(8, new NexusLightSentryGun(2, 5, 1, 300, 120));
+        $this->addFrontSystem(9, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(10, new Thruster(2, 6, 0, 2, 1));
 	    
-		$this->addAftSystem(new NexusCIDS(1, 4, 2, 180, 360));
-        $this->addAftSystem(new Engine(3, 9, 0, 5, 3));
-		$this->addAftSystem(new NexusCIDS(1, 4, 2, 0, 180));
-        $this->addAftSystem(new Thruster(2, 8, 0, 2, 2));    
-        $this->addAftSystem(new Thruster(2, 8, 0, 2, 2));    
-		$this->addAftSystem(new Hangar(0, 1, 1, 3));
+		$this->addAftSystem(11, new NexusCIDS(1, 4, 2, 180, 360));
+        $this->addAftSystem(12, new Engine(3, 9, 0, 5, 3));
+		$this->addAftSystem(13, new NexusCIDS(1, 4, 2, 0, 180));
+        $this->addAftSystem(14, new Thruster(2, 8, 0, 2, 2));    
+        $this->addAftSystem(15, new Thruster(2, 8, 0, 2, 2));    
+		$this->addAftSystem(16, new Hangar(0, 1, 1, 3));
        
-        $this->addPrimarySystem(new Structure(3, 36));
+        $this->addPrimarySystem(18, new Structure(3, 36));
 
 	//d20 hit chart
 	$this->hitChart = array(

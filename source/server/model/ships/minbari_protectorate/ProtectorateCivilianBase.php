@@ -27,11 +27,11 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 
 		$this->canvasSize = 280; 
 
-		$this->addFrontSystem(new Structure( 3, 50));
-		$this->addAftSystem(new Structure( 3, 50));
-		$this->addLeftSystem(new Structure( 3, 50));
-		$this->addRightSystem(new Structure( 3, 50));
-		$this->addPrimarySystem(new Structure( 5, 70));
+		$this->addFrontSystem(0, new Structure( 3, 50));
+		$this->addAftSystem(1, new Structure( 3, 50));
+		$this->addLeftSystem(2, new Structure( 3, 50));
+		$this->addRightSystem(3, new Structure( 3, 50));
+		$this->addPrimarySystem(5, new Structure( 5, 70));
 		
 		$this->hitChart = array(			
 			0=> array(
@@ -77,14 +77,14 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 		);
 
 
-		$this->addPrimarySystem(new Reactor(5, 9, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 15, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 14, 3, 6));
-		$this->addPrimarySystem(new Hangar(5, 6));
-		$this->addPrimarySystem(new CargoBay(5, 36));
+		$this->addPrimarySystem(6, new Reactor(5, 9, 0, 0));
+		$this->addPrimarySystem(7, new CnC(5, 15, 0, 0)); 
+		$this->addPrimarySystem(8, new Scanner(5, 14, 3, 6));
+		$this->addPrimarySystem(9, new Hangar(5, 6));
+		$this->addPrimarySystem(10, new CargoBay(5, 36));
 
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(11, new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(12, new FusionCannon(3, 8, 1, 270, 90));
 		//$this->addFrontSystem(new Hangar(3, 1));
 		//$this->addFrontSystem(new CargoBay(3, 36));
 		//$this->addFrontSystem(new SubReactorUniversal(3, 6, 0, 0));
@@ -92,18 +92,18 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 			$hangar = new Hangar(3, 1);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(13, $hangar);
 			$cargoBay = new CargoBay(3, 36);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(14, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 6, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);	
+			$this->addFrontSystem(15, $subReactor);	
 
-		$this->addAftSystem(new FusionCannon(3, 8, 1, 90, 270));
-		$this->addAftSystem(new FusionCannon(3, 8, 1, 90, 270));
+		$this->addAftSystem(16, new FusionCannon(3, 8, 1, 90, 270));
+		$this->addAftSystem(17, new FusionCannon(3, 8, 1, 90, 270));
 		//$this->addAftSystem(new Hangar(3, 1));
 		//$this->addAftSystem(new CargoBay(3, 36));
 		//$this->addAftSystem(new SubReactorUniversal(3, 6, 0, 0));
@@ -111,18 +111,18 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 			$hangar = new Hangar(3, 1);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(18, $hangar);
 			$cargoBay = new CargoBay(3, 36);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(19, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 6, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);		
+			$this->addAftSystem(20, $subReactor);		
 		
-		$this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
-		$this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
+		$this->addRightSystem(21, new FusionCannon(3, 8, 1, 0, 180));
+		$this->addRightSystem(22, new FusionCannon(3, 8, 1, 0, 180));
 		//$this->addRightSystem(new Hangar(3, 1));
 		//$this->addRightSystem(new CargoBay(3, 36));
 		//$this->addRightSystem(new SubReactorUniversal(3, 6, 0, 0));
@@ -130,18 +130,18 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 			$hangar = new Hangar(3, 1);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(23, $hangar);
 			$cargoBay = new CargoBay(3, 36);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(24, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 6, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(25, $subReactor);
 		
-		$this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 0));
-		$this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 0));
+		$this->addLeftSystem(26, new FusionCannon(3, 8, 1, 180, 0));
+		$this->addLeftSystem(27, new FusionCannon(3, 8, 1, 180, 0));
 		//$this->addLeftSystem(new Hangar(3, 1));
 		//$this->addLeftSystem(new CargoBay(3, 36));
 		//$this->addLeftSystem(new SubReactorUniversal(3, 6, 0, 0));
@@ -149,15 +149,15 @@ class ProtectorateCivilianBase extends SmallStarBaseFourSections{
 			$hangar = new Hangar(3, 1);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(28, $hangar);
 			$cargoBay = new CargoBay(3, 36);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(29, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 6, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);		
+			$this->addLeftSystem(30, $subReactor);		
 		}
     }
 ?>

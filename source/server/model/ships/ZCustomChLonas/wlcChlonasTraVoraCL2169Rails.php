@@ -24,38 +24,38 @@ class wlcChlonasTraVoraCL2169Rails extends BaseShipNoAft{
 	$this->unofficial = true;
         
         $this->iniativebonus = 15;
-        $this->addPrimarySystem(new Reactor(5, 17, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 15, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 15, 6, 5));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 9, 4));
-        $this->addPrimarySystem(new Hangar(4, 2));
-        $this->addAftSystem(new Thruster(4, 19, 0, 9, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 17, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 15, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 15, 6, 5));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 9, 4));
+        $this->addPrimarySystem(4, new Hangar(4, 2));
+        $this->addAftSystem(5, new Thruster(4, 19, 0, 9, 2));
 
-        $this->addFrontSystem(new ImperialLaser(3, 8, 5, 330, 30));
-        $this->addFrontSystem(new CustomLightMatterCannon(3, 0,0, 240, 0));//Power and Structure are defined in weapon
-	$this->addFrontSystem(new CustomLightMatterCannon(3, 0,0, 0, 120));//Power and Structure are defined in weapon
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(6, new ImperialLaser(3, 8, 5, 330, 30));
+        $this->addFrontSystem(7, new CustomLightMatterCannon(3, 0,0, 240, 0));//Power and Structure are defined in weapon
+	$this->addFrontSystem(8, new CustomLightMatterCannon(3, 0,0, 0, 120));//Power and Structure are defined in weapon
+        $this->addFrontSystem(9, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(4, 10, 0, 3, 1));
 
-        $this->addLeftSystem(new TacLaser(3, 6, 4, 240, 0));
-        $this->addLeftSystem(new TacLaser(3, 6, 4, 240, 0));
-	$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-	$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-        $this->addLeftSystem(new Thruster(4, 13, 0, 4, 3));
-		$this->addLeftSystem(new FighterRail(4, 6, 6, 0, 'normal'));
+        $this->addLeftSystem(11, new TacLaser(3, 6, 4, 240, 0));
+        $this->addLeftSystem(12, new TacLaser(3, 6, 4, 240, 0));
+	$this->addLeftSystem(13, new LightParticleBeamShip(2, 2, 1, 270, 90));
+	$this->addLeftSystem(14, new LightParticleBeamShip(2, 2, 1, 270, 90));
+        $this->addLeftSystem(15, new Thruster(4, 13, 0, 4, 3));
+		$this->addLeftSystem(16, new FighterRail(4, 6, 6, 0, 'normal'));
 
-        $this->addRightSystem(new TacLaser(3, 6, 4, 0, 120));
-        $this->addRightSystem(new TacLaser(3, 6, 4, 0, 120));
-	$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-	$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-        $this->addRightSystem(new Thruster(4, 13, 0, 4, 4));
-		$this->addRightSystem(new FighterRail(4, 6, 6, 0, 'normal'));				
+        $this->addRightSystem(17, new TacLaser(3, 6, 4, 0, 120));
+        $this->addRightSystem(18, new TacLaser(3, 6, 4, 0, 120));
+	$this->addRightSystem(19, new LightParticleBeamShip(2, 2, 1, 270, 90));
+	$this->addRightSystem(20, new LightParticleBeamShip(2, 2, 1, 270, 90));
+        $this->addRightSystem(21, new Thruster(4, 13, 0, 4, 4));
+		$this->addRightSystem(22, new FighterRail(4, 6, 6, 0, 'normal'));				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 44));
-        $this->addLeftSystem(new Structure( 4, 48));
-        $this->addRightSystem(new Structure( 4, 48));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(23, new Structure( 4, 44));
+        $this->addLeftSystem(24, new Structure( 4, 48));
+        $this->addRightSystem(25, new Structure( 4, 48));
+        $this->addPrimarySystem(27, new Structure( 4, 40));
 
 
 

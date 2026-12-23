@@ -564,6 +564,7 @@ export function createShipManager() {
             }
         } else {
             for (let i = 0; i < getSystemArray(ship).length; i++) {
+                if (getSystemAt(ship, i) === undefined) continue; // a gap in the system ids
                 if (getSystemAt(ship, i).displayName == "C&C") {
                     if (window.shipManager.criticals.hasCriticalOnTurn(getSystemAt(ship, i), "ShipDisabledOneTurn", window.gamedata.turn - 1) || window.shipManager.criticals.hasCriticalOnTurn(getSystemAt(ship, i), "ShipDisabled", window.gamedata.turn - 1)) {
                         return true;
@@ -943,6 +944,7 @@ export function createShipManager() {
         let array: ShipSystem[] = [];
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
+            if (getSystemAt(ship, j) === undefined) continue; // a gap in the system ids
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
             const system: ShipSystem = legacyAssignBareGlobal('system', getSystemAt(ship, j));
             if (system.displayName == "Structure" && system.location != 0) {
@@ -969,6 +971,7 @@ export function createShipManager() {
         let array: ShipSystem[] = [];
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
+            if (getSystemAt(ship, j) === undefined) continue; // a gap in the system ids
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
             const system: ShipSystem = legacyAssignBareGlobal('system', getSystemAt(ship, j));
             if (system.displayName == "Reactor" && system.location != 0) {

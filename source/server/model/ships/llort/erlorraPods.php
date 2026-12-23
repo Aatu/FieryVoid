@@ -25,45 +25,45 @@ class ErlorraPods extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 2;
          
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 14, 5, 8));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 11, 3));
-        $this->addPrimarySystem(new Hangar(5, 14,12));
-        $this->addPrimarySystem(new JumpEngine(5, 15, 5, 20));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 14, 5, 8));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 11, 3));
+        $this->addPrimarySystem(4, new Hangar(5, 14,12));
+        $this->addPrimarySystem(5, new JumpEngine(5, 15, 5, 20));
   
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new MagGun(4, 9, 8, 240, 30));
-        $this->addFrontSystem(new ScatterPulsar(2, 4, 2, 270, 90));
-		$this->addFrontSystem(new HeavyPlasma(4, 8, 5, 0, 120));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 4, 1));
+		$this->addFrontSystem(7, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new MagGun(4, 9, 8, 240, 30));
+        $this->addFrontSystem(9, new ScatterPulsar(2, 4, 2, 270, 90));
+		$this->addFrontSystem(10, new HeavyPlasma(4, 8, 5, 0, 120));
         
-        $this->addAftSystem(new ScatterPulsar(2, 4, 2, 120, 360));
-		$this->addAftSystem(new HeavyPlasma(4, 8, 5, 120, 240));
-		$this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 90, 270));
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 6, 0, 2, 2));
+        $this->addAftSystem(11, new ScatterPulsar(2, 4, 2, 120, 360));
+		$this->addAftSystem(12, new HeavyPlasma(4, 8, 5, 120, 240));
+		$this->addAftSystem(13, new LightParticleBeamShip(1, 2, 1, 90, 270));
+        $this->addAftSystem(14, new Thruster(4, 9, 0, 3, 2));
+        $this->addAftSystem(15, new Thruster(4, 9, 0, 3, 2));
+        $this->addAftSystem(16, new Thruster(4, 9, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(4, 6, 0, 2, 2));
 
-        $this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
-        $this->addLeftSystem(new QuadPulsar(4, 10, 4, 180, 360));
-        $this->addLeftSystem(new ScatterGun(3, 8, 3, 180, 360));
+        $this->addLeftSystem(18, new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(19, new QuadPulsar(4, 10, 4, 180, 360));
+        $this->addLeftSystem(20, new ScatterGun(3, 8, 3, 180, 360));
   
-        $this->addRightSystem(new Thruster(4, 13, 0, 4, 4));
-        $this->addRightSystem(new CargoBay(5, 20));
-        $this->addRightSystem(new CargoBay(5, 20));
-        $this->addRightSystem(new CargoBay(5, 20));
-        $this->addRightSystem(new CargoBay(5, 20));
-        $this->addRightSystem(new CargoBay(5, 20));
-        $this->addRightSystem(new TwinArray(2, 6, 2, 0, 180));
+        $this->addRightSystem(21, new Thruster(4, 13, 0, 4, 4));
+        $this->addRightSystem(22, new CargoBay(5, 20));
+        $this->addRightSystem(23, new CargoBay(5, 20));
+        $this->addRightSystem(24, new CargoBay(5, 20));
+        $this->addRightSystem(25, new CargoBay(5, 20));
+        $this->addRightSystem(26, new CargoBay(5, 20));
+        $this->addRightSystem(27, new TwinArray(2, 6, 2, 0, 180));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 48));
-        $this->addLeftSystem(new Structure( 5, 56));
-        $this->addRightSystem(new Structure( 5, 64));
-        $this->addPrimarySystem(new Structure( 5, 50));
+        $this->addFrontSystem(28, new Structure( 5, 44));
+        $this->addAftSystem(29, new Structure( 5, 48));
+        $this->addLeftSystem(30, new Structure( 5, 56));
+        $this->addRightSystem(31, new Structure( 5, 64));
+        $this->addPrimarySystem(33, new Structure( 5, 50));
         
         $this->hitChart = array(
         		0=> array(

@@ -24,39 +24,39 @@ class BAEscortCarrierRails extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 30;
         
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 9, 2));
-        $this->addPrimarySystem(new Thruster(4, 15, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(4, 15, 0, 5, 4));
-	$this->addPrimarySystem(new Hangar(4, 14));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 9, 2));
+        $this->addPrimarySystem(4, new Thruster(4, 15, 0, 5, 3));
+        $this->addPrimarySystem(5, new Thruster(4, 15, 0, 5, 4));
+	$this->addPrimarySystem(6, new Hangar(4, 14));
         
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-	$this->addFrontSystem(new MedBlastCannon(3, 0, 0, 240, 60));
-	$this->addFrontSystem(new MedBlastCannon(3, 0, 0, 300, 120));
-        $this->addFrontSystem(new BAInterceptorMkI(3, 4, 1, 270, 90));    
-	$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 60));
-	$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 120)); 
-	$this->addFrontSystem(new FighterRail(4, 3, 3, 0, 'heavy'));
-	$this->addFrontSystem(new FighterRail(4, 3, 3, 0, 'heavy'));        
+        $this->addFrontSystem(7, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(4, 8, 0, 3, 1));
+	$this->addFrontSystem(10, new MedBlastCannon(3, 0, 0, 240, 60));
+	$this->addFrontSystem(11, new MedBlastCannon(3, 0, 0, 300, 120));
+        $this->addFrontSystem(12, new BAInterceptorMkI(3, 4, 1, 270, 90));    
+	$this->addFrontSystem(13, new StdParticleBeam(2, 4, 1, 240, 60));
+	$this->addFrontSystem(14, new StdParticleBeam(2, 4, 1, 300, 120)); 
+	$this->addFrontSystem(15, new FighterRail(4, 3, 3, 0, 'heavy'));
+	$this->addFrontSystem(16, new FighterRail(4, 3, 3, 0, 'heavy'));        
         
 
-        $this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(4, 10, 0, 3, 2));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 120, 360));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 240));
-        $this->addAftSystem(new BAInterceptorMkI(3, 4, 1, 90, 270)); 
-	$this->addAftSystem(new FighterRail(4, 3, 3, 0, 'heavy'));
-	$this->addAftSystem(new FighterRail(4, 3, 3, 0, 'heavy'));           
+        $this->addAftSystem(17, new Thruster(4, 10, 0, 3, 2));
+        $this->addAftSystem(18, new Thruster(4, 10, 0, 3, 2));
+        $this->addAftSystem(19, new Thruster(4, 10, 0, 3, 2));
+        $this->addAftSystem(20, new StdParticleBeam(2, 4, 1, 120, 360));
+        $this->addAftSystem(21, new StdParticleBeam(2, 4, 1, 0, 240));
+        $this->addAftSystem(22, new BAInterceptorMkI(3, 4, 1, 90, 270)); 
+	$this->addAftSystem(23, new FighterRail(4, 3, 3, 0, 'heavy'));
+	$this->addAftSystem(24, new FighterRail(4, 3, 3, 0, 'heavy'));           
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 36));
-        $this->addPrimarySystem(new Structure( 4, 45));
-        $this->addAftSystem(new Structure( 4, 36));
+        $this->addFrontSystem(25, new Structure( 4, 36));
+        $this->addPrimarySystem(27, new Structure( 4, 45));
+        $this->addAftSystem(28, new Structure( 4, 36));
         
         $this->hitChart = array(
         	0=> array(

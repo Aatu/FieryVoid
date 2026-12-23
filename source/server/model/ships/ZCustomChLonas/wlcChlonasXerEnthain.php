@@ -27,43 +27,43 @@ class wlcChlonasXerEnthain extends BaseShipNoAft
 		$this->iniativebonus = 1*5;
 		
 		
-		$this->addPrimarySystem(new Reactor(5, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 18, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 8));
-		$this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-		$this->addAftSystem(new JumpEngine(5, 10, 5, 40));
-		$this->addPrimarySystem(new Hangar(4, 26));
-		$this->addAftSystem(new Thruster(5, 24, 0, 12, 2));
+		$this->addPrimarySystem(0, new Reactor(5, 25, 0, 0));
+		$this->addPrimarySystem(1, new CnC(6, 18, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 6, 8));
+		$this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+		$this->addAftSystem(4, new JumpEngine(5, 10, 5, 40));
+		$this->addPrimarySystem(5, new Hangar(4, 26));
+		$this->addAftSystem(6, new Thruster(5, 24, 0, 12, 2));
 
-		$this->addFrontSystem(new CustomGatlingMattergunHeavy(5, 0, 0, 300, 60));
-		$this->addFrontSystem(new CustomGatlingMattergunHeavy(5, 0, 0, 300, 60));
-		$this->addFrontSystem(new CustomPulsarLaser(4, 0, 0, 300, 60));
-		$this->addFrontSystem(new AssaultLaser(4, 6, 4, 240, 360));
-		$this->addFrontSystem(new AssaultLaser(4, 6, 4, 0, 120));
-		$this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(7, new CustomGatlingMattergunHeavy(5, 0, 0, 300, 60));
+		$this->addFrontSystem(8, new CustomGatlingMattergunHeavy(5, 0, 0, 300, 60));
+		$this->addFrontSystem(9, new CustomPulsarLaser(4, 0, 0, 300, 60));
+		$this->addFrontSystem(10, new AssaultLaser(4, 6, 4, 240, 360));
+		$this->addFrontSystem(11, new AssaultLaser(4, 6, 4, 0, 120));
+		$this->addFrontSystem(12, new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(13, new Thruster(4, 15, 0, 4, 1));
 
-		$this->addLeftSystem(new CustomStrikeLaser(3, 0, 0, 240, 0));
-		$this->addLeftSystem(new CustomPulsarLaser(4, 0, 0, 240, 0));
-		$this->addLeftSystem(new CustomGatlingMattergunMedium(4, 0, 0, 240, 60));
-		$this->addLeftSystem(new CustomMatterStream(4, 0, 0, 240, 60));
-		$this->addLeftSystem(new CustomGatlingMattergunLight(3, 0, 0, 180, 360));
-		$this->addLeftSystem(new CustomGatlingMattergunLight(3, 0, 0, 180, 360));
-		$this->addLeftSystem(new Thruster(4, 15, 0, 6, 3));
+		$this->addLeftSystem(14, new CustomStrikeLaser(3, 0, 0, 240, 0));
+		$this->addLeftSystem(15, new CustomPulsarLaser(4, 0, 0, 240, 0));
+		$this->addLeftSystem(16, new CustomGatlingMattergunMedium(4, 0, 0, 240, 60));
+		$this->addLeftSystem(17, new CustomMatterStream(4, 0, 0, 240, 60));
+		$this->addLeftSystem(18, new CustomGatlingMattergunLight(3, 0, 0, 180, 360));
+		$this->addLeftSystem(19, new CustomGatlingMattergunLight(3, 0, 0, 180, 360));
+		$this->addLeftSystem(20, new Thruster(4, 15, 0, 6, 3));
 
-		$this->addRightSystem(new CustomStrikeLaser(3, 0, 0, 0, 120));
-		$this->addRightSystem(new CustomPulsarLaser(4, 0, 0, 0, 120));
-		$this->addRightSystem(new CustomGatlingMattergunMedium(4, 0, 0, 300, 120));
-		$this->addRightSystem(new CustomMatterStream(4, 0, 0, 300, 120));
-		$this->addRightSystem(new CustomGatlingMattergunLight(3, 0, 0, 0, 180));
-		$this->addRightSystem(new CustomGatlingMattergunLight(3, 0, 0, 0, 180));
-		$this->addRightSystem(new Thruster(4, 15, 0, 6, 4));
+		$this->addRightSystem(21, new CustomStrikeLaser(3, 0, 0, 0, 120));
+		$this->addRightSystem(22, new CustomPulsarLaser(4, 0, 0, 0, 120));
+		$this->addRightSystem(23, new CustomGatlingMattergunMedium(4, 0, 0, 300, 120));
+		$this->addRightSystem(24, new CustomMatterStream(4, 0, 0, 300, 120));
+		$this->addRightSystem(25, new CustomGatlingMattergunLight(3, 0, 0, 0, 180));
+		$this->addRightSystem(26, new CustomGatlingMattergunLight(3, 0, 0, 0, 180));
+		$this->addRightSystem(27, new Thruster(4, 15, 0, 6, 4));
 		
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
-		$this->addFrontSystem(new Structure(5, 50));
-		$this->addLeftSystem(new Structure(5, 55));
-		$this->addRightSystem(new Structure(5, 55));
-		$this->addPrimarySystem(new Structure(5, 50));
+		$this->addFrontSystem(28, new Structure(5, 50));
+		$this->addLeftSystem(29, new Structure(5, 55));
+		$this->addRightSystem(30, new Structure(5, 55));
+		$this->addPrimarySystem(32, new Structure(5, 50));
 
 
 		$this->hitChart = array(

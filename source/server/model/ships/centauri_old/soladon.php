@@ -27,44 +27,44 @@ class Soladon extends BaseShip{
 	    
         $this->iniativebonus = 5;   //+1 Ini!
          
-        $this->addPrimarySystem(new Reactor(6, 14, 0, 5));
-        $this->addPrimarySystem(new CnC(6, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 9, 3));
-	$this->addPrimarySystem(new Hangar(4, 2, 2));		
+        $this->addPrimarySystem(0, new Reactor(6, 14, 0, 5));
+        $this->addPrimarySystem(1, new CnC(6, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 18, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 9, 3));
+	$this->addPrimarySystem(4, new Hangar(4, 2, 2));		
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new ParticleProjector(3, 6, 1, 240, 60));
-        $this->addFrontSystem(new ParticleProjector(3, 6, 1, 240, 60));
-        $this->addFrontSystem(new ParticleProjector(3, 6, 1, 300, 120));
-        $this->addFrontSystem(new ParticleProjector(3, 6, 1, 300, 120));
-        $this->addFrontSystem(new ParticleProjector(3, 6, 1, 300, 60));
+        $this->addFrontSystem(5, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(6, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(7, new ParticleProjector(3, 6, 1, 240, 60));
+        $this->addFrontSystem(8, new ParticleProjector(3, 6, 1, 240, 60));
+        $this->addFrontSystem(9, new ParticleProjector(3, 6, 1, 300, 120));
+        $this->addFrontSystem(10, new ParticleProjector(3, 6, 1, 300, 120));
+        $this->addFrontSystem(11, new ParticleProjector(3, 6, 1, 300, 60));
 		
-        $this->addAftSystem(new Thruster(2, 10, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 10, 0, 3, 2));
-        $this->addAftSystem(new ParticleProjector(3, 6, 1, 60, 240));
-        $this->addAftSystem(new ParticleProjector(3, 6, 1, 90, 270));
-        $this->addAftSystem(new ParticleProjector(3, 6, 1, 120, 300));
+        $this->addAftSystem(12, new Thruster(2, 10, 0, 3, 2));
+        $this->addAftSystem(13, new Thruster(3, 12, 0, 3, 2));
+        $this->addAftSystem(14, new Thruster(2, 10, 0, 3, 2));
+        $this->addAftSystem(15, new ParticleProjector(3, 6, 1, 60, 240));
+        $this->addAftSystem(16, new ParticleProjector(3, 6, 1, 90, 270));
+        $this->addAftSystem(17, new ParticleProjector(3, 6, 1, 120, 300));
 
-	$this->addLeftSystem(new Thruster(4, 14, 0, 5, 3));
-        $this->addLeftSystem(new ParticleProjector(3, 6, 1, 240, 360));
-        $this->addLeftSystem(new ParticleProjector(2, 6, 1, 180, 360));
-        $this->addLeftSystem(new ParticleProjector(2, 6, 1, 180, 360));        
+	$this->addLeftSystem(18, new Thruster(4, 14, 0, 5, 3));
+        $this->addLeftSystem(19, new ParticleProjector(3, 6, 1, 240, 360));
+        $this->addLeftSystem(20, new ParticleProjector(2, 6, 1, 180, 360));
+        $this->addLeftSystem(21, new ParticleProjector(2, 6, 1, 180, 360));        
         		
-	$this->addRightSystem(new Thruster(4, 14, 0, 5, 4));
-        $this->addRightSystem(new ParticleProjector(3, 6, 1, 0, 120));  
-        $this->addRightSystem(new ParticleProjector(2, 6, 1, 0, 180));
-        $this->addRightSystem(new ParticleProjector(2, 6, 1, 0, 180));
+	$this->addRightSystem(22, new Thruster(4, 14, 0, 5, 4));
+        $this->addRightSystem(23, new ParticleProjector(3, 6, 1, 0, 120));  
+        $this->addRightSystem(24, new ParticleProjector(2, 6, 1, 0, 180));
+        $this->addRightSystem(25, new ParticleProjector(2, 6, 1, 0, 180));
       
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 38));
-        $this->addAftSystem(new Structure( 4, 36));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addFrontSystem(26, new Structure( 5, 38));
+        $this->addAftSystem(27, new Structure( 4, 36));
+        $this->addLeftSystem(28, new Structure( 4, 40));
+        $this->addRightSystem(29, new Structure( 4, 40));
+        $this->addPrimarySystem(31, new Structure( 5, 40));
 		
 	
 	//d20 hit chart

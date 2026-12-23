@@ -36,41 +36,41 @@ class VorlonLightCarrier extends HeavyCombatVessel{
 		Enhancements::nonstandardEnhancementSet($this, 'VorlonShip');
 		
          
-        $this->addPrimarySystem(new MagGravReactorTechnical(99, 99, 0, 0));
-		$this->addPrimarySystem(new PowerCapacitor( 6, 24, 0, 10, true));//armor, structure, power req, output, has petals 
-        $this->addPrimarySystem(new CnC(6, 12, 0, 0));
+        $this->addPrimarySystem(0, new MagGravReactorTechnical(99, 99, 0, 0));
+		$this->addPrimarySystem(1, new PowerCapacitor( 6, 24, 0, 10, true));//armor, structure, power req, output, has petals 
+        $this->addPrimarySystem(2, new CnC(6, 12, 0, 0));
 		$scanner = new Scanner(6, 16, 0, 12);//Vorlon Scanners do not need power - base systems are included in zero hull running costs
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Hangar(4, 13, 12));
-		$this->addPrimarySystem(new Engine(6, 16, 0, 11, 3));
-        $this->addPrimarySystem(new SelfRepair(5, 6, 4)); //armor, structure, output
+		$this->addPrimarySystem(3, $scanner);			
+		$this->addPrimarySystem(4, new Hangar(4, 13, 12));
+		$this->addPrimarySystem(5, new Engine(6, 16, 0, 11, 3));
+        $this->addPrimarySystem(6, new SelfRepair(5, 6, 4)); //armor, structure, output
 		$AAC = $this->createAdaptiveArmorController(5, 2, 2); //$AAtotal, $AApertype, $AApreallocated
-		$this->addPrimarySystem( $AAC );
-        $this->addPrimarySystem(new GraviticThruster(5, 18, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(5, 18, 0, 5, 4));
+		$this->addPrimarySystem(7,  $AAC );
+        $this->addPrimarySystem(8, new GraviticThruster(5, 18, 0, 5, 3));
+        $this->addPrimarySystem(9, new GraviticThruster(5, 18, 0, 5, 4));
 		
-        $this->addFrontSystem(new VorlonDischargeGun(4, 0, 0, 240, 120));
-        $this->addFrontSystem(new VorlonLightningCannon(5, 0, 0, 240, 60, 'L'));
-        $this->addFrontSystem(new VorlonLightningCannon(5, 0, 0, 300, 120, 'R'));
-        $this->addFrontSystem(new EMShield(4, 6, 0, 4, 240, 60));
-        $this->addFrontSystem(new EMShield(4, 6, 0, 4, 300, 120));
-        $this->addFrontSystem(new GraviticThruster(5, 10, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(5, 10, 0, 4, 1));
+        $this->addFrontSystem(10, new VorlonDischargeGun(4, 0, 0, 240, 120));
+        $this->addFrontSystem(11, new VorlonLightningCannon(5, 0, 0, 240, 60, 'L'));
+        $this->addFrontSystem(12, new VorlonLightningCannon(5, 0, 0, 300, 120, 'R'));
+        $this->addFrontSystem(13, new EMShield(4, 6, 0, 4, 240, 60));
+        $this->addFrontSystem(14, new EMShield(4, 6, 0, 4, 300, 120));
+        $this->addFrontSystem(15, new GraviticThruster(5, 10, 0, 4, 1));
+        $this->addFrontSystem(16, new GraviticThruster(5, 10, 0, 4, 1));
 
-        $this->addAftSystem(new EMShield(4, 6, 0, 4, 120, 300));
-        $this->addAftSystem(new EMShield(4, 6, 0, 4, 60, 240));
-		$this->addAftSystem((new JumpEngine(5, 16, 5, 12, 12))->markCapacitorFed());//HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3 (user, 2026-09-17): the real Vorlon power requirement, and markCapacitorFed() is what makes it an UPKEEP - the drive pays it again out of the Power Capacitor for every turn it holds its jump point open, and in exchange is exempt from the all-systems-dark Maintain rule and from the four-turn cap (JumpEngine::$vortexUpkeep). 5th argument = jump point projection range: Vorlon Empire hulls reach 12 hexes, not the standard 4 (JUMP_POINTS_PLAN.md section 2.1)
-        $this->addAftSystem(new GraviticThruster(5, 11, 0, 3, 2));
-        $this->addAftSystem(new GraviticThruster(5, 11, 0, 3, 2));
-        $this->addAftSystem(new GraviticThruster(5, 11, 0, 3, 2));
-        $this->addAftSystem(new GraviticThruster(5, 11, 0, 3, 2));
+        $this->addAftSystem(17, new EMShield(4, 6, 0, 4, 120, 300));
+        $this->addAftSystem(18, new EMShield(4, 6, 0, 4, 60, 240));
+		$this->addAftSystem(19, (new JumpEngine(5, 16, 5, 12, 12))->markCapacitorFed());//HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3 (user, 2026-09-17): the real Vorlon power requirement, and markCapacitorFed() is what makes it an UPKEEP - the drive pays it again out of the Power Capacitor for every turn it holds its jump point open, and in exchange is exempt from the all-systems-dark Maintain rule and from the four-turn cap (JumpEngine::$vortexUpkeep). 5th argument = jump point projection range: Vorlon Empire hulls reach 12 hexes, not the standard 4 (JUMP_POINTS_PLAN.md section 2.1)
+        $this->addAftSystem(20, new GraviticThruster(5, 11, 0, 3, 2));
+        $this->addAftSystem(21, new GraviticThruster(5, 11, 0, 3, 2));
+        $this->addAftSystem(22, new GraviticThruster(5, 11, 0, 3, 2));
+        $this->addAftSystem(23, new GraviticThruster(5, 11, 0, 3, 2));
 		
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 80));
-        $this->addAftSystem(new Structure( 5, 66));
-        $this->addPrimarySystem(new Structure( 6, 54 ));
+        $this->addFrontSystem(24, new Structure( 5, 80));
+        $this->addAftSystem(25, new Structure( 5, 66));
+        $this->addPrimarySystem(27, new Structure( 6, 54 ));
 		
 		
 	

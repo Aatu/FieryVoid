@@ -30,50 +30,50 @@ class HyachIrokaiKar extends BaseShip{
         
         $this->gravitic = true;
 
-        $this->addPrimarySystem(new Reactor(5, 28, 0, 8));
-        $this->addPrimarySystem(new CnC(5, 21, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(5, 28, 0, 8));
+        $this->addPrimarySystem(1, new CnC(5, 21, 0, 0));
 		$sensors = new Scanner(5, 28, 6, 11);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
+			$this->addPrimarySystem(2, $sensors); 
  //       $this->addPrimarySystem(new Scanner(5, 28, 6, 11));
-        $this->addPrimarySystem(new Engine(5, 26, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(4, 2, 1));
-		$this->addPrimarySystem(new JumpEngine(5, 21, 4, 20));
-		$this->addPrimarySystem(new HyachComputer(5, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output		
+        $this->addPrimarySystem(3, new Engine(5, 26, 0, 12, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 1));
+		$this->addPrimarySystem(5, new JumpEngine(5, 21, 4, 20));
+		$this->addPrimarySystem(6, new HyachComputer(5, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output		
 		$HyachSpecialists = $this->createHyachSpecialists(2); //$specTotal
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(7,  $HyachSpecialists );	
 
-        $this->addFrontSystem(new GraviticThruster(4, 11, 0, 3, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 11, 0, 3, 1));
-		$this->addFrontSystem(new SpinalLaser(5, 12, 12, 330, 30));
-		$this->addFrontSystem(new Hangar(4, 12));
-		$this->addFrontSystem(new Maser(2, 6, 3, 300, 60));
-		$this->addFrontSystem(new Maser(2, 6, 3, 300, 60));
+        $this->addFrontSystem(8, new GraviticThruster(4, 11, 0, 3, 1));
+        $this->addFrontSystem(9, new GraviticThruster(4, 11, 0, 3, 1));
+		$this->addFrontSystem(10, new SpinalLaser(5, 12, 12, 330, 30));
+		$this->addFrontSystem(11, new Hangar(4, 12));
+		$this->addFrontSystem(12, new Maser(2, 6, 3, 300, 60));
+		$this->addFrontSystem(13, new Maser(2, 6, 3, 300, 60));
 
-		$this->addAftSystem(new Interdictor(2, 4, 1, 90, 270));
-        $this->addAftSystem(new Maser(2, 6, 3, 90, 270));
-        $this->addAftSystem(new GraviticThruster(4, 36, 0, 12, 2));
-        $this->addAftSystem(new Maser(2, 6, 3, 90, 270));
-		$this->addAftSystem(new Interdictor(2, 4, 1, 90, 270));
+		$this->addAftSystem(14, new Interdictor(2, 4, 1, 90, 270));
+        $this->addAftSystem(15, new Maser(2, 6, 3, 90, 270));
+        $this->addAftSystem(16, new GraviticThruster(4, 36, 0, 12, 2));
+        $this->addAftSystem(17, new Maser(2, 6, 3, 90, 270));
+		$this->addAftSystem(18, new Interdictor(2, 4, 1, 90, 270));
 
-        $this->addLeftSystem(new GraviticThruster(4, 18, 0, 6, 3));
-		$this->addLeftSystem(new Interdictor(2, 4, 1, 270, 90));
-        $this->addLeftSystem(new Maser(2, 6, 3, 240, 360));
-		$this->addLeftSystem(new MediumLaser(3, 6, 5, 180, 300));
-		$this->addLeftSystem(new MediumLaser(3, 6, 5, 240, 360));
+        $this->addLeftSystem(19, new GraviticThruster(4, 18, 0, 6, 3));
+		$this->addLeftSystem(20, new Interdictor(2, 4, 1, 270, 90));
+        $this->addLeftSystem(21, new Maser(2, 6, 3, 240, 360));
+		$this->addLeftSystem(22, new MediumLaser(3, 6, 5, 180, 300));
+		$this->addLeftSystem(23, new MediumLaser(3, 6, 5, 240, 360));
 
-        $this->addRightSystem(new GraviticThruster(4, 18, 0, 6, 4));
-		$this->addRightSystem(new Interdictor(2, 4, 1, 270, 90));
-        $this->addRightSystem(new Maser(2, 6, 3, 0, 120));
-		$this->addRightSystem(new MediumLaser(3, 6, 5, 60, 180));
-		$this->addRightSystem(new MediumLaser(3, 6, 5, 0, 120));
+        $this->addRightSystem(24, new GraviticThruster(4, 18, 0, 6, 4));
+		$this->addRightSystem(25, new Interdictor(2, 4, 1, 270, 90));
+        $this->addRightSystem(26, new Maser(2, 6, 3, 0, 120));
+		$this->addRightSystem(27, new MediumLaser(3, 6, 5, 60, 180));
+		$this->addRightSystem(28, new MediumLaser(3, 6, 5, 0, 120));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 54));
-        $this->addAftSystem(new Structure( 4, 48));
-        $this->addPrimarySystem(new Structure( 5, 64 ));
-        $this->addLeftSystem(new Structure( 5, 64));
-        $this->addRightSystem(new Structure( 5, 64 ));
+        $this->addFrontSystem(29, new Structure( 5, 54));
+        $this->addAftSystem(30, new Structure( 4, 48));
+        $this->addPrimarySystem(32, new Structure( 5, 64 ));
+        $this->addLeftSystem(33, new Structure( 5, 64));
+        $this->addRightSystem(34, new Structure( 5, 64 ));
         
         $this->hitChart = array(
         		0=> array(

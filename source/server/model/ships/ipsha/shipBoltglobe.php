@@ -48,37 +48,37 @@ class ShipBoltglobe extends HeavyCombatVesselLeftRight{ //technically a Capital 
 	    
         
         //$this->addPrimarySystem(new MagGravReactor(4, 28, 0, 60));
-	$this->addPrimarySystem(new MagGravReactor(4, 28, 0, 45+5));
-	$this->addPrimarySystem(new CnC(4, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 5, 7));
-        $this->addPrimarySystem(new Engine(4, 30, 0, 4, 4));
+	$this->addPrimarySystem(0, new MagGravReactor(4, 28, 0, 45+5));
+	$this->addPrimarySystem(1, new CnC(4, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 5, 7));
+        $this->addPrimarySystem(3, new Engine(4, 30, 0, 4, 4));
         //$this->addPrimarySystem(new Hangar(4, 6));
-	$this->addPrimarySystem(new SparkField(4, 0, 0, 0, 360));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 13, 0, 99, 1));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 13, 0, 99, 1));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 13, 0, 99, 2));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 13, 0, 99, 2));	    
+	$this->addPrimarySystem(4, new SparkField(4, 0, 0, 0, 360));
+        $this->addPrimarySystem(5, new MagGraviticThruster(4, 13, 0, 99, 1));
+        $this->addPrimarySystem(6, new MagGraviticThruster(4, 13, 0, 99, 1));
+        $this->addPrimarySystem(7, new MagGraviticThruster(4, 13, 0, 99, 2));
+        $this->addPrimarySystem(8, new MagGraviticThruster(4, 13, 0, 99, 2));	    
 	    	 
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 300, 60));
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 300, 60));
-	$this->addLeftSystem(new EmBolter(4, 0, 0, 300, 60));   
-	$this->addLeftSystem(new MagGraviticThruster(4, 15, 0, 99, 3));
+	$this->addLeftSystem(9, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addLeftSystem(10, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addLeftSystem(11, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addLeftSystem(12, new EmBolter(4, 0, 0, 300, 60));
+	$this->addLeftSystem(13, new EmBolter(4, 0, 0, 300, 60));
+	$this->addLeftSystem(14, new EmBolter(4, 0, 0, 300, 60));   
+	$this->addLeftSystem(15, new MagGraviticThruster(4, 15, 0, 99, 3));
 		
-	$this->addRightSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addRightSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addRightSystem(new EmBolter(4, 0, 0, 120, 240, true));
-	$this->addRightSystem(new EmBolter(4, 0, 0, 300, 60));
-	$this->addRightSystem(new EmBolter(4, 0, 0, 300, 60));
-	$this->addRightSystem(new EmBolter(4, 0, 0, 300, 60));
-        $this->addRightSystem(new MagGraviticThruster(4, 15, 0, 99, 4));
+	$this->addRightSystem(16, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addRightSystem(17, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addRightSystem(18, new EmBolter(4, 0, 0, 120, 240, true));
+	$this->addRightSystem(19, new EmBolter(4, 0, 0, 300, 60));
+	$this->addRightSystem(20, new EmBolter(4, 0, 0, 300, 60));
+	$this->addRightSystem(21, new EmBolter(4, 0, 0, 300, 60));
+        $this->addRightSystem(22, new MagGraviticThruster(4, 15, 0, 99, 4));
 		
 		
-        $this->addLeftSystem(new Structure(4, 60));
-        $this->addRightSystem(new Structure(4, 60));
-        $this->addPrimarySystem(new Structure(4, 52));
+        $this->addLeftSystem(23, new Structure(4, 60));
+        $this->addRightSystem(24, new Structure(4, 60));
+        $this->addPrimarySystem(26, new Structure(4, 52));
 		
 		
 		$this->hitChart = array(

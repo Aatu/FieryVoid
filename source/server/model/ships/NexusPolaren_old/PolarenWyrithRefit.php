@@ -26,30 +26,30 @@ class PolarenWyrithRefit extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 2;
         $this->iniativebonus = 30;
 
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 12, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(2, 3, 3));
-        $this->addPrimarySystem(new NexusPolarenLCVController(5, 10, 5, 1));
-        $this->addFrontSystem(new NexusSandCaster(1, 4, 2, 0, 360));
-        $this->addAftSystem(new Thruster(3, 12, 0, 6, 1));
-        $this->addAftSystem(new Thruster(3, 15, 0, 8, 2));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 12, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(2, 3, 3));
+        $this->addPrimarySystem(5, new NexusPolarenLCVController(5, 10, 5, 1));
+        $this->addFrontSystem(6, new NexusSandCaster(1, 4, 2, 0, 360));
+        $this->addAftSystem(7, new Thruster(3, 12, 0, 6, 1));
+        $this->addAftSystem(8, new Thruster(3, 15, 0, 8, 2));
 
-        $this->addLeftSystem(new DockingCollar(2, 10));
-        $this->addLeftSystem(new Thruster(4, 12, 0, 4, 3));
-        $this->addLeftSystem(new Maser(2, 6, 3, 180, 360));
-		$this->addLeftSystem(new LtBlastCannon(2, 4, 1, 180, 360));
+        $this->addLeftSystem(9, new DockingCollar(2, 10));
+        $this->addLeftSystem(10, new Thruster(4, 12, 0, 4, 3));
+        $this->addLeftSystem(11, new Maser(2, 6, 3, 180, 360));
+		$this->addLeftSystem(12, new LtBlastCannon(2, 4, 1, 180, 360));
 
-        $this->addRightSystem(new DockingCollar(2, 10));
-        $this->addRightSystem(new Thruster(4, 12, 0, 4, 4));
-        $this->addRightSystem(new Maser(2, 6, 3, 0, 180));
-		$this->addRightSystem(new LtBlastCannon(2, 4, 1, 0, 180));
+        $this->addRightSystem(13, new DockingCollar(2, 10));
+        $this->addRightSystem(14, new Thruster(4, 12, 0, 4, 4));
+        $this->addRightSystem(15, new Maser(2, 6, 3, 0, 180));
+		$this->addRightSystem(16, new LtBlastCannon(2, 4, 1, 0, 180));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 32));
-        $this->addLeftSystem(new Structure(3, 36));
-        $this->addRightSystem(new Structure(3, 36));
+        $this->addPrimarySystem(18, new Structure(4, 32));
+        $this->addLeftSystem(19, new Structure(3, 36));
+        $this->addRightSystem(20, new Structure(3, 36));
         
         $this->hitChart = array(
         		0=> array(

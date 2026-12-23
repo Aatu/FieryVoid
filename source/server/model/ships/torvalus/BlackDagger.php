@@ -39,37 +39,37 @@ class BlackDagger extends BaseShip{
 		Enhancements::nonstandardEnhancementSet($this, 'TorvalusShip');
 		
          
-		$this->addPrimarySystem(new Reactor(6, 20, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(6, 20, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
 		$scanner = new Scanner(6, 18, 0, 10);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(6, 18, 0, 12, 4));
-        $this->addPrimarySystem(new SelfRepair(6, 9, 4)); //armor, structure, output
-		$this->addPrimarySystem(new AlphaShadingField(6, 20, 2, 4, 0, 360));       
-		$this->addPrimarySystem((new JumpEngine(6, 20, 6, 14))->markAncient());        
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(6, 18, 0, 12, 4));
+        $this->addPrimarySystem(4, new SelfRepair(6, 9, 4)); //armor, structure, output
+		$this->addPrimarySystem(5, new AlphaShadingField(6, 20, 2, 4, 0, 360));       
+		$this->addPrimarySystem(6, (new JumpEngine(6, 20, 6, 14))->markAncient());        
 		
-        $this->addFrontSystem(new VolleyLaser(5, 0, 0, 240, 120));        
+        $this->addFrontSystem(7, new VolleyLaser(5, 0, 0, 240, 120));        
 
-		$this->addAftSystem(new GraviticThruster(5, 15, 0, 4, 2));
-        $this->addAftSystem(new MedPowerLaser(5, 0, 0, 90, 270));          
+		$this->addAftSystem(8, new GraviticThruster(5, 15, 0, 4, 2));
+        $this->addAftSystem(9, new MedPowerLaser(5, 0, 0, 90, 270));          
 
-        $this->addLeftSystem(new MedPowerLaser(5, 0, 0, 270, 90));    		
-        $this->addLeftSystem(new GraviticThruster(5, 13, 0, 4, 1));       
-		$this->addLeftSystem(new GraviticThruster(5, 15, 0, 4, 2));
-        $this->addLeftSystem(new GraviticThruster(5, 20, 0, 7, 3)); 		
+        $this->addLeftSystem(10, new MedPowerLaser(5, 0, 0, 270, 90));    		
+        $this->addLeftSystem(11, new GraviticThruster(5, 13, 0, 4, 1));       
+		$this->addLeftSystem(12, new GraviticThruster(5, 15, 0, 4, 2));
+        $this->addLeftSystem(13, new GraviticThruster(5, 20, 0, 7, 3)); 		
 
-        $this->addRightSystem(new MedPowerLaser(5, 0, 0, 270, 90));     
-        $this->addRightSystem(new GraviticThruster(5, 13, 0, 4, 1));       
-		$this->addRightSystem(new GraviticThruster(5, 15, 0, 4, 2));
-        $this->addRightSystem(new GraviticThruster(5, 20, 0, 7, 4)); 				
+        $this->addRightSystem(14, new MedPowerLaser(5, 0, 0, 270, 90));     
+        $this->addRightSystem(15, new GraviticThruster(5, 13, 0, 4, 1));       
+		$this->addRightSystem(16, new GraviticThruster(5, 15, 0, 4, 2));
+        $this->addRightSystem(17, new GraviticThruster(5, 20, 0, 7, 4)); 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 45));
-        $this->addAftSystem(new Structure( 6, 45));
-        $this->addLeftSystem(new Structure( 6, 64));
-        $this->addRightSystem(new Structure( 6, 64));
-        $this->addPrimarySystem(new Structure( 6, 60 ));
+        $this->addFrontSystem(18, new Structure( 6, 45));
+        $this->addAftSystem(19, new Structure( 6, 45));
+        $this->addLeftSystem(20, new Structure( 6, 64));
+        $this->addRightSystem(21, new Structure( 6, 64));
+        $this->addPrimarySystem(23, new Structure( 6, 60 ));
 		
 	
 		$this->hitChart = array(

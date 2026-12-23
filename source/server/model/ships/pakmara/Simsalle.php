@@ -32,49 +32,49 @@ class Simsalle extends BaseShip{
 		$cnc = new PakmaraCnC(4, 6, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(4, 6, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(4, 18, 0, 2));
-		$this->addPrimarySystem(new Scanner(4, 12, 6, 6));
-		$this->addPrimarySystem(new Engine(4, 14, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(2, 4, 2));
-		$this->addPrimarySystem(new CargoBay(3, 20));
-		$this->addPrimarySystem(new CargoBay(3, 20));				
+		$this->addPrimarySystem(2, new Reactor(4, 18, 0, 2));
+		$this->addPrimarySystem(3, new Scanner(4, 12, 6, 6));
+		$this->addPrimarySystem(4, new Engine(4, 14, 0, 10, 3));
+		$this->addPrimarySystem(5, new Hangar(2, 4, 2));
+		$this->addPrimarySystem(6, new CargoBay(3, 20));
+		$this->addPrimarySystem(7, new CargoBay(3, 20));				
 
-		$this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new PakmaraPlasmaWeb(2, 4, 2, 180, 360));
-		$this->addFrontSystem(new PakmaraPlasmaWeb(2, 4, 2, 0, 180));	
-		$this->addFrontSystem(new PlasmaBattery(2, 2, 0, 2)); 
-		$this->addFrontSystem(new PlasmaBattery(2, 2, 0, 2));	
-
-
-		$this->addAftSystem(new Thruster(2, 13, 0, 5, 2));
-		$this->addAftSystem(new Thruster(2, 13, 0, 5, 2));
-		$this->addAftSystem(new CargoBay(2, 8));
-		$this->addAftSystem(new CargoBay(2, 8));
-		$this->addAftSystem(new CargoBay(2, 8));		
+		$this->addFrontSystem(8, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(9, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(10, new PakmaraPlasmaWeb(2, 4, 2, 180, 360));
+		$this->addFrontSystem(11, new PakmaraPlasmaWeb(2, 4, 2, 0, 180));	
+		$this->addFrontSystem(12, new PlasmaBattery(2, 2, 0, 2)); 
+		$this->addFrontSystem(13, new PlasmaBattery(2, 2, 0, 2));	
 
 
-		$this->addLeftSystem(new Thruster(4, 13, 0, 5, 3));
-		$this->addLeftSystem(new HeavyPlasma(3, 8, 5, 240, 360));
-		$this->addLeftSystem(new MediumPlasma(2, 5, 3, 180, 360));
+		$this->addAftSystem(14, new Thruster(2, 13, 0, 5, 2));
+		$this->addAftSystem(15, new Thruster(2, 13, 0, 5, 2));
+		$this->addAftSystem(16, new CargoBay(2, 8));
+		$this->addAftSystem(17, new CargoBay(2, 8));
+		$this->addAftSystem(18, new CargoBay(2, 8));		
 
 
-		$this->addRightSystem(new Thruster(4, 13, 0, 5, 4));
-		$this->addRightSystem(new HeavyPlasma(3, 8, 5, 0, 120));
-		$this->addRightSystem(new MediumPlasma(2, 5, 3, 0, 180));
+		$this->addLeftSystem(19, new Thruster(4, 13, 0, 5, 3));
+		$this->addLeftSystem(20, new HeavyPlasma(3, 8, 5, 240, 360));
+		$this->addLeftSystem(21, new MediumPlasma(2, 5, 3, 180, 360));
+
+
+		$this->addRightSystem(22, new Thruster(4, 13, 0, 5, 4));
+		$this->addRightSystem(23, new HeavyPlasma(3, 8, 5, 0, 120));
+		$this->addRightSystem(24, new MediumPlasma(2, 5, 3, 0, 180));
 
         
-        $this->addFrontSystem(new Structure( 4, 36));
-        $this->addAftSystem(new Structure( 2, 36));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 30));
+        $this->addFrontSystem(25, new Structure( 4, 36));
+        $this->addAftSystem(26, new Structure( 2, 36));
+        $this->addLeftSystem(27, new Structure( 4, 40));
+        $this->addRightSystem(28, new Structure( 4, 40));
+        $this->addPrimarySystem(30, new Structure( 5, 30));
 		
 		
 		$this->hitChart = array(

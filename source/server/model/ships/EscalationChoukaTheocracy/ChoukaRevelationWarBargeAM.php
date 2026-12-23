@@ -27,35 +27,35 @@ class ChoukaRevelationWarBargeAM extends MediumShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(32); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 32); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
 	    $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-H
          
-        $this->addPrimarySystem(new Reactor(3, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 4, 4));
-        $this->addPrimarySystem(new Engine(3, 10, 0, 6, 2));
-        $this->addPrimarySystem(new Hangar(3, 4, 1));
-        $this->addPrimarySystem(new ReloadRack(3, 9));
-        $this->addPrimarySystem(new Thruster(2, 11, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 11, 0, 3, 4));        
+        $this->addPrimarySystem(1, new Reactor(3, 9, 0, 0));
+        $this->addPrimarySystem(2, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 10, 4, 4));
+        $this->addPrimarySystem(4, new Engine(3, 10, 0, 6, 2));
+        $this->addPrimarySystem(5, new Hangar(3, 4, 1));
+        $this->addPrimarySystem(6, new ReloadRack(3, 9));
+        $this->addPrimarySystem(7, new Thruster(2, 11, 0, 3, 3));
+        $this->addPrimarySystem(8, new Thruster(2, 11, 0, 3, 4));        
         
-        $this->addFrontSystem(new AmmoMissileRackO(2, 0, 0, 240, 60, $ammoMagazine, false));
-        $this->addFrontSystem(new AmmoMissileRackO(2, 0, 0, 300, 120, $ammoMagazine, false));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 300, 60));	
-        $this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 180, 360));
-        $this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 0, 180));
-        $this->addFrontSystem(new Thruster(2, 13, 0, 3, 1));
+        $this->addFrontSystem(9, new AmmoMissileRackO(2, 0, 0, 240, 60, $ammoMagazine, false));
+        $this->addFrontSystem(10, new AmmoMissileRackO(2, 0, 0, 300, 120, $ammoMagazine, false));
+        $this->addFrontSystem(11, new LightPlasma(2, 4, 2, 300, 60));	
+        $this->addFrontSystem(12, new EWPointPlasmaGun(1, 3, 2, 180, 360));
+        $this->addFrontSystem(13, new EWPointPlasmaGun(1, 3, 2, 0, 180));
+        $this->addFrontSystem(14, new Thruster(2, 13, 0, 3, 1));
 
-        $this->addAftSystem(new AmmoMissileRackO(2, 0, 0, 120, 300, $ammoMagazine, false));
-        $this->addAftSystem(new AmmoMissileRackO(2, 0, 0, 60, 240, $ammoMagazine, false));
-        $this->addAftSystem(new EWPointPlasmaGun(1, 3, 2, 180, 360));
-        $this->addAftSystem(new EWPointPlasmaGun(1, 3, 2, 0, 180));
-        $this->addAftSystem(new Thruster(2, 18, 0, 6, 2));    
+        $this->addAftSystem(15, new AmmoMissileRackO(2, 0, 0, 120, 300, $ammoMagazine, false));
+        $this->addAftSystem(16, new AmmoMissileRackO(2, 0, 0, 60, 240, $ammoMagazine, false));
+        $this->addAftSystem(17, new EWPointPlasmaGun(1, 3, 2, 180, 360));
+        $this->addAftSystem(18, new EWPointPlasmaGun(1, 3, 2, 0, 180));
+        $this->addAftSystem(19, new Thruster(2, 18, 0, 6, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 56));
+        $this->addPrimarySystem(21, new Structure(3, 56));
 
         //d20 hit chart
         $this->hitChart = array(

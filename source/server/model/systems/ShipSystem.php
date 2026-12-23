@@ -245,6 +245,7 @@ public function setParentFighter(ShipSystem $fighter): void {
 
 
     function __construct(int|float|array $armour, int|float $maxhealth, int|float $powerReq, int|float|null $output){
+        if (ShipVariant::$building !== null) ShipVariant::$building->onNewSystem($this); //records the arguments it was made with
         $this->armour = $armour;
         $this->maxhealth = (int)$maxhealth;
         $this->powerReq = (int)$powerReq;
@@ -423,6 +424,11 @@ public function setParentFighter(ShipSystem $fighter): void {
 		$this->tagList[] = $tag;
 	}
 		
+	/** The tags a TAG: hit chart entry finds this system by (beside its displayName). */
+	public function getTags(): array{
+		return $this->tagList;
+	}
+
 	public function checkTag(string $tag): bool{
 		$toReturn = false;
 		$tag = strtoupper($tag);

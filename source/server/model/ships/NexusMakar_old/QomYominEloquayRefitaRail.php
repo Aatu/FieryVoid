@@ -32,36 +32,36 @@ class QomYominEloquayRefitaRail extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 53;
          
-        $this->addPrimarySystem(new Reactor(3, 13, 0, 6));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 5, 6));
-        $this->addPrimarySystem(new Engine(3, 11, 0, 5, 3));
-		$this->addPrimarySystem(new NexusWaterCaster(3, 4, 1, 0, 360));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 5, 4));   
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'normal'));
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'normal'));
+        $this->addPrimarySystem(0, new Reactor(3, 13, 0, 6));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 5, 6));
+        $this->addPrimarySystem(3, new Engine(3, 11, 0, 5, 3));
+		$this->addPrimarySystem(4, new NexusWaterCaster(3, 4, 1, 0, 360));
+        $this->addPrimarySystem(5, new Thruster(3, 13, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 13, 0, 5, 4));   
+		$this->addPrimarySystem(7, new FighterRail(4, 3, 3, 0, 'normal'));
+		$this->addPrimarySystem(8, new FighterRail(4, 3, 3, 0, 'normal'));
 
 		//Need this to boost the Qom Yomin ramming factor to account for all of the water on board
 		//Qom Yomin manned units typically have a +33% to ram
 	    $hitBonus = 0; //there is no bonus to hit
 	    $rammingAttack = new RammingAttack(0, 0, 360, 60, $hitBonus, true, 0); //actual damage - NOT calculated, but designed (60)
-		$this->addPrimarySystem($rammingAttack);
+		$this->addPrimarySystem(9, $rammingAttack);
         
-		$this->addFrontSystem(new SensorSpear(3, 6, 3, 180, 60));
-		$this->addFrontSystem(new HKControlNode(3, 10, 2, 2));
-		$this->addFrontSystem(new SensorSpear(3, 6, 3, 300, 180));
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 7, 0, 3, 1));
+		$this->addFrontSystem(10, new SensorSpear(3, 6, 3, 180, 60));
+		$this->addFrontSystem(11, new HKControlNode(3, 10, 2, 2));
+		$this->addFrontSystem(12, new SensorSpear(3, 6, 3, 300, 180));
+        $this->addFrontSystem(13, new Thruster(3, 7, 0, 3, 1));
+        $this->addFrontSystem(14, new Thruster(3, 7, 0, 3, 1));
 	    
-		$this->addAftSystem(new NexusLightChargeCannon(3, 4, 1, 180, 60));
-		$this->addAftSystem(new NexusLightChargeCannon(3, 4, 1, 0, 360));
-		$this->addAftSystem(new NexusLightChargeCannon(3, 4, 1, 300, 180));
-		$this->addAftSystem(new Hangar(2, 2, 2));
-		$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(3, 10, 0, 3, 2));    
+		$this->addAftSystem(15, new NexusLightChargeCannon(3, 4, 1, 180, 60));
+		$this->addAftSystem(16, new NexusLightChargeCannon(3, 4, 1, 0, 360));
+		$this->addAftSystem(17, new NexusLightChargeCannon(3, 4, 1, 300, 180));
+		$this->addAftSystem(18, new Hangar(2, 2, 2));
+		$this->addAftSystem(19, new Thruster(3, 10, 0, 3, 2));    
+        $this->addAftSystem(20, new Thruster(3, 10, 0, 3, 2));    
         
-        $this->addPrimarySystem(new Structure(4, 51));
+        $this->addPrimarySystem(21, new Structure(4, 51));
 
 	//d20 hit chart
 	$this->hitChart = array(

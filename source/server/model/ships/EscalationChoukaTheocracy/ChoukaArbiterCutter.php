@@ -27,29 +27,29 @@ class ChoukaArbiterCutter extends MediumShip{
    		$this->enhancementOptionsEnabled[] = 'ELT_MRN'; //To enable Elite Marines enhancement
 		$this->enhancementOptionsEnabled[] = 'EXT_MRN'; //To enable extra Marines enhancement
          
-        $this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 4, 4));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 1));
-		$this->addPrimarySystem(new Quarters(3, 9));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new Thruster(1, 11, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(1, 11, 0, 3, 4));        
+        $this->addPrimarySystem(0, new Reactor(3, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 4, 4));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 1));
+		$this->addPrimarySystem(4, new Quarters(3, 9));
+        $this->addPrimarySystem(5, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(6, new Thruster(1, 11, 0, 3, 3));
+        $this->addPrimarySystem(7, new Thruster(1, 11, 0, 3, 4));        
         
-		$this->addFrontSystem(new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
-		$this->addFrontSystem(new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 300, 60));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 300, 60));
-		$this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 270, 90));
-		$this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(1, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(1, 6, 0, 2, 1));
+		$this->addFrontSystem(8, new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
+		$this->addFrontSystem(9, new GrapplingClaw(2, 0, 0, 300, 60, 8, false));
+        $this->addFrontSystem(10, new LightPlasma(2, 4, 2, 300, 60));
+        $this->addFrontSystem(11, new LightPlasma(2, 4, 2, 300, 60));
+		$this->addFrontSystem(12, new EWPointPlasmaGun(1, 3, 2, 270, 90));
+		$this->addFrontSystem(13, new EWPointPlasmaGun(1, 3, 2, 270, 90));
+        $this->addFrontSystem(14, new Thruster(1, 6, 0, 2, 1));
+        $this->addFrontSystem(15, new Thruster(1, 6, 0, 2, 1));
 	    
-		$this->addAftSystem(new EWPointPlasmaGun(1, 3, 2, 180, 360));
-		$this->addAftSystem(new EWPointPlasmaGun(1, 3, 2, 0, 180));
-        $this->addAftSystem(new Thruster(2, 13, 0, 6, 2));    
+		$this->addAftSystem(16, new EWPointPlasmaGun(1, 3, 2, 180, 360));
+		$this->addAftSystem(17, new EWPointPlasmaGun(1, 3, 2, 0, 180));
+        $this->addAftSystem(18, new Thruster(2, 13, 0, 6, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 40));
+        $this->addPrimarySystem(20, new Structure(3, 40));
 
 
 	//d20 hit chart

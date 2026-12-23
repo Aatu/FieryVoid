@@ -21,21 +21,21 @@ class TGan extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 7, 2, 6)); 
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 7, 2, 6)); 
+        $this->addAftSystem(3, new Thruster(3, 6, 0, 0, 2));
         
-        $this->addFrontSystem(new IonTorpedo(3, 5, 4, 270, 90));
-        $this->addFrontSystem(new EnergyMine(2, 5, 4, 270, 90));
-        $this->addFrontSystem(new IonTorpedo(3, 5, 4, 270, 90));
-        $this->addAftSystem(new LightPulse(2, 4, 2, 180, 360));
-        $this->addAftSystem(new LightPulse(2, 4, 2, 0, 180));
+        $this->addFrontSystem(4, new IonTorpedo(3, 5, 4, 270, 90));
+        $this->addFrontSystem(5, new EnergyMine(2, 5, 4, 270, 90));
+        $this->addFrontSystem(6, new IonTorpedo(3, 5, 4, 270, 90));
+        $this->addAftSystem(7, new LightPulse(2, 4, 2, 180, 360));
+        $this->addAftSystem(8, new LightPulse(2, 4, 2, 0, 180));
         
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 33));
+        $this->addPrimarySystem(10, new Structure(4, 33));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

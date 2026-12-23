@@ -24,21 +24,21 @@ class Lamanna extends OSAT
 		$this->pivotcost = 0;
 		$this->iniativebonus = 12 *5;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(6, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 7, 3, 8));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(1, new Reactor(6, 9, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(6, 7, 3, 8));
 		
-		$this->addAftSystem(new Thruster(6, 7, 0, 0, 2));
+		$this->addAftSystem(3, new Thruster(6, 7, 0, 0, 2));
 		
-		$this->addFrontSystem(new MolecularFlayer(4, 8, 4, 300, 60));
-		$this->addFrontSystem(new MolecularFlayer(4, 8, 4, 300, 60));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));	
+		$this->addFrontSystem(4, new MolecularFlayer(4, 8, 4, 300, 60));
+		$this->addFrontSystem(5, new MolecularFlayer(4, 8, 4, 300, 60));
+		$this->addFrontSystem(6, new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(7, new FusionCannon(3, 8, 1, 270, 90));	
 
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(6, 25));
+		$this->addPrimarySystem(9, new Structure(6, 25));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

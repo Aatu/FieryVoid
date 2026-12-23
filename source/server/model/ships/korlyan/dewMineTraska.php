@@ -47,19 +47,19 @@ class dewMineTraska extends Mine{
 
 	    //ammo magazine itself (AND its missile options)
 	    $ammoMagazine = new AmmoMagazine(5); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately               
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately               
 	    $ammoMagazine->addAmmoEntry(new AmmoBLMineB(), 0); //add full load of basic missiles
 
 		$this->enhancementOptionsEnabled[] = 'MINE_BLB';//add enhancement options for mines - Basic Mines
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(2, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(3, new mineStealth(0, 1, 1));
         //$this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 20, 4, true)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new BallisticMineLauncher(0, 1, 1, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(4, new BallisticMineLauncher(0, 1, 1, 0, 360, $ammoMagazine, false));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(2, 9));
+        $this->addPrimarySystem(6, new Structure(2, 9));
         
         	//d20 hit chart
         $this->hitChart = array(

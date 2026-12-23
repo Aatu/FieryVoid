@@ -32,14 +32,14 @@ class dewMineBlast extends Mine{
 
         $this->enhancementOptionsDisabled[] = 'SPARK_CURT';
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 4, 0)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new SparkField(0, 1, 1, 0, 360, 4, 1, false)); //range(baseOutput) + damageMod as extra variables
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new MineControllerDEW(0, 1, 0, 4, 0)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(4, new SparkField(0, 1, 1, 0, 360, 4, 1, false)); //range(baseOutput) + damageMod as extra variables
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(1, 5));
+        $this->addPrimarySystem(6, new Structure(1, 5));
         
         	//d20 hit chart
         $this->hitChart = array(

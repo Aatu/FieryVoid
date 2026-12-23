@@ -24,37 +24,37 @@ class wlcChlonasHeArpa extends BaseShip{
         $this->pivotcost = 4;
 		$this->iniativebonus = -10;
 		
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 3, 3));
-        $this->addPrimarySystem(new Engine(3, 11, 0, 6, 6));
-		$this->addPrimarySystem(new Hangar(3, 4, 2));
-		$this->addPrimarySystem(new CargoBay(2, 100));
+        $this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 3, 3));
+        $this->addPrimarySystem(3, new Engine(3, 11, 0, 6, 6));
+		$this->addPrimarySystem(4, new Hangar(3, 4, 2));
+		$this->addPrimarySystem(5, new CargoBay(2, 100));
 		
-        $this->addFrontSystem(new Thruster(2, 15, 0, 4, 1));
-        $this->addFrontSystem(new CustomLightMatterCannon(2, 0, 0, 240, 0));
-        $this->addFrontSystem(new CustomLightMatterCannon(2, 0, 0, 0, 120));
+        $this->addFrontSystem(6, new Thruster(2, 15, 0, 4, 1));
+        $this->addFrontSystem(7, new CustomLightMatterCannon(2, 0, 0, 240, 0));
+        $this->addFrontSystem(8, new CustomLightMatterCannon(2, 0, 0, 0, 120));
 		
-        $this->addAftSystem(new Thruster(2, 14, 0, 6, 2));
-        $this->addAftSystem(new CustomLightMatterCannon(2, 0, 0, 180, 300));
-        $this->addAftSystem(new CustomLightMatterCannon(2, 0, 0, 60, 180));
+        $this->addAftSystem(9, new Thruster(2, 14, 0, 6, 2));
+        $this->addAftSystem(10, new CustomLightMatterCannon(2, 0, 0, 180, 300));
+        $this->addAftSystem(11, new CustomLightMatterCannon(2, 0, 0, 60, 180));
        
-		$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 120, 0));
-		$this->addLeftSystem(new LightParticleBeamShip(2, 2, 1, 180, 60));
-        $this->addLeftSystem(new CargoBay(3, 50));
-        $this->addLeftSystem(new Thruster(2, 11, 0, 4, 3));
+		$this->addLeftSystem(12, new LightParticleBeamShip(2, 2, 1, 120, 0));
+		$this->addLeftSystem(13, new LightParticleBeamShip(2, 2, 1, 180, 60));
+        $this->addLeftSystem(14, new CargoBay(3, 50));
+        $this->addLeftSystem(15, new Thruster(2, 11, 0, 4, 3));
 		
-   		$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 300, 180));
-		$this->addRightSystem(new LightParticleBeamShip(2, 2, 1, 0, 240));
-        $this->addRightSystem(new CargoBay(3, 50));
-        $this->addRightSystem(new Thruster(2, 11, 0, 4, 4));
+   		$this->addRightSystem(16, new LightParticleBeamShip(2, 2, 1, 300, 180));
+		$this->addRightSystem(17, new LightParticleBeamShip(2, 2, 1, 0, 240));
+        $this->addRightSystem(18, new CargoBay(3, 50));
+        $this->addRightSystem(19, new Thruster(2, 11, 0, 4, 4));
 		
 		
-        $this->addFrontSystem(new Structure(3, 28));
-        $this->addAftSystem(new Structure(3, 28));
-        $this->addLeftSystem(new Structure(3, 28));
-        $this->addRightSystem(new Structure(3, 28));
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addFrontSystem(20, new Structure(3, 28));
+        $this->addAftSystem(21, new Structure(3, 28));
+        $this->addLeftSystem(22, new Structure(3, 28));
+        $this->addRightSystem(23, new Structure(3, 28));
+        $this->addPrimarySystem(25, new Structure(4, 30));
         
 		$this->hitChart = array(
 			0=> array(

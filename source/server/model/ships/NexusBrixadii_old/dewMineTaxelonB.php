@@ -39,14 +39,14 @@ class dewMineTaxelonB extends Mine{
 			unset($this->enhancementOptionsEnabled[$iffIndex]);
 		}
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 6, 4)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new NexusParticleBolter(0, 1, 0, 0, 360));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new MineControllerDEW(0, 1, 0, 6, 4)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(4, new NexusParticleBolter(0, 1, 0, 0, 360));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(1, 7));
+        $this->addPrimarySystem(6, new Structure(1, 7));
         
         	//d20 hit chart
         $this->hitChart = array(

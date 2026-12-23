@@ -26,25 +26,25 @@ class Sellac1910 extends MediumShip{
         $this->pivotcost = 99;
 		$this->iniativebonus = -20;
 		
-        $this->addPrimarySystem(new Reactor(3, 7, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 4, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 3));
-        $this->addPrimarySystem(new Engine(4, 9, 0, 4, 4));
-		$this->addPrimarySystem(new Hangar(3, 2, 1));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 2, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 2, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 7, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 4, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 2, 3));
+        $this->addPrimarySystem(3, new Engine(4, 9, 0, 4, 4));
+		$this->addPrimarySystem(4, new Hangar(3, 2, 1));
+		$this->addPrimarySystem(5, new Thruster(2, 10, 0, 2, 3));
+		$this->addPrimarySystem(6, new Thruster(2, 10, 0, 2, 4));
 		
-        $this->addFrontSystem(new Thruster(2, 8, 0, 3, 1));
-		$this->addFrontSystem(new CargoBay(2, 32));
-        $this->addFrontSystem(new CargoBay(2, 32));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
+        $this->addFrontSystem(7, new Thruster(2, 8, 0, 3, 1));
+		$this->addFrontSystem(8, new CargoBay(2, 32));
+        $this->addFrontSystem(9, new CargoBay(2, 32));
+        $this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 270, 90));
 		
-        $this->addAftSystem(new Thruster(2, 15, 0, 4, 2));
-        $this->addAftSystem(new CargoBay(2, 32));
-        $this->addAftSystem(new CargoBay(2, 32));
-        $this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 90, 270));
+        $this->addAftSystem(11, new Thruster(2, 15, 0, 4, 2));
+        $this->addAftSystem(12, new CargoBay(2, 32));
+        $this->addAftSystem(13, new CargoBay(2, 32));
+        $this->addAftSystem(14, new LightParticleBeamShip(2, 2, 1, 90, 270));
        
-        $this->addPrimarySystem(new Structure( 3, 30));
+        $this->addPrimarySystem(16, new Structure( 3, 30));
         
         $this->hitChart = array(
         		0=> array(

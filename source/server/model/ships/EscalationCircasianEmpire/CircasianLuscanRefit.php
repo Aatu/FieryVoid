@@ -26,25 +26,25 @@ class CircasianLuscanRefit extends MediumShip{
         $this->iniativebonus = 60;
         
          
-        $this->addPrimarySystem(new Reactor(3, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 9, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 5, 2));
-        $this->addPrimarySystem(new Hangar(2, 2, 2));
-        $this->addPrimarySystem(new Thruster(2, 11, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(2, 11, 0, 5, 4));        
+        $this->addPrimarySystem(0, new Reactor(3, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 9, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 5, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(2, 11, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 11, 0, 5, 4));        
         
-		$this->addFrontSystem(new LightParticleCannon(2, 6, 5, 300, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 180, 60));
-		$this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 300, 180));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
+		$this->addFrontSystem(7, new LightParticleCannon(2, 6, 5, 300, 60));
+		$this->addFrontSystem(8, new LightParticleBeamShip(1, 2, 1, 180, 60));
+		$this->addFrontSystem(9, new LightParticleBeamShip(1, 2, 1, 300, 180));
+        $this->addFrontSystem(10, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(11, new Thruster(2, 6, 0, 2, 1));
 	    
-        $this->addAftSystem(new Thruster(3, 10, 0, 5, 2));    
-		$this->addAftSystem(new CargoBay(2, 12));
-		$this->addAftSystem(new CargoBay(2, 12));
+        $this->addAftSystem(12, new Thruster(3, 10, 0, 5, 2));    
+		$this->addAftSystem(13, new CargoBay(2, 12));
+		$this->addAftSystem(14, new CargoBay(2, 12));
        
-        $this->addPrimarySystem(new Structure(3, 48));
+        $this->addPrimarySystem(16, new Structure(3, 48));
 
 
 	//d20 hit chart

@@ -27,47 +27,47 @@ class overseerGC extends BaseShip{
         $this->rollcost = 3;
         $this->pivotcost = 3;
 
-        $this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 25, 5, 8));
-        $this->addPrimarySystem(new Engine(5, 25, 0, 9, 4));
-        $this->addPrimarySystem(new Hangar(4, 8, 6));
-        $this->addPrimarySystem(new JumpEngine(5, 30, 6, 25));
-        $this->addPrimarySystem(new HKControlNodeOrieni(5, 12, 4, 4));
-        $this->addPrimarySystem(new WarLance(4, 9, 6, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 25, 5, 8));
+        $this->addPrimarySystem(3, new Engine(5, 25, 0, 9, 4));
+        $this->addPrimarySystem(4, new Hangar(4, 8, 6));
+        $this->addPrimarySystem(5, new JumpEngine(5, 30, 6, 25));
+        $this->addPrimarySystem(6, new HKControlNodeOrieni(5, 12, 4, 4));
+        $this->addPrimarySystem(7, new WarLance(4, 9, 6, 0, 360));
         
-        $this->addFrontSystem(new Thruster(3, 12, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 12, 0, 3, 1));
-        $this->addFrontSystem(new HeavyGaussRifle(4, 12, 5, 240, 60));
-        $this->addFrontSystem(new HeavyGaussRifle(4, 12, 5, 300, 120));
-        $this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 240, 120));
-        $this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 240, 120));
-        $this->addFrontSystem(new ImpRapidGatling(2, 4, 2, 240, 120));
+        $this->addFrontSystem(8, new Thruster(3, 12, 0, 3, 1));
+        $this->addFrontSystem(9, new Thruster(3, 12, 0, 3, 1));
+        $this->addFrontSystem(10, new HeavyGaussRifle(4, 12, 5, 240, 60));
+        $this->addFrontSystem(11, new HeavyGaussRifle(4, 12, 5, 300, 120));
+        $this->addFrontSystem(12, new ImpRapidGatling(2, 4, 2, 240, 120));
+        $this->addFrontSystem(13, new ImpRapidGatling(2, 4, 2, 240, 120));
+        $this->addFrontSystem(14, new ImpRapidGatling(2, 4, 2, 240, 120));
 
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 60, 300));
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 60, 300));
-        $this->addAftSystem(new Thruster(3, 15, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 15, 0, 3, 2));
+        $this->addAftSystem(15, new ImpRapidGatling(2, 4, 2, 60, 300));
+        $this->addAftSystem(16, new ImpRapidGatling(2, 4, 2, 60, 300));
+        $this->addAftSystem(17, new Thruster(3, 15, 0, 3, 2));
+        $this->addAftSystem(18, new Thruster(3, 15, 0, 3, 2));
+        $this->addAftSystem(19, new Thruster(3, 15, 0, 3, 2));
 		
-        $this->addLeftSystem(new Thruster(4, 20, 0, 6, 3));
-        $this->addLeftSystem(new Hangar(2, 6, 6));
-        $this->addLeftSystem(new Hangar(2, 6, 6));
-        $this->addLeftSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new ImpRapidGatling(2, 4, 2, 180, 360));
+        $this->addLeftSystem(20, new Thruster(4, 20, 0, 6, 3));
+        $this->addLeftSystem(21, new Hangar(2, 6, 6));
+        $this->addLeftSystem(22, new Hangar(2, 6, 6));
+        $this->addLeftSystem(23, new ImpRapidGatling(2, 4, 2, 180, 360));
+        $this->addLeftSystem(24, new ImpRapidGatling(2, 4, 2, 180, 360));
 
-        $this->addRightSystem(new Thruster(4, 20, 0, 6, 4));
-        $this->addRightSystem(new Hangar(2, 6, 6));
-        $this->addRightSystem(new Hangar(2, 6, 6));
-        $this->addRightSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
-        $this->addRightSystem(new ImpRapidGatling(2, 4, 2, 0, 180));
+        $this->addRightSystem(25, new Thruster(4, 20, 0, 6, 4));
+        $this->addRightSystem(26, new Hangar(2, 6, 6));
+        $this->addRightSystem(27, new Hangar(2, 6, 6));
+        $this->addRightSystem(28, new ImpRapidGatling(2, 4, 2, 0, 180));
+        $this->addRightSystem(29, new ImpRapidGatling(2, 4, 2, 0, 180));
 
 		//structures
-        $this->addFrontSystem(new Structure(4, 48));
-        $this->addAftSystem(new Structure(4, 44));
-        $this->addLeftSystem(new Structure(4, 45));
-        $this->addRightSystem(new Structure(4, 45));
-        $this->addPrimarySystem(new Structure(5, 56));
+        $this->addFrontSystem(30, new Structure(4, 48));
+        $this->addAftSystem(31, new Structure(4, 44));
+        $this->addLeftSystem(32, new Structure(4, 45));
+        $this->addRightSystem(33, new Structure(4, 45));
+        $this->addPrimarySystem(35, new Structure(5, 56));
 
 	//d20 hit chart
 	$this->hitChart = array(

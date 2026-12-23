@@ -32,7 +32,7 @@ class WarlockAM extends BaseShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(80); //pass magazine capacity - 20 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 80); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -46,65 +46,65 @@ class WarlockAM extends BaseShip{
 		$this->enhancementOptionsEnabled[] = 'AMMO_X';//add enhancement options for other missiles - Class-X
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z   						
 		
-		$this->addPrimarySystem(new Reactor(6, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(6, 20, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 20, 5, 9));
-		$this->addPrimarySystem(new Engine(6, 23, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(5, 26, 12));
-		$this->addPrimarySystem(new Jumpengine(6, 20, 4, 16));
+		$this->addPrimarySystem(1, new Reactor(6, 30, 0, 0));
+		$this->addPrimarySystem(2, new CnC(6, 20, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(6, 20, 5, 9));
+		$this->addPrimarySystem(4, new Engine(6, 23, 0, 10, 3));
+		$this->addPrimarySystem(5, new Hangar(5, 26, 12));
+		$this->addPrimarySystem(6, new Jumpengine(6, 20, 4, 16));
 
-		$this->addFrontSystem(new Railgun(4, 9, 6, 300, 60));
-		$this->addFrontSystem(new Railgun(4, 9, 6, 300, 60));
-		$this->addFrontSystem(new HvyParticleCannon(5, 12, 9, 330, 30));
-		$this->addFrontSystem(new HvyParticleCannon(5, 12, 9, 330, 30));
-		$this->addFrontSystem(new MLPA(4, 9, 5, 300, 60));
-		$this->addFrontSystem(new MLPA(4, 9, 5, 300, 60));
-		$this->addFrontSystem(new InterceptorMkII(2, 4, 2, 240, 60));
-		$this->addFrontSystem(new InterceptorMkII(2, 4, 2, 300, 120));
-		$this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
-		$this->addFrontSystem(new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(7, new Railgun(4, 9, 6, 300, 60));
+		$this->addFrontSystem(8, new Railgun(4, 9, 6, 300, 60));
+		$this->addFrontSystem(9, new HvyParticleCannon(5, 12, 9, 330, 30));
+		$this->addFrontSystem(10, new HvyParticleCannon(5, 12, 9, 330, 30));
+		$this->addFrontSystem(11, new MLPA(4, 9, 5, 300, 60));
+		$this->addFrontSystem(12, new MLPA(4, 9, 5, 300, 60));
+		$this->addFrontSystem(13, new InterceptorMkII(2, 4, 2, 240, 60));
+		$this->addFrontSystem(14, new InterceptorMkII(2, 4, 2, 300, 120));
+		$this->addFrontSystem(15, new Thruster(4, 15, 0, 4, 1));
+		$this->addFrontSystem(16, new Thruster(4, 15, 0, 4, 1));
 
-		$this->addAftSystem(new Railgun(4, 9, 6, 120, 240));
-		$this->addAftSystem(new Railgun(4, 9, 6, 120, 240));
-		$this->addAftSystem(new MLPA(4, 9, 5, 120, 240));
-		$this->addAftSystem(new MLPA(4, 9, 5, 120, 240));
-		$this->addAftSystem(new InterceptorMkII(2, 4, 2, 120, 300));
-		$this->addAftSystem(new InterceptorMkII(2, 4, 2, 60, 240));
-		$this->addAftSystem(new Thruster(4, 12, 0, 2, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 2, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 2, 2));
-		$this->addAftSystem(new Thruster(4, 12, 0, 2, 2));
-		$this->addAftSystem(new Thruster(3, 6, 0, 1, 2));
-		$this->addAftSystem(new Thruster(3, 6, 0, 1, 2));
+		$this->addAftSystem(17, new Railgun(4, 9, 6, 120, 240));
+		$this->addAftSystem(18, new Railgun(4, 9, 6, 120, 240));
+		$this->addAftSystem(19, new MLPA(4, 9, 5, 120, 240));
+		$this->addAftSystem(20, new MLPA(4, 9, 5, 120, 240));
+		$this->addAftSystem(21, new InterceptorMkII(2, 4, 2, 120, 300));
+		$this->addAftSystem(22, new InterceptorMkII(2, 4, 2, 60, 240));
+		$this->addAftSystem(23, new Thruster(4, 12, 0, 2, 2));
+		$this->addAftSystem(24, new Thruster(4, 12, 0, 2, 2));
+		$this->addAftSystem(25, new Thruster(4, 12, 0, 2, 2));
+		$this->addAftSystem(26, new Thruster(4, 12, 0, 2, 2));
+		$this->addAftSystem(27, new Thruster(3, 6, 0, 1, 2));
+		$this->addAftSystem(28, new Thruster(3, 6, 0, 1, 2));
 
-        $this->addLeftSystem(new AmmoMissileRackL(3, 0, 0, 240, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addLeftSystem(new AmmoMissileRackLH(3, 0, 0, 240, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addLeftSystem(new MLPA(4, 9, 5, 240, 0));
-		$this->addLeftSystem(new MLPA(4, 9, 5, 240, 0));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-		$this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-		$this->addLeftSystem(new InterceptorMkII(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new Thruster(4, 20, 0, 6, 3));
+        $this->addLeftSystem(29, new AmmoMissileRackL(3, 0, 0, 240, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addLeftSystem(30, new AmmoMissileRackLH(3, 0, 0, 240, 0, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addLeftSystem(31, new MLPA(4, 9, 5, 240, 0));
+		$this->addLeftSystem(32, new MLPA(4, 9, 5, 240, 0));
+		$this->addLeftSystem(33, new StdParticleBeam(2, 4, 1, 180, 360));
+		$this->addLeftSystem(34, new StdParticleBeam(2, 4, 1, 180, 360));
+		$this->addLeftSystem(35, new StdParticleBeam(2, 4, 1, 180, 360));
+		$this->addLeftSystem(36, new StdParticleBeam(2, 4, 1, 180, 360));
+		$this->addLeftSystem(37, new InterceptorMkII(2, 4, 2, 180, 360));
+		$this->addLeftSystem(38, new Thruster(4, 20, 0, 6, 3));
 
-        $this->addRightSystem(new AmmoMissileRackL(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addRightSystem(new AmmoMissileRackLH(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addRightSystem(new MLPA(4, 9, 5, 0, 120));
-		$this->addRightSystem(new MLPA(4, 9, 5, 0, 120));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addRightSystem(new InterceptorMkII(2, 4, 2, 0, 180));
-		$this->addRightSystem(new Thruster(4, 20, 0, 6, 4));
+        $this->addRightSystem(39, new AmmoMissileRackL(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addRightSystem(40, new AmmoMissileRackLH(3, 0, 0, 0, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addRightSystem(41, new MLPA(4, 9, 5, 0, 120));
+		$this->addRightSystem(42, new MLPA(4, 9, 5, 0, 120));
+		$this->addRightSystem(43, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(44, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(45, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(46, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addRightSystem(47, new InterceptorMkII(2, 4, 2, 0, 180));
+		$this->addRightSystem(48, new Thruster(4, 20, 0, 6, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 72));
-        $this->addAftSystem(new Structure( 5, 60));
-        $this->addLeftSystem(new Structure( 5, 80));
-        $this->addRightSystem(new Structure( 5, 80));
-        $this->addPrimarySystem(new Structure(6, 60));
+        $this->addFrontSystem(49, new Structure( 6, 72));
+        $this->addAftSystem(50, new Structure( 5, 60));
+        $this->addLeftSystem(51, new Structure( 5, 80));
+        $this->addRightSystem(52, new Structure( 5, 80));
+        $this->addPrimarySystem(54, new Structure(6, 60));
 		
 		$this->hitChart = array(
                 0=> array(

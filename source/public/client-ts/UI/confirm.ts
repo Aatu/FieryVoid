@@ -16,6 +16,7 @@ import type { LoadFleetOptions } from '../ajaxInterface';
 import type { DockedShipRecord, HangarLaunchOrder, HangarUsageEntry } from '../types/system';
 import type { HangarCapacity } from './shipTooltipFireMenu';
 import type { HBlasterLockInfo, HBlasterPreselect, HBlasterTransferHop, HBlasterTransferResult } from '../model/weapon/gravitic';
+import { blueprintKey } from '../model/shipVariants';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -166,7 +167,7 @@ return {
     },
 
     getMaxAmmoFit: function (ship: Ship, currentID: string) {
-        let baseShip = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass") || ship.phpclass);
+        let baseShip = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass") || blueprintKey(ship));
         if (!baseShip) baseShip = ship;
 
         let ammoMag: Any = null; // an ammo magazine: capacity arithmetic on a provisional field
@@ -2078,7 +2079,7 @@ return {
         (window.confirm as unknown as ConfirmSelf).openBuySections(e);
 
         window.$(".confirmok", e).on("click", callback);
-        window.$(".confirmok", e).data("shipclass", ship.phpclass);
+        window.$(".confirmok", e).data("shipclass", blueprintKey(ship)); //the store type (model/shipVariants.ts)
 
         (window.confirm as unknown as ConfirmSelf).openBuyDialog(e);
     },
@@ -2182,7 +2183,7 @@ return {
            edit rebuilds. BOTH are set on an edit because (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit reads either
            to work out how much (AMMO) fits in the magazine, and a row loaded from a saved
            fleet may have no blueprint registered for its class at all. */
-        window.$(".confirmok", e).data("shipclass", ship.phpclass);
+        window.$(".confirmok", e).data("shipclass", blueprintKey(ship)); //the store type (model/shipVariants.ts)
         if (existing) {
             window.$(".confirmok", e).data("ship", ship);
             window.$(".confirmok", e).data("originalShipData", (window.confirm as unknown as ConfirmSelf).snapshotShip(ship));

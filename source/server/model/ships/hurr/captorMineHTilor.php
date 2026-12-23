@@ -36,13 +36,13 @@ class captorMineHTilor extends Mine{
 			unset($this->enhancementOptionsEnabled[$iffIndex]);
 		}
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new CaptorMine(0, 1, 1, 0, 360, 5, 4, 1, 0, 15)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $accuracy, $diceType, $dice, $damageBonus 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(2, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(3, new CaptorMine(0, 1, 1, 0, 360, 5, 4, 1, 0, 15)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range, $accuracy, $diceType, $dice, $damageBonus 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(0, 1));
+        $this->addPrimarySystem(5, new Structure(0, 1));
         
         	//d20 hit chart
         $this->hitChart = array(

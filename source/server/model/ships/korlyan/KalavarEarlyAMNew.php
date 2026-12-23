@@ -26,7 +26,7 @@ class KalavarEarlyAMNew extends OSAT{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(60); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
 	    $ammoMagazine->addAmmoEntry(new AmmoMissileI(), 20); //add full load of basic missiles  	      
 
@@ -45,9 +45,9 @@ class KalavarEarlyAMNew extends OSAT{
 	    //$this->enhancementOptionsEnabled[] = 'AMMO_S';//add enhancement options for other missiles - Class-S
 		//Stealth missile removed from Early Kor-Lyan ships, as it's not availablee until 2252
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 5, 2, 4)); 
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(2, new Reactor(3, 5, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 5, 2, 4)); 
 
         /*
 		$TargeterA = new ProximityLaser(0, 1, 0, 0, 360, 'A');	
@@ -56,9 +56,9 @@ class KalavarEarlyAMNew extends OSAT{
 		$this->addAftSystem($TargeterA);
 		$this->addAftSystem($LauncherA);
         */	
-		$this->addAftSystem(new ProximityLaserNew(3, 0, 0, 180, 360));   
-        $this->addAftSystem(new Thruster(4, 6, 0, 0, 2));
-		$this->addAftSystem(new ProximityLaserNew(3, 0, 0, 0, 180));  
+		$this->addAftSystem(4, new ProximityLaserNew(3, 0, 0, 180, 360));   
+        $this->addAftSystem(5, new Thruster(4, 6, 0, 0, 2));
+		$this->addAftSystem(6, new ProximityLaserNew(3, 0, 0, 0, 180));  
         /*
 		$TargeterB = new ProximityLaser(0, 1, 0, 0, 360, 'B');
 		$LauncherB = new ProximityLaserLauncher(3, 0, 0, 0, 180, 'B'); 
@@ -67,13 +67,13 @@ class KalavarEarlyAMNew extends OSAT{
 		$this->addAftSystem($LauncherB);
         */	
         
-        $this->addFrontSystem(new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackD(2, 0, 0, 0, 360, $ammoMagazine, false));
-        $this->addFrontSystem(new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(7, new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(8, new AmmoMissileRackD(2, 0, 0, 0, 360, $ammoMagazine, false));
+        $this->addFrontSystem(9, new AmmoMissileRackL(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addPrimarySystem(11, new Structure(4, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

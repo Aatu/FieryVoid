@@ -37,6 +37,7 @@ import type { ColouredMaterial } from '../renderer/modelColours';
 import { editShipModel } from './shipModelPanel';
 import { editAsteroids } from './asteroidPanel';
 import { editLaunch } from './launchPanel';
+import { editVariant, fitShipWindow } from './variantPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemIconOverlay, SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type PlacedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, isCustomShip, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
@@ -664,7 +665,51 @@ export async function startShipEditor(): Promise<void> {
     // the main panel (#seModel) steps aside while System locations, Hangar operations or a material's window is open, back when they close
     const modelAside = $('seModel');
     const asteroids = editAsteroids({ view, canSave: editorPage.editorCanSave === true });
-    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids'), $('seMaterialWindow')];
+    // Ship variant (#seVariant, variantPanel.ts): only on the page of a player allowed to make variants. Full
+    // screen; the draft's ship (as the server builds it) in the lobby's ship window, whose clicked systems it picks
+    const variantRoot = document.getElementById('seVariant');
+    /* The docked ship window, zoomed (its UI scale, as its inline transform) from its top-right corner: shrunk
+       if it would leave the form too little room, and the form's right column made as wide as it is. */
+    const fitVariantShipWindow = (): boolean => {
+        const shipWindow = document.querySelector<HTMLElement>('#shipWindowsReact [data-ship-window]');
+        if (!shipWindow || !variantRoot || variantRoot.hidden) return false;
+        const own = Number(/scale\(([\d.]+)\)/.exec(shipWindow.style.transform)?.[1] ?? 1) || 1;
+        const fit = fitShipWindow(shipWindow.offsetWidth, own, window.innerWidth);
+        document.body.style.setProperty('--se-variant-ship-scale', String(fit.scale));
+        variantRoot.style.setProperty('--se-variant-ship-width', `${fit.column}px`);
+        return true;
+    };
+    /** Fitted once the window is on the page: the first one opened takes React a few frames. */
+    const fitVariantShipWindowSoon = (frames = 60) => {
+        requestAnimationFrame(() => { if (!fitVariantShipWindow() && frames > 0) fitVariantShipWindowSoon(frames - 1); });
+    };
+    window.addEventListener('resize', fitVariantShipWindow);
+    const variantShipWindow = {
+        show(blueprint: Record<string, unknown>) {
+            const gamedata = page.gamedata, manager = page.shipWindowManagerReact as { open?(ship: unknown): void; closeAll(): void } | undefined;
+            const ShipClass = (window as unknown as { Ship?: new (json: unknown) => unknown }).Ship;
+            if (!gamedata || !manager?.open || !ShipClass) return;
+            gamedata.gamephase = -2; //read-only, as the lobby's details window
+            systems.watchClicks();
+            manager.closeAll();
+            manager.open(new ShipClass({ id: -1, userid: 0, team: 1, ...blueprint }));
+            //the form's right column as wide as the docked window, so the two never overlap
+            fitVariantShipWindowSoon();
+        },
+        close() { page.shipWindowManagerReact?.closeAll(); },
+    };
+    const variant = variantRoot ? editVariant({ root: variantRoot, shipWindow: variantShipWindow }) : null;
+    if (variant) systems.onPick((system) => { if (variantRoot && !variantRoot.hidden) variant.selectSystem(Number(system.id)); });
+    document.getElementById('seVariantOpen')?.addEventListener('click', () => {
+        if (!current || !variant) return;
+        variant.setShip(current);
+        variant.open();
+    });
+    // all the player's variants, with no ship picked first
+    document.getElementById('seVariantMine')?.addEventListener('click', () => variant?.open());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && variantRoot && !variantRoot.hidden) variant?.close(); });
+    document.getElementById('seVariantClose')?.addEventListener('click', () => variant?.close());
+    const sidePanels = [$('seSystem'), hangarPanel, $('seAsteroids'), $('seMaterialWindow'), ...(variantRoot ? [variantRoot] : [])];
     const syncModelAside = () => modelAside.classList.toggle('is-away', sidePanels.some((panel) => !panel.hidden));
     const watcher = new MutationObserver(syncModelAside);
     for (const panel of sidePanels) watcher.observe(panel, { attributes: true, attributeFilter: ['hidden'] });
@@ -683,6 +728,7 @@ export async function startShipEditor(): Promise<void> {
         if (!hangarPanel.hidden) showTab(dockTab.classList.contains('is-active')); // the tab follows the new ship
         systems.setShip(ship);
         asteroids.setShip(ship);
+        variant?.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
     };
@@ -810,7 +856,8 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
     const inputs = (['x', 'y', 'z'] as const).map((axis) => document.getElementById('seSystem' + axis.toUpperCase()) as HTMLInputElement | null);
     let ship: EditorShip | null = null;
     let selected: { key: string; phpclass: string; system: PickedSystem } | null = null;
-    let relayWrapped = false;
+    let ourHandler: ((name: string, payload?: unknown) => void) | null = null;
+    let weaponWrapped = false;
     let hovered: { system: PickedSystem; element: Element } | null = null;
 
     const refreshWindow = () => page.shipWindowManagerReact?.update();
@@ -853,27 +900,36 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         refreshWindow();
     };
 
+    /* Wraps the lobby's handler, again whenever the one in place is not ours: the lobby sets its handler at
+       its own DOM-ready bootstrap, which can come after a wrap made while the editor starts (and would then
+       drop it). Called when a ship is shown and when the variant editor shows one. */
     const wrapRelay = () => {
-        if (relayWrapped || !page.uiEvents) return;
-        relayWrapped = true;
+        if (!page.uiEvents || (ourHandler !== null && page.uiEvents.handler === ourHandler)) return;
         const lobbyHandler = page.uiEvents.handler;
-        page.uiEvents.setHandler((name, payload) => {
+        ourHandler = (name, payload) => {
             const over = payload as { system?: PickedSystem; element?: Element } | undefined;
             if (name === 'SystemMouseOver' && over?.system && over.element) hovered = { system: over.system, element: over.element };
             else if (name === 'SystemMouseOut') hovered = null;
             lobbyHandler?.(name, payload);
-        });
+        };
+        page.uiEvents.setHandler(ourHandler);
         // the window shows the selected system as the game shows a selected weapon
         const manager = page.weaponManager;
-        if (manager) {
+        if (manager && !weaponWrapped) {
+            weaponWrapped = true;
             const lobbySelected = manager.isSelectedWeapon.bind(manager);
             manager.isSelectedWeapon = (system) => (selected !== null && system === selected.system) || lobbySelected(system);
         }
     };
 
+    /** Others told of every system clicked in the ship window (the Ship variant panel), open or not. */
+    const pickListeners: ((system: PickedSystem) => void)[] = [];
+
     /** A click on the page: selects the hovered system if it landed on its icon. */
     const click = (target: EventTarget | null) => {
-        if (hovered && target instanceof Node && hovered.element.contains(target)) select(hovered.system);
+        if (!(hovered && target instanceof Node && hovered.element.contains(target))) return;
+        for (const listener of pickListeners) listener(hovered.system);
+        select(hovered.system);
     };
     document.getElementById('shipWindowsReact')?.addEventListener('click', (e) => click(e.target), true);
 
@@ -926,6 +982,12 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         isOpen: () => isOpen,
         select,
         click,
+        /** Tells `listener` of each system clicked in the ship window. */
+        onPick(listener: (system: PickedSystem) => void): void {
+            pickListeners.push(listener);
+        },
+        /** Makes sure clicks in the ship window are seen (wrapRelay). */
+        watchClicks: wrapRelay,
         selected: () => selected,
     };
 }

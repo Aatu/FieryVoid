@@ -25,31 +25,31 @@ class KobolManticore extends MediumShip{
         $this->pivotcost = 2;
 		$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new SWScanner(4, 9, 5, 5));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 8, 2));
-        $this->addPrimarySystem(new ReloadRack(4, 9));
-        $this->addPrimarySystem(new SMissileRack(4, 6, 0, 0, 360));
-		$this->addPrimarySystem(new Hangar(4, 2));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 4, 4));        
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new SWScanner(4, 9, 5, 5));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 8, 2));
+        $this->addPrimarySystem(4, new ReloadRack(4, 9));
+        $this->addPrimarySystem(5, new SMissileRack(4, 6, 0, 0, 360));
+		$this->addPrimarySystem(6, new Hangar(4, 2));
+		$this->addPrimarySystem(7, new Thruster(4, 9, 0, 4, 3));
+		$this->addPrimarySystem(8, new Thruster(4, 9, 0, 4, 4));        
 		$hyperdrive = new JumpEngine(4, 12, 6, 20);
 			$hyperdrive->displayName = 'FTL Drive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addPrimarySystem($hyperdrive);
+			$this->addPrimarySystem(9, $hyperdrive);
 
-        $this->addFrontSystem(new MedBlastCannon(4, 5, 2, 300, 60));
-        $this->addFrontSystem(new Thruster(4, 9, 0, 4, 1));
-		$this->addFrontSystem(new Bulkhead(0, 4));
+        $this->addFrontSystem(10, new MedBlastCannon(4, 5, 2, 300, 60));
+        $this->addFrontSystem(11, new Thruster(4, 9, 0, 4, 1));
+		$this->addFrontSystem(12, new Bulkhead(0, 4));
 
-		$this->addAftSystem(new GromeFlakCannon(4, 4, 2, 180, 360));
-		$this->addAftSystem(new GromeFlakCannon(4, 4, 2, 0, 180));
-        $this->addAftSystem(new Thruster(3, 9, 0, 4, 2));    
-        $this->addAftSystem(new Thruster(3, 9, 0, 4, 2));    
-		$this->addAftSystem(new Bulkhead(0, 4));
+		$this->addAftSystem(13, new GromeFlakCannon(4, 4, 2, 180, 360));
+		$this->addAftSystem(14, new GromeFlakCannon(4, 4, 2, 0, 180));
+        $this->addAftSystem(15, new Thruster(3, 9, 0, 4, 2));    
+        $this->addAftSystem(16, new Thruster(3, 9, 0, 4, 2));    
+		$this->addAftSystem(17, new Bulkhead(0, 4));
        
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addPrimarySystem(19, new Structure(4, 40));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -45,80 +45,80 @@ class ShadowPatrolCruiser extends MediumShip{
 		
 		$bioThruster = new BioThruster(5,8,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(0, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,8,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(1, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,8,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(2, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,8,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(3, $bioThruster);
 		
 		$bioThruster = new BioThruster(5,8,3); //armour, health, output
 		$bioDrive->addThruster($bioThruster);
-		$this->addAftSystem($bioThruster);
+		$this->addAftSystem(4, $bioThruster);
 		
-        $this->addPrimarySystem($bioDrive);
+        $this->addPrimarySystem(5, $bioDrive);
 		
 		
         //Primary systems
-        $this->addPrimarySystem(new Reactor(6, 16, 0, 0));
-        $this->addPrimarySystem(new ShadowPilot(6, 12, 0, 0));
+        $this->addPrimarySystem(6, new Reactor(6, 16, 0, 0));
+        $this->addPrimarySystem(7, new ShadowPilot(6, 12, 0, 0));
 		$scanner = new Scanner(6, 16, 4, 12);
 		$scanner->markAdvanced();
-        $this->addPrimarySystem($scanner);
-		$this->addPrimarySystem(new PhasingDrive(6, 16, 4, 8));		
+        $this->addPrimarySystem(8, $scanner);
+		$this->addPrimarySystem(9, new PhasingDrive(6, 16, 4, 8));		
 		//$this->addPrimarySystem(new Hangar(3, 1));
-        $this->addPrimarySystem(new SelfRepair(3, 4, 3)); //armor, structure, output
+        $this->addPrimarySystem(10, new SelfRepair(3, 4, 3)); //armor, structure, output
 		
 		
 		//EnergyDiffuser		
 		$diffuserPort = new EnergyDiffuser(5, 17, 10, 180, 0);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(11, $tendril);
 		$tendril=new DiffuserTendril(15,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);		
+		$this->addLeftSystem(12, $tendril);		
 		$tendril=new DiffuserTendril(15,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(13, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(14, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
+		$this->addLeftSystem(15, $tendril);
 		$tendril=new DiffuserTendril(10,'L');//absorbtion capacity,side
 		$diffuserPort->addTendril($tendril);
-		$this->addLeftSystem($tendril);
-        $this->addPrimarySystem($diffuserPort);
+		$this->addLeftSystem(16, $tendril);
+        $this->addPrimarySystem(17, $diffuserPort);
 		
 		$diffuserStbd = new EnergyDiffuser(5, 17, 10, 0, 180);//($armour, $maxhealth, $dissipation, $startArc, $endArc)
 		$tendril=new DiffuserTendril(20,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(18, $tendril);
 		$tendril=new DiffuserTendril(15,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);		
+		$this->addRightSystem(19, $tendril);		
 		$tendril=new DiffuserTendril(15,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(20, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(21, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
+		$this->addRightSystem(22, $tendril);
 		$tendril=new DiffuserTendril(10,'R');//absorbtion capacity,side
 		$diffuserStbd->addTendril($tendril);
-		$this->addRightSystem($tendril);
-        $this->addPrimarySystem($diffuserStbd);
+		$this->addRightSystem(23, $tendril);
+        $this->addPrimarySystem(24, $diffuserStbd);
 		
 		
 		
@@ -126,18 +126,18 @@ class ShadowPatrolCruiser extends MediumShip{
 		
 		
 		//weapons - Forward for visual reasons!
-        $this->addFrontSystem(new MolecularSlicerBeamL(5, 0, 0, 300, 60));	
+        $this->addFrontSystem(25, new MolecularSlicerBeamL(5, 0, 0, 300, 60));	
         
 		
 		//technical thrusters - unlimited, like for MCVs		
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(26, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(27, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(28, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(29, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 
        	   
 	    //Structure
-        $this->addPrimarySystem(new Structure( 6, 32));
+        $this->addPrimarySystem(31, new Structure( 6, 32));
 		
 		/*systems on Shadow ships CANNOT be targeted by called shots!*/
 		$this->notes .= "<br>Cannot be targeted by called shots.";

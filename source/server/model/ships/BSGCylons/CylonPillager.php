@@ -21,35 +21,35 @@ class CylonPillager extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 40;
          
-        $this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 14, 5, 8));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 12, 3));
-        $this->addPrimarySystem(new Hangar(4, 8));
-        $this->addPrimarySystem(new Thruster(4, 12, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(4, 12, 0, 5, 4));
-       	$this->addPrimarySystem(new LtGuidedMissile(4, 3, 2, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 14, 5, 8));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 12, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 8));
+        $this->addPrimarySystem(5, new Thruster(4, 12, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 12, 0, 5, 4));
+       	$this->addPrimarySystem(7, new LtGuidedMissile(4, 3, 2, 0, 360));
         
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-		$this->addFrontSystem(new MedGuidedMissile(3, 5, 4, 300, 60));
-		$this->addFrontSystem(new MedGuidedMissile(3, 5, 4, 300, 60));
-		$this->addFrontSystem(new MedGuidedMissileS(3, 5, 4, 300, 60));
-		$this->addFrontSystem(new HvyGuidedMissile(3, 7, 6, 300, 60));
+        $this->addFrontSystem(8, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(10, new MedGuidedMissile(3, 5, 4, 300, 60));
+		$this->addFrontSystem(11, new MedGuidedMissile(3, 5, 4, 300, 60));
+		$this->addFrontSystem(12, new MedGuidedMissileS(3, 5, 4, 300, 60));
+		$this->addFrontSystem(13, new HvyGuidedMissile(3, 7, 6, 300, 60));
         
-		$this->addAftSystem(new LtGuidedMissile(3, 3, 2, 120, 240));
-		$this->addAftSystem(new LtGuidedMissile(3, 3, 2, 120, 240));
-        $this->addAftSystem(new Thruster(3, 14, 0, 6, 2));
-        $this->addAftSystem(new Thruster(3, 14, 0, 6, 2));
+		$this->addAftSystem(14, new LtGuidedMissile(3, 3, 2, 120, 240));
+		$this->addAftSystem(15, new LtGuidedMissile(3, 3, 2, 120, 240));
+        $this->addAftSystem(16, new Thruster(3, 14, 0, 6, 2));
+        $this->addAftSystem(17, new Thruster(3, 14, 0, 6, 2));
 		$hyperdrive = new JumpEngine(3, 15, 4, 20);
 			$hyperdrive->displayName = 'Hyperdrive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addAftSystem($hyperdrive);
+			$this->addAftSystem(18, $hyperdrive);
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 42));
-        $this->addAftSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 5, 32));
+        $this->addFrontSystem(19, new Structure( 4, 42));
+        $this->addAftSystem(20, new Structure( 4, 40));
+        $this->addPrimarySystem(22, new Structure( 5, 32));
     
         $this->hitChart = array(
                 0=> array(

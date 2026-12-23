@@ -25,40 +25,40 @@ class Notai extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
 
-        $this->addPrimarySystem(new Reactor(5, 25, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 24, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 28, 4, 12));
-        $this->addPrimarySystem(new Engine(5, 23, 0, 10, 5));
-        $this->addPrimarySystem(new Hangar(4, 4, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 25, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 24, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 28, 4, 12));
+        $this->addPrimarySystem(3, new Engine(5, 23, 0, 10, 5));
+        $this->addPrimarySystem(4, new Hangar(4, 4, 2));
 
-        $this->addFrontSystem(new GraviticThruster(5, 21, 0, 6, 1));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 60));
-        $this->addFrontSystem(new MolecularDisruptor(4, 10, 6, 300, 60));
-        $this->addFrontSystem(new MolecularDisruptor(4, 10, 6, 300, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 120));
+        $this->addFrontSystem(5, new GraviticThruster(5, 21, 0, 6, 1));
+        $this->addFrontSystem(6, new FusionCannon(3, 8, 1, 240, 60));
+        $this->addFrontSystem(7, new MolecularDisruptor(4, 10, 6, 300, 60));
+        $this->addFrontSystem(8, new MolecularDisruptor(4, 10, 6, 300, 60));
+        $this->addFrontSystem(9, new FusionCannon(3, 8, 1, 300, 120));
 
-        $this->addAftSystem(new GraviticThruster(5, 28, 0, 10, 2));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 300));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 60, 240));
+        $this->addAftSystem(10, new GraviticThruster(5, 28, 0, 10, 2));
+        $this->addAftSystem(11, new FusionCannon(3, 8, 1, 120, 300));
+        $this->addAftSystem(12, new FusionCannon(3, 8, 1, 60, 240));
 
-        $this->addLeftSystem(new GraviticThruster(5, 18, 0, 5, 3));
-        $this->addLeftSystem(new MolecularDisruptor(4, 8, 6, 120, 240));
-        $this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 360));
-        $this->addLeftSystem(new MolecularDisruptor(4, 8, 6, 300, 60));
-        $this->addLeftSystem(new Hangar(5, 12, 12, 5));
+        $this->addLeftSystem(13, new GraviticThruster(5, 18, 0, 5, 3));
+        $this->addLeftSystem(14, new MolecularDisruptor(4, 8, 6, 120, 240));
+        $this->addLeftSystem(15, new FusionCannon(3, 8, 1, 180, 360));
+        $this->addLeftSystem(16, new MolecularDisruptor(4, 8, 6, 300, 60));
+        $this->addLeftSystem(17, new Hangar(5, 12, 12, 5));
 
-        $this->addRightSystem(new GraviticThruster(5, 18, 0, 5, 4));
-        $this->addRightSystem(new MolecularDisruptor(4, 8, 6, 120, 240));
-        $this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
-        $this->addRightSystem(new MolecularDisruptor(4, 8, 6, 300, 60));
-        $this->addRightSystem(new Hangar(5, 12, 12, 5));
+        $this->addRightSystem(18, new GraviticThruster(5, 18, 0, 5, 4));
+        $this->addRightSystem(19, new MolecularDisruptor(4, 8, 6, 120, 240));
+        $this->addRightSystem(20, new FusionCannon(3, 8, 1, 0, 180));
+        $this->addRightSystem(21, new MolecularDisruptor(4, 8, 6, 300, 60));
+        $this->addRightSystem(22, new Hangar(5, 12, 12, 5));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 52));
-        $this->addAftSystem(new Structure( 5, 52));
-        $this->addPrimarySystem(new Structure( 6, 60 ));
-        $this->addLeftSystem(new Structure( 6, 66));
-        $this->addRightSystem(new Structure( 6, 66 ));
+        $this->addFrontSystem(23, new Structure( 6, 52));
+        $this->addAftSystem(24, new Structure( 5, 52));
+        $this->addPrimarySystem(26, new Structure( 6, 60 ));
+        $this->addLeftSystem(27, new Structure( 6, 66));
+        $this->addRightSystem(28, new Structure( 6, 66 ));
 
         $this->hitChart = array(
         		0=> array(

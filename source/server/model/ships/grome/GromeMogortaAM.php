@@ -30,7 +30,7 @@ class GromeMogortaAM extends BaseShip{
 
  	//ammo magazine itself (AND its missile options)
 	$ammoMagazine = new AmmoMagazine(300); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately 
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately 
 	    $ammoMagazine->addAmmoEntry(new AmmoMShellBasic(), 300); //add full load of basic shells   
 	    	    
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MFLH';//add enhancement options for ammo - Medium Flash Shell	    
@@ -38,47 +38,47 @@ class GromeMogortaAM extends BaseShip{
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MHVY';//add enhancement options for ammo - Medium Heavy Shell		    
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MLR';//add enhancement options for ammo - Medium Long Range Shell	    
         
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new AntiquatedScanner(3, 16, 5, 6));
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base	
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base
-        $this->addPrimarySystem(new Engine(4, 24, 0, 6, 4));
-		$this->addPrimarySystem(new Hangar(2, 8));
-		$this->addPrimarySystem(new JumpEngine(4, 20, 4, 36));
+        $this->addPrimarySystem(1, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(3, new AntiquatedScanner(3, 16, 5, 6));
+        $this->addPrimarySystem(4, new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base	
+        $this->addPrimarySystem(5, new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base
+        $this->addPrimarySystem(6, new Engine(4, 24, 0, 6, 4));
+		$this->addPrimarySystem(7, new Hangar(2, 8));
+		$this->addPrimarySystem(8, new JumpEngine(4, 20, 4, 36));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
-        $this->addFrontSystem(new ConnectionStrut(4));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 2, 1));
+        $this->addFrontSystem(10, new Thruster(3, 8, 0, 2, 1));
+		$this->addFrontSystem(11, new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
+		$this->addFrontSystem(12, new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
+		$this->addFrontSystem(13, new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
+		$this->addFrontSystem(14, new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
+        $this->addFrontSystem(15, new ConnectionStrut(4));
 
-        $this->addAftSystem(new Thruster(3, 16, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 16, 0, 3, 2));
-		$this->addAftSystem(new AmmoMediumRailGun(3, 9, 6, 180, 240, $ammoMagazine));
-		$this->addAftSystem(new AmmoMediumRailGun(3, 9, 6, 120, 180, $ammoMagazine));
-        $this->addAftSystem(new ConnectionStrut(3));
+        $this->addAftSystem(16, new Thruster(3, 16, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(3, 16, 0, 3, 2));
+		$this->addAftSystem(18, new AmmoMediumRailGun(3, 9, 6, 180, 240, $ammoMagazine));
+		$this->addAftSystem(19, new AmmoMediumRailGun(3, 9, 6, 120, 180, $ammoMagazine));
+        $this->addAftSystem(20, new ConnectionStrut(3));
 
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 3, 3));
-        $this->addLeftSystem(new ConnectionStrut(3));
+        $this->addLeftSystem(21, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(22, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(23, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(24, new Thruster(3, 15, 0, 3, 3));
+        $this->addLeftSystem(25, new ConnectionStrut(3));
 
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new Thruster(3, 15, 0, 3, 4));
-        $this->addRightSystem(new ConnectionStrut(3));
+        $this->addRightSystem(26, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(27, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(28, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(29, new Thruster(3, 15, 0, 3, 4));
+        $this->addRightSystem(30, new ConnectionStrut(3));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 84));
-        $this->addAftSystem(new Structure(3, 80));
-        $this->addLeftSystem(new Structure(3, 100));
-        $this->addRightSystem(new Structure(3, 100));
-        $this->addPrimarySystem(new Structure(4, 75));
+        $this->addFrontSystem(31, new Structure(4, 84));
+        $this->addAftSystem(32, new Structure(3, 80));
+        $this->addLeftSystem(33, new Structure(3, 100));
+        $this->addRightSystem(34, new Structure(3, 100));
+        $this->addPrimarySystem(36, new Structure(4, 75));
 		
 		$this->hitChart = array(
 			0=> array(

@@ -29,24 +29,24 @@ class SshelathTolsa extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 14*5;
  
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-		$this->addPrimarySystem(new Reactor(3, 8, 0, 0));
-		$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+		$this->addPrimarySystem(4, new Reactor(3, 8, 0, 0));
+		$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 //        $this->addPrimarySystem(new AntiquatedScanner(3, 8, 4, 3));
     	$sensors = new Scanner(3, 8, 4, 3);
 			$sensors->markLCV();
-			$this->addPrimarySystem($sensors);
-		$this->addPrimarySystem(new Engine(3, 9, 0, 5, 2));
+			$this->addPrimarySystem(6, $sensors);
+		$this->addPrimarySystem(7, new Engine(3, 9, 0, 5, 2));
 
-		$this->addFrontSystem(new NexusLightLaserCutter(2, 4, 3, 300, 60));
-		$this->addFrontSystem(new EWDefenseLaser(1, 2, 1, 0, 360));
-		$this->addFrontSystem(new NexusLightLaserCutter(2, 4, 3, 300, 60));
+		$this->addFrontSystem(8, new NexusLightLaserCutter(2, 4, 3, 300, 60));
+		$this->addFrontSystem(9, new EWDefenseLaser(1, 2, 1, 0, 360));
+		$this->addFrontSystem(10, new NexusLightLaserCutter(2, 4, 3, 300, 60));
 	    
-        $this->addPrimarySystem(new Structure(2, 26));
+        $this->addPrimarySystem(12, new Structure(2, 26));
 	    
         $this->hitChart = array(
         		0=> array( 

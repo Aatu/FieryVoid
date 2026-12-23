@@ -1646,9 +1646,21 @@ class Manager{
             if (!$className) continue; // skip if class not defined
             if (!ShipPayload::isShipClass($className)) throw new Exception("Unknown unit class."); //⛔ client input - see ShipPayload::isShipClass
 
+            /* A ship variant keeps its version in the saved fleet (SHIP_VARIANTS_PLAN.md step 4): any version that
+               exists and is of this class. Whether it may be BOUGHT is checked when the fleet is bought. */
+            $version = null;
+            if (!empty($value["variantVersionId"])) {
+                $vid = (int)$value["variantVersionId"];
+                $version = self::$dbManager->getShipVariantVersions(array($vid))[$vid] ?? null;
+                if ($version === null || ($version['definition']['base'] ?? null) !== $className)
+                    throw new Exception("Ship variant version $vid does not exist for $className.");
+            }
+
             /** @var BaseShip $ship */
             //cast as ShipPayload::buildShip does: a bought unit's id is text ("1797792882247hg3x1")
-            $ship = new $className(
+            $ship = ShipVariant::construct(
+                $className,
+                $version,
                 (int)($value["id"] ?? -1),
                 $userid ?? -1,
                 (string)($value["name"] ?? "Unnamed"),
@@ -2228,7 +2240,7 @@ class Manager{
 
             $fleet = array();
             $unusable = array(); //stage T7: units a CPU player cannot field (AIConfig::cpuUnitBlock), named in the refusal
-            foreach (self::getShipsFromJSON($ships) as $key => $ship) {
+            foreach (self::getShipsFromJSON($ships, $gameid, $creatorId) as $key => $ship) { //the creator buys: the creator's variants
                 if ((int)$ship->slot !== $slotid) continue;
                 $block = AIConfig::cpuUnitBlock($ship);
                 if ($block !== null) $unusable[] = $ship->name . ' (' . $block . ')';
@@ -2463,7 +2475,7 @@ class Manager{
             self::initDBManager();
             $starttime = time();
 
-            if (!$shipsAreBuilt) $ships = self::getShipsFromJSON($ships);
+            if (!$shipsAreBuilt) $ships = self::getShipsFromJSON($ships, $gameid, $userid);
 
             if (sizeof($ships)==0)
 				throw new Exception("Gamedata missing");
@@ -3082,7 +3094,11 @@ class Manager{
         self::$dbManager->submitIniative($gamedata->id, $gamedata->turn, $gamedata->ships);
     }
     
-    private static function getShipsFromJSON(string $json): array {
+    /* $gameid: the ships posted are that game's, so its variant ships are rebuilt as the version stored
+       for them (SHIP_VARIANTS_PLAN.md step 4), whatever the post says. While the game is in its lobby a
+       posted ship may also NAME a variant version (variantVersionId): a purchase, built as that version
+       only if $buyerId may buy it (buyableVariantVersion), else the whole post is refused. */
+    private static function getShipsFromJSON(string $json, ?int $gameid = null, ?int $buyerId = null): array {
 
         // Defensive: if input is already an array, skip json_decode
         if (is_array($json)) {
@@ -3093,7 +3109,101 @@ class Manager{
 
         //The per-ship body lives in ShipPayload, so a browser POST, the CPU opponent and any
         //server-made fleet all build their ships with the same code (TACTICAL_AI_PLAN.md 3.2).
-        return ShipPayload::buildShips($array);
+        $variants = ($gameid !== null) ? self::$dbManager->getShipVariantVersionsByShip($gameid) : array();
+        if ($gameid !== null && $buyerId !== null && is_array($array)) {
+            $game = null;
+            foreach ($array as $value) {
+                if (!is_array($value) || empty($value['variantVersionId']) || isset($variants[(string)($value['id'] ?? '')])) continue;
+                $game = $game ?? self::$dbManager->getGameRowLight($gameid);
+                if (!$game || $game['status'] !== 'LOBBY') continue; //a claim outside the lobby is no purchase: ignored
+                $variants[(string)($value['id'] ?? '')] = self::buyableVariantVersion($game, (int)$buyerId, $value['variantVersionId'], $value['phpclass'] ?? null);
+            }
+        }
+        return ShipPayload::buildShips($array, $variants);
+    }
+
+    /* The ship variant data a game's page needs (shipVariants.php), as blueprint files the client merges
+       (gamedata.mergeStaticShips), keyed ShipVariantStore::blueprintKey:
+         buyable: { POOL: {...} }  - what $playerId may buy in this game (their own and the creator's latest
+                                     versions, not deleted or broken); only while the game is in its lobby
+         inGame:  { faction: {...} } - every version the game's ships were bought as, filed under the base
+                                     class's faction, so the game's ships find their data */
+    /** The database manager, for command-line scripts (scripts/shipvariants/checkShipVariants.php). */
+    public static function getDbManagerForScripts()
+    {
+        self::initDBManager();
+        return self::$dbManager;
+    }
+
+    /** Whether a player may make ship variants (the ship editor shows its Ship variant panel). */
+    public static function canMakeVariants($playerId)
+    {
+        self::initDBManager();
+        return (new ShipVariantStore(self::$dbManager))->canMakeVariants((int)$playerId);
+    }
+
+    /** The ship editor's ship variant requests (shipVariantEdit.php): ShipVariantStore::editorRequest. */
+    public static function shipVariantEditorRequest($playerId, $input)
+    {
+        self::initDBManager();
+        return (new ShipVariantStore(self::$dbManager))->editorRequest($playerId, $input);
+    }
+
+    public static function getShipVariantBlueprints($gameid, $playerId)
+    {
+        self::initDBManager();
+        $db = self::$dbManager;
+        $game = $db->getGameRowLight($gameid);
+        if (!$game) throw new Exception("No such game.");
+        $out = array('pool' => ShipVariantStore::POOL, 'buyable' => array(ShipVariantStore::POOL => array()), 'inGame' => array());
+
+        $names = function ($ids) use ($db) { return $db->getPlayerNames($ids); };
+        if ($game['status'] === 'LOBBY') {
+            $variants = $db->getShipVariantsOwnedBy((int)$playerId);
+            if ((int)$game['creator'] !== (int)$playerId) $variants = array_merge($variants, $db->getShipVariantsOwnedBy((int)$game['creator']));
+            $variants = array_filter($variants, function ($v) { return $v['latest_version_id'] !== null && $v['broken'] === null; });
+            $versions = $db->getShipVariantVersions(array_map(function ($v) { return $v['latest_version_id']; }, $variants));
+            $owners = $names(array_map(function ($v) { return $v['owner_id']; }, $variants));
+            foreach ($variants as $v) {
+                $version = $versions[$v['latest_version_id']] ?? null;
+                if ($version === null) continue;
+                try {
+                    $out['buyable'][ShipVariantStore::POOL][ShipVariantStore::blueprintKey($v['base_class'], $version['id'])]
+                        = ShipVariantStore::blueprint($version, $v, $owners[$v['owner_id']] ?? '', ShipVariantStore::POOL);
+                } catch (ShipVariantException $e) {
+                    continue; //no longer builds (its base class changed): not offered
+                }
+            }
+        }
+
+        $versions = $db->getShipVariantVersionsForGame($gameid);
+        $owners = $names(array_map(function ($v) { return $v['owner_id']; }, $versions));
+        foreach ($versions as $version) {
+            $variant = $db->getShipVariant($version['variant_id']);
+            $faction = (new $variant['base_class'](0, 0, '', 0))->faction;
+            $out['inGame'][$faction][ShipVariantStore::blueprintKey($variant['base_class'], $version['id'])]
+                = ShipVariantStore::blueprint($version, $variant, $owners[$version['owner_id']] ?? '', $faction);
+        }
+        return $out;
+    }
+
+    /* SHIP_VARIANTS_PLAN.md step 4: in a game, a player may buy the LATEST version of a variant they own
+       or the game's creator owns, if it is not deleted or broken. Returns the version, or throws the
+       player's message. (A saved fleet holding an older version lands here too, and is refused here.) */
+    public static function buyableVariantVersion(array $game, $buyerId, $versionId, $phpclass)
+    {
+        $versionId = (int)$versionId;
+        $version = self::$dbManager->getShipVariantVersions(array($versionId))[$versionId] ?? null;
+        $variant = $version ? self::$dbManager->getShipVariant($version['variant_id']) : null;
+        if (!$variant || $variant['deleted'] || !in_array($variant['owner_id'], array((int)$buyerId, (int)$game['creator']), true))
+            throw new Exception("Ship variant version $versionId is not available in this game.");
+        if ($variant['latest_version_id'] !== $versionId)
+            throw new Exception("\"{$variant['name']}\" has been changed since this version: buy it again from the Ship Variants list.");
+        if ($variant['broken'] !== null)
+            throw new Exception("\"{$variant['name']}\" cannot be bought: {$variant['broken']}");
+        if ($variant['base_class'] !== $phpclass)
+            throw new Exception("Ship variant version $versionId is not a variant of " . (string)$phpclass . ".");
+        return $version;
     }
   
     public static function insertIndividualNote(IndividualNote $note): void{                

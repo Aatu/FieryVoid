@@ -28,31 +28,31 @@ class BulkFreighter extends HeavyCombatVessel{
         $cA->displayName = "Cargo Bay A";
         $cB->displayName = "Cargo Bay B";
          
-        $this->addPrimarySystem(new Reactor(3, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 3, 4));
-        $this->addPrimarySystem(new Hangar(2, 2, 1));
-        $this->addPrimarySystem(new Hangar(2, 2, 1));
-        $this->addPrimarySystem(new Engine(3, 14, 0, 6, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 13, 0, 4, 4));        
-		$this->addPrimarySystem($cA);
-		$this->addPrimarySystem($cB);
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 180, 0));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 180, 0));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 180));
-		$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addPrimarySystem(0, new Reactor(3, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 3, 4));
+        $this->addPrimarySystem(3, new Hangar(2, 2, 1));
+        $this->addPrimarySystem(4, new Hangar(2, 2, 1));
+        $this->addPrimarySystem(5, new Engine(3, 14, 0, 6, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 13, 0, 4, 3));
+        $this->addPrimarySystem(7, new Thruster(3, 13, 0, 4, 4));        
+		$this->addPrimarySystem(8, $cA);
+		$this->addPrimarySystem(9, $cB);
+		$this->addPrimarySystem(10, new StdParticleBeam(2, 4, 1, 180, 0));
+		$this->addPrimarySystem(11, new StdParticleBeam(2, 4, 1, 180, 0));
+		$this->addPrimarySystem(12, new StdParticleBeam(2, 4, 1, 0, 180));
+		$this->addPrimarySystem(13, new StdParticleBeam(2, 4, 1, 0, 180));
 		
-        $this->addFrontSystem(new Thruster(3, 12, 0, 5, 1));
-        $this->addFrontSystem(new MediumPlasma(2, 5, 3, 240, 360));
-        $this->addFrontSystem(new MediumPlasma(2, 5, 3, 0, 120));
+        $this->addFrontSystem(14, new Thruster(3, 12, 0, 5, 1));
+        $this->addFrontSystem(15, new MediumPlasma(2, 5, 3, 240, 360));
+        $this->addFrontSystem(16, new MediumPlasma(2, 5, 3, 0, 120));
         
-        $this->addAftSystem(new Thruster(3, 15, 0, 6, 2));
+        $this->addAftSystem(17, new Thruster(3, 15, 0, 6, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(3, 40));
-        $this->addAftSystem(new Structure(3, 40));
-        $this->addPrimarySystem(new Structure(3, 40));
+        $this->addFrontSystem(18, new Structure(3, 40));
+        $this->addAftSystem(19, new Structure(3, 40));
+        $this->addPrimarySystem(21, new Structure(3, 40));
         $this->hitChart = array(
             0=> array(
                     6 => "Structure",

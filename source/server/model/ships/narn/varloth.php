@@ -26,40 +26,40 @@ class Varloth extends BaseShip{
         $this->iniativebonus = 10;
 
         //primary
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 5, 9));
-        $this->addPrimarySystem(new Engine(4, 14, 0, 12, 2));
-        $this->addPrimarySystem(new JumpEngine(5, 18, 3, 20));
-        $this->addPrimarySystem(new Hangar(5, 7));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 16, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 18, 5, 9));
+        $this->addPrimarySystem(3, new Engine(4, 14, 0, 12, 2));
+        $this->addPrimarySystem(4, new JumpEngine(5, 18, 3, 20));
+        $this->addPrimarySystem(5, new Hangar(5, 7));
         
         //front
-        $this->addFrontSystem(new HeavyPlasma(5, 8, 5, 300, 60));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(6, new HeavyPlasma(5, 8, 5, 300, 60));
+        $this->addFrontSystem(7, new Thruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(4, 8, 0, 4, 1));
 
         //aft
-        $this->addAftSystem(new LightPulse(3, 4, 2, 90, 270));
-        $this->addAftSystem(new LightPulse(3, 4, 2, 90, 270));
-        $this->addAftSystem(new Thruster(3, 24, 0, 12, 2));
+        $this->addAftSystem(9, new LightPulse(3, 4, 2, 90, 270));
+        $this->addAftSystem(10, new LightPulse(3, 4, 2, 90, 270));
+        $this->addAftSystem(11, new Thruster(3, 24, 0, 12, 2));
         
         //left
-        $this->addLeftSystem(new LightPulse(3, 4, 2, 240, 60));
-        $this->addLeftSystem(new MediumPlasma(3, 5, 3, 240, 60));
-        $this->addLeftSystem(new MediumPlasma(3, 5, 3, 240, 60));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 5, 3));
+        $this->addLeftSystem(12, new LightPulse(3, 4, 2, 240, 60));
+        $this->addLeftSystem(13, new MediumPlasma(3, 5, 3, 240, 60));
+        $this->addLeftSystem(14, new MediumPlasma(3, 5, 3, 240, 60));
+        $this->addLeftSystem(15, new Thruster(4, 15, 0, 5, 3));
 
         //right
-        $this->addRightSystem(new LightPulse(3, 4, 2, 300, 120));
-        $this->addRightSystem(new IonTorpedo(4, 5, 4, 0, 120));
-        $this->addRightSystem(new Thruster(4, 13, 0, 4, 4));
+        $this->addRightSystem(16, new LightPulse(3, 4, 2, 300, 120));
+        $this->addRightSystem(17, new IonTorpedo(4, 5, 4, 0, 120));
+        $this->addRightSystem(18, new Thruster(4, 13, 0, 4, 4));
         
         //structures
-        $this->addFrontSystem(new Structure(4, 40));
-        $this->addAftSystem(new Structure(4, 38));
-        $this->addLeftSystem(new Structure(5, 60));
-        $this->addRightSystem(new Structure(4, 39));
-        $this->addPrimarySystem(new Structure(5, 36));
+        $this->addFrontSystem(19, new Structure(4, 40));
+        $this->addAftSystem(20, new Structure(4, 38));
+        $this->addLeftSystem(21, new Structure(5, 60));
+        $this->addRightSystem(22, new Structure(4, 39));
+        $this->addPrimarySystem(24, new Structure(5, 36));
 		
 		
 		

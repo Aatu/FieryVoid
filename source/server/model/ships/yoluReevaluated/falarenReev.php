@@ -38,25 +38,26 @@ class FalarenReev extends StarBaseSixSections
 		);
 
 
-		$this->addPrimarySystem(new Reactor(8, 25, 0, 18));
-		$this->addPrimarySystem(new Hangar(8, 15));
-		$this->addPrimarySystem(new Hangar(8, 15));	
-		$this->addPrimarySystem(new CargoBay(8, 25));				
+		$this->addPrimarySystem(0, new Reactor(8, 25, 0, 18));
+		$this->addPrimarySystem(1, new Hangar(8, 15));
+		$this->addPrimarySystem(2, new Hangar(8, 15));	
+		$this->addPrimarySystem(3, new CargoBay(8, 25));				
 //		$this->addPrimarySystem(new ProtectedCnC(9, 40, 0, 0));
 
 		$cnc = new CnC(8, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(4, $cnc);
 		$cnc = new SecondaryCnC(8, 20, 0, 0);//all-around by default
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(5, $cnc);
 
-		$this->addPrimarySystem(new Scanner(8, 18, 6, 11));
-		$this->addPrimarySystem(new Scanner(8, 18, 6, 11));   
+		$this->addPrimarySystem(6, new Scanner(8, 18, 6, 11));
+		$this->addPrimarySystem(7, new Scanner(8, 18, 6, 11));   
 		
-        $this->addPrimarySystem(new Structure( 8, 120));
+        $this->addPrimarySystem(9, new Structure( 8, 120));
 
 
+		$systemId = 10; //the systems this loop adds take ids 10..63, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -92,7 +93,7 @@ class FalarenReev extends StarBaseSixSections
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

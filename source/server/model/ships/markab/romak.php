@@ -25,26 +25,26 @@ class Romak extends MediumShip{
 
 		$this->enhancementOptionsEnabled[] = 'MARK_FERV'; //To activate Religious Fervor attributes.   
          
-        $this->addPrimarySystem(new Reactor(3, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 10, 5, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 4, 2));
-		$this->addPrimarySystem(new Hangar(3, 2, 1));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 10, 5, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 4, 2));
+		$this->addPrimarySystem(4, new Hangar(3, 2, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 10, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 3, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 5, 0, 1, 1));
-        $this->addFrontSystem(new Thruster(3, 5, 0, 1, 1));
-        $this->addFrontSystem(new ScatterGun(2, 0, 0, 240, 360));
-        $this->addFrontSystem(new ScatterGun(2, 0, 0, 270, 90));
-        $this->addFrontSystem(new ScatterGun(2, 0, 0, 0, 120));
+        $this->addFrontSystem(7, new Thruster(3, 5, 0, 1, 1));
+        $this->addFrontSystem(8, new Thruster(3, 5, 0, 1, 1));
+        $this->addFrontSystem(9, new ScatterGun(2, 0, 0, 240, 360));
+        $this->addFrontSystem(10, new ScatterGun(2, 0, 0, 270, 90));
+        $this->addFrontSystem(11, new ScatterGun(2, 0, 0, 0, 120));
         
-        $this->addAftSystem(new Thruster(3, 8, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 2, 2));
-        $this->addAftSystem(new ScatterGun(2, 0, 0, 180, 300));
-        $this->addAftSystem(new ScatterGun(2, 0, 0, 60, 180));
+        $this->addAftSystem(12, new Thruster(3, 8, 0, 2, 2));
+        $this->addAftSystem(13, new Thruster(3, 8, 0, 2, 2));
+        $this->addAftSystem(14, new ScatterGun(2, 0, 0, 180, 300));
+        $this->addAftSystem(15, new ScatterGun(2, 0, 0, 60, 180));
         
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addPrimarySystem(17, new Structure( 4, 40));
         
 		$this->hitChart = array(
                 0=> array(

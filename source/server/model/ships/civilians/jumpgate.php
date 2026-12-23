@@ -30,32 +30,32 @@ class Jumpgate  extends BaseShip{
         $this->pivotcost = 99;	
 	    
          
-        $this->addPrimarySystem(new Reactor(6, 50, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 2));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new JumpEngine(6, 50, 20, 20));
+        $this->addPrimarySystem(0, new Reactor(6, 50, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 2));
+        $this->addPrimarySystem(3, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(4, new JumpEngine(6, 50, 20, 20));
 		
 		//Structures are not displayed properly if there are no systems - so I add generic "Support System" :)
 		$supportSystem = new CargoBay(2,10);
 		$supportSystem->displayName = 'Support System';
-        $this->addFrontSystem($supportSystem);
+        $this->addFrontSystem(5, $supportSystem);
 		$supportSystem = new CargoBay(2,10);
 		$supportSystem->displayName = 'Support System';
-        $this->addAftSystem($supportSystem);
+        $this->addAftSystem(6, $supportSystem);
 		$supportSystem = new CargoBay(2,10);
 		$supportSystem->displayName = 'Support System';
-        $this->addLeftSystem($supportSystem);
+        $this->addLeftSystem(7, $supportSystem);
 		$supportSystem = new CargoBay(2,10);
 		$supportSystem->displayName = 'Support System';
-        $this->addRightSystem($supportSystem);
+        $this->addRightSystem(8, $supportSystem);
 				
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(2, 220));
-        $this->addAftSystem(new Structure(2, 220));
-        $this->addLeftSystem(new Structure(2, 220));
-        $this->addRightSystem(new Structure(2, 220));
-        $this->addPrimarySystem(new Structure(3, 160));
+        $this->addFrontSystem(9, new Structure(2, 220));
+        $this->addAftSystem(10, new Structure(2, 220));
+        $this->addLeftSystem(11, new Structure(2, 220));
+        $this->addRightSystem(12, new Structure(2, 220));
+        $this->addPrimarySystem(14, new Structure(3, 160));
 
         $this->hitChart = array(
                 0=> array(

@@ -31,7 +31,7 @@ class KoloskovaAM extends MediumShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(24); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 24); //add full load of basic missiles
         
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
@@ -48,24 +48,24 @@ class KoloskovaAM extends MediumShip{
 	    //$this->enhancementOptionsEnabled[] = 'AMMO_S';//add enhancement options for other missiles - Class-S
 		//Stealth missile removed from Early Kor-Lyan ships, as it's not availablee until 2252 
          
-        $this->addPrimarySystem(new Reactor(5, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 5, 0, 0));
-        $this->addPrimarySystem(new AntiquatedScanner(5, 10, 3, 4));
-        $this->addPrimarySystem(new Engine(5, 9, 0, 6, 4));
-		$this->addPrimarySystem(new Hangar(5, 1, 2));
-		$this->addPrimarySystem(new Thruster(3, 8, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 8, 0, 3, 4));
+        $this->addPrimarySystem(1, new Reactor(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new CnC(5, 5, 0, 0));
+        $this->addPrimarySystem(3, new AntiquatedScanner(5, 10, 3, 4));
+        $this->addPrimarySystem(4, new Engine(5, 9, 0, 6, 4));
+		$this->addPrimarySystem(5, new Hangar(5, 1, 2));
+		$this->addPrimarySystem(6, new Thruster(3, 8, 0, 3, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 8, 0, 3, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new LightParticleBolt(1, 3, 1, 270, 90));
-        $this->addFrontSystem(new AmmoMissileRackSO(2, 0, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackSO(2, 0, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new LightParticleCannon(3, 6, 5, 300, 60));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(9, new LightParticleBolt(1, 3, 1, 270, 90));
+        $this->addFrontSystem(10, new AmmoMissileRackSO(2, 0, 0, 240, 60, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(11, new AmmoMissileRackSO(2, 0, 0, 300, 120, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(12, new LightParticleCannon(3, 6, 5, 300, 60));
 		
-        $this->addAftSystem(new Thruster(3, 10, 0, 6, 2));
-        $this->addAftSystem(new LightParticleBolt(1, 3, 1, 90, 270));
+        $this->addAftSystem(13, new Thruster(3, 10, 0, 6, 2));
+        $this->addAftSystem(14, new LightParticleBolt(1, 3, 1, 90, 270));
 	
-        $this->addPrimarySystem(new Structure( 3, 50));
+        $this->addPrimarySystem(16, new Structure( 3, 50));
         
 		$this->hitChart = array(
                 0=> array(

@@ -30,22 +30,22 @@ class Kestrel extends MediumShip{
 		$this->enhancementOptionsEnabled[] = 'GUNSIGHT'; //can equip particle repeaters with Gunsights        
 	
          
-        $this->addPrimarySystem(new Reactor(4, 10, 0, 4));
-        $this->addPrimarySystem(new CnC(4, 10, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 4, 6));
-        $this->addPrimarySystem(new Engine(4, 10, 0, 7, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new Thruster(3, 11, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 11, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 10, 0, 4));
+        $this->addPrimarySystem(1, new CnC(4, 10, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 4, 6));
+        $this->addPrimarySystem(3, new Engine(4, 10, 0, 7, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 11, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 11, 0, 3, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new ParticleBlaster(3, 8, 5, 240, 0));
-        $this->addFrontSystem(new ParticleRepeater(2, 6, 4, 240, 120));
-        $this->addFrontSystem(new ParticleBlaster(3, 8, 5, 0, 120));
+        $this->addFrontSystem(7, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new ParticleBlaster(3, 8, 5, 240, 0));
+        $this->addFrontSystem(9, new ParticleRepeater(2, 6, 4, 240, 120));
+        $this->addFrontSystem(10, new ParticleBlaster(3, 8, 5, 0, 120));
 		
-        $this->addAftSystem(new Thruster(4, 13, 0, 7, 2));
+        $this->addAftSystem(11, new Thruster(4, 13, 0, 7, 2));
        
-        $this->addPrimarySystem(new Structure( 4, 52));
+        $this->addPrimarySystem(13, new Structure( 4, 52));
         
         $this->hitChart = array(
         		0=> array(

@@ -38,7 +38,7 @@ class GromeMahkgarAM extends StarBaseSixSections{
 
  	//ammo magazine itself (AND its missile options)
 	$ammoMagazine = new AmmoMagazine(1500); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoHShellBasic(), 300); //add full load of basic shells  
 	    $ammoMagazine->addAmmoEntry(new AmmoMShellBasic(), 600); //add full load of basic shells  
 	    $ammoMagazine->addAmmoEntry(new AmmoLShellBasic(), 600); //add full load of basic shells  
@@ -56,25 +56,26 @@ class GromeMahkgarAM extends StarBaseSixSections{
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MLR';//add enhancement options for ammo - Medium Long Range Shell	
 	    $this->enhancementOptionsEnabled[] = 'SHELL_HULR';//add enhancement options for ammo - Heavy Ultra Long Range Shell	
 
-		$this->addPrimarySystem(new Reactor(4, 26, 0, 0));
+		$this->addPrimarySystem(1, new Reactor(4, 26, 0, 0));
 		
 		$cnc = new CnC(4, 25, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(2, $cnc);
 		$cnc = new SecondaryCnC(4, 25, 0, 0);//all-around by default
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(3, $cnc);
 		
-		$this->addPrimarySystem(new AntiquatedScanner(4, 24, 6, 6));
-		$this->addPrimarySystem(new AntiquatedScanner(4, 24, 6, 6));
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base	
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base     	
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
-		$this->addPrimarySystem(new Structure( 4, 240));
+		$this->addPrimarySystem(4, new AntiquatedScanner(4, 24, 6, 6));
+		$this->addPrimarySystem(5, new AntiquatedScanner(4, 24, 6, 6));
+        $this->addPrimarySystem(6, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base	
+        $this->addPrimarySystem(7, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
+        $this->addPrimarySystem(8, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base     	
+        $this->addPrimarySystem(9, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
+        $this->addPrimarySystem(10, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
+        $this->addPrimarySystem(11, new GromeTargetingArray(2, 0, 0, 0, 360, 3, false, true)); //Armor, health, power, startarc, endarc, output, escort, base
+		$this->addPrimarySystem(13, new Structure( 4, 240));
 
+		$systemId = 14; //the systems this loop adds take ids 14..85, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -125,7 +126,7 @@ class GromeMahkgarAM extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

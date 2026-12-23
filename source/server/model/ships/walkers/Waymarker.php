@@ -36,30 +36,30 @@ class Waymarker extends HeavyCombatVessel{
 		Enhancements::nonstandardEnhancementSet($this, 'WalkerShip');
 		
          
-		$this->addPrimarySystem(new Reactor(7, 20, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(7, 16, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(7, 20, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(7, 16, 0, 0));
 		$scanner = new Scanner(7, 20, 0, 13);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(7, 20, 0, 12, 4));
-        $this->addPrimarySystem(new SelfRepair(6, 15, 5)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(7, 20, 0, 12, 4));
+        $this->addPrimarySystem(4, new SelfRepair(6, 15, 5)); //armor, structure, output
 		$jumpEngine = new JumpEngine(7, 15, 8, 6);
 		$jumpEngine->markExtraDimensional(); //Stage 20: a Walker drive (Stage 15) that can also abduct enemy units
-		$this->addPrimarySystem($jumpEngine);
+		$this->addPrimarySystem(5, $jumpEngine);
 		//STAGE 7: Energy Draining Net. Args are (armour, maxhealth, powerReq);
 		//0 for health/power takes the CONTROL SHEET values in baseSystems.php - health 12, power 4.
 		//⚠️ ONE Net alone can only field its own hex: linking needs a SECOND Net within 3 hexes,
 		//which for a test means two Travelers on the same team (or a second Net on this hull).
-		$this->addPrimarySystem(new EnergyDrainingNet(6, 0, 0));
-		$this->addPrimarySystem(new GraviticThruster(6, 20, 0, 6, 3));
-		$this->addPrimarySystem(new GraviticThruster(6, 20, 0, 6, 4));		
+		$this->addPrimarySystem(6, new EnergyDrainingNet(6, 0, 0));
+		$this->addPrimarySystem(7, new GraviticThruster(6, 20, 0, 6, 3));
+		$this->addPrimarySystem(8, new GraviticThruster(6, 20, 0, 6, 4));		
 		
 		
-        $this->addFrontSystem(new GraviticThruster(6, 15, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 15, 0, 4, 1));			       
+        $this->addFrontSystem(9, new GraviticThruster(6, 15, 0, 4, 1));
+        $this->addFrontSystem(10, new GraviticThruster(6, 15, 0, 4, 1));			       
 		//STAGE 2: Lightning Array. Args are (armour, maxhealth, powerReq, startArc, endArc);
 		//0 for health/power takes the class defaults, which are PLACEHOLDER values in specialWeapons.php.
-		$this->addFrontSystem(new MediumLightningArray(6, 0, 0, 300, 60));
+		$this->addFrontSystem(11, new MediumLightningArray(6, 0, 0, 300, 60));
 		//STAGE 3: Chromatic Pulse Driver. Args are (armour, maxhealth, powerReq, startArc, endArc);
 		//0 for health/power takes the class defaults, which are PLACEHOLDER values in pulse.php.
 		//STAGE 6: Energy Draining Mine. Args are (armour, maxhealth, powerReq, startArc, endArc);
@@ -67,12 +67,12 @@ class Waymarker extends HeavyCombatVessel{
 		//⚠️ 0..360 rather than 0..0 on purpose - a system with both arcs at zero has its SECTION's
 		//arc stamped onto it by addSystem() (arch_addsystem_section_arc_trap), and the probe is
 		//launched in any direction.
-		$this->addFrontSystem(new EnergyDrainingMine(6, 0, 0, 240, 360));			
-		$this->addFrontSystem(new EnergyDrainingMine(6, 0, 0, 300, 60));	
-		$this->addFrontSystem(new EnergyDrainingMine(6, 0, 0, 300, 60));				
-		$this->addFrontSystem(new EnergyDrainingMine(6, 0, 0, 0, 120));				
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 240, 360));
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 0, 120));
+		$this->addFrontSystem(12, new EnergyDrainingMine(6, 0, 0, 240, 360));			
+		$this->addFrontSystem(13, new EnergyDrainingMine(6, 0, 0, 300, 60));	
+		$this->addFrontSystem(14, new EnergyDrainingMine(6, 0, 0, 300, 60));				
+		$this->addFrontSystem(15, new EnergyDrainingMine(6, 0, 0, 0, 120));				
+		$this->addFrontSystem(16, new ChromaticPulseDriver(6, 0, 0, 240, 360));
+		$this->addFrontSystem(17, new ChromaticPulseDriver(6, 0, 0, 0, 120));
 
 		//STAGE 10A: EW Detector. Args are (armour, maxhealth, powerReq, range);
 		//0 for health/power/range takes the CONTROL SHEET values in baseSystems.php - health 20,
@@ -83,21 +83,21 @@ class Waymarker extends HeavyCombatVessel{
 		//⚠️ ONE detector grants an allowance of 1 saved EW point to every friendly unit within 20
 		//hexes. Testing the degrading ladder needs FOUR Waymarkers for the first bracket and NINE
 		//to reach the quarter-point one - see EW::savedEwAllowanceFromDetectors.
-		$this->addFrontSystem(new EWDetector(6, 0, 0, 0));		
+		$this->addFrontSystem(18, new EWDetector(6, 0, 0, 0));		
 
 
-		$this->addAftSystem(new MediumLightningArray(6, 0, 0, 120, 240));
-		$this->addAftSystem(new ChromaticPulseDriver(6, 0, 0, 120, 240));			
-		$this->addAftSystem(new GraviticThruster(6, 15, 0, 6, 2));
-        $this->addAftSystem(new Hangar(6, 18, 6));
-		$this->addAftSystem(new GraviticThruster(6, 15, 0, 6, 2));
+		$this->addAftSystem(19, new MediumLightningArray(6, 0, 0, 120, 240));
+		$this->addAftSystem(20, new ChromaticPulseDriver(6, 0, 0, 120, 240));			
+		$this->addAftSystem(21, new GraviticThruster(6, 15, 0, 6, 2));
+        $this->addAftSystem(22, new Hangar(6, 18, 6));
+		$this->addAftSystem(23, new GraviticThruster(6, 15, 0, 6, 2));
 
 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 60));
-        $this->addAftSystem(new Structure( 7, 56));
-        $this->addPrimarySystem(new Structure( 7, 60 ));
+        $this->addFrontSystem(24, new Structure( 7, 60));
+        $this->addAftSystem(25, new Structure( 7, 56));
+        $this->addPrimarySystem(27, new Structure( 7, 60 ));
 		
 	
 		$this->hitChart = array(

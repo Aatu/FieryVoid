@@ -24,54 +24,54 @@ class AvengerBeta extends BaseShip{
         $this->rollcost = 2;
         $this->pivotcost = 3;
 	
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 12, 0, 6, 4));
-    	$this->addPrimarySystem(new Hangar(5, 2, 1));
-        $this->addPrimarySystem(new JumpEngine(4, 20, 4, 24));
+        $this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 12, 0, 6, 4));
+    	$this->addPrimarySystem(4, new Hangar(5, 2, 1));
+        $this->addPrimarySystem(5, new JumpEngine(4, 20, 4, 24));
 		
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 240, 0));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-    	$this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 60));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new LightPlasma(2, 4, 2, 0, 120));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 240, 0));
-        $this->addFrontSystem(new InterceptorMkI(2, 4, 1, 0, 120));
+        $this->addFrontSystem(6, new LightPlasma(2, 4, 2, 240, 0));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+    	$this->addFrontSystem(8, new MediumPlasma(3, 5, 3, 300, 60));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new LightPlasma(2, 4, 2, 0, 120));
+        $this->addFrontSystem(11, new InterceptorMkI(2, 4, 1, 240, 0));
+        $this->addFrontSystem(12, new InterceptorMkI(2, 4, 1, 0, 120));
 
-        $this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-    	$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 180, 300));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 60, 180));
+        $this->addAftSystem(13, new Thruster(3, 10, 0, 3, 2));
+    	$this->addAftSystem(14, new Thruster(3, 10, 0, 3, 2));
+        $this->addAftSystem(15, new InterceptorMkI(2, 4, 1, 180, 300));
+        $this->addAftSystem(16, new InterceptorMkI(2, 4, 1, 60, 180));
         
-    	$this->addLeftSystem(new Thruster(3, 15, 0, 4, 3));
-    	$this->addLeftSystem(new MediumPlasma(3, 5, 3, 240, 0));
-        $this->addLeftSystem(new LightPlasma(2, 4, 2, 180, 0));
-        $this->addLeftSystem(new LightPlasma(2, 4, 2, 180, 300));
-        $this->addLeftSystem(new InterceptorMkI(2, 4, 1, 240, 0));
-        $this->addLeftSystem(new InterceptorMkI(2, 4, 1, 180, 300));
-        $this->addLeftSystem(new Hangar(3, 6, 6, 5));
-        $this->addLeftSystem(new Hangar(3, 6, 6, 5));
-        $this->addLeftSystem(new Hangar(3, 6, 6, 4));
-        $this->addLeftSystem(new Hangar(3, 6, 6, 4));
+    	$this->addLeftSystem(17, new Thruster(3, 15, 0, 4, 3));
+    	$this->addLeftSystem(18, new MediumPlasma(3, 5, 3, 240, 0));
+        $this->addLeftSystem(19, new LightPlasma(2, 4, 2, 180, 0));
+        $this->addLeftSystem(20, new LightPlasma(2, 4, 2, 180, 300));
+        $this->addLeftSystem(21, new InterceptorMkI(2, 4, 1, 240, 0));
+        $this->addLeftSystem(22, new InterceptorMkI(2, 4, 1, 180, 300));
+        $this->addLeftSystem(23, new Hangar(3, 6, 6, 5));
+        $this->addLeftSystem(24, new Hangar(3, 6, 6, 5));
+        $this->addLeftSystem(25, new Hangar(3, 6, 6, 4));
+        $this->addLeftSystem(26, new Hangar(3, 6, 6, 4));
 		
-    	$this->addRightSystem(new Thruster(3, 15, 0, 4, 4));
-    	$this->addRightSystem(new MediumPlasma(3, 5, 3, 0, 120));
-        $this->addRightSystem(new LightPlasma(2, 4, 2, 0, 180));
-        $this->addRightSystem(new LightPlasma(2, 4, 2, 60, 180));
-        $this->addRightSystem(new InterceptorMkI(2, 4, 1, 0, 120));
-        $this->addRightSystem(new InterceptorMkI(2, 4, 1, 60, 180));
-        $this->addRightSystem(new Hangar(3, 6, 6, 1));
-        $this->addRightSystem(new Hangar(3, 6, 6, 1));
-        $this->addRightSystem(new Hangar(3, 6, 6, 2));
-        $this->addRightSystem(new Hangar(3, 6, 6, 2));
+    	$this->addRightSystem(27, new Thruster(3, 15, 0, 4, 4));
+    	$this->addRightSystem(28, new MediumPlasma(3, 5, 3, 0, 120));
+        $this->addRightSystem(29, new LightPlasma(2, 4, 2, 0, 180));
+        $this->addRightSystem(30, new LightPlasma(2, 4, 2, 60, 180));
+        $this->addRightSystem(31, new InterceptorMkI(2, 4, 1, 0, 120));
+        $this->addRightSystem(32, new InterceptorMkI(2, 4, 1, 60, 180));
+        $this->addRightSystem(33, new Hangar(3, 6, 6, 1));
+        $this->addRightSystem(34, new Hangar(3, 6, 6, 1));
+        $this->addRightSystem(35, new Hangar(3, 6, 6, 2));
+        $this->addRightSystem(36, new Hangar(3, 6, 6, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 40));
-        $this->addAftSystem(new Structure( 3, 40));
-        $this->addLeftSystem(new Structure( 3, 60));
-        $this->addRightSystem(new Structure( 3, 60));
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addFrontSystem(37, new Structure( 3, 40));
+        $this->addAftSystem(38, new Structure( 3, 40));
+        $this->addLeftSystem(39, new Structure( 3, 60));
+        $this->addRightSystem(40, new Structure( 3, 60));
+        $this->addPrimarySystem(42, new Structure( 4, 48));
 
         $this->hitChart = array(
         0=> array(

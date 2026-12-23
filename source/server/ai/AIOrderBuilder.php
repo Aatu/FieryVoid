@@ -122,9 +122,10 @@ class AIOrderBuilder
     }
 
     //The entries -> the ship array a Phase::process() takes.
-    public static function build(array $entries): array
+    //$variantsByShip: the game's variant ships (ShipVariant::versionsOf($gamedata->ships)), built as their versions.
+    public static function build(array $entries, array $variantsByShip = array()): array
     {
-        return ShipPayload::buildShips($entries);
+        return ShipPayload::buildShips($entries, $variantsByShip);
     }
 
     /* A unit's place in the initiative order, as the client stamps it on each movement row

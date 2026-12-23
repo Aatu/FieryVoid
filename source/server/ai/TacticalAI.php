@@ -49,7 +49,7 @@ class TacticalAI
         $refusals = (isset($state['stall']['at']) && $state['stall']['at'] === $at) ? (int)$state['stall']['n'] : 0;
 
         if ($refusals >= AIConfig::STALL_LIMIT) {
-            $ships = AIOrderBuilder::build(array_map(array('AIOrderBuilder', 'entry'), AIFallback::ownUnits($gamedata, $botId)));
+            $ships = AIOrderBuilder::build(array_map(array('AIOrderBuilder', 'entry'), AIFallback::ownUnits($gamedata, $botId)), ShipVariant::versionsOf($gamedata->ships));
             unset($gamedata);
             $error = self::submit($gameid, $botId, $turn, $phase, $activeship, $ships, 'SURRENDERED');
             $db->aiLog($gameid, $botId, $turn, $phase, 'defect',
@@ -148,7 +148,7 @@ class TacticalAI
         }
         if ($entries === null) $entries = AIFallback::orders($gamedata, $botId);
         $shots = Posture::shots($shots, $flights, Posture::firing($entries), $turn); //stage T6g: a launch or a shot this phase
-        $ships = AIOrderBuilder::build($entries);
+        $ships = AIOrderBuilder::build($entries, ShipVariant::versionsOf($gamedata->ships));
         unset($gamedata, $entries); //the load is the big thing in memory, and process() makes its own
 
         $error = self::submit($gameid, $botId, $turn, $phase, $activeship, $ships, $status);

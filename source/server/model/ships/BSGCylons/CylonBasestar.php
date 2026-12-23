@@ -31,61 +31,61 @@ class CylonBasestar extends SixSidedShip{
 		$this->imagePath = "img/ships/BSG/CylonBasestar.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(6, 35, 0, 0));
-		$this->addPrimarySystem(new Hangar(6, 54));
-		$this->addPrimarySystem(new CnC(6, 30, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 24, 5, 8));
-        $this->addPrimarySystem(new Engine(6, 25, 0, 16, 3));			
+		$this->addPrimarySystem(0, new Reactor(6, 35, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(6, 54));
+		$this->addPrimarySystem(2, new CnC(6, 30, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(6, 24, 5, 8));
+        $this->addPrimarySystem(4, new Engine(6, 25, 0, 16, 3));			
 		$hyperdrive = new JumpEngine(6, 25, 3, 16);
 			$hyperdrive->displayName = 'Hyperdrive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addPrimarySystem($hyperdrive);
-		$this->addPrimarySystem(new SelfRepair(3, 3, 2)); //armor, structure, output
-		$this->addPrimarySystem(new SelfRepair(3, 3, 2)); //armor, structure, output
-		$this->addPrimarySystem(new LtGuidedMissile(4, 3, 2, 0, 360));
-	    $this->addPrimarySystem(new LtGuidedMissile(4, 3, 2, 0, 360));
-		$this->addPrimarySystem(new MedGuidedMissile(4, 5, 4, 0, 360));
+			$this->addPrimarySystem(5, $hyperdrive);
+		$this->addPrimarySystem(6, new SelfRepair(3, 3, 2)); //armor, structure, output
+		$this->addPrimarySystem(7, new SelfRepair(3, 3, 2)); //armor, structure, output
+		$this->addPrimarySystem(8, new LtGuidedMissile(4, 3, 2, 0, 360));
+	    $this->addPrimarySystem(9, new LtGuidedMissile(4, 3, 2, 0, 360));
+		$this->addPrimarySystem(10, new MedGuidedMissile(4, 5, 4, 0, 360));
 
-		$this->addFrontSystem(new LtGuidedMissile(4, 3, 2, 300, 60));
-		$this->addFrontSystem(new LtGuidedMissile(4, 3, 2, 300, 60));
-		$this->addFrontSystem(new MedGuidedMissile(4, 5, 4, 300, 60));
-		$this->addFrontSystem(new HvyGuidedMissile(4, 7, 6, 300, 60));
-        $this->addFrontSystem(new Thruster(5, 15, 0, 5, 1));
+		$this->addFrontSystem(11, new LtGuidedMissile(4, 3, 2, 300, 60));
+		$this->addFrontSystem(12, new LtGuidedMissile(4, 3, 2, 300, 60));
+		$this->addFrontSystem(13, new MedGuidedMissile(4, 5, 4, 300, 60));
+		$this->addFrontSystem(14, new HvyGuidedMissile(4, 7, 6, 300, 60));
+        $this->addFrontSystem(15, new Thruster(5, 15, 0, 5, 1));
 
-		$this->addAftSystem(new LtGuidedMissile(4, 3, 2, 120, 240));
-		$this->addAftSystem(new LtGuidedMissile(4, 3, 2, 120, 240));
-		$this->addAftSystem(new MedGuidedMissile(4, 5, 4, 120, 240));
-		$this->addAftSystem(new HvyGuidedMissile(4, 7, 6, 120, 240));
-        $this->addAftSystem(new Thruster(5, 15, 0, 5, 2));
+		$this->addAftSystem(16, new LtGuidedMissile(4, 3, 2, 120, 240));
+		$this->addAftSystem(17, new LtGuidedMissile(4, 3, 2, 120, 240));
+		$this->addAftSystem(18, new MedGuidedMissile(4, 5, 4, 120, 240));
+		$this->addAftSystem(19, new HvyGuidedMissile(4, 7, 6, 120, 240));
+        $this->addAftSystem(20, new Thruster(5, 15, 0, 5, 2));
        
-		$this->addLeftFrontSystem(new LtGuidedMissile(4, 3, 2, 240, 0));
-		$this->addLeftFrontSystem(new LtGuidedMissile(4, 3, 2, 240, 0));
-		$this->addLeftFrontSystem(new MedGuidedMissile(4, 5, 4, 240, 0));
-	    $this->addLeftFrontSystem(new Thruster(5, 15, 0, 5, 3));
+		$this->addLeftFrontSystem(21, new LtGuidedMissile(4, 3, 2, 240, 0));
+		$this->addLeftFrontSystem(22, new LtGuidedMissile(4, 3, 2, 240, 0));
+		$this->addLeftFrontSystem(23, new MedGuidedMissile(4, 5, 4, 240, 0));
+	    $this->addLeftFrontSystem(24, new Thruster(5, 15, 0, 5, 3));
 				
-		$this->addLeftAftSystem(new LtGuidedMissile(4, 3, 2, 180, 300));
-		$this->addLeftAftSystem(new LtGuidedMissile(4, 3, 2, 180, 300));
-		$this->addLeftAftSystem(new MedGuidedMissile(4, 5, 4, 180, 300));
-		$this->addLeftAftSystem(new Thruster(5, 15, 0, 5, 3));
+		$this->addLeftAftSystem(25, new LtGuidedMissile(4, 3, 2, 180, 300));
+		$this->addLeftAftSystem(26, new LtGuidedMissile(4, 3, 2, 180, 300));
+		$this->addLeftAftSystem(27, new MedGuidedMissile(4, 5, 4, 180, 300));
+		$this->addLeftAftSystem(28, new Thruster(5, 15, 0, 5, 3));
 		
-		$this->addRightFrontSystem(new LtGuidedMissile(4, 3, 2, 0, 120));
-		$this->addRightFrontSystem(new LtGuidedMissile(4, 3, 2, 0, 120));
-		$this->addRightFrontSystem(new MedGuidedMissile(4, 5, 4, 0, 120));
-	    $this->addRightFrontSystem(new Thruster(5, 15, 0, 5, 4));
+		$this->addRightFrontSystem(29, new LtGuidedMissile(4, 3, 2, 0, 120));
+		$this->addRightFrontSystem(30, new LtGuidedMissile(4, 3, 2, 0, 120));
+		$this->addRightFrontSystem(31, new MedGuidedMissile(4, 5, 4, 0, 120));
+	    $this->addRightFrontSystem(32, new Thruster(5, 15, 0, 5, 4));
 				
-		$this->addRightAftSystem(new LtGuidedMissile(4, 3, 2, 60, 180));
-		$this->addRightAftSystem(new LtGuidedMissile(4, 3, 2, 60, 180));
-		$this->addRightAftSystem(new MedGuidedMissile(4, 5, 4, 60, 180));
-	    $this->addRightAftSystem(new Thruster(5, 15, 0, 5, 4));		
+		$this->addRightAftSystem(33, new LtGuidedMissile(4, 3, 2, 60, 180));
+		$this->addRightAftSystem(34, new LtGuidedMissile(4, 3, 2, 60, 180));
+		$this->addRightAftSystem(35, new MedGuidedMissile(4, 5, 4, 60, 180));
+	    $this->addRightAftSystem(36, new Thruster(5, 15, 0, 5, 4));		
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 60));
-        $this->addAftSystem(new Structure( 5, 60));
-        $this->addLeftFrontSystem(new Structure( 5, 60));
-        $this->addLeftAftSystem(new Structure( 5, 60));
-        $this->addRightFrontSystem(new Structure( 5, 60));
-        $this->addRightAftSystem(new Structure( 5, 60));        
-        $this->addPrimarySystem(new Structure( 6, 80));
+        $this->addFrontSystem(37, new Structure( 5, 60));
+        $this->addAftSystem(38, new Structure( 5, 60));
+        $this->addLeftFrontSystem(39, new Structure( 5, 60));
+        $this->addLeftAftSystem(40, new Structure( 5, 60));
+        $this->addRightFrontSystem(41, new Structure( 5, 60));
+        $this->addRightAftSystem(42, new Structure( 5, 60));        
+        $this->addPrimarySystem(44, new Structure( 6, 80));
 	    
 	//d20 hit chart
         $this->hitChart = array(

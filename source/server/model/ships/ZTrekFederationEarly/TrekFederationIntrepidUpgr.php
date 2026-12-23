@@ -31,49 +31,49 @@ class TrekFederationIntrepidUpgr extends MediumShip{
 
 
 //Primary
-        $this->addPrimarySystem(new Reactor(3, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 4, 4));
 	$impulseDrive = new TrekImpulseDrive(3,15,0,2,2);
-        $this->addPrimarySystem(new Hangar(3, 2));
+        $this->addPrimarySystem(3, new Hangar(3, 2));
 
 //Front
 		$projection = new TrekShieldProjection(1, 10, 3, 270, 90, 'F');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(0, 4, 1, 2, 270, 90, 'F'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addFrontSystem($projector);
-		$this->addFrontSystem($projection);
+			$this->addFrontSystem(4, $projector);
+		$this->addFrontSystem(5, $projection);
 		
-		$this->addFrontSystem(new TrekPhaseCannon(3, 0, 0, 300, 60));
-		$this->addFrontSystem(new TrekPhotonicTorp(2, 0, 0, 300, 60));
-		$this->addFrontSystem(new TrekPhotonicTorp(2, 0, 0, 300, 60));		
+		$this->addFrontSystem(6, new TrekPhaseCannon(3, 0, 0, 300, 60));
+		$this->addFrontSystem(7, new TrekPhotonicTorp(2, 0, 0, 300, 60));
+		$this->addFrontSystem(8, new TrekPhotonicTorp(2, 0, 0, 300, 60));		
 			
 	    
 //Aft		
 		$warpNacelle = new TrekWarpDrive(3, 12, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(9, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(3, 12, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(10, $warpNacelle);
 
 		$projection = new TrekShieldProjection(1, 10, 3, 90, 270, 'A');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(0, 4, 1, 2, 90, 270, 'A'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addAftSystem($projector);
-		$this->addAftSystem($projection);
+			$this->addAftSystem(11, $projector);
+		$this->addAftSystem(12, $projection);
 		
-        	$this->addAftSystem(new TrekPhotonicTorp(2, 0, 0, 120, 240));
-		$this->addAftSystem(new TrekLtPhaseCannon(2, 0, 0, 90, 270));
+        	$this->addAftSystem(13, new TrekPhotonicTorp(2, 0, 0, 120, 240));
+		$this->addAftSystem(14, new TrekLtPhaseCannon(2, 0, 0, 90, 270));
 
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
-        $this->addPrimarySystem($impulseDrive);
+		$this->addPrimarySystem(15, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(16, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(17, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(18, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
+        $this->addPrimarySystem(19, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(3, 45));
+        $this->addPrimarySystem(21, new Structure(3, 45));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -26,36 +26,36 @@ class Botral extends HeavyCombatVessel{
         $this->iniativebonus = 30;
         
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 10, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 13, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(3, 8));
-        $this->addPrimarySystem(new Thruster(3, 5, 0, 2, 3));
-        $this->addPrimarySystem(new Thruster(3, 5, 0, 2, 3));        
-        $this->addPrimarySystem(new Thruster(3, 5, 0, 2, 4));
-        $this->addPrimarySystem(new Thruster(3, 5, 0, 2, 4));        
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 10, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 13, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 8));
+        $this->addPrimarySystem(5, new Thruster(3, 5, 0, 2, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 5, 0, 2, 3));        
+        $this->addPrimarySystem(7, new Thruster(3, 5, 0, 2, 4));
+        $this->addPrimarySystem(8, new Thruster(3, 5, 0, 2, 4));        
               
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 240, 60));
-        $this->addFrontSystem(new TwinArray(2, 6, 2, 300, 120));
-        $this->addFrontSystem(new HeavyPlasma(3, 8, 5, 300, 60));        
-        $this->addFrontSystem(new PlasmaProjector(4, 8, 5, 240, 0));
-        $this->addFrontSystem(new PlasmaProjector(4, 8, 5, 0, 120));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 8, 0, 3, 1));
+        $this->addFrontSystem(11, new TwinArray(2, 6, 2, 240, 60));
+        $this->addFrontSystem(12, new TwinArray(2, 6, 2, 300, 120));
+        $this->addFrontSystem(13, new HeavyPlasma(3, 8, 5, 300, 60));        
+        $this->addFrontSystem(14, new PlasmaProjector(4, 8, 5, 240, 0));
+        $this->addFrontSystem(15, new PlasmaProjector(4, 8, 5, 0, 120));
 
 
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(3, 8, 0, 3, 2));        
-        $this->addAftSystem(new TwinArray(2, 6, 2, 120, 300));
-        $this->addAftSystem(new TwinArray(2, 6, 2, 60, 240));       
+        $this->addAftSystem(16, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(17, new Thruster(3, 8, 0, 3, 2));
+        $this->addAftSystem(18, new Thruster(3, 8, 0, 3, 2));        
+        $this->addAftSystem(19, new TwinArray(2, 6, 2, 120, 300));
+        $this->addAftSystem(20, new TwinArray(2, 6, 2, 60, 240));       
         
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 54));
-        $this->addAftSystem(new Structure( 4, 50));
-        $this->addPrimarySystem(new Structure( 4, 40));
+        $this->addFrontSystem(21, new Structure( 4, 54));
+        $this->addAftSystem(22, new Structure( 4, 50));
+        $this->addPrimarySystem(24, new Structure( 4, 40));
 		
 			
 		

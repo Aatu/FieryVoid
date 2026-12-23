@@ -33,8 +33,8 @@ class MeteorSwarm extends Terrain {
 
         Enhancements::nonstandardEnhancementSet($this, 'Terrain');
 
-        $this->addPrimarySystem(new OSATCnC(10, 1, 0, 0));
-        $this->addPrimarySystem(new Structure(5, 200));
+        $this->addPrimarySystem(0, new OSATCnC(10, 1, 0, 0));
+        $this->addPrimarySystem(2, new Structure(5, 200));
 
 
         $this->hitChart = array(

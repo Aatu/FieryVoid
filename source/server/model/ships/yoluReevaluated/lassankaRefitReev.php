@@ -27,19 +27,19 @@ class LassankaRefitReev extends OSAT
 		$this->pivotcost = 0;
 		$this->iniativebonus = 12 *5;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));		
-		$this->addPrimarySystem(new Reactor(6, 9, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 7, 3, 8));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));		
+		$this->addPrimarySystem(1, new Reactor(6, 9, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(6, 7, 3, 8));
 		
-		$this->addAftSystem(new Thruster(6, 7, 0, 0, 2));
+		$this->addAftSystem(3, new Thruster(6, 7, 0, 0, 2));
 		
-		$this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 300, 60));
-		$this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 300, 60));		
-		$this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 300, 60));
+		$this->addFrontSystem(4, new MolecularDisruptor(4, 8, 6, 300, 60));
+		$this->addFrontSystem(5, new MolecularDisruptor(4, 8, 6, 300, 60));		
+		$this->addFrontSystem(6, new MolecularDisruptor(4, 8, 6, 300, 60));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
 
-		$this->addPrimarySystem(new Structure(6, 25));
+		$this->addPrimarySystem(8, new Structure(6, 25));
 
 		//Block some enhancements for OSAT units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'OSAT');

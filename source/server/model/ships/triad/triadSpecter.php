@@ -36,33 +36,33 @@ class triadSpecter extends MediumShip{
 		/*Triad use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'TriadShip');
 
-		$this->addPrimarySystem(new Reactor(7, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(8, 12, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(7, 20, 0, 0));
+		$this->addPrimarySystem(1, new CnC(8, 12, 0, 0));
 		$scanner = new Scanner(8, 20, 0, 12);
 			$scanner->markAdvanced();
-			$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(7, 20, 0, 12, 4));
-        $this->addPrimarySystem(new StructureSelfRepair(7, 12, 6)); //armor, structure, output
-        $this->addPrimarySystem(new AdvParticleBlastGun(7, 16, 7, 0, 360));	
-        $this->addPrimarySystem(new GraviticThruster(7, 15, 0, 9, 3)); 		
-        $this->addPrimarySystem(new GraviticThruster(7, 15, 0, 9, 4)); 				
+			$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(7, 20, 0, 12, 4));
+        $this->addPrimarySystem(4, new StructureSelfRepair(7, 12, 6)); //armor, structure, output
+        $this->addPrimarySystem(5, new AdvParticleBlastGun(7, 16, 7, 0, 360));	
+        $this->addPrimarySystem(6, new GraviticThruster(7, 15, 0, 9, 3)); 		
+        $this->addPrimarySystem(7, new GraviticThruster(7, 15, 0, 9, 4)); 				
 
-		$this->addFrontSystem(new GraviticThruster(6, 11, 0, 4, 1));
-		$this->addFrontSystem(new GraviticThruster(6, 11, 0, 4, 1));
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 240, 360));	
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 300, 60));	
-        $this->addFrontSystem(new HyperplasmaStream(7, 10, 7, 300, 60));	
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 300, 60));	
-        $this->addFrontSystem(new AdvParticleBlastGun(6, 16, 8, 0, 120));	
+		$this->addFrontSystem(8, new GraviticThruster(6, 11, 0, 4, 1));
+		$this->addFrontSystem(9, new GraviticThruster(6, 11, 0, 4, 1));
+        $this->addFrontSystem(10, new AdvParticleBlastGun(6, 16, 8, 240, 360));	
+        $this->addFrontSystem(11, new AdvParticleBlastGun(6, 16, 8, 300, 60));	
+        $this->addFrontSystem(12, new HyperplasmaStream(7, 10, 7, 300, 60));	
+        $this->addFrontSystem(13, new AdvParticleBlastGun(6, 16, 8, 300, 60));	
+        $this->addFrontSystem(14, new AdvParticleBlastGun(6, 16, 8, 0, 120));	
 
-		$this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-		$this->addAftSystem(new GraviticThruster(6, 13, 0, 4, 2));
-        $this->addAftSystem(new AdvParticleBlastGun(6, 16, 8, 120, 240));	
-        $this->addAftSystem(new SelfRepair(7, 4, 2)); //armor, structure, output
-		$this->addAftSystem((new JumpEngine(7, 16, 7, 10))->markAncient());        
+		$this->addAftSystem(15, new GraviticThruster(6, 13, 0, 4, 2));
+		$this->addAftSystem(16, new GraviticThruster(6, 13, 0, 4, 2));
+		$this->addAftSystem(17, new GraviticThruster(6, 13, 0, 4, 2));
+        $this->addAftSystem(18, new AdvParticleBlastGun(6, 16, 8, 120, 240));	
+        $this->addAftSystem(19, new SelfRepair(7, 4, 2)); //armor, structure, output
+		$this->addAftSystem(20, (new JumpEngine(7, 16, 7, 10))->markAncient());        
 	
-        $this->addPrimarySystem(new Structure( 8, 60));
+        $this->addPrimarySystem(22, new Structure( 8, 60));
 		
 				$this->hitChart = array(
                 0=> array(

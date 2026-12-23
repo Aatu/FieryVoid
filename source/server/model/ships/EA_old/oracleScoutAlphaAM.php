@@ -29,39 +29,39 @@ class OracleScoutAlphaAM extends BaseShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(8); //pass magazine capacity - 12 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 8); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-L
 		
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 20, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(4, 16, 4, 5));
-        $this->addPrimarySystem(new Engine(4, 12, 0, 6, 3));
-        $this->addPrimarySystem(new JumpEngine(4, 20, 4, 30));
-		$this->addPrimarySystem(new Hangar(4, 4, 2));
-		$this->addPrimarySystem(new AmmoMissileRackO(3, 0, 0, 0, 360, $ammoMagazine, false));
+        $this->addPrimarySystem(1, new Reactor(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 20, 0, 0));
+        $this->addPrimarySystem(3, new ElintScanner(4, 16, 4, 5));
+        $this->addPrimarySystem(4, new Engine(4, 12, 0, 6, 3));
+        $this->addPrimarySystem(5, new JumpEngine(4, 20, 4, 30));
+		$this->addPrimarySystem(6, new Hangar(4, 4, 2));
+		$this->addPrimarySystem(7, new AmmoMissileRackO(3, 0, 0, 0, 360, $ammoMagazine, false));
 
-		$this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-		$this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-		$this->addFrontSystem(new CargoBay(2, 24));
+		$this->addFrontSystem(8, new Thruster(3, 8, 0, 2, 1));
+		$this->addFrontSystem(9, new Thruster(3, 8, 0, 2, 1));
+		$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 270, 90));
+		$this->addFrontSystem(11, new CargoBay(2, 24));
 
-		$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-		$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-		$this->addAftSystem(new LightParticleBeamShip(2, 2, 1, 90, 270));
+		$this->addAftSystem(12, new Thruster(3, 10, 0, 3, 2));
+		$this->addAftSystem(13, new Thruster(3, 10, 0, 3, 2));
+		$this->addAftSystem(14, new LightParticleBeamShip(2, 2, 1, 90, 270));
 
-		$this->addLeftSystem(new Thruster(3, 15, 0, 5, 3));
-		$this->addLeftSystem(new CargoBay(2, 24));
+		$this->addLeftSystem(15, new Thruster(3, 15, 0, 5, 3));
+		$this->addLeftSystem(16, new CargoBay(2, 24));
 
-		$this->addRightSystem(new Thruster(3, 15, 0, 5, 4));
-		$this->addRightSystem(new CargoBay(2, 24));
+		$this->addRightSystem(17, new Thruster(3, 15, 0, 5, 4));
+		$this->addRightSystem(18, new CargoBay(2, 24));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 48));
-        $this->addAftSystem(new Structure( 3, 42));
-        $this->addLeftSystem(new Structure( 3, 55));
-        $this->addRightSystem(new Structure( 3, 55));
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addFrontSystem(19, new Structure( 3, 48));
+        $this->addAftSystem(20, new Structure( 3, 42));
+        $this->addLeftSystem(21, new Structure( 3, 55));
+        $this->addRightSystem(22, new Structure( 3, 55));
+        $this->addPrimarySystem(24, new Structure( 4, 48));
 		
 	
 		$this->hitChart = array(

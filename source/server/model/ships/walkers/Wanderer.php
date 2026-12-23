@@ -39,45 +39,45 @@ class Wanderer extends BaseShip{
 		Enhancements::nonstandardEnhancementSet($this, 'WalkerShip');
 		
          
-		$this->addPrimarySystem(new Reactor(7, 30, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(7, 28, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(7, 30, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(7, 28, 0, 0));
 		$scanner = new Scanner(7, 28, 0, 15);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(7, 28, 0, 17, 4));
-        $this->addPrimarySystem(new SelfRepair(7, 36, 15)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(7, 28, 0, 17, 4));
+        $this->addPrimarySystem(4, new SelfRepair(7, 36, 15)); //armor, structure, output
 		$jumpEngine = new JumpEngine(7, 30, 12, 4);
 		$jumpEngine->markExtraDimensional(); //Stage 20: a Walker drive (Stage 15) that can also abduct enemy units
-		$this->addPrimarySystem($jumpEngine);		
+		$this->addPrimarySystem(5, $jumpEngine);		
 		
-        $this->addFrontSystem(new GraviticThruster(6, 20, 0, 5, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 20, 0, 5, 1));			       
-		$this->addFrontSystem(new LightningArray(6, 0, 0, 270, 90));
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 300, 60));
-		$this->addFrontSystem(new EWDetector(6, 0, 0, 0));							
+        $this->addFrontSystem(6, new GraviticThruster(6, 20, 0, 5, 1));
+        $this->addFrontSystem(7, new GraviticThruster(6, 20, 0, 5, 1));			       
+		$this->addFrontSystem(8, new LightningArray(6, 0, 0, 270, 90));
+		$this->addFrontSystem(9, new ChromaticPulseDriver(6, 0, 0, 300, 60));
+		$this->addFrontSystem(10, new EWDetector(6, 0, 0, 0));							
 
 
-		$this->addAftSystem(new GraviticThruster(6, 30, 0, 8, 2));
-		$this->addAftSystem(new GraviticThruster(6, 30, 0, 8, 2));
-		$this->addAftSystem(new EnergyDrainingField(6, 40, 8, 6));
+		$this->addAftSystem(11, new GraviticThruster(6, 30, 0, 8, 2));
+		$this->addAftSystem(12, new GraviticThruster(6, 30, 0, 8, 2));
+		$this->addAftSystem(13, new EnergyDrainingField(6, 40, 8, 6));
 
 
-		$this->addLeftSystem(new GraviticThruster(6, 30, 0, 8, 3));
-		$this->addLeftSystem(new ChromaticPulseDriver(6, 0, 0, 240, 360)); //STAGE 3
-		$this->addLeftSystem(new EnergyDrainingMine(6, 0, 0, 240, 360)); //STAGE 3		
+		$this->addLeftSystem(14, new GraviticThruster(6, 30, 0, 8, 3));
+		$this->addLeftSystem(15, new ChromaticPulseDriver(6, 0, 0, 240, 360)); //STAGE 3
+		$this->addLeftSystem(16, new EnergyDrainingMine(6, 0, 0, 240, 360)); //STAGE 3		
 
 
-		$this->addRightSystem(new GraviticThruster(6, 30, 0, 8, 4));
-		$this->addRightSystem(new ChromaticPulseDriver(6, 0, 0, 0, 120)); //STAGE 3
-		$this->addRightSystem(new EnergyDrainingMine(6, 0, 0, 0, 120)); //STAGE 3				
+		$this->addRightSystem(17, new GraviticThruster(6, 30, 0, 8, 4));
+		$this->addRightSystem(18, new ChromaticPulseDriver(6, 0, 0, 0, 120)); //STAGE 3
+		$this->addRightSystem(19, new EnergyDrainingMine(6, 0, 0, 0, 120)); //STAGE 3				
 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 80));
-        $this->addAftSystem(new Structure( 7, 96));
-        $this->addLeftSystem(new Structure( 7, 96));
-        $this->addRightSystem(new Structure( 7, 96));
-        $this->addPrimarySystem(new Structure( 7, 108 ));
+        $this->addFrontSystem(20, new Structure( 7, 80));
+        $this->addAftSystem(21, new Structure( 7, 96));
+        $this->addLeftSystem(22, new Structure( 7, 96));
+        $this->addRightSystem(23, new Structure( 7, 96));
+        $this->addPrimarySystem(25, new Structure( 7, 108 ));
 		
 	
 		$this->hitChart = array(

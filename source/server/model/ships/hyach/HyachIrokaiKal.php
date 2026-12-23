@@ -31,46 +31,46 @@ class HyachIrokaiKal extends BaseShip{
         $this->gravitic = true;
        
 
-        $this->addPrimarySystem(new Reactor(5, 28, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(5, 28, 0, 0));
         //$this->addPrimarySystem(new CnC(5, 26, 0, 1));
-$this->addPrimarySystem(new FlagBridge(5, 26, 0, 1, 'Hyach Command Bonus', 60,  true, true, true, false));				
+$this->addPrimarySystem(1, new FlagBridge(5, 26, 0, 1, 'Hyach Command Bonus', 60,  true, true, true, false));				
 		$sensors = new Scanner(5, 30, 8, 12);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
+			$this->addPrimarySystem(2, $sensors); 
 
-        $this->addPrimarySystem(new Engine(5, 26, 0, 12, 3));
-		$this->addPrimarySystem(new Hangar(4, 2, 1));
-		$this->addPrimarySystem(new JumpEngine(5, 21, 4, 20));
-		$this->addPrimarySystem(new HyachComputer(5, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output		
+        $this->addPrimarySystem(3, new Engine(5, 26, 0, 12, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 2, 1));
+		$this->addPrimarySystem(5, new JumpEngine(5, 21, 4, 20));
+		$this->addPrimarySystem(6, new HyachComputer(5, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output		
 		$HyachSpecialists = $this->createHyachSpecialists(2); //$specTotal
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(7,  $HyachSpecialists );	
 
-        $this->addFrontSystem(new GraviticThruster(4, 11, 0, 3, 1));
-        $this->addFrontSystem(new GraviticThruster(4, 11, 0, 3, 1));
-		$this->addFrontSystem(new SpinalLaser(5, 12, 12, 330, 30));
-		$this->addFrontSystem(new HeavyLaser(5, 8, 6, 300, 60));
-		$this->addFrontSystem(new HeavyLaser(5, 8, 6, 300, 60));
+        $this->addFrontSystem(8, new GraviticThruster(4, 11, 0, 3, 1));
+        $this->addFrontSystem(9, new GraviticThruster(4, 11, 0, 3, 1));
+		$this->addFrontSystem(10, new SpinalLaser(5, 12, 12, 330, 30));
+		$this->addFrontSystem(11, new HeavyLaser(5, 8, 6, 300, 60));
+		$this->addFrontSystem(12, new HeavyLaser(5, 8, 6, 300, 60));
 
-		$this->addAftSystem(new HeavyLaser(5, 8, 6, 120, 240));
-        $this->addAftSystem(new GraviticThruster(4, 36, 0, 12, 2));
-		$this->addAftSystem(new HeavyLaser(5, 8, 6, 120, 240));
+		$this->addAftSystem(13, new HeavyLaser(5, 8, 6, 120, 240));
+        $this->addAftSystem(14, new GraviticThruster(4, 36, 0, 12, 2));
+		$this->addAftSystem(15, new HeavyLaser(5, 8, 6, 120, 240));
 
-        $this->addLeftSystem(new GraviticThruster(4, 18, 0, 6, 3));
-		$this->addLeftSystem(new Interdictor(2, 4, 1, 180, 360));
-		$this->addLeftSystem(new HeavyLaser(5, 8, 6, 180, 300));
-		$this->addLeftSystem(new HeavyLaser(5, 8, 6, 240, 360));
+        $this->addLeftSystem(16, new GraviticThruster(4, 18, 0, 6, 3));
+		$this->addLeftSystem(17, new Interdictor(2, 4, 1, 180, 360));
+		$this->addLeftSystem(18, new HeavyLaser(5, 8, 6, 180, 300));
+		$this->addLeftSystem(19, new HeavyLaser(5, 8, 6, 240, 360));
 
-        $this->addRightSystem(new GraviticThruster(4, 18, 0, 6, 4));
-		$this->addRightSystem(new Interdictor(2, 4, 1, 0, 180));
-		$this->addRightSystem(new HeavyLaser(5, 8, 6, 0, 120));
-		$this->addRightSystem(new HeavyLaser(5, 8, 6, 60, 180));
+        $this->addRightSystem(20, new GraviticThruster(4, 18, 0, 6, 4));
+		$this->addRightSystem(21, new Interdictor(2, 4, 1, 0, 180));
+		$this->addRightSystem(22, new HeavyLaser(5, 8, 6, 0, 120));
+		$this->addRightSystem(23, new HeavyLaser(5, 8, 6, 60, 180));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 54));
-        $this->addAftSystem(new Structure( 4, 48));
-        $this->addPrimarySystem(new Structure( 5, 64 ));
-        $this->addLeftSystem(new Structure( 5, 64));
-        $this->addRightSystem(new Structure( 5, 64 ));
+        $this->addFrontSystem(24, new Structure( 5, 54));
+        $this->addAftSystem(25, new Structure( 4, 48));
+        $this->addPrimarySystem(27, new Structure( 5, 64 ));
+        $this->addLeftSystem(28, new Structure( 5, 64));
+        $this->addRightSystem(29, new Structure( 5, 64 ));
         
         $this->hitChart = array(
         		0=> array(

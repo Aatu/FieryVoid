@@ -33,25 +33,25 @@ class CivilianFelenia extends MediumShip{
 		$cB->displayName = "Cargo Bay B";
 		$cC->displayName = "Cargo Bay C";
          
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 8, 2, 2));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 6, 4));
-        $this->addPrimarySystem(new Hangar(3, 4, 2));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 3, 4));        
+        $this->addPrimarySystem(0, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 8, 2, 2));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 6, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 4, 2));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 10, 0, 3, 4));        
         
-        $this->addFrontSystem(new NexusUltralightRailgun(1, 3, 2, 240, 120));
-        $this->addFrontSystem($cA);
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new NexusUltralightRailgun(1, 3, 2, 240, 120));
+        $this->addFrontSystem(8, $cA);
+        $this->addFrontSystem(9, new Thruster(2, 10, 0, 3, 1));
 	    
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(2, 9, 0, 3, 2));    
-        $this->addAftSystem(new NexusUltralightRailgun(1, 3, 2, 60, 300));
-        $this->addAftSystem($cB);
-        $this->addAftSystem($cC);
+        $this->addAftSystem(10, new Thruster(2, 9, 0, 3, 2));    
+        $this->addAftSystem(11, new Thruster(2, 9, 0, 3, 2));    
+        $this->addAftSystem(12, new NexusUltralightRailgun(1, 3, 2, 60, 300));
+        $this->addAftSystem(13, $cB);
+        $this->addAftSystem(14, $cC);
        
-        $this->addPrimarySystem(new Structure(3, 54));
+        $this->addPrimarySystem(16, new Structure(3, 54));
 
 	//d20 hit chart
 	$this->hitChart = array(

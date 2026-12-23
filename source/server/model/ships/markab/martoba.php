@@ -24,31 +24,31 @@ class Martoba extends HeavyCombatVessel{
 
 		$this->enhancementOptionsEnabled[] = 'MARK_FERV'; //To activate Religious Fervor attributes.   
 
-	$this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-	$this->addPrimarySystem(new CnC(4, 8, 0, 0));
-	$this->addPrimarySystem(new Scanner(4, 16, 7, 7));
-	$this->addPrimarySystem(new Engine(4, 12, 0, 6, 2));
-	$this->addPrimarySystem(new Hangar(4, 9));
-	$this->addPrimarySystem(new Thruster(3, 11, 0, 3, 3));
-	$this->addPrimarySystem(new Thruster(3, 11, 0, 3, 4));
+	$this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+	$this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+	$this->addPrimarySystem(2, new Scanner(4, 16, 7, 7));
+	$this->addPrimarySystem(3, new Engine(4, 12, 0, 6, 2));
+	$this->addPrimarySystem(4, new Hangar(4, 9));
+	$this->addPrimarySystem(5, new Thruster(3, 11, 0, 3, 3));
+	$this->addPrimarySystem(6, new Thruster(3, 11, 0, 3, 4));
 	  
-	$this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-	$this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-	$this->addFrontSystem(new MediumPlasma(4, 5, 3, 180, 360));
-	$this->addFrontSystem(new MediumPlasma(4, 5, 3, 0, 180));
-	$this->addFrontSystem(new PlasmaWaveTorpedo(4, 0, 0, 240, 360));
-	$this->addFrontSystem(new PlasmaWaveTorpedo(4, 0, 0, 0, 120));
-	$this->addFrontSystem(new ParticleCannon(4, 8, 7, 300, 60));	
+	$this->addFrontSystem(7, new Thruster(3, 8, 0, 2, 1));
+	$this->addFrontSystem(8, new Thruster(3, 8, 0, 2, 1));
+	$this->addFrontSystem(9, new MediumPlasma(4, 5, 3, 180, 360));
+	$this->addFrontSystem(10, new MediumPlasma(4, 5, 3, 0, 180));
+	$this->addFrontSystem(11, new PlasmaWaveTorpedo(4, 0, 0, 240, 360));
+	$this->addFrontSystem(12, new PlasmaWaveTorpedo(4, 0, 0, 0, 120));
+	$this->addFrontSystem(13, new ParticleCannon(4, 8, 7, 300, 60));	
 	
-	$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-	$this->addAftSystem(new Thruster(3, 10, 0, 3, 2));
-	$this->addAftSystem(new ScatterGun(2, 0, 0, 120, 360));
-	$this->addAftSystem(new ScatterGun(2, 0, 0, 0, 240));	
+	$this->addAftSystem(14, new Thruster(3, 10, 0, 3, 2));
+	$this->addAftSystem(15, new Thruster(3, 10, 0, 3, 2));
+	$this->addAftSystem(16, new ScatterGun(2, 0, 0, 120, 360));
+	$this->addAftSystem(17, new ScatterGun(2, 0, 0, 0, 240));	
  
     //0:primary, 1:front, 2:rear, 3:left, 4:right;
-    $this->addFrontSystem(new Structure(4, 48));
-    $this->addAftSystem(new Structure(4, 42));
-    $this->addPrimarySystem(new Structure(4, 42));
+    $this->addFrontSystem(18, new Structure(4, 48));
+    $this->addAftSystem(19, new Structure(4, 42));
+    $this->addPrimarySystem(21, new Structure(4, 42));
 
     $this->hitChart = array(
         0=> array(

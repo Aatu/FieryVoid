@@ -18,6 +18,10 @@ class BaseShip {
 	public array $customFighter = array(); //array for fighters with special hangar requirements - see Balvarix/Rutarian for usage
     public array $hitChart = array();
     public string|array|null $notes = '';//notes to be displayed on fleet selection screen
+    /* Ship variants (SHIP_VARIANTS_PLAN.md): the variant version this ship was built as (tac_ship.variantversionid)
+       and its definition - null for the plain PHP class. Set by ShipVariant::construct(). */
+    public ?int $variantVersionId = null;
+    public ?array $variantDefinition = null;
     public $customization = null; //the player's customization of its look (ShipCustomization.php; tac_ship_customization), sent to the client
 	public string|bool $unofficial = false; //false - official AoG design; true - custom design; 'S' - semi-custom - design that isn't quite official (and so is appropriately marked), but enjoys similar status in Fiery Void
 
@@ -918,6 +922,7 @@ class BaseShip {
         $strippedShip->movement = $this->movement;
         $strippedShip->faction = $this->faction;
         $strippedShip->phpclass = $this->phpclass;
+        if ($this->variantVersionId !== null) $strippedShip->variantVersionId = $this->variantVersionId; //a ship variant (SHIP_VARIANTS_PLAN.md)
         //the player's customization of its look (ShipCustomization.php), drawn over its class's (renderer/shipModels3D.ts)
         if ($this->customization) $strippedShip->customization = $this->customization;
         //LCV Rails: the client dock/recover UI gates on hangarRequired === 'LCVs'
@@ -2539,8 +2544,97 @@ class BaseShip {
 		return $this->hasSpecialAbility("ELINT");
     }
 
-    protected function addSystem(ShipSystem $system, int $loc): void{
-        $i = sizeof($this->systems);
+    /* SYSTEM IDS (SHIP_VARIANTS_PLAN.md, step 1). A ship class names each system's id:
+         $this->addFrontSystem(7, new LightPulse(2, 4, 2, 270, 90));
+         $this->addSystem(7, $system, 1);
+       Damage, power, criticals, fire orders and the 3D system positions are all stored against these
+       ids, so a system keeps its id for good. Class code uses 0..MAX_CLASS_SYSTEM_ID; the ids above,
+       up to MAX_SYSTEM_ID, are kept for systems a ship variant adds. Sub-weapons of dual/duo weapons and
+       missile racks take 1000 + id*10 + i (dualWeapon.php, duoWeapon.php, missile.php), above all of them.
+
+       TRANSITION FORM: the old calls without an id - addFrontSystem($system), addSystem($system, $loc) -
+       still work and take nextSystemId(). checkShipData reports them (check "implicitid", via $systemLog).
+
+       GAPS ARE FINE: when a system is taken out of a ship, the others keep their ids and the removed id
+       is never given to another system (saved games still hold rows for it). But each id must be HIGHER
+       than the one added before it, so the order the systems are added in - which the server iterates
+       in - is also id order, which is what the client iterates in: with a gap the systems reach it as a
+       JSON object, and JavaScript walks an object's integer keys in ascending order. */
+    const MAX_CLASS_SYSTEM_ID = 499;
+    const MAX_SYSTEM_ID = 999;
+
+    /** The id the next system gets when no id is named: one past the highest id in use (0 when none). */
+    protected function nextSystemId(): int{
+        return empty($this->systems) ? 0 : max(array_keys($this->systems)) + 1;
+    }
+
+    /* Tools only (checkShipData's "implicitid" check, scripts/shipids/): set to array() and every
+       addSystem() call appends [ship class, id, system class, location, id named?, file, line], where
+       file:line is the first caller outside this file - the ship file's line. null (the default): off. */
+    public static ?array $systemLog = null;
+
+    private function logSystem(int $i, ShipSystem $system, int $loc, bool $explicit): void{
+        $file = null; $line = null;
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            if (isset($frame['file']) && $frame['file'] !== __FILE__) { $file = $frame['file']; $line = $frame['line']; break; }
+        }
+        self::$systemLog[] = array(get_class($this), $i, get_class($system), $loc, $explicit, $file, $line);
+    }
+
+    /* addSystem($id, $system, $loc), or the transition form addSystem($system, $loc). */
+    protected function addSystem(int|ShipSystem $idOrSystem, ShipSystem|int|null $systemOrLoc = null, ?int $loc = null): void{
+        if (is_object($idOrSystem)) { //transition form
+            $system = $idOrSystem;
+            $loc = $systemOrLoc;
+            $i = $this->nextSystemId();
+        } else {
+            $i = $idOrSystem;
+            $system = $systemOrLoc;
+            if (!is_int($i) || $i < 0 || $i > self::MAX_CLASS_SYSTEM_ID) {
+                throw new InvalidArgumentException(get_class($this) . ": system id " . var_export($i, true)
+                    . " is not an int in 0.." . self::MAX_CLASS_SYSTEM_ID);
+            }
+            if (isset($this->systems[$i])) {
+                throw new InvalidArgumentException(get_class($this) . ": system id $i is used twice");
+            }
+            if (!empty($this->systems) && $i < $this->nextSystemId()) {
+                throw new InvalidArgumentException(get_class($this) . ": system id $i comes after id "
+                    . ($this->nextSystemId() - 1) . " - add systems in rising id order (gaps are fine)");
+            }
+        }
+        if (self::$systemLog !== null) $this->logSystem($i, $system, $loc, !is_object($idOrSystem));
+        if (ShipVariant::$building !== null) { //a variant is being built (ShipVariant::build): it may remove, change or replace this system
+            $mounted = ShipVariant::$building->onAddSystem($this, $i, $system, $loc);
+            if ($mounted === null) return; //removed: never registered, so nothing to undo
+            list($system, $loc) = $mounted;
+        }
+        $this->registerSystem($i, $system, $loc);
+    }
+
+    /* A system a ship variant adds (ShipVariant::build), after the constructor: ids MAX_CLASS_SYSTEM_ID+1 ..
+       MAX_SYSTEM_ID only, rising, so it can never take an id the class uses now or later. */
+    public function addVariantSystem(int $i, ShipSystem $system, int $loc): void{
+        if (ShipVariant::$building === null) {
+            throw new LogicException('addVariantSystem is for ShipVariant::build only');
+        }
+        if (!is_int($i) || $i <= self::MAX_CLASS_SYSTEM_ID || $i > self::MAX_SYSTEM_ID) {
+            throw new InvalidArgumentException(get_class($this) . ": a variant's system id must be an int in "
+                . (self::MAX_CLASS_SYSTEM_ID + 1) . '..' . self::MAX_SYSTEM_ID . ', not ' . var_export($i, true));
+        }
+        if (isset($this->systems[$i]) || $i < $this->nextSystemId()) {
+            throw new InvalidArgumentException(get_class($this) . ": variant system id $i is used or out of order");
+        }
+        $this->registerSystem($i, $system, $loc);
+    }
+
+    /* addFrontSystem() & co: ($id, $system) or the transition form ($system). */
+    protected function addSystemAt(int $loc, int|ShipSystem $idOrSystem, ?ShipSystem $system): void{
+        if (is_object($idOrSystem)) $this->addSystem($idOrSystem, $loc);
+        else $this->addSystem($idOrSystem, $system, $loc);
+    }
+
+    /* Mounts a system under an id already checked. */
+    protected function registerSystem(int $i, ShipSystem $system, int $loc): void{
         $system->setId($i);
         $system->location = $loc;
         $system->setUnit($this);
@@ -2597,13 +2691,18 @@ class BaseShip {
 		}
 	}
         
-        protected function addFrontSystem(ShipSystem $system): void{
-            $this->addSystem($system, 1);
+        protected function addFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+            $this->addSystemAt(1, $idOrSystem, $system);
         }
-        protected function addAftSystem(ShipSystem $system): void{
-            $this->addSystem($system, 2);
+        protected function addAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+            $this->addSystemAt(2, $idOrSystem, $system);
         }
-        protected function addPrimarySystem(ShipSystem $system): void{
+        /* The first primary Structure brings an automatic Ramming Attack (unless the ship has one), added
+           just before it - so with an explicit id the Ramming Attack takes the Structure's id - 1, the id
+           the old positional code gave it. */
+        protected function addPrimarySystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+		$explicitId = !is_object($idOrSystem);
+		if (!$explicitId) $system = $idOrSystem;
 		//if system is Structure - first add Ramming Attack! assume we're nearing the end...
 	   if($system instanceof Structure){
 		//check whether ramming attack already exists (do not add another)
@@ -2620,21 +2719,22 @@ class BaseShip {
 				if(($this->osat) || ($this->base) || ($this->smallBase)) {
 					$newRamming->autoFireOnly = true; //do not allow manual attack!
 				}
-				$this->addPrimarySystem($newRamming);
+				if ($explicitId) $this->addSystem($idOrSystem - 1, $newRamming, 0);
+				else $this->addSystem($newRamming, 0);
 			}
 		}
 
 			//$this->notesFill(); //add miscellanous info to notes! //Moved to strpForJson after cache changes - DK DEc 2025
 	   }//endof adding PRIMARY Structure (with specials attached)
-	   
-            $this->addSystem($system, 0);
+
+            $this->addSystemAt(0, $idOrSystem, $system);
 		}//endof addPrimarySystem
 
-        protected function addLeftSystem(ShipSystem $system): void{
-            $this->addSystem($system, 3);
+        protected function addLeftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+            $this->addSystemAt(3, $idOrSystem, $system);
         }
-        protected function addRightSystem(ShipSystem $system): void{
-            $this->addSystem($system, 4);
+        protected function addRightSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+            $this->addSystemAt(4, $idOrSystem, $system);
         }
 
 		/*The single legitimate way to mount a system AFTER the hull's constructor has run - used
@@ -2642,10 +2742,10 @@ class BaseShip {
 		  A named public method rather than making addSystem() public, so this exception stays
 		  greppable and obvious: everything else must build its systems in the constructor.
 
-		  Safe only because addSystem() APPENDS - ids are array indices, so every system already on
+		  Safe only because it APPENDS (nextSystemId(): one past the highest id), so every system already on
 		  the hull keeps the id its stored damage, power and fire orders refer to.*/
 		public function addEnhancementSystem(ShipSystem $system, $loc): void{
-			$this->addSystem($system, $loc);
+			$this->registerSystem($this->nextSystemId(), $system, $loc);
 		}
 
 		/*The other post-constructor mutation, and the only one that does not APPEND: a Kirishiac
@@ -4769,17 +4869,17 @@ class HeavyCombatVessel extends BaseShip{
         parent::__construct($id, $userid, $name,$slot);
     }
 
-    protected function addLeftFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 31);
+    protected function addLeftFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(31, $idOrSystem, $system);
     }
-    protected function addLeftAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 32);
+    protected function addLeftAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(32, $idOrSystem, $system);
     }
-    protected function addRightFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 41);
+    protected function addRightFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(41, $idOrSystem, $system);
     }
-    protected function addRightAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 42);
+    protected function addRightAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(42, $idOrSystem, $system);
     }
 
     public function getLocations(): array{
@@ -5069,17 +5169,17 @@ class StarBase extends BaseShip{
     }
 
 
-    protected function addLeftFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 31);
+    protected function addLeftFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(31, $idOrSystem, $system);
     }
-    protected function addLeftAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 32);
+    protected function addLeftAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(32, $idOrSystem, $system);
     }
-    protected function addRightFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 41);
+    protected function addRightFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(41, $idOrSystem, $system);
     }
-    protected function addRightAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 42);
+    protected function addRightAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(42, $idOrSystem, $system);
     }
 
 
@@ -5296,17 +5396,17 @@ class SmallStarBaseFourSections extends BaseShip{ //just change arcs of sections
         $this->turndelaycost = 0;
     }
 
-    protected function addLeftFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 31);
+    protected function addLeftFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(31, $idOrSystem, $system);
     }
-    protected function addLeftAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 32);
+    protected function addLeftAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(32, $idOrSystem, $system);
     }
-    protected function addRightFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 41);
+    protected function addRightFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(41, $idOrSystem, $system);
     }
-    protected function addRightAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 42);
+    protected function addRightAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(42, $idOrSystem, $system);
     }
 
     public function getLocations(): array{
@@ -5387,17 +5487,17 @@ class SixSidedShip extends BaseShip{
         parent::__construct($id, $userid, $name,$slot);
     }
     
-    protected function addLeftFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 31);
+    protected function addLeftFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(31, $idOrSystem, $system);
     }
-    protected function addLeftAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 32);
+    protected function addLeftAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(32, $idOrSystem, $system);
     }
-    protected function addRightFrontSystem(ShipSystem $system): void{
-        $this->addSystem($system, 41);
+    protected function addRightFrontSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(41, $idOrSystem, $system);
     }
-    protected function addRightAftSystem(ShipSystem $system): void{
-        $this->addSystem($system, 42);
+    protected function addRightAftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{
+        $this->addSystemAt(42, $idOrSystem, $system);
     }
 
     public function getLocations(): array{
@@ -5444,11 +5544,11 @@ class SixSidedHCV extends SixSidedShip{
 //Vorlon Capital Ships are made using 6-sided layout - with side-aft being actual sides, and side-front a pseudo-section to fit Lightning Cannons that do not fall off
 class VorlonCapitalShip extends SixSidedShip{	
 
-    protected function addLeftSystem(ShipSystem $system): void{//Left = Left Aft
-        $this->addLeftAftSystem($system);
+    protected function addLeftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{//Left = Left Aft
+        $this->addLeftAftSystem($idOrSystem, $system);
     }
-    protected function addRightSystem(ShipSystem $system): void{//Right = Right Aft
-        $this->addRightAftSystem($system);
+    protected function addRightSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{//Right = Right Aft
+        $this->addRightAftSystem($idOrSystem, $system);
     }
 
     public function getLocations(): array{
@@ -5530,11 +5630,11 @@ class MindriderHCV extends SixSidedShip{
         parent::__construct($id, $userid, $name,$slot);
     }
 
-    protected function addLeftSystem(ShipSystem $system): void{//Left = Left Front
-        $this->addLeftFrontSystem($system);
+    protected function addLeftSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{//Left = Left Front
+        $this->addLeftFrontSystem($idOrSystem, $system);
     }
-    protected function addRightSystem(ShipSystem $system): void{//Right = Right Front
-        $this->addRightFrontSystem($system);
+    protected function addRightSystem(int|ShipSystem $idOrSystem, ?ShipSystem $system = null): void{//Right = Right Front
+        $this->addRightFrontSystem($idOrSystem, $system);
     }
 
     public function getLocations(): array{

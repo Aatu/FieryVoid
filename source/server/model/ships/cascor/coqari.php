@@ -25,39 +25,39 @@ class Coqari extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = 0;
          
-        $this->addPrimarySystem(new Reactor(4, 20, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(4, 24, 6, 10));
-        $this->addPrimarySystem(new Engine(4, 20, 0, 12, 8));
-		$this->addPrimarySystem(new Hangar(4, 14));
-		$this->addPrimarySystem(new JumpEngine(4, 16, 4, 24));
+        $this->addPrimarySystem(0, new Reactor(4, 20, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(4, 24, 6, 10));
+        $this->addPrimarySystem(3, new Engine(4, 20, 0, 12, 8));
+		$this->addPrimarySystem(4, new Hangar(4, 14));
+		$this->addPrimarySystem(5, new JumpEngine(4, 16, 4, 24));
         
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new IonFieldGenerator(3, 8, 4, 300, 60));
-        $this->addFrontSystem(new DualIonBolter(2, 4, 4, 270, 90));
-        $this->addFrontSystem(new IonFieldGenerator(3, 8, 4, 300, 60));
+        $this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new IonFieldGenerator(3, 8, 4, 300, 60));
+        $this->addFrontSystem(9, new DualIonBolter(2, 4, 4, 270, 90));
+        $this->addFrontSystem(10, new IonFieldGenerator(3, 8, 4, 300, 60));
         
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-	$this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 12, 0, 4, 2));
-        $this->addAftSystem(new DualIonBolter(2, 4, 4, 120, 300));
-        $this->addAftSystem(new DualIonBolter(2, 4, 4, 60, 240));
+        $this->addAftSystem(11, new Thruster(4, 12, 0, 4, 2));
+	$this->addAftSystem(12, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(4, 12, 0, 4, 2));
+        $this->addAftSystem(14, new DualIonBolter(2, 4, 4, 120, 300));
+        $this->addAftSystem(15, new DualIonBolter(2, 4, 4, 60, 240));
                 
-		$this->addLeftSystem(new Thruster(4, 15, 0, 6, 3));
-		$this->addLeftSystem(new DualIonBolter(2, 4, 4, 240, 60));
-		$this->addLeftSystem(new IonFieldGenerator(3, 8, 4, 300, 60));
+		$this->addLeftSystem(16, new Thruster(4, 15, 0, 6, 3));
+		$this->addLeftSystem(17, new DualIonBolter(2, 4, 4, 240, 60));
+		$this->addLeftSystem(18, new IonFieldGenerator(3, 8, 4, 300, 60));
 		
-		$this->addRightSystem(new Thruster(4, 15, 0, 6, 4));
-		$this->addRightSystem(new DualIonBolter(2, 4, 4, 300, 120));
-		$this->addRightSystem(new IonFieldGenerator(3, 8, 4, 300, 60));
+		$this->addRightSystem(19, new Thruster(4, 15, 0, 6, 4));
+		$this->addRightSystem(20, new DualIonBolter(2, 4, 4, 300, 120));
+		$this->addRightSystem(21, new IonFieldGenerator(3, 8, 4, 300, 60));
 		
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 50));
-        $this->addAftSystem(new Structure( 4, 50));
-        $this->addLeftSystem(new Structure( 4, 60));
-        $this->addRightSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 4, 60));
+        $this->addFrontSystem(22, new Structure( 4, 50));
+        $this->addAftSystem(23, new Structure( 4, 50));
+        $this->addLeftSystem(24, new Structure( 4, 60));
+        $this->addRightSystem(25, new Structure( 4, 60));
+        $this->addPrimarySystem(27, new Structure( 4, 60));
 
         $this->hitChart = array(
                 0=> array(

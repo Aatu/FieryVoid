@@ -63,6 +63,11 @@ export interface ShipData {
     id: number;
     name: string;
     phpclass: string;
+    /** A ship variant: the version it was built as (model/shipVariants.ts); absent for the plain class. */
+    variantVersionId?: number;
+    /** A ship variant's name and owner (the lobby's buy list only). */
+    variantName?: string;
+    variantOwner?: string;
     faction: string;
     userid: number;
     slot: number;

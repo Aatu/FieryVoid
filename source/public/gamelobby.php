@@ -155,7 +155,19 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	// Get the factions first. When a faction is opened to buy ships,
 	// go bother the server for the ships of that faction only.
 	
-	$factions = json_encode(Manager::getAllFactions(), JSON_NUMERIC_CHECK);
+	/* Ship variants (SHIP_VARIANTS_PLAN.md step 4): what this player may buy - their own variants and the game
+	   creator's - is listed as one more faction, the "Ship Variants" pool, when there is anything in it.
+	   Its ships come from window.variantBlueprints, not gamelobbyloader.php (ajaxInterface.getShipsForFaction). */
+	$variantBlueprints = array('pool' => ShipVariantStore::POOL, 'buyable' => array(ShipVariantStore::POOL => array()), 'inGame' => array());
+	try {
+		if ($gameid !== null) $variantBlueprints = Manager::getShipVariantBlueprints((int)$gameid, (int)$_SESSION["user"]);
+	} catch (Throwable $e) {
+		Debug::error($e); //no variants offered; the lobby works as before
+	}
+	$factionNames = Manager::getAllFactions();
+	if (!empty($variantBlueprints['buyable'][ShipVariantStore::POOL])) $factionNames[] = ShipVariantStore::POOL;
+	$variantBlueprintsJSON = json_encode($variantBlueprints, JSON_NUMERIC_CHECK | JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+	$factions = json_encode($factionNames, JSON_NUMERIC_CHECK);
 
 	// Cache-busting versions for per-faction static ship JSON.
 	// The lobby fetches ships on demand from gamelobbyloader.php, which serves
@@ -242,6 +254,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
             // The structured Scenario Description (tac_game.scenario) as its raw JSON text, or null;
             // then the In-Service Date again and whether the game is private, for their Game rules chips.
             gamedata.renderScenarioPanel(<?php print($scenarioJS); ?>, gamedata.inServiceDate, <?php print(($gameAccess && $gameAccess['private']) ? 'true' : 'false'); ?>);
+            window.variantBlueprints = <?php print($variantBlueprintsJSON); ?>;
             gamedata.parseFactions(<?php print($factions); ?>);
             
             var customWarningShown = false; 

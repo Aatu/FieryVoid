@@ -25,20 +25,20 @@ class HyachSenchlatKirNew extends HeavyCombatVessel{
         $this->isd = 2258;
        
 
-        $this->addPrimarySystem(new Reactor(4, 21, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 15, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(4, 21, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 15, 0, 0));
 		$sensors = new Scanner(4, 26, 6, 10);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
-        $this->addPrimarySystem(new Engine(4, 20, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(4, 2, 1));
-        $this->addPrimarySystem(new GraviticThruster(4, 18, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(4, 18, 0, 5, 4));
-		$this->addPrimarySystem(new HyachComputer(4, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output	        
+			$this->addPrimarySystem(2, $sensors); 
+        $this->addPrimarySystem(3, new Engine(4, 20, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(4, 2, 1));
+        $this->addPrimarySystem(5, new GraviticThruster(4, 18, 0, 5, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(4, 18, 0, 5, 4));
+		$this->addPrimarySystem(7, new HyachComputer(4, 15, 0, 3));//$armour, $maxhealth, $powerReq, $output	        
 		$HyachSpecialists = $this->createHyachSpecialists(2); //$specTotal
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(8,  $HyachSpecialists );	
 
-        $this->addFrontSystem(new GraviticThruster(4, 9, 0, 3, 1));
+        $this->addFrontSystem(9, new GraviticThruster(4, 9, 0, 3, 1));
         /*
 			$TargeterA = new ProximityLaser(3, 0, 0, 0, 360, 'A');
 			$LauncherA = new ProximityLaserLauncher(0, 1, 0, 240, 60, 'A'); 
@@ -53,12 +53,12 @@ class HyachSenchlatKirNew extends HeavyCombatVessel{
 			$this->addFrontSystem($LauncherB);
 		$TargeterB->addTag("Front Proximity Laser");
         */
-		$this->addFrontSystem(new ProximityLaserNew(3, 0, 0, 240, 60));
-		$this->addFrontSystem(new ProximityLaserNew(3, 0, 0, 300, 60));        				
-        $this->addFrontSystem(new Interdictor(2, 4, 1, 270, 90));
-        $this->addFrontSystem(new Maser(2, 6, 3, 270, 90));
-		$this->addFrontSystem(new ProximityLaserNew(3, 0, 0, 300, 60));
-		$this->addFrontSystem(new ProximityLaserNew(3, 0, 0, 300, 120));        
+		$this->addFrontSystem(10, new ProximityLaserNew(3, 0, 0, 240, 60));
+		$this->addFrontSystem(11, new ProximityLaserNew(3, 0, 0, 300, 60));        				
+        $this->addFrontSystem(12, new Interdictor(2, 4, 1, 270, 90));
+        $this->addFrontSystem(13, new Maser(2, 6, 3, 270, 90));
+		$this->addFrontSystem(14, new ProximityLaserNew(3, 0, 0, 300, 60));
+		$this->addFrontSystem(15, new ProximityLaserNew(3, 0, 0, 300, 120));        
         /*
 			$TargeterC = new ProximityLaser(3, 0, 0, 0, 360, 'C');
 			$LauncherC = new ProximityLaserLauncher(0, 1, 0, 300, 60, 'C'); 
@@ -73,7 +73,7 @@ class HyachSenchlatKirNew extends HeavyCombatVessel{
 			$this->addFrontSystem($LauncherD);
 		$TargeterD->addTag("Front Proximity Laser");	
         */			
-        $this->addFrontSystem(new GraviticThruster(4, 9, 0, 3, 1));
+        $this->addFrontSystem(16, new GraviticThruster(4, 9, 0, 3, 1));
 
         /* 
 			$TargeterE = new ProximityLaser(3, 0, 0, 0, 360, 'E');
@@ -83,11 +83,11 @@ class HyachSenchlatKirNew extends HeavyCombatVessel{
 			$this->addAftSystem($LauncherE);
 		$TargeterE->addTag("Aft Proximity Laser");	
         */	
-		$this->addAftSystem(new ProximityLaserNew(3, 0, 0, 120, 300));
-        $this->addAftSystem(new Maser(2, 6, 3, 90, 270));                 		
-        $this->addAftSystem(new GraviticThruster(4, 32, 0, 10, 2));
-        $this->addAftSystem(new Interdictor(2, 4, 1, 90, 270));
-		$this->addAftSystem(new ProximityLaserNew(3, 0, 0, 60, 240));         
+		$this->addAftSystem(17, new ProximityLaserNew(3, 0, 0, 120, 300));
+        $this->addAftSystem(18, new Maser(2, 6, 3, 90, 270));                 		
+        $this->addAftSystem(19, new GraviticThruster(4, 32, 0, 10, 2));
+        $this->addAftSystem(20, new Interdictor(2, 4, 1, 90, 270));
+		$this->addAftSystem(21, new ProximityLaserNew(3, 0, 0, 60, 240));         
         /*
 			$TargeterF = new ProximityLaser(3, 0, 0, 0, 360, 'F');
 			$LauncherF = new ProximityLaserLauncher(0, 1, 0, 60, 240, 'F'); 
@@ -98,9 +98,9 @@ class HyachSenchlatKirNew extends HeavyCombatVessel{
         */				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 64));
-        $this->addAftSystem(new Structure( 4, 48));
-        $this->addPrimarySystem(new Structure( 4, 72));
+        $this->addFrontSystem(22, new Structure( 4, 64));
+        $this->addAftSystem(23, new Structure( 4, 48));
+        $this->addPrimarySystem(25, new Structure( 4, 72));
 		
 		$this->hitChart = array(
             0=> array(

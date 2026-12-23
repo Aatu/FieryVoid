@@ -29,17 +29,17 @@ class Ximm extends VreeCapital{
 		$this->imagePath = "img/ships/VreeXorr.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(5, 17, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 1, 1));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 12, 9, 8));
-        $this->addPrimarySystem(new Engine(5, 12, 0, 8, 2));			
+		$this->addPrimarySystem(0, new Reactor(5, 17, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(5, 1, 1));
+		$this->addPrimarySystem(2, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(5, 12, 9, 8));
+        $this->addPrimarySystem(4, new Engine(5, 12, 0, 8, 2));			
 		//setArcRestriction: every primary-mounted Vree weapon can JAM. Whenever it is damaged it rolls
 		//a separate d20 (17+) and locks to the forward 330..30 - and because a turret is one mount,
 		//a jam on either linked weapon restricts both. See Weapon::testArcRestriction.
 		$cannon = new AntimatterCannon(3, 0, 0, 0, 360);
 		$cannon->setArcRestriction(330, 30);
-		$this->addPrimarySystem($cannon);
+		$this->addPrimarySystem(5, $cannon);
 		//Turret mount: these two share a single turret, so their fire is linked and their targets must
 		//be within 60 degrees of each other (they are 360-degree mounts, so weapon arcs can't express
 		//this). The group tag doubles as the turret's display name shown in the system window.
@@ -47,46 +47,46 @@ class Ximm extends VreeCapital{
 		$turretDefenderA->linkedFiringGroup = 'Turret 1';
 		$turretDefenderA->linkedFiringSpread = 60;
 		$turretDefenderA->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretDefenderA);
+		$this->addPrimarySystem(6, $turretDefenderA);
 		$turretDefenderB = new AntiprotonDefender(3, 0, 0, 0, 360);
 		$turretDefenderB->linkedFiringGroup = 'Turret 1';
 		$turretDefenderB->linkedFiringSpread = 60;
 		$turretDefenderB->setArcRestriction(330, 30);
-		$this->addPrimarySystem($turretDefenderB);
+		$this->addPrimarySystem(7, $turretDefenderB);
 
         $thrust = new GraviticThruster(4, 14, 0, 8, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);
+		$this->addFrontSystem(8, $thrust);
 	
 		$thrust = new GraviticThruster(4, 14, 0, 8, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust);
+		$this->addAftSystem(9, $thrust);
     
-    	$this->addLeftFrontSystem(new AntiprotonDefender(3, 0, 0, 240, 0));
-		$this->addLeftFrontSystem(new AntiprotonDefender(3, 0, 0, 240, 0)); 
+    	$this->addLeftFrontSystem(10, new AntiprotonDefender(3, 0, 0, 240, 0));
+		$this->addLeftFrontSystem(11, new AntiprotonDefender(3, 0, 0, 240, 0)); 
 //		$this->addLeftFrontSystem(new StructureTechnical(0, 0, 0, 0));
 		
-		$this->addRightFrontSystem(new AntiprotonDefender(3, 0, 0, 0, 120)); 
-		$this->addRightFrontSystem(new AntiprotonDefender(3, 0, 0, 0, 120)); 						        
+		$this->addRightFrontSystem(12, new AntiprotonDefender(3, 0, 0, 0, 120)); 
+		$this->addRightFrontSystem(13, new AntiprotonDefender(3, 0, 0, 0, 120)); 						        
 //		$this->addRightFrontSystem(new StructureTechnical(0, 0, 0, 0));
 		
 		$thrust = new GraviticThruster(4, 14, 0, 8, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
 		$thrust->overkillArcStructures = array(31, 32); //overkill spills to whichever Port quarter is in arc
-		$this->addLeftSystem($thrust);
-		$this->addLeftAftSystem(new AntiprotonDefender(3, 0, 0, 180, 300));
-		$this->addLeftAftSystem(new AntiprotonDefender(3, 0, 0, 180, 300));
+		$this->addLeftSystem(14, $thrust);
+		$this->addLeftAftSystem(15, new AntiprotonDefender(3, 0, 0, 180, 300));
+		$this->addLeftAftSystem(16, new AntiprotonDefender(3, 0, 0, 180, 300));
 		 
 		$thrust = new GraviticThruster(4, 14, 0, 8, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
 		$thrust->overkillArcStructures = array(41, 42); //overkill spills to whichever Stbd quarter is in arc
-		$this->addRightSystem($thrust);
-		$this->addRightAftSystem(new AntiprotonDefender(3, 0, 0, 60, 180));  
-		$this->addRightAftSystem(new AntiprotonDefender(3, 0, 0, 60, 180)); 		
+		$this->addRightSystem(17, $thrust);
+		$this->addRightAftSystem(18, new AntiprotonDefender(3, 0, 0, 60, 180));  
+		$this->addRightAftSystem(19, new AntiprotonDefender(3, 0, 0, 60, 180)); 		
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*remade for Tags!
@@ -104,39 +104,39 @@ class Ximm extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(20, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(21, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(22, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(23, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(24, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(25, $struct);  
 		
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addPrimarySystem(27, new Structure( 5, 40));
 	    
 	//d20 hit chart
         $this->hitChart = array(

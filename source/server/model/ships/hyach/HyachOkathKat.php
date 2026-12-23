@@ -25,31 +25,31 @@ class HyachOkathKat extends MediumShip{
 		$this->iniativebonus = 60;
 		
 
-		$this->addPrimarySystem(new Reactor(4, 18, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 11, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(4, 18, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 11, 0, 0));
 		$sensors = new Scanner(4, 22, 5, 9);
 			$sensors->markHyach();
-			$this->addPrimarySystem($sensors); 
-		$this->addPrimarySystem(new Engine(4, 20, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new GraviticThruster(4, 16, 0, 5, 3));
-		$this->addPrimarySystem(new GraviticThruster(4, 16, 0, 5, 4));
-		$this->addPrimarySystem(new HyachComputer(4, 8, 0, 2));//$armour, $maxhealth, $powerReq, $output		
+			$this->addPrimarySystem(2, $sensors); 
+		$this->addPrimarySystem(3, new Engine(4, 20, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(5, new GraviticThruster(4, 16, 0, 5, 3));
+		$this->addPrimarySystem(6, new GraviticThruster(4, 16, 0, 5, 4));
+		$this->addPrimarySystem(7, new HyachComputer(4, 8, 0, 2));//$armour, $maxhealth, $powerReq, $output		
 		$HyachSpecialists = $this->createHyachSpecialists(1); //$specTotal
-			$this->addPrimarySystem( $HyachSpecialists );	
+			$this->addPrimarySystem(8,  $HyachSpecialists );	
 
-		$this->addFrontSystem(new GraviticThruster(4, 15, 0, 6, 1));
-		$this->addFrontSystem(new Interdictor(2, 6, 1, 180, 360));
-		$this->addFrontSystem(new MediumLaser(3, 6, 5, 240, 360));
-		$this->addFrontSystem(new MediumLaser(3, 6, 5, 300, 60));
-		$this->addFrontSystem(new MediumLaser(3, 6, 5, 0, 120));
-		$this->addFrontSystem(new Interdictor(2, 6, 1, 0, 180));
+		$this->addFrontSystem(9, new GraviticThruster(4, 15, 0, 6, 1));
+		$this->addFrontSystem(10, new Interdictor(2, 6, 1, 180, 360));
+		$this->addFrontSystem(11, new MediumLaser(3, 6, 5, 240, 360));
+		$this->addFrontSystem(12, new MediumLaser(3, 6, 5, 300, 60));
+		$this->addFrontSystem(13, new MediumLaser(3, 6, 5, 0, 120));
+		$this->addFrontSystem(14, new Interdictor(2, 6, 1, 0, 180));
 
-		$this->addAftSystem(new GraviticThruster(4, 26, 0, 10, 2));
-		$this->addAftSystem(new MediumLaser(2, 6, 5, 180, 300));
-		$this->addAftSystem(new MediumLaser(2, 6, 5, 60, 180));
+		$this->addAftSystem(15, new GraviticThruster(4, 26, 0, 10, 2));
+		$this->addAftSystem(16, new MediumLaser(2, 6, 5, 180, 300));
+		$this->addAftSystem(17, new MediumLaser(2, 6, 5, 60, 180));
 	
-        $this->addPrimarySystem(new Structure( 4, 72));
+        $this->addPrimarySystem(19, new Structure( 4, 72));
 		
 				$this->hitChart = array(
                 0=> array(

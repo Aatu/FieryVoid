@@ -24,18 +24,18 @@ class QomYominQolAta extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 		
-        $this->addPrimarySystem(new Reactor(4, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 7, 2, 5)); 
+        $this->addPrimarySystem(0, new Reactor(4, 7, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(3, 7, 2, 5)); 
 
-        $this->addFrontSystem(new SensorSpear(2, 6, 3, 270, 90)); 
-        $this->addFrontSystem(new SensorSpear(2, 6, 3, 270, 90)); 
-        $this->addFrontSystem(new NexusLightChargeCannon(2, 4, 1, 0, 360));
+        $this->addFrontSystem(2, new SensorSpear(2, 6, 3, 270, 90)); 
+        $this->addFrontSystem(3, new SensorSpear(2, 6, 3, 270, 90)); 
+        $this->addFrontSystem(4, new NexusLightChargeCannon(2, 4, 1, 0, 360));
 
-        $this->addAftSystem(new Thruster(3, 8, 0, 0, 2)); 
+        $this->addAftSystem(5, new Thruster(3, 8, 0, 0, 2)); 
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(3, 25));
+        $this->addPrimarySystem(7, new Structure(3, 25));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

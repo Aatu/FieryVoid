@@ -30,32 +30,32 @@ class DrakhScoutShip extends MediumShip{
 		
 	    
 	    
-	$this->addPrimarySystem(new CnC(5, 9, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 4));
+	$this->addPrimarySystem(0, new CnC(5, 9, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 15, 0, 4));
 		$sensors = new ElintScanner(5, 18, 4, 12);
 		$sensors->markImproved();
-		$this->addPrimarySystem($sensors);
+		$this->addPrimarySystem(2, $sensors);
         //$this->addPrimarySystem(new ElintScanner(5, 18, 4, 12));
-        $this->addPrimarySystem(new Engine(4, 12, 0, 9, 2));
-	$this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new GraviticThruster(3, 10, 0, 5, 3));
-        $this->addPrimarySystem(new GraviticThruster(3, 10, 0, 5, 4));
+        $this->addPrimarySystem(3, new Engine(4, 12, 0, 9, 2));
+	$this->addPrimarySystem(4, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(5, new GraviticThruster(3, 10, 0, 5, 3));
+        $this->addPrimarySystem(6, new GraviticThruster(3, 10, 0, 5, 4));
   
-        $this->addFrontSystem(new GraviticThruster(3, 8, 0, 4, 1));
-        $this->addFrontSystem(new GraviticThruster(3, 8, 0, 4, 1));
-	$this->addFrontSystem(new customLtPhaseDisruptorShip(3, 0, 0, 240, 0));    
-	$this->addFrontSystem(new customLtPhaseDisruptorShip(3, 0, 0, 0, 120));  
-	$this->addFrontSystem(new customMedPolarityPulsar(3, 0, 0, 300, 60)); 
-	$this->addFrontSystem(new AbsorbtionShield(2,4,3,1,270,90) ); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc	 	
+        $this->addFrontSystem(7, new GraviticThruster(3, 8, 0, 4, 1));
+        $this->addFrontSystem(8, new GraviticThruster(3, 8, 0, 4, 1));
+	$this->addFrontSystem(9, new customLtPhaseDisruptorShip(3, 0, 0, 240, 0));    
+	$this->addFrontSystem(10, new customLtPhaseDisruptorShip(3, 0, 0, 0, 120));  
+	$this->addFrontSystem(11, new customMedPolarityPulsar(3, 0, 0, 300, 60)); 
+	$this->addFrontSystem(12, new AbsorbtionShield(2,4,3,1,270,90) ); //$armour, $maxhealth, $powerReq, $shieldFactor, $startArc, $endArc	 	
 	    
-        $this->addAftSystem(new GraviticThruster(3, 12, 0, 6, 2));
-	$this->addAftSystem(new GraviticThruster(3, 12, 0, 6, 2));
-	$this->addAftSystem(new customLtPolarityPulsar(2, 0, 0, 120,300));
-	$this->addAftSystem(new customLtPolarityPulsar(2, 0, 0, 60,240));
-	$this->addAftSystem(new AbsorbtionShield(2,4,3,1,90,270));
+        $this->addAftSystem(13, new GraviticThruster(3, 12, 0, 6, 2));
+	$this->addAftSystem(14, new GraviticThruster(3, 12, 0, 6, 2));
+	$this->addAftSystem(15, new customLtPolarityPulsar(2, 0, 0, 120,300));
+	$this->addAftSystem(16, new customLtPolarityPulsar(2, 0, 0, 60,240));
+	$this->addAftSystem(17, new AbsorbtionShield(2,4,3,1,90,270));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure( 5, 50));
+        $this->addPrimarySystem(19, new Structure( 5, 50));
 	    
 		
 	    

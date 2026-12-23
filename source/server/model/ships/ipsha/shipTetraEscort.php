@@ -43,28 +43,28 @@ class ShipTetraEscort extends MediumShipLeftRight{
 	    
 	    
         
-	$this->addPrimarySystem(new MagGravReactor(3, 16, 0, 13+4));
-	$this->addPrimarySystem(new CnC(3, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 18, 0, 6, 2));
+	$this->addPrimarySystem(0, new MagGravReactor(3, 16, 0, 13+4));
+	$this->addPrimarySystem(1, new CnC(3, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 18, 0, 6, 2));
         //$this->addPrimarySystem(new Hangar(4, 6));	
-	$this->addPrimarySystem(new SparkField(3, 0, 0, 0, 360));
-        $this->addPrimarySystem(new MagGraviticThruster(4, 15, 0, 99, 1)); 
-        $this->addPrimarySystem(new MagGraviticThruster(3, 10, 0, 99, 2));
-        $this->addPrimarySystem(new MagGraviticThruster(3, 10, 0, 99, 2));	    
+	$this->addPrimarySystem(4, new SparkField(3, 0, 0, 0, 360));
+        $this->addPrimarySystem(5, new MagGraviticThruster(4, 15, 0, 99, 1)); 
+        $this->addPrimarySystem(6, new MagGraviticThruster(3, 10, 0, 99, 2));
+        $this->addPrimarySystem(7, new MagGraviticThruster(3, 10, 0, 99, 2));	    
 	    
-	$this->addLeftSystem(new EmPulsar(3, 0, 0, 180, 360));
-	$this->addLeftSystem(new EmPulsar(3, 0, 0, 180, 360));
-	$this->addLeftSystem(new EmPulsar(3, 0, 0, 180, 360));
-	$this->addLeftSystem(new MagGraviticThruster(3, 13, 0, 99, 3));
+	$this->addLeftSystem(8, new EmPulsar(3, 0, 0, 180, 360));
+	$this->addLeftSystem(9, new EmPulsar(3, 0, 0, 180, 360));
+	$this->addLeftSystem(10, new EmPulsar(3, 0, 0, 180, 360));
+	$this->addLeftSystem(11, new MagGraviticThruster(3, 13, 0, 99, 3));
 		
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 0, 180));
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 0, 180));
-	$this->addRightSystem(new EmPulsar(3, 0, 0, 0, 180));
-        $this->addRightSystem(new MagGraviticThruster(3, 13, 0, 99, 4));
+	$this->addRightSystem(12, new EmPulsar(3, 0, 0, 0, 180));
+	$this->addRightSystem(13, new EmPulsar(3, 0, 0, 0, 180));
+	$this->addRightSystem(14, new EmPulsar(3, 0, 0, 0, 180));
+        $this->addRightSystem(15, new MagGraviticThruster(3, 13, 0, 99, 4));
 		
 		
-        $this->addPrimarySystem(new Structure(3, 42));
+        $this->addPrimarySystem(17, new Structure(3, 42));
 		
 		
 		$this->hitChart = array(

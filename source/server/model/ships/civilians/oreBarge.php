@@ -22,31 +22,31 @@ class OreBarge extends BaseShip{
         $this->pivotcost = 3;
         $this->iniativebonus = -40;
          
-        $this->addPrimarySystem(new Reactor(3, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 2, 3));
-        $this->addPrimarySystem(new Engine(3, 21, 0, 6, 3));
-        $this->addPrimarySystem(new Hangar(3, 6));
-        $this->addPrimarySystem(new CargoBay(2, 360));
+        $this->addPrimarySystem(0, new Reactor(3, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 2, 3));
+        $this->addPrimarySystem(3, new Engine(3, 21, 0, 6, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 6));
+        $this->addPrimarySystem(5, new CargoBay(2, 360));
   
-        $this->addFrontSystem(new Thruster(3, 17, 0, 3, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 360));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 0, 120));
+        $this->addFrontSystem(6, new Thruster(3, 17, 0, 3, 1));
+        $this->addFrontSystem(7, new StdParticleBeam(2, 4, 1, 240, 360));
+        $this->addFrontSystem(8, new StdParticleBeam(2, 4, 1, 0, 120));
 
-        $this->addRightSystem(new Thruster(3, 13, 0, 4, 4));
+        $this->addRightSystem(9, new Thruster(3, 13, 0, 4, 4));
         
-        $this->addLeftSystem(new Thruster(3, 13, 0, 4, 3));
+        $this->addLeftSystem(10, new Thruster(3, 13, 0, 4, 3));
         
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 180, 300));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 60, 180));
-        $this->addAftSystem(new Thruster(3, 21, 0, 6, 2));
+        $this->addAftSystem(11, new StdParticleBeam(2, 4, 1, 180, 300));
+        $this->addAftSystem(12, new StdParticleBeam(2, 4, 1, 60, 180));
+        $this->addAftSystem(13, new Thruster(3, 21, 0, 6, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 36));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addLeftSystem(new Structure( 3, 36));
-        $this->addRightSystem(new Structure( 3, 36));
-        $this->addPrimarySystem(new Structure( 5, 40));       
+        $this->addFrontSystem(14, new Structure( 3, 36));
+        $this->addAftSystem(15, new Structure( 3, 36));
+        $this->addLeftSystem(16, new Structure( 3, 36));
+        $this->addRightSystem(17, new Structure( 3, 36));
+        $this->addPrimarySystem(19, new Structure( 5, 40));       
         
         $this->hitChart = array(
         		0=> array(

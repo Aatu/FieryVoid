@@ -21,24 +21,24 @@ class Tokrana extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 7, 3, 6)); 
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 7, 3, 6)); 
 		
-        $this->addAftSystem(new GraviticShield(0, 6, 0, 2, 0, 360));
-        $this->addAftSystem(new Thruster(4, 6, 0, 0, 2)); 
+        $this->addAftSystem(3, new GraviticShield(0, 6, 0, 2, 0, 360));
+        $this->addAftSystem(4, new Thruster(4, 6, 0, 0, 2)); 
 
-        $this->addFrontSystem(new GraviticCannon(4, 6, 5, 270, 90)); 
-        $this->addFrontSystem(new GraviticCannon(4, 6, 5, 270, 90)); 
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 180, 360));  
-        $this->addFrontSystem(new GraviticBolt(3, 5, 2, 0, 180));  
+        $this->addFrontSystem(5, new GraviticCannon(4, 6, 5, 270, 90)); 
+        $this->addFrontSystem(6, new GraviticCannon(4, 6, 5, 270, 90)); 
+        $this->addFrontSystem(7, new GraviticBolt(3, 5, 2, 180, 360));  
+        $this->addFrontSystem(8, new GraviticBolt(3, 5, 2, 0, 180));  
 
-        $this->addPrimarySystem(new ShieldGenerator(4, 8, 2, 1));
+        $this->addPrimarySystem(9, new ShieldGenerator(4, 8, 2, 1));
         
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(5, 30));
+        $this->addPrimarySystem(11, new Structure(5, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

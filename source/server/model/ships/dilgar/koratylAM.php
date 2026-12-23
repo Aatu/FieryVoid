@@ -39,7 +39,7 @@ class KoratylAM extends StarBaseSixSections{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(240); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 240); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -50,26 +50,27 @@ class KoratylAM extends StarBaseSixSections{
         //$this->enhancementOptionsEnabled[] = 'AMMO_M';//Dilgar were wiped out before Multiwarhead missile was devised
         //$this->enhancementOptionsEnabled[] = 'AMMO_P';//Dilgar were wiped out before Piercing missile was devised                
 
-		$this->addPrimarySystem(new Reactor(5, 25, 0, 0)); 
+		$this->addPrimarySystem(1, new Reactor(5, 25, 0, 0)); 
 //		$this->addPrimarySystem(new ProtectedCnC(6, 30, 0, 0)); //instead of 2 5x15 C&C, make it 1 6x30
 
 		$cnc = new CnC(5, 15, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(2, $cnc);
 		$cnc = new SecondaryCnC(5, 15, 0, 0);//all-around by default
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(3, $cnc);
 
-		$this->addPrimarySystem(new Scanner(5, 20, 5, 8));
-		$this->addPrimarySystem(new Scanner(5, 20, 5, 8));
-		$this->addPrimarySystem(new Hangar(5, 4, 1));
-		$this->addPrimarySystem(new CargoBay(5, 25));
-		$this->addPrimarySystem(new HeavyBolter(5, 10, 6, 0, 360));
-		$this->addPrimarySystem(new HeavyBolter(5, 10, 6, 0, 360));
+		$this->addPrimarySystem(4, new Scanner(5, 20, 5, 8));
+		$this->addPrimarySystem(5, new Scanner(5, 20, 5, 8));
+		$this->addPrimarySystem(6, new Hangar(5, 4, 1));
+		$this->addPrimarySystem(7, new CargoBay(5, 25));
+		$this->addPrimarySystem(8, new HeavyBolter(5, 10, 6, 0, 360));
+		$this->addPrimarySystem(9, new HeavyBolter(5, 10, 6, 0, 360));
 
-		$this->addPrimarySystem(new Structure(5, 100));
+		$this->addPrimarySystem(11, new Structure(5, 100));
 
 
+		$systemId = 12; //the systems this loop adds take ids 12..83, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -117,7 +118,7 @@ class KoratylAM extends StarBaseSixSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

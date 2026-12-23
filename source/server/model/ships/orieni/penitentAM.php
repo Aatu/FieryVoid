@@ -30,15 +30,15 @@ class penitentAM extends SmallStarBaseFourSections{
 		$this->addLeftSystem(new Structure(5, 132));
 		$this->addRightSystem(new Structure(5, 132));
 		*/
-		$this->addPrimarySystem(new Structure( 5, 150));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(5, 132, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(5, 132, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(5, 132, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(5, 132, 0, 180));		
+		$this->addPrimarySystem(1, new Structure( 5, 150));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(2, Structure::createAsOuter(5, 132, 270,90));
+		$this->addAftSystem(3, Structure::createAsOuter(5, 132, 90, 270));
+		$this->addLeftSystem(4, Structure::createAsOuter(5, 132, 180, 360));
+		$this->addRightSystem(5, Structure::createAsOuter(5, 132, 0, 180));		
 		
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(160); //pass magazine capacity - 12 rounds per class-SO rack, 20 most other shipborne racks, 60 class-B rack and 80 Reload Rack
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(6, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 160); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C        
@@ -53,31 +53,31 @@ class penitentAM extends SmallStarBaseFourSections{
 		$cnc = new CnC(5, 21, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(7, $cnc);
 		$cnc = new SecondaryCnC(5, 21, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(8, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(5, 44, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 28, 4, 8));
-		$this->addPrimarySystem(new Scanner(5, 28, 4, 8));
-		$this->addPrimarySystem(new Hangar(5, 14, 6, 0, 'light')); //light-fighter bay (the 'light' half of $fighters)
-		$this->addPrimarySystem(new Hangar(5, 14, 6, 0, 'light')); //light-fighter bay (the 'light' half of $fighters)
-        $this->addPrimarySystem(new HKControlNodeOrieni(5, 30, 4, 4));
-    	$this->addPrimarySystem(new HeavyLaserLance(5, 6, 4, 0, 360));
-       	$this->addPrimarySystem(new HeavyLaserLance(5, 6, 4, 0, 360));
-       	$this->addPrimarySystem(new HeavyLaserLance(5, 6, 4, 0, 360));
-       	$this->addPrimarySystem(new HeavyLaserLance(5, 6, 4, 0, 360));
+		$this->addPrimarySystem(9, new Reactor(5, 44, 0, 0));
+		$this->addPrimarySystem(10, new Scanner(5, 28, 4, 8));
+		$this->addPrimarySystem(11, new Scanner(5, 28, 4, 8));
+		$this->addPrimarySystem(12, new Hangar(5, 14, 6, 0, 'light')); //light-fighter bay (the 'light' half of $fighters)
+		$this->addPrimarySystem(13, new Hangar(5, 14, 6, 0, 'light')); //light-fighter bay (the 'light' half of $fighters)
+        $this->addPrimarySystem(14, new HKControlNodeOrieni(5, 30, 4, 4));
+    	$this->addPrimarySystem(15, new HeavyLaserLance(5, 6, 4, 0, 360));
+       	$this->addPrimarySystem(16, new HeavyLaserLance(5, 6, 4, 0, 360));
+       	$this->addPrimarySystem(17, new HeavyLaserLance(5, 6, 4, 0, 360));
+       	$this->addPrimarySystem(18, new HeavyLaserLance(5, 6, 4, 0, 360));
 
-   		$this->addFrontSystem(new HeavyGausscannon(5, 10, 4, 270, 90));
-   		$this->addFrontSystem(new HeavyGausscannon(5, 10, 4, 270, 90));
-		$this->addFrontSystem(new AmmoMissileRackS(5, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new AmmoMissileRackS(5, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
-		$this->addFrontSystem(new RapidGatling(5, 4, 1, 270, 90));
+   		$this->addFrontSystem(19, new HeavyGausscannon(5, 10, 4, 270, 90));
+   		$this->addFrontSystem(20, new HeavyGausscannon(5, 10, 4, 270, 90));
+		$this->addFrontSystem(21, new AmmoMissileRackS(5, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(22, new AmmoMissileRackS(5, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addFrontSystem(23, new RapidGatling(5, 4, 1, 270, 90));
+		$this->addFrontSystem(24, new RapidGatling(5, 4, 1, 270, 90));
+		$this->addFrontSystem(25, new RapidGatling(5, 4, 1, 270, 90));
+		$this->addFrontSystem(26, new RapidGatling(5, 4, 1, 270, 90));
+		$this->addFrontSystem(27, new RapidGatling(5, 4, 1, 270, 90));
+		$this->addFrontSystem(28, new RapidGatling(5, 4, 1, 270, 90));
 		//$this->addFrontSystem(new Hangar(5, 6));
 		//$this->addFrontSystem(new CargoBay(5, 25));
 		//$this->addFrontSystem(new SubReactorUniversal(5, 30, 0, 0));
@@ -86,26 +86,26 @@ class penitentAM extends SmallStarBaseFourSections{
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
 			$hangar->allowedFighterClasses = array('HkShiningLight', 'HkShiningStar'); //arc bay: HK-only
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(29, $hangar);
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(30, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 30, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(31, $subReactor);
 
-        $this->addAftSystem(new HeavyGausscannon(5, 10, 4, 90, 270));
-        $this->addAftSystem(new HeavyGausscannon(5, 10, 4, 90, 270));
-		$this->addAftSystem(new AmmoMissileRackS(5, 0, 0, 90, 270, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addAftSystem(new AmmoMissileRackS(5, 0, 0, 90, 270, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
-		$this->addAftSystem(new RapidGatling(5, 4, 1, 90, 270));
+        $this->addAftSystem(32, new HeavyGausscannon(5, 10, 4, 90, 270));
+        $this->addAftSystem(33, new HeavyGausscannon(5, 10, 4, 90, 270));
+		$this->addAftSystem(34, new AmmoMissileRackS(5, 0, 0, 90, 270, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addAftSystem(35, new AmmoMissileRackS(5, 0, 0, 90, 270, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addAftSystem(36, new RapidGatling(5, 4, 1, 90, 270));
+		$this->addAftSystem(37, new RapidGatling(5, 4, 1, 90, 270));
+		$this->addAftSystem(38, new RapidGatling(5, 4, 1, 90, 270));
+		$this->addAftSystem(39, new RapidGatling(5, 4, 1, 90, 270));
+		$this->addAftSystem(40, new RapidGatling(5, 4, 1, 90, 270));
+		$this->addAftSystem(41, new RapidGatling(5, 4, 1, 90, 270));
 		//$this->addAftSystem(new Hangar(5, 6));
 		//$this->addAftSystem(new CargoBay(5, 25));
 		//$this->addAftSystem(new SubReactorUniversal(5, 30, 0, 0));
@@ -114,26 +114,26 @@ class penitentAM extends SmallStarBaseFourSections{
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
 			$hangar->allowedFighterClasses = array('HkShiningLight', 'HkShiningStar'); //arc bay: HK-only
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(42, $hangar);
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(43, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 30, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(44, $subReactor);
 
-        $this->addLeftSystem(new HeavyGausscannon(5, 10, 4, 180, 360));
-        $this->addLeftSystem(new HeavyGausscannon(5, 10, 4, 180, 360));
-		$this->addLeftSystem(new AmmoMissileRackS(5, 0, 0, 180, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addLeftSystem(new AmmoMissileRackS(5, 0, 0, 180, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
-		$this->addLeftSystem(new RapidGatling(5, 4, 1, 180, 360));
+        $this->addLeftSystem(45, new HeavyGausscannon(5, 10, 4, 180, 360));
+        $this->addLeftSystem(46, new HeavyGausscannon(5, 10, 4, 180, 360));
+		$this->addLeftSystem(47, new AmmoMissileRackS(5, 0, 0, 180, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addLeftSystem(48, new AmmoMissileRackS(5, 0, 0, 180, 360, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addLeftSystem(49, new RapidGatling(5, 4, 1, 180, 360));
+		$this->addLeftSystem(50, new RapidGatling(5, 4, 1, 180, 360));
+		$this->addLeftSystem(51, new RapidGatling(5, 4, 1, 180, 360));
+		$this->addLeftSystem(52, new RapidGatling(5, 4, 1, 180, 360));
+		$this->addLeftSystem(53, new RapidGatling(5, 4, 1, 180, 360));
+		$this->addLeftSystem(54, new RapidGatling(5, 4, 1, 180, 360));
 		//$this->addLeftSystem(new Hangar(5, 6));
 		//$this->addLeftSystem(new CargoBay(5, 25));
 		//$this->addLeftSystem(new SubReactorUniversal(5, 30, 0, 0));
@@ -142,26 +142,26 @@ class penitentAM extends SmallStarBaseFourSections{
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
 			$hangar->allowedFighterClasses = array('HkShiningLight', 'HkShiningStar'); //arc bay: HK-only
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(55, $hangar);
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(56, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 30, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(57, $subReactor);
 
-        $this->addRightSystem(new HeavyGausscannon(5, 10, 4, 0, 180));
-        $this->addRightSystem(new HeavyGausscannon(5, 10, 4, 0, 180));
-		$this->addRightSystem(new AmmoMissileRackS(5, 0, 0, 0, 180, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addRightSystem(new AmmoMissileRackS(5, 0, 0, 0, 180, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
-		$this->addRightSystem(new RapidGatling(5, 4, 1, 0, 180));
+        $this->addRightSystem(58, new HeavyGausscannon(5, 10, 4, 0, 180));
+        $this->addRightSystem(59, new HeavyGausscannon(5, 10, 4, 0, 180));
+		$this->addRightSystem(60, new AmmoMissileRackS(5, 0, 0, 0, 180, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addRightSystem(61, new AmmoMissileRackS(5, 0, 0, 0, 180, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+		$this->addRightSystem(62, new RapidGatling(5, 4, 1, 0, 180));
+		$this->addRightSystem(63, new RapidGatling(5, 4, 1, 0, 180));
+		$this->addRightSystem(64, new RapidGatling(5, 4, 1, 0, 180));
+		$this->addRightSystem(65, new RapidGatling(5, 4, 1, 0, 180));
+		$this->addRightSystem(66, new RapidGatling(5, 4, 1, 0, 180));
+		$this->addRightSystem(67, new RapidGatling(5, 4, 1, 0, 180));
 		//$this->addRightSystem(new Hangar(5, 6));
 		//$this->addRightSystem(new CargoBay(5, 25));
 		//$this->addRightSystem(new SubReactorUniversal(5, 30, 0, 0));
@@ -170,15 +170,15 @@ class penitentAM extends SmallStarBaseFourSections{
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
 			$hangar->allowedFighterClasses = array('HkShiningLight', 'HkShiningStar'); //arc bay: HK-only
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(68, $hangar);
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(69, $cargoBay);
 			$subReactor = new SubReactorUniversal(5, 30, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(70, $subReactor);
 		
 
 		$this->hitChart = array(			

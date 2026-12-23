@@ -564,5 +564,14 @@
    "r": null
   },
   "why": "made-up int for p3 (coerced here, the result unchanged); every call site in source/server passes bool (batch 37: typed from the certain call sites with ST_NO_TOUCH_VETO=1)"
+ },
+ "model/ships/yoluReevaluated/lacannaReev.php LacannaReeva::__construct": {
+  "entry": {
+   "e": "InvalidArgumentException: LacannaReeva: system id 0 is used twice",
+   "p": {
+    "name": ""
+   }
+  },
+  "why": "the test calls the constructor a second time on a built ship; no caller does. Ship files name their system ids now, and an id may be used once"
  }
 }

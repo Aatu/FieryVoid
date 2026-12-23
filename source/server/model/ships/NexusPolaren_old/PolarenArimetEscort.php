@@ -29,26 +29,26 @@ class PolarenArimetEscort extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 14*5;
  
-		$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-		$this->addPrimarySystem(new Reactor(3, 10, 0, 0));
-		$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+		$this->addPrimarySystem(4, new Reactor(3, 10, 0, 0));
+		$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 //        $this->addPrimarySystem(new AntiquatedScanner(4, 12, 4, 4));
     	$sensors = new Scanner(3, 10, 2, 4);
 			$sensors->markLCV();
-			$this->addPrimarySystem($sensors);
-		$this->addPrimarySystem(new Engine(3, 12, 0, 7, 3));
-		$this->addPrimarySystem(new Bulkhead(0, 1));
-		$this->addPrimarySystem(new Bulkhead(0, 1));
+			$this->addPrimarySystem(6, $sensors);
+		$this->addPrimarySystem(7, new Engine(3, 12, 0, 7, 3));
+		$this->addPrimarySystem(8, new Bulkhead(0, 1));
+		$this->addPrimarySystem(9, new Bulkhead(0, 1));
 
-		$this->addFrontSystem(new LtBlastCannon(1, 4, 1, 240, 120));
-		$this->addFrontSystem(new NexusSandCaster(2, 4, 2, 270, 90));
-		$this->addFrontSystem(new NexusSandCaster(2, 4, 2, 270, 90));
+		$this->addFrontSystem(10, new LtBlastCannon(1, 4, 1, 240, 120));
+		$this->addFrontSystem(11, new NexusSandCaster(2, 4, 2, 270, 90));
+		$this->addFrontSystem(12, new NexusSandCaster(2, 4, 2, 270, 90));
     
-        $this->addPrimarySystem(new Structure(4, 36));
+        $this->addPrimarySystem(14, new Structure(4, 36));
 	    
         $this->hitChart = array(
         		0=> array( 

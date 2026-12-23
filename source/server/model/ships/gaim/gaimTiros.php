@@ -27,46 +27,46 @@ class gaimTiros extends BaseShip{
 
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 5, 8));
-		$this->addPrimarySystem(new Engine(5, 20, 0, 10, 4));
-		$this->addPrimarySystem(new Hangar(5, 8));
+		$this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 5, 8));
+		$this->addPrimarySystem(3, new Engine(5, 20, 0, 10, 4));
+		$this->addPrimarySystem(4, new Hangar(5, 8));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new HeavyPulse(4, 6, 4, 240, 360));
-		$this->addFrontSystem(new HeavyPulse(4, 6, 4, 0, 120));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 180, 60));
-		$this->addFrontSystem(new TwinArray(3, 6, 2, 300, 180));
-		$this->addFrontSystem(new Bulkhead(0, 4));
-		$this->addFrontSystem(new Bulkhead(0, 4));
+		$this->addFrontSystem(5, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(6, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new HeavyPulse(4, 6, 4, 240, 360));
+		$this->addFrontSystem(8, new HeavyPulse(4, 6, 4, 0, 120));
+		$this->addFrontSystem(9, new TwinArray(3, 6, 2, 180, 60));
+		$this->addFrontSystem(10, new TwinArray(3, 6, 2, 300, 180));
+		$this->addFrontSystem(11, new Bulkhead(0, 4));
+		$this->addFrontSystem(12, new Bulkhead(0, 4));
 
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new Thruster(4, 13, 0, 5, 2));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 120, 360));
-		$this->addAftSystem(new TwinArray(3, 6, 2, 0, 240));
-		$this->addAftSystem(new MediumPulse(4, 6, 3, 90, 270));
-		$this->addAftSystem(new Bulkhead(0, 4));
-		$this->addAftSystem(new Bulkhead(0, 4));
+		$this->addAftSystem(13, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(14, new Thruster(4, 13, 0, 5, 2));
+		$this->addAftSystem(15, new TwinArray(3, 6, 2, 120, 360));
+		$this->addAftSystem(16, new TwinArray(3, 6, 2, 0, 240));
+		$this->addAftSystem(17, new MediumPulse(4, 6, 3, 90, 270));
+		$this->addAftSystem(18, new Bulkhead(0, 4));
+		$this->addAftSystem(19, new Bulkhead(0, 4));
 
-		$this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
-		$this->addLeftSystem(new PacketTorpedo(4, 6, 5, 240, 360));
-		$this->addLeftSystem(new TwinArray(3, 6, 2, 180, 360));
-		$this->addLeftSystem(new Bulkhead(0, 4));
-		$this->addLeftSystem(new Bulkhead(0, 4));
+		$this->addLeftSystem(20, new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(21, new PacketTorpedo(4, 6, 5, 240, 360));
+		$this->addLeftSystem(22, new TwinArray(3, 6, 2, 180, 360));
+		$this->addLeftSystem(23, new Bulkhead(0, 4));
+		$this->addLeftSystem(24, new Bulkhead(0, 4));
 
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
-		$this->addRightSystem(new PacketTorpedo(4, 6, 5, 0, 120));
-		$this->addRightSystem(new TwinArray(3, 6, 2, 0, 180));
-		$this->addRightSystem(new Bulkhead(0, 4));
-		$this->addRightSystem(new Bulkhead(0, 4));
+		$this->addRightSystem(25, new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(26, new PacketTorpedo(4, 6, 5, 0, 120));
+		$this->addRightSystem(27, new TwinArray(3, 6, 2, 0, 180));
+		$this->addRightSystem(28, new Bulkhead(0, 4));
+		$this->addRightSystem(29, new Bulkhead(0, 4));
         
-        $this->addFrontSystem(new Structure( 5, 44));
-        $this->addAftSystem(new Structure( 5, 44));
-        $this->addLeftSystem(new Structure( 5, 48));
-        $this->addRightSystem(new Structure( 5, 48));
-        $this->addPrimarySystem(new Structure( 5, 44));
+        $this->addFrontSystem(30, new Structure( 5, 44));
+        $this->addAftSystem(31, new Structure( 5, 44));
+        $this->addLeftSystem(32, new Structure( 5, 48));
+        $this->addRightSystem(33, new Structure( 5, 48));
+        $this->addPrimarySystem(35, new Structure( 5, 44));
 		
 		
 		$this->hitChart = array(

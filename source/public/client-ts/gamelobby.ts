@@ -15,6 +15,7 @@ import type { LoadFleetOptions, LoadFleetReply, RandomFleetReply, RandomFleetReq
 import type { createConfirm } from './UI/confirm';
 import { openAppearance } from './lobbyAppearance';
 import { firstElement, getSystemArray, getSystemAt, itemAt, lastOf, valueAt, valuesOf } from './model/accessors';
+import { blueprintKey, variantPool } from './model/shipVariants';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -135,6 +136,7 @@ return {
 
 	getPowerRating: function getPowerRating(factionName: string) {
 		let powerRating = '';
+		if (factionName === variantPool()) return 'Tier Other; Other Faction; players\' own ship variants'; //the Ship Variants pool (model/shipVariants.ts); "Tier Other": the picker's tier filter shows only a tier it knows
 		switch (factionName) {
 			case 'Abbai Matriarchate':
 				powerRating = 'Tier 2; League Faction';
@@ -1327,7 +1329,7 @@ return {
 			// the catalog entry. For flights, catalog cost is for a full 6-craft flight,
 			// so scale by actual flightSize/6 to mirror confirm.js getTotalCost.
 			let bracketBaseCost = lship.pointCost;
-			let catalogShip = window.gamedata.getShipByType(lship.phpclass);
+			let catalogShip = window.gamedata.getShipByType(blueprintKey(lship));
 			if (catalogShip) {
 				bracketBaseCost = catalogShip.pointCost;
 				if (lship.flight && lship.flightSize) {
@@ -3178,6 +3180,7 @@ return {
 		let faction = window.gamedata.storeFaction;
 		if (!faction) return false;
 		if (window.gamedata.NEVER_COMPOSED_FACTIONS.indexOf(faction) !== -1) return false; //plan 10.17: FleetComposer refuses it (Civilians)
+		if (faction === window.variantBlueprints?.pool) return false; //the players' own ship variants: no fleet to compose
 		let node = window.gamedata.storeFactionNode(faction, true); //its blueprints are what the units are bought from
 		if (!node || node.getAttribute("data-state") !== "loaded") return false;
 		let slot = window.playerManager ? window.playerManager.getSlotById(window.gamedata.selectedSlot) : null;
@@ -3818,20 +3821,22 @@ return {
 		//the full-flight price shown in the row, not the per-craft one). data-cpu: a CPU player could fly
 		//it (stage T7, cpuHullBlock; stage T9, the missing systems - cpuBlueprintBlock) - the filter hides the rest while a CPU
 		//player's slot is selected.
-		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + ship.phpclass + '" data-custom="' + customShip
+		let h = window.$('<div oncontextmenu="return false;" class="ship lb-ship ' + rowClass + '" data-shipclass="' + blueprintKey(ship) + '" data-custom="' + customShip
 			+ '" data-isd="' + ship.isd + '" data-cost="' + ship.pointCost + '" data-cpu="' + (window.gamedata.cpuBlueprintBlock(ship) === null) + '">'
 			+ '<span class="lb-ship-name"><span class="shiptype' + customShipHighlight + '">' + this.prepareClassName(ship) + '</span>'
+			+ (ship.variantOwner ? ' <span class="lb-ship-owner">' + window.$('<span>').text(ship.variantOwner).html() + '</span>' : '') //a ship variant: whose it is
 			+ (sizeTag ? ' <span class="fightersize">' + sizeTag + '</span>' : '') + (shipModelCatalog.settingsFor(ship.phpclass) ? MODEL_TAG : '') + '</span>'
 			+ '<span class="lb-ship-cost">' + pointCostFull + '</span>'
 			+ '<span class="lb-ship-links"><button type="button" class="lb-linkbtn addship">Add to fleet</button>'
 			+ '<span class="lb-ship-sep" aria-hidden="true">·</span>'
 			+ '<button type="button" class="lb-linkbtn showship">Show details</button></span></div>');
 
-		let buyHandler = window.gamedata.isBulkRow(ship) ? this.buyBulk.bind(this, ship.phpclass) : this.buyShip.bind(this, ship.phpclass);
+		//the "store type" a row buys and shows: phpclass, or phpclass#version for a ship variant (model/shipVariants.ts)
+		let buyHandler = window.gamedata.isBulkRow(ship) ? this.buyBulk.bind(this, blueprintKey(ship)) : this.buyShip.bind(this, blueprintKey(ship));
 		window.$(".addship", h).on("click", buyHandler);
 		// rows built before img/3d/ships.json is in get their tag when it comes (markModelRows)
 		if (!shipModelCatalog.loaded) shipModelCatalog.load().then(markModelRows);
-		window.$(".showship", h).on("click", window.gamedata.onShipContextMenu.bind(this, ship.phpclass, faction, detailsId, false));
+		window.$(".showship", h).on("click", window.gamedata.onShipContextMenu.bind(this, blueprintKey(ship), faction, detailsId, false));
 		return h;
 	},
 
@@ -4592,7 +4597,7 @@ return {
 		}
 		window.$('.ship.bought.shipid_' + id).remove();
 
-		let baseShip = window.gamedata.getShipByType(ship.phpclass);
+		let baseShip = window.gamedata.getShipByType(blueprintKey(ship));
 		if (!baseShip) {
 			//Loaded fleets may not have their faction set yet when editing, so do this now.
 			//Register a COPY carrying the BARE hull's cost, not `ship` itself: `ship` is holding
@@ -4610,7 +4615,7 @@ return {
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
 			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(ship.faction, [standIn]);
-			baseShip = window.gamedata.getShipByType(ship.phpclass);
+			baseShip = window.gamedata.getShipByType(blueprintKey(ship));
 		}
 
 		//Same reset list as doEditShip: EVERY enhancement-mutated ship-level stat must
@@ -4676,7 +4681,7 @@ return {
 	   carries, so the player can vary the quantity or the enhancements before accepting -
 	   which is the point of copying rather than raising the original's quantity. */
 	copyBulk: function copyBulk(copiedShip: ShipBlueprint) {
-		let newShip = window.gamedata.getShipByType(copiedShip.phpclass);
+		let newShip = window.gamedata.getShipByType(blueprintKey(copiedShip));
 		if (!newShip) {
 			//Loaded fleets may not have their faction set yet, so register the class now - at
 			//the BARE hull's cost, same reasoning as in doEditBulk.
@@ -4691,7 +4696,7 @@ return {
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
 			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(copiedShip.faction, [standIn]);
-			newShip = window.gamedata.getShipByType(copiedShip.phpclass);
+			newShip = window.gamedata.getShipByType(blueprintKey(copiedShip));
 		}
 
 		newShip.name = copiedShip.name;
@@ -4904,7 +4909,7 @@ return {
 			return;
 		}
 
-		let newShip = window.gamedata.getShipByType(copiedShip.phpclass);
+		let newShip = window.gamedata.getShipByType(blueprintKey(copiedShip));
 		if (!newShip) {
 			//Loaded fleets may not have their faction set yet when editing, so do this now.
 			//A copy at the BARE hull's cost, same reasoning as in doEditShip: copiedShip's pointCost
@@ -4921,7 +4926,7 @@ return {
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
 			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(copiedShip.faction, [standIn]);
-			newShip = window.gamedata.getShipByType(copiedShip.phpclass);
+			newShip = window.gamedata.getShipByType(blueprintKey(copiedShip));
 		}
 
 		newShip.name = copiedShip.name;
@@ -5008,7 +5013,7 @@ return {
 		//the flag copyShip set on this object is about to be thrown away.
 		let copiedReinforcement = Boolean(ship.reinforcement);
 
-		ship = window.gamedata.getShipByType(ship.phpclass); //Faction already set if not already when we called copyShip()
+		ship = window.gamedata.getShipByType(blueprintKey(ship)); //Faction already set if not already when we called copyShip()
 
 		let name = window.$(".confirm input[name=shipname]").val();
 		ship.name = name;
@@ -5217,7 +5222,7 @@ return {
 		}
 		window.$('.ship.bought.shipid_' + id).remove();
 
-		let baseShip = window.gamedata.getShipByType(ship.phpclass);
+		let baseShip = window.gamedata.getShipByType(blueprintKey(ship));
 		if (!baseShip) {
 			//Loaded fleets may not have their faction set yet when editing, so do this now.
 			//Register a COPY carrying the BARE hull's cost, not `ship` itself: `ship` is holding the
@@ -5235,7 +5240,7 @@ return {
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
 			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(ship.faction, [standIn]);
-			baseShip = window.gamedata.getShipByType(ship.phpclass);
+			baseShip = window.gamedata.getShipByType(blueprintKey(ship));
 		}
 
 		ship.systems = baseShip.systems; //reset systems to default to default values
@@ -5432,7 +5437,7 @@ return {
 	  contains the enhancements counts them twice: saved fleet 55 (Primus, hull 830 + 85 of
 	  enhancements = 915) opened its edit window at 1000 and cost 1000 if accepted unchanged.*/
 	getPristinePointCost: function getPristinePointCost(ship: ShipBlueprint) {
-		let blueprint = window.gamedata.getShipByType(ship.phpclass);
+		let blueprint = window.gamedata.getShipByType(blueprintKey(ship));
 		if (blueprint) return blueprint.pointCost;
 
 		//All THREE buckets are peeled: pointCostSysEnh is folded into pointCost by the same
@@ -5445,13 +5450,20 @@ return {
 		return Math.round(base);
 	},
 
+	/* type: the "store type" - a phpclass, or phpclass#version for a ship variant (model/shipVariants.ts blueprintKey),
+	   so two variants of one class, and a variant and its class, stay apart. */
 	getShipByType: function getShipByType(type: string) {
+		//a ship variant whose pool has not been opened yet (a loaded fleet): load the pool's ships first
+		const pool = variantPool();
+		if (type.indexOf('#') !== -1 && !window.gamedata.allShips[pool] && window.variantBlueprints?.buyable?.[pool]) {
+			window.gamedata.setShipsFromFaction(pool, Object.values(window.variantBlueprints.buyable[pool]) as ShipBlueprint[]);
+		}
 
 		for (let race in window.gamedata.allShips) {
 			for (let i in window.gamedata.allShips[race]) {
 				let ship = window.gamedata.allShips[race][i];
 
-				if (ship.phpclass == type) {
+				if (blueprintKey(ship) == type) {
 					let shipRet = window.jQuery.extend(true, {}, ship);
 
 					// to avoid two different flights pointing to the
@@ -6198,7 +6210,7 @@ return {
 			throw new Error("Unable to find faction " + actFaction)
 		}
 
-		return window.gamedata.allShips[actFaction].find((ship: ShipBlueprint) => ship.phpclass == actPhpclass);
+		return window.gamedata.allShips[actFaction].find((ship: ShipBlueprint) => blueprintKey(ship) == actPhpclass); //a store type: phpclass, or phpclass#version for a variant
 	},
 
 	setShipsFromFaction: function setShipsFromFaction(faction: string, jsonShips: ShipBlueprint[] | PhpMap<ShipBlueprint>) {
@@ -6309,7 +6321,7 @@ return {
 			// the catalog entry. For flights, catalog cost is for a full 6-craft flight,
 			// so scale by actual flightSize/6 to mirror confirm.js getTotalCost.
 			var bracketBaseCost = lship.pointCost;
-			var catalogShip = gamedata.getShipByType(lship.phpclass);
+			var catalogShip = gamedata.getShipByType(blueprintKey(lship));
 			if (catalogShip) {
 				bracketBaseCost = catalogShip.pointCost;
 				if (lship.flight && lship.flightSize) {
@@ -7549,7 +7561,7 @@ const MODEL_TAG = ' <span class="lb-faction-tag lb-ship-3d" title="Has a 3D mode
 function markModelRows(): void {
 	document.querySelectorAll<HTMLElement>('.lb-ship[data-shipclass]').forEach((row) => {
 		const name = row.querySelector('.lb-ship-name');
-		if (!name || name.querySelector('.lb-ship-3d') || !shipModelCatalog.settingsFor(row.dataset.shipclass)) return;
+		if (!name || name.querySelector('.lb-ship-3d') || !shipModelCatalog.settingsFor((row.dataset.shipclass || '').split('#')[0])) return; //a variant's store type is Class#version
 		name.insertAdjacentHTML('beforeend', MODEL_TAG);
 	});
 }

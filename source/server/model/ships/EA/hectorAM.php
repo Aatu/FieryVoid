@@ -25,7 +25,7 @@ class HectorAM extends OSAT{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(120); //pass magazine capacity - 60 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 120); //add full load of basic missiles
 	    $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
 	    $this->enhancementOptionsEnabled[] = 'AMMO_C';//add enhancement options for other missiles - Class-C
@@ -39,21 +39,21 @@ class HectorAM extends OSAT{
 		$this->enhancementOptionsEnabled[] = 'AMMO_X';//add enhancement options for other missiles - Class-X
 		$this->enhancementOptionsEnabled[] = 'AMMO_Z';//add enhancement options for other missiles - Class-Z           			
 		
-        $this->addFrontSystem(new AmmoMissileRackB(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new AmmoMissileRackB(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new LightPulse(2, 4, 2, 180, 360)); //fitting LPCs to the Aft as defensive/antivighter weapons - not much difference here, but will be handy for GODSat line!
-        $this->addAftSystem(new LightPulse(2, 4, 2, 0, 180));
-        $this->addAftSystem(new InterceptorMkI(2, 4, 1, 0, 360));
+        $this->addFrontSystem(1, new AmmoMissileRackB(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(2, new AmmoMissileRackB(3, 0, 0, 270, 90, $ammoMagazine, true)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(3, new LightPulse(2, 4, 2, 180, 360)); //fitting LPCs to the Aft as defensive/antivighter weapons - not much difference here, but will be handy for GODSat line!
+        $this->addAftSystem(4, new LightPulse(2, 4, 2, 0, 180));
+        $this->addAftSystem(5, new InterceptorMkI(2, 4, 1, 0, 360));
         //$this->addAftSystem(new InterceptorMkI(2, 4, 1, 0, 360));
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 2, 4));   
+        $this->addPrimarySystem(6, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(7, new Reactor(4, 7, 0, 0));
+        $this->addPrimarySystem(8, new Scanner(4, 16, 2, 4));   
 
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2));
+        $this->addAftSystem(9, new Thruster(3, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addPrimarySystem(11, new Structure(4, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

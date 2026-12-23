@@ -25,34 +25,34 @@ class CraytanDela extends HeavyCombatVesselLeftRight{
         $this->pivotcost = 4;
         $this->iniativebonus = -10;
          
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 8, 2, 2));
-        $this->addPrimarySystem(new Engine(2, 6, 0, 4, 4));
-		$this->addPrimarySystem(new Magazine(2, 4));
-		$this->addPrimarySystem(new CargoBay(2, 12));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 4, 1));
+        $this->addPrimarySystem(0, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 8, 2, 2));
+        $this->addPrimarySystem(3, new Engine(2, 6, 0, 4, 4));
+		$this->addPrimarySystem(4, new Magazine(2, 4));
+		$this->addPrimarySystem(5, new CargoBay(2, 12));
+        $this->addFrontSystem(6, new Thruster(2, 10, 0, 4, 1));
       
-        $this->addLeftSystem(new Thruster(2, 10, 0, 2, 2));
-        $this->addLeftSystem(new Thruster(2, 10, 0, 3, 3));
-        $this->addLeftSystem(new Hangar(2, 2, 2, 5));
-		$this->addLeftSystem(new NexusCIDS(2, 4, 2, 240, 60));
-		$this->addLeftSystem(new NexusCIDS(2, 4, 2, 120, 300));
-		$this->addLeftSystem(new CargoBay(2, 40));
-        $this->addLeftSystem(new ConnectionStrut(2));
+        $this->addLeftSystem(7, new Thruster(2, 10, 0, 2, 2));
+        $this->addLeftSystem(8, new Thruster(2, 10, 0, 3, 3));
+        $this->addLeftSystem(9, new Hangar(2, 2, 2, 5));
+		$this->addLeftSystem(10, new NexusCIDS(2, 4, 2, 240, 60));
+		$this->addLeftSystem(11, new NexusCIDS(2, 4, 2, 120, 300));
+		$this->addLeftSystem(12, new CargoBay(2, 40));
+        $this->addLeftSystem(13, new ConnectionStrut(2));
                 
-        $this->addRightSystem(new Thruster(2, 10, 0, 2, 2));
-        $this->addRightSystem(new Thruster(2, 10, 0, 3, 4));
-        $this->addRightSystem(new Hangar(2, 2, 2, 1));
-		$this->addRightSystem(new NexusCIDS(2, 4, 2, 300, 120));
-		$this->addRightSystem(new NexusCIDS(2, 4, 2, 60, 240));
-		$this->addRightSystem(new CargoBay(2, 40));
-        $this->addRightSystem(new ConnectionStrut(2));
+        $this->addRightSystem(14, new Thruster(2, 10, 0, 2, 2));
+        $this->addRightSystem(15, new Thruster(2, 10, 0, 3, 4));
+        $this->addRightSystem(16, new Hangar(2, 2, 2, 1));
+		$this->addRightSystem(17, new NexusCIDS(2, 4, 2, 300, 120));
+		$this->addRightSystem(18, new NexusCIDS(2, 4, 2, 60, 240));
+		$this->addRightSystem(19, new CargoBay(2, 40));
+        $this->addRightSystem(20, new ConnectionStrut(2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 40));
-        $this->addLeftSystem(new Structure(2, 40));
-        $this->addRightSystem(new Structure(2, 40));
+        $this->addPrimarySystem(22, new Structure(3, 40));
+        $this->addLeftSystem(23, new Structure(2, 40));
+        $this->addRightSystem(24, new Structure(2, 40));
 		
         $this->hitChart = array(
             0=> array(

@@ -427,6 +427,8 @@ CREATE TABLE `tac_ship` (
   `reinforcement` tinyint(1) NOT NULL DEFAULT '0',
   `arrivalturn` int(11) DEFAULT NULL,
   `arrivalvia` int(11) DEFAULT NULL,
+  -- The ship variant version it was bought as (db/shipVariants.sql); NULL = the plain PHP class.
+  `variantversionid` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `gameid` (`tacgameid`)
 ) ENGINE=InnoDB AUTO_INCREMENT=28910 DEFAULT CHARSET=utf8;
@@ -444,6 +446,51 @@ CREATE TABLE `tac_ship_customization` (
   PRIMARY KEY (`shipid`),
   KEY `gameid` (`gameid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Ship variants (db/shipVariants.sql)
+--
+
+DROP TABLE IF EXISTS `ship_variant_version`;
+DROP TABLE IF EXISTS `ship_variant`;
+DROP TABLE IF EXISTS `player_permission`;
+-- A variant: its identity and owner. Never deleted (games keep using its versions); `deleted` only hides it.
+CREATE TABLE `ship_variant` (
+  `id`                int(11)      NOT NULL AUTO_INCREMENT,
+  `base_class`        varchar(45)  NOT NULL,           -- the PHP class, as in tac_ship.phpclass
+  `name`              varchar(100) NOT NULL,           -- shown in the lobby
+  `owner_id`          int(11)      NOT NULL,           -- player.id
+  `latest_version_id` int(11)      DEFAULT NULL,       -- what the owner buys and edits
+  `broken`            varchar(500) DEFAULT NULL,       -- the latest check's errors after a base class change; NULL = fine
+  `deleted`           tinyint(1)   NOT NULL DEFAULT 0,
+  `created_at`        datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `owner` (`owner_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Every save: an immutable version. Rows are only ever inserted (DBManager has no UPDATE or DELETE for them).
+CREATE TABLE `ship_variant_version` (
+  `id`         int(11)      NOT NULL AUTO_INCREMENT,   -- what tac_ship.variantversionid stores
+  `variant_id` int(11)      NOT NULL,
+  `version_no` int(11)      NOT NULL,                  -- 1, 2, 3... within the variant
+  `definition` mediumtext   NOT NULL,                  -- the JSON ShipVariant takes; checked before insert
+  `def_hash`   char(64)     NOT NULL,                  -- sha256 of the definition: a save that changes nothing adds no version
+  `created_by` int(11)      NOT NULL,
+  `created_at` datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `note`       varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `variant_no` (`variant_id`, `version_no`),
+  CONSTRAINT `fk_version_variant` FOREIGN KEY (`variant_id`) REFERENCES `ship_variant` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Permissions by name ('make_variants'), apart from player.accesslevel (5 = admin, which may do everything).
+CREATE TABLE `player_permission` (
+  `player_id`  int(11)     NOT NULL,
+  `permission` varchar(32) NOT NULL,
+  `granted_by` int(11)     NOT NULL,
+  `granted_at` datetime    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`player_id`, `permission`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- Table structure for table `tac_shipmovement`
@@ -624,6 +671,8 @@ CREATE TABLE `tac_saved_ship` (
   -- The PURCHASE-TIME flag only: arrivalturn/arrivalvia are in-play state and live on
   -- tac_ship, never here.
   `reinforcement` TINYINT(1) NOT NULL DEFAULT 0,
+  -- The ship variant version (db/shipVariants.sql); NULL = the plain PHP class.
+  `variantversionid` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `listid_key` (`listid`),
   CONSTRAINT `fk_ship_list`

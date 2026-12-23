@@ -27,12 +27,12 @@ class SchoonerRails extends MediumShip{
         $this->iniativebonus = 20;
         $this->fighters = array("light"=>12);        
          
-        $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 8, 3, 4));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 3, 4));
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'light'));
-		$this->addPrimarySystem(new FighterRail(4, 3, 3, 0, 'light'));		
+        $this->addPrimarySystem(0, new Reactor(4, 8, 0, 0));
+        $this->addPrimarySystem(1, new Scanner(4, 8, 3, 4));
+		$this->addPrimarySystem(2, new Thruster(2, 10, 0, 3, 3));
+		$this->addPrimarySystem(3, new Thruster(2, 10, 0, 3, 4));
+		$this->addPrimarySystem(4, new FighterRail(4, 3, 3, 0, 'light'));
+		$this->addPrimarySystem(5, new FighterRail(4, 3, 3, 0, 'light'));		
 		
 		
 		$temp1 = new CargoBay(3, 16);
@@ -47,27 +47,27 @@ class SchoonerRails extends MediumShip{
 		$temp4->displayName = "cargoBayD";
 		$temp5->displayName = "cargoBayE";
 		$temp6->displayName = "cargoBayF";
-		$this->addFrontSystem($temp1);
-		$this->addFrontSystem($temp2);
-		$this->addFrontSystem($temp3);
-		$this->addAftSystem($temp4);
-		$this->addAftSystem($temp5);
-		$this->addAftSystem($temp6);
+		$this->addFrontSystem(6, $temp1);
+		$this->addFrontSystem(7, $temp2);
+		$this->addFrontSystem(8, $temp3);
+		$this->addAftSystem(9, $temp4);
+		$this->addAftSystem(10, $temp5);
+		$this->addAftSystem(11, $temp6);
 		
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 2, 1));
-		$this->addFrontSystem(new CnC(4, 9, 0, 0));
-		$this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 120));
-		$this->addFrontSystem(new LightLaser(2, 4, 3, 180, 0));
-		$this->addFrontSystem(new LightLaser(2, 4, 3, 0, 180));
+        $this->addFrontSystem(12, new Thruster(2, 6, 0, 2, 1));
+        $this->addFrontSystem(13, new Thruster(2, 6, 0, 2, 1));
+		$this->addFrontSystem(14, new CnC(4, 9, 0, 0));
+		$this->addFrontSystem(15, new StdParticleBeam(2, 4, 1, 240, 120));
+		$this->addFrontSystem(16, new LightLaser(2, 4, 3, 180, 0));
+		$this->addFrontSystem(17, new LightLaser(2, 4, 3, 0, 180));
 
-		$this->addAftSystem(new Hangar(3, 4, 1));
-		$this->addAftSystem(new Engine(3, 9, 0, 6, 4));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 60, 300));
-		$this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 3, 2));
+		$this->addAftSystem(18, new Hangar(3, 4, 1));
+		$this->addAftSystem(19, new Engine(3, 9, 0, 6, 4));
+		$this->addAftSystem(20, new StdParticleBeam(2, 4, 1, 60, 300));
+		$this->addAftSystem(21, new Thruster(2, 8, 0, 3, 2));
+        $this->addAftSystem(22, new Thruster(2, 8, 0, 3, 2));
 	
-        $this->addPrimarySystem(new Structure( 4, 64));
+        $this->addPrimarySystem(24, new Structure( 4, 64));
         
         $this->hitChart = array(
         		0=> array(

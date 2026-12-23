@@ -31,7 +31,7 @@ class dewMineGalakar extends Mine{
 
  	    //ammo magazine itself (AND its missile options)
 	    $ammoMagazine = new AmmoMagazine(20); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoMShellBasic(), 20); //add full load of basic shells 
 
 	    //$this->enhancementOptionsEnabled[] = 'SHELL_MFLH';//add enhancement options for ammo - Medium Flash Shell  
@@ -39,14 +39,14 @@ class dewMineGalakar extends Mine{
 	    //$this->enhancementOptionsEnabled[] = 'SHELL_MHVY';//add enhancement options for ammo - Medium Heavy Shell		    
 	    //$this->enhancementOptionsEnabled[] = 'SHELL_MLR';//add enhancement options for ammo - Medium Long Range Shell	     
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new MagGravReactorTechnical(0, 1, 0, 2));
-        $this->addPrimarySystem(new mineStealth(0, 1, 1));
-        $this->addPrimarySystem(new MineControllerDEW(0, 1, 0, 10, 0)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
-        $this->addPrimarySystem(new AmmoMediumRailGun(0, 1, 1, 0, 360, $ammoMagazine));      
+        $this->addPrimarySystem(1, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(2, new MagGravReactorTechnical(0, 1, 0, 2));
+        $this->addPrimarySystem(3, new mineStealth(0, 1, 1));
+        $this->addPrimarySystem(4, new MineControllerDEW(0, 1, 0, 10, 0)); //$armour, $maxhealth, $powerReq, $startArc, $endArc, $range/output, $accuracy 
+        $this->addPrimarySystem(5, new AmmoMediumRailGun(0, 1, 1, 0, 360, $ammoMagazine));      
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(2, 15));
+        $this->addPrimarySystem(7, new Structure(2, 15));
         
         	//d20 hit chart
         $this->hitChart = array(

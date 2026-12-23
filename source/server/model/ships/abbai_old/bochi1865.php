@@ -25,20 +25,20 @@ class Bochi1865 extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 6, 2, 4)); 
-        $this->addAftSystem(new Thruster(4, 5, 0, 0, 2)); 
-        $this->addFrontSystem(new MediumLaser(3, 6, 5, 270, 90)); 
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 360));
-        $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 360));
-        $this->addPrimarySystem(new ShieldGenerator(3, 8, 4, 1));
-        $this->addAftSystem(new GraviticShield(0, 6, 0, 1, 180, 360));
-        $this->addAftSystem(new GraviticShield(0, 6, 0, 1, 0, 180, 0));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 6, 2, 4)); 
+        $this->addAftSystem(3, new Thruster(4, 5, 0, 0, 2)); 
+        $this->addFrontSystem(4, new MediumLaser(3, 6, 5, 270, 90)); 
+        $this->addFrontSystem(5, new LightParticleBeamShip(2, 2, 1, 0, 360));
+        $this->addFrontSystem(6, new LightParticleBeamShip(2, 2, 1, 0, 360));
+        $this->addPrimarySystem(7, new ShieldGenerator(3, 8, 4, 1));
+        $this->addAftSystem(8, new GraviticShield(0, 6, 0, 1, 180, 360));
+        $this->addAftSystem(9, new GraviticShield(0, 6, 0, 1, 0, 180, 0));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
         
-        $this->addPrimarySystem(new Structure(4, 25));
+        $this->addPrimarySystem(11, new Structure(4, 25));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

@@ -27,23 +27,23 @@ class JorthunL extends LCV{
 	$this->pivotcost = 1;
 	$this->iniativebonus = 14 *5;
   
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-	$this->addPrimarySystem(new Reactor(2, 9, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(2, 9, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(2, 9, 3, 4);
 		$sensors->markLCV();
-		$this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(1, 11, 0, 6, 2));
+		$this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(1, 11, 0, 6, 2));
 	
-	$this->addFrontSystem(new LightLaser(1, 4, 3, 240, 60));
-	$this->addFrontSystem(new LightLaser(1, 4, 3, 270, 90));
-	$this->addFrontSystem(new LightLaser(1, 4, 3, 300, 120));
+	$this->addFrontSystem(8, new LightLaser(1, 4, 3, 240, 60));
+	$this->addFrontSystem(9, new LightLaser(1, 4, 3, 270, 90));
+	$this->addFrontSystem(10, new LightLaser(1, 4, 3, 300, 120));
 	
-	$this->addPrimarySystem(new Structure(3, 26));
+	$this->addPrimarySystem(12, new Structure(3, 26));
   
         $this->hitChart = array(
         		0=> array( //should never happen (...but actually sometimes does!)

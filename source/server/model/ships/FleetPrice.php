@@ -225,8 +225,7 @@ class FleetPrice
        that needs one (the Chameleon disguise) is bought - building it scans the faction. */
     private static function offers(BaseShip $ship, array $posted): array
     {
-        $class = get_class($ship);
-        $blueprint = new $class(-1, -1, 'offers', -1);
+        $blueprint = ShipVariant::fresh($ship);
         if ($blueprint instanceof FighterFlight) {
             $blueprint->flightSize = max(1, min(12, (int)$ship->flightSize));
             $blueprint->populate();

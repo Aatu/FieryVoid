@@ -28,53 +28,53 @@ class BrostilliNew extends SmallStarBaseFourSections
 
 		$this->enhancementOptionsEnabled[] = 'GUNSIGHT'; //can equip particle repeaters with Gunsights
 
-		$this->addPrimarySystem(new Reactor(6, 26, 0, 4));
+		$this->addPrimarySystem(0, new Reactor(6, 26, 0, 4));
 		$cnc = new CnC(6, 20, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-		$this->addPrimarySystem($cnc);
+		$this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(6, 20, 0, 0);//all-around by default
-		$this->addPrimarySystem($cnc);		
-		$this->addPrimarySystem(new Scanner(6, 24, 5, 8));
-		$this->addPrimarySystem(new Scanner(6, 24, 5, 8));
-		$this->addPrimarySystem(new TwinArray(6, 6, 2, 0, 360));
-		$this->addPrimarySystem(new TwinArray(6, 6, 2, 0, 360));
-		$this->addPrimarySystem(new TwinArray(6, 6, 2, 0, 360));
-		$this->addPrimarySystem(new TwinArray(6, 6, 2, 0, 360));
-		$this->addPrimarySystem(new ParticleRepeater(6, 6, 4, 0, 360));
-		$this->addPrimarySystem(new ParticleRepeater(6, 6, 4, 0, 360));
+		$this->addPrimarySystem(2, $cnc);		
+		$this->addPrimarySystem(3, new Scanner(6, 24, 5, 8));
+		$this->addPrimarySystem(4, new Scanner(6, 24, 5, 8));
+		$this->addPrimarySystem(5, new TwinArray(6, 6, 2, 0, 360));
+		$this->addPrimarySystem(6, new TwinArray(6, 6, 2, 0, 360));
+		$this->addPrimarySystem(7, new TwinArray(6, 6, 2, 0, 360));
+		$this->addPrimarySystem(8, new TwinArray(6, 6, 2, 0, 360));
+		$this->addPrimarySystem(9, new ParticleRepeater(6, 6, 4, 0, 360));
+		$this->addPrimarySystem(10, new ParticleRepeater(6, 6, 4, 0, 360));
 
-		$this->addFrontSystem(new ParticleCannon(5, 8, 7, 300, 60));
-		$this->addFrontSystem(new ParticleBlaster(5, 8, 5, 300, 60));
-		$this->addFrontSystem(new ParticleBlaster(5, 8, 5, 300, 60));
+		$this->addFrontSystem(11, new ParticleCannon(5, 8, 7, 300, 60));
+		$this->addFrontSystem(12, new ParticleBlaster(5, 8, 5, 300, 60));
+		$this->addFrontSystem(13, new ParticleBlaster(5, 8, 5, 300, 60));
 			$cargoBay = new CargoBay(5, 20);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(14, $cargoBay);
 			$catapult = new Catapult(5,  6);
 			$catapult->startArc = 270;
 			$catapult->endArc = 90;
-			$this->addFrontSystem($catapult);					
+			$this->addFrontSystem(15, $catapult);					
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);	
+			$this->addFrontSystem(16, $subReactor);	
 
-		$this->addAftSystem(new ParticleCannon(5, 8, 7, 120, 240));
-		$this->addAftSystem(new ParticleBlaster(5, 8, 5, 120, 240));
-		$this->addAftSystem(new ParticleBlaster(5, 8, 5, 120, 240));
+		$this->addAftSystem(17, new ParticleCannon(5, 8, 7, 120, 240));
+		$this->addAftSystem(18, new ParticleBlaster(5, 8, 5, 120, 240));
+		$this->addAftSystem(19, new ParticleBlaster(5, 8, 5, 120, 240));
 			$cargoBay = new CargoBay(5, 20);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(20, $cargoBay);
 			$catapult = new Catapult(5,  6);
 			$catapult->startArc = 90;
 			$catapult->endArc = 270;
-			$this->addAftSystem($catapult);						
+			$this->addAftSystem(21, $catapult);						
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);	
+			$this->addAftSystem(22, $subReactor);	
 
 			//Fwd Port section
 			$hangar = new Hangar(5, 8, 6);
@@ -83,41 +83,41 @@ class BrostilliNew extends SmallStarBaseFourSections
 			$hangar->addTag("External Hangar");				
 			$hangar->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($hangar);						
+			$this->addLeftFrontSystem(23, $hangar);						
 			$subReactorSide = new SubReactorUniversal(5, 13, 0, 0);
 			$subReactorSide->startArc = 270;
 			$subReactorSide->endArc = 360;			
 			$subReactorSide->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$subReactorSide->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($subReactorSide);
+			$this->addLeftFrontSystem(24, $subReactorSide);
 			$hvyCannon = new HvyParticleCannon(5, 12, 9, 270, 360);	
 			$hvyCannon->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$hvyCannon->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($hvyCannon);				
+			$this->addLeftFrontSystem(25, $hvyCannon);				
 			$stdBeam1 = new StdParticleBeam(5, 4, 1, 270, 360);		
 			$stdBeam1->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam1->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($stdBeam1);				
+			$this->addLeftFrontSystem(26, $stdBeam1);				
 			$stdBeam2 = new StdParticleBeam(5, 4, 1, 270, 360);			
 			$stdBeam2->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam2->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($stdBeam2);							
+			$this->addLeftFrontSystem(27, $stdBeam2);							
 
-		$this->addLeftSystem(new ParticleCannon(5, 8, 7, 210, 330));
-		$this->addLeftSystem(new ParticleBlaster(5, 8, 5, 210, 330));
-		$this->addLeftSystem(new ParticleBlaster(5, 8, 5, 210, 330));
+		$this->addLeftSystem(28, new ParticleCannon(5, 8, 7, 210, 330));
+		$this->addLeftSystem(29, new ParticleBlaster(5, 8, 5, 210, 330));
+		$this->addLeftSystem(30, new ParticleBlaster(5, 8, 5, 210, 330));
 			$cargoBay = new CargoBay(5, 20);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(31, $cargoBay);
 			$catapult = new Catapult(5,  6);
 			$catapult->startArc = 180;
 			$catapult->endArc = 360;
-			$this->addLeftSystem($catapult);					
+			$this->addLeftSystem(32, $catapult);					
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);			
+			$this->addLeftSystem(33, $subReactor);			
 
 			//Aft Port section
 			$hangar = new Hangar(5, 8, 6);
@@ -126,25 +126,25 @@ class BrostilliNew extends SmallStarBaseFourSections
 			$hangar->addTag("External Hangar");				
 			$hangar->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($hangar);						
+			$this->addLeftAftSystem(34, $hangar);						
 			$subReactorSide = new SubReactorUniversal(5, 13, 0, 0);
 			$subReactorSide->startArc = 180;
 			$subReactorSide->endArc = 270;			
 			$subReactorSide->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$subReactorSide->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($subReactorSide);
+			$this->addLeftAftSystem(35, $subReactorSide);
 			$hvyCannon = new HvyParticleCannon(5, 12, 9, 180, 270);	
 			$hvyCannon->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$hvyCannon->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($hvyCannon);				
+			$this->addLeftAftSystem(36, $hvyCannon);				
 			$stdBeam1 = new StdParticleBeam(5, 4, 1, 180, 270);	
 			$stdBeam1->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam1->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($stdBeam1);				
+			$this->addLeftAftSystem(37, $stdBeam1);				
 			$stdBeam2 = new StdParticleBeam(5, 4, 1, 180, 270);		
 			$stdBeam2->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam2->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($stdBeam2);	
+			$this->addLeftAftSystem(38, $stdBeam2);	
 
 			//Fwd Stbd section
 			$hangar = new Hangar(5, 8, 6);
@@ -153,41 +153,41 @@ class BrostilliNew extends SmallStarBaseFourSections
 			$hangar->addTag("External Hangar");				
 			$hangar->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($hangar);						
+			$this->addRightFrontSystem(39, $hangar);						
 			$subReactorSide = new SubReactorUniversal(5, 13, 0, 0);
 			$subReactorSide->startArc = 0;
 			$subReactorSide->endArc = 90;			
 			$subReactorSide->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$subReactorSide->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($subReactorSide);
+			$this->addRightFrontSystem(40, $subReactorSide);
 			$hvyCannon = new HvyParticleCannon(5, 12, 9, 0, 90);	
 			$hvyCannon->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$hvyCannon->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($hvyCannon);				
+			$this->addRightFrontSystem(41, $hvyCannon);				
 			$stdBeam1 = new StdParticleBeam(5, 4, 1, 0, 90);
 			$stdBeam1->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam1->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($stdBeam1);				
+			$this->addRightFrontSystem(42, $stdBeam1);				
 			$stdBeam2 = new StdParticleBeam(5, 4, 1, 0, 90);			
 			$stdBeam2->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam2->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($stdBeam2);	
+			$this->addRightFrontSystem(43, $stdBeam2);	
 
-		$this->addRightSystem(new ParticleCannon(5, 8, 7, 30, 150));
-		$this->addRightSystem(new ParticleBlaster(5, 8, 5, 30, 150));
-		$this->addRightSystem(new ParticleBlaster(5, 8, 5, 30, 150));
+		$this->addRightSystem(44, new ParticleCannon(5, 8, 7, 30, 150));
+		$this->addRightSystem(45, new ParticleBlaster(5, 8, 5, 30, 150));
+		$this->addRightSystem(46, new ParticleBlaster(5, 8, 5, 30, 150));
 			$cargoBay = new CargoBay(5, 20);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(47, $cargoBay);
 			$catapult = new Catapult(5,  6);
 			$catapult->startArc = 0;
 			$catapult->endArc = 180;
-			$this->addRightSystem($catapult);						
+			$this->addRightSystem(48, $catapult);						
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);	
+			$this->addRightSystem(49, $subReactor);	
 
 			//Aft Stbd section
 			$hangar = new Hangar(5, 8, 6);
@@ -196,31 +196,31 @@ class BrostilliNew extends SmallStarBaseFourSections
 			$hangar->addTag("External Hangar");				
 			$hangar->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$hangar->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($hangar);						
+			$this->addRightAftSystem(50, $hangar);						
 			$subReactorSide = new SubReactorUniversal(5, 13, 0, 0);
 			$subReactorSide->startArc = 90;
 			$subReactorSide->endArc = 180;			
 			$subReactorSide->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$subReactorSide->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($subReactorSide);
+			$this->addRightAftSystem(51, $subReactorSide);
 			$hvyCannon = new HvyParticleCannon(5, 12, 9, 90, 180);	
 			$hvyCannon->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$hvyCannon->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($hvyCannon);				
+			$this->addRightAftSystem(52, $hvyCannon);				
 			$stdBeam1 = new StdParticleBeam(5, 4, 1, 90, 180);	
 			$stdBeam1->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam1->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($stdBeam1);				
+			$this->addRightAftSystem(53, $stdBeam1);				
 			$stdBeam2 = new StdParticleBeam(5, 4, 1, 90, 180);		
 			$stdBeam2->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$stdBeam2->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($stdBeam2);				
+			$this->addRightAftSystem(54, $stdBeam2);				
 
-		$this->addPrimarySystem(new Structure( 6, 120));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(5, 120, 300, 60));
-		$this->addAftSystem(Structure::createAsOuter(5, 120, 120, 240));
-		$this->addLeftSystem(Structure::createAsOuter(5, 120, 210, 330));
-		$this->addRightSystem(Structure::createAsOuter(5, 120, 30, 150));		
+		$this->addPrimarySystem(56, new Structure( 6, 120));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(57, Structure::createAsOuter(5, 120, 300, 60));
+		$this->addAftSystem(58, Structure::createAsOuter(5, 120, 120, 240));
+		$this->addLeftSystem(59, Structure::createAsOuter(5, 120, 210, 330));
+		$this->addRightSystem(60, Structure::createAsOuter(5, 120, 30, 150));		
 		
 		$this->hitChart = array(
 			0=> array(

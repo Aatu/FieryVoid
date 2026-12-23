@@ -21,40 +21,40 @@ class Cronos extends HeavyCombatVessel{
         $this->pivotcost = 3;
         $this->iniativebonus = 30;
 
-	$this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-	$this->addPrimarySystem(new CnC(5, 12, 0, 0));
-	$this->addPrimarySystem(new Scanner(5, 18, 5, 8));
-	$this->addPrimarySystem(new Engine(5, 18, 0, 9, 2));
-	$this->addPrimarySystem(new Hangar(5, 2, 1));
-	$this->addPrimarySystem(new Thruster(5, 15, 0, 5, 3));
-	$this->addPrimarySystem(new Thruster(5, 15, 0, 5, 4));
-	$this->addPrimarySystem(new StdParticleBeam(3, 4, 1, 180, 0));
-	$this->addPrimarySystem(new StdParticleBeam(3, 4, 1, 180, 0));
-	$this->addPrimarySystem(new StdParticleBeam(3, 4, 1, 0, 180));
-	$this->addPrimarySystem(new StdParticleBeam(3, 4, 1, 0, 180));
+	$this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+	$this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+	$this->addPrimarySystem(2, new Scanner(5, 18, 5, 8));
+	$this->addPrimarySystem(3, new Engine(5, 18, 0, 9, 2));
+	$this->addPrimarySystem(4, new Hangar(5, 2, 1));
+	$this->addPrimarySystem(5, new Thruster(5, 15, 0, 5, 3));
+	$this->addPrimarySystem(6, new Thruster(5, 15, 0, 5, 4));
+	$this->addPrimarySystem(7, new StdParticleBeam(3, 4, 1, 180, 0));
+	$this->addPrimarySystem(8, new StdParticleBeam(3, 4, 1, 180, 0));
+	$this->addPrimarySystem(9, new StdParticleBeam(3, 4, 1, 0, 180));
+	$this->addPrimarySystem(10, new StdParticleBeam(3, 4, 1, 0, 180));
 	  
-	$this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-	$this->addFrontSystem(new Thruster(5, 10, 0, 3, 1));
-	$this->addFrontSystem(new HeavyPulse(5, 6, 4, 240, 0));	
-	$this->addFrontSystem(new HeavyPulse(5, 6, 4, 0, 120));
-	$this->addFrontSystem(new Railgun(4, 9, 6, 240, 0));	
-	$this->addFrontSystem(new Railgun(4, 9, 6, 0, 120));
-	$this->addFrontSystem(new InterceptorMkII(2, 4, 2, 240, 60));
-	$this->addFrontSystem(new InterceptorMkII(2, 4, 2, 300, 120));
+	$this->addFrontSystem(11, new Thruster(5, 10, 0, 3, 1));
+	$this->addFrontSystem(12, new Thruster(5, 10, 0, 3, 1));
+	$this->addFrontSystem(13, new HeavyPulse(5, 6, 4, 240, 0));	
+	$this->addFrontSystem(14, new HeavyPulse(5, 6, 4, 0, 120));
+	$this->addFrontSystem(15, new Railgun(4, 9, 6, 240, 0));	
+	$this->addFrontSystem(16, new Railgun(4, 9, 6, 0, 120));
+	$this->addFrontSystem(17, new InterceptorMkII(2, 4, 2, 240, 60));
+	$this->addFrontSystem(18, new InterceptorMkII(2, 4, 2, 300, 120));
 
-	$this->addAftSystem(new Thruster(5, 9, 0, 3, 2));
-	$this->addAftSystem(new Thruster(5, 9, 0, 3, 2));
-	$this->addAftSystem(new Thruster(5, 9, 0, 3, 2));
-	$this->addAftSystem(new HeavyPulse(5, 6, 4, 120, 240));
-	$this->addAftSystem(new Railgun(4, 9, 6, 180, 300));        
-	$this->addAftSystem(new Railgun(4, 9, 6, 60, 180));
-	$this->addAftSystem(new InterceptorMkII(2, 4, 2, 120, 300));
-	$this->addAftSystem(new InterceptorMkII(2, 4, 2, 60, 240));
+	$this->addAftSystem(19, new Thruster(5, 9, 0, 3, 2));
+	$this->addAftSystem(20, new Thruster(5, 9, 0, 3, 2));
+	$this->addAftSystem(21, new Thruster(5, 9, 0, 3, 2));
+	$this->addAftSystem(22, new HeavyPulse(5, 6, 4, 120, 240));
+	$this->addAftSystem(23, new Railgun(4, 9, 6, 180, 300));        
+	$this->addAftSystem(24, new Railgun(4, 9, 6, 60, 180));
+	$this->addAftSystem(25, new InterceptorMkII(2, 4, 2, 120, 300));
+	$this->addAftSystem(26, new InterceptorMkII(2, 4, 2, 60, 240));
  
     //0:primary, 1:front, 2:rear, 3:left, 4:right;
-    $this->addFrontSystem(new Structure(5, 48));
-    $this->addAftSystem(new Structure(5, 48));
-    $this->addPrimarySystem(new Structure(5, 50));
+    $this->addFrontSystem(27, new Structure(5, 48));
+    $this->addAftSystem(28, new Structure(5, 48));
+    $this->addPrimarySystem(30, new Structure(5, 50));
 
     $this->hitChart = array(
         0=> array(

@@ -83,6 +83,19 @@ export function getSystemArray(holder: HasSystems): ShipSystem[] {
     return holder.systems as ShipSystem[];
 }
 
+/** A holder's systems for a `for...of`, in id order, WITHOUT the holes. A ship's systems are an Array keyed by system id,
+ *  and ids may skip numbers (SHIP_VARIANTS_PLAN.md: a removed system's id is never reused; a flight's craft start at 1),
+ *  where `for...of` would hand the loop `undefined`. With no holes: the array itself, so a loop over it behaves exactly as
+ *  before (its iterator re-reads the length). With holes: a copy of the systems, holes left out. */
+export function systemList(holder: HasSystems): ShipSystem[] {
+    const systems = holder.systems as ShipSystem[];
+    if (!Array.isArray(systems)) return Object.values(systems || {}) as ShipSystem[];
+    for (let i = 0; i < systems.length; i++) {
+        if (!(i in systems)) return systems.filter(() => true); //filter skips holes
+    }
+    return systems;
+}
+
 /** One entry of a holder's systems by index or id key: what `holder.systems[key]` returned. TYPE-ODDITY: undefined
  *  for a missing key. */
 export function getSystemAt(holder: HasSystems, key: number | string): ShipSystem {

@@ -25,38 +25,38 @@ class SalbezTavertez extends BaseShipNoAft{
         $this->pivotcost = 3;
 		$this->iniativebonus = 0;
          
-        $this->addPrimarySystem(new Reactor(3, 14, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 14, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 14, 4, 5));
-        $this->addPrimarySystem(new Engine(3, 18, 0, 7, 3));
-		$this->addPrimarySystem(new Hangar(1, 8, 6));
-		$this->addAftSystem(new Thruster(3, 18, 0, 7, 2));
+        $this->addPrimarySystem(0, new Reactor(3, 14, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 14, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 14, 4, 5));
+        $this->addPrimarySystem(3, new Engine(3, 18, 0, 7, 3));
+		$this->addPrimarySystem(4, new Hangar(1, 8, 6));
+		$this->addAftSystem(5, new Thruster(3, 18, 0, 7, 2));
 
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
-		$this->addFrontSystem(new NexusLightIndustrialLaser(2, 4, 2, 240, 360));
-		$this->addFrontSystem(new LaserCutter(2, 6, 4, 300, 60));
-		$this->addFrontSystem(new CargoBay(1, 16));
-		$this->addFrontSystem(new NexusBoltTorpedo(2, 5, 2, 300, 60));
-		$this->addFrontSystem(new NexusLightIndustrialLaser(2, 4, 3, 0, 120));
+        $this->addFrontSystem(6, new Thruster(2, 10, 0, 3, 1));
+        $this->addFrontSystem(7, new Thruster(2, 10, 0, 3, 1));
+		$this->addFrontSystem(8, new NexusLightIndustrialLaser(2, 4, 2, 240, 360));
+		$this->addFrontSystem(9, new LaserCutter(2, 6, 4, 300, 60));
+		$this->addFrontSystem(10, new CargoBay(1, 16));
+		$this->addFrontSystem(11, new NexusBoltTorpedo(2, 5, 2, 300, 60));
+		$this->addFrontSystem(12, new NexusLightIndustrialLaser(2, 4, 3, 0, 120));
         
-		$this->addLeftSystem(new Thruster(3, 14, 0, 4, 3));
-		$this->addLeftSystem(new NexusIndustrialLaser(2, 6, 3, 240, 360));
-		$this->addLeftSystem(new NexusParticleGrid(1, 3, 1, 240, 60));
-		$this->addLeftSystem(new NexusParticleGrid(1, 3, 1, 180, 360));
-		$this->addLeftSystem(new NexusParticleGrid(1, 3, 1, 120, 300));
+		$this->addLeftSystem(13, new Thruster(3, 14, 0, 4, 3));
+		$this->addLeftSystem(14, new NexusIndustrialLaser(2, 6, 3, 240, 360));
+		$this->addLeftSystem(15, new NexusParticleGrid(1, 3, 1, 240, 60));
+		$this->addLeftSystem(16, new NexusParticleGrid(1, 3, 1, 180, 360));
+		$this->addLeftSystem(17, new NexusParticleGrid(1, 3, 1, 120, 300));
 
-		$this->addRightSystem(new Thruster(3, 14, 0, 4, 4));
-		$this->addRightSystem(new NexusIndustrialLaser(2, 6, 3, 0, 120));
-		$this->addRightSystem(new NexusParticleGrid(1, 3, 1, 300, 120));
-		$this->addRightSystem(new NexusParticleGrid(1, 3, 1, 0, 180));
-		$this->addRightSystem(new NexusParticleGrid(1, 3, 1, 60, 240));
+		$this->addRightSystem(18, new Thruster(3, 14, 0, 4, 4));
+		$this->addRightSystem(19, new NexusIndustrialLaser(2, 6, 3, 0, 120));
+		$this->addRightSystem(20, new NexusParticleGrid(1, 3, 1, 300, 120));
+		$this->addRightSystem(21, new NexusParticleGrid(1, 3, 1, 0, 180));
+		$this->addRightSystem(22, new NexusParticleGrid(1, 3, 1, 60, 240));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 36));
-        $this->addLeftSystem(new Structure( 3, 36));
-        $this->addRightSystem(new Structure( 3, 36));
-        $this->addPrimarySystem(new Structure( 3, 36));
+        $this->addFrontSystem(23, new Structure( 3, 36));
+        $this->addLeftSystem(24, new Structure( 3, 36));
+        $this->addRightSystem(25, new Structure( 3, 36));
+        $this->addPrimarySystem(27, new Structure( 3, 36));
 		
         $this->hitChart = array(
             0=> array(

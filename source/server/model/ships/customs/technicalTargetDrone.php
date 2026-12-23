@@ -57,27 +57,27 @@ class technicalTargetDrone extends VreeCapital
 	    $this->enhancementOptionsEnabled[] = 'AMMO_S';//add enhancement options for other missiles - Class-S
 
 */
-		$this->addPrimarySystem(new Reactor(6, 18, 0, 0));
-		$this->addPrimarySystem(new Hangar(6, 1));
-		$this->addPrimarySystem(new CnC(6, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 14, 9, 10));
-        $this->addPrimarySystem(new Engine(6, 16, 0, 16, 2));
-		$this->addPrimarySystem(new JumpEngine(6, 10, 5, 24));	
+		$this->addPrimarySystem(0, new Reactor(6, 18, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(6, 1));
+		$this->addPrimarySystem(2, new CnC(6, 12, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(6, 14, 9, 10));
+        $this->addPrimarySystem(4, new Engine(6, 16, 0, 16, 2));
+		$this->addPrimarySystem(5, new JumpEngine(6, 10, 5, 24));	
 
-		$this->addPrimarySystem(new GraviticThruster(5, 16, 0, 9, 3));	
-        $this->addPrimarySystem(new GraviticThruster(5, 16, 0, 9, 1)); 
-        $this->addPrimarySystem(new GraviticThruster(5, 16, 0, 9, 2));  
-		$this->addPrimarySystem(new GraviticThruster(5, 16, 0, 9, 4));	
+		$this->addPrimarySystem(6, new GraviticThruster(5, 16, 0, 9, 3));	
+        $this->addPrimarySystem(7, new GraviticThruster(5, 16, 0, 9, 1)); 
+        $this->addPrimarySystem(8, new GraviticThruster(5, 16, 0, 9, 2));  
+		$this->addPrimarySystem(9, new GraviticThruster(5, 16, 0, 9, 4));	
 
 //        $this->addPrimarySystem(new FlareGenerator(8, 16, 8, 0, 360));	
 //        $this->addPrimarySystem(new FlareShielding(8, 9, 6, 4, 0, 360));
 
-        $this->addPrimarySystem(new CoopStructureSelfRepair(8, 24, 24)); //armor, structure, output
-        $this->addPrimarySystem(new SelfRepair(5, 6, 2)); //armor, structure, output
+        $this->addPrimarySystem(10, new CoopStructureSelfRepair(8, 24, 24)); //armor, structure, output
+        $this->addPrimarySystem(11, new SelfRepair(5, 6, 2)); //armor, structure, output
 		
 		$testHangar = new Hangar(5, 24, 18);
 		$testHangar->directions = array(0, 1, 5); //port + starboard launch bays — player picks per launch
-		$this->addPrimarySystem($testHangar);
+		$this->addPrimarySystem(12, $testHangar);
 		
 /*
         $this->addFrontSystem(new SniperCannon(5, 10, 12, 300, 60));	
@@ -124,9 +124,9 @@ class technicalTargetDrone extends VreeCapital
 //        $this->addFrontSystem(new NeutronBurst(0, 12, 4, 270, 90));	
 //        $this->addFrontSystem(new NeutronBurst(0, 12, 4, 270, 90));	
 
-        $this->addFrontSystem(new SingularityMine(4, 28, 16, 300, 60));	
-        $this->addFrontSystem(new SingularityMine(4, 28, 16, 300, 60));	
-        $this->addFrontSystem(new SingularityMine(4, 28, 16, 300, 60));	
+        $this->addFrontSystem(13, new SingularityMine(4, 28, 16, 300, 60));	
+        $this->addFrontSystem(14, new SingularityMine(4, 28, 16, 300, 60));	
+        $this->addFrontSystem(15, new SingularityMine(4, 28, 16, 300, 60));	
 
 
 //        $this->addFrontSystem(new AsteroidSalvo(8, 30, 10, 270, 90));	
@@ -161,39 +161,39 @@ class technicalTargetDrone extends VreeCapital
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(16, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(17, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(18, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(19, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(20, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(21, $struct);  
 		
-        $this->addPrimarySystem(new Structure( 6, 44));
+        $this->addPrimarySystem(23, new Structure( 6, 44));
 	    
 		$this->hitChart = array(
             0=> array(

@@ -32,31 +32,31 @@ class CivilianHastal extends HeavyCombatVessel{
 		$cA->displayName = "Cargo Bay A";
 		$cB->displayName = "Cargo Bay B";
          
-        $this->addPrimarySystem(new Reactor(3, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 12, 3, 4));
-        $this->addPrimarySystem(new Engine(3, 13, 0, 10, 4));
-        $this->addPrimarySystem(new Hangar(3, 6, 2));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 12, 3, 4));
+        $this->addPrimarySystem(3, new Engine(3, 13, 0, 10, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 6, 2));
+        $this->addPrimarySystem(5, new Thruster(2, 13, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 13, 0, 4, 4));
       
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
-		$this->addFrontSystem(new LightRailGun(2, 6, 3, 180, 360));
-		$this->addFrontSystem(new NexusUltralightRailgun(1, 3, 2, 240, 120));
-		$this->addFrontSystem(new LightRailGun(2, 6, 3, 0, 180));
-        $this->addFrontSystem($cA);
-        $this->addFrontSystem($cB);
+        $this->addFrontSystem(7, new Thruster(2, 10, 0, 3, 1));
+		$this->addFrontSystem(8, new LightRailGun(2, 6, 3, 180, 360));
+		$this->addFrontSystem(9, new NexusUltralightRailgun(1, 3, 2, 240, 120));
+		$this->addFrontSystem(10, new LightRailGun(2, 6, 3, 0, 180));
+        $this->addFrontSystem(11, $cA);
+        $this->addFrontSystem(12, $cB);
                 
-        $this->addAftSystem(new Thruster(2, 12, 0, 5, 2));
-		$this->addAftSystem(new NexusUltralightRailgun(1, 3, 2, 120, 360));
-        $this->addAftSystem(new JumpEngine(2, 10, 4, 40));
-        $this->addAftSystem(new NexusUltralightRailgun(1, 3, 2, 0, 240));
-        $this->addAftSystem(new Thruster(2, 12, 0, 5, 2));
+        $this->addAftSystem(13, new Thruster(2, 12, 0, 5, 2));
+		$this->addAftSystem(14, new NexusUltralightRailgun(1, 3, 2, 120, 360));
+        $this->addAftSystem(15, new JumpEngine(2, 10, 4, 40));
+        $this->addAftSystem(16, new NexusUltralightRailgun(1, 3, 2, 0, 240));
+        $this->addAftSystem(17, new Thruster(2, 12, 0, 5, 2));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 32));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addPrimarySystem(new Structure( 3, 36));
+        $this->addFrontSystem(18, new Structure( 3, 32));
+        $this->addAftSystem(19, new Structure( 3, 36));
+        $this->addPrimarySystem(21, new Structure( 3, 36));
 		
         $this->hitChart = array(
             0=> array(

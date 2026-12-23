@@ -26,11 +26,11 @@ class Nergell extends SmallStarBaseFourSections{
 
 		$this->canvasSize = 280; 
 
-		$this->addFrontSystem(new Structure( 6, 94));
-		$this->addAftSystem(new Structure( 6, 94));
-		$this->addLeftSystem(new Structure( 6, 94));
-		$this->addRightSystem(new Structure( 6, 94));
-		$this->addPrimarySystem(new Structure( 7, 98));
+		$this->addFrontSystem(0, new Structure( 6, 94));
+		$this->addAftSystem(1, new Structure( 6, 94));
+		$this->addLeftSystem(2, new Structure( 6, 94));
+		$this->addRightSystem(3, new Structure( 6, 94));
+		$this->addPrimarySystem(5, new Structure( 7, 98));
 		
 		$this->hitChart = array(			
 			0=> array(
@@ -73,37 +73,37 @@ class Nergell extends SmallStarBaseFourSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(7, 35, 0, 4));
-		$this->addPrimarySystem(new CnC(7, 30, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(6, 32, 5, 12));
-		$this->addPrimarySystem(new Hangar(6, 16));
-		$this->addPrimarySystem(new CargoBay(7, 48));
-		$this->addPrimarySystem(new Jammer(6, 8, 4));
-		$this->addPrimarySystem(new NeutronLaser(7, 10, 6, 0, 360));
+		$this->addPrimarySystem(6, new Reactor(7, 35, 0, 4));
+		$this->addPrimarySystem(7, new CnC(7, 30, 0, 0)); 
+		$this->addPrimarySystem(8, new Scanner(6, 32, 5, 12));
+		$this->addPrimarySystem(9, new Hangar(6, 16));
+		$this->addPrimarySystem(10, new CargoBay(7, 48));
+		$this->addPrimarySystem(11, new Jammer(6, 8, 4));
+		$this->addPrimarySystem(12, new NeutronLaser(7, 10, 6, 0, 360));
 
-		$this->addFrontSystem(new NeutronLaser(4, 10, 6, 315, 45));
-		$this->addFrontSystem(new ShockCannon(4, 6, 4, 270, 90));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
-		$this->addFrontSystem(new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(13, new NeutronLaser(4, 10, 6, 315, 45));
+		$this->addFrontSystem(14, new ShockCannon(4, 6, 4, 270, 90));
+		$this->addFrontSystem(15, new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(16, new FusionCannon(3, 8, 1, 270, 90));
+		$this->addFrontSystem(17, new FusionCannon(3, 8, 1, 270, 90));
 
-		$this->addAftSystem(new NeutronLaser(4, 10, 6, 135, 225));
-		$this->addAftSystem(new ShockCannon(4, 6, 4, 90, 270));
-		$this->addAftSystem(new FusionCannon(3, 8, 1, 90, 270));
-		$this->addAftSystem(new FusionCannon(3, 8, 1, 90, 270));
-		$this->addAftSystem(new FusionCannon(3, 8, 1, 90, 270));
+		$this->addAftSystem(18, new NeutronLaser(4, 10, 6, 135, 225));
+		$this->addAftSystem(19, new ShockCannon(4, 6, 4, 90, 270));
+		$this->addAftSystem(20, new FusionCannon(3, 8, 1, 90, 270));
+		$this->addAftSystem(21, new FusionCannon(3, 8, 1, 90, 270));
+		$this->addAftSystem(22, new FusionCannon(3, 8, 1, 90, 270));
 		
-		$this->addRightSystem(new NeutronLaser(4, 10, 6, 45, 135));
-		$this->addRightSystem(new ShockCannon(4, 6, 4, 0, 180));
-		$this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
-		$this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
-		$this->addRightSystem(new FusionCannon(3, 8, 1, 0, 180));
+		$this->addRightSystem(23, new NeutronLaser(4, 10, 6, 45, 135));
+		$this->addRightSystem(24, new ShockCannon(4, 6, 4, 0, 180));
+		$this->addRightSystem(25, new FusionCannon(3, 8, 1, 0, 180));
+		$this->addRightSystem(26, new FusionCannon(3, 8, 1, 0, 180));
+		$this->addRightSystem(27, new FusionCannon(3, 8, 1, 0, 180));
 		
-		$this->addLeftSystem(new NeutronLaser(4, 10, 6, 225, 315));
-		$this->addLeftSystem(new ShockCannon(4, 6, 4, 180, 360));
-		$this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 360));
-		$this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 360));
-		$this->addLeftSystem(new FusionCannon(3, 8, 1, 180, 360));
+		$this->addLeftSystem(28, new NeutronLaser(4, 10, 6, 225, 315));
+		$this->addLeftSystem(29, new ShockCannon(4, 6, 4, 180, 360));
+		$this->addLeftSystem(30, new FusionCannon(3, 8, 1, 180, 360));
+		$this->addLeftSystem(31, new FusionCannon(3, 8, 1, 180, 360));
+		$this->addLeftSystem(32, new FusionCannon(3, 8, 1, 180, 360));
 		}
     }
 

@@ -27,35 +27,35 @@ class CraytanHepron2085 extends HeavyCombatVessel{
         $this->pivotcost = 2;
         $this->iniativebonus = 6*5;
          
-        $this->addPrimarySystem(new Reactor(3, 19, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(3, 14, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addPrimarySystem(new Magazine(3, 9));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(2, 13, 0, 5, 4));
+        $this->addPrimarySystem(0, new Reactor(3, 19, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(3, 14, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(2, 4, 4));
+		$this->addPrimarySystem(5, new Magazine(3, 9));
+        $this->addPrimarySystem(6, new Thruster(2, 13, 0, 5, 3));
+        $this->addPrimarySystem(7, new Thruster(2, 13, 0, 5, 4));
       
-        $this->addFrontSystem(new Thruster(2, 15, 0, 6, 1));
-		$this->addFrontSystem(new NexusCIDS(2, 6, 2, 180, 60));
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 240, 60));
-		$this->addFrontSystem(new HeavyPlasma(2, 8, 5, 300, 360));
-		$this->addFrontSystem(new HeavyPlasma(2, 8, 5, 0, 60));
-		$this->addFrontSystem(new MediumPlasma(2, 5, 3, 300, 120));
-		$this->addFrontSystem(new NexusCIDS(2, 6, 2, 300, 180));
+        $this->addFrontSystem(8, new Thruster(2, 15, 0, 6, 1));
+		$this->addFrontSystem(9, new NexusCIDS(2, 6, 2, 180, 60));
+		$this->addFrontSystem(10, new MediumPlasma(2, 5, 3, 240, 60));
+		$this->addFrontSystem(11, new HeavyPlasma(2, 8, 5, 300, 360));
+		$this->addFrontSystem(12, new HeavyPlasma(2, 8, 5, 0, 60));
+		$this->addFrontSystem(13, new MediumPlasma(2, 5, 3, 300, 120));
+		$this->addFrontSystem(14, new NexusCIDS(2, 6, 2, 300, 180));
                 
-        $this->addAftSystem(new Thruster(2, 13, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 13, 0, 4, 2));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 120, 360));
-		$this->addAftSystem(new NexusLightSentryGun(2, 5, 1, 90, 270));
-		$this->addAftSystem(new NexusMedSentryGun(2, 6, 2, 120, 240));
-		$this->addAftSystem(new NexusLightSentryGun(2, 5, 1, 90, 270));
-		$this->addAftSystem(new NexusCIDS(2, 4, 2, 0, 240));
+        $this->addAftSystem(15, new Thruster(2, 13, 0, 4, 2));
+        $this->addAftSystem(16, new Thruster(2, 13, 0, 4, 2));
+		$this->addAftSystem(17, new NexusCIDS(2, 4, 2, 120, 360));
+		$this->addAftSystem(18, new NexusLightSentryGun(2, 5, 1, 90, 270));
+		$this->addAftSystem(19, new NexusMedSentryGun(2, 6, 2, 120, 240));
+		$this->addAftSystem(20, new NexusLightSentryGun(2, 5, 1, 90, 270));
+		$this->addAftSystem(21, new NexusCIDS(2, 4, 2, 0, 240));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 33));
-        $this->addAftSystem(new Structure( 3, 33));
-        $this->addPrimarySystem(new Structure( 4, 36));
+        $this->addFrontSystem(22, new Structure( 4, 33));
+        $this->addAftSystem(23, new Structure( 3, 33));
+        $this->addPrimarySystem(25, new Structure( 4, 36));
 		
         $this->hitChart = array(
             0=> array(

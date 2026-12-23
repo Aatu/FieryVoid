@@ -26,24 +26,24 @@ class SorithianSylusCutter extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 70;
  
-	$this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-	$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+	$this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+	$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-	$this->addPrimarySystem(new Reactor(2, 6, 0, 0));
-	$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+	$this->addPrimarySystem(4, new Reactor(2, 6, 0, 0));
+	$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
 	    	$sensors = new Scanner(2, 6, 3, 2);
 		    $sensors->markLCV();
-		    $this->addPrimarySystem($sensors);
-	$this->addPrimarySystem(new Engine(2, 6, 0, 4, 1));
+		    $this->addPrimarySystem(6, $sensors);
+	$this->addPrimarySystem(7, new Engine(2, 6, 0, 4, 1));
 
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 300, 360));
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 330, 30));
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 330, 30));
-	$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 60));  
+	$this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 300, 360));
+	$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 330, 30));
+	$this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 330, 30));
+	$this->addFrontSystem(11, new LightParticleBeamShip(2, 2, 1, 0, 60));  
 	    
-        $this->addPrimarySystem(new Structure(3, 24));
+        $this->addPrimarySystem(13, new Structure(3, 24));
 	    
         $this->hitChart = array(
         		0=> array( //should never happen

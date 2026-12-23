@@ -28,23 +28,23 @@ class Sweepmerlin extends MediumShip{
     	$this->iniativebonus = 70;
         $this->minesweeperbonus = 3;    	
         
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 10, 0, 6, 2));
-    	$this->addPrimarySystem(new Hangar(4, 1, 1));
-    	$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 3));
-    	$this->addPrimarySystem(new Thruster(3, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 10, 0, 6, 2));
+    	$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+    	$this->addPrimarySystem(5, new Thruster(3, 10, 0, 4, 3));
+    	$this->addPrimarySystem(6, new Thruster(3, 10, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 0));
-    	$this->addFrontSystem(new ParticleBlaster(3, 8, 5, 300, 0));
-    	$this->addFrontSystem(new ParticleBlaster(3, 8, 5, 0, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 0, 120));
+        $this->addFrontSystem(7, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new StdParticleBeam(2, 4, 1, 240, 0));
+    	$this->addFrontSystem(9, new ParticleBlaster(3, 8, 5, 300, 0));
+    	$this->addFrontSystem(10, new ParticleBlaster(3, 8, 5, 0, 60));
+        $this->addFrontSystem(11, new StdParticleBeam(2, 4, 1, 0, 120));
 		
-        $this->addAftSystem(new Thruster(4, 12, 0, 6, 2));
+        $this->addAftSystem(12, new Thruster(4, 12, 0, 6, 2));
 		
-        $this->addPrimarySystem(new Structure( 4, 33));
+        $this->addPrimarySystem(14, new Structure( 4, 33));
               
         $this->hitChart = array(
         		0=> array(

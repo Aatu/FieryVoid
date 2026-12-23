@@ -42,26 +42,27 @@ class Kraken extends StarBaseSixSections{
 		$cnc = new CnC(7, 30, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(7, 30, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(7, 35, 0, 0));
-		$this->addPrimarySystem(new Hangar(7, 14, 6));
-		$this->addPrimarySystem(new Hangar(7, 14, 6));
-		$this->addPrimarySystem(new Hangar(7, 14, 6));
-		$this->addPrimarySystem(new Scanner(7, 32, 5, 10));
-		$this->addPrimarySystem(new Scanner(7, 32, 5, 10));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
-		$this->addPrimarySystem(new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(2, new Reactor(7, 35, 0, 0));
+		$this->addPrimarySystem(3, new Hangar(7, 14, 6));
+		$this->addPrimarySystem(4, new Hangar(7, 14, 6));
+		$this->addPrimarySystem(5, new Hangar(7, 14, 6));
+		$this->addPrimarySystem(6, new Scanner(7, 32, 5, 10));
+		$this->addPrimarySystem(7, new Scanner(7, 32, 5, 10));
+		$this->addPrimarySystem(8, new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(9, new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(10, new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(11, new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(12, new BattleLaser(7, 6, 6, 0, 360));
+		$this->addPrimarySystem(13, new BattleLaser(7, 6, 6, 0, 360));
 
-		$this->addPrimarySystem(new Structure( 7, 145));
+		$this->addPrimarySystem(15, new Structure( 7, 145));
 
 
+		$systemId = 16; //the systems this loop adds take ids 16..75, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (0 + ($i*60)) % 360;
@@ -119,7 +120,7 @@ class Kraken extends StarBaseSixSections{
 			);
 			
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

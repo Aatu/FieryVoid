@@ -25,28 +25,28 @@ class Monsoon extends MediumShip{
         $this->pivotcost = 1;
 		$this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 13, 0, -3));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 12, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 8, 3));
-        $this->addPrimarySystem(new InterceptorMkII(3, 4, 2, 180, 360));
-        $this->addPrimarySystem(new InterceptorMkII(3, 4, 2, 0, 180));
-		$this->addPrimarySystem(new Thruster(4, 13, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(4, 13, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 13, 0, -3));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 12, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 8, 3));
+        $this->addPrimarySystem(4, new InterceptorMkII(3, 4, 2, 180, 360));
+        $this->addPrimarySystem(5, new InterceptorMkII(3, 4, 2, 0, 180));
+		$this->addPrimarySystem(6, new Thruster(4, 13, 0, 4, 3));
+		$this->addPrimarySystem(7, new Thruster(4, 13, 0, 4, 4));
 		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 4, 1));
-        $this->addFrontSystem(new MediumPulse(4, 6, 3, 300, 60));
-        $this->addFrontSystem(new HeavyLaser(4, 8, 6, 330, 30));
-        $this->addFrontSystem(new MediumPulse(4, 6, 3, 300, 60));
+        $this->addFrontSystem(8, new Thruster(3, 8, 0, 4, 1));
+        $this->addFrontSystem(9, new Thruster(3, 8, 0, 4, 1));
+        $this->addFrontSystem(10, new MediumPulse(4, 6, 3, 300, 60));
+        $this->addFrontSystem(11, new HeavyLaser(4, 8, 6, 330, 30));
+        $this->addFrontSystem(12, new MediumPulse(4, 6, 3, 300, 60));
 		
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(4, 8, 0, 4, 2));
-        $this->addAftSystem(new LightPulse(3, 4, 2, 180, 360));
-		$this->addAftSystem(new Hangar(4, 2));
-        $this->addAftSystem(new LightPulse(3, 4, 2, 0, 180));
+        $this->addAftSystem(13, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(4, 8, 0, 4, 2));
+        $this->addAftSystem(15, new LightPulse(3, 4, 2, 180, 360));
+		$this->addAftSystem(16, new Hangar(4, 2));
+        $this->addAftSystem(17, new LightPulse(3, 4, 2, 0, 180));
 	
-        $this->addPrimarySystem(new Structure( 5, 50));
+        $this->addPrimarySystem(19, new Structure( 5, 50));
         
 		$this->hitChart = array(
                 0=> array(

@@ -28,48 +28,48 @@ class TrekFederationFreedomFF extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 12 *5; //would be higher on modern vessel
 
-        $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 7, 3, 2));
+        $this->addPrimarySystem(0, new Reactor(3, 6, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 7, 3, 2));
 	$impulseDrive = new TrekImpulseDrive(3,14,0,2,2);
-        $this->addPrimarySystem(new Hangar(2, 1));
+        $this->addPrimarySystem(3, new Hangar(2, 1));
 
 		$projection = new TrekShieldProjection(1, 4, 3, 270, 90, 'F');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->displayName = "Polarized Hull Plating";
-		$this->addFrontSystem($projection);
+		$this->addFrontSystem(4, $projection);
 		
 		$pulsecannon = new ScatterPulsar(1, 4, 2, 180, 60);//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		//$pulsecannon->displayName = "Pulse Cannon";
-		$this->addFrontSystem($pulsecannon);
+		$this->addFrontSystem(5, $pulsecannon);
 		$pulsecannon = new ScatterPulsar(1, 4, 2, 240, 120);//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		//$pulsecannon->displayName = "Pulse Cannon";
-		$this->addFrontSystem($pulsecannon);
+		$this->addFrontSystem(6, $pulsecannon);
 		$pulsecannon = new ScatterPulsar(1, 4, 2, 300, 180);//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 		//$pulsecannon->displayName = "Pulse Cannon";
-		$this->addFrontSystem($pulsecannon);
-      		$this->addFrontSystem(new TrekSpatialTorp(2, 6, 1, 300, 60));
+		$this->addFrontSystem(7, $pulsecannon);
+      		$this->addFrontSystem(8, new TrekSpatialTorp(2, 6, 1, 300, 60));
 
 	    
 		$warpNacelle = new TrekWarpDrive(3, 16, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(9, $warpNacelle);
 		$warpNacelle = new TrekWarpDrive(3, 16, 0, 4); //armor, structure, power usage, impulse output
 		$impulseDrive->addThruster($warpNacelle);
-		$this->addAftSystem($warpNacelle);
+		$this->addAftSystem(10, $warpNacelle);
 	
 		$projection = new TrekShieldProjection(1, 4, 3, 90, 270, 'A');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->displayName = "Polarized Hull Plating";
-		$this->addAftSystem($projection);
+		$this->addAftSystem(11, $projection);
 
 
 		//technical thrusters - unlimited, like for LCVs		
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addPrimarySystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
-        $this->addPrimarySystem($impulseDrive);
+		$this->addPrimarySystem(12, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(13, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(14, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addPrimarySystem(15, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance   
+        $this->addPrimarySystem(16, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(18, new Structure(3, 30));
 
 	//d20 hit chart
 	$this->hitChart = array(

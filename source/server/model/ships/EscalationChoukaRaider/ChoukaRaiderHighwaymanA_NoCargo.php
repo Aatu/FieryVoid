@@ -26,26 +26,26 @@ class ChoukaRaiderHighwaymanA_NoCargo extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(2, 10, 0, 2));
-        $this->addPrimarySystem(new CnC(3, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 9, 4, 4));
-        $this->addPrimarySystem(new Engine(2, 9, 0, 10, 2));
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(1, 8, 0, 5, 4));     
+        $this->addPrimarySystem(0, new Reactor(2, 10, 0, 2));
+        $this->addPrimarySystem(1, new CnC(3, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 9, 4, 4));
+        $this->addPrimarySystem(3, new Engine(2, 9, 0, 10, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(1, 8, 0, 5, 3));
+        $this->addPrimarySystem(6, new Thruster(1, 8, 0, 5, 4));     
         
-        $this->addFrontSystem(new MediumPlasma(1, 5, 3, 240, 60));
-        $this->addFrontSystem(new MediumPlasma(1, 5, 3, 300, 120));
-		$this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 270, 90));
-		$this->addFrontSystem(new EWPointPlasmaGun(1, 3, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(1, 5, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(1, 5, 0, 3, 1));
+        $this->addFrontSystem(7, new MediumPlasma(1, 5, 3, 240, 60));
+        $this->addFrontSystem(8, new MediumPlasma(1, 5, 3, 300, 120));
+		$this->addFrontSystem(9, new EWPointPlasmaGun(1, 3, 2, 270, 90));
+		$this->addFrontSystem(10, new EWPointPlasmaGun(1, 3, 2, 270, 90));
+        $this->addFrontSystem(11, new Thruster(1, 5, 0, 3, 1));
+        $this->addFrontSystem(12, new Thruster(1, 5, 0, 3, 1));
 	    
-		$this->addAftSystem(new EWPointPlasmaGun(1, 3, 2, 90, 270));
-        $this->addAftSystem(new Thruster(1, 7, 0, 5, 2));    
-        $this->addAftSystem(new Thruster(1, 7, 0, 5, 2));    
+		$this->addAftSystem(13, new EWPointPlasmaGun(1, 3, 2, 90, 270));
+        $this->addAftSystem(14, new Thruster(1, 7, 0, 5, 2));    
+        $this->addAftSystem(15, new Thruster(1, 7, 0, 5, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 42));
+        $this->addPrimarySystem(17, new Structure(3, 42));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -26,24 +26,24 @@ class Corsair extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 11, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 2, 4));
-        $this->addPrimarySystem(new Engine(3, 10, 0, 6, 2));
-		$this->addPrimarySystem(new Hangar(2, 1, 1));
-		$this->addPrimarySystem(new Thruster(3, 9, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(3, 9, 0, 3, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 11, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 2, 4));
+        $this->addPrimarySystem(3, new Engine(3, 10, 0, 6, 2));
+		$this->addPrimarySystem(4, new Hangar(2, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(3, 9, 0, 3, 3));
+		$this->addPrimarySystem(6, new Thruster(3, 9, 0, 3, 4));
 		        		
-        $this->addFrontSystem(new Thruster(3, 8, 0, 3, 1));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 240, 360));
-		$this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 0, 120));
-		$this->addFrontSystem(new LightParticleCannon(3, 6, 5, 300, 60));
-		$this->addFrontSystem(new MediumPlasma(3, 5, 3, 330, 30));
+        $this->addFrontSystem(7, new Thruster(3, 8, 0, 3, 1));
+		$this->addFrontSystem(8, new LightParticleBeamShip(2, 2, 1, 240, 360));
+		$this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 0, 120));
+		$this->addFrontSystem(10, new LightParticleCannon(3, 6, 5, 300, 60));
+		$this->addFrontSystem(11, new MediumPlasma(3, 5, 3, 330, 30));
 		
-        $this->addAftSystem(new Thruster(4, 12, 0, 6, 2));
-        $this->addAftSystem(new CargoBay(1, 6));
+        $this->addAftSystem(12, new Thruster(4, 12, 0, 6, 2));
+        $this->addAftSystem(13, new CargoBay(1, 6));
                
-        $this->addPrimarySystem(new Structure(3, 36));
+        $this->addPrimarySystem(15, new Structure(3, 36));
 		
         $this->hitChart = array (
         		0=> array (

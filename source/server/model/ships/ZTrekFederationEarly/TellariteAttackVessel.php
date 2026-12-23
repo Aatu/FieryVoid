@@ -30,38 +30,38 @@ class TellariteAttackVessel extends LCV{
 		$this->hangarRequired = ''; //no hangar required!
 
 
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(0, new InvulnerableThruster(99, 1, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 1, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 1, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 1, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 
-		$this->addPrimarySystem(new Reactor(3, 10, 0, 2));
-		$this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+		$this->addPrimarySystem(4, new Reactor(3, 10, 0, 2));
+		$this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
     	$sensors = new Scanner(3, 12, 4, 3);
 		//$sensors->markLCV(); 
-		$this->addPrimarySystem($sensors);
+		$this->addPrimarySystem(6, $sensors);
 
 		$projection = new TrekShieldProjection(1, 10, 5, 0, 360, 'F');//parameters: $armor, $maxhealth, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projector = new TrekShieldProjector(2, 6, 1, 1, 0, 360, 'F'); //parameters: $armor, $maxhealth, $power used, $rating, $arc from/to - F/A/L/R suggests whether to use left or right graphics
 			$projection->addProjector($projector);
-			$this->addPrimarySystem($projector);
-		$this->addPrimarySystem($projection);
+			$this->addPrimarySystem(7, $projector);
+		$this->addPrimarySystem(8, $projection);
 
-		$this->addFrontSystem(new CustomEarlyLtParticleCutter(2, 0, 0, 210, 30));
-		$this->addFrontSystem(new CustomEarlyLtParticleCutter(2, 0, 0, 270, 90));
-		$this->addFrontSystem(new CustomEarlyLtParticleCutter(2, 0, 0, 330, 150));
+		$this->addFrontSystem(9, new CustomEarlyLtParticleCutter(2, 0, 0, 210, 30));
+		$this->addFrontSystem(10, new CustomEarlyLtParticleCutter(2, 0, 0, 270, 90));
+		$this->addFrontSystem(11, new CustomEarlyLtParticleCutter(2, 0, 0, 330, 150));
 	
 
 		$impulseDrive = new TrekImpulseDrive(3,14,0,0,2);
 			$warpNacelle = new TrekWarpDrive(2, 10, 0, 3); //armor, structure, power usage, impulse output
 			$impulseDrive->addThruster($warpNacelle);
-			$this->addAftSystem($warpNacelle);
+			$this->addAftSystem(12, $warpNacelle);
 			$warpNacelle = new TrekWarpDrive(2, 10, 0, 3); //armor, structure, power usage, impulse output
 			$impulseDrive->addThruster($warpNacelle);
-			$this->addAftSystem($warpNacelle);
-        $this->addPrimarySystem($impulseDrive);
+			$this->addAftSystem(13, $warpNacelle);
+        $this->addPrimarySystem(14, $impulseDrive);
 
-        $this->addPrimarySystem(new Structure(2, 33));
+        $this->addPrimarySystem(16, new Structure(2, 33));
 
 		//d20 hit chart
 		$this->hitChart = array(

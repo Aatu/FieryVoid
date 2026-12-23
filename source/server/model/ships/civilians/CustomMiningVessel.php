@@ -26,22 +26,22 @@ class CustomMiningVessel extends MediumShip{
 		$this->isd = 2000;
          
        
-      $this->addFrontSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-      $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-      $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-      $this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+      $this->addFrontSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+      $this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+      $this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+      $this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
 
-      $this->addPrimarySystem(new Reactor(3, 6, 0, 0));
-      $this->addPrimarySystem(new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
-      $this->addPrimarySystem(new Scanner(3, 6, 1, 1));
-      $this->addPrimarySystem(new Engine(2, 11, 0, 4, 4));
-	$this->addPrimarySystem(new CargoBay(0, 5));
-	$this->addPrimarySystem(new CargoBay(0, 5));
-      $this->addPrimarySystem(new CustomMiningCutter(1, 0, 0, 240, 120));
-      $this->addPrimarySystem(new CustomIndustrialGrappler(2, 0, 0, 330, 30));
-      $this->addPrimarySystem(new CustomIndustrialGrappler(2, 0, 0, 330, 30));
+      $this->addPrimarySystem(4, new Reactor(3, 6, 0, 0));
+      $this->addPrimarySystem(5, new CnC(99, 99, 0, 0)); //C&C should be unhittable anyway
+      $this->addPrimarySystem(6, new Scanner(3, 6, 1, 1));
+      $this->addPrimarySystem(7, new Engine(2, 11, 0, 4, 4));
+	$this->addPrimarySystem(8, new CargoBay(0, 5));
+	$this->addPrimarySystem(9, new CargoBay(0, 5));
+      $this->addPrimarySystem(10, new CustomMiningCutter(1, 0, 0, 240, 120));
+      $this->addPrimarySystem(11, new CustomIndustrialGrappler(2, 0, 0, 330, 30));
+      $this->addPrimarySystem(12, new CustomIndustrialGrappler(2, 0, 0, 330, 30));
 	    
-      $this->addPrimarySystem(new Structure( 2, 25));
+      $this->addPrimarySystem(14, new Structure( 2, 25));
         
         $this->hitChart = array(
         		0=> array( //should never happen

@@ -34,30 +34,30 @@ class Traveler extends BaseShip{
 		Enhancements::nonstandardEnhancementSet($this, 'WalkerShip');
 		
          
-		$this->addPrimarySystem(new Reactor(7, 30, 0, 0));//armor, structure, power req, output
-        $this->addPrimarySystem(new CnC(7, 28, 0, 0));
+		$this->addPrimarySystem(0, new Reactor(7, 30, 0, 0));//armor, structure, power req, output
+        $this->addPrimarySystem(1, new CnC(7, 28, 0, 0));
 		$scanner = new Scanner(7, 28, 0, 14);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Engine(7, 28, 0, 16, 4));
+		$this->addPrimarySystem(2, $scanner);			
+		$this->addPrimarySystem(3, new Engine(7, 28, 0, 16, 4));
 		//STAGE 17 (WALKERS_OF_SIGMA_PLAN.md 3.15): the only Self Repair in the game that also services
 		//what its ship carries - the Structure, C&C, Self Repair and criticals of every SHIP docked in
 		//the aft Docking Bay, always after its own hull. Set on the instance, not a subclass, so the
 		//hit chart's "Self Repair" row and every existing SelfRepair path are untouched.
 		$travelerRepair = new SelfRepair(7, 22, 9); //armor, structure, output
 		$travelerRepair->servicesDockedUnits = true;
-		$this->addPrimarySystem($travelerRepair);
+		$this->addPrimarySystem(4, $travelerRepair);
 		$jumpEngine = new JumpEngine(7, 30, 12, 6);
 		$jumpEngine->markExtraDimensional(); //Stage 20: a Walker drive (Stage 15) that can also abduct enemy units
-		$this->addPrimarySystem($jumpEngine);		
+		$this->addPrimarySystem(5, $jumpEngine);		
 		
-        $this->addFrontSystem(new GraviticThruster(6, 20, 0, 5, 1));
-        $this->addFrontSystem(new GraviticThruster(6, 20, 0, 5, 1));			       
-		$this->addFrontSystem(new LightningArray(6, 0, 0, 270, 90));
-		$this->addFrontSystem(new ChromaticPulseDriver(6, 0, 0, 270, 90));
+        $this->addFrontSystem(6, new GraviticThruster(6, 20, 0, 5, 1));
+        $this->addFrontSystem(7, new GraviticThruster(6, 20, 0, 5, 1));			       
+		$this->addFrontSystem(8, new LightningArray(6, 0, 0, 270, 90));
+		$this->addFrontSystem(9, new ChromaticPulseDriver(6, 0, 0, 270, 90));
 
 
-		$this->addAftSystem(new GraviticThruster(6, 30, 0, 8, 2));
+		$this->addAftSystem(10, new GraviticThruster(6, 30, 0, 8, 2));
 		//STAGE 16: the aft bay is the Docking Bay (WALKERS_OF_SIGMA_PLAN.md 3.14). Mapmaker Probes use it
 		//as an ordinary hangar; it also docks whole ships - Scribe 4 boxes, Pathfinder/Guideship 12,
 		//Waymarker 24 (its two-turn procedure is deferred, so it counts in the Fleet Checker only).
@@ -70,27 +70,27 @@ class Traveler extends BaseShip{
 		//for the same reason servicesDockedUnits above is: no subclass, no system id move, and no other
 		//Docking Bay becomes a power tap by accident. Read only on the client (see the flag's own note).
 		$travelerBay->sharesDockedPower = true;
-        $this->addAftSystem($travelerBay);
-		$this->addAftSystem(new GraviticThruster(6, 30, 0, 8, 2));
-		$this->addAftSystem(new EnergyDrainingField(6, 0, 0));
+        $this->addAftSystem(11, $travelerBay);
+		$this->addAftSystem(12, new GraviticThruster(6, 30, 0, 8, 2));
+		$this->addAftSystem(13, new EnergyDrainingField(6, 0, 0));
 
 
-		$this->addLeftSystem(new GraviticThruster(6, 30, 0, 8, 3));
-		$this->addLeftSystem(new ChromaticPulseDriver(6, 0, 0, 240, 360)); //STAGE 3
-        $this->addLeftSystem(new Hangar(6, 6, 6, 5));
+		$this->addLeftSystem(14, new GraviticThruster(6, 30, 0, 8, 3));
+		$this->addLeftSystem(15, new ChromaticPulseDriver(6, 0, 0, 240, 360)); //STAGE 3
+        $this->addLeftSystem(16, new Hangar(6, 6, 6, 5));
 
 
-		$this->addRightSystem(new GraviticThruster(6, 30, 0, 8, 4));
-		$this->addRightSystem(new ChromaticPulseDriver(6, 0, 0, 0, 120)); //STAGE 3
-        $this->addRightSystem(new Hangar(6, 6, 6, 1));
+		$this->addRightSystem(17, new GraviticThruster(6, 30, 0, 8, 4));
+		$this->addRightSystem(18, new ChromaticPulseDriver(6, 0, 0, 0, 120)); //STAGE 3
+        $this->addRightSystem(19, new Hangar(6, 6, 6, 1));
 				
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 80));
-        $this->addAftSystem(new Structure( 7, 96));
-        $this->addLeftSystem(new Structure( 7, 96));
-        $this->addRightSystem(new Structure( 7, 96));
-        $this->addPrimarySystem(new Structure( 7, 108 ));
+        $this->addFrontSystem(20, new Structure( 7, 80));
+        $this->addAftSystem(21, new Structure( 7, 96));
+        $this->addLeftSystem(22, new Structure( 7, 96));
+        $this->addRightSystem(23, new Structure( 7, 96));
+        $this->addPrimarySystem(25, new Structure( 7, 108 ));
 		
 	
 		$this->hitChart = array(

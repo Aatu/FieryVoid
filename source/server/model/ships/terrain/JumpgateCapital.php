@@ -68,10 +68,10 @@ class JumpgateCapital  extends BaseShip{
            an OutputReduced or a ContainmentBreach on top of it would be a second, contradictory
            model of the same wound. clearPossibleCriticals() silences the chart from out here;
            $possibleCriticals is protected and unserialised, so the static blueprint is unchanged. */
-        $this->addPrimarySystem((new Reactor(6, 50, 0, 0))->clearPossibleCriticals());
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 2));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
+        $this->addPrimarySystem(0, (new Reactor(6, 50, 0, 0))->clearPossibleCriticals());
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 2));
+        $this->addPrimarySystem(3, new Hangar(3, 1, 1));
         /* markGate() IS WHAT MAKES THIS A GATE (plan section 3.2) - a per-instance flag, never a
            subclass, so phpclass stays "JumpEngine" and no autoload regeneration is needed.
            It turns $range into a 10-hex SIGNAL range and the firing modes into the programmed open
@@ -80,15 +80,15 @@ class JumpgateCapital  extends BaseShip{
            code of its own. ⚠️ TEN BOXES: the end-of-turn jump-failure roll is a percentage of boxes
            lost, so each point of engine damage is a flat 10% chance of destroying the gate the next
            time it opens a vortex, and the engine is on the d20 hit chart at 15 (plan section 2.5). */
-        $this->addPrimarySystem((new JumpEngine(8, 10, 20, 20))->markGate());
+        $this->addPrimarySystem(4, (new JumpEngine(8, 10, 20, 20))->markGate());
 	
 				
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(2, 200));
-        $this->addAftSystem(new Structure(2, 200));
-        $this->addLeftSystem(new Structure(2, 240));
-        $this->addRightSystem(new Structure(2, 240));
-        $this->addPrimarySystem(new Structure(3, 160));
+        $this->addFrontSystem(5, new Structure(2, 200));
+        $this->addAftSystem(6, new Structure(2, 200));
+        $this->addLeftSystem(7, new Structure(2, 240));
+        $this->addRightSystem(8, new Structure(2, 240));
+        $this->addPrimarySystem(10, new Structure(3, 160));
 
         $this->hitChart = array(
                 0=> array(

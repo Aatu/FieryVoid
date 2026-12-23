@@ -45,9 +45,9 @@ class GravityWell extends Terrain{
         $this->setGravityStrength(1);
 
         //Added BEFORE the Structure, so addPrimarySystem does not give it an ordinary Ramming Attack as well.
-        $this->addPrimarySystem(new GravityWellRammingAttack(0, 0, 360, 0, 0));
-        $this->addPrimarySystem(new OSATCnC(10, 1, 0, 0)); //Required for some checks.
-        $this->addPrimarySystem(new Structure(8, 5000));
+        $this->addPrimarySystem(0, new GravityWellRammingAttack(0, 0, 360, 0, 0));
+        $this->addPrimarySystem(1, new OSATCnC(10, 1, 0, 0)); //Required for some checks.
+        $this->addPrimarySystem(2, new Structure(8, 5000));
 
         $this->hitChart = array(
                 0=> array(

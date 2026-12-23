@@ -25,58 +25,58 @@ class MoesarBaseNew extends SmallStarBaseFourSections{
 		$this->sideDefense = 16;
 
 
-		$this->addPrimarySystem(new Reactor(5, 30, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 24, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 16, 6, 8));
-		$this->addPrimarySystem(new Hangar(5, 22, 6));
-		$this->addPrimarySystem(new StdParticleBeam(5, 4, 1, 0, 360));
-		$this->addPrimarySystem(new StdParticleBeam(5, 4, 1, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(5, 30, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 24, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 16, 6, 8));
+		$this->addPrimarySystem(3, new Hangar(5, 22, 6));
+		$this->addPrimarySystem(4, new StdParticleBeam(5, 4, 1, 0, 360));
+		$this->addPrimarySystem(5, new StdParticleBeam(5, 4, 1, 0, 360));
 		
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));
-		$this->addFrontSystem(new IonCannon(4, 6, 4, 300, 60));
-		$this->addFrontSystem(new StdParticleBeam(4, 4, 1, 300, 60));
-		$this->addFrontSystem(new StdParticleBeam(4, 4, 1, 300, 60));
+		$this->addFrontSystem(6, new IonCannon(4, 6, 4, 300, 60));
+		$this->addFrontSystem(7, new IonCannon(4, 6, 4, 300, 60));
+		$this->addFrontSystem(8, new StdParticleBeam(4, 4, 1, 300, 60));
+		$this->addFrontSystem(9, new StdParticleBeam(4, 4, 1, 300, 60));
 
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
-		$this->addAftSystem(new IonCannon(4, 6, 4, 120, 240));
-		$this->addAftSystem(new StdParticleBeam(4, 4, 1, 120, 240));
-		$this->addAftSystem(new StdParticleBeam(4, 4, 1, 120, 240));
+		$this->addAftSystem(10, new IonCannon(4, 6, 4, 120, 240));
+		$this->addAftSystem(11, new IonCannon(4, 6, 4, 120, 240));
+		$this->addAftSystem(12, new StdParticleBeam(4, 4, 1, 120, 240));
+		$this->addAftSystem(13, new StdParticleBeam(4, 4, 1, 120, 240));
 
 			$ion1 = new IonCannon(4, 6, 4, 240, 360);			
 			$ion1->overkillArcStructures = array(1, 3); //overkill spills to whichever Port quarter is in arc					
 			$ion1->setStructureHome(array(1, 3));				
-			$this->addLeftFrontSystem($ion1);		
+			$this->addLeftFrontSystem(14, $ion1);		
 
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));
-		$this->addLeftSystem(new IonCannon(4, 6, 4, 210, 330));
-		$this->addLeftSystem(new StdParticleBeam(4, 4, 1, 210, 330));
-		$this->addLeftSystem(new StdParticleBeam(4, 4, 1, 210, 330));
+		$this->addLeftSystem(15, new IonCannon(4, 6, 4, 210, 330));
+		$this->addLeftSystem(16, new IonCannon(4, 6, 4, 210, 330));
+		$this->addLeftSystem(17, new StdParticleBeam(4, 4, 1, 210, 330));
+		$this->addLeftSystem(18, new StdParticleBeam(4, 4, 1, 210, 330));
 
 			$ion1 = new IonCannon(4, 6, 4, 180, 300);			
 			$ion1->overkillArcStructures = array(2, 3); //overkill spills to whichever Port quarter is in arc					
 			$ion1->setStructureHome(array(2, 3));				
-			$this->addLeftAftSystem($ion1);		
+			$this->addLeftAftSystem(19, $ion1);		
 			
 			$ion1 = new IonCannon(4, 6, 4, 0, 120);			
 			$ion1->overkillArcStructures = array(1, 4); //overkill spills to whichever Port quarter is in arc					
 			$ion1->setStructureHome(array(1, 4));				
-			$this->addRightFrontSystem($ion1);				
+			$this->addRightFrontSystem(20, $ion1);				
 
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
-		$this->addRightSystem(new IonCannon(4, 6, 4, 30, 150));
-		$this->addRightSystem(new StdParticleBeam(4, 4, 1, 30, 150));
-		$this->addRightSystem(new StdParticleBeam(4, 4, 1, 30, 150));
+		$this->addRightSystem(21, new IonCannon(4, 6, 4, 30, 150));
+		$this->addRightSystem(22, new IonCannon(4, 6, 4, 30, 150));
+		$this->addRightSystem(23, new StdParticleBeam(4, 4, 1, 30, 150));
+		$this->addRightSystem(24, new StdParticleBeam(4, 4, 1, 30, 150));
 
 			$ion1 = new IonCannon(4, 6, 4, 60, 180);			
 			$ion1->overkillArcStructures = array(2, 4); //overkill spills to whichever Port quarter is in arc					
 			$ion1->setStructureHome(array(2, 4));				
-			$this->addRightAftSystem($ion1);			
+			$this->addRightAftSystem(25, $ion1);			
 
-		$this->addPrimarySystem(new Structure( 5, 60));
-		$this->addFrontSystem(Structure::createAsOuter(4, 60, 300, 60));
-		$this->addAftSystem(Structure::createAsOuter(4, 60, 120, 240));
-		$this->addLeftSystem(Structure::createAsOuter(4, 60, 210, 330));
-		$this->addRightSystem(Structure::createAsOuter(4, 60, 30, 150));
+		$this->addPrimarySystem(27, new Structure( 5, 60));
+		$this->addFrontSystem(28, Structure::createAsOuter(4, 60, 300, 60));
+		$this->addAftSystem(29, Structure::createAsOuter(4, 60, 120, 240));
+		$this->addLeftSystem(30, Structure::createAsOuter(4, 60, 210, 330));
+		$this->addRightSystem(31, Structure::createAsOuter(4, 60, 30, 150));
 		
 		$this->hitChart = array(			
 			0=> array(

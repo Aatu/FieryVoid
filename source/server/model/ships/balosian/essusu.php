@@ -25,26 +25,26 @@ class Essusu extends MediumShip{
 		$this->iniativebonus = 70;
         
          
-        $this->addPrimarySystem(new Reactor(4, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 3, 5));
-        $this->addPrimarySystem(new Engine(3, 9, 0, 10, 2));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 10, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 3, 5));
+        $this->addPrimarySystem(3, new Engine(3, 9, 0, 10, 2));
+		$this->addPrimarySystem(4, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(2, 10, 0, 4, 3));
+		$this->addPrimarySystem(6, new Thruster(2, 10, 0, 4, 4));
 
-        $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(2, 8, 0, 2, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 60));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 300, 180));
-		$this->addFrontSystem(new IonCannon(3, 6, 4, 300, 60));
+        $this->addFrontSystem(7, new Thruster(2, 8, 0, 2, 1));
+        $this->addFrontSystem(8, new Thruster(2, 8, 0, 2, 1));
+        $this->addFrontSystem(9, new StdParticleBeam(2, 4, 1, 180, 60));
+        $this->addFrontSystem(10, new StdParticleBeam(2, 4, 1, 300, 180));
+		$this->addFrontSystem(11, new IonCannon(3, 6, 4, 300, 60));
 		
-        $this->addAftSystem(new Thruster(2, 10, 0, 5, 2));
-        $this->addAftSystem(new Thruster(2, 10, 0, 5, 2));
-		$this->addAftSystem(new StdParticleBeam(2, 4, 1, 120, 0));
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 0, 240));
+        $this->addAftSystem(12, new Thruster(2, 10, 0, 5, 2));
+        $this->addAftSystem(13, new Thruster(2, 10, 0, 5, 2));
+		$this->addAftSystem(14, new StdParticleBeam(2, 4, 1, 120, 0));
+        $this->addAftSystem(15, new StdParticleBeam(2, 4, 1, 0, 240));
        
-        $this->addPrimarySystem(new Structure( 4, 33));
+        $this->addPrimarySystem(17, new Structure( 4, 33));
 		
 		$this->hitChart = array(
             0=> array(

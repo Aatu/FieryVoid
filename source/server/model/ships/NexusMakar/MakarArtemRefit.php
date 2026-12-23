@@ -28,26 +28,26 @@ class MakarArtemRefit extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(4, 16, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 8, 2));
-        $this->addPrimarySystem(new Thruster(4, 13, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(4, 13, 0, 5, 4));        
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
+        $this->addPrimarySystem(0, new Reactor(4, 16, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 8, 2));
+        $this->addPrimarySystem(4, new Thruster(4, 13, 0, 5, 3));
+        $this->addPrimarySystem(5, new Thruster(4, 13, 0, 5, 4));        
+        $this->addPrimarySystem(6, new Hangar(2, 1, 1));
         
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 270, 90));
-		$this->addFrontSystem(new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(7, new EWHeavyRocketLauncher(3, 6, 2, 240, 360));
+		$this->addFrontSystem(8, new EWHeavyRocketLauncher(3, 6, 2, 270, 90));
+		$this->addFrontSystem(9, new EWHeavyRocketLauncher(3, 6, 2, 0, 120));
+        $this->addFrontSystem(10, new Thruster(4, 8, 0, 3, 1));
+        $this->addFrontSystem(11, new Thruster(4, 8, 0, 3, 1));
 	    
-		$this->addAftSystem(new NexusLightXRayLaser(2, 3, 1, 180, 360));
-		$this->addAftSystem(new NexusLightXRayLaser(2, 3, 1, 0, 180));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));    
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));    
+		$this->addAftSystem(12, new NexusLightXRayLaser(2, 3, 1, 180, 360));
+		$this->addAftSystem(13, new NexusLightXRayLaser(2, 3, 1, 0, 180));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 4, 2));    
+        $this->addAftSystem(15, new Thruster(3, 12, 0, 4, 2));    
         
-        $this->addPrimarySystem(new Structure(4, 58));
+        $this->addPrimarySystem(17, new Structure(4, 58));
 
 	//d20 hit chart
 	$this->hitChart = array(

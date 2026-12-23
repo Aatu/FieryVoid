@@ -28,35 +28,35 @@ class Xebec extends MediumShip{
         $this->pivotcost = 2;
     	$this->iniativebonus = 30;
          
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 180, 360));
-        $this->addFrontSystem(new MediumLaser(3, 6, 5, 240, 60));
-        $this->addFrontSystem(new MediumLaser(3, 6, 5, 300, 120));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addFrontSystem(0, new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addFrontSystem(1, new MediumLaser(3, 6, 5, 240, 60));
+        $this->addFrontSystem(2, new MediumLaser(3, 6, 5, 300, 120));
+        $this->addFrontSystem(3, new StdParticleBeam(2, 4, 1, 0, 180));
 
-        $this->addPrimarySystem(new Reactor(3, 9, 0, 0));
-        $this->addPrimarySystem(new Engine(3, 18, 0, 12, 2));
-        $this->addPrimarySystem(new CnC(4, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 3, 5));
-        $this->addPrimarySystem(new Hangar(3, 2, 1));
-    	$this->addPrimarySystem(new Thruster(3, 15, 0, 5, 3));
-        $this->addPrimarySystem(new Thruster(3, 15, 0, 5, 4));
-	$this->addPrimarySystem(new StdParticleBeam(2, 4, 1, 0, 360));
+        $this->addPrimarySystem(4, new Reactor(3, 9, 0, 0));
+        $this->addPrimarySystem(5, new Engine(3, 18, 0, 12, 2));
+        $this->addPrimarySystem(6, new CnC(4, 5, 0, 0));
+        $this->addPrimarySystem(7, new Scanner(3, 12, 3, 5));
+        $this->addPrimarySystem(8, new Hangar(3, 2, 1));
+    	$this->addPrimarySystem(9, new Thruster(3, 15, 0, 5, 3));
+        $this->addPrimarySystem(10, new Thruster(3, 15, 0, 5, 4));
+	$this->addPrimarySystem(11, new StdParticleBeam(2, 4, 1, 0, 360));
 		
         $temp1 = new CargoBay(2, 18);
         $temp2 = new CargoBay(2, 18);
         $temp1->displayName = "Cargo Bay A";
         $temp2->displayName = "Cargo Bay B";
         
-        $this->addFrontSystem(new Thruster(3, 8, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 4, 1));
+        $this->addFrontSystem(12, new Thruster(3, 8, 0, 4, 1));
+        $this->addFrontSystem(13, new Thruster(3, 8, 0, 4, 1));
 
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem($temp1);
-        $this->addAftSystem($temp2);
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(15, new Thruster(2, 12, 0, 4, 2));
+        $this->addAftSystem(16, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(17, $temp1);
+        $this->addAftSystem(18, $temp2);
 	
-        $this->addPrimarySystem(new Structure( 4, 48));
+        $this->addPrimarySystem(20, new Structure( 4, 48));
         
         $this->hitChart = array(
         		0=> array( //Possible issue, Primary hit chart specifically calls for Port/Stb Thrust, this will select any thruster, if this is consistant among medium ships we might be able to do a check when thruster is damaged.

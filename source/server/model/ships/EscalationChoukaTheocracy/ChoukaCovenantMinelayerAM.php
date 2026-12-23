@@ -30,7 +30,7 @@ class ChoukaCovenantMinelayerAM extends BaseShip{
 
 	//ammo magazine itself (AND its missile options)
 	$ammoMagazine = new AmmoMagazine(64); //80+20 Basic, 80 Intercept and up to 40 Mines
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoVedasA(), 0); //add full load of basic missiles
 //	    $ammoMagazine->addAmmoEntry(new AmmoVedasB(), 0); //add full load of basic missiles
 //	    $ammoMagazine->addAmmoEntry(new AmmoVedasC(), 0); //add full load of basic missiles
@@ -40,45 +40,45 @@ class ChoukaCovenantMinelayerAM extends BaseShip{
 		$this->enhancementOptionsEnabled[] = 'MINE_CML';//add enhancement options for mines - Vedas-C Mines
 		$this->enhancementOptionsEnabled[] = 'IFF_SYS'; //Abilty to choose IFF enhancement.		 		 		  	    	    	    
         
-        $this->addPrimarySystem(new Reactor(3, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 6, 6));
-        $this->addPrimarySystem(new Engine(3, 15, 0, 9, 4));
-		$this->addPrimarySystem(new Hangar(3, 12, 4));
+        $this->addPrimarySystem(1, new Reactor(3, 18, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(3, 12, 6, 6));
+        $this->addPrimarySystem(4, new Engine(3, 15, 0, 9, 4));
+		$this->addPrimarySystem(5, new Hangar(3, 12, 4));
    
-        $this->addFrontSystem(new Thruster(2, 11, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(2, 11, 0, 4, 1));
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 270, 90));
-		$this->addFrontSystem(new EWPointPlasmaGun(2, 3, 2, 270, 90));
-		$this->addFrontSystem(new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
-		$this->addFrontSystem(new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
-		$this->addFrontSystem(new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
+        $this->addFrontSystem(6, new Thruster(2, 11, 0, 4, 1));
+        $this->addFrontSystem(7, new Thruster(2, 11, 0, 4, 1));
+		$this->addFrontSystem(8, new EWPointPlasmaGun(2, 3, 2, 270, 90));
+		$this->addFrontSystem(9, new EWPointPlasmaGun(2, 3, 2, 270, 90));
+		$this->addFrontSystem(10, new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
+		$this->addFrontSystem(11, new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
+		$this->addFrontSystem(12, new ChoukaMineLauncher(2, 0, 0, 300, 60, $ammoMagazine, false));
 
-        $this->addAftSystem(new Thruster(2, 21, 0, 9, 2));
-		$this->addAftSystem(new ChoukaMineLauncher(2, 0, 0, 120, 240, $ammoMagazine, false));
-		$this->addAftSystem(new EWPointPlasmaGun(2, 3, 2, 90, 270));
-		$this->addAftSystem(new EWPointPlasmaGun(2, 3, 2, 90, 270));
-		$this->addAftSystem(new CargoBay(2, 24));
-		$this->addAftSystem(new CargoBay(2, 24));
+        $this->addAftSystem(13, new Thruster(2, 21, 0, 9, 2));
+		$this->addAftSystem(14, new ChoukaMineLauncher(2, 0, 0, 120, 240, $ammoMagazine, false));
+		$this->addAftSystem(15, new EWPointPlasmaGun(2, 3, 2, 90, 270));
+		$this->addAftSystem(16, new EWPointPlasmaGun(2, 3, 2, 90, 270));
+		$this->addAftSystem(17, new CargoBay(2, 24));
+		$this->addAftSystem(18, new CargoBay(2, 24));
 
-        $this->addLeftSystem(new HeavyPlasma(3, 8, 5, 240, 360));
-		$this->addLeftSystem(new ChoukaMineLauncher(2, 0, 0, 240, 360, $ammoMagazine, false));
-		$this->addLeftSystem(new ChoukaMineLauncher(2, 0, 0, 240, 360, $ammoMagazine, false));
-        $this->addLeftSystem(new Thruster(2, 15, 0, 3, 3));
-		$this->addLeftSystem(new CargoBay(2, 30));
+        $this->addLeftSystem(19, new HeavyPlasma(3, 8, 5, 240, 360));
+		$this->addLeftSystem(20, new ChoukaMineLauncher(2, 0, 0, 240, 360, $ammoMagazine, false));
+		$this->addLeftSystem(21, new ChoukaMineLauncher(2, 0, 0, 240, 360, $ammoMagazine, false));
+        $this->addLeftSystem(22, new Thruster(2, 15, 0, 3, 3));
+		$this->addLeftSystem(23, new CargoBay(2, 30));
 		
-        $this->addRightSystem(new HeavyPlasma(3, 8, 5, 0, 120));
-		$this->addRightSystem(new ChoukaMineLauncher(2, 0, 0, 0, 120, $ammoMagazine, false));
-		$this->addRightSystem(new ChoukaMineLauncher(2, 0, 0, 0, 120, $ammoMagazine, false));
-        $this->addRightSystem(new Thruster(2, 15, 0, 3, 4));
-		$this->addRightSystem(new CargoBay(2, 30));
+        $this->addRightSystem(24, new HeavyPlasma(3, 8, 5, 0, 120));
+		$this->addRightSystem(25, new ChoukaMineLauncher(2, 0, 0, 0, 120, $ammoMagazine, false));
+		$this->addRightSystem(26, new ChoukaMineLauncher(2, 0, 0, 0, 120, $ammoMagazine, false));
+        $this->addRightSystem(27, new Thruster(2, 15, 0, 3, 4));
+		$this->addRightSystem(28, new CargoBay(2, 30));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(3, 60));
-        $this->addAftSystem(new Structure(3, 60));
-        $this->addLeftSystem(new Structure(3, 64));
-        $this->addRightSystem(new Structure(3, 64));
-        $this->addPrimarySystem(new Structure(3, 68));
+        $this->addFrontSystem(29, new Structure(3, 60));
+        $this->addAftSystem(30, new Structure(3, 60));
+        $this->addLeftSystem(31, new Structure(3, 64));
+        $this->addRightSystem(32, new Structure(3, 64));
+        $this->addPrimarySystem(34, new Structure(3, 68));
 		
 		$this->hitChart = array(
 			0=> array(

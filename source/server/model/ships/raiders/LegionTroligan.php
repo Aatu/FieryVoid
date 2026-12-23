@@ -28,41 +28,41 @@ class LegionTroligan extends BaseShip{
         $this->isd = 2201;
 
         // Ship system arguments: armor, health, power req, output
-        $this->addPrimarySystem(new Reactor(7, 23, 0, 0));
-        $this->addPrimarySystem(new CnC(8, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(7, 23, 4, 10));
-        $this->addPrimarySystem(new Engine(7, 16, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(7, 2, 1));
+        $this->addPrimarySystem(0, new Reactor(7, 23, 0, 0));
+        $this->addPrimarySystem(1, new CnC(8, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(7, 23, 4, 10));
+        $this->addPrimarySystem(3, new Engine(7, 16, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(7, 2, 1));
 
         // weapons arguments: armor, health, power, start arc, end arc
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 60));
-        $this->addFrontSystem(new MediumPulse(5, 6, 3, 300, 60));
-        $this->addFrontSystem(new GraviticThruster(6, 16, 0, 5, 1));
-        $this->addFrontSystem(new MediumPulse(5, 6, 3, 300, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 300, 60));
+        $this->addFrontSystem(5, new FusionCannon(3, 8, 1, 300, 60));
+        $this->addFrontSystem(6, new MediumPulse(5, 6, 3, 300, 60));
+        $this->addFrontSystem(7, new GraviticThruster(6, 16, 0, 5, 1));
+        $this->addFrontSystem(8, new MediumPulse(5, 6, 3, 300, 60));
+        $this->addFrontSystem(9, new FusionCannon(3, 8, 1, 300, 60));
         
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new MediumPulse(6, 6, 3, 120, 240));
-        $this->addAftSystem(new GraviticThruster(6, 30, 0, 9, 2));
-        $this->addAftSystem(new MediumPulse(6, 6, 3, 120, 240));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(10, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(11, new MediumPulse(6, 6, 3, 120, 240));
+        $this->addAftSystem(12, new GraviticThruster(6, 30, 0, 9, 2));
+        $this->addAftSystem(13, new MediumPulse(6, 6, 3, 120, 240));
+        $this->addAftSystem(14, new FusionCannon(3, 8, 1, 120, 240));
 
-        $this->addLeftSystem(new MediumPulse(5, 6, 3, 240, 0));
-        $this->addLeftSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addLeftSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addLeftSystem(new GraviticThruster(6, 14, 0, 4, 3));
+        $this->addLeftSystem(15, new MediumPulse(5, 6, 3, 240, 0));
+        $this->addLeftSystem(16, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addLeftSystem(17, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addLeftSystem(18, new GraviticThruster(6, 14, 0, 4, 3));
 
-        $this->addRightSystem(new MediumPulse(5, 6, 3, 0, 120));
-        $this->addRightSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addRightSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addRightSystem(new GraviticThruster(6, 14, 0, 4, 4));
+        $this->addRightSystem(19, new MediumPulse(5, 6, 3, 0, 120));
+        $this->addRightSystem(20, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addRightSystem(21, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addRightSystem(22, new GraviticThruster(6, 14, 0, 4, 4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 44));
-        $this->addAftSystem(new Structure( 7, 44));
-        $this->addLeftSystem(new Structure( 7, 60));
-        $this->addRightSystem(new Structure( 7, 60));
-        $this->addPrimarySystem(new Structure( 8, 50));
+        $this->addFrontSystem(23, new Structure( 7, 44));
+        $this->addAftSystem(24, new Structure( 7, 44));
+        $this->addLeftSystem(25, new Structure( 7, 60));
+        $this->addRightSystem(26, new Structure( 7, 60));
+        $this->addPrimarySystem(28, new Structure( 8, 50));
 		
 		$this->hitChart = array(
             0=> array(

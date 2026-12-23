@@ -34,17 +34,18 @@ class JaDul extends SmallStarBaseThreeSections{
 			),
 		);
 
-		$this->addPrimarySystem(new Reactor(5, 20, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 21, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 20, 3, 8));
-		$this->addPrimarySystem(new CargoBay(5, 24));
-		$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));
-		$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));		
-		$this->addPrimarySystem(new TwinArray(5, 6, 2, 0, 360));	
+		$this->addPrimarySystem(0, new Reactor(5, 20, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 21, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(5, 20, 3, 8));
+		$this->addPrimarySystem(3, new CargoBay(5, 24));
+		$this->addPrimarySystem(4, new TwinArray(5, 6, 2, 0, 360));
+		$this->addPrimarySystem(5, new TwinArray(5, 6, 2, 0, 360));		
+		$this->addPrimarySystem(6, new TwinArray(5, 6, 2, 0, 360));	
 		
-		$this->addPrimarySystem(new Structure(5, 130));
+		$this->addPrimarySystem(8, new Structure(5, 130));
 
 
+		$systemId = 9; //the systems this loop adds take ids 9..38, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
 			$min = (300 + ($i*120)) % 360;
@@ -91,7 +92,7 @@ class JaDul extends SmallStarBaseThreeSections{
 			);
 
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
     }

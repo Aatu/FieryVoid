@@ -23,19 +23,19 @@ class BrixadiiLauncherPlatform2107 extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 6, 3, 5));   
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(1, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 6, 3, 5));   
 
-        $this->addFrontSystem(new NexusRangedKineticBoxLauncher(3, 10, 0, 270, 90));
-        $this->addFrontSystem(new NexusRangedKineticBoxLauncher(3, 10, 0, 270, 90));
-        $this->addFrontSystem(new NexusChaffLauncher(1, 2, 1, 0, 360));
-        $this->addFrontSystem(new ScatterPulsar(1, 4, 2, 0, 360));
+        $this->addFrontSystem(3, new NexusRangedKineticBoxLauncher(3, 10, 0, 270, 90));
+        $this->addFrontSystem(4, new NexusRangedKineticBoxLauncher(3, 10, 0, 270, 90));
+        $this->addFrontSystem(5, new NexusChaffLauncher(1, 2, 1, 0, 360));
+        $this->addFrontSystem(6, new ScatterPulsar(1, 4, 2, 0, 360));
 
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2));
+        $this->addAftSystem(7, new Thruster(3, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 20));
+        $this->addPrimarySystem(9, new Structure(4, 20));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

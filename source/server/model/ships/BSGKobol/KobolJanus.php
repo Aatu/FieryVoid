@@ -26,47 +26,47 @@ class KobolJanus extends HeavyCombatVessel{
         
         $this->iniativebonus = 30;
 
-        $this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 18, 6, 5));
-        $this->addPrimarySystem(new Engine(4, 16, 0, 8, 4));
-        $this->addPrimarySystem(new Hangar(4, 2));
-        $this->addPrimarySystem(new Thruster(4, 9, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(4, 9, 0, 3, 4));
-        $this->addPrimarySystem(new ReloadRack(4, 9));
-        $this->addPrimarySystem(new SMissileRack(4, 6, 0, 0, 360));
-        $this->addPrimarySystem(new SMissileRack(4, 6, 0, 0, 360));
-        $this->addPrimarySystem(new SMissileRack(4, 6, 0, 0, 360));
+        $this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 18, 6, 5));
+        $this->addPrimarySystem(3, new Engine(4, 16, 0, 8, 4));
+        $this->addPrimarySystem(4, new Hangar(4, 2));
+        $this->addPrimarySystem(5, new Thruster(4, 9, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(4, 9, 0, 3, 4));
+        $this->addPrimarySystem(7, new ReloadRack(4, 9));
+        $this->addPrimarySystem(8, new SMissileRack(4, 6, 0, 0, 360));
+        $this->addPrimarySystem(9, new SMissileRack(4, 6, 0, 0, 360));
+        $this->addPrimarySystem(10, new SMissileRack(4, 6, 0, 0, 360));
         
-        $this->addFrontSystem(new Thruster(4, 9, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 9, 0, 3, 1));
-		$this->addFrontSystem(new HvyBlastCannon(4, 6, 4, 270, 60)); 
-        $this->addFrontSystem(new HeavyRailGun(4, 12, 9, 300, 60)); 
-		$this->addFrontSystem(new HvyBlastCannon(4, 6, 4, 300, 90)); 
-		$this->addFrontSystem(new GromeFlakCannon(3, 4, 2, 180, 30));
-		$this->addFrontSystem(new GromeFlakCannon(3, 4, 2, 330, 180));
-		$this->addFrontSystem(new Bulkhead(0, 4));
-		$this->addFrontSystem(new Bulkhead(0, 4));
+        $this->addFrontSystem(11, new Thruster(4, 9, 0, 3, 1));
+        $this->addFrontSystem(12, new Thruster(4, 9, 0, 3, 1));
+		$this->addFrontSystem(13, new HvyBlastCannon(4, 6, 4, 270, 60)); 
+        $this->addFrontSystem(14, new HeavyRailGun(4, 12, 9, 300, 60)); 
+		$this->addFrontSystem(15, new HvyBlastCannon(4, 6, 4, 300, 90)); 
+		$this->addFrontSystem(16, new GromeFlakCannon(3, 4, 2, 180, 30));
+		$this->addFrontSystem(17, new GromeFlakCannon(3, 4, 2, 330, 180));
+		$this->addFrontSystem(18, new Bulkhead(0, 4));
+		$this->addFrontSystem(19, new Bulkhead(0, 4));
 
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(4, 9, 0, 2, 2));
-        $this->addAftSystem(new Bulkhead(0, 4));
-        $this->addAftSystem(new Bulkhead(0, 4));
-		$this->addAftSystem(new MedBlastCannon(4, 5, 2, 180, 360)); 
-		$this->addAftSystem(new MedBlastCannon(4, 5, 2, 0, 180)); 
-		$this->addAftSystem(new GromeFlakCannon(3, 4, 2, 120, 240)); 
-		$this->addAftSystem(new GromeFlakCannon(3, 4, 2, 120, 240)); 
+        $this->addAftSystem(20, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(21, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(22, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(23, new Thruster(4, 9, 0, 2, 2));
+        $this->addAftSystem(24, new Bulkhead(0, 4));
+        $this->addAftSystem(25, new Bulkhead(0, 4));
+		$this->addAftSystem(26, new MedBlastCannon(4, 5, 2, 180, 360)); 
+		$this->addAftSystem(27, new MedBlastCannon(4, 5, 2, 0, 180)); 
+		$this->addAftSystem(28, new GromeFlakCannon(3, 4, 2, 120, 240)); 
+		$this->addAftSystem(29, new GromeFlakCannon(3, 4, 2, 120, 240)); 
         $hyperdrive = new JumpEngine(4, 12, 6, 20);
 			$hyperdrive->displayName = 'FTL Drive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addAftSystem($hyperdrive);
+			$this->addAftSystem(30, $hyperdrive);
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 45));
-        $this->addAftSystem(new Structure( 4, 35));
-        $this->addPrimarySystem(new Structure( 5, 40));
+        $this->addFrontSystem(31, new Structure( 5, 45));
+        $this->addAftSystem(32, new Structure( 4, 35));
+        $this->addPrimarySystem(34, new Structure( 5, 40));
 		
 		$this->hitChart = array(
 			0=> array(

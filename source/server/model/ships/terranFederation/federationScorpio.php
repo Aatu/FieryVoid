@@ -27,23 +27,23 @@ class federationScorpio extends MediumShip{
         $this->pivotcost = 2;
         $this->iniativebonus = 60;
          
-        $this->addPrimarySystem(new Reactor(5, 12, 0, 2));
-        $this->addPrimarySystem(new CnC(6, 10, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 12, 5, 7));
-        $this->addPrimarySystem(new Engine(5, 12, 0, 12, 3));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new Thruster(3, 12, 0, 7, 3));
-        $this->addPrimarySystem(new Thruster(3, 12, 0, 7, 4));        
+        $this->addPrimarySystem(0, new Reactor(5, 12, 0, 2));
+        $this->addPrimarySystem(1, new CnC(6, 10, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 12, 5, 7));
+        $this->addPrimarySystem(3, new Engine(5, 12, 0, 12, 3));
+        $this->addPrimarySystem(4, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(3, 12, 0, 7, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 12, 0, 7, 4));        
         
-		$this->addFrontSystem(new PlasmaBolt(3, 5, 2, 240, 60));
-		$this->addFrontSystem(new LaserCannonLance(4, 16, 12, 300, 60));
-		$this->addFrontSystem(new PlasmaBolt(3, 5, 2, 300, 120));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
+		$this->addFrontSystem(7, new PlasmaBolt(3, 5, 2, 240, 60));
+		$this->addFrontSystem(8, new LaserCannonLance(4, 16, 12, 300, 60));
+		$this->addFrontSystem(9, new PlasmaBolt(3, 5, 2, 300, 120));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(11, new Thruster(3, 10, 0, 4, 1));
 	    
-        $this->addAftSystem(new Thruster(3, 28, 0, 12, 2));    
+        $this->addAftSystem(12, new Thruster(3, 28, 0, 12, 2));    
        
-        $this->addPrimarySystem(new Structure(5, 60));
+        $this->addPrimarySystem(14, new Structure(5, 60));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -29,27 +29,27 @@ class seekerGC extends MediumShip{
         $this->pivotcost = 3;
 		$this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new Reactor(4, 13, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 16, 0, 0));
-        $this->addPrimarySystem(new ElintScanner(3, 12, 4, 6));
-        $this->addPrimarySystem(new Engine(3, 18, 0, 12, 2));
-		$this->addPrimarySystem(new Hangar(1, 1, 1));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 5, 3));
-		$this->addPrimarySystem(new Thruster(2, 10, 0, 5, 4));        
+        $this->addPrimarySystem(0, new Reactor(4, 13, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+        $this->addPrimarySystem(2, new ElintScanner(3, 12, 4, 6));
+        $this->addPrimarySystem(3, new Engine(3, 18, 0, 12, 2));
+		$this->addPrimarySystem(4, new Hangar(1, 1, 1));
+		$this->addPrimarySystem(5, new Thruster(2, 10, 0, 5, 3));
+		$this->addPrimarySystem(6, new Thruster(2, 10, 0, 5, 4));        
 
-        $this->addFrontSystem(new Thruster(1, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 6, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(1, 6, 0, 2, 1));
-        $this->addFrontSystem(new GaussRifle(3, 8, 4, 300, 60));
-        $this->addFrontSystem(new GaussRifle(3, 8, 4, 300, 60));
+        $this->addFrontSystem(7, new Thruster(1, 6, 0, 2, 1));
+        $this->addFrontSystem(8, new Thruster(3, 6, 0, 2, 1));
+        $this->addFrontSystem(9, new Thruster(1, 6, 0, 2, 1));
+        $this->addFrontSystem(10, new GaussRifle(3, 8, 4, 300, 60));
+        $this->addFrontSystem(11, new GaussRifle(3, 8, 4, 300, 60));
 
-        $this->addAftSystem(new Thruster(1, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(2, 8, 0, 4, 2));
-        $this->addAftSystem(new Thruster(1, 8, 0, 4, 2));
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 120, 360));
-        $this->addAftSystem(new ImpRapidGatling(2, 4, 2, 0, 240));    
+        $this->addAftSystem(12, new Thruster(1, 8, 0, 4, 2));
+        $this->addAftSystem(13, new Thruster(2, 8, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(1, 8, 0, 4, 2));
+        $this->addAftSystem(15, new ImpRapidGatling(2, 4, 2, 120, 360));
+        $this->addAftSystem(16, new ImpRapidGatling(2, 4, 2, 0, 240));    
        
-        $this->addPrimarySystem(new Structure(4, 46));
+        $this->addPrimarySystem(18, new Structure(4, 46));
 
 	//d20 hit chart
 	$this->hitChart = array(

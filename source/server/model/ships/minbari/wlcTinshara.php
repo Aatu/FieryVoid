@@ -26,35 +26,35 @@ class wlcTinshara extends HeavyCombatVessel{
 		$this->notes = 'ALTERNATE UNIVERSE - unit designed for "In ancient times" campaign';
 
 
-        $this->addPrimarySystem(new Reactor(5, 21, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 20, 4, 11));
-        $this->addPrimarySystem(new Engine(5, 16, 0, 9, 3));
-        $this->addPrimarySystem(new JumpEngine(5, 20, 3, 14));
-        $this->addPrimarySystem(new Hangar(4, 2));
-        $this->addPrimarySystem(new GraviticThruster(4, 12, 0, 4, 3));
-        $this->addPrimarySystem(new GraviticThruster(4, 12, 0, 4, 4));
-        $this->addPrimarySystem(new Jammer(4, 8, 5));
+        $this->addPrimarySystem(0, new Reactor(5, 21, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 20, 4, 11));
+        $this->addPrimarySystem(3, new Engine(5, 16, 0, 9, 3));
+        $this->addPrimarySystem(4, new JumpEngine(5, 20, 3, 14));
+        $this->addPrimarySystem(5, new Hangar(4, 2));
+        $this->addPrimarySystem(6, new GraviticThruster(4, 12, 0, 4, 3));
+        $this->addPrimarySystem(7, new GraviticThruster(4, 12, 0, 4, 4));
+        $this->addPrimarySystem(8, new Jammer(4, 8, 5));
 
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 4, 1));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addFrontSystem(new MolecularDisruptor(4, 8, 6, 300, 60));
-        $this->addFrontSystem(new AntimatterConverter(4, 7, 5, 300, 60));
-        $this->addFrontSystem(new FusionCannon(3, 8, 1, 0, 120));
-        $this->addFrontSystem(new GraviticThruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(9, new GraviticThruster(4, 8, 0, 4, 1));
+        $this->addFrontSystem(10, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addFrontSystem(11, new MolecularDisruptor(4, 8, 6, 300, 60));
+        $this->addFrontSystem(12, new AntimatterConverter(4, 7, 5, 300, 60));
+        $this->addFrontSystem(13, new FusionCannon(3, 8, 1, 0, 120));
+        $this->addFrontSystem(14, new GraviticThruster(4, 8, 0, 4, 1));
 
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 240, 0));
-        $this->addAftSystem(new MolecularDisruptor(4, 8, 6, 240, 0));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new GraviticThruster(4, 33, 0, 9, 2));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 120, 240));
-        $this->addAftSystem(new MolecularDisruptor(4, 8, 6, 0, 120));
-        $this->addAftSystem(new FusionCannon(3, 8, 1, 0, 120));
+        $this->addAftSystem(15, new FusionCannon(3, 8, 1, 240, 0));
+        $this->addAftSystem(16, new MolecularDisruptor(4, 8, 6, 240, 0));
+        $this->addAftSystem(17, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(18, new GraviticThruster(4, 33, 0, 9, 2));
+        $this->addAftSystem(19, new FusionCannon(3, 8, 1, 120, 240));
+        $this->addAftSystem(20, new MolecularDisruptor(4, 8, 6, 0, 120));
+        $this->addAftSystem(21, new FusionCannon(3, 8, 1, 0, 120));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 5, 56));
-        $this->addAftSystem(new Structure( 4, 56));
-        $this->addPrimarySystem(new Structure( 5, 55));
+        $this->addFrontSystem(22, new Structure( 5, 56));
+        $this->addAftSystem(23, new Structure( 4, 56));
+        $this->addPrimarySystem(25, new Structure( 5, 55));
 		
 		$this->hitChart = array(
             0=> array(

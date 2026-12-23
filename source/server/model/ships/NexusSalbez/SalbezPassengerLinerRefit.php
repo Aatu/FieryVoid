@@ -25,27 +25,27 @@ class SalbezPassengerLinerRefit extends MediumShip{
         $this->pivotcost = 999; //cannot pivot
         $this->iniativebonus = 10;
          
-        $this->addPrimarySystem(new Reactor(2, 8, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(1, 6, 1, 3));
-        $this->addPrimarySystem(new Engine(2, 9, 0, 6, 4));
-		$this->addPrimarySystem(new LightParticleBeamShip(2, 2, 1, 0, 360));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 3));
-        $this->addPrimarySystem(new Thruster(2, 8, 0, 3, 4));        
-        $this->addPrimarySystem(new Hangar(0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(2, 8, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(1, 6, 1, 3));
+        $this->addPrimarySystem(3, new Engine(2, 9, 0, 6, 4));
+		$this->addPrimarySystem(4, new LightParticleBeamShip(2, 2, 1, 0, 360));
+        $this->addPrimarySystem(5, new Thruster(2, 8, 0, 3, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 8, 0, 3, 4));        
+        $this->addPrimarySystem(7, new Hangar(0, 4, 4));
         
-		$this->addFrontSystem(new Quarters(1, 6));
-		$this->addFrontSystem(new Quarters(1, 6));
-		$this->addFrontSystem(new Quarters(1, 6));
-        $this->addFrontSystem(new Thruster(2, 6, 0, 4, 1));
+		$this->addFrontSystem(8, new Quarters(1, 6));
+		$this->addFrontSystem(9, new Quarters(1, 6));
+		$this->addFrontSystem(10, new Quarters(1, 6));
+        $this->addFrontSystem(11, new Thruster(2, 6, 0, 4, 1));
 	    
-		$this->addAftSystem(new Quarters(1, 6));
-		$this->addAftSystem(new Quarters(1, 6));
-		$this->addAftSystem(new Quarters(1, 6));
-        $this->addAftSystem(new Thruster(2, 6, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(2, 6, 0, 3, 2));    
+		$this->addAftSystem(12, new Quarters(1, 6));
+		$this->addAftSystem(13, new Quarters(1, 6));
+		$this->addAftSystem(14, new Quarters(1, 6));
+        $this->addAftSystem(15, new Thruster(2, 6, 0, 3, 2));    
+        $this->addAftSystem(16, new Thruster(2, 6, 0, 3, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 36));
+        $this->addPrimarySystem(18, new Structure(3, 36));
 
 	//d20 hit chart
 	$this->hitChart = array(

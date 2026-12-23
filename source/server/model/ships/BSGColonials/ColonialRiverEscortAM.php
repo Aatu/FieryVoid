@@ -26,42 +26,42 @@ class ColonialRiverEscortAM extends MediumShip{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(40); //pass magazine capacity - 20 rounds per launcher, plus reload rack 80
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 40); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-H
         $this->enhancementOptionsEnabled[] = 'AMMO_F';//add enhancement options for other missiles - Class-F
         $this->enhancementOptionsEnabled[] = 'AMMO_A';//add enhancement options for other missiles - Class-A
         $this->enhancementOptionsEnabled[] = 'AMMO_P';//add enhancement options for other missiles - Class-P
          
-        $this->addPrimarySystem(new Reactor(4, 10, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 8, 5, 5));
-        $this->addPrimarySystem(new Engine(4, 12, 0, 6, 3));
-        $this->addPrimarySystem(new ReloadRack(4, 9));
-		$this->addPrimarySystem(new Hangar(2, 4));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 3, 3));
-		$this->addPrimarySystem(new Thruster(4, 9, 0, 3, 4));        
-		$this->addPrimarySystem(new BSGFlakBattery(4, 6, 2, 0, 360));
+        $this->addPrimarySystem(1, new Reactor(4, 10, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(3, new Scanner(4, 8, 5, 5));
+        $this->addPrimarySystem(4, new Engine(4, 12, 0, 6, 3));
+        $this->addPrimarySystem(5, new ReloadRack(4, 9));
+		$this->addPrimarySystem(6, new Hangar(2, 4));
+		$this->addPrimarySystem(7, new Thruster(4, 9, 0, 3, 3));
+		$this->addPrimarySystem(8, new Thruster(4, 9, 0, 3, 4));        
+		$this->addPrimarySystem(9, new BSGFlakBattery(4, 6, 2, 0, 360));
 		$hyperdrive = new JumpEngine(4, 10, 6, 20);
 			$hyperdrive->displayName = 'Hyperdrive';
 			$hyperdrive->markLegacy(); //JUMP_POINTS_PLAN.md section 9 - this setting jumps by boost, not by vortex
-			$this->addPrimarySystem($hyperdrive);
+			$this->addPrimarySystem(10, $hyperdrive);
 
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addFrontSystem(new Bulkhead(0, 3));
-        $this->addFrontSystem(new Bulkhead(0, 3));
-        $this->addFrontSystem(new AmmoMissileRackS(3, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addFrontSystem(new BSGMedBattery(4, 7, 4, 300, 60));
-		$this->addFrontSystem(new RapidGatling(3, 4, 1, 270, 90));
+        $this->addFrontSystem(11, new Thruster(4, 10, 0, 3, 1));
+        $this->addFrontSystem(12, new Thruster(4, 10, 0, 3, 1));
+		$this->addFrontSystem(13, new Bulkhead(0, 3));
+        $this->addFrontSystem(14, new Bulkhead(0, 3));
+        $this->addFrontSystem(15, new AmmoMissileRackS(3, 0, 0, 270, 90, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addFrontSystem(16, new BSGMedBattery(4, 7, 4, 300, 60));
+		$this->addFrontSystem(17, new RapidGatling(3, 4, 1, 270, 90));
 
-		$this->addAftSystem(new RapidGatling(3, 4, 1, 90, 270));
-        $this->addAftSystem(new AmmoMissileRackS(3, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
-        $this->addAftSystem(new Thruster(3, 9, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(3, 9, 0, 3, 2));    
-		$this->addAftSystem(new Bulkhead(0, 2));
+		$this->addAftSystem(18, new RapidGatling(3, 4, 1, 90, 270));
+        $this->addAftSystem(19, new AmmoMissileRackS(3, 0, 0, 90, 270, $ammoMagazine, false)); //$armour, $health (0=auto), $power (0=auto), $startArc, $endArc, $magazine, $base
+        $this->addAftSystem(20, new Thruster(3, 9, 0, 3, 2));    
+        $this->addAftSystem(21, new Thruster(3, 9, 0, 3, 2));    
+		$this->addAftSystem(22, new Bulkhead(0, 2));
        
-        $this->addPrimarySystem(new Structure(4, 45));
+        $this->addPrimarySystem(24, new Structure(4, 45));
 
 		//d20 hit chart
 		$this->hitChart = array(

@@ -29,38 +29,38 @@ class Worthus extends SmallStarBaseFourSections{
 		$cnc = new CnC(6, 25, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(0, $cnc);
 		$cnc = new SecondaryCnC(6, 25, 0, 0);//all-around by default
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		
-		$this->addPrimarySystem(new Reactor(6, 48, 0, 0));
-		$this->addPrimarySystem(new Scanner(6, 24, 4, 8));
-		$this->addPrimarySystem(new Scanner(6, 24, 4, 8));
+		$this->addPrimarySystem(2, new Reactor(6, 48, 0, 0));
+		$this->addPrimarySystem(3, new Scanner(6, 24, 4, 8));
+		$this->addPrimarySystem(4, new Scanner(6, 24, 4, 8));
 		//4 Hangars from between sections, plus small PRIMARY hangar for shuttles - I make them into one PRIMARY hangar with extra armor
-		$this->addPrimarySystem(new Hangar(7, 4));
+		$this->addPrimarySystem(5, new Hangar(7, 4));
 		//2 all-around Imperial Lasers on PRIMARY, plus four 90-degrees from between outer sections
-        	$this->addPrimarySystem(new ImperialLaser(5, 8, 5, 0, 90));
-        	$this->addPrimarySystem(new ImperialLaser(5, 8, 5, 90, 180));
-        	$this->addPrimarySystem(new ImperialLaser(5, 8, 5, 180, 270));
-        	$this->addPrimarySystem(new ImperialLaser(5, 8, 5, 270, 360));
-        	$this->addPrimarySystem(new ImperialLaser(6, 8, 5, 0, 360));
-        	$this->addPrimarySystem(new ImperialLaser(6, 8, 5, 0, 360));
+        	$this->addPrimarySystem(6, new ImperialLaser(5, 8, 5, 0, 90));
+        	$this->addPrimarySystem(7, new ImperialLaser(5, 8, 5, 90, 180));
+        	$this->addPrimarySystem(8, new ImperialLaser(5, 8, 5, 180, 270));
+        	$this->addPrimarySystem(9, new ImperialLaser(5, 8, 5, 270, 360));
+        	$this->addPrimarySystem(10, new ImperialLaser(6, 8, 5, 0, 360));
+        	$this->addPrimarySystem(11, new ImperialLaser(6, 8, 5, 0, 360));
 		//2 all-around Tactical Lasers on PRIMARY
-        	$this->addPrimarySystem(new TacLaser(6, 5, 4, 0, 360));
-        	$this->addPrimarySystem(new TacLaser(6, 5, 4, 0, 360));
+        	$this->addPrimarySystem(12, new TacLaser(6, 5, 4, 0, 360));
+        	$this->addPrimarySystem(13, new TacLaser(6, 5, 4, 0, 360));
 		//8 90-degrees Light Particle Beams from between outer sections
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 0, 90));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 0, 90));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 90, 180));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 90, 180));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 180, 270));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 180, 270));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 270, 360));
-        	$this->addPrimarySystem(new LightParticleBeamShip(5, 2, 1, 270, 360));
+        	$this->addPrimarySystem(14, new LightParticleBeamShip(5, 2, 1, 0, 90));
+        	$this->addPrimarySystem(15, new LightParticleBeamShip(5, 2, 1, 0, 90));
+        	$this->addPrimarySystem(16, new LightParticleBeamShip(5, 2, 1, 90, 180));
+        	$this->addPrimarySystem(17, new LightParticleBeamShip(5, 2, 1, 90, 180));
+        	$this->addPrimarySystem(18, new LightParticleBeamShip(5, 2, 1, 180, 270));
+        	$this->addPrimarySystem(19, new LightParticleBeamShip(5, 2, 1, 180, 270));
+        	$this->addPrimarySystem(20, new LightParticleBeamShip(5, 2, 1, 270, 360));
+        	$this->addPrimarySystem(21, new LightParticleBeamShip(5, 2, 1, 270, 360));
 
-			$this->addFrontSystem(new TacLaser(5, 5, 4, 300, 60));
-        	$this->addFrontSystem(new LightParticleBeamShip(5, 2, 1, 300, 60));
-        	$this->addFrontSystem(new LightParticleBeamShip(5, 2, 1, 300, 60));
+			$this->addFrontSystem(22, new TacLaser(5, 5, 4, 300, 60));
+        	$this->addFrontSystem(23, new LightParticleBeamShip(5, 2, 1, 300, 60));
+        	$this->addFrontSystem(24, new LightParticleBeamShip(5, 2, 1, 300, 60));
 		/*replaced by TAGged versions
 			$this->addFrontSystem(new CargoBay(5, 25));
 			$this->addFrontSystem(new SubReactorUniversal(5, 25, 0, 0));
@@ -68,19 +68,19 @@ class Worthus extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(25, $cargoBay);
 			$hangar = new Hangar(5, 6);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);			
+			$this->addFrontSystem(26, $hangar);			
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(27, $subReactor);
 
-			$this->addAftSystem(new TacLaser(5, 5, 4, 120, 240));
-        	$this->addAftSystem(new LightParticleBeamShip(5, 2, 1, 120, 240));
-        	$this->addAftSystem(new LightParticleBeamShip(5, 2, 1, 120, 240));
+			$this->addAftSystem(28, new TacLaser(5, 5, 4, 120, 240));
+        	$this->addAftSystem(29, new LightParticleBeamShip(5, 2, 1, 120, 240));
+        	$this->addAftSystem(30, new LightParticleBeamShip(5, 2, 1, 120, 240));
 		/*replaced by TAGged versions
 			$this->addAftSystem(new CargoBay(5, 25));
 			$this->addAftSystem(new SubReactorUniversal(5, 25, 0, 0));
@@ -88,19 +88,19 @@ class Worthus extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(31, $cargoBay);
 			$hangar = new Hangar(5, 6);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);				
+			$this->addAftSystem(32, $hangar);				
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(33, $subReactor);
 		
-			$this->addLeftSystem(new TacLaser(5, 5, 4, 210, 330));
-        	$this->addLeftSystem(new LightParticleBeamShip(5, 2, 1, 210, 330));
-        	$this->addLeftSystem(new LightParticleBeamShip(5, 2, 1, 210, 330));
+			$this->addLeftSystem(34, new TacLaser(5, 5, 4, 210, 330));
+        	$this->addLeftSystem(35, new LightParticleBeamShip(5, 2, 1, 210, 330));
+        	$this->addLeftSystem(36, new LightParticleBeamShip(5, 2, 1, 210, 330));
 		/*replaced by TAGged versions
 			$this->addLeftSystem(new CargoBay(5, 25));
 			$this->addLeftSystem(new SubReactorUniversal(5, 25, 0, 0));
@@ -108,19 +108,19 @@ class Worthus extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(37, $cargoBay);
 			$hangar = new Hangar(5, 6);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);					
+			$this->addLeftSystem(38, $hangar);					
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(39, $subReactor);
 		
-			$this->addRightSystem(new TacLaser(5, 5, 4, 30, 150));
-        	$this->addRightSystem(new LightParticleBeamShip(5, 2, 1, 30, 150));
-        	$this->addRightSystem(new LightParticleBeamShip(5, 2, 1, 30, 150));
+			$this->addRightSystem(40, new TacLaser(5, 5, 4, 30, 150));
+        	$this->addRightSystem(41, new LightParticleBeamShip(5, 2, 1, 30, 150));
+        	$this->addRightSystem(42, new LightParticleBeamShip(5, 2, 1, 30, 150));
 		/*replaced by TAGged versions
 			$this->addRightSystem(new CargoBay(5, 25));
 			$this->addRightSystem(new SubReactorUniversal(5, 25, 0, 0));
@@ -129,15 +129,15 @@ class Worthus extends SmallStarBaseFourSections{
 			$cargoBay = new CargoBay(5, 25);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(43, $cargoBay);
 			$hangar = new Hangar(5, 6);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);						
+			$this->addRightSystem(44, $hangar);						
 			$subReactor = new SubReactorUniversal(5, 25, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(45, $subReactor);
 		
 		/*replaced by TAGed versions!
 		$this->addFrontSystem(new Structure( 5, 108));
@@ -145,11 +145,11 @@ class Worthus extends SmallStarBaseFourSections{
 		$this->addLeftSystem(new Structure( 5, 108));
 		$this->addRightSystem(new Structure( 5, 108));
 		*/
-		$this->addPrimarySystem(new Structure( 6, 140));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(5, 108, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(5, 108, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(5, 108, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(5, 108, 0, 180));		
+		$this->addPrimarySystem(47, new Structure( 6, 140));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(48, Structure::createAsOuter(5, 108, 270,90));
+		$this->addAftSystem(49, Structure::createAsOuter(5, 108, 90, 270));
+		$this->addLeftSystem(50, Structure::createAsOuter(5, 108, 180, 360));
+		$this->addRightSystem(51, Structure::createAsOuter(5, 108, 0, 180));		
 		
 		$this->hitChart = array(			
 			0=> array(

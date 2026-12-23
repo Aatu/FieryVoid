@@ -24,40 +24,40 @@ class Trann extends BaseShip{
         $this->rollcost = 3;
         $this->pivotcost = 2;
 
-        $this->addPrimarySystem(new Reactor(5, 21, 0, 2));
-        $this->addPrimarySystem(new CnC(5, 20, 0, 0));
-        $this->addPrimarySystem(new Scanner(5, 24, 4, 8));
-        $this->addPrimarySystem(new Engine(5, 20, 0, 12, 3));
-		$this->addPrimarySystem(new JumpEngine(5, 24, 3, 20));
-		$this->addPrimarySystem(new Hangar(5, 26, 12));
+        $this->addPrimarySystem(0, new Reactor(5, 21, 0, 2));
+        $this->addPrimarySystem(1, new CnC(5, 20, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(5, 24, 4, 8));
+        $this->addPrimarySystem(3, new Engine(5, 20, 0, 12, 3));
+		$this->addPrimarySystem(4, new JumpEngine(5, 24, 3, 20));
+		$this->addPrimarySystem(5, new Hangar(5, 26, 12));
         
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 270, 90));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(4, 10, 0, 4, 1));
-        $this->addFrontSystem(new LightPulse(2, 4, 2, 270, 90));
+        $this->addFrontSystem(6, new LightPulse(2, 4, 2, 270, 90));
+        $this->addFrontSystem(7, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(8, new Thruster(4, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new LightPulse(2, 4, 2, 270, 90));
       
-		$this->addAftSystem(new LightPulse(2, 4, 2, 90, 270));
-		$this->addAftSystem(new LightPulse(2, 4, 2, 90, 270));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
-		$this->addAftSystem(new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(10, new LightPulse(2, 4, 2, 90, 270));
+		$this->addAftSystem(11, new LightPulse(2, 4, 2, 90, 270));
+		$this->addAftSystem(12, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(13, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(14, new Thruster(4, 9, 0, 3, 2));
+		$this->addAftSystem(15, new Thruster(4, 9, 0, 3, 2));
         
-		$this->addLeftSystem(new LightPulse(2, 4, 2, 180, 0));
-		$this->addLeftSystem(new MediumPulse(5, 6, 3, 300, 0));
-		$this->addLeftSystem(new MediumPulse(5, 6, 3, 300, 0));
-        $this->addLeftSystem(new Thruster(4, 15, 0, 4, 3));
+		$this->addLeftSystem(16, new LightPulse(2, 4, 2, 180, 0));
+		$this->addLeftSystem(17, new MediumPulse(5, 6, 3, 300, 0));
+		$this->addLeftSystem(18, new MediumPulse(5, 6, 3, 300, 0));
+        $this->addLeftSystem(19, new Thruster(4, 15, 0, 4, 3));
               
-		$this->addRightSystem(new LightPulse(2, 4, 2, 0, 180));
-		$this->addRightSystem(new MediumPulse(5, 6, 3, 0, 60));
-		$this->addRightSystem(new MediumPulse(5, 6, 3, 0, 60));
-		$this->addRightSystem(new Thruster(4, 15, 0, 4, 4));
+		$this->addRightSystem(20, new LightPulse(2, 4, 2, 0, 180));
+		$this->addRightSystem(21, new MediumPulse(5, 6, 3, 0, 60));
+		$this->addRightSystem(22, new MediumPulse(5, 6, 3, 0, 60));
+		$this->addRightSystem(23, new Thruster(4, 15, 0, 4, 4));
 
-        $this->addFrontSystem(new Structure(4, 44));
-        $this->addAftSystem(new Structure(4, 48));
-        $this->addLeftSystem(new Structure(4, 62));
-        $this->addRightSystem(new Structure(4, 62));
-        $this->addPrimarySystem(new Structure(5, 45));
+        $this->addFrontSystem(24, new Structure(4, 44));
+        $this->addAftSystem(25, new Structure(4, 48));
+        $this->addLeftSystem(26, new Structure(4, 62));
+        $this->addRightSystem(27, new Structure(4, 62));
+        $this->addPrimarySystem(29, new Structure(5, 45));
 		
 		
 		$this->hitChart = array(

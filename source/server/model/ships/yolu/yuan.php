@@ -25,59 +25,59 @@ class Yuan extends BaseShip{
         $this->pivotcost = 6;
         $this->iniativebonus = 0;
 
-        $this->addPrimarySystem(new Reactor(7, 35, 0, 6));
-        $this->addPrimarySystem(new CnC(7, 28, 0, 0));
-        $this->addPrimarySystem(new Scanner(7, 32, 5, 13));
-        $this->addPrimarySystem(new Engine(7, 30, 0, 16, 6));
-        $this->addPrimarySystem(new Hangar(6, 16));
+        $this->addPrimarySystem(0, new Reactor(7, 35, 0, 6));
+        $this->addPrimarySystem(1, new CnC(7, 28, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(7, 32, 5, 13));
+        $this->addPrimarySystem(3, new Engine(7, 30, 0, 16, 6));
+        $this->addPrimarySystem(4, new Hangar(6, 16));
 
-        $this->addFrontSystem(new JumpEngine(6, 25, 6, 18));
-        $this->addFrontSystem(new GraviticThruster(5, 28, 0, 10, 1));
-        $this->addFrontSystem(new FusionCannon(4, 8, 1, 240, 60));
-        $this->addFrontSystem(new FusionCannon(4, 8, 1, 240, 60));
-        $this->addFrontSystem(new MolecularFlayer(5, 8, 4, 300, 0));
-        $this->addFrontSystem(new DestabilizerBeam(5, 10, 8, 300, 60));
-        $this->addFrontSystem(new MolecularDisruptor(5, 8, 6, 300, 60));
-        $this->addFrontSystem(new FusionAgitator(5, 10, 4, 300, 60));
-        $this->addFrontSystem(new FusionAgitator(5, 10, 4, 300, 60));
-        $this->addFrontSystem(new MolecularDisruptor(5, 8, 6, 300, 60));
-        $this->addFrontSystem(new DestabilizerBeam(5, 10, 8, 300, 60));
-        $this->addFrontSystem(new MolecularFlayer(5, 8, 4, 0, 60));
-        $this->addFrontSystem(new FusionCannon(4, 8, 1, 300, 120));
-        $this->addFrontSystem(new FusionCannon(4, 8, 1, 300, 120));
+        $this->addFrontSystem(5, new JumpEngine(6, 25, 6, 18));
+        $this->addFrontSystem(6, new GraviticThruster(5, 28, 0, 10, 1));
+        $this->addFrontSystem(7, new FusionCannon(4, 8, 1, 240, 60));
+        $this->addFrontSystem(8, new FusionCannon(4, 8, 1, 240, 60));
+        $this->addFrontSystem(9, new MolecularFlayer(5, 8, 4, 300, 0));
+        $this->addFrontSystem(10, new DestabilizerBeam(5, 10, 8, 300, 60));
+        $this->addFrontSystem(11, new MolecularDisruptor(5, 8, 6, 300, 60));
+        $this->addFrontSystem(12, new FusionAgitator(5, 10, 4, 300, 60));
+        $this->addFrontSystem(13, new FusionAgitator(5, 10, 4, 300, 60));
+        $this->addFrontSystem(14, new MolecularDisruptor(5, 8, 6, 300, 60));
+        $this->addFrontSystem(15, new DestabilizerBeam(5, 10, 8, 300, 60));
+        $this->addFrontSystem(16, new MolecularFlayer(5, 8, 4, 0, 60));
+        $this->addFrontSystem(17, new FusionCannon(4, 8, 1, 300, 120));
+        $this->addFrontSystem(18, new FusionCannon(4, 8, 1, 300, 120));
 
-        $this->addAftSystem(new GraviticThruster(6, 40, 0, 16, 2));
-        $this->addAftSystem(new FusionCannon(4, 8, 1, 120, 300));
-        $this->addAftSystem(new FusionCannon(4, 8, 1, 120, 300));
-        $this->addAftSystem(new MolecularDisruptor(5, 8, 6, 120, 240));
-        $this->addAftSystem(new MolecularDisruptor(5, 8, 6, 120, 240));
-        $this->addAftSystem(new FusionCannon(4, 8, 1, 60, 240));
-        $this->addAftSystem(new FusionCannon(4, 8, 1, 60, 240));
+        $this->addAftSystem(19, new GraviticThruster(6, 40, 0, 16, 2));
+        $this->addAftSystem(20, new FusionCannon(4, 8, 1, 120, 300));
+        $this->addAftSystem(21, new FusionCannon(4, 8, 1, 120, 300));
+        $this->addAftSystem(22, new MolecularDisruptor(5, 8, 6, 120, 240));
+        $this->addAftSystem(23, new MolecularDisruptor(5, 8, 6, 120, 240));
+        $this->addAftSystem(24, new FusionCannon(4, 8, 1, 60, 240));
+        $this->addAftSystem(25, new FusionCannon(4, 8, 1, 60, 240));
 
-        $this->addLeftSystem(new GraviticThruster(5, 25, 0, 8, 3));
-        $this->addLeftSystem(new FusionCannon(4, 8, 1, 180, 0));
-        $this->addLeftSystem(new FusionCannon(4, 8, 1, 180, 0));
-        $this->addLeftSystem(new MolecularFlayer(5, 8, 4, 240, 300));
-        $this->addLeftSystem(new MolecularDisruptor(4, 8, 6, 240, 360));
-        $this->addLeftSystem(new FusionAgitator(5, 10, 4, 240, 0));
-        $this->addLeftSystem(new MolecularDisruptor(4, 8, 6, 180, 300));
-        $this->addLeftSystem(new FusionAgitator(5, 10, 4, 180, 300));
+        $this->addLeftSystem(26, new GraviticThruster(5, 25, 0, 8, 3));
+        $this->addLeftSystem(27, new FusionCannon(4, 8, 1, 180, 0));
+        $this->addLeftSystem(28, new FusionCannon(4, 8, 1, 180, 0));
+        $this->addLeftSystem(29, new MolecularFlayer(5, 8, 4, 240, 300));
+        $this->addLeftSystem(30, new MolecularDisruptor(4, 8, 6, 240, 360));
+        $this->addLeftSystem(31, new FusionAgitator(5, 10, 4, 240, 0));
+        $this->addLeftSystem(32, new MolecularDisruptor(4, 8, 6, 180, 300));
+        $this->addLeftSystem(33, new FusionAgitator(5, 10, 4, 180, 300));
 
-        $this->addRightSystem(new GraviticThruster(5, 25, 0, 8, 4));
-        $this->addRightSystem(new FusionCannon(4, 8, 1, 0, 180));
-        $this->addRightSystem(new FusionCannon(4, 8, 1, 0, 180));
-        $this->addRightSystem(new MolecularFlayer(5, 8, 4, 60, 120));
-        $this->addRightSystem(new MolecularDisruptor(4, 8, 6, 0, 120));
-        $this->addRightSystem(new FusionAgitator(5, 10, 4, 0, 120));
-        $this->addRightSystem(new MolecularDisruptor(4, 8, 6, 60, 180));
-        $this->addRightSystem(new FusionAgitator(5, 10, 4, 60, 180));
+        $this->addRightSystem(34, new GraviticThruster(5, 25, 0, 8, 4));
+        $this->addRightSystem(35, new FusionCannon(4, 8, 1, 0, 180));
+        $this->addRightSystem(36, new FusionCannon(4, 8, 1, 0, 180));
+        $this->addRightSystem(37, new MolecularFlayer(5, 8, 4, 60, 120));
+        $this->addRightSystem(38, new MolecularDisruptor(4, 8, 6, 0, 120));
+        $this->addRightSystem(39, new FusionAgitator(5, 10, 4, 0, 120));
+        $this->addRightSystem(40, new MolecularDisruptor(4, 8, 6, 60, 180));
+        $this->addRightSystem(41, new FusionAgitator(5, 10, 4, 60, 180));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 7, 80));
-        $this->addAftSystem(new Structure( 6, 80));
-        $this->addPrimarySystem(new Structure( 7, 90 ));
-        $this->addLeftSystem(new Structure( 6, 96));
-        $this->addRightSystem(new Structure( 6, 96 ));
+        $this->addFrontSystem(42, new Structure( 7, 80));
+        $this->addAftSystem(43, new Structure( 6, 80));
+        $this->addPrimarySystem(45, new Structure( 7, 90 ));
+        $this->addLeftSystem(46, new Structure( 6, 96));
+        $this->addRightSystem(47, new Structure( 6, 96 ));
 
         $this->hitChart = array(
         		0=> array(

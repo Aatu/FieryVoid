@@ -29,41 +29,41 @@ class TorataHeltakaCLogPods extends BaseShip{
 		$this->pivotcost = 4;
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(4, 17, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 16, 5, 7));
-		$this->addPrimarySystem(new Engine(4, 20, 0, 12, 3));
-		$this->addPrimarySystem(new JumpEngine(4, 16, 4, 27));
-		$this->addPrimarySystem(new Hangar(4, 4, 1));
+		$this->addPrimarySystem(0, new Reactor(4, 17, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 16, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 16, 5, 7));
+		$this->addPrimarySystem(3, new Engine(4, 20, 0, 12, 3));
+		$this->addPrimarySystem(4, new JumpEngine(4, 16, 4, 27));
+		$this->addPrimarySystem(5, new Hangar(4, 4, 1));
 		
-		$this->addFrontSystem(new PlasmaAccelerator(4, 10, 5, 300, 60));
-		$this->addFrontSystem(new PentagonArray(3, 8, 5, 240, 60));
-		$this->addFrontSystem(new PentagonArray(3, 8, 5, 300, 120));
-		$this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
-		$this->addFrontSystem(new Thruster(4, 7, 0, 2, 1));
-		$this->addFrontSystem(new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(6, new PlasmaAccelerator(4, 10, 5, 300, 60));
+		$this->addFrontSystem(7, new PentagonArray(3, 8, 5, 240, 60));
+		$this->addFrontSystem(8, new PentagonArray(3, 8, 5, 300, 120));
+		$this->addFrontSystem(9, new Thruster(4, 8, 0, 3, 1));
+		$this->addFrontSystem(10, new Thruster(4, 7, 0, 2, 1));
+		$this->addFrontSystem(11, new Thruster(4, 8, 0, 3, 1));
 		
-		$this->addAftSystem(new PentagonArray(3, 8, 5, 120, 300));
-		$this->addAftSystem(new PentagonArray(3, 8, 5, 60, 240));
-		$this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
-		$this->addAftSystem(new Thruster(4, 14, 0, 6, 2));
+		$this->addAftSystem(12, new PentagonArray(3, 8, 5, 120, 300));
+		$this->addAftSystem(13, new PentagonArray(3, 8, 5, 60, 240));
+		$this->addAftSystem(14, new Thruster(4, 14, 0, 6, 2));
+		$this->addAftSystem(15, new Thruster(4, 14, 0, 6, 2));
 
 		$pod = new CargoBay(2, 40);
 		$pod->displayName = "Cargo Pod";
-		$this->addLeftSystem($pod);
-		$this->addLeftSystem(new Thruster(4, 15, 0, 6, 3));
+		$this->addLeftSystem(16, $pod);
+		$this->addLeftSystem(17, new Thruster(4, 15, 0, 6, 3));
 
 		$pod = new CargoBay(2, 40);
 		$pod->displayName = "Cargo Pod";
-		$this->addRightSystem($pod);
-		$this->addRightSystem(new Thruster(4, 15, 0, 6, 4));
+		$this->addRightSystem(18, $pod);
+		$this->addRightSystem(19, new Thruster(4, 15, 0, 6, 4));
 
 		//0:primary, 1:front, 2:rear, 3:left, 4:right;
-		$this->addFrontSystem(new Structure(4, 40));
-		$this->addAftSystem(new Structure(4, 40));
-		$this->addLeftSystem(new Structure(4, 48));
-		$this->addRightSystem(new Structure(4, 48));
-		$this->addPrimarySystem(new Structure(4, 56));
+		$this->addFrontSystem(20, new Structure(4, 40));
+		$this->addAftSystem(21, new Structure(4, 40));
+		$this->addLeftSystem(22, new Structure(4, 48));
+		$this->addRightSystem(23, new Structure(4, 48));
+		$this->addPrimarySystem(25, new Structure(4, 56));
 
 		$this->hitChart = array(
 			0=> array(

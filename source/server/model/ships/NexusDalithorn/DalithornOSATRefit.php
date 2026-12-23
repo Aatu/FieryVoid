@@ -23,19 +23,19 @@ class DalithornOSATRefit extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addFrontSystem(new NexusHeavyCoilgun(2, 12, 5, 300, 60));
-        $this->addFrontSystem(new NexusAutocannon(2, 4, 1, 180, 60));
-        $this->addFrontSystem(new NexusProtector(2, 4, 1, 0, 360));
-        $this->addFrontSystem(new NexusAutocannon(2, 4, 1, 300, 180));
-        $this->addFrontSystem(new NexusHeavyCoilgun(2, 12, 5, 300, 60));
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-		$this->addPrimarySystem(new Magazine(4, 12));
-        $this->addAftSystem(new Thruster(3, 8, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addFrontSystem(1, new NexusHeavyCoilgun(2, 12, 5, 300, 60));
+        $this->addFrontSystem(2, new NexusAutocannon(2, 4, 1, 180, 60));
+        $this->addFrontSystem(3, new NexusProtector(2, 4, 1, 0, 360));
+        $this->addFrontSystem(4, new NexusAutocannon(2, 4, 1, 300, 180));
+        $this->addFrontSystem(5, new NexusHeavyCoilgun(2, 12, 5, 300, 60));
+        $this->addPrimarySystem(6, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(7, new Scanner(4, 10, 3, 5));
+		$this->addPrimarySystem(8, new Magazine(4, 12));
+        $this->addAftSystem(9, new Thruster(3, 8, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 30));
+        $this->addPrimarySystem(11, new Structure(4, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

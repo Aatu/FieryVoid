@@ -29,25 +29,25 @@ class Pinnace extends MediumShip{
         $this->pivotcost = 2;
         
          
-        $this->addPrimarySystem(new Reactor(4, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 5, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 2, 4));
-        $this->addPrimarySystem(new Engine(4, 6, 0, 4, 2));
-		$this->addPrimarySystem(new Hangar(2, 4, 1));
-		$this->addPrimarySystem(new TwinArray(2, 6, 2, 0, 360));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 2, 3));
-		$this->addPrimarySystem(new Thruster(3, 10, 0, 2, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 9, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 5, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 2, 4));
+        $this->addPrimarySystem(3, new Engine(4, 6, 0, 4, 2));
+		$this->addPrimarySystem(4, new Hangar(2, 4, 1));
+		$this->addPrimarySystem(5, new TwinArray(2, 6, 2, 0, 360));
+		$this->addPrimarySystem(6, new Thruster(3, 10, 0, 2, 3));
+		$this->addPrimarySystem(7, new Thruster(3, 10, 0, 2, 4));
 		        		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 4, 1));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 300, 360));
-        $this->addFrontSystem(new MediumPlasma(3, 5, 3, 0, 60));
+        $this->addFrontSystem(8, new Thruster(3, 10, 0, 4, 1));
+        $this->addFrontSystem(9, new MediumPlasma(3, 5, 3, 300, 360));
+        $this->addFrontSystem(10, new MediumPlasma(3, 5, 3, 0, 60));
 		
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new CargoBay(2, 16));
-		$this->addAftSystem(new TwinArray(2, 6, 2, 180, 360));
-        $this->addAftSystem(new TwinArray(2, 6, 2, 0, 180));        
+        $this->addAftSystem(11, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(12, new CargoBay(2, 16));
+		$this->addAftSystem(13, new TwinArray(2, 6, 2, 180, 360));
+        $this->addAftSystem(14, new TwinArray(2, 6, 2, 0, 180));        
                
-        $this->addPrimarySystem(new Structure(4, 52));
+        $this->addPrimarySystem(16, new Structure(4, 52));
 		
         $this->hitChart = array (
         		0=> array (

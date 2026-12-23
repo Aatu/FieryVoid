@@ -44,48 +44,48 @@ class kirishiacOverlord extends BaseShip{
 		/*Kirishiac use their own enhancement set */		
 		Enhancements::nonstandardEnhancementSet($this, 'KirshiacShip');  
 
-        $this->addPrimarySystem(new Reactor(7, 35, 0, 0));
-        $this->addPrimarySystem(new FlagBridge(8, 24, 0, 1, 'Kirishiac Command Bonus', 30,  true, true, true, false));
+        $this->addPrimarySystem(0, new Reactor(7, 35, 0, 0));
+        $this->addPrimarySystem(1, new FlagBridge(8, 24, 0, 1, 'Kirishiac Command Bonus', 30,  true, true, true, false));
 		$scanner = new Scanner(7, 24, 0, 14);
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-        $this->addPrimarySystem(new Engine(7, 30, 0, 14, 4));
-        $this->addPrimarySystem((new JumpEngine(8, 25, 6, 8))->markAncient());
-        $this->addPrimarySystem(new SelfRepair(7, 12, 6)); //armor, structure, output
+		$this->addPrimarySystem(2, $scanner);			
+        $this->addPrimarySystem(3, new Engine(7, 30, 0, 14, 4));
+        $this->addPrimarySystem(4, (new JumpEngine(8, 25, 6, 8))->markAncient());
+        $this->addPrimarySystem(5, new SelfRepair(7, 12, 6)); //armor, structure, output
 
 
 		//orbital 5th arg (profileAdjust) is legacy/ignored - defence profile is flat per class (8 / Light 7 / Heavy 10)
 		$orbitalA = new KirishiacOrbital(6, 18, 'L', 'A', 0, $orbitalHitChart);
 		$beamA = new AntigravityBeam(6, 6, 3, 240, 60, 'A');
 		$orbitalA->addOrbitalWeapon($beamA);
-		$this->addFrontSystem($orbitalA);
-		$this->addFrontSystem($beamA);
+		$this->addFrontSystem(6, $orbitalA);
+		$this->addFrontSystem(7, $beamA);
 
 		$orbitalB = new KirishiacOrbital(6, 18, 'R', 'B', 0, $orbitalHitChart);
 		$beamB = new AntigravityBeam(6, 6, 3, 300, 120, 'B');
 		$orbitalB->addOrbitalWeapon($beamB);
-		$this->addFrontSystem($orbitalB);
-		$this->addFrontSystem($beamB);
+		$this->addFrontSystem(8, $orbitalB);
+		$this->addFrontSystem(9, $beamB);
 
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));		
-        $this->addFrontSystem(new GraviticThruster(7, 15, 0, 4, 1));       
-		$this->addFrontSystem(new HypergravitonBlaster(7, 30, 15, 300, 60));
+        $this->addFrontSystem(10, new GraviticThruster(7, 15, 0, 4, 1));		
+        $this->addFrontSystem(11, new GraviticThruster(7, 15, 0, 4, 1));       
+		$this->addFrontSystem(12, new HypergravitonBlaster(7, 30, 15, 300, 60));
 
 		$orbitalF = new KirishiacOrbital(6, 18, 'R', 'F', 0, $orbitalHitChart);
 		$beamF = new AntigravityBeam(6, 6, 3, 120, 300, 'F');
 		$orbitalF->addOrbitalWeapon($beamF);
-		$this->addAftSystem($orbitalF);
-		$this->addAftSystem($beamF);
+		$this->addAftSystem(13, $orbitalF);
+		$this->addAftSystem(14, $beamF);
 
 		$orbitalE = new KirishiacOrbital(6, 18, 'L', 'E', 0, $orbitalHitChart);
 		$beamE = new AntigravityBeam(6, 6, 3, 60, 240, 'E');
 		$orbitalE->addOrbitalWeapon($beamE);
-		$this->addAftSystem($orbitalE);
-		$this->addAftSystem($beamE);
+		$this->addAftSystem(15, $orbitalE);
+		$this->addAftSystem(16, $beamE);
         
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));	
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
-        $this->addAftSystem(new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(17, new GraviticThruster(7, 15, 0, 4, 2));	
+        $this->addAftSystem(18, new GraviticThruster(7, 15, 0, 4, 2));
+        $this->addAftSystem(19, new GraviticThruster(7, 15, 0, 4, 2));
        
 		//Heavy Orbital C (left section): the mounted Hypergraviton Beam stays operational while
 		//docked, at the reduced stowed arc; the attached Self Repair may only service the
@@ -96,11 +96,11 @@ class kirishiacOverlord extends BaseShip{
 		$hOrbitalA = new KirishiacHeavyOrbital(7, 42, 'L', 'A', 0, $heavyOrbitalHitChart);
 		$hOrbitalA->addOrbitalWeapon($beamA);
         $hOrbitalA->addOrbitalSystem($selfRepairA);
-		$this->addLeftSystem($beamA);
-		$this->addLeftSystem($hOrbitalA);
-		$this->addLeftSystem($selfRepairA);
+		$this->addLeftSystem(20, $beamA);
+		$this->addLeftSystem(21, $hOrbitalA);
+		$this->addLeftSystem(22, $selfRepairA);
 
-        $this->addLeftSystem(new GraviticThruster(7, 25, 0, 7, 3));
+        $this->addLeftSystem(23, new GraviticThruster(7, 25, 0, 7, 3));
 
 
 		$beamB = new HypergravitonBeam(7, 30, 12, 330, 210, 'B');
@@ -109,19 +109,19 @@ class kirishiacOverlord extends BaseShip{
 		$hOrbitalB = new KirishiacHeavyOrbital(7, 42, 'R', 'B', 0, $heavyOrbitalHitChart);
 		$hOrbitalB->addOrbitalWeapon($beamB);
         $hOrbitalB->addOrbitalSystem($selfRepairB);
-		$this->addRightSystem($beamB);
-		$this->addRightSystem($hOrbitalB);
-		$this->addRightSystem($selfRepairB);
+		$this->addRightSystem(24, $beamB);
+		$this->addRightSystem(25, $hOrbitalB);
+		$this->addRightSystem(26, $selfRepairB);
 
-        $this->addRightSystem(new GraviticThruster(7, 25, 0, 7, 4));
+        $this->addRightSystem(27, new GraviticThruster(7, 25, 0, 7, 4));
 
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 8, 72));  
-        $this->addAftSystem(new Structure( 8, 72));   
-        $this->addLeftSystem(new Structure( 8, 90));  
-        $this->addRightSystem(new Structure( 8, 90));  
-        $this->addPrimarySystem(new Structure( 8, 72));
+        $this->addFrontSystem(28, new Structure( 8, 72));  
+        $this->addAftSystem(29, new Structure( 8, 72));   
+        $this->addLeftSystem(30, new Structure( 8, 90));  
+        $this->addRightSystem(31, new Structure( 8, 90));  
+        $this->addPrimarySystem(33, new Structure( 8, 72));
         
 
         $this->hitChart = array(

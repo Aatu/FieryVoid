@@ -38,41 +38,41 @@ class WheelofThought extends MindriderMCV{
 		Enhancements::nonstandardEnhancementSet($this, 'MindriderShip');				     
 
 		      
-        $this->addPrimarySystem(new Reactor(7, 20, 0, 12));
+        $this->addPrimarySystem(0, new Reactor(7, 20, 0, 12));
 		$cnc = new CnC(8, 12, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc);
+        $this->addPrimarySystem(1, $cnc);
 		$cnc = new SecondaryCnC(8, 12, 0, 0);
 		$cnc->startArc = 0;
 		$cnc->endArc = 360;
-        $this->addPrimarySystem($cnc); 
+        $this->addPrimarySystem(2, $cnc); 
        
         $scanner = new ElintScanner(7, 12, 0, 10);
 		$scanner->markMindrider();
-		$this->addPrimarySystem($scanner);	        
-        $this->addPrimarySystem(new Engine(7, 16, 0, 8, 3));
-		$this->addPrimarySystem((new JumpEngine(7, 11, 6, 10))->markAncient()); 
-        $this->addPrimarySystem(new MindriderHangar(0, 1, 0, 0)); 	//technical system only		                	
-		$this->addPrimarySystem(new ThoughtShieldGenerator(6, 15, 4, 15)); //$armor, $maxhealth, $power used, output           
-        $this->addPrimarySystem(new TelekineticCutter(6, 0, 0, 0, 360));
-        $this->addPrimarySystem(new GraviticThruster(6, 15, 0, 8, 3));         
-        $this->addPrimarySystem(new GraviticThruster(6, 15, 0, 8, 4));         	   	       
+		$this->addPrimarySystem(3, $scanner);	        
+        $this->addPrimarySystem(4, new Engine(7, 16, 0, 8, 3));
+		$this->addPrimarySystem(5, (new JumpEngine(7, 11, 6, 10))->markAncient()); 
+        $this->addPrimarySystem(6, new MindriderHangar(0, 1, 0, 0)); 	//technical system only		                	
+		$this->addPrimarySystem(7, new ThoughtShieldGenerator(6, 15, 4, 15)); //$armor, $maxhealth, $power used, output           
+        $this->addPrimarySystem(8, new TelekineticCutter(6, 0, 0, 0, 360));
+        $this->addPrimarySystem(9, new GraviticThruster(6, 15, 0, 8, 3));         
+        $this->addPrimarySystem(10, new GraviticThruster(6, 15, 0, 8, 4));         	   	       
         
                    
-		$this->addFrontSystem(new ThoughtShield(0, 30, 15, 270, 90, 'F'));	
-		$this->addFrontSystem(new TriopticPulsar(6, 0, 0, 270, 90));		
-		$this->addFrontSystem(new SelfRepair(6, 6, 3)); //armor, structure, output 
-        $this->addFrontSystem(new GraviticThruster(6, 15, 0, 8, 1)); 		 
+		$this->addFrontSystem(11, new ThoughtShield(0, 30, 15, 270, 90, 'F'));	
+		$this->addFrontSystem(12, new TriopticPulsar(6, 0, 0, 270, 90));		
+		$this->addFrontSystem(13, new SelfRepair(6, 6, 3)); //armor, structure, output 
+        $this->addFrontSystem(14, new GraviticThruster(6, 15, 0, 8, 1)); 		 
 		
 		
-		$this->addAftSystem(new ThoughtShield(0, 30, 15, 90, 270, 'A')); 
-		$this->addAftSystem(new TriopticPulsar(6, 0, 0, 90, 270));		
-		$this->addAftSystem(new SelfRepair(6, 6, 3)); //armor, structure, output     
-		$this->addAftSystem(new GraviticThruster(6, 15, 0, 8, 2)); 		  			                  		                    
+		$this->addAftSystem(15, new ThoughtShield(0, 30, 15, 90, 270, 'A')); 
+		$this->addAftSystem(16, new TriopticPulsar(6, 0, 0, 90, 270));		
+		$this->addAftSystem(17, new SelfRepair(6, 6, 3)); //armor, structure, output     
+		$this->addAftSystem(18, new GraviticThruster(6, 15, 0, 8, 2)); 		  			                  		                    
               			          
 		//structures
-        $this->addPrimarySystem(new Structure(8, 80));	
+        $this->addPrimarySystem(20, new Structure(8, 80));	
 
 		
 		$this->hitChart = array(

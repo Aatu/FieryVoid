@@ -35,7 +35,7 @@ class GromeGralacAM extends BaseShip{
  
  	//ammo magazine itself (AND its missile options)
 	$ammoMagazine = new AmmoMagazine(200); //pass magazine capacity 
-	    $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+	    $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
 	    $ammoMagazine->addAmmoEntry(new AmmoMShellBasic(), 200); //add full load of basic shells       
 
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MFLH';//add enhancement options for ammo - Medium Flash Shell	    
@@ -43,59 +43,59 @@ class GromeGralacAM extends BaseShip{
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MHVY';//add enhancement options for ammo - Medium Heavy Shell
 	    $this->enhancementOptionsEnabled[] = 'SHELL_MLR';//add enhancement options for ammo - Medium Long Range Shell	
         
-        $this->addPrimarySystem(new Reactor(4, 23, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 20, 0, 0));
-        $this->addPrimarySystem(new AntiquatedScanner(3, 20, 6, 6));
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base	
-        $this->addPrimarySystem(new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base
-        $this->addPrimarySystem(new Engine(4, 28, 0, 8, 4));
+        $this->addPrimarySystem(1, new Reactor(4, 23, 0, 0));
+        $this->addPrimarySystem(2, new CnC(4, 20, 0, 0));
+        $this->addPrimarySystem(3, new AntiquatedScanner(3, 20, 6, 6));
+        $this->addPrimarySystem(4, new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base	
+        $this->addPrimarySystem(5, new GromeTargetingArray(2, 0, 0, 0, 360, 2, false, false)); //Armor, health, power, startarc, endarc, output, escort, base
+        $this->addPrimarySystem(6, new Engine(4, 28, 0, 8, 4));
 		$hangarP = new Hangar(2, 8);
 		$hangarP->inadequate = true; //Inadequate Hangars (Unreliable): see baseSystems Hangar::$inadequate
-		$this->addPrimarySystem($hangarP);
-		$this->addPrimarySystem(new JumpEngine(4, 20, 4, 36));
+		$this->addPrimarySystem(7, $hangarP);
+		$this->addPrimarySystem(8, new JumpEngine(4, 20, 4, 36));
 		
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
-		$this->addFrontSystem(new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
-        $this->addFrontSystem(new GromeFlakCannon(5, 4, 2, 240, 60));
-        $this->addFrontSystem(new GromeFlakCannon(5, 4, 2, 300, 120));
-        $this->addFrontSystem(new ConnectionStrut(4));
+        $this->addFrontSystem(9, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(10, new Thruster(3, 10, 0, 3, 1));
+		$this->addFrontSystem(11, new AmmoMediumRailGun(3, 9, 6, 300, 360, $ammoMagazine));
+		$this->addFrontSystem(12, new AmmoMediumRailGun(3, 9, 6, 0, 60, $ammoMagazine));
+        $this->addFrontSystem(13, new GromeFlakCannon(5, 4, 2, 240, 60));
+        $this->addFrontSystem(14, new GromeFlakCannon(5, 4, 2, 300, 120));
+        $this->addFrontSystem(15, new ConnectionStrut(4));
 
-        $this->addAftSystem(new Thruster(3, 16, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 16, 0, 4, 2));
-		$this->addAftSystem(new AmmoMediumRailGun(3, 9, 6, 180, 240, $ammoMagazine));
-		$this->addAftSystem(new AmmoMediumRailGun(3, 9, 6, 120, 180, $ammoMagazine));
-        $this->addAftSystem(new ConnectionStrut(4));
+        $this->addAftSystem(16, new Thruster(3, 16, 0, 4, 2));
+        $this->addAftSystem(17, new Thruster(3, 16, 0, 4, 2));
+		$this->addAftSystem(18, new AmmoMediumRailGun(3, 9, 6, 180, 240, $ammoMagazine));
+		$this->addAftSystem(19, new AmmoMediumRailGun(3, 9, 6, 120, 180, $ammoMagazine));
+        $this->addAftSystem(20, new ConnectionStrut(4));
 
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new GromeFlakCannon(2, 4, 2, 180, 360));
-        $this->addLeftSystem(new Thruster(3, 15, 0, 4, 3));
+        $this->addLeftSystem(21, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(22, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(23, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(24, new GromeFlakCannon(2, 4, 2, 180, 360));
+        $this->addLeftSystem(25, new Thruster(3, 15, 0, 4, 3));
 		$hangarL1 = new Hangar(3, 12); $hangarL1->inadequate = true; //Inadequate Hangars (Unreliable)
-		$this->addLeftSystem($hangarL1);
+		$this->addLeftSystem(26, $hangarL1);
 		$hangarL2 = new Hangar(3, 12); $hangarL2->inadequate = true; //Inadequate Hangars (Unreliable)
-		$this->addLeftSystem($hangarL2);
-        $this->addLeftSystem(new ConnectionStrut(4));
+		$this->addLeftSystem(27, $hangarL2);
+        $this->addLeftSystem(28, new ConnectionStrut(4));
 
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new GromeFlakCannon(2, 4, 2, 0, 180));
-        $this->addRightSystem(new Thruster(3, 15, 0, 4, 4));
+        $this->addRightSystem(29, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(30, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(31, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(32, new GromeFlakCannon(2, 4, 2, 0, 180));
+        $this->addRightSystem(33, new Thruster(3, 15, 0, 4, 4));
 		$hangarR1 = new Hangar(3, 12); $hangarR1->inadequate = true; //Inadequate Hangars (Unreliable)
-		$this->addRightSystem($hangarR1);
+		$this->addRightSystem(34, $hangarR1);
 		$hangarR2 = new Hangar(3, 12); $hangarR2->inadequate = true; //Inadequate Hangars (Unreliable)
-		$this->addRightSystem($hangarR2);
-        $this->addRightSystem(new ConnectionStrut(4));
+		$this->addRightSystem(35, $hangarR2);
+        $this->addRightSystem(36, new ConnectionStrut(4));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure(4, 94));
-        $this->addAftSystem(new Structure(4, 90));
-        $this->addLeftSystem(new Structure(4, 110));
-        $this->addRightSystem(new Structure(4, 110));
-        $this->addPrimarySystem(new Structure(4, 80));
+        $this->addFrontSystem(37, new Structure(4, 94));
+        $this->addAftSystem(38, new Structure(4, 90));
+        $this->addLeftSystem(39, new Structure(4, 110));
+        $this->addRightSystem(40, new Structure(4, 110));
+        $this->addPrimarySystem(42, new Structure(4, 80));
 		
 		$this->hitChart = array(
 			0=> array(

@@ -26,84 +26,84 @@ class DalithornStation extends SmallStarBaseFourSections{
 		$this->forwardDefense = 17;
 		$this->sideDefense = 17;
 
-		$this->addPrimarySystem(new Reactor(4, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 25, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 14, 5, 5));
-		$this->addPrimarySystem(new Scanner(4, 14, 5, 5));
-		$this->addPrimarySystem(new Hangar(4, 6, 6));
-		$this->addPrimarySystem(new Magazine(4, 24));
-		$this->addPrimarySystem(new NexusShatterGun(4, 2, 1, 0, 360));
-		$this->addPrimarySystem(new NexusShatterGun(4, 2, 1, 0, 360));
-		$this->addPrimarySystem(new NexusShatterGun(4, 2, 1, 0, 360));
-		$this->addPrimarySystem(new NexusShatterGun(4, 2, 1, 0, 360));
+		$this->addPrimarySystem(0, new Reactor(4, 25, 0, 0));
+		$this->addPrimarySystem(1, new CnC(4, 25, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 14, 5, 5));
+		$this->addPrimarySystem(3, new Scanner(4, 14, 5, 5));
+		$this->addPrimarySystem(4, new Hangar(4, 6, 6));
+		$this->addPrimarySystem(5, new Magazine(4, 24));
+		$this->addPrimarySystem(6, new NexusShatterGun(4, 2, 1, 0, 360));
+		$this->addPrimarySystem(7, new NexusShatterGun(4, 2, 1, 0, 360));
+		$this->addPrimarySystem(8, new NexusShatterGun(4, 2, 1, 0, 360));
+		$this->addPrimarySystem(9, new NexusShatterGun(4, 2, 1, 0, 360));
 		
-		$this->addFrontSystem(new NexusHeavyCoilgun(4, 12, 5, 300, 60));
-		$this->addFrontSystem(new NexusGasGun(4, 7, 2, 270, 90));
-		$this->addFrontSystem(new NexusGasGun(4, 7, 2, 270, 90));
-		$this->addFrontSystem(new NexusLightGasGun(4, 5, 1, 270, 90));
-		$this->addFrontSystem(new NexusLightGasGun(4, 5, 1, 270, 90));
+		$this->addFrontSystem(10, new NexusHeavyCoilgun(4, 12, 5, 300, 60));
+		$this->addFrontSystem(11, new NexusGasGun(4, 7, 2, 270, 90));
+		$this->addFrontSystem(12, new NexusGasGun(4, 7, 2, 270, 90));
+		$this->addFrontSystem(13, new NexusLightGasGun(4, 5, 1, 270, 90));
+		$this->addFrontSystem(14, new NexusLightGasGun(4, 5, 1, 270, 90));
 		//$this->addFrontSystem(new Catapult(4, 6));
 		//$this->addFrontSystem(new CargoBay(4, 24));
 
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(15, $cargoBay);
 			$catapult = new Catapult(4, 6);
 			$catapult->startArc = 270;
 			$catapult->endArc = 90;
-			$this->addFrontSystem($catapult);
+			$this->addFrontSystem(16, $catapult);
 					
-		$this->addAftSystem(new NexusHeavyCoilgun(4, 12, 5, 120, 240));
-		$this->addAftSystem(new NexusGasGun(4, 7, 2, 90, 270));
-		$this->addAftSystem(new NexusGasGun(4, 7, 2, 90, 270));
-		$this->addAftSystem(new NexusLightGasGun(4, 5, 1, 90, 270));
-		$this->addAftSystem(new NexusLightGasGun(4, 5, 1, 90, 270));
+		$this->addAftSystem(17, new NexusHeavyCoilgun(4, 12, 5, 120, 240));
+		$this->addAftSystem(18, new NexusGasGun(4, 7, 2, 90, 270));
+		$this->addAftSystem(19, new NexusGasGun(4, 7, 2, 90, 270));
+		$this->addAftSystem(20, new NexusLightGasGun(4, 5, 1, 90, 270));
+		$this->addAftSystem(21, new NexusLightGasGun(4, 5, 1, 90, 270));
 		//$this->addAftSystem(new Catapult(4, 6));
 		//$this->addAftSystem(new CargoBay(4, 24));
 
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(22, $cargoBay);
 			$catapult = new Catapult(4, 6);
 			$catapult->startArc = 90;
 			$catapult->endArc = 270;
-			$this->addAftSystem($catapult);
+			$this->addAftSystem(23, $catapult);
 											
-		$this->addLeftSystem(new NexusHeavyCoilgun(4, 12, 5, 210, 330));
-		$this->addLeftSystem(new NexusGasGun(4, 7, 2, 180, 360));
-		$this->addLeftSystem(new NexusGasGun(4, 7, 2, 180, 360));
-		$this->addLeftSystem(new NexusLightGasGun(4, 5, 1, 180, 360));
-		$this->addLeftSystem(new NexusLightGasGun(4, 5, 1, 180, 360));
+		$this->addLeftSystem(24, new NexusHeavyCoilgun(4, 12, 5, 210, 330));
+		$this->addLeftSystem(25, new NexusGasGun(4, 7, 2, 180, 360));
+		$this->addLeftSystem(26, new NexusGasGun(4, 7, 2, 180, 360));
+		$this->addLeftSystem(27, new NexusLightGasGun(4, 5, 1, 180, 360));
+		$this->addLeftSystem(28, new NexusLightGasGun(4, 5, 1, 180, 360));
 		//$this->addLeftSystem(new Catapult(4, 6));
 		//$this->addLeftSystem(new CargoBay(4, 24));
 
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(29, $cargoBay);
 			$catapult = new Catapult(4, 6);
 			$catapult->startArc = 180;
 			$catapult->endArc = 360;
-			$this->addLeftSystem($catapult);
+			$this->addLeftSystem(30, $catapult);
 		
-		$this->addRightSystem(new NexusHeavyCoilgun(4, 12, 5, 30, 150));
-		$this->addRightSystem(new NexusGasGun(4, 7, 2, 0, 180));
-		$this->addRightSystem(new NexusGasGun(4, 7, 2, 0, 180));
-		$this->addRightSystem(new NexusLightGasGun(4, 5, 1, 0, 180));
-		$this->addRightSystem(new NexusLightGasGun(4, 5, 1, 0, 180));
+		$this->addRightSystem(31, new NexusHeavyCoilgun(4, 12, 5, 30, 150));
+		$this->addRightSystem(32, new NexusGasGun(4, 7, 2, 0, 180));
+		$this->addRightSystem(33, new NexusGasGun(4, 7, 2, 0, 180));
+		$this->addRightSystem(34, new NexusLightGasGun(4, 5, 1, 0, 180));
+		$this->addRightSystem(35, new NexusLightGasGun(4, 5, 1, 0, 180));
 		//$this->addRightSystem(new Catapult(4, 6));
 		//$this->addRightSystem(new CargoBay(4, 24));
 
 			$cargoBay = new CargoBay(4, 24);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(36, $cargoBay);
 			$catapult = new Catapult(4, 6);
 			$catapult->startArc = 0;
 			$catapult->endArc = 180;
-			$this->addRightSystem($catapult);
+			$this->addRightSystem(37, $catapult);
 		
 		/*replaced by TAGed versions!		
 		$this->addFrontSystem(new Structure( 4, 64));
@@ -112,11 +112,11 @@ class DalithornStation extends SmallStarBaseFourSections{
 		$this->addRightSystem(new Structure( 4, 64));
 		$this->addPrimarySystem(new Structure( 4, 80));
 		*/
-		$this->addPrimarySystem(new Structure( 4, 80));//needs to be called first for some reason - static call apparently fails for the first time...
-		$this->addFrontSystem(Structure::createAsOuter(4, 64, 270,90));
-		$this->addAftSystem(Structure::createAsOuter(4, 64, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(4, 64, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(4, 64, 0, 180));	
+		$this->addPrimarySystem(39, new Structure( 4, 80));//needs to be called first for some reason - static call apparently fails for the first time...
+		$this->addFrontSystem(40, Structure::createAsOuter(4, 64, 270,90));
+		$this->addAftSystem(41, Structure::createAsOuter(4, 64, 90, 270));
+		$this->addLeftSystem(42, Structure::createAsOuter(4, 64, 180, 360));
+		$this->addRightSystem(43, Structure::createAsOuter(4, 64, 0, 180));	
 						
 		$this->hitChart = array(			
 			0=> array(

@@ -24,39 +24,39 @@ class Liner extends BaseShip{
         $this->pivotcost = 6;
         $this->iniativebonus = -20;
          
-        $this->addPrimarySystem(new Reactor(3, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(3, 7, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 2, 3));
-        $this->addPrimarySystem(new Engine(3, 6, 0, 6, 4));
-        $this->addPrimarySystem(new Hangar(3, 8));
+        $this->addPrimarySystem(0, new Reactor(3, 9, 0, 0));
+        $this->addPrimarySystem(1, new CnC(3, 7, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 2, 3));
+        $this->addPrimarySystem(3, new Engine(3, 6, 0, 6, 4));
+        $this->addPrimarySystem(4, new Hangar(3, 8));
   
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-        $this->addFrontSystem(new Thruster(3, 8, 0, 2, 1));
-        $this->addFrontSystem(new StdParticleBeam(2, 4, 1, 240, 120));
-		$this->addFrontSystem(new CargoBay(3, 16));
-        $this->addFrontSystem(new CargoBay(3, 16));
+        $this->addFrontSystem(5, new Thruster(3, 8, 0, 2, 1));
+        $this->addFrontSystem(6, new Thruster(3, 8, 0, 2, 1));
+        $this->addFrontSystem(7, new StdParticleBeam(2, 4, 1, 240, 120));
+		$this->addFrontSystem(8, new CargoBay(3, 16));
+        $this->addFrontSystem(9, new CargoBay(3, 16));
         
-        $this->addRightSystem(new Thruster(3, 10, 0, 3, 4));
-        $this->addRightSystem(new CargoBay(3, 16));
-        $this->addRightSystem(new StdParticleBeam(2, 4, 1, 0, 180));
+        $this->addRightSystem(10, new Thruster(3, 10, 0, 3, 4));
+        $this->addRightSystem(11, new CargoBay(3, 16));
+        $this->addRightSystem(12, new StdParticleBeam(2, 4, 1, 0, 180));
         
-        $this->addLeftSystem(new Thruster(3, 10, 0, 3, 3));
-        $this->addLeftSystem(new CargoBay(3, 16));
-        $this->addLeftSystem(new StdParticleBeam(2, 4, 1, 180, 360));
+        $this->addLeftSystem(13, new Thruster(3, 10, 0, 3, 3));
+        $this->addLeftSystem(14, new CargoBay(3, 16));
+        $this->addLeftSystem(15, new StdParticleBeam(2, 4, 1, 180, 360));
         
-        $this->addAftSystem(new StdParticleBeam(2, 4, 1, 60, 300));
-        $this->addAftSystem(new Thruster(3, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 9, 0, 2, 2));
-        $this->addAftSystem(new Thruster(3, 9, 0, 2, 2));
-        $this->addAftSystem(new CargoBay(3, 16));
-        $this->addAftSystem(new CargoBay(3, 16));
+        $this->addAftSystem(16, new StdParticleBeam(2, 4, 1, 60, 300));
+        $this->addAftSystem(17, new Thruster(3, 9, 0, 2, 2));
+        $this->addAftSystem(18, new Thruster(3, 9, 0, 2, 2));
+        $this->addAftSystem(19, new Thruster(3, 9, 0, 2, 2));
+        $this->addAftSystem(20, new CargoBay(3, 16));
+        $this->addAftSystem(21, new CargoBay(3, 16));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 3, 36));
-        $this->addAftSystem(new Structure( 3, 36));
-        $this->addLeftSystem(new Structure( 3, 36));
-        $this->addRightSystem(new Structure( 3, 36));
-        $this->addPrimarySystem(new Structure( 5, 40));       
+        $this->addFrontSystem(22, new Structure( 3, 36));
+        $this->addAftSystem(23, new Structure( 3, 36));
+        $this->addLeftSystem(24, new Structure( 3, 36));
+        $this->addRightSystem(25, new Structure( 3, 36));
+        $this->addPrimarySystem(27, new Structure( 5, 40));       
         
         $this->hitChart = array(
         		0=> array(

@@ -25,30 +25,30 @@ class wlcChlonasVaKan extends MediumShipLeftRight{
         $this->pivotcost = 2;
 		$this->iniativebonus = 13 *5;
          
-        $this->addPrimarySystem(new Reactor(5, 14, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 13, 3, 6));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(3, 1));
-      	$this->addFrontSystem(new CustomGatlingMattergunHeavy(4, 0, 0, 300, 60));  
-      	$this->addAftSystem(new Thruster(4, 10, 0, 5, 1));
-        $this->addAftSystem(new Thruster(4, 21, 0, 10, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 14, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 13, 3, 6));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 10, 3));
+		$this->addPrimarySystem(4, new Hangar(3, 1));
+      	$this->addFrontSystem(5, new CustomGatlingMattergunHeavy(4, 0, 0, 300, 60));  
+      	$this->addAftSystem(6, new Thruster(4, 10, 0, 5, 1));
+        $this->addAftSystem(7, new Thruster(4, 21, 0, 10, 2));
 
 
-        $this->addLeftSystem(new AssaultLaser(3, 6, 4, 240, 360));
-        $this->addLeftSystem(new CustomMatterStream(3, 0, 0, 240, 60));
-        $this->addLeftSystem(new CustomGatlingMattergunLight(2, 0, 0, 180, 360));
-        $this->addLeftSystem(new CustomGatlingMattergunLight(2, 0, 0, 180, 360));
-       	$this->addLeftSystem(new Thruster(4, 11, 0, 6, 3));
+        $this->addLeftSystem(8, new AssaultLaser(3, 6, 4, 240, 360));
+        $this->addLeftSystem(9, new CustomMatterStream(3, 0, 0, 240, 60));
+        $this->addLeftSystem(10, new CustomGatlingMattergunLight(2, 0, 0, 180, 360));
+        $this->addLeftSystem(11, new CustomGatlingMattergunLight(2, 0, 0, 180, 360));
+       	$this->addLeftSystem(12, new Thruster(4, 11, 0, 6, 3));
 
 
-        $this->addRightSystem(new AssaultLaser(3, 6, 4, 0, 120));
-        $this->addRightSystem(new CustomMatterStream(3, 0, 0, 300, 120));
-        $this->addRightSystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
-        $this->addRightSystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
- 		$this->addRightSystem(new Thruster(4, 11, 0, 6, 4));
+        $this->addRightSystem(13, new AssaultLaser(3, 6, 4, 0, 120));
+        $this->addRightSystem(14, new CustomMatterStream(3, 0, 0, 300, 120));
+        $this->addRightSystem(15, new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
+        $this->addRightSystem(16, new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
+ 		$this->addRightSystem(17, new Thruster(4, 11, 0, 6, 4));
  		      
-        $this->addPrimarySystem(new Structure( 4, 44));
+        $this->addPrimarySystem(19, new Structure( 4, 44));
 
 
 	//d20 hit chart

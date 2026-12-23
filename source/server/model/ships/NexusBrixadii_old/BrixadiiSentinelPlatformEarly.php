@@ -25,16 +25,16 @@ class BrixadiiSentinelPlatformEarly extends OSAT{
         $this->pivotcost = 0;	
         $this->iniativebonus = 60;
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addFrontSystem(new HvyParticleProjector(3, 8, 4, 300, 60));
-        $this->addFrontSystem(new HvyParticleProjector(3, 8, 4, 300, 60));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 0, 360));
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 6, 3, 5));   
-        $this->addAftSystem(new Thruster(3, 6, 0, 0, 2));
+        $this->addPrimarySystem(0, new OSATCnC(0, 1, 0, 0));
+        $this->addFrontSystem(1, new HvyParticleProjector(3, 8, 4, 300, 60));
+        $this->addFrontSystem(2, new HvyParticleProjector(3, 8, 4, 300, 60));
+        $this->addFrontSystem(3, new LightParticleBeamShip(1, 2, 1, 0, 360));
+        $this->addPrimarySystem(4, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(5, new Scanner(4, 6, 3, 5));   
+        $this->addAftSystem(6, new Thruster(3, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(4, 20));
+        $this->addPrimarySystem(8, new Structure(4, 20));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

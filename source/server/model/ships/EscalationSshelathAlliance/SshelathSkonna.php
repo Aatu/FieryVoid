@@ -24,28 +24,28 @@ class SshelathSkonna extends MediumShip{
         $this->pivotcost = 1;
         $this->iniativebonus = 60;
         
-        $this->addPrimarySystem(new Reactor(3, 9, 0, 0));
-        $this->addPrimarySystem(new CnC(2, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 8, 3, 4));
-        $this->addPrimarySystem(new Engine(3, 10, 0, 6, 2));
-        $this->addPrimarySystem(new Hangar(2, 1, 1));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 2, 3));
-        $this->addPrimarySystem(new Thruster(2, 10, 0, 2, 4));   
+        $this->addPrimarySystem(0, new Reactor(3, 9, 0, 0));
+        $this->addPrimarySystem(1, new CnC(2, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 8, 3, 4));
+        $this->addPrimarySystem(3, new Engine(3, 10, 0, 6, 2));
+        $this->addPrimarySystem(4, new Hangar(2, 1, 1));
+        $this->addPrimarySystem(5, new Thruster(2, 10, 0, 2, 3));
+        $this->addPrimarySystem(6, new Thruster(2, 10, 0, 2, 4));   
         
-		$this->addFrontSystem(new EWDefenseLaser(1, 2, 1, 240, 60));
-		$this->addFrontSystem(new EWDefenseLaser(1, 2, 1, 300, 120));
-		$this->addFrontSystem(new NexusLightLaserCutter(2, 4, 3, 240, 360));
-		$this->addFrontSystem(new NexusLightLaserCutter(2, 4, 3, 0, 120));
-		$this->addFrontSystem(new EWEarlyRailgun(2, 9, 6, 240, 120));
-        $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
+		$this->addFrontSystem(7, new EWDefenseLaser(1, 2, 1, 240, 60));
+		$this->addFrontSystem(8, new EWDefenseLaser(1, 2, 1, 300, 120));
+		$this->addFrontSystem(9, new NexusLightLaserCutter(2, 4, 3, 240, 360));
+		$this->addFrontSystem(10, new NexusLightLaserCutter(2, 4, 3, 0, 120));
+		$this->addFrontSystem(11, new EWEarlyRailgun(2, 9, 6, 240, 120));
+        $this->addFrontSystem(12, new Thruster(2, 10, 0, 3, 1));
 	    
-		$this->addAftSystem(new EWDefenseLaser(1, 2, 1, 120, 300));
-		$this->addAftSystem(new EWDefenseLaser(1, 2, 1, 60, 240));
-		$this->addAftSystem(new NexusLightLaserCutter(2, 4, 3, 90, 270));
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));    
-        $this->addAftSystem(new Thruster(4, 9, 0, 3, 2));    
+		$this->addAftSystem(13, new EWDefenseLaser(1, 2, 1, 120, 300));
+		$this->addAftSystem(14, new EWDefenseLaser(1, 2, 1, 60, 240));
+		$this->addAftSystem(15, new NexusLightLaserCutter(2, 4, 3, 90, 270));
+        $this->addAftSystem(16, new Thruster(4, 9, 0, 3, 2));    
+        $this->addAftSystem(17, new Thruster(4, 9, 0, 3, 2));    
        
-        $this->addPrimarySystem(new Structure(3, 32));
+        $this->addPrimarySystem(19, new Structure(3, 32));
 
 	//d20 hit chart
 	$this->hitChart = array(

@@ -32,50 +32,50 @@ class Xaarix extends VreeCapital{
 		$this->imagePath = "img/ships/VreeXeecra.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(5, 15, 0, 0));
-		$this->addPrimarySystem(new Hangar(5, 2, 1, 0, "shuttles"));	        
-		$this->addPrimarySystem(new Hangar(5, 6, 6, 0, "fighters"));  
-		$this->addPrimarySystem(new Hangar(5, 6, 6, 0, "fighters"));  					
-		$this->addPrimarySystem(new CnC(5, 16, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 12, 6, 6));
-        $this->addPrimarySystem(new Engine(5, 11, 0, 6, 3));
-		$this->addPrimarySystem(new Quarters(4, 12));
+		$this->addPrimarySystem(0, new Reactor(5, 15, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(5, 2, 1, 0, "shuttles"));	        
+		$this->addPrimarySystem(2, new Hangar(5, 6, 6, 0, "fighters"));  
+		$this->addPrimarySystem(3, new Hangar(5, 6, 6, 0, "fighters"));  					
+		$this->addPrimarySystem(4, new CnC(5, 16, 0, 0));
+		$this->addPrimarySystem(5, new Scanner(5, 12, 6, 6));
+        $this->addPrimarySystem(6, new Engine(5, 11, 0, 6, 3));
+		$this->addPrimarySystem(7, new Quarters(4, 12));
 
-        $this->addFrontSystem(new AntiprotonGun(3, 0, 0, 300, 60));
+        $this->addFrontSystem(8, new AntiprotonGun(3, 0, 0, 300, 60));
 		$thrust = new GraviticThruster(4, 14, 0, 6, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);   
-		$this->addFrontSystem(new Hangar(3, 3));        
+		$this->addFrontSystem(9, $thrust);   
+		$this->addFrontSystem(10, new Hangar(3, 3));        
      	
-        $this->addAftSystem(new AntiprotonGun(3, 0, 0, 120, 240));
+        $this->addAftSystem(11, new AntiprotonGun(3, 0, 0, 120, 240));
 		$thrust = new GraviticThruster(4, 14, 0, 6, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust); 
-		$this->addAftSystem(new Hangar(3, 3));       
+		$this->addAftSystem(12, $thrust); 
+		$this->addAftSystem(13, new Hangar(3, 3));       
      
-		$this->addLeftFrontSystem(new AntiprotonGun(3, 0, 0, 240, 360));
-		$this->addLeftFrontSystem(new Hangar(3, 3));	
+		$this->addLeftFrontSystem(14, new AntiprotonGun(3, 0, 0, 240, 360));
+		$this->addLeftFrontSystem(15, new Hangar(3, 3));	
 				
 		$thrust = new GraviticThruster(4, 14, 0, 6, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
 		$thrust->overkillArcStructures = array(31, 32); //overkill spills to whichever Port quarter is in arc
-		$this->addLeftSystem($thrust);
-		$this->addLeftAftSystem(new AntiprotonGun(3, 0, 0, 180, 300));
-		$this->addLeftAftSystem(new Hangar(3, 3));		
+		$this->addLeftSystem(16, $thrust);
+		$this->addLeftAftSystem(17, new AntiprotonGun(3, 0, 0, 180, 300));
+		$this->addLeftAftSystem(18, new Hangar(3, 3));		
 		
-		$this->addRightFrontSystem(new AntiprotonGun(3, 0, 0, 0, 120));
-		$this->addRightFrontSystem(new Hangar(3, 3));					
+		$this->addRightFrontSystem(19, new AntiprotonGun(3, 0, 0, 0, 120));
+		$this->addRightFrontSystem(20, new Hangar(3, 3));					
 	
 		$thrust = new GraviticThruster(4, 14, 0, 6, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
 		$thrust->overkillArcStructures = array(41, 42); //overkill spills to whichever Stbd quarter is in arc
-		$this->addRightSystem($thrust);	
-		$this->addRightAftSystem(new AntiprotonGun(3, 0, 0, 60, 180));
-		$this->addRightAftSystem(new Hangar(3, 3));
+		$this->addRightSystem(21, $thrust);	
+		$this->addRightAftSystem(22, new AntiprotonGun(3, 0, 0, 60, 180));
+		$this->addRightAftSystem(23, new Hangar(3, 3));
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*remade for Tags!
@@ -93,39 +93,39 @@ class Xaarix extends VreeCapital{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 300;
 		$struct->endArc = 60;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(24, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 120;
 		$struct->endArc = 240;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(25, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 240;
 		$struct->endArc = 0;
-        $this->addLeftFrontSystem($struct);
+        $this->addLeftFrontSystem(26, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 180;
 		$struct->endArc = 300;
-        $this->addLeftAftSystem($struct);
+        $this->addLeftAftSystem(27, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 0;
 		$struct->endArc = 120;
-        $this->addRightFrontSystem($struct);
+        $this->addRightFrontSystem(28, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 60;
 		$struct->endArc = 180;
-        $this->addRightAftSystem($struct);  
+        $this->addRightAftSystem(29, $struct);  
 		
-        $this->addPrimarySystem(new Structure( 5, 63));
+        $this->addPrimarySystem(31, new Structure( 5, 63));
 	    
 	//d20 hit chart
         $this->hitChart = array(

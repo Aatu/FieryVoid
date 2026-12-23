@@ -33,12 +33,13 @@ class tfsfreedombase extends SmallStarBaseFourSections{
 				20 => "C&C",
 			),
 		);
-		$this->addPrimarySystem(new Reactor(5, 9, 0, 0));
-		$this->addPrimarySystem(new CnC(5, 15, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 6));
-		$this->addPrimarySystem(new Scanner(5, 16, 4, 6));
-		$this->addPrimarySystem(new CargoBay(5, 36));
-		$this->addPrimarySystem(new Structure( 5, 80));
+		$this->addPrimarySystem(0, new Reactor(5, 9, 0, 0));
+		$this->addPrimarySystem(1, new CnC(5, 15, 0, 0)); 
+		$this->addPrimarySystem(2, new Scanner(5, 16, 4, 6));
+		$this->addPrimarySystem(3, new Scanner(5, 16, 4, 6));
+		$this->addPrimarySystem(4, new CargoBay(5, 36));
+		$this->addPrimarySystem(6, new Structure( 5, 80));
+		$systemId = 7; //the systems this loop adds take ids 7..38, in order
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 			$min = (270 + ($i*90)) % 360;
 			$max = (90 + ($i*90)) % 360;
@@ -75,7 +76,7 @@ class tfsfreedombase extends SmallStarBaseFourSections{
 				20 => "Primary",
 			);
 			foreach ($systems as $system){
-				$this->addSystem($system, $loc);
+				$this->addSystem($systemId++, $system, $loc);
 			}
 		}
 

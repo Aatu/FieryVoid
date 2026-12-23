@@ -42,22 +42,22 @@ class ShipCargoHauler extends MediumShip{
         
         
 
-		$this->addPrimarySystem(new MagGravReactor(3, 10, 0, 12+4));
-		$this->addPrimarySystem(new CnC(4, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 12, 3, 2));
-        $this->addPrimarySystem(new Engine(3, 12, 0, 2, 2));
-        $this->addPrimarySystem(new CargoBay(3,75));
-        $this->addPrimarySystem(new MagGraviticThruster(3, 9, 0, 99, 3)); 
-        $this->addPrimarySystem(new MagGraviticThruster(3, 9, 0, 99, 4));
+		$this->addPrimarySystem(0, new MagGravReactor(3, 10, 0, 12+4));
+		$this->addPrimarySystem(1, new CnC(4, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 12, 3, 2));
+        $this->addPrimarySystem(3, new Engine(3, 12, 0, 2, 2));
+        $this->addPrimarySystem(4, new CargoBay(3,75));
+        $this->addPrimarySystem(5, new MagGraviticThruster(3, 9, 0, 99, 3)); 
+        $this->addPrimarySystem(6, new MagGraviticThruster(3, 9, 0, 99, 4));
 	    
-		$this->addFrontSystem(new SurgeCannon(3, 0, 0, 300, 60));
-		$this->addFrontSystem(new MagGraviticThruster(3, 9, 0, 99, 1));
-		$this->addFrontSystem(new MagGraviticThruster(3, 9, 0, 99, 1));
+		$this->addFrontSystem(7, new SurgeCannon(3, 0, 0, 300, 60));
+		$this->addFrontSystem(8, new MagGraviticThruster(3, 9, 0, 99, 1));
+		$this->addFrontSystem(9, new MagGraviticThruster(3, 9, 0, 99, 1));
 
-        $this->addAftSystem(new MagGraviticThruster(3, 17, 0, 99, 2));
+        $this->addAftSystem(10, new MagGraviticThruster(3, 17, 0, 99, 2));
 		
 		
-        $this->addPrimarySystem(new Structure(4, 40));
+        $this->addPrimarySystem(12, new Structure(4, 40));
 		
 		
 		$this->hitChart = array(

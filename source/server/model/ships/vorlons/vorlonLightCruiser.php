@@ -34,60 +34,60 @@ class VorlonLightCruiser extends VorlonCapitalShip{
 		Enhancements::nonstandardEnhancementSet($this, 'VorlonShip');
 		
          
-        $this->addPrimarySystem(new MagGravReactorTechnical(99, 99, 0, 0));
-		$this->addPrimarySystem(new PowerCapacitor( 6, 24, 0, 10, false));//armor, structure, power req, output, has petals 
-        $this->addPrimarySystem(new CnC(6, 16, 0, 0));
+        $this->addPrimarySystem(0, new MagGravReactorTechnical(99, 99, 0, 0));
+		$this->addPrimarySystem(1, new PowerCapacitor( 6, 24, 0, 10, false));//armor, structure, power req, output, has petals 
+        $this->addPrimarySystem(2, new CnC(6, 16, 0, 0));
 		$scanner = new Scanner(6, 18, 0, 13);//Vorlon Scanners do not need power - base systems are included in zero hull running costs
 		$scanner->markAdvanced();
-		$this->addPrimarySystem($scanner);			
-		$this->addPrimarySystem(new Hangar(5, 2, 1));
-		$this->addPrimarySystem(new Engine(6, 21, 0, 12, 4));
-        $this->addPrimarySystem(new SelfRepair(6, 9, 6)); //armor, structure, output
+		$this->addPrimarySystem(3, $scanner);			
+		$this->addPrimarySystem(4, new Hangar(5, 2, 1));
+		$this->addPrimarySystem(5, new Engine(6, 21, 0, 12, 4));
+        $this->addPrimarySystem(6, new SelfRepair(6, 9, 6)); //armor, structure, output
 		$AAC = $this->createAdaptiveArmorController(5, 3, 3); //$AAtotal, $AApertype, $AApreallocated
-		$this->addPrimarySystem( $AAC );
+		$this->addPrimarySystem(7,  $AAC );
 		
 		
-        $this->addFrontSystem(new GraviticThruster(5, 25, 0, 8, 1));
+        $this->addFrontSystem(8, new GraviticThruster(5, 25, 0, 8, 1));
 
 
-        $this->addAftSystem(new EMShield(4, 6, 0, 4, 120, 300));
-        $this->addAftSystem(new EMShield(4, 6, 0, 4, 60, 240));
-		$this->addAftSystem((new JumpEngine(5, 16, 5, 10, 12))->markCapacitorFed());//HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3 (user, 2026-09-17): the real Vorlon power requirement, and markCapacitorFed() is what makes it an UPKEEP - the drive pays it again out of the Power Capacitor for every turn it holds its jump point open, and in exchange is exempt from the all-systems-dark Maintain rule and from the four-turn cap (JumpEngine::$vortexUpkeep). 5th argument = jump point projection range: Vorlon Empire hulls reach 12 hexes, not the standard 4 (JUMP_POINTS_PLAN.md section 2.1)
-		$this->addAftSystem(new GraviticThruster(5, 13, 0, 3, 2));
-		$this->addAftSystem(new GraviticThruster(5, 13, 0, 3, 2));
-		$this->addAftSystem(new GraviticThruster(5, 13, 0, 3, 2));
-		$this->addAftSystem(new GraviticThruster(5, 13, 0, 3, 2));
+        $this->addAftSystem(9, new EMShield(4, 6, 0, 4, 120, 300));
+        $this->addAftSystem(10, new EMShield(4, 6, 0, 4, 60, 240));
+		$this->addAftSystem(11, (new JumpEngine(5, 16, 5, 10, 12))->markCapacitorFed());//HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3 (user, 2026-09-17): the real Vorlon power requirement, and markCapacitorFed() is what makes it an UPKEEP - the drive pays it again out of the Power Capacitor for every turn it holds its jump point open, and in exchange is exempt from the all-systems-dark Maintain rule and from the four-turn cap (JumpEngine::$vortexUpkeep). 5th argument = jump point projection range: Vorlon Empire hulls reach 12 hexes, not the standard 4 (JUMP_POINTS_PLAN.md section 2.1)
+		$this->addAftSystem(12, new GraviticThruster(5, 13, 0, 3, 2));
+		$this->addAftSystem(13, new GraviticThruster(5, 13, 0, 3, 2));
+		$this->addAftSystem(14, new GraviticThruster(5, 13, 0, 3, 2));
+		$this->addAftSystem(15, new GraviticThruster(5, 13, 0, 3, 2));
 		
 		
         $lc1 = new VorlonLightningCannon(5, 0, 0, 240, 60, 'L');
         $lc1->overkillArcStructures = array(1, 32);
         $lc1->setStructureHome(array(1, 32));
-        $this->addLeftFrontSystem($lc1);
+        $this->addLeftFrontSystem(16, $lc1);
         $lc2 = new VorlonLightningCannon(5, 0, 0, 240, 60, 'L');
         $lc2->overkillArcStructures = array(1, 32);
         $lc2->setStructureHome(array(1, 32));
-        $this->addLeftFrontSystem($lc2);
-        $this->addLeftSystem(new EMShield(4, 6, 0, 4, 240, 60));
-        $this->addLeftSystem(new GraviticThruster(5, 21, 0, 6, 3));
+        $this->addLeftFrontSystem(17, $lc2);
+        $this->addLeftSystem(18, new EMShield(4, 6, 0, 4, 240, 60));
+        $this->addLeftSystem(19, new GraviticThruster(5, 21, 0, 6, 3));
 		
         $lc3 = new VorlonLightningCannon(5, 0, 0, 300, 120, 'R');
         $lc3->overkillArcStructures = array(1, 42);
         $lc3->setStructureHome(array(1, 42));
-        $this->addRightFrontSystem($lc3);
+        $this->addRightFrontSystem(20, $lc3);
         $lc4 = new VorlonLightningCannon(5, 0, 0, 300, 120, 'R');
         $lc4->overkillArcStructures = array(1, 42);
         $lc4->setStructureHome(array(1, 42));
-        $this->addRightFrontSystem($lc4);
-        $this->addRightSystem(new EMShield(4, 6, 0, 4, 300, 120));
-        $this->addRightSystem(new GraviticThruster(5, 21, 0, 6, 4));
+        $this->addRightFrontSystem(21, $lc4);
+        $this->addRightSystem(22, new EMShield(4, 6, 0, 4, 300, 120));
+        $this->addRightSystem(23, new GraviticThruster(5, 21, 0, 6, 4));
 		
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 48));
-        $this->addAftSystem(new Structure( 6, 54));
-        $this->addLeftSystem(new Structure( 6, 70));
-        $this->addRightSystem(new Structure( 6, 70));
-        $this->addPrimarySystem(new Structure( 6, 60 ));
+        $this->addFrontSystem(24, new Structure( 6, 48));
+        $this->addAftSystem(25, new Structure( 6, 54));
+        $this->addLeftSystem(26, new Structure( 6, 70));
+        $this->addRightSystem(27, new Structure( 6, 70));
+        $this->addPrimarySystem(29, new Structure( 6, 60 ));
 		
 		
 	

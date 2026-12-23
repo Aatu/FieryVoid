@@ -27,25 +27,25 @@ class Tatros extends MediumShip{
 	$this->notes = "Atmospheric capable";
 	
         
-    $this->addPrimarySystem(new Reactor(4, 8, 0, 0));
-    $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-    $this->addPrimarySystem(new Scanner(4, 12, 2, 5));
-    $this->addPrimarySystem(new Engine(3, 9, 0, 8, 2));
-    $this->addPrimarySystem(new Hangar(3, 1, 1));
-    $this->addPrimarySystem(new Thruster(2, 10, 0, 4, 3));
-    $this->addPrimarySystem(new Thruster(2, 10, 0, 4, 4));
-    $this->addPrimarySystem(new LightParticleBeamShip(2, 2, 1, 0, 360));
+    $this->addPrimarySystem(0, new Reactor(4, 8, 0, 0));
+    $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+    $this->addPrimarySystem(2, new Scanner(4, 12, 2, 5));
+    $this->addPrimarySystem(3, new Engine(3, 9, 0, 8, 2));
+    $this->addPrimarySystem(4, new Hangar(3, 1, 1));
+    $this->addPrimarySystem(5, new Thruster(2, 10, 0, 4, 3));
+    $this->addPrimarySystem(6, new Thruster(2, 10, 0, 4, 4));
+    $this->addPrimarySystem(7, new LightParticleBeamShip(2, 2, 1, 0, 360));
 
-    $this->addFrontSystem(new Thruster(3, 12, 0, 4, 1));
-    $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-    $this->addFrontSystem(new LightParticleBeamShip(2, 2, 1, 270, 90));
-    $this->addFrontSystem(new SentinelPointDefense(1, 4, 2, 180, 60));
-    $this->addFrontSystem(new SentinelPointDefense(1, 4, 2, 300, 180));
+    $this->addFrontSystem(8, new Thruster(3, 12, 0, 4, 1));
+    $this->addFrontSystem(9, new LightParticleBeamShip(2, 2, 1, 270, 90));
+    $this->addFrontSystem(10, new LightParticleBeamShip(2, 2, 1, 270, 90));
+    $this->addFrontSystem(11, new SentinelPointDefense(1, 4, 2, 180, 60));
+    $this->addFrontSystem(12, new SentinelPointDefense(1, 4, 2, 300, 180));
 
-    $this->addAftSystem(new Thruster(1, 10, 0, 4, 2));
-    $this->addAftSystem(new Thruster(1, 10, 0, 4, 2));
+    $this->addAftSystem(13, new Thruster(1, 10, 0, 4, 2));
+    $this->addAftSystem(14, new Thruster(1, 10, 0, 4, 2));
 
-    $this->addPrimarySystem(new Structure( 4, 40));
+    $this->addPrimarySystem(16, new Structure( 4, 40));
 	
 	
 	

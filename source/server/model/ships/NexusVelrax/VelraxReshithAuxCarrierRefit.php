@@ -26,25 +26,25 @@ class VelraxReshithAuxCarrierRefit extends MediumShipLeftRight{
         $this->pivotcost = 999;
         $this->iniativebonus = -15;
          
-        $this->addPrimarySystem(new Reactor(2, 4, 0, 0));
-        $this->addPrimarySystem(new CnC(2, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(2, 4, 2, 2));
-        $this->addPrimarySystem(new Engine(2, 6, 0, 4, 3));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 1));
-        $this->addAftSystem(new Thruster(2, 12, 0, 4, 2));        
-		$this->addPrimarySystem(new Hangar(0, 4, 2));
+        $this->addPrimarySystem(0, new Reactor(2, 4, 0, 0));
+        $this->addPrimarySystem(1, new CnC(2, 6, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(2, 4, 2, 2));
+        $this->addPrimarySystem(3, new Engine(2, 6, 0, 4, 3));
+        $this->addAftSystem(4, new Thruster(2, 12, 0, 4, 1));
+        $this->addAftSystem(5, new Thruster(2, 12, 0, 4, 2));        
+		$this->addPrimarySystem(6, new Hangar(0, 4, 2));
 		
-		$this->addLeftSystem(new NexusIonBolter(1, 2, 2, 180, 60));
-        $this->addLeftSystem(new Thruster(2, 12, 0, 4, 3));
-		$this->addLeftSystem(new FighterRail(3, 3, 3, 0, 'light'));
-		$this->addLeftSystem(new FighterRail(3, 3, 3, 0, 'light'));
+		$this->addLeftSystem(7, new NexusIonBolter(1, 2, 2, 180, 60));
+        $this->addLeftSystem(8, new Thruster(2, 12, 0, 4, 3));
+		$this->addLeftSystem(9, new FighterRail(3, 3, 3, 0, 'light'));
+		$this->addLeftSystem(10, new FighterRail(3, 3, 3, 0, 'light'));
 	    
-		$this->addRightSystem(new NexusIonBolter(1, 2, 2, 300, 180));
-        $this->addRightSystem(new Thruster(2, 12, 0, 4, 4));    
-		$this->addRightSystem(new FighterRail(3, 3, 3, 0, 'light'));
-		$this->addRightSystem(new FighterRail(3, 3, 3, 0, 'light'));
+		$this->addRightSystem(11, new NexusIonBolter(1, 2, 2, 300, 180));
+        $this->addRightSystem(12, new Thruster(2, 12, 0, 4, 4));    
+		$this->addRightSystem(13, new FighterRail(3, 3, 3, 0, 'light'));
+		$this->addRightSystem(14, new FighterRail(3, 3, 3, 0, 'light'));
        
-        $this->addPrimarySystem(new Structure(3, 40));
+        $this->addPrimarySystem(16, new Structure(3, 40));
 
 	//d20 hit chart
 	$this->hitChart = array(

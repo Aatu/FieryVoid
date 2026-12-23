@@ -25,44 +25,44 @@ class wlcChlonasXerThariCA extends BaseShipNoFwd{
 	    $this->unofficial = true;
         
         $this->iniativebonus = 1*5;
-        $this->addPrimarySystem(new Reactor(5, 22, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 18, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 18, 6, 8));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 9, 3));
-        $this->addPrimarySystem(new Hangar(4, 14)); //hangar for a flight of light and flight of heavy fighters    
+        $this->addPrimarySystem(0, new Reactor(5, 22, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 18, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 18, 6, 8));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 9, 3));
+        $this->addPrimarySystem(4, new Hangar(4, 14)); //hangar for a flight of light and flight of heavy fighters    
       
-        $this->addLeftSystem(new Thruster(3, 10, 0, 3, 1)); //Retro
-        $this->addLeftSystem(new Thruster(3, 15, 0, 5, 3)); //Port
-	    $this->addLeftSystem(new CustomGatlingMattergunLight(2, 0, 0, 240, 60));
-	    $this->addLeftSystem(new CustomGatlingMattergunLight(2, 0, 0, 180, 0));
-	    $this->addLeftSystem(new CustomPulsarLaser(4, 0, 0, 240, 0));
-	    $this->addLeftSystem(new CustomHeavyMatterCannon(4, 0, 0, 240, 60));
-	    $this->addLeftSystem(new CustomGatlingMattergunHeavy(4, 0, 0, 240, 60));
-	    $this->addLeftSystem(new CustomPulsarLaser(4, 0, 0, 180, 300));
+        $this->addLeftSystem(5, new Thruster(3, 10, 0, 3, 1)); //Retro
+        $this->addLeftSystem(6, new Thruster(3, 15, 0, 5, 3)); //Port
+	    $this->addLeftSystem(7, new CustomGatlingMattergunLight(2, 0, 0, 240, 60));
+	    $this->addLeftSystem(8, new CustomGatlingMattergunLight(2, 0, 0, 180, 0));
+	    $this->addLeftSystem(9, new CustomPulsarLaser(4, 0, 0, 240, 0));
+	    $this->addLeftSystem(10, new CustomHeavyMatterCannon(4, 0, 0, 240, 60));
+	    $this->addLeftSystem(11, new CustomGatlingMattergunHeavy(4, 0, 0, 240, 60));
+	    $this->addLeftSystem(12, new CustomPulsarLaser(4, 0, 0, 180, 300));
       
 
-        $this->addRightSystem(new Thruster(3, 10, 0, 3, 1)); //Retro
-        $this->addRightSystem(new Thruster(3, 15, 0, 5, 4)); //Stbd
-	    $this->addRightSystem(new CustomGatlingMattergunLight(2, 0, 0, 300, 120));
-	    $this->addRightSystem(new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
-	    $this->addRightSystem(new CustomPulsarLaser(4, 0, 0, 0, 120));
-	    $this->addRightSystem(new CustomHeavyMatterCannon(4, 0, 0, 300, 120));
-	    $this->addRightSystem(new CustomGatlingMattergunHeavy(4, 0, 0, 300, 120));
-	    $this->addRightSystem(new CustomPulsarLaser(4, 0, 0, 60, 180));
+        $this->addRightSystem(13, new Thruster(3, 10, 0, 3, 1)); //Retro
+        $this->addRightSystem(14, new Thruster(3, 15, 0, 5, 4)); //Stbd
+	    $this->addRightSystem(15, new CustomGatlingMattergunLight(2, 0, 0, 300, 120));
+	    $this->addRightSystem(16, new CustomGatlingMattergunLight(2, 0, 0, 0, 180));
+	    $this->addRightSystem(17, new CustomPulsarLaser(4, 0, 0, 0, 120));
+	    $this->addRightSystem(18, new CustomHeavyMatterCannon(4, 0, 0, 300, 120));
+	    $this->addRightSystem(19, new CustomGatlingMattergunHeavy(4, 0, 0, 300, 120));
+	    $this->addRightSystem(20, new CustomPulsarLaser(4, 0, 0, 60, 180));
             
       
-	      $this->addAftSystem(new CustomGatlingMattergunLight(2, 0, 0, 120, 300));
-	      $this->addAftSystem(new CustomGatlingMattergunLight(2, 0, 0, 60, 240));
-	      $this->addAftSystem(new JumpEngine(5, 10, 6, 40));
-        $this->addAftSystem(new Thruster(3, 14, 0, 5, 2)); //Main
-        $this->addAftSystem(new Thruster(3, 14, 0, 5, 2)); //Main
+	      $this->addAftSystem(21, new CustomGatlingMattergunLight(2, 0, 0, 120, 300));
+	      $this->addAftSystem(22, new CustomGatlingMattergunLight(2, 0, 0, 60, 240));
+	      $this->addAftSystem(23, new JumpEngine(5, 10, 6, 40));
+        $this->addAftSystem(24, new Thruster(3, 14, 0, 5, 2)); //Main
+        $this->addAftSystem(25, new Thruster(3, 14, 0, 5, 2)); //Main
       
       
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addLeftSystem(new Structure( 5, 64));
-        $this->addRightSystem(new Structure( 5, 64));
-        $this->addAftSystem(new Structure( 5, 45));
-        $this->addPrimarySystem(new Structure( 5, 50));
+        $this->addLeftSystem(26, new Structure( 5, 64));
+        $this->addRightSystem(27, new Structure( 5, 64));
+        $this->addAftSystem(28, new Structure( 5, 45));
+        $this->addPrimarySystem(30, new Structure( 5, 50));
       
       
         //d20 hit chart

@@ -25,25 +25,25 @@ class LeonidasAlphaAM extends OSAT{
 
         //ammo magazine itself (AND its missile options)
         $ammoMagazine = new AmmoMagazine(16); //pass magazine capacity - 12 rounds per launcher
-        $this->addPrimarySystem($ammoMagazine); //fit to ship immediately
+        $this->addPrimarySystem(0, $ammoMagazine); //fit to ship immediately
         $ammoMagazine->addAmmoEntry(new AmmoMissileB(), 16); //add full load of basic missiles
         $this->enhancementOptionsEnabled[] = 'AMMO_H';//add enhancement options for other missiles - Class-L
 
-        $this->addFrontSystem(new AmmoMissileRackO(3, 0, 0, 270, 90, $ammoMagazine, true));
-        $this->addFrontSystem(new AmmoMissileRackO(3, 0, 0, 270, 90, $ammoMagazine, true));
-        $this->addFrontSystem(new LtBlastCannon(2, 4, 1, 180, 360));
-        $this->addFrontSystem(new LtBlastCannon(2, 4, 1, 0, 360));
-        $this->addFrontSystem(new LtBlastCannon(2, 4, 1, 0, 180));
+        $this->addFrontSystem(1, new AmmoMissileRackO(3, 0, 0, 270, 90, $ammoMagazine, true));
+        $this->addFrontSystem(2, new AmmoMissileRackO(3, 0, 0, 270, 90, $ammoMagazine, true));
+        $this->addFrontSystem(3, new LtBlastCannon(2, 4, 1, 180, 360));
+        $this->addFrontSystem(4, new LtBlastCannon(2, 4, 1, 0, 360));
+        $this->addFrontSystem(5, new LtBlastCannon(2, 4, 1, 0, 180));
         //$this->addPrimarySystem(new InterceptorMkI(2, 4, 1, 0, 360));
 
-        $this->addPrimarySystem(new OSATCnC(0, 1, 0, 0));
-        $this->addPrimarySystem(new Reactor(4, 6, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 14, 2, 3));   
+        $this->addPrimarySystem(6, new OSATCnC(0, 1, 0, 0));
+        $this->addPrimarySystem(7, new Reactor(4, 6, 0, 0));
+        $this->addPrimarySystem(8, new Scanner(4, 14, 2, 3));   
 
-        $this->addAftSystem(new Thruster(2, 6, 0, 0, 2));
+        $this->addAftSystem(9, new Thruster(2, 6, 0, 0, 2));
                 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addPrimarySystem(new Structure(3, 30));
+        $this->addPrimarySystem(11, new Structure(3, 30));
 
         //Block some enhancements for OSAT units when bought
         Enhancements::nonstandardEnhancementSet($this, 'OSAT');

@@ -29,24 +29,24 @@ class SshelathKosluka extends LCV{
         $this->pivotcost = 1;
         $this->iniativebonus = 14*5;
  
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
-		$this->addAftSystem(new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(0, new InvulnerableThruster(99, 99, 0, 99, 1)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(1, new InvulnerableThruster(99, 99, 0, 99, 3)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(2, new InvulnerableThruster(99, 99, 0, 99, 2)); //unhitable and with unlimited thrust allowance
+		$this->addAftSystem(3, new InvulnerableThruster(99, 99, 0, 99, 4)); //unhitable and with unlimited thrust allowance
   
-		$this->addPrimarySystem(new Reactor(3, 8, 0, 0));
-		$this->addPrimarySystem(new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
-        $this->addPrimarySystem(new AntiquatedScanner(3, 8, 3, 3));
+		$this->addPrimarySystem(4, new Reactor(3, 8, 0, 0));
+		$this->addPrimarySystem(5, new CnC(99, 1, 0, 0)); //C&C should be unhittable anyway
+        $this->addPrimarySystem(6, new AntiquatedScanner(3, 8, 3, 3));
 //    	$sensors = new Scanner(3, 10, 2, 4);
 //			$sensors->markLCV();
 //			$this->addPrimarySystem($sensors);
-		$this->addPrimarySystem(new Engine(3, 7, 0, 4, 2));
+		$this->addPrimarySystem(7, new Engine(3, 7, 0, 4, 2));
 
-		$this->addFrontSystem(new EWDefenseLaser(1, 2, 1, 0, 360));
-		$this->addFrontSystem(new CustomLightOMissileRack(2, 6, 0, 270, 90));
-		$this->addFrontSystem(new EWDefenseLaser(1, 2, 1, 0, 360));
+		$this->addFrontSystem(8, new EWDefenseLaser(1, 2, 1, 0, 360));
+		$this->addFrontSystem(9, new CustomLightOMissileRack(2, 6, 0, 270, 90));
+		$this->addFrontSystem(10, new EWDefenseLaser(1, 2, 1, 0, 360));
 	    
-        $this->addPrimarySystem(new Structure(2, 30));
+        $this->addPrimarySystem(12, new Structure(2, 30));
 	    
         $this->hitChart = array(
         		0=> array( 

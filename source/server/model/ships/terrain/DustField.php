@@ -33,8 +33,8 @@ class DustField extends Terrain {
 
         Enhancements::nonstandardEnhancementSet($this, 'Terrain');
         
-        $this->addPrimarySystem(new OSATCnC(10, 1, 0, 0));
-        $this->addPrimarySystem(new Structure(8, 300));
+        $this->addPrimarySystem(0, new OSATCnC(10, 1, 0, 0));
+        $this->addPrimarySystem(2, new Structure(8, 300));
         $this->hitChart = array(
             0 => array(20 => "Structure"),
             1 => array(20 => "0:Structure"),

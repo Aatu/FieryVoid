@@ -29,60 +29,60 @@ class PolarenColonyJumpshipRefit extends BaseShip{
         $this->pivotcost = 5;
 		$this->iniativebonus = -4;
          
-        $this->addPrimarySystem(new Reactor(4, 35, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 28, 0, 0));
+        $this->addPrimarySystem(0, new Reactor(4, 35, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 28, 0, 0));
 //		$this->addPrimarySystem(new FlagBridge(4, 28, 0, 1, 'Polaren Command Bonus', 60,  true, true, true, false, array("Nexus Polaren Confederacy (early)", "Nexus Polaren Confederacy (early)")));
-        $this->addPrimarySystem(new ELINTScanner(3, 25, 7, 10));
-		$this->addPrimarySystem(new Hangar(2, 10, 8));
-		$this->addPrimarySystem(New JumpEngine(2, 30, 9, 50));
+        $this->addPrimarySystem(2, new ELINTScanner(3, 25, 7, 10));
+		$this->addPrimarySystem(3, new Hangar(2, 10, 8));
+		$this->addPrimarySystem(4, New JumpEngine(2, 30, 9, 50));
 
-        $this->addFrontSystem(new Thruster(2, 20, 0, 4, 1));
-        $this->addFrontSystem(new Thruster(2, 20, 0, 4, 1));
-		$this->addFrontSystem(new LtBlastCannon(2, 4, 1, 240, 60));
-		$this->addFrontSystem(new NexusHeavyMaser(3, 7, 4, 240, 360));
-		$this->addFrontSystem(new NexusHeavyMaser(3, 7, 4, 0, 120));
-		$this->addFrontSystem(new LtBlastCannon(2, 4, 1, 300, 120));
-        $this->addFrontSystem(new NexusPolarenLCVController(5, 10, 5, 1));
+        $this->addFrontSystem(5, new Thruster(2, 20, 0, 4, 1));
+        $this->addFrontSystem(6, new Thruster(2, 20, 0, 4, 1));
+		$this->addFrontSystem(7, new LtBlastCannon(2, 4, 1, 240, 60));
+		$this->addFrontSystem(8, new NexusHeavyMaser(3, 7, 4, 240, 360));
+		$this->addFrontSystem(9, new NexusHeavyMaser(3, 7, 4, 0, 120));
+		$this->addFrontSystem(10, new LtBlastCannon(2, 4, 1, 300, 120));
+        $this->addFrontSystem(11, new NexusPolarenLCVController(5, 10, 5, 1));
 
-        $this->addAftSystem(new Engine(3, 30, 0, 16, 5));
-		$this->addAftSystem(new Thruster(2, 24, 0, 5, 2));
-		$this->addAftSystem(new Thruster(2, 24, 0, 6, 2));
-		$this->addAftSystem(new Thruster(2, 24, 0, 5, 2));
-		$this->addAftSystem(new LtBlastCannon(2, 4, 1, 120, 300));
-		$this->addAftSystem(new NexusHeavyMaser(3, 7, 4, 180, 300));
-		$this->addAftSystem(new NexusHeavyMaser(3, 7, 4, 60, 180));
-		$this->addAftSystem(new LtBlastCannon(2, 4, 1, 60, 240));
-		$this->addAftSystem(new CargoBay(2, 35));
-		$this->addAftSystem(new CargoBay(2, 35));
+        $this->addAftSystem(12, new Engine(3, 30, 0, 16, 5));
+		$this->addAftSystem(13, new Thruster(2, 24, 0, 5, 2));
+		$this->addAftSystem(14, new Thruster(2, 24, 0, 6, 2));
+		$this->addAftSystem(15, new Thruster(2, 24, 0, 5, 2));
+		$this->addAftSystem(16, new LtBlastCannon(2, 4, 1, 120, 300));
+		$this->addAftSystem(17, new NexusHeavyMaser(3, 7, 4, 180, 300));
+		$this->addAftSystem(18, new NexusHeavyMaser(3, 7, 4, 60, 180));
+		$this->addAftSystem(19, new LtBlastCannon(2, 4, 1, 60, 240));
+		$this->addAftSystem(20, new CargoBay(2, 35));
+		$this->addAftSystem(21, new CargoBay(2, 35));
         
-		$this->addLeftSystem(new Thruster(2, 20, 0, 8, 3));
-		$this->addLeftSystem(new Maser(1, 6, 3, 180, 360));
-		$this->addLeftSystem(new Maser(1, 6, 3, 180, 360));
-		$this->addLeftSystem(new Maser(1, 6, 3, 180, 360));
-		$this->addLeftSystem(new NexusSandCaster(1, 4, 2, 180, 360));
-		$this->addLeftSystem(new NexusSandCaster(1, 4, 2, 180, 360));
-		$this->addLeftSystem(new NexusRailgunAccelerator(3, 8, 6, 300, 360));
-		$this->addLeftSystem(new DockingCollar(2, 10));
-		$this->addLeftSystem(new DockingCollar(2, 10));
-		$this->addLeftSystem(new DockingCollar(2, 10));
+		$this->addLeftSystem(22, new Thruster(2, 20, 0, 8, 3));
+		$this->addLeftSystem(23, new Maser(1, 6, 3, 180, 360));
+		$this->addLeftSystem(24, new Maser(1, 6, 3, 180, 360));
+		$this->addLeftSystem(25, new Maser(1, 6, 3, 180, 360));
+		$this->addLeftSystem(26, new NexusSandCaster(1, 4, 2, 180, 360));
+		$this->addLeftSystem(27, new NexusSandCaster(1, 4, 2, 180, 360));
+		$this->addLeftSystem(28, new NexusRailgunAccelerator(3, 8, 6, 300, 360));
+		$this->addLeftSystem(29, new DockingCollar(2, 10));
+		$this->addLeftSystem(30, new DockingCollar(2, 10));
+		$this->addLeftSystem(31, new DockingCollar(2, 10));
 		
-		$this->addRightSystem(new Thruster(2, 20, 0, 8, 4));
-		$this->addRightSystem(new Maser(1, 6, 3, 0, 180));
-		$this->addRightSystem(new Maser(1, 6, 3, 0, 180));
-		$this->addRightSystem(new Maser(1, 6, 3, 0, 180));
-		$this->addRightSystem(new NexusSandCaster(1, 4, 2, 0, 180));
-		$this->addRightSystem(new NexusSandCaster(1, 4, 2, 0, 180));
-		$this->addRightSystem(new NexusRailgunAccelerator(3, 8, 6, 0, 60));
-		$this->addRightSystem(new DockingCollar(2, 10));
-		$this->addRightSystem(new DockingCollar(2, 10));
-		$this->addRightSystem(new DockingCollar(2, 10));
+		$this->addRightSystem(32, new Thruster(2, 20, 0, 8, 4));
+		$this->addRightSystem(33, new Maser(1, 6, 3, 0, 180));
+		$this->addRightSystem(34, new Maser(1, 6, 3, 0, 180));
+		$this->addRightSystem(35, new Maser(1, 6, 3, 0, 180));
+		$this->addRightSystem(36, new NexusSandCaster(1, 4, 2, 0, 180));
+		$this->addRightSystem(37, new NexusSandCaster(1, 4, 2, 0, 180));
+		$this->addRightSystem(38, new NexusRailgunAccelerator(3, 8, 6, 0, 60));
+		$this->addRightSystem(39, new DockingCollar(2, 10));
+		$this->addRightSystem(40, new DockingCollar(2, 10));
+		$this->addRightSystem(41, new DockingCollar(2, 10));
         
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 6, 82));
-        $this->addAftSystem(new Structure( 3, 72));
-        $this->addLeftSystem(new Structure( 3, 90));
-        $this->addRightSystem(new Structure( 3, 90));
-        $this->addPrimarySystem(new Structure( 3, 82));
+        $this->addFrontSystem(42, new Structure( 6, 82));
+        $this->addAftSystem(43, new Structure( 3, 72));
+        $this->addLeftSystem(44, new Structure( 3, 90));
+        $this->addRightSystem(45, new Structure( 3, 90));
+        $this->addPrimarySystem(47, new Structure( 3, 82));
 		
         $this->hitChart = array(
             0=> array(

@@ -28,31 +28,31 @@ class gaimTracha extends BaseShip{
 
 		$this->iniativebonus = 0;
 
-		$this->addPrimarySystem(new Reactor(4, 15, 0, 2));
-		$this->addPrimarySystem(new CnC(4, 12, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 16, 5, 6));
-		$this->addPrimarySystem(new Engine(4, 16, 0, 10, 3));
-		$this->addPrimarySystem(new Hangar(4, 8, 3));
+		$this->addPrimarySystem(0, new Reactor(4, 15, 0, 2));
+		$this->addPrimarySystem(1, new CnC(4, 12, 0, 0));
+		$this->addPrimarySystem(2, new Scanner(4, 16, 5, 6));
+		$this->addPrimarySystem(3, new Engine(4, 16, 0, 10, 3));
+		$this->addPrimarySystem(4, new Hangar(4, 8, 3));
 
-		$this->addFrontSystem(new ScatterGun(3, 8, 3, 240, 120));
+		$this->addFrontSystem(5, new ScatterGun(3, 8, 3, 240, 120));
 
-		$this->addAftSystem(new ScatterGun(3, 8, 3, 60, 300));
+		$this->addAftSystem(6, new ScatterGun(3, 8, 3, 60, 300));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addLeftSystem(new Thruster(4, 13, 0, 5, 3));
-		$this->addAftSystem(new Thruster(4, 10, 0, 5, 2));
-		$this->addLeftSystem(new PacketTorpedo(3, 6, 5, 240, 360));
+		$this->addFrontSystem(7, new Thruster(4, 10, 0, 3, 1));
+		$this->addLeftSystem(8, new Thruster(4, 13, 0, 5, 3));
+		$this->addAftSystem(9, new Thruster(4, 10, 0, 5, 2));
+		$this->addLeftSystem(10, new PacketTorpedo(3, 6, 5, 240, 360));
 
-		$this->addFrontSystem(new Thruster(4, 10, 0, 3, 1));
-		$this->addRightSystem(new Thruster(4, 13, 0, 5, 4));
-		$this->addAftSystem(new Thruster(4, 10, 0, 5, 2));
-		$this->addRightSystem(new PacketTorpedo(3, 6, 5, 0, 120));
+		$this->addFrontSystem(11, new Thruster(4, 10, 0, 3, 1));
+		$this->addRightSystem(12, new Thruster(4, 13, 0, 5, 4));
+		$this->addAftSystem(13, new Thruster(4, 10, 0, 5, 2));
+		$this->addRightSystem(14, new PacketTorpedo(3, 6, 5, 0, 120));
         
-        $this->addFrontSystem(new Structure( 4, 32));
-        $this->addAftSystem(new Structure( 4, 32));
-        $this->addLeftSystem(new Structure( 4, 40));
-        $this->addRightSystem(new Structure( 4, 40));
-        $this->addPrimarySystem(new Structure( 4, 64));
+        $this->addFrontSystem(15, new Structure( 4, 32));
+        $this->addAftSystem(16, new Structure( 4, 32));
+        $this->addLeftSystem(17, new Structure( 4, 40));
+        $this->addRightSystem(18, new Structure( 4, 40));
+        $this->addPrimarySystem(20, new Structure( 4, 64));
 		
 		
 		$this->hitChart = array(

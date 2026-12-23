@@ -22,11 +22,11 @@ class CircasianJenholen extends SmallStarBaseFourSections{
 		$this->canvasSize = 200; 
 		$this->isd = 1948;
 		
-		$this->addPrimarySystem(new Structure( 4, 120)); //needs to be called first for some reason - static call apparently fails fot the first time...
-		$this->addFrontSystem(Structure::createAsOuter(3, 110,270,90));
-		$this->addAftSystem(Structure::createAsOuter(3, 110, 90, 270));
-		$this->addLeftSystem(Structure::createAsOuter(3, 108, 180, 360));
-		$this->addRightSystem(Structure::createAsOuter(3, 108, 0, 180));
+		$this->addPrimarySystem(1, new Structure( 4, 120)); //needs to be called first for some reason - static call apparently fails fot the first time...
+		$this->addFrontSystem(2, Structure::createAsOuter(3, 110,270,90));
+		$this->addAftSystem(3, Structure::createAsOuter(3, 110, 90, 270));
+		$this->addLeftSystem(4, Structure::createAsOuter(3, 108, 180, 360));
+		$this->addRightSystem(5, Structure::createAsOuter(3, 108, 0, 180));
 		
 		$this->hitChart = array(			
 			0=> array(
@@ -81,97 +81,97 @@ class CircasianJenholen extends SmallStarBaseFourSections{
 
 		);
 
-		$this->addPrimarySystem(new Reactor(4, 25, 0, 0));
-		$this->addPrimarySystem(new CnC(4, 24, 0, 0)); 
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new Scanner(4, 16, 4, 6));
-		$this->addPrimarySystem(new Hangar(4, 12, 6));
-		$this->addPrimarySystem(new Quarters(4, 15));
-		$this->addPrimarySystem(new Quarters(4, 15));
+		$this->addPrimarySystem(6, new Reactor(4, 25, 0, 0));
+		$this->addPrimarySystem(7, new CnC(4, 24, 0, 0)); 
+		$this->addPrimarySystem(8, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(9, new Scanner(4, 16, 4, 6));
+		$this->addPrimarySystem(10, new Hangar(4, 12, 6));
+		$this->addPrimarySystem(11, new Quarters(4, 15));
+		$this->addPrimarySystem(12, new Quarters(4, 15));
 
-		$this->addFrontSystem(new LightParticleCannon(3, 6, 5, 270, 90));
-        	$this->addFrontSystem(new LightParticleBeamShip(3, 2, 1, 270, 90));
-        	$this->addFrontSystem(new LightParticleBeamShip(3, 2, 1, 270, 90));
-			$this->addFrontSystem(new EWRangedDualRocketLauncher(3, 6, 2, 270, 90)); 
-			$this->addFrontSystem(new EWRangedDualRocketLauncher(3, 6, 2, 270, 90)); 
-			$this->addFrontSystem(new LightPlasma(3, 4, 2, 270, 90)); 
-			$this->addFrontSystem(new LightPlasma(3, 4, 2, 270, 90)); 
+		$this->addFrontSystem(13, new LightParticleCannon(3, 6, 5, 270, 90));
+        	$this->addFrontSystem(14, new LightParticleBeamShip(3, 2, 1, 270, 90));
+        	$this->addFrontSystem(15, new LightParticleBeamShip(3, 2, 1, 270, 90));
+			$this->addFrontSystem(16, new EWRangedDualRocketLauncher(3, 6, 2, 270, 90)); 
+			$this->addFrontSystem(17, new EWRangedDualRocketLauncher(3, 6, 2, 270, 90)); 
+			$this->addFrontSystem(18, new LightPlasma(3, 4, 2, 270, 90)); 
+			$this->addFrontSystem(19, new LightPlasma(3, 4, 2, 270, 90)); 
 			$cargoBay = new CargoBay(3, 20);
 			$cargoBay->startArc = 270;
 			$cargoBay->endArc = 90;
-			$this->addFrontSystem($cargoBay);
+			$this->addFrontSystem(20, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 15, 0, 0);
 			$subReactor->startArc = 270;
 			$subReactor->endArc = 90;
-			$this->addFrontSystem($subReactor);
+			$this->addFrontSystem(21, $subReactor);
 			$hangar = new Hangar(3, 1, 1);
 			$hangar->startArc = 270;
 			$hangar->endArc = 90;
-			$this->addFrontSystem($hangar);
+			$this->addFrontSystem(22, $hangar);
 
-		$this->addAftSystem(new LightParticleCannon(3, 6, 5, 90, 270));
-        	$this->addAftSystem(new LightParticleBeamShip(3, 2, 1, 90, 270));
-        	$this->addAftSystem(new LightParticleBeamShip(3, 2, 1, 90, 270));
-			$this->addAftSystem(new EWRangedDualRocketLauncher(3, 6, 2, 90, 270)); 
-			$this->addAftSystem(new EWRangedDualRocketLauncher(3, 6, 2, 90, 270)); 
-			$this->addAftSystem(new LightPlasma(3, 4, 2, 90, 270)); 
-			$this->addAftSystem(new LightPlasma(3, 4, 2, 90, 270)); 
+		$this->addAftSystem(23, new LightParticleCannon(3, 6, 5, 90, 270));
+        	$this->addAftSystem(24, new LightParticleBeamShip(3, 2, 1, 90, 270));
+        	$this->addAftSystem(25, new LightParticleBeamShip(3, 2, 1, 90, 270));
+			$this->addAftSystem(26, new EWRangedDualRocketLauncher(3, 6, 2, 90, 270)); 
+			$this->addAftSystem(27, new EWRangedDualRocketLauncher(3, 6, 2, 90, 270)); 
+			$this->addAftSystem(28, new LightPlasma(3, 4, 2, 90, 270)); 
+			$this->addAftSystem(29, new LightPlasma(3, 4, 2, 90, 270)); 
 			$cargoBay = new CargoBay(3, 20);
 			$cargoBay->startArc = 90;
 			$cargoBay->endArc = 270;
-			$this->addAftSystem($cargoBay);
+			$this->addAftSystem(30, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 15, 0, 0);
 			$subReactor->startArc = 90;
 			$subReactor->endArc = 270;
-			$this->addAftSystem($subReactor);
+			$this->addAftSystem(31, $subReactor);
 			$hangar = new Hangar(3, 1, 1);
 			$hangar->startArc = 90;
 			$hangar->endArc = 270;
-			$this->addAftSystem($hangar);
+			$this->addAftSystem(32, $hangar);
 
-		$this->addRightSystem(new EWRangedDualRocketLauncher(3, 6, 2, 0, 180));
-			$this->addRightSystem(new EWRangedDualRocketLauncher(3, 6, 2, 0, 180));
-        	$this->addRightSystem(new LightParticleBeamShip(3, 2, 1, 0, 180));
-        	$this->addRightSystem(new LightParticleBeamShip(3, 2, 1, 0, 180));
-        	$this->addRightSystem(new LightParticleBeamShip(3, 2, 1, 0, 180));
+		$this->addRightSystem(33, new EWRangedDualRocketLauncher(3, 6, 2, 0, 180));
+			$this->addRightSystem(34, new EWRangedDualRocketLauncher(3, 6, 2, 0, 180));
+        	$this->addRightSystem(35, new LightParticleBeamShip(3, 2, 1, 0, 180));
+        	$this->addRightSystem(36, new LightParticleBeamShip(3, 2, 1, 0, 180));
+        	$this->addRightSystem(37, new LightParticleBeamShip(3, 2, 1, 0, 180));
 			$cargoBay = new CargoBay(3, 30);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(38, $cargoBay);
 			$cargoBay = new CargoBay(3, 30);
 			$cargoBay->startArc = 0;
 			$cargoBay->endArc = 180;
-			$this->addRightSystem($cargoBay);
+			$this->addRightSystem(39, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 15, 0, 0);
 			$subReactor->startArc = 0;
 			$subReactor->endArc = 180;
-			$this->addRightSystem($subReactor);
+			$this->addRightSystem(40, $subReactor);
 			$hangar = new Hangar(3, 1, 1);
 			$hangar->startArc = 0;
 			$hangar->endArc = 180;
-			$this->addRightSystem($hangar);
+			$this->addRightSystem(41, $hangar);
 
-		$this->addLeftSystem(new EWRangedDualRocketLauncher(3, 6, 2, 180, 360));
-			$this->addLeftSystem(new EWRangedDualRocketLauncher(3, 6, 2, 180, 360));
-        	$this->addLeftSystem(new LightParticleBeamShip(3, 2, 1, 180, 360));
-        	$this->addLeftSystem(new LightParticleBeamShip(3, 2, 1, 180, 360));
-        	$this->addLeftSystem(new LightParticleBeamShip(3, 2, 1, 180, 360));
+		$this->addLeftSystem(42, new EWRangedDualRocketLauncher(3, 6, 2, 180, 360));
+			$this->addLeftSystem(43, new EWRangedDualRocketLauncher(3, 6, 2, 180, 360));
+        	$this->addLeftSystem(44, new LightParticleBeamShip(3, 2, 1, 180, 360));
+        	$this->addLeftSystem(45, new LightParticleBeamShip(3, 2, 1, 180, 360));
+        	$this->addLeftSystem(46, new LightParticleBeamShip(3, 2, 1, 180, 360));
 			$cargoBay = new CargoBay(3, 30);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(47, $cargoBay);
 			$cargoBay = new CargoBay(3, 30);
 			$cargoBay->startArc = 180;
 			$cargoBay->endArc = 360;
-			$this->addLeftSystem($cargoBay);
+			$this->addLeftSystem(48, $cargoBay);
 			$subReactor = new SubReactorUniversal(3, 15, 0, 0);
 			$subReactor->startArc = 180;
 			$subReactor->endArc = 360;
-			$this->addLeftSystem($subReactor);
+			$this->addLeftSystem(49, $subReactor);
 			$hangar = new Hangar(3, 1, 1);
 			$hangar->startArc = 180;
 			$hangar->endArc = 360;
-			$this->addLeftSystem($hangar);
+			$this->addLeftSystem(50, $hangar);
 		
     }
 }

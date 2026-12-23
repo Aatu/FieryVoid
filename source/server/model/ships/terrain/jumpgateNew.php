@@ -31,11 +31,11 @@ class JumpgateNew  extends Terrain{
         //Block all enhancements for Terrain units when bought
 		Enhancements::nonstandardEnhancementSet($this, 'Terrain');        
 
-        $this->addPrimarySystem(new Reactor(6, 50, 0, 0));
-        $this->addPrimarySystem(new CnC(6, 8, 0, 0));
-        $this->addPrimarySystem(new Scanner(3, 6, 2, 2));
-        $this->addPrimarySystem(new Hangar(3, 1, 1));
-        $this->addPrimarySystem(new JumpEngine(6, 50, 20, 20));
+        $this->addPrimarySystem(0, new Reactor(6, 50, 0, 0));
+        $this->addPrimarySystem(1, new CnC(6, 8, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(3, 6, 2, 2));
+        $this->addPrimarySystem(3, new Hangar(3, 1, 1));
+        $this->addPrimarySystem(4, new JumpEngine(6, 50, 20, 20));
 		
 		//Structures are not displayed properly if there are no systems - so I add generic "Support System" :)
 		/*$supportSystem = new CargoBay(2,10);
@@ -57,7 +57,7 @@ class JumpgateNew  extends Terrain{
         //$this->addAftSystem(new Structure(2, 220));
         //$this->addLeftSystem(new Structure(2, 220));
         //$this->addRightSystem(new Structure(2, 220));
-        $this->addPrimarySystem(new Structure(3,800));
+        $this->addPrimarySystem(6, new Structure(3,800));
 
         $this->hitChart = array(
                 0=> array(

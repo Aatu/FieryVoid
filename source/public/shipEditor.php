@@ -35,6 +35,13 @@ sort($models);
 // saving writes into the public folder: a local server only (shipEditorSave.php)
 require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
 $canSave = ShipEditorSaving::canSave();
+// ship variants (SHIP_VARIANTS_PLAN.md step 5b): the Ship variant panel, for players allowed to make them
+$canMakeVariants = false;
+try {
+    $canMakeVariants = Manager::canMakeVariants((int)$_SESSION['user']);
+} catch (Throwable $e) {
+    Debug::error($e);
+}
 
 // ?showcase=<faction>: the faction's 3D ships in formation (client-ts/editor/showcase.ts), nothing to edit
 $showcase = isset($_GET['showcase']) && is_string($_GET['showcase']) && $_GET['showcase'] !== '' ? $_GET['showcase'] : null;
@@ -71,6 +78,7 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
     <script>window.editorAppearance = <?php echo json_encode($appearance, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorCanSave = <?php echo $canSave ? 'true' : 'false'; ?>;</script>
+    <script>window.editorCanMakeVariants = <?php echo $canMakeVariants ? 'true' : 'false'; ?>;</script>
     <script>window.editorShowcase = <?php echo json_encode($showcase, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorModels = <?php echo json_encode($models, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;</script>
 </head>
@@ -151,6 +159,9 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
 
         <footer class="se-foot">
             <div id="seShipInfo" class="se-info">Pick a faction, then a ship.</div>
+<?php if ($canMakeVariants): ?>
+            <button type="button" id="seVariantMine" class="se-small se-manage">My ship variants</button>
+<?php endif; ?>
             <label class="se-field">Background
                 <select id="seBackground"></select>
             </label>
@@ -208,6 +219,9 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
         </div>
         <button type="button" id="seManageSystems" class="se-small se-manage">Manage system locations</button>
         <button type="button" id="seHangarOpen" class="se-small se-manage">Hangar operations</button>
+<?php if ($canMakeVariants): ?>
+        <button type="button" id="seVariantOpen" class="se-small se-manage">Ship variant</button>
+<?php endif; ?>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>
@@ -233,6 +247,16 @@ $appearance = isset($_GET['appearance'], $_GET['faction']) && is_string($_GET['a
         <div id="seAsteroidStatus" class="se-save-status"></div>
     </aside>
 
+<?php if ($canMakeVariants): ?>
+    <!-- Ship variant (editor/variantPanel.ts): the shown class's systems and values, to make a variant of it -->
+    <aside id="seVariant" class="se-system se-variant" hidden>
+        <button type="button" id="seVariantClose" class="se-close" title="Close" aria-label="Close">&times;</button>
+        <div class="se-system-head">
+            <span class="se-system-label">Ship variant</span>
+        </div>
+        <p class="se-help">Changes to this ship's systems and values, saved as your own variant. Locked systems are built by the ship's own code and cannot be changed.</p>
+    </aside>
+<?php endif; ?>
     <aside id="seHangar" class="se-system se-launch" hidden>
         <button type="button" id="seHangarClose" class="se-close" title="Close" aria-label="Close">&times;</button>
         <div class="se-system-head">

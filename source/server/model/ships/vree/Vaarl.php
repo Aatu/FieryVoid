@@ -26,43 +26,43 @@ class Vaarl extends VreeHCV{
 		$this->imagePath = "img/ships/VreeVaarl.png";
 		$this->canvasSize = 200;
 
-		$this->addPrimarySystem(new Reactor(4, 15, 0, 0));
-		$this->addPrimarySystem(new Hangar(4, 1, 1));
-		$this->addPrimarySystem(new CnC(4, 12, 0, 0));
-		$this->addPrimarySystem(new ElintScanner(4, 20, 9, 12));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 7, 2));
-		$this->addPrimarySystem(new JumpEngine(6, 10, 4, 24));        			
+		$this->addPrimarySystem(0, new Reactor(4, 15, 0, 0));
+		$this->addPrimarySystem(1, new Hangar(4, 1, 1));
+		$this->addPrimarySystem(2, new CnC(4, 12, 0, 0));
+		$this->addPrimarySystem(3, new ElintScanner(4, 20, 9, 12));
+        $this->addPrimarySystem(4, new Engine(4, 11, 0, 7, 2));
+		$this->addPrimarySystem(5, new JumpEngine(6, 10, 4, 24));        			
 		//setArcRestriction: every primary-mounted Vree weapon can JAM. Whenever it is damaged it rolls
 		//a separate d20 (17+) and locks to the forward 330..30. See Weapon::testArcRestriction.
 		$cannon = new AntimatterCannon(3, 0, 0, 0, 360);
 		$cannon->setArcRestriction(330, 30);
-		$this->addPrimarySystem($cannon);
+		$this->addPrimarySystem(6, $cannon);
 		$thrust = new GraviticThruster(3, 12, 0, 7, 3);
 		$thrust->startArc = 240;
 		$thrust->endArc = 300;
-		$this->addPrimarySystem($thrust);
+		$this->addPrimarySystem(7, $thrust);
 		$thrust = new GraviticThruster(3, 12, 0, 7, 1);
 		$thrust->startArc = 300;
 		$thrust->endArc = 60;
-		$this->addFrontSystem($thrust);		
+		$this->addFrontSystem(8, $thrust);		
         $thrust = new GraviticThruster(3, 12, 0, 7, 2);
 		$thrust->startArc = 120;
 		$thrust->endArc = 240;
-		$this->addAftSystem($thrust);	
+		$this->addAftSystem(9, $thrust);	
 		$thrust = new GraviticThruster(3, 12, 0, 7, 4);
 		$thrust->startArc = 60;
 		$thrust->endArc = 120;
-		$this->addPrimarySystem($thrust);					
+		$this->addPrimarySystem(10, $thrust);					
 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 240, 0));
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 300, 60)); 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 300, 60)); 
-		$this->addFrontSystem(new AntiprotonDefender(2, 0, 0, 0, 120)); 
+		$this->addFrontSystem(11, new AntiprotonDefender(2, 0, 0, 240, 0));
+		$this->addFrontSystem(12, new AntiprotonDefender(2, 0, 0, 300, 60)); 
+		$this->addFrontSystem(13, new AntiprotonDefender(2, 0, 0, 300, 60)); 
+		$this->addFrontSystem(14, new AntiprotonDefender(2, 0, 0, 0, 120)); 
 
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 180, 300));  
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 120, 240)); 		
- 		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 120, 240));
-		$this->addAftSystem(new AntiprotonDefender(2, 0, 0, 60, 180));	      
+		$this->addAftSystem(15, new AntiprotonDefender(2, 0, 0, 180, 300));  
+		$this->addAftSystem(16, new AntiprotonDefender(2, 0, 0, 120, 240)); 		
+ 		$this->addAftSystem(17, new AntiprotonDefender(2, 0, 0, 120, 240));
+		$this->addAftSystem(18, new AntiprotonDefender(2, 0, 0, 60, 180));	      
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
 		/*remade for Tags!
@@ -76,15 +76,15 @@ class Vaarl extends VreeHCV{
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 270;
 		$struct->endArc = 90;
-        $this->addFrontSystem($struct);
+        $this->addFrontSystem(19, $struct);
 		
 		$struct = new Structure( $structArmor, $structHP, true);
 		$struct->addTag("Outer Structure");
 		$struct->startArc = 90;
 		$struct->endArc = 270;
-        $this->addAftSystem($struct);
+        $this->addAftSystem(20, $struct);
 		
-        $this->addPrimarySystem(new Structure( 4, 50));
+        $this->addPrimarySystem(22, new Structure( 4, 50));
 	    
 	//d20 hit chart
         $this->hitChart = array(

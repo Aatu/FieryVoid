@@ -25,32 +25,32 @@ class SalbezCurchk extends HeavyCombatVessel{
         $this->pivotcost = 3;
         $this->iniativebonus = 30;
          
-        $this->addPrimarySystem(new Reactor(4, 12, 0, 0));
-        $this->addPrimarySystem(new CnC(4, 9, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 10, 3, 5));
-        $this->addPrimarySystem(new Engine(4, 11, 0, 8, 3));
-        $this->addPrimarySystem(new Hangar(1, 2, 2));
-        $this->addPrimarySystem(new Thruster(3, 14, 0, 4, 3));
-        $this->addPrimarySystem(new Thruster(3, 14, 0, 4, 4));
+        $this->addPrimarySystem(0, new Reactor(4, 12, 0, 0));
+        $this->addPrimarySystem(1, new CnC(4, 9, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 10, 3, 5));
+        $this->addPrimarySystem(3, new Engine(4, 11, 0, 8, 3));
+        $this->addPrimarySystem(4, new Hangar(1, 2, 2));
+        $this->addPrimarySystem(5, new Thruster(3, 14, 0, 4, 3));
+        $this->addPrimarySystem(6, new Thruster(3, 14, 0, 4, 4));
       
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new Thruster(3, 10, 0, 3, 1));
-        $this->addFrontSystem(new LaserCutter(2, 6, 4, 300, 60));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-        $this->addFrontSystem(new LightParticleBeamShip(1, 2, 1, 270, 90));
-		$this->addFrontSystem(new NexusBoltTorpedo(2, 5, 2, 300, 60));
+        $this->addFrontSystem(7, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(8, new Thruster(3, 10, 0, 3, 1));
+        $this->addFrontSystem(9, new LaserCutter(2, 6, 4, 300, 60));
+        $this->addFrontSystem(10, new LightParticleBeamShip(1, 2, 1, 270, 90));
+        $this->addFrontSystem(11, new LightParticleBeamShip(1, 2, 1, 270, 90));
+		$this->addFrontSystem(12, new NexusBoltTorpedo(2, 5, 2, 300, 60));
                 
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new Thruster(3, 12, 0, 4, 2));
-        $this->addAftSystem(new NexusBoltTorpedo(2, 5, 2, 240, 360));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 120, 300));
-        $this->addAftSystem(new LightParticleBeamShip(1, 2, 1, 60, 240));
-        $this->addAftSystem(new NexusBoltTorpedo(2, 5, 2, 0, 120));
+        $this->addAftSystem(13, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(14, new Thruster(3, 12, 0, 4, 2));
+        $this->addAftSystem(15, new NexusBoltTorpedo(2, 5, 2, 240, 360));
+        $this->addAftSystem(16, new LightParticleBeamShip(1, 2, 1, 120, 300));
+        $this->addAftSystem(17, new LightParticleBeamShip(1, 2, 1, 60, 240));
+        $this->addAftSystem(18, new NexusBoltTorpedo(2, 5, 2, 0, 120));
        
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 33));
-        $this->addAftSystem(new Structure( 3, 33));
-        $this->addPrimarySystem(new Structure( 4, 32));
+        $this->addFrontSystem(19, new Structure( 4, 33));
+        $this->addAftSystem(20, new Structure( 3, 33));
+        $this->addPrimarySystem(22, new Structure( 4, 32));
 		
         $this->hitChart = array(
             0=> array(

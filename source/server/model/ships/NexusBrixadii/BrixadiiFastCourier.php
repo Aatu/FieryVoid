@@ -25,41 +25,41 @@ class BrixadiiFastCourier extends BaseShipNoAft{
         $this->pivotcost = 2;
 		$this->iniativebonus = 10;
          
-        $this->addPrimarySystem(new Reactor(5, 18, 0, 0));
-        $this->addPrimarySystem(new CnC(5, 12, 0, 0));
-        $this->addPrimarySystem(new Scanner(4, 16, 5, 6));
-        $this->addPrimarySystem(new Engine(4, 18, 0, 10, 4));
-		$this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addAftSystem(new JumpEngine(4, 12, 5, 40));
-		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
-		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
+        $this->addPrimarySystem(0, new Reactor(5, 18, 0, 0));
+        $this->addPrimarySystem(1, new CnC(5, 12, 0, 0));
+        $this->addPrimarySystem(2, new Scanner(4, 16, 5, 6));
+        $this->addPrimarySystem(3, new Engine(4, 18, 0, 10, 4));
+		$this->addPrimarySystem(4, new Hangar(2, 4, 4));
+		$this->addAftSystem(5, new JumpEngine(4, 12, 5, 40));
+		$this->addAftSystem(6, new Thruster(4, 15, 0, 5, 2));
+		$this->addAftSystem(7, new Thruster(4, 15, 0, 5, 2));
 
-        $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
-        $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 240, 60));
-		$this->addFrontSystem(new EnergyPulsar(3, 6, 3, 300, 120));
-		$this->addFrontSystem(new CargoBay(2, 25));
-		$this->addFrontSystem(new CargoBay(2, 25));
+        $this->addFrontSystem(8, new Thruster(3, 14, 0, 5, 1));
+        $this->addFrontSystem(9, new Thruster(3, 14, 0, 5, 1));
+		$this->addFrontSystem(10, new EnergyPulsar(3, 6, 3, 240, 60));
+		$this->addFrontSystem(11, new EnergyPulsar(3, 6, 3, 300, 120));
+		$this->addFrontSystem(12, new CargoBay(2, 25));
+		$this->addFrontSystem(13, new CargoBay(2, 25));
         
-		$this->addLeftSystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addLeftSystem(new Thruster(3, 10, 0, 4, 3));
-		$this->addLeftSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new ScatterPulsar(2, 4, 2, 180, 360));
-		$this->addLeftSystem(new NexusChaffLauncher(1, 2, 1, 180, 360));
-		$this->addLeftSystem(new CargoBay(2, 25));
+		$this->addLeftSystem(14, new Thruster(3, 10, 0, 4, 3));
+		$this->addLeftSystem(15, new Thruster(3, 10, 0, 4, 3));
+		$this->addLeftSystem(16, new ScatterPulsar(2, 4, 2, 180, 360));
+		$this->addLeftSystem(17, new ScatterPulsar(2, 4, 2, 180, 360));
+		$this->addLeftSystem(18, new NexusChaffLauncher(1, 2, 1, 180, 360));
+		$this->addLeftSystem(19, new CargoBay(2, 25));
 
-		$this->addRightSystem(new Thruster(3, 10, 0, 4, 4));
-		$this->addRightSystem(new Thruster(3, 10, 0, 4, 4));
-		$this->addRightSystem(new ScatterPulsar(2, 4, 2, 0, 180));
-		$this->addRightSystem(new ScatterPulsar(2, 4, 2, 0, 180));
-		$this->addRightSystem(new NexusChaffLauncher(1, 2, 1, 0, 180));
-		$this->addRightSystem(new CargoBay(2, 25));
+		$this->addRightSystem(20, new Thruster(3, 10, 0, 4, 4));
+		$this->addRightSystem(21, new Thruster(3, 10, 0, 4, 4));
+		$this->addRightSystem(22, new ScatterPulsar(2, 4, 2, 0, 180));
+		$this->addRightSystem(23, new ScatterPulsar(2, 4, 2, 0, 180));
+		$this->addRightSystem(24, new NexusChaffLauncher(1, 2, 1, 0, 180));
+		$this->addRightSystem(25, new CargoBay(2, 25));
 
         //0:primary, 1:front, 2:rear, 3:left, 4:right;
-        $this->addFrontSystem(new Structure( 4, 55));
-        $this->addLeftSystem(new Structure( 4, 60));
-        $this->addRightSystem(new Structure( 4, 60));
-        $this->addPrimarySystem(new Structure( 5, 44));
+        $this->addFrontSystem(26, new Structure( 4, 55));
+        $this->addLeftSystem(27, new Structure( 4, 60));
+        $this->addRightSystem(28, new Structure( 4, 60));
+        $this->addPrimarySystem(30, new Structure( 5, 44));
 		
         $this->hitChart = array(
             0=> array(
