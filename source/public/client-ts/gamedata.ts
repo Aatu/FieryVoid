@@ -197,11 +197,11 @@ return {
     },
 
     getFirstFriendlyShip: function getFirstFriendlyShip() {
-        for (const ship of window.gamedata.ships || []) {
-            if (window.gamedata.isMyShip(ship) && !ship.mine) {
-                return ship;
-            }
-        }
+        //The unit selected when a phase opens: one the player can use, not a wreck or a ship still in hyperspace
+        //(user 2026-12-23). With none on the map, one that is still alive, and at the last any, as before.
+        const mine = Object.values(window.gamedata.ships || []).filter((ship: Ship) => window.gamedata.isMyShip(ship) && !ship.mine);
+        const alive = mine.filter((ship: Ship) => !window.shipManager.isDestroyed(ship));
+        return alive.find((ship: Ship) => !window.shipManager.shouldBeHidden(ship)) || alive[0] || mine[0];
     },
 
     getFirstFriendlyShipDeployment: function getFirstFriendlyShipDeployment() {
@@ -223,6 +223,7 @@ return {
             return placing;
         }
 
+        let wreck: Ship | undefined;
         for (const ship of window.gamedata.ships || []) {
 
             //PLACEMENT turn: a reinforcement is selectable in the Deployment phase of the turn
@@ -236,9 +237,11 @@ return {
             if (ship.pendingLcvDeployDock) continue;
 
             if (window.gamedata.isMyShip(ship) && !ship.mine) {
-                return ship;
+                if (!window.shipManager.isDestroyed(ship)) return ship;
+                wreck = wreck || ship;
             }
         }
+        return wreck; //only when nothing of the player's is left
     },
 
 
