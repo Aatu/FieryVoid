@@ -124,6 +124,8 @@ export interface ShipTooltipConstructor {
     lastReadError: unknown; // what a card's readSafely last fell back on (for a console session)
     buildModel(ship: Ship, selectedShip: Ship): CardModel; // exposed for a node harness
     EDF_PURPLE: string;
+    ewValue(type: string, source: Ship, target?: Ship): number; // these two: also the bottom EW box (EwBox.tsx)
+    ewStepperCanAct(role: string, group: string, source: Ship | null, target: Ship | undefined): boolean;
     applyTranslucency(on?: boolean): void;
     applyScale(mapZoom?: number): void;
 }
@@ -2625,6 +2627,8 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     // For node harnesses (plan §7): the model alone, no DOM.
     ShipTooltip.buildModel = buildModel;
+    ShipTooltip.ewValue = ewValue;
+    ShipTooltip.ewStepperCanAct = stepperCanAct;
     ShipTooltip.EDF_PURPLE = EDF_PURPLE;
 
     //The card's size (see applyScale): PhaseStrategy.onZoomEvent passes the new map zoom, the

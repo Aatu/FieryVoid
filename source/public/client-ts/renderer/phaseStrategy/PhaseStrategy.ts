@@ -1872,6 +1872,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipIconContainer.getByShip(ship).consumeEW(ship);
         this.ewIconContainer.updateForShip(ship);
         this.shipWindowManager.update();
+        if (this.selectedShip === ship) this.uiManager.showWeaponList({ ship: ship, gamePhase: window.gamedata.gamephase }); //the EW box beside the icons
         this.refreshSelectFromShips(); //the open picker's "OEW n" badges (SHIP_TOOLTIP_REDESIGN_PLAN.md Stage 5)
     };
 

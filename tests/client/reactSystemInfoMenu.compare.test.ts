@@ -35,6 +35,7 @@ const { stubKeeping, stub } = vi.hoisted(() => ({
 }));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemInfoButtons.tsx', stubKeeping('SystemInfoButtons'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/SystemIcon.tsx', stub('SystemIcon'));
+vi.mock('../../source/public/client-ts/UI/reactJs/system/EwBox.tsx', () => ({ default: () => null, hasEwBox: () => false })); // its own test: ewBox.test.tsx
 
 // ── Seeded answers ──────────────────────────────────────────────────────────────────────────────
 

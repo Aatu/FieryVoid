@@ -418,6 +418,7 @@
 {"ok":["call","icon1.consumeEW",["#1"]]},
 {"ok":["call","ew.updateForShip",["#1"]]},
 {"ok":["call","shipWindows.update",[]]},
+{"ok":["call","uiManager.showWeaponList",[{"ship":"#1","gamePhase":2}]]},
 {"ok":["call","icon1.consumeMovement",[[{"turn":3,"position":"…","facing":1,"heading":1,"commit":true,"type":"move"}]]]},
 {"ok":["call","baseAnimation.shipMovementChanged",["#1"]]},
 {"ok":["call","ballistic.updateLinesForShip",["#1",{"getArray":"fn:getArray","getByShip":"fn:getByShip","getById":"fn:getById","getIconsInProximity":"fn:getIconsInProximity"}]]},
@@ -798,6 +799,5 @@
 {"ok":["call","icon6.showSideSprite",[false]]},
 {"ok":["call","icon6.setHighlighted",[false]]},
 {"ok":["call","icon7.showSideSprite",[false]]},
-{"ok":["call","icon7.setHighlighted",[false]]},
-{"rest":15956,"sha256":"78a5689238602702adb3e745568c8e8f69703dcfbfa58eb05353d8db28d14d9f"}
+{"rest":15971,"sha256":"439be809a16a3328616548745f15129800cb09a0881a302b440bb2641af1a613"}
 ]

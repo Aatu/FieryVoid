@@ -1,6 +1,7 @@
 import * as React from "react";
 import styled from "styled-components"
 import SystemIcon from "./SystemIcon"
+import EwBox, { hasEwBox } from "./EwBox"
 import type { Ship } from "../../../model/ship";
 import type { Fighter, ShipSystem } from "../../../model/shipSystem";
 
@@ -10,20 +11,36 @@ interface WeaponListProps {
 }
 
 
-const WeaponListContainer = styled.div`
-    display:flex;
+/* The bottom of the screen right of the log panel: the EW box, then the icons; on a narrower screen the box stands on them. */
+const BottomBar = styled.div`
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
     z-index: 2;
-    position:fixed;
+    position: fixed;
     left: 805px;
     width: calc(100% - 810px);
     bottom: 0;
-    flex-wrap: wrap-reverse;
-    && > * { margin: 2px; }
+    pointer-events: none; /* the empty part beside the box is map */
+
+    @media (max-width: 1500px) {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
 
     @media (max-width: 1024px) {
         left: 0;
         width: calc(100% - 50px);
     }
+`;
+
+const Icons = styled.div`
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap-reverse;
+    pointer-events: auto;
+    && > * { margin: 2px; }
 `;
 
 class WeaponList extends React.Component<WeaponListProps> {
@@ -56,11 +73,12 @@ class WeaponList extends React.Component<WeaponListProps> {
         const weapons = this.getWeapons(ship, gamePhase)
 
         return (
-            <WeaponListContainer>
-                {
+            <BottomBar>
+                {hasEwBox(ship) && <EwBox ship={ship} />}
+                <Icons>{
                     weapons.map((weapon, index) => (<SystemIcon noSquare fighter={ship.flight} key={`system-${index}`} system={weapon} ship={ship}/>))
-                }
-            </WeaponListContainer>
+                }</Icons>
+            </BottomBar>
         )
     }
 }

@@ -52,7 +52,7 @@ if (typeof window !== 'undefined') (window as Window & { EW_LABEL_COLORS?: Recor
 
   "OEW_HOSTILE" is a pseudo-label and can never collide with a real one: labels come from
   ewEntry.type (OEW/DIST/SOEW/SDEW) or the literals in getShipRows.*/
-const ewLabelColor = (label: string, ship?: Ship) => {
+export const ewLabelColor = (label: string, ship?: Ship) => {
     if (label === 'OEW' && ship && window.gamedata.isPlayerInGame() && !window.gamedata.isMyorMyTeamShip(ship)) {
         return EW_LABEL_COLORS['OEW_HOSTILE'];
     }
@@ -574,7 +574,7 @@ const getAmount = (ewEntry: EWEntry, ship: Ship) => {
     }
 }
 
-const formatEW = (val: number) => {
+export const formatEW = (val: number) => {
     return Math.round(val * 100) / 100;
 }
 
