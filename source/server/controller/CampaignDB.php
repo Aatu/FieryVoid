@@ -67,6 +67,7 @@ class CampaignDB
 
     public const SENSOR_RULES = [
         'systemBaseRange' => 1.0,
+        'outpostRange' => 2.0,
         'sensorStationRange' => 3.0,
         'fleetBaseRange' => 1.0,
         'fleetElintRange' => 2.0,
@@ -75,15 +76,38 @@ class CampaignDB
         'flankSpeed' => 3.0,
     ];
 
+    // Currently all builds are 1 turn and ready the next turn; turns are still tracked
+    // so multi-turn build times can be adjusted later without schema changes.
     public const FACILITY_CATALOG = [
-        'shipyard' => [
-            'type' => 'shipyard',
-            'label' => 'Starship Yard',
-            'fvPhpclass' => 'smallBase',
-            'cost' => 500,
-            'turns' => 2,
+        'mining_facility' => [
+            'type' => 'mining_facility',
+            'label' => 'Mining Station',
+            'fvPhpclass' => 'miningFacility',
+            'cost' => 300,
+            'turns' => 1,
             'category' => 'orbital',
-            'description' => 'Constructs and repairs starships in this system.',
+            'requires' => 'colony_or_outpost',
+            'description' => 'Extracts planetary and asteroid resources for your empire. Can be built at Colonies or Outposts.',
+        ],
+        'bureaucracy' => [
+            'type' => 'bureaucracy',
+            'label' => 'Bureaucracy',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 350,
+            'turns' => 1,
+            'category' => 'orbital',
+            'requires' => 'colony',
+            'description' => 'Imperial administrative hub built in orbit around a Colony.',
+        ],
+        'fleet_hq' => [
+            'type' => 'fleet_hq',
+            'label' => 'Fleet HQ',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 600,
+            'turns' => 1,
+            'category' => 'orbital',
+            'requires' => 'colony',
+            'description' => 'Fleet command headquarters built in orbit around a Colony.',
         ],
         'sensor_station' => [
             'type' => 'sensor_station',
@@ -92,7 +116,28 @@ class CampaignDB
             'cost' => 400,
             'turns' => 1,
             'category' => 'orbital',
-            'description' => 'Extends system sensor coverage from 1 unit to 3 units.',
+            'requires' => 'colony',
+            'description' => 'Extends system sensor coverage to 3 units. Built in orbit around a Colony.',
+        ],
+        'star_base' => [
+            'type' => 'star_base',
+            'label' => 'Star Base',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 750,
+            'turns' => 1,
+            'category' => 'orbital',
+            'requires' => 'colony',
+            'description' => 'Fortified orbital defense station guarding a Colony.',
+        ],
+        'shipyard' => [
+            'type' => 'shipyard',
+            'label' => 'Starship Yard',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 500,
+            'turns' => 1,
+            'category' => 'orbital',
+            'requires' => 'colony',
+            'description' => 'Constructs and repairs starships in orbit around a Colony.',
         ],
         'supply_base' => [
             'type' => 'supply_base',
@@ -101,25 +146,8 @@ class CampaignDB
             'cost' => 450,
             'turns' => 1,
             'category' => 'orbital',
+            'requires' => 'colony',
             'description' => 'Provides supply through the Jump Gate corridor network for fleets and structures.',
-        ],
-        'star_base' => [
-            'type' => 'star_base',
-            'label' => 'Star Base',
-            'fvPhpclass' => 'smallBase',
-            'cost' => 750,
-            'turns' => 2,
-            'category' => 'orbital',
-            'description' => 'Fortified orbital defense station guarding the system.',
-        ],
-        'mining_facility' => [
-            'type' => 'mining_facility',
-            'label' => 'Mining Facility',
-            'fvPhpclass' => 'miningFacility',
-            'cost' => 300,
-            'turns' => 1,
-            'category' => 'planetary',
-            'description' => 'Extracts planetary and belt resources for your empire.',
         ],
         'mine_field' => [
             'type' => 'mine_field',
@@ -128,9 +156,94 @@ class CampaignDB
             'cost' => 200,
             'turns' => 1,
             'category' => 'orbital',
-            'description' => 'Defensive orbital minefield protecting system approaches.',
+            'requires' => 'colony',
+            'description' => 'Defensive orbital minefield protecting Colony approaches.',
+        ],
+        'outpost' => [
+            'type' => 'outpost',
+            'label' => 'Outpost',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 250,
+            'turns' => 1,
+            'category' => 'outpost',
+            'requires' => 'any_body',
+            'description' => 'Frontier outpost around any planet or asteroid belt in an owned system. Sensor range 2; can build Mining Stations.',
+        ],
+        'colony' => [
+            'type' => 'colony',
+            'label' => 'Colony',
+            'fvPhpclass' => 'smallBase',
+            'cost' => 400,
+            'turns' => 1,
+            'category' => 'colony',
+            'requires' => 'habitable_planet',
+            'description' => 'Establishes a planetary Colony on a habitable world, unlocking orbital structures.',
         ],
     ];
+
+    /**
+     * Returns the canonical list of buildable orbital locations (planets and asteroid belts)
+     * in a star system row, matching the frontend system hex view generation.
+     *
+     * @return array<int, array{name:string, kind:string, habitable:bool}>
+     */
+    private function getSystemLocations(array $sysRow): array
+    {
+        $sysName = (string)($sysRow['name'] ?? 'System');
+        $bodies = json_decode($sysRow['bodies_json'] ?? '[]', true);
+        $locations = [];
+
+        if (is_array($bodies) && count($bodies) > 0) {
+            foreach (array_slice($bodies, 0, 12) as $idx => $b) {
+                if (!is_array($b)) continue;
+                $cat = strtolower((string)($b['category'] ?? 'planet'));
+                if ($cat === 'jump_gate' || $cat === 'station') continue;
+                if ($cat === 'asteroid_belt') {
+                    $locations[] = [
+                        'name' => trim((string)($b['name'] ?? ($sysName . ' Asteroid Belt'))),
+                        'kind' => 'asteroid_belt',
+                        'habitable' => false,
+                    ];
+                } else {
+                    $locations[] = [
+                        'name' => trim((string)($b['name'] ?? ($sysName . ' ' . ($idx + 1)))),
+                        'kind' => 'planet',
+                        'habitable' => !empty($b['habitable']),
+                    ];
+                }
+            }
+        } else {
+            $romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+            $pCount = min(7, max(0, (int)($sysRow['planets'] ?? 0)));
+            $habCount = max(0, (int)($sysRow['habitable_planets'] ?? 0));
+            for ($i = 0; $i < $pCount; $i++) {
+                $suffix = $romans[$i] ?? (string)($i + 1);
+                $locations[] = [
+                    'name' => $sysName . ' ' . $suffix,
+                    'kind' => 'planet',
+                    'habitable' => $i < $habCount,
+                ];
+            }
+            $beltCount = max(0, (int)($sysRow['asteroid_belts'] ?? 0));
+            for ($b = 0; $b < $beltCount; $b++) {
+                $locations[] = [
+                    'name' => $b === 0 ? ($sysName . ' Asteroid Belt') : ($sysName . ' Asteroid Belt ' . ($b + 1)),
+                    'kind' => 'asteroid_belt',
+                    'habitable' => false,
+                ];
+            }
+        }
+        return $locations;
+    }
+
+    /**
+     * Computes distance-based detection chance (25%-75%) for 2u HSB moves (1.0u < dist <= 2.0u).
+     */
+    public static function computeHsb2DetectionChance(float $distUnits): int
+    {
+        $frac = min(1.0, max(0.0, $distUnits - 1.0));
+        return (int)round(25.0 + $frac * 50.0);
+    }
 
     private function isShipElint(array $ship): bool
     {
@@ -918,13 +1031,24 @@ class CampaignDB
             while ($mr = $moRes->fetch_assoc()) {
                 $pl = json_decode($mr['payload_json'] ?? '{}', true);
                 if (is_array($pl) && !empty($pl['fleetId'])) {
+                    $waypoints = is_array($pl['waypoints'] ?? null) ? $pl['waypoints'] : [];
+                    $etaTurns = isset($pl['etaTurns']) ? (int)$pl['etaTurns'] : max(1, count($waypoints));
+                    $detChance = isset($pl['detectionChance']) ? (int)$pl['detectionChance'] : ((string)($pl['routeType'] ?? '') === 'GATE' ? 100 : 0);
+                    $overallDet = isset($pl['overallDetectionChance']) ? (int)$pl['overallDetectionChance'] : $detChance;
                     $pendingMovesByFleet[(int)$pl['fleetId']] = [
                         'orderId' => (int)$mr['id'],
                         'fleetId' => (int)$pl['fleetId'],
                         'fromSystemId' => (int)($pl['fromSystemId'] ?? 0),
                         'toSystemId' => (int)($pl['toSystemId'] ?? 0),
+                        'nextSystemId' => (int)($pl['nextSystemId'] ?? ($pl['toSystemId'] ?? 0)),
+                        'pathMode' => strtoupper((string)($pl['pathMode'] ?? 'FASTEST')),
                         'routeType' => (string)($pl['routeType'] ?? 'GATE'),
                         'distanceUnits' => (float)($pl['distanceUnits'] ?? 0),
+                        'totalDistanceUnits' => (float)($pl['totalDistanceUnits'] ?? ($pl['distanceUnits'] ?? 0)),
+                        'detectionChance' => $detChance,
+                        'overallDetectionChance' => $overallDet,
+                        'etaTurns' => $etaTurns,
+                        'waypoints' => $waypoints,
                     ];
                 }
             }
@@ -973,29 +1097,55 @@ class CampaignDB
         $losActive = ($camp['status'] === 'ACTIVE' && $mySlot !== null);
 
         if ($losActive) {
-            // Identify viewer's active Long Range Sensor Stations
+            // Identify viewer's active Long Range Sensor Stations and Outposts
             $sensorStationSysIds = [];
+            $outpostSysIds = [];
             foreach ($buildings as $bRow) {
-                if ($bRow['playerId'] === $userid && $bRow['buildingType'] === 'sensor_station' && ($bRow['status'] ?? 'ACTIVE') === 'ACTIVE') {
-                    $sensorStationSysIds[$bRow['systemId']] = true;
+                if ($bRow['playerId'] === $userid && ($bRow['status'] ?? 'ACTIVE') === 'ACTIVE') {
+                    if ($bRow['buildingType'] === 'sensor_station') {
+                        $sensorStationSysIds[$bRow['systemId']] = true;
+                    } elseif ($bRow['buildingType'] === 'outpost') {
+                        $outpostSysIds[$bRow['systemId']] = true;
+                    }
                 }
             }
 
-            // Sensor sources from viewer's owned systems
+            // Sensor sources from viewer's owned systems (Sensor Station = 3u, Outpost = 2u, Base System = 1u)
+            $coveredSensorSysIds = [];
             foreach ($systems as $sRow) {
                 $isViewerSys = ($sRow['ownerPlayerId'] === $userid)
                     || (!empty($mySlot['faction']) && $sRow['ownerRace'] === $mySlot['faction']);
                 if ($isViewerSys) {
                     $hasStation = isset($sensorStationSysIds[$sRow['id']]);
+                    $hasOutpost = isset($outpostSysIds[$sRow['id']]);
+                    $range = $hasStation
+                        ? self::SENSOR_RULES['sensorStationRange']
+                        : ($hasOutpost ? self::SENSOR_RULES['outpostRange'] : self::SENSOR_RULES['systemBaseRange']);
+                    $kind = $hasStation ? 'sensor_station' : ($hasOutpost ? 'outpost' : 'system');
+                    $coveredSensorSysIds[$sRow['id']] = true;
                     $sensorSources[] = [
                         'systemId' => $sRow['id'],
                         'x' => (float)$sRow['x'],
                         'y' => (float)$sRow['y'],
-                        'range' => $hasStation ? self::SENSOR_RULES['sensorStationRange'] : self::SENSOR_RULES['systemBaseRange'],
-                        'kind' => $hasStation ? 'sensor_station' : 'system',
+                        'range' => $range,
+                        'kind' => $kind,
                         'label' => $sRow['name'],
                     ];
                 }
+            }
+
+            // Sensor sources from any viewer Outposts in systems not already covered above
+            foreach ($outpostSysIds as $opSysId => $_) {
+                if (isset($coveredSensorSysIds[$opSysId]) || !isset($sysById[$opSysId])) continue;
+                $os = $sysById[$opSysId];
+                $sensorSources[] = [
+                    'systemId' => $opSysId,
+                    'x' => (float)$os['x'],
+                    'y' => (float)$os['y'],
+                    'range' => self::SENSOR_RULES['outpostRange'],
+                    'kind' => 'outpost',
+                    'label' => $os['name'] . ' Outpost',
+                ];
             }
 
             // Sensor sources from viewer's active fleets
@@ -1378,6 +1528,20 @@ class CampaignDB
         $maxStmt->close();
         $nextId = (int)($maxRow['max_id'] ?? 0) + 1;
 
+        // Load all existing system coordinates so no home cluster star lands within 0.5u of another star
+        $occupiedCoords = [];
+        $occStmt = $this->conn->prepare("SELECT x, y FROM campaign_system WHERE campaign_id = ?");
+        $occStmt->bind_param('i', $campaignId);
+        $occStmt->execute();
+        $occRes = $occStmt->get_result();
+        while ($or = $occRes->fetch_assoc()) {
+            $occupiedCoords[] = ['x' => (float)$or['x'], 'y' => (float)$or['y']];
+        }
+        $occStmt->close();
+
+        $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
+        $minDist = 0.5 * $gridStep;
+
         $insertedStars = [];
         $sysStmt = $this->conn->prepare(
             "INSERT INTO campaign_system
@@ -1389,8 +1553,10 @@ class CampaignDB
         foreach ($tpl['systems'] as $s) {
             $localId = $nextId++;
             $sName = (string)($s['name'] ?? ($faction . ' Star'));
-            $sx = max(0.3, min($mapW - 0.3, round($anchorX + (float)($s['dx'] ?? 0), 1)));
-            $sy = max(0.3, min($mapH - 0.3, round($anchorY + (float)($s['dy'] ?? 0), 1)));
+            $rawX = max(0.3, min($mapW - 0.3, round($anchorX + (float)($s['dx'] ?? 0), 1)));
+            $rawY = max(0.3, min($mapH - 0.3, round($anchorY + (float)($s['dy'] ?? 0), 1)));
+            [$sx, $sy] = $this->findClearStarPosition($rawX, $rawY, $occupiedCoords, $minDist, $mapW, $mapH);
+            $occupiedCoords[] = ['x' => $sx, 'y' => $sy];
             $insertedStars[] = ['id' => $localId, 'x' => $sx, 'y' => $sy];
             $isHw = !empty($s['isHomeworld']) ? 1 : 0;
             $planets = (int)($s['planets'] ?? 3);
@@ -1468,6 +1634,62 @@ class CampaignDB
             $gateStmt->execute();
         }
         $gateStmt->close();
+    }
+
+    /**
+     * Adjusts a candidate star position so it is at least $minDist away from every coordinate
+     * in $occupiedCoords (0.5u minimum spacing for auto-placed home cluster systems).
+     *
+     * @param array<int, array{x:float, y:float}> $occupiedCoords
+     * @return array{0:float, 1:float}
+     */
+    private function findClearStarPosition(
+        float $targetX,
+        float $targetY,
+        array $occupiedCoords,
+        float $minDist,
+        float $mapW,
+        float $mapH
+    ): array {
+        $minDistCheck = function (float $cx, float $cy) use ($occupiedCoords): float {
+            $nearest = INF;
+            foreach ($occupiedCoords as $pt) {
+                $d = hypot($cx - $pt['x'], $cy - $pt['y']);
+                if ($d < $nearest) $nearest = $d;
+            }
+            return $nearest;
+        };
+
+        $eps = 1e-6;
+        if ($minDistCheck($targetX, $targetY) >= $minDist - $eps) {
+            return [$targetX, $targetY];
+        }
+
+        $bestX = $targetX;
+        $bestY = $targetY;
+        $bestNearest = $minDistCheck($targetX, $targetY);
+
+        $step = max(0.1, round($minDist * 0.25, 2));
+        $maxRadius = max($minDist * 6.0, 3.0);
+        for ($r = $step; $r <= $maxRadius + $eps; $r += $step) {
+            $angles = 24;
+            for ($a = 0; $a < $angles; $a++) {
+                $theta = (2.0 * M_PI * $a) / $angles;
+                $cx = max(0.3, min($mapW - 0.3, round($targetX + cos($theta) * $r, 1)));
+                $cy = max(0.3, min($mapH - 0.3, round($targetY + sin($theta) * $r, 1)));
+                $nearest = $minDistCheck($cx, $cy);
+                if ($nearest >= $minDist - $eps) {
+                    return [$cx, $cy];
+                }
+                if ($nearest > $bestNearest) {
+                    $bestNearest = $nearest;
+                    $bestX = $cx;
+                    $bestY = $cy;
+                }
+            }
+        }
+
+        return [$bestX, $bestY];
     }
 
     public function setPlayerReady(int $campaignId, int $userid, bool $ready, string $faction = ''): bool
@@ -1648,16 +1870,70 @@ class CampaignDB
             $pid = $pl['playerid'];
             $faction = $pl['faction'];
 
-            // Find player's homeworld system
-            $hwStmt = $this->conn->prepare(
-                "SELECT local_system_id, name FROM campaign_system
+            // Spawn explicit Colony building on the first habitable planet of every owned starting system
+            $ownedSysStmt = $this->conn->prepare(
+                "SELECT local_system_id, name, is_homeworld, planets, habitable_planets, asteroid_belts, bodies_json
+                 FROM campaign_system
                  WHERE campaign_id = ? AND (owner_playerid = ? OR owner_race = ?)
-                 ORDER BY is_homeworld DESC, local_system_id ASC LIMIT 1"
+                 ORDER BY is_homeworld DESC, local_system_id ASC"
             );
-            $hwStmt->bind_param('iis', $campaignId, $pid, $faction);
-            $hwStmt->execute();
-            $hw = $hwStmt->get_result()->fetch_assoc();
-            $hwStmt->close();
+            $ownedSysStmt->bind_param('iis', $campaignId, $pid, $faction);
+            $ownedSysStmt->execute();
+            $ownedSysRes = $ownedSysStmt->get_result();
+            $ownedSysRows = [];
+            while ($osr = $ownedSysRes->fetch_assoc()) {
+                $ownedSysRows[] = $osr;
+            }
+            $ownedSysStmt->close();
+
+            $hw = $ownedSysRows[0] ?? null;
+            $hwPlanetName = null;
+
+            foreach ($ownedSysRows as $osRow) {
+                $oSysId = (int)$osRow['local_system_id'];
+                $oSysName = (string)$osRow['name'];
+                $locs = $this->getSystemLocations($osRow);
+                $habLoc = null;
+                foreach ($locs as $loc) {
+                    if ($loc['kind'] === 'planet' && !empty($loc['habitable'])) {
+                        $habLoc = $loc;
+                        break;
+                    }
+                }
+                if ($habLoc === null) {
+                    foreach ($locs as $loc) {
+                        if ($loc['kind'] === 'planet') {
+                            $habLoc = $loc;
+                            break;
+                        }
+                    }
+                }
+                $colPlanetName = $habLoc ? $habLoc['name'] : ($oSysName . ' I');
+                if ($hw && $oSysId === (int)$hw['local_system_id']) {
+                    $hwPlanetName = $colPlanetName;
+                }
+
+                $chkCol = $this->conn->prepare(
+                    "SELECT id FROM campaign_building WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'colony' LIMIT 1"
+                );
+                $chkCol->bind_param('iii', $campaignId, $pid, $oSysId);
+                $chkCol->execute();
+                $hasCol = $chkCol->get_result()->fetch_assoc();
+                $chkCol->close();
+
+                if (!$hasCol) {
+                    $colName = $colPlanetName . ' Colony';
+                    $colJson = json_encode(['role' => 'Colony', 'planet' => $colPlanetName], JSON_UNESCAPED_UNICODE);
+                    $insCol = $this->conn->prepare(
+                        "INSERT INTO campaign_building
+                         (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
+                         VALUES (?, ?, ?, 'colony', ?, ?, 100, 1, 'ACTIVE', ?, ?)"
+                    );
+                    $insCol->bind_param('iiisssi', $campaignId, $pid, $oSysId, $yardClass, $colName, $colJson, $now);
+                    $insCol->execute();
+                    $insCol->close();
+                }
+            }
 
             if ($hw) {
                 $sysId = (int)$hw['local_system_id'];
@@ -1674,7 +1950,7 @@ class CampaignDB
 
                 if (!$hasYard) {
                     $yardName = $hwName . ' Starship Yard';
-                    $stateJson = json_encode(['role' => 'Starship Yard', 'fvClass' => $yardClass, 'baseType' => 'Civilian Small Base']);
+                    $stateJson = json_encode(['role' => 'Starship Yard', 'fvClass' => $yardClass, 'baseType' => 'Civilian Small Base', 'planet' => $hwPlanetName ?: ($hwName . ' I')], JSON_UNESCAPED_UNICODE);
                     $insB = $this->conn->prepare(
                         "INSERT INTO campaign_building
                          (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
@@ -1696,7 +1972,7 @@ class CampaignDB
 
                 if (!$hasSensor) {
                     $sensorName = $hwName . ' Long Range Sensor Station';
-                    $sensorJson = json_encode(['role' => 'Long Range Sensor Station', 'sensorRange' => self::SENSOR_RULES['sensorStationRange']]);
+                    $sensorJson = json_encode(['role' => 'Long Range Sensor Station', 'sensorRange' => self::SENSOR_RULES['sensorStationRange'], 'planet' => $hwPlanetName ?: ($hwName . ' I')], JSON_UNESCAPED_UNICODE);
                     $insS = $this->conn->prepare(
                         "INSERT INTO campaign_building
                          (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
@@ -1718,7 +1994,7 @@ class CampaignDB
 
                 if (!$hasSup) {
                     $supName = $hwName . ' Supply Base';
-                    $supJson = json_encode(['role' => 'Supply Base', 'providesSupply' => true]);
+                    $supJson = json_encode(['role' => 'Supply Base', 'providesSupply' => true, 'planet' => $hwPlanetName ?: ($hwName . ' I')], JSON_UNESCAPED_UNICODE);
                     $insSup = $this->conn->prepare(
                         "INSERT INTO campaign_building
                          (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, state_json, created_at)
@@ -2489,17 +2765,18 @@ class CampaignDB
         }
         $cost = max(0, $pointCost);
 
-        // Verify system ownership
+        // Verify system ownership (match local_system_id first, with PK fallback)
         $sysStmt = $this->conn->prepare(
-            "SELECT id FROM campaign_system WHERE id = ? AND campaign_id = ? AND owner_playerid = ? LIMIT 1"
+            "SELECT local_system_id FROM campaign_system WHERE campaign_id = ? AND owner_playerid = ? AND (local_system_id = ? OR id = ?) ORDER BY (local_system_id = ?) DESC LIMIT 1"
         );
-        $sysStmt->bind_param('iii', $systemId, $campaignId, $userid);
+        $sysStmt->bind_param('iiiii', $campaignId, $userid, $systemId, $systemId, $systemId);
         $sysStmt->execute();
         $sysRow = $sysStmt->get_result()->fetch_assoc();
         $sysStmt->close();
         if (!$sysRow) {
             throw new Exception('You do not own this star system.');
         }
+        $localSystemId = (int)$sysRow['local_system_id'];
 
         // Verify active shipyard in this system
         $yStmt = $this->conn->prepare(
@@ -2507,7 +2784,7 @@ class CampaignDB
              WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'shipyard' AND status = 'ACTIVE'
              LIMIT 1"
         );
-        $yStmt->bind_param('iii', $campaignId, $userid, $systemId);
+        $yStmt->bind_param('iii', $campaignId, $userid, $localSystemId);
         $yStmt->execute();
         $yRow = $yStmt->get_result()->fetch_assoc();
         $yStmt->close();
@@ -2515,7 +2792,8 @@ class CampaignDB
             throw new Exception('This system needs an active Starship Yard to build ships.');
         }
 
-        $turns = $cost >= 1500 ? 3 : ($cost >= 800 ? 2 : 1);
+        // Currently all builds are 1 turn and ready the next turn; turns_remaining is still tracked for future multi-turn builds.
+        $turns = 1;
 
         $this->conn->begin_transaction();
         try {
@@ -2548,7 +2826,7 @@ class CampaignDB
                     (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, created_at)
                  VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?)"
             );
-            $ins->bind_param('iiisssiii', $campaignId, $userid, $systemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
+            $ins->bind_param('iiisssiii', $campaignId, $userid, $localSystemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
             $ins->execute();
             $shipId = (int)$this->conn->insert_id;
             $ins->close();
@@ -2556,6 +2834,153 @@ class CampaignDB
             $this->touchCampaign($campaignId);
             $this->conn->commit();
             return ['shipId' => $shipId, 'turnsRemaining' => $turns, 'treasury' => $newTreasury];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Queue multiple starships (selected in the FV Fleet Builder) into a Shipyard's build queue
+     * during the Orders phase in a single atomic transaction.
+     */
+    public function queueShipBuildsBatch(int $campaignId, int $userid, int $systemId, array $ships): array
+    {
+        $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
+        $campStmt->bind_param('i', $campaignId);
+        $campStmt->execute();
+        $camp = $campStmt->get_result()->fetch_assoc();
+        $campStmt->close();
+
+        if (!$camp || $camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Ships can only be queued for construction during the Orders phase.');
+        }
+
+        if (count($ships) === 0) {
+            throw new Exception('Please select at least one ship to queue for construction.');
+        }
+
+        // Verify system ownership (match local_system_id first, with PK fallback)
+        $sysStmt = $this->conn->prepare(
+            "SELECT local_system_id FROM campaign_system WHERE campaign_id = ? AND owner_playerid = ? AND (local_system_id = ? OR id = ?) ORDER BY (local_system_id = ?) DESC LIMIT 1"
+        );
+        $sysStmt->bind_param('iiiii', $campaignId, $userid, $systemId, $systemId, $systemId);
+        $sysStmt->execute();
+        $sysRow = $sysStmt->get_result()->fetch_assoc();
+        $sysStmt->close();
+        if (!$sysRow) {
+            throw new Exception('You do not own this star system.');
+        }
+        $localSystemId = (int)$sysRow['local_system_id'];
+
+        // Verify active shipyard in this system
+        $yStmt = $this->conn->prepare(
+            "SELECT id FROM campaign_building
+             WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND building_type = 'shipyard' AND status = 'ACTIVE'
+             LIMIT 1"
+        );
+        $yStmt->bind_param('iii', $campaignId, $userid, $localSystemId);
+        $yStmt->execute();
+        $yRow = $yStmt->get_result()->fetch_assoc();
+        $yStmt->close();
+        if (!$yRow) {
+            throw new Exception('This system needs an active Starship Yard to build ships.');
+        }
+
+        $cleanShips = [];
+        $totalCost = 0;
+        foreach ($ships as $s) {
+            if (!is_array($s)) continue;
+            $phpclass = trim((string)($s['phpclass'] ?? ''));
+            if ($phpclass === '') continue;
+            $shipClass = trim((string)($s['shipClass'] ?? $phpclass));
+            $name = trim((string)($s['name'] ?? $shipClass));
+            if (strlen($name) > 120) $name = substr($name, 0, 120);
+            $cost = max(0, (int)($s['pointCost'] ?? 0));
+            $totalCost += $cost;
+
+            $stateData = [];
+            foreach (['flightSize', 'enhancements', 'customization', 'imagePath', 'isd', 'category', 'hasJumpEngine', 'isElint'] as $k) {
+                if (array_key_exists($k, $s) && $s[$k] !== null && $s[$k] !== '') {
+                    $stateData[$k] = $s[$k];
+                }
+            }
+            $cleanShips[] = [
+                'phpclass' => $phpclass,
+                'shipClass' => $shipClass,
+                'name' => $name,
+                'pointCost' => $cost,
+                'stateJson' => !empty($stateData) ? json_encode($stateData, JSON_UNESCAPED_UNICODE) : null,
+            ];
+        }
+
+        if (count($cleanShips) === 0) {
+            throw new Exception('No valid ships were provided.');
+        }
+
+        // Currently all builds are 1 turn and ready the next turn; turns_remaining is tracked for future multi-turn builds.
+        $turns = 1;
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $totalCost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$totalCost} pts required).");
+            }
+
+            $newTreasury = $treasury - $totalCost;
+            $uStmt = $this->conn->prepare(
+                "UPDATE campaign_player SET treasury = ? WHERE campaign_id = ? AND playerid = ?"
+            );
+            $uStmt->bind_param('iii', $newTreasury, $campaignId, $userid);
+            $uStmt->execute();
+            $uStmt->close();
+
+            $now = time();
+            $shipIds = [];
+            $ins = $this->conn->prepare(
+                "INSERT INTO campaign_ship
+                    (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, state_json, created_at)
+                 VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?, ?)"
+            );
+            foreach ($cleanShips as $cs) {
+                $ins->bind_param(
+                    'iiisssiisi',
+                    $campaignId,
+                    $userid,
+                    $localSystemId,
+                    $cs['phpclass'],
+                    $cs['shipClass'],
+                    $cs['name'],
+                    $cs['pointCost'],
+                    $turns,
+                    $cs['stateJson'],
+                    $now
+                );
+                $ins->execute();
+                $shipIds[] = (int)$this->conn->insert_id;
+            }
+            $ins->close();
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'shipIds' => $shipIds,
+                'shipCount' => count($shipIds),
+                'totalCost' => $totalCost,
+                'turnsRemaining' => $turns,
+                'treasury' => $newTreasury,
+            ];
         } catch (Throwable $e) {
             $this->conn->rollback();
             throw $e;
@@ -2646,31 +3071,117 @@ class CampaignDB
         }
         $def = self::FACILITY_CATALOG[$typeKey];
 
-        // Verify system ownership
+        // Verify system ownership (match local_system_id first, with PK fallback)
         $sysStmt = $this->conn->prepare(
-            "SELECT id, name FROM campaign_system WHERE id = ? AND campaign_id = ? AND owner_playerid = ? LIMIT 1"
+            "SELECT local_system_id, name, planets, habitable_planets, asteroid_belts, bodies_json
+             FROM campaign_system
+             WHERE campaign_id = ? AND owner_playerid = ? AND (local_system_id = ? OR id = ?)
+             ORDER BY (local_system_id = ?) DESC LIMIT 1"
         );
-        $sysStmt->bind_param('iii', $systemId, $campaignId, $userid);
+        $sysStmt->bind_param('iiiii', $campaignId, $userid, $systemId, $systemId, $systemId);
         $sysStmt->execute();
         $sysRow = $sysStmt->get_result()->fetch_assoc();
         $sysStmt->close();
         if (!$sysRow) {
             throw new Exception('You do not own this star system.');
         }
+        $localSystemId = (int)$sysRow['local_system_id'];
+
+        // Validate orbital placement location (planet or asteroid belt) against Colony / Outpost rules
+        $locations = $this->getSystemLocations($sysRow);
+        $locByLower = [];
+        foreach ($locations as $loc) {
+            $locByLower[strtolower($loc['name'])] = $loc;
+        }
+
+        $requestedPlanet = $planetLabel !== null ? trim($planetLabel) : '';
+        if ($requestedPlanet === '') {
+            throw new Exception('Please select a planet or asteroid belt location for this structure.');
+        }
+        $reqKey = strtolower($requestedPlanet);
+        if (!isset($locByLower[$reqKey])) {
+            throw new Exception('Selected location "' . $requestedPlanet . '" was not found in ' . $sysRow['name'] . '.');
+        }
+        $targetLoc = $locByLower[$reqKey];
+        $canonicalPlanet = $targetLoc['name'];
+
+        // Inspect existing buildings at this system for Colony / Outpost eligibility
+        $activeColonyLocs = [];
+        $anyColonyLocs = [];
+        $activeOutpostLocs = [];
+        $anyOutpostLocs = [];
+        $ebStmt = $this->conn->prepare(
+            "SELECT building_type, status, state_json FROM campaign_building
+             WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND status IN ('ACTIVE', 'IN_BUILD')"
+        );
+        $ebStmt->bind_param('iii', $campaignId, $userid, $localSystemId);
+        $ebStmt->execute();
+        $ebRes = $ebStmt->get_result();
+        while ($eb = $ebRes->fetch_assoc()) {
+            $ebType = strtolower((string)$eb['building_type']);
+            $ebSt = json_decode($eb['state_json'] ?? '{}', true);
+            $ebPlanet = is_array($ebSt) ? strtolower(trim((string)($ebSt['planet'] ?? ''))) : '';
+            if ($ebPlanet === '') continue;
+            $isActive = strtoupper((string)$eb['status']) === 'ACTIVE';
+            if ($ebType === 'colony') {
+                $anyColonyLocs[$ebPlanet] = true;
+                if ($isActive) $activeColonyLocs[$ebPlanet] = true;
+            } elseif ($ebType === 'outpost') {
+                $anyOutpostLocs[$ebPlanet] = true;
+                if ($isActive) $activeOutpostLocs[$ebPlanet] = true;
+            }
+        }
+        $ebStmt->close();
+
+        $requires = (string)($def['requires'] ?? 'colony');
+        if ($requires === 'any_body') {
+            // Outpost: any planet or asteroid belt in an owned system
+            if ($targetLoc['kind'] !== 'planet' && $targetLoc['kind'] !== 'asteroid_belt') {
+                throw new Exception('Outposts can only be built around planets or asteroid belts.');
+            }
+            if (isset($anyOutpostLocs[$reqKey])) {
+                throw new Exception('An Outpost already exists or is under construction at ' . $canonicalPlanet . '.');
+            }
+        } elseif ($requires === 'habitable_planet') {
+            // Colony: habitable planet in an owned system
+            if ($targetLoc['kind'] !== 'planet' || empty($targetLoc['habitable'])) {
+                throw new Exception('Colonies can only be established on habitable planets.');
+            }
+            if (isset($anyColonyLocs[$reqKey])) {
+                throw new Exception('A Colony already exists or is under construction on ' . $canonicalPlanet . '.');
+            }
+        } elseif ($requires === 'colony_or_outpost') {
+            // Mining Station: allowed at any active Colony or active Outpost
+            if (!isset($activeColonyLocs[$reqKey]) && !isset($activeOutpostLocs[$reqKey])) {
+                throw new Exception('Mining Stations can only be built in orbit around an active Colony or Outpost.');
+            }
+        } else {
+            // Colony orbital structures: require an active Colony on that planet
+            if ($targetLoc['kind'] !== 'planet' || !isset($activeColonyLocs[$reqKey])) {
+                throw new Exception($def['label'] . ' can only be built in orbit around a planet with an active Colony.');
+            }
+        }
 
         $cleanName = trim($name);
         if ($cleanName === '') {
-            $cleanName = $sysRow['name'] . ' ' . $def['label'];
+            $cleanName = $canonicalPlanet . ' ' . $def['label'];
         }
         if (strlen($cleanName) > 100) $cleanName = substr($cleanName, 0, 100);
 
         $cost = (int)$def['cost'];
-        $turns = (int)$def['turns'];
+        $turns = max(1, (int)$def['turns']);
         $fvPhpclass = (string)$def['fvPhpclass'];
 
-        $stateArr = ['turnsRemaining' => $turns, 'cost' => $cost];
-        if ($planetLabel !== null && trim($planetLabel) !== '') {
-            $stateArr['planet'] = trim($planetLabel);
+        $stateArr = [
+            'turnsRemaining' => $turns,
+            'cost' => $cost,
+            'planet' => $canonicalPlanet,
+            'locationKind' => $targetLoc['kind'],
+        ];
+        if ($typeKey === 'outpost') {
+            $stateArr['sensorRange'] = self::SENSOR_RULES['outpostRange'];
+        } elseif ($typeKey === 'sensor_station') {
+            $stateArr['sensorRange'] = self::SENSOR_RULES['sensorStationRange'];
         }
         $stateJson = json_encode($stateArr, JSON_UNESCAPED_UNICODE);
 
@@ -2705,7 +3216,7 @@ class CampaignDB
                     (campaign_id, playerid, local_system_id, building_type, fv_phpclass, name, hull_percent, in_supply, status, hex_col, hex_row, state_json, created_at)
                  VALUES (?, ?, ?, ?, ?, ?, 100, 1, 'IN_BUILD', NULL, NULL, ?, ?)"
             );
-            $ins->bind_param('iiissssi', $campaignId, $userid, $systemId, $typeKey, $fvPhpclass, $cleanName, $stateJson, $now);
+            $ins->bind_param('iiissssi', $campaignId, $userid, $localSystemId, $typeKey, $fvPhpclass, $cleanName, $stateJson, $now);
             $ins->execute();
             $buildingId = (int)$this->conn->insert_id;
             $ins->close();
@@ -2778,11 +3289,210 @@ class CampaignDB
     }
 
     /**
-     * Queue a fleet movement order during the Orders phase.
-     * - Any fleet (with or without a jump-capable ship) may move along the Jump Gate network (gate to gate, up to 3 units).
-     * - Only fleets with at least one jump-capable ship may move HSB-to-HSB to any system within 1 or 2 units.
+     * Computes cumulative detection probability (0-100%) across a sequence of route legs.
+     *
+     * @param array<int, array<string, mixed>> $waypoints
      */
-    public function orderFleetMove(int $campaignId, int $userid, int $fleetId, int $toSystemId): array
+    public static function computeCumulativeDetectionChance(array $waypoints): int
+    {
+        $undetectedProb = 1.0;
+        foreach ($waypoints as $leg) {
+            $c = max(0, min(100, (int)($leg['detectionChance'] ?? 0)));
+            $undetectedProb *= (1.0 - ($c / 100.0));
+        }
+        return (int)round((1.0 - $undetectedProb) * 100.0);
+    }
+
+    /**
+     * Evaluates a single direct 1-turn movement hop between two systems.
+     *
+     * @return array{routeType:string, distanceUnits:float, detectionChance:int}|null
+     */
+    private function evaluateSingleMoveHop(
+        array $fromSys,
+        array $toSys,
+        bool $hasJumpDrive,
+        bool $fromHasGate,
+        bool $toHasGate,
+        float $gridStep,
+        string $mode = 'FASTEST'
+    ): ?array {
+        $du = hypot($toSys['x'] - $fromSys['x'], $toSys['y'] - $fromSys['y']) / $gridStep;
+        $toHasBeacon = true;
+        if ($hasJumpDrive && $toHasBeacon && $du <= 1.0 + 1e-6) {
+            return ['routeType' => 'HSB_1', 'distanceUnits' => round($du, 2), 'detectionChance' => 0, 'turns' => 1];
+        }
+        if ($hasJumpDrive && $toHasBeacon && $du <= 2.0 + 1e-6) {
+            if ($mode === 'STEALTH') {
+                // Run Silent: max speed is 1u/turn, so a 1u-2u jump takes 2 turns at 0% detection
+                return [
+                    'routeType' => 'HSB_SILENT_2',
+                    'distanceUnits' => round($du, 2),
+                    'detectionChance' => 0,
+                    'turns' => 2,
+                ];
+            }
+            return [
+                'routeType' => 'HSB_2',
+                'distanceUnits' => round($du, 2),
+                'detectionChance' => self::computeHsb2DetectionChance($du),
+                'turns' => 1,
+            ];
+        }
+        if ($fromHasGate && $toHasGate && $du <= 3.0 + 1e-6) {
+            return ['routeType' => 'GATE', 'distanceUnits' => round($du, 2), 'detectionChance' => 100, 'turns' => 1];
+        }
+        return null;
+    }
+
+    /**
+     * Multi-turn Dijkstra pathfinder across star systems.
+     * - pathMode = 'STEALTH' (Run Silent): maximizes 1u HSB stealth hops (0% detection), avoiding 2u HSB and Jump Gates unless required.
+     * - pathMode = 'FASTEST' (Flank Speed): minimizes total turns (ETA) using Jump Gates (up to 3u/turn), 2u HSB, and 1u HSB.
+     *
+     * @return array{pathMode:string, fromSystemId:int, toSystemId:int, etaTurns:int, totalDistanceUnits:float, overallDetectionChance:int, waypoints:array<int, array<string, mixed>>}
+     */
+    private function computeFleetRoute(
+        array $sysInfo,
+        array $gatedSysIds,
+        int $fromSystemId,
+        int $toSystemId,
+        bool $hasJumpDrive,
+        float $gridStep,
+        string $pathMode
+    ): array {
+        $mode = strtoupper(trim($pathMode));
+        if ($mode !== 'STEALTH' && $mode !== 'FASTEST') {
+            $mode = 'FASTEST';
+        }
+
+        if (!isset($sysInfo[$fromSystemId]) || !isset($sysInfo[$toSystemId])) {
+            throw new Exception('Destination star system not found.');
+        }
+
+        // Build adjacency list of valid movement hops
+        $sysIds = array_keys($sysInfo);
+        $adj = [];
+        foreach ($sysIds as $aId) {
+            $aSys = $sysInfo[$aId];
+            $aGate = isset($gatedSysIds[$aId]);
+            foreach ($sysIds as $bId) {
+                if ($aId === $bId) continue;
+                $bSys = $sysInfo[$bId];
+                $bGate = isset($gatedSysIds[$bId]);
+                $hop = $this->evaluateSingleMoveHop($aSys, $bSys, $hasJumpDrive, $aGate, $bGate, $gridStep, $mode);
+                if ($hop !== null) {
+                    $adj[$aId][] = [
+                        'to' => $bId,
+                        'routeType' => $hop['routeType'],
+                        'distanceUnits' => $hop['distanceUnits'],
+                        'detectionChance' => $hop['detectionChance'],
+                        'turns' => (int)($hop['turns'] ?? 1),
+                    ];
+                }
+            }
+        }
+
+        // Dijkstra with mode-specific cost function
+        $bestCost = [$fromSystemId => 0.0];
+        $prev = [];
+        $visited = [];
+        $queue = [['id' => $fromSystemId, 'cost' => 0.0]];
+
+        while (!empty($queue)) {
+            usort($queue, fn($x, $y) => $x['cost'] <=> $y['cost']);
+            $cur = array_shift($queue);
+            $u = $cur['id'];
+            if (isset($visited[$u])) continue;
+            $visited[$u] = true;
+            if ($u === $toSystemId) break;
+
+            foreach ($adj[$u] ?? [] as $edge) {
+                $v = $edge['to'];
+                if (isset($visited[$v])) continue;
+                $legTurns = max(1, (int)($edge['turns'] ?? 1));
+                if ($mode === 'STEALTH') {
+                    // Minimize exact cumulative detection probability: sum of -ln(1 - p), then total turns (1u/turn max), then distance
+                    $det = (int)$edge['detectionChance'];
+                    if ($edge['routeType'] === 'HSB_1') {
+                        $w = (float)$legTurns + $edge['distanceUnits'] * 0.01;
+                    } elseif ($edge['routeType'] === 'HSB_SILENT_2' || $det <= 0) {
+                        $w = (float)$legTurns + 0.05 + $edge['distanceUnits'] * 0.01;
+                    } elseif ($det >= 100) {
+                        $w = 100000.0 + (float)$legTurns + $edge['distanceUnits'] * 0.01;
+                    } else {
+                        $w = (-log(1.0 - ($det / 100.0)) * 1000.0) + (float)$legTurns + $edge['distanceUnits'] * 0.01;
+                    }
+                } else {
+                    // FASTEST (Flank Speed): quickest route (fewest turns, then shortest distance) regardless of exposure
+                    $w = 1000.0 * (float)$legTurns + $edge['distanceUnits'] * 0.01;
+                }
+                $nc = $cur['cost'] + $w;
+                if (!isset($bestCost[$v]) || $nc < $bestCost[$v]) {
+                    $bestCost[$v] = $nc;
+                    $prev[$v] = ['from' => $u, 'edge' => $edge];
+                    $queue[] = ['id' => $v, 'cost' => $nc];
+                }
+            }
+        }
+
+        if (!isset($prev[$toSystemId])) {
+            if (!$hasJumpDrive) {
+                throw new Exception('This fleet has no jump-capable ship and no Jump Gate path (<= 3u per hop) reaches that system.');
+            }
+            throw new Exception('No valid path exists to that star system (all hops require <= 2u HSB or <= 3u Jump Gate).');
+        }
+
+        // Reconstruct waypoints in order
+        $legs = [];
+        $node = $toSystemId;
+        while ($node !== $fromSystemId && isset($prev[$node])) {
+            $step = $prev[$node];
+            $fromId = $step['from'];
+            $edge = $step['edge'];
+            $legTurns = max(1, (int)($edge['turns'] ?? 1));
+            $legs[] = [
+                'fromSystemId' => $fromId,
+                'toSystemId' => $node,
+                'fromName' => $sysInfo[$fromId]['name'],
+                'toName' => $sysInfo[$node]['name'],
+                'routeType' => $edge['routeType'],
+                'distanceUnits' => $edge['distanceUnits'],
+                'detectionChance' => $edge['detectionChance'],
+                'turns' => $legTurns,
+                'turnsRemaining' => $legTurns,
+            ];
+            $node = $fromId;
+        }
+        $legs = array_reverse($legs);
+
+        $totalDist = 0.0;
+        $cumTurns = 0;
+        foreach ($legs as &$leg) {
+            $cumTurns += max(1, (int)($leg['turns'] ?? 1));
+            $leg['turn'] = $cumTurns;
+            $totalDist += (float)$leg['distanceUnits'];
+        }
+        unset($leg);
+
+        return [
+            'pathMode' => $mode,
+            'fromSystemId' => $fromSystemId,
+            'toSystemId' => $toSystemId,
+            'etaTurns' => $cumTurns,
+            'totalDistanceUnits' => round($totalDist, 2),
+            'overallDetectionChance' => self::computeCumulativeDetectionChance($legs),
+            'waypoints' => $legs,
+        ];
+    }
+
+    /**
+     * Queue a fleet movement order during the Orders phase (single-hop or multi-turn pathfinding).
+     * - pathMode 'STEALTH' (Run Silent): prefers as many 1u stealth HSB jumps as possible.
+     * - pathMode 'FASTEST' (Flank Speed): minimizes total turns using Jump Gates (3u), 2u HSB, and 1u HSB.
+     * - Fleets without a jump-capable ship can only traverse Jump Gate hops (<= 3u).
+     */
+    public function orderFleetMove(int $campaignId, int $userid, int $fleetId, int $toSystemId, string $pathMode = ''): array
     {
         $campStmt = $this->conn->prepare("SELECT phase, current_turn, map_width FROM campaign WHERE id = ?");
         $campStmt->bind_param('i', $campaignId);
@@ -2799,7 +3509,7 @@ class CampaignDB
         $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
 
         $fStmt = $this->conn->prepare(
-            "SELECT id, local_system_id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+            "SELECT id, local_system_id, stance FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
         );
         $fStmt->bind_param('iii', $fleetId, $campaignId, $userid);
         $fStmt->execute();
@@ -2807,6 +3517,14 @@ class CampaignDB
         $fStmt->close();
         if (!$fRow) {
             throw new Exception('Fleet not found or not owned by you.');
+        }
+
+        // Default routing mode from fleet stance when not explicitly overridden:
+        // EXPLORATION (Flank Speed) -> FASTEST (quickest route regardless of exposure)
+        // FAST_MOVE (Run Quiet)     -> STEALTH (prefer 1u stealth jumps)
+        if (trim($pathMode) === '') {
+            $fleetStance = strtoupper(trim((string)($fRow['stance'] ?? 'COMBAT_READY')));
+            $pathMode = ($fleetStance === 'FAST_MOVE') ? 'STEALTH' : 'FASTEST';
         }
 
         $fromSystemId = (int)$fRow['local_system_id'];
@@ -2842,91 +3560,54 @@ class CampaignDB
         }
 
         // Load systems & jump gates
-        $sysCoords = [];
-        $sStmt = $this->conn->prepare("SELECT local_system_id, x, y FROM campaign_system WHERE campaign_id = ?");
+        $sysInfo = [];
+        $gatedSysIds = [];
+        $sStmt = $this->conn->prepare("SELECT local_system_id, name, x, y, is_homeworld FROM campaign_system WHERE campaign_id = ?");
         $sStmt->bind_param('i', $campaignId);
         $sStmt->execute();
         $sRes = $sStmt->get_result();
         while ($row = $sRes->fetch_assoc()) {
-            $sysCoords[(int)$row['local_system_id']] = ['x' => (float)$row['x'], 'y' => (float)$row['y']];
+            $sid = (int)$row['local_system_id'];
+            $sysInfo[$sid] = [
+                'id' => $sid,
+                'name' => (string)$row['name'],
+                'x' => (float)$row['x'],
+                'y' => (float)$row['y'],
+            ];
+            if ((int)$row['is_homeworld'] === 1) {
+                $gatedSysIds[$sid] = true;
+            }
         }
         $sStmt->close();
 
-        if (!isset($sysCoords[$fromSystemId]) || !isset($sysCoords[$toSystemId])) {
-            throw new Exception('Destination star system not found.');
-        }
-
-        $directDistU = hypot(
-            $sysCoords[$toSystemId]['x'] - $sysCoords[$fromSystemId]['x'],
-            $sysCoords[$toSystemId]['y'] - $sysCoords[$fromSystemId]['y']
-        ) / $gridStep;
-
-        // Check Jump Gate network path (gate to gate, up to 3.0 units total or direct gate hop)
-        $gateAdj = [];
         $gStmt = $this->conn->prepare("SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?");
         $gStmt->bind_param('i', $campaignId);
         $gStmt->execute();
         $gRes = $gStmt->get_result();
         while ($g = $gRes->fetch_assoc()) {
-            $a = (int)$g['from_system_id'];
-            $b = (int)$g['to_system_id'];
-            if (!isset($sysCoords[$a], $sysCoords[$b])) continue;
-            $du = hypot($sysCoords[$a]['x'] - $sysCoords[$b]['x'], $sysCoords[$a]['y'] - $sysCoords[$b]['y']) / $gridStep;
-            $gateAdj[$a][] = ['to' => $b, 'du' => $du];
-            $gateAdj[$b][] = ['to' => $a, 'du' => $du];
+            $gatedSysIds[(int)$g['from_system_id']] = true;
+            $gatedSysIds[(int)$g['to_system_id']] = true;
         }
         $gStmt->close();
 
-        $gatePathDist = null;
-        if (isset($gateAdj[$fromSystemId])) {
-            // Dijkstra along Jump Gate edges up to 3.0 units (also allowing any direct single gate edge)
-            $best = [$fromSystemId => 0.0];
-            $visited = [];
-            $queue = [['id' => $fromSystemId, 'd' => 0.0, 'hops' => 0]];
-            while (!empty($queue)) {
-                usort($queue, fn($x, $y) => $x['d'] <=> $y['d']);
-                $cur = array_shift($queue);
-                $cidNode = $cur['id'];
-                if (isset($visited[$cidNode])) continue;
-                $visited[$cidNode] = true;
-                if ($cidNode === $toSystemId) {
-                    $gatePathDist = $cur['d'];
-                    break;
-                }
-                foreach ($gateAdj[$cidNode] ?? [] as $nb) {
-                    $nd = $cur['d'] + $nb['du'];
-                    $isDirectFirstHop = ($cur['hops'] === 0 && $nb['to'] === $toSystemId);
-                    if (!$isDirectFirstHop && $nd > 3.0 + 1e-6) continue;
-                    if (!isset($best[$nb['to']]) || $nd < $best[$nb['to']]) {
-                        $best[$nb['to']] = $nd;
-                        $queue[] = ['id' => $nb['to'], 'd' => $nd, 'hops' => $cur['hops'] + 1];
-                    }
-                }
-            }
-        }
+        $route = $this->computeFleetRoute($sysInfo, $gatedSysIds, $fromSystemId, $toSystemId, $hasJumpDrive, $gridStep, $pathMode);
+        $firstLeg = $route['waypoints'][0];
 
-        $routeType = null;
-        $usedDist = $directDistU;
-        if ($gatePathDist !== null) {
-            $routeType = 'GATE';
-            $usedDist = $gatePathDist;
-        } elseif ($hasJumpDrive && $directDistU <= 2.0 + 1e-6) {
-            $routeType = 'HSB';
-            $usedDist = $directDistU;
-        } else {
-            if (!$hasJumpDrive) {
-                throw new Exception('This fleet has no jump-capable ship and can only move along the Jump Gate network (gate to gate).');
-            }
-            throw new Exception('Destination is out of range (max 2 units HSB-to-HSB, or 3 units along the Jump Gate network).');
-        }
-
-        $payload = json_encode([
+        $payloadArr = [
             'fleetId' => $fleetId,
             'fromSystemId' => $fromSystemId,
             'toSystemId' => $toSystemId,
-            'routeType' => $routeType,
-            'distanceUnits' => round($usedDist, 2),
-        ], JSON_UNESCAPED_UNICODE);
+            'nextSystemId' => (int)$firstLeg['toSystemId'],
+            'pathMode' => $route['pathMode'],
+            'routeType' => $firstLeg['routeType'],
+            'distanceUnits' => $firstLeg['distanceUnits'],
+            'totalDistanceUnits' => $route['totalDistanceUnits'],
+            'detectionChance' => $firstLeg['detectionChance'],
+            'overallDetectionChance' => $route['overallDetectionChance'],
+            'etaTurns' => $route['etaTurns'],
+            'waypoints' => $route['waypoints'],
+        ];
+        $payload = json_encode($payloadArr, JSON_UNESCAPED_UNICODE);
         $now = time();
 
         $this->conn->begin_transaction();
@@ -2965,14 +3646,7 @@ class CampaignDB
 
             $this->touchCampaign($campaignId);
             $this->conn->commit();
-            return [
-                'orderId' => $orderId,
-                'fleetId' => $fleetId,
-                'fromSystemId' => $fromSystemId,
-                'toSystemId' => $toSystemId,
-                'routeType' => $routeType,
-                'distanceUnits' => round($usedDist, 2),
-            ];
+            return array_merge(['orderId' => $orderId], $payloadArr);
         } catch (Throwable $e) {
             $this->conn->rollback();
             throw $e;
@@ -3044,31 +3718,179 @@ class CampaignDB
         }
         $stmt->close();
 
+        if (empty($orders)) return 0;
+
+        // Preload system names, fleet names, and player factions for movement alert messages
+        $sysNames = [];
+        $snStmt = $this->conn->prepare("SELECT local_system_id, name FROM campaign_system WHERE campaign_id = ?");
+        if ($snStmt) {
+            $snStmt->bind_param('i', $campaignId);
+            $snStmt->execute();
+            $snRes = $snStmt->get_result();
+            while ($sr = $snRes->fetch_assoc()) {
+                $sysNames[(int)$sr['local_system_id']] = (string)$sr['name'];
+            }
+            $snStmt->close();
+        }
+
+        $fleetNames = [];
+        $fnStmt = $this->conn->prepare("SELECT id, name FROM campaign_fleet WHERE campaign_id = ?");
+        if ($fnStmt) {
+            $fnStmt->bind_param('i', $campaignId);
+            $fnStmt->execute();
+            $fnRes = $fnStmt->get_result();
+            while ($fr = $fnRes->fetch_assoc()) {
+                $fleetNames[(int)$fr['id']] = (string)$fr['name'];
+            }
+            $fnStmt->close();
+        }
+
+        $factionsByPlayer = [];
+        $fpStmt = $this->conn->prepare("SELECT playerid, faction FROM campaign_player WHERE campaign_id = ? AND playerid IS NOT NULL");
+        if ($fpStmt) {
+            $fpStmt->bind_param('i', $campaignId);
+            $fpStmt->execute();
+            $fpRes = $fpStmt->get_result();
+            while ($pr = $fpRes->fetch_assoc()) {
+                $factionsByPlayer[(int)$pr['playerid']] = (string)($pr['faction'] ?: 'Unknown');
+            }
+            $fpStmt->close();
+        }
+
         $executed = 0;
         foreach ($orders as $ord) {
             $oid = (int)$ord['id'];
             $pid = (int)$ord['playerid'];
             $pl = json_decode($ord['payload_json'] ?? '{}', true);
+            if (!is_array($pl)) $pl = [];
             $fid = (int)($pl['fleetId'] ?? 0);
-            $toSys = (int)($pl['toSystemId'] ?? 0);
-            if ($fid > 0 && $toSys > 0) {
+
+            $waypoints = is_array($pl['waypoints'] ?? null) ? $pl['waypoints'] : [];
+            $activeLeg = count($waypoints) > 0 ? $waypoints[0] : null;
+
+            $fromSys = $activeLeg ? (int)($activeLeg['fromSystemId'] ?? 0) : (int)($pl['fromSystemId'] ?? 0);
+            $stepToSys = $activeLeg ? (int)($activeLeg['toSystemId'] ?? 0) : (int)($pl['toSystemId'] ?? 0);
+            $routeType = strtoupper((string)($activeLeg ? ($activeLeg['routeType'] ?? '') : ($pl['routeType'] ?? '')));
+            $distU = (float)($activeLeg ? ($activeLeg['distanceUnits'] ?? 0.0) : ($pl['distanceUnits'] ?? 0.0));
+            $legChance = $activeLeg && isset($activeLeg['detectionChance'])
+                ? (int)$activeLeg['detectionChance']
+                : (isset($pl['detectionChance']) ? (int)$pl['detectionChance'] : null);
+
+            $detected = false;
+            $detectionRoll = null;
+            $legTurnsLeft = $activeLeg
+                ? max(1, (int)($activeLeg['turnsRemaining'] ?? ($activeLeg['turns'] ?? 1)))
+                : 1;
+
+            if ($fid > 0 && $stepToSys > 0) {
+                if ($legTurnsLeft > 1) {
+                    // Multi-turn silent jump (e.g. 1u-2u jump at 1u/turn): advance 1 turn in transit, arrive next turn
+                    $waypoints[0]['turnsRemaining'] = $legTurnsLeft - 1;
+                    $cum = 0;
+                    foreach ($waypoints as &$wLeg) {
+                        $tRem = max(1, (int)($wLeg['turnsRemaining'] ?? ($wLeg['turns'] ?? 1)));
+                        $cum += $tRem;
+                        $wLeg['turn'] = $cum;
+                    }
+                    unset($wLeg);
+                    $pl['etaTurns'] = $cum;
+                    $pl['waypoints'] = $waypoints;
+                    $pl['inTransit'] = true;
+                    $updatedPayload = json_encode($pl, JSON_UNESCAPED_UNICODE);
+                    $uO = $this->conn->prepare("UPDATE campaign_order SET status = 'PENDING', payload_json = ? WHERE id = ?");
+                    $uO->bind_param('si', $updatedPayload, $oid);
+                    $uO->execute();
+                    $uO->close();
+                    $executed++;
+                    continue;
+                }
+
                 $uF = $this->conn->prepare(
                     "UPDATE campaign_fleet SET local_system_id = ? WHERE id = ? AND campaign_id = ? AND playerid = ?"
                 );
-                $uF->bind_param('iiii', $toSys, $fid, $campaignId, $pid);
+                $uF->bind_param('iiii', $stepToSys, $fid, $campaignId, $pid);
                 $uF->execute();
                 $uF->close();
 
                 $uS = $this->conn->prepare(
                     "UPDATE campaign_ship SET local_system_id = ? WHERE fleet_id = ? AND campaign_id = ? AND playerid = ?"
                 );
-                $uS->bind_param('iiii', $toSys, $fid, $campaignId, $pid);
+                $uS->bind_param('iiii', $stepToSys, $fid, $campaignId, $pid);
                 $uS->execute();
                 $uS->close();
                 $executed++;
+
+                $faction = $factionsByPlayer[$pid] ?? 'Unknown';
+                $fName = $fleetNames[$fid] ?? ('Fleet #' . $fid);
+                $fromName = $sysNames[$fromSys] ?? ('System #' . $fromSys);
+                $toName = $sysNames[$stepToSys] ?? ('System #' . $stepToSys);
+                $distFmt = number_format($distU, 2);
+
+                if ($routeType === 'GATE') {
+                    // Jump Gate transit always alerts all players
+                    $detected = true;
+                    $this->logActivity(
+                        $campaignId,
+                        null,
+                        'MOVEMENT_ALERT',
+                        "Jump Gate Alert: {$faction} fleet ({$fName}) transited the Jump Gate from {$fromName} to {$toName} ({$distFmt}u)."
+                    );
+                } elseif ($routeType === 'HSB_2' || ($routeType === 'HSB' && $distU > 1.0 + 1e-6)) {
+                    // 2u Hyperspace Beacon jump has a distance-based chance of detection (25%-75%)
+                    $chance = $legChance !== null ? $legChance : self::computeHsb2DetectionChance($distU);
+                    $chance = max(0, min(100, $chance));
+                    $detectionRoll = random_int(1, 100);
+                    $detected = ($detectionRoll <= $chance);
+                    if ($detected) {
+                        $this->logActivity(
+                            $campaignId,
+                            null,
+                            'MOVEMENT_ALERT',
+                            "Hyperspace Detection: Long-range jump signature detected from a {$faction} fleet moving {$distFmt}u toward {$toName} ({$chance}% detection risk)."
+                        );
+                    }
+                }
             }
-            $uO = $this->conn->prepare("UPDATE campaign_order SET status = 'EXECUTED' WHERE id = ?");
-            $uO->bind_param('i', $oid);
+
+            $pl['lastStepDetected'] = $detected;
+            $pl['detected'] = $detected;
+            $pl['inTransit'] = false;
+            if ($detectionRoll !== null) {
+                $pl['detectionRoll'] = $detectionRoll;
+            }
+
+            // If multi-turn route has remaining waypoints, advance to next leg and keep order PENDING
+            if (count($waypoints) > 1) {
+                $remaining = array_slice($waypoints, 1);
+                $remDist = 0.0;
+                $remTurns = 0;
+                foreach ($remaining as &$rLeg) {
+                    $tRem = max(1, (int)($rLeg['turnsRemaining'] ?? ($rLeg['turns'] ?? 1)));
+                    $remTurns += $tRem;
+                    $rLeg['turn'] = $remTurns;
+                    $remDist += (float)($rLeg['distanceUnits'] ?? 0.0);
+                }
+                unset($rLeg);
+                $nextLeg = $remaining[0];
+                $pl['fromSystemId'] = $stepToSys;
+                $pl['nextSystemId'] = (int)$nextLeg['toSystemId'];
+                $pl['routeType'] = (string)$nextLeg['routeType'];
+                $pl['distanceUnits'] = (float)$nextLeg['distanceUnits'];
+                $pl['detectionChance'] = (int)$nextLeg['detectionChance'];
+                $pl['totalDistanceUnits'] = round($remDist, 2);
+                $pl['overallDetectionChance'] = self::computeCumulativeDetectionChance($remaining);
+                $pl['etaTurns'] = $remTurns;
+                $pl['waypoints'] = $remaining;
+                $nextStatus = 'PENDING';
+            } else {
+                $pl['etaTurns'] = 0;
+                $pl['waypoints'] = [];
+                $nextStatus = 'EXECUTED';
+            }
+
+            $updatedPayload = json_encode($pl, JSON_UNESCAPED_UNICODE);
+            $uO = $this->conn->prepare("UPDATE campaign_order SET status = ?, payload_json = ? WHERE id = ?");
+            $uO->bind_param('ssi', $nextStatus, $updatedPayload, $oid);
             $uO->execute();
             $uO->close();
         }

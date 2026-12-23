@@ -267,7 +267,11 @@ $defaultCampaignName = $displayName . "'s Campaign";
         <span class="cmp-modal-kicker">Map Layer Studio</span>
         <h2 id="campaignMapTitle" class="cmp-modal-title">Campaign Map Setup</h2>
       </div>
-      <button type="button" class="cmp-modal-close" data-close-modal="campaignMapModal" aria-label="Close Map Setup">&times;</button>
+      <div class="cmp-tool-group">
+        <button id="btnToggleMapPanels" type="button" class="cmp-mini-btn" hidden title="Show or hide floating tool panels">Hide Panels</button>
+        <button id="btnToggleMapFullscreen" type="button" class="cmp-mini-btn cmp-mini-btn--accent" title="Open Map Studio on a full-screen map with floating anchored tools">Expand Map</button>
+        <button type="button" class="cmp-modal-close" data-close-modal="campaignMapModal" aria-label="Close Map Setup">&times;</button>
+      </div>
     </div>
 
     <div class="cmp-modal-body">
@@ -725,6 +729,7 @@ $defaultCampaignName = $displayName . "'s Campaign";
                 <button type="button" class="cmp-mini-btn" data-zoom-view="galaxy" data-zoom-delta="-0.25" title="Zoom Out">-</button>
                 <button type="button" class="cmp-mini-btn" data-zoom-reset="galaxy" id="cmpZoomReadoutGalaxy" title="Reset Zoom">100%</button>
                 <button type="button" class="cmp-mini-btn" data-zoom-view="galaxy" data-zoom-delta="0.25" title="Zoom In">+</button>
+                <button id="btnToggleMapBeacons" type="button" class="cmp-mini-btn" title="Toggle all Hyperspace Beacon connections (Green <= 1u, Red <= 2u)">Beacons</button>
               </div>
               <span id="cmpMapCounts" class="cmp-section-meta">0 Systems · 0 Gates</span>
             </div>
@@ -741,6 +746,8 @@ $defaultCampaignName = $displayName . "'s Campaign";
             <span><i class="cmp-dot cmp-dot--nebula"></i> Nebula</span>
             <span><i class="cmp-dot cmp-dot--gate"></i> Jump Gate</span>
             <span><i class="cmp-dot cmp-dot--home"></i> Homeworld</span>
+            <span><i class="cmp-line-swatch cmp-line-swatch--hsb1"></i> Beacon &le;1u</span>
+            <span><i class="cmp-line-swatch cmp-line-swatch--hsb2"></i> Beacon &le;2u</span>
           </div>
           </div>
 

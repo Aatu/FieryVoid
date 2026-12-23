@@ -1843,6 +1843,226 @@
   background: transparent;
 }
 
+.cmp-line-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed #4cff8f;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.cmp-line-swatch--hsb1 {
+  border-top-color: #4cff8f;
+}
+
+.cmp-line-swatch--hsb2 {
+  border-top-color: #ff5c5c;
+}
+
+/* ── Full-Screen Map Studio Mode (Play-Map Style with Anchored Floating Tools) ── */
+#campaignMapModal.cmp-map-fullscreen {
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-modal-panel--map-editor {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+  background: #02090e;
+  overflow: hidden;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-modal-head {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 35;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: rgba(4, 18, 26, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-rule);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-modal-body {
+  padding: 0;
+  overflow: visible;
+  height: 100vh;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-map-editor-grid {
+  display: block;
+  height: 100vh;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-map-sidebar {
+  position: fixed;
+  top: 72px;
+  left: 12px;
+  bottom: 58px;
+  width: 320px;
+  z-index: 28;
+  overflow-y: auto;
+  background: rgba(4, 18, 26, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-rule);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-map-actions {
+  position: fixed;
+  top: 72px;
+  right: 12px;
+  width: 172px;
+  max-height: calc(100vh - 134px);
+  overflow-y: auto;
+  z-index: 28;
+  background: rgba(4, 18, 26, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-rule);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-map-preview-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-view-tabs {
+  position: fixed;
+  top: 72px;
+  left: 344px;
+  z-index: 28;
+  background: rgba(4, 18, 26, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-line-soft);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: 0;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-view-pane[data-view-pane="galaxy"] > .cmp-section-head {
+  position: fixed;
+  top: 112px;
+  left: 344px;
+  right: 196px;
+  z-index: 26;
+  background: rgba(4, 18, 26, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-line-soft);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 0;
+}
+
+#campaignMapModal.cmp-map-fullscreen #cmpSimPicksBar {
+  position: fixed;
+  top: 154px;
+  left: 344px;
+  right: 196px;
+  z-index: 26;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-preview-box--large {
+  position: fixed;
+  inset: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  z-index: 1;
+}
+
+#campaignMapModal.cmp-map-fullscreen #cmpMapSetupPreview {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+#campaignMapModal.cmp-map-fullscreen #cmpMapSetupSummary {
+  position: fixed;
+  bottom: 48px;
+  left: 344px;
+  z-index: 26;
+  background: rgba(4, 18, 26, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-line-soft);
+  border-radius: 5px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--fv-line-soft);
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-legend {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  z-index: 28;
+  margin: 0;
+  background: rgba(4, 18, 26, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-line-soft);
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-modal-foot {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 35;
+  background: rgba(4, 18, 26, 0.9);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--fv-rule);
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
+#campaignMapModal.cmp-map-fullscreen .cmp-inline-system-view:not([hidden]) {
+  position: fixed;
+  top: 112px;
+  left: 344px;
+  right: 196px;
+  bottom: 62px;
+  z-index: 27;
+  overflow-y: auto;
+  background: rgba(4, 18, 26, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--fv-rule);
+  border-radius: 6px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+}
+
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden .cmp-map-sidebar,
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden .cmp-map-actions {
+  display: none;
+}
+
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden .cmp-view-tabs,
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden .cmp-view-pane[data-view-pane="galaxy"] > .cmp-section-head,
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden #cmpSimPicksBar,
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden #cmpMapSetupSummary {
+  left: 12px;
+}
+
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden .cmp-view-pane[data-view-pane="galaxy"] > .cmp-section-head,
+#campaignMapModal.cmp-map-fullscreen.cmp-map-panels-hidden #cmpSimPicksBar {
+  right: 12px;
+}
+
 .cmp-status-banner {
   margin-bottom: 14px;
   padding: 10px 12px;

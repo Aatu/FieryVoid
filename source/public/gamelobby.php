@@ -41,9 +41,12 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	
 	$gameid = null;
 	$campaignId = isset($_GET["campaignId"]) ? (int)$_GET["campaignId"] : 0;
+	$buildSystemId = isset($_GET["buildSystemId"]) ? (int)$_GET["buildSystemId"] : 0;
 	$isCampaignBuilder = ($campaignId > 0);
+	$isCampaignBuildQueue = ($isCampaignBuilder && $buildSystemId > 0);
 	$campaignFaction = '';
 	$campaignName = '';
+	$buildSystemName = '';
 	$campaignMaxPoints = 3000;
 	
 	if (isset($_GET["gameid"])){
@@ -61,7 +64,20 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		}
 		$campaignFaction = (string)($campData['mySlot']['faction'] ?? '');
 		$campaignName = (string)($campData['name'] ?? 'Campaign');
-		$campaignMaxPoints = CampaignPhases::INITIAL_FLEET_POINTS;
+		if ($isCampaignBuildQueue) {
+			$campaignMaxPoints = max(0, (int)($campData['mySlot']['treasury'] ?? 0));
+			foreach (($campData['mapConfig']['systems'] ?? []) as $sysItem) {
+				if ((int)($sysItem['id'] ?? 0) === $buildSystemId) {
+					$buildSystemName = (string)($sysItem['name'] ?? '');
+					break;
+				}
+			}
+			if ($buildSystemName === '') {
+				$buildSystemName = 'System #' . $buildSystemId;
+			}
+		} else {
+			$campaignMaxPoints = CampaignPhases::INITIAL_FLEET_POINTS;
+		}
 		$playerName = ucfirst(Manager::getPlayerName((int)$_SESSION["user"]));
 
 		$gamelobbydata = (object)[
@@ -69,7 +85,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 			'turn' => 0,
 			'phase' => -2,
 			'activeship' => -1,
-			'name' => $campaignName . ' — Initial Fleet',
+			'name' => $isCampaignBuildQueue
+				? ($campaignName . ' — Build Ships (' . $buildSystemName . ')')
+				: ($campaignName . ' — Initial Fleet'),
 			'status' => 'LOBBY',
 			'gamespace' => '42x30',
 			'background' => '14.PlanetsNear.jpg',
@@ -368,32 +386,45 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
                 });
 
                 if (list.length === 0) {
-                    window.confirm.warning('Add at least one ship before saving your campaign fleet.');
+                    window.confirm.warning(<?php echo $isCampaignBuildQueue
+                        ? "'Add at least one ship before queueing build orders.'"
+                        : "'Add at least one ship before saving your campaign fleet.'"; ?>);
                     return;
                 }
                 if (totalCost > <?php echo (int)$campaignMaxPoints; ?>) {
-                    window.confirm.warning('Fleet exceeds the <?php echo (int)$campaignMaxPoints; ?> pt initial budget (' + totalCost + ' pts).');
+                    window.confirm.warning(<?php echo $isCampaignBuildQueue
+                        ? "'Selected ships exceed your available treasury (" . (int)$campaignMaxPoints . " pts) — total: '"
+                        : "'Fleet exceeds the " . (int)$campaignMaxPoints . " pt initial budget ('"; ?> + totalCost + ' pts).');
                     return;
                 }
 
-                var $btn = $(this).prop('disabled', true).text('Saving...');
+                var isBuildQueue = <?php echo $isCampaignBuildQueue ? 'true' : 'false'; ?>;
+                var $btn = $(this).prop('disabled', true).text(isBuildQueue ? 'Queueing...' : 'Saving...');
+                var payload = isBuildQueue
+                    ? {
+                        action: 'queue_ship_builds',
+                        campaignId: <?php echo (int)$campaignId; ?>,
+                        systemId: <?php echo (int)$buildSystemId; ?>,
+                        ships: list
+                    }
+                    : {
+                        action: 'save_initial_fleet',
+                        campaignId: <?php echo (int)$campaignId; ?>,
+                        ships: list
+                    };
                 $.ajax({
                     url: 'campaignApi.php',
                     method: 'POST',
                     contentType: 'application/json; charset=utf-8',
-                    data: JSON.stringify({
-                        action: 'save_initial_fleet',
-                        campaignId: <?php echo (int)$campaignId; ?>,
-                        ships: list
-                    })
+                    data: JSON.stringify(payload)
                 })
                 .done(function () {
                     window.location.href = 'campaignPlay.php?id=<?php echo (int)$campaignId; ?>';
                 })
                 .fail(function (xhr) {
-                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Failed to save campaign fleet.';
+                    var msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Failed to save campaign ships.';
                     window.confirm.warning(msg);
-                    $btn.prop('disabled', false).text('Save to Campaign');
+                    $btn.prop('disabled', false).text(isBuildQueue ? 'Queue Build Orders' : 'Save to Campaign');
                 });
             });
             <?php endif; ?>
@@ -632,7 +663,11 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<div class="lb-top<?php if ($isFleetTest) echo ' lb-top--builder'; ?>">
 			<div class="lb-titlebar">
 				<!-- The game name is player-supplied and stored unescaped, so it must be escaped here. -->
-				<h1 class="lb-title"><?php print($isCampaignBuilder ? htmlspecialchars($campaignName . ' — Initial Fleet Builder') : ($isFleetTest ? 'Fleet Builder' : htmlspecialchars($gamelobbydata->name))); ?></h1>
+				<h1 class="lb-title"><?php print($isCampaignBuildQueue
+					? htmlspecialchars($campaignName . ' — Shipyard Build Queue (' . $buildSystemName . ')')
+					: ($isCampaignBuilder
+						? htmlspecialchars($campaignName . ' — Initial Fleet Builder')
+						: ($isFleetTest ? 'Fleet Builder' : htmlspecialchars($gamelobbydata->name)))); ?></h1>
 				<div class="lb-title-actions">
 				<?php if (!$isFleetTest): ?>
 					<!-- Folds the Map Preview / Scenario Description / Game Rules section away, so the Store
@@ -880,7 +915,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 								<button type="button" class="lb-btn lb-btn--save savebutton">Save Fleet</button>
 								<button type="button" class="lb-btn lb-btn--check checkbutton" aria-haspopup="dialog" aria-controls="fleetcheck">Check Fleet</button>
 								<?php if ($isCampaignBuilder): ?>
-								<button type="button" id="btnSaveCampaignFleet" class="lb-btn lb-btn--ready">Save to Campaign</button>
+								<button type="button" id="btnSaveCampaignFleet" class="lb-btn lb-btn--ready"><?php echo $isCampaignBuildQueue ? 'Queue Build Orders' : 'Save to Campaign'; ?></button>
 								<?php elseif (!$isFleetTest): ?>
 								<button type="button" class="lb-btn lb-btn--ready readybutton">Ready</button>
 								<?php endif; ?>

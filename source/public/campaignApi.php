@@ -218,6 +218,16 @@ try {
         exit;
     }
 
+    if ($action === 'queue_ship_builds') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $ships = is_array($body['ships'] ?? null) ? $body['ships'] : [];
+        $res = $db->queueShipBuildsBatch($campaignId, $userid, $systemId, $ships);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'cancel_ship_build') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $shipId = (int)($body['shipId'] ?? 0);
@@ -252,7 +262,8 @@ try {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $fleetId = (int)($body['fleetId'] ?? 0);
         $toSystemId = (int)($body['toSystemId'] ?? 0);
-        $res = $db->orderFleetMove($campaignId, $userid, $fleetId, $toSystemId);
+        $pathMode = (string)($body['pathMode'] ?? 'FASTEST');
+        $res = $db->orderFleetMove($campaignId, $userid, $fleetId, $toSystemId, $pathMode);
         if (ob_get_length()) ob_clean();
         echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
         exit;

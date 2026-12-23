@@ -756,5 +756,34 @@ describe('campaigns.js Hub lists, Player Slots, Faction Filters & Lobby', () => 
         trigger('btnLobbyReady', 'click');
         env.ajaxResponses.set('campaignApi.php:cancel', { ok: false, payload: { responseJSON: { error: 'Cancel failed' } } });
         trigger('btnLobbyCancelCampaign', 'click');
+
+        // Exercise Map Studio beacon toggle, live move/place beacon preview, and fullscreen floating HUD mode
+        c.state['draftMapConfig'] = makeRichMapConfig();
+        trigger('btnToggleMapBeacons', 'click');
+        expect(c.state['showAllBeacons']).toBe(true);
+        trigger('btnToggleMapBeacons', 'click');
+        expect(c.state['showAllBeacons']).toBe(false);
+
+        const previewCanvas = env.getEl('cmpMapSetupPreview');
+        c.renderMapCanvas(previewCanvas as unknown as { width: number; height: number }, makeRichMapConfig(), {
+            interactive: true,
+            showAllBeacons: true,
+            draggingIds: new Set([1]),
+            placePreview: { x: 2.5, y: 2.0 },
+        });
+
+        trigger('btnToggleMapFullscreen', 'click');
+        expect(c.state['mapFullscreen']).toBe(true);
+        expect(env.getEl('campaignMapModal').classes.has('cmp-map-fullscreen')).toBe(true);
+        expect(env.getEl('btnToggleMapPanels').attrs.has('hidden')).toBe(false);
+
+        trigger('btnToggleMapPanels', 'click');
+        expect(c.state['mapPanelsHidden']).toBe(true);
+        expect(env.getEl('campaignMapModal').classes.has('cmp-map-panels-hidden')).toBe(true);
+
+        trigger('btnToggleMapFullscreen', 'click');
+        expect(c.state['mapFullscreen']).toBe(false);
+        expect(c.state['mapPanelsHidden']).toBe(false);
+        expect(env.getEl('campaignMapModal').classes.has('cmp-map-fullscreen')).toBe(false);
     });
 });

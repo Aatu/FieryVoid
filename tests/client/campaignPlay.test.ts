@@ -68,6 +68,11 @@ interface CampaignPlayExports extends Record<string, unknown> {
     renderPhaseActionButton: () => void;
     renderInitialFleetPanel: () => void;
     loadCampaign: (openInitialOnLoad?: boolean) => void;
+    assessFleetMoveTarget: (fleet: Record<string, unknown>, targetSys: Record<string, unknown>) => Record<string, unknown>;
+    findFleetPath: (fleet: Record<string, unknown>, targetSys: Record<string, unknown>, pathMode?: string) => Record<string, unknown>;
+    computeValidMoveTargets: (fleet: Record<string, unknown>) => Map<number, Record<string, unknown>>;
+    getSystemBuildLocations: (sys: Record<string, unknown>) => Array<Record<string, unknown>>;
+    evaluateFacilityPlacement: (fac: Record<string, unknown>, loc: Record<string, unknown> | null, sysBldgs: Array<Record<string, unknown>>) => Record<string, unknown>;
 }
 
 const EXPORT_NAMES = [
@@ -85,6 +90,7 @@ const EXPORT_NAMES = [
     'openFleetScsInspector', 'closeFleetScsInspector', 'showFmStatus', 'openFleetManager',
     'closeFleetManager', 'renderFleetManager', 'renderPhaseFlowWidget', 'renderPhaseActionButton',
     'renderInitialFleetPanel', 'loadCampaign',
+    'assessFleetMoveTarget', 'findFleetPath', 'computeValidMoveTargets', 'getSystemBuildLocations', 'evaluateFacilityPlacement',
 ];
 
 function sampleCampaign(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -649,5 +655,95 @@ describe('campaignPlay.js UI panels, deploy, fleet manager, phase flow & API', (
         env.ajaxResponses.set('campaignApi.php:remove_initial_ship', { ok: false, payload: { responseJSON: { error: 'Cannot refund' } } });
         p.removeInitialShip(302);
         expect(env.getEl('cpInitialStatus').textContent).toBe('Cannot refund');
+    });
+
+    it('assesses Orders-phase fleet movement (1u/2u HSB & 3u Gate) and Colony/Outpost facility rules', () => {
+        const { exports: p } = loadPlay();
+        const camp = sampleCampaign({
+            phase: 'campaign_orders',
+            distanceUnitStep: 1,
+            mapConfig: {
+                width: 12,
+                height: 8,
+                systems: [
+                    { id: 1, name: 'Sol', x: 2, y: 2, isHomeworld: true, hasJumpGate: true, hasHyperspaceBeacon: true, planets: 3, habitablePlanets: 1, asteroidBelts: 1 },
+                    { id: 2, name: 'Near', x: 2.8, y: 2, isHomeworld: false, hasJumpGate: false, hasHyperspaceBeacon: true },
+                    { id: 3, name: 'Mid', x: 3.6, y: 2, isHomeworld: false, hasJumpGate: false, hasHyperspaceBeacon: true },
+                    { id: 4, name: 'GateFar', x: 4.5, y: 2, isHomeworld: false, hasJumpGate: true, hasHyperspaceBeacon: true },
+                    { id: 5, name: 'TooFar', x: 6.0, y: 2, isHomeworld: false, hasJumpGate: true, hasHyperspaceBeacon: true },
+                ],
+                jumpGates: [{ from: 1, to: 4 }],
+                terrainFeatures: [],
+            },
+        });
+        p.state['campaign'] = camp;
+        p.state['userId'] = 1;
+
+        const systems = (camp['mapConfig'] as { systems: Array<Record<string, unknown>> }).systems;
+        const jumpFleet = { id: 10, systemId: 1, hasJumpDrive: true };
+        const slowFleet = { id: 11, systemId: 1, hasJumpDrive: false };
+
+        const r1 = p.assessFleetMoveTarget(jumpFleet, systems[1]!);
+        expect(r1['valid']).toBe(true);
+        expect(r1['routeType']).toBe('HSB_1');
+        expect(r1['detectionChance']).toBe(0);
+
+        const r2 = p.assessFleetMoveTarget(jumpFleet, systems[2]!);
+        expect(r2['valid']).toBe(true);
+        expect(r2['routeType']).toBe('HSB_2');
+        expect(r2['detectionChance']).toBe(55);
+
+        const r3 = p.assessFleetMoveTarget(jumpFleet, systems[3]!);
+        expect(r3['valid']).toBe(true);
+        expect(r3['routeType']).toBe('GATE');
+        expect(r3['detectionChance']).toBe(100);
+
+        expect(p.assessFleetMoveTarget(jumpFleet, systems[4]!)['valid']).toBe(false);
+
+        // Non-jump fleet can ONLY use Jump Gate within 3u
+        expect(p.assessFleetMoveTarget(slowFleet, systems[1]!)['valid']).toBe(false);
+        const s3 = p.assessFleetMoveTarget(slowFleet, systems[3]!);
+        expect(s3['valid']).toBe(true);
+        expect(s3['routeType']).toBe('GATE');
+        expect(s3['detectionChance']).toBe(100);
+        expect(p.assessFleetMoveTarget(slowFleet, systems[4]!)['valid']).toBe(false);
+
+        // Multi-hop pathfinding: STEALTH (Run Silent) vs FASTEST (Flank Speed)
+        const fastToGate = p.findFleetPath(jumpFleet, systems[3]!, 'FASTEST');
+        expect(fastToGate['valid']).toBe(true);
+        expect(fastToGate['etaTurns']).toBe(1);
+        expect(fastToGate['overallDetectionChance']).toBe(100);
+
+        const stealthToGate = p.findFleetPath(jumpFleet, systems[3]!, 'STEALTH');
+        expect(stealthToGate['valid']).toBe(true);
+        expect(stealthToGate['etaTurns']).toBe(3);
+        expect(stealthToGate['overallDetectionChance']).toBe(0);
+
+        // Build locations & Colony / Outpost placement rules
+        const locs = p.getSystemBuildLocations(systems[0]!);
+        expect(locs.map(l => l['name'])).toEqual(['Sol I', 'Sol II', 'Sol III', 'Sol Asteroid Belt']);
+
+        const sysBldgs = [
+            { buildingType: 'colony', status: 'ACTIVE', state: { planet: 'Sol I' } },
+            { buildingType: 'outpost', status: 'ACTIVE', state: { planet: 'Sol Asteroid Belt' } },
+        ];
+        const bureaucracy = { type: 'bureaucracy', requires: 'colony' };
+        const mining = { type: 'mining_facility', requires: 'colony_or_outpost' };
+        const outpost = { type: 'outpost', requires: 'any_body' };
+
+        expect(p.evaluateFacilityPlacement(bureaucracy, locs[0]!, sysBldgs)['allowed']).toBe(true);
+        expect(p.evaluateFacilityPlacement(bureaucracy, locs[1]!, sysBldgs)['allowed']).toBe(false);
+        expect(p.evaluateFacilityPlacement(bureaucracy, locs[3]!, sysBldgs)['allowed']).toBe(false);
+        expect(p.evaluateFacilityPlacement(mining, locs[3]!, sysBldgs)['allowed']).toBe(true);
+        expect(p.evaluateFacilityPlacement(outpost, locs[1]!, sysBldgs)['allowed']).toBe(true);
+        expect(p.evaluateFacilityPlacement(outpost, locs[3]!, sysBldgs)['allowed']).toBe(false);
+
+        // New facility icons render cleanly
+        const ctx = new FakeElement('canvas').getContext();
+        for (const t of ['colony', 'outpost', 'bureaucracy', 'fleet_hq']) {
+            expect(p.normalizeBuildingIconType(t)).toBe(t);
+            p.drawCampaignIcon(ctx, t, 40, 40, 12, '#4da6ff', false);
+            expect(p.getIconSvg(t, '#4da6ff', 16)).toContain('<svg');
+        }
     });
 });

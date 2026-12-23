@@ -107,6 +107,10 @@
     draggingStartZoneSlot: null,
     mapPreviewMode: "racial",
     simulatedActiveRaces: new Set(),
+    showAllBeacons: false,
+    hoverPlaceGrid: null,
+    mapFullscreen: false,
+    mapPanelsHidden: false,
     mapTool: "select",
     selectedSystemId: null,
     selectedSystemIds: new Set(),
@@ -1420,6 +1424,103 @@
       ctx.restore();
     }
 
+    // Hyperspace Beacon connections (green <= 1u, red <= 2u)
+    const unitStep = cfg.width > 50 ? 10 : (cfg.width > 25 ? 5 : 1);
+
+    if (opts.showAllBeacons && systems.length > 1) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      for (let i = 0; i < systems.length; i++) {
+        const a = systems[i];
+        const pa = toPx(a);
+        for (let j = i + 1; j < systems.length; j++) {
+          const b = systems[j];
+          const du = systemDistance(a, b) / unitStep;
+          if (du <= 2.0 + 1e-6) {
+            const pb = toPx(b);
+            ctx.beginPath();
+            ctx.moveTo(pa.px, pa.py);
+            ctx.lineTo(pb.px, pb.py);
+            if (du <= 1.0 + 1e-6) {
+              ctx.strokeStyle = "rgba(76, 255, 143, 0.72)";
+              ctx.lineWidth = 1.5;
+            } else {
+              ctx.strokeStyle = "rgba(255, 92, 92, 0.56)";
+              ctx.lineWidth = 1.2;
+            }
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Highlighted beacon connections while moving star(s)
+    if (opts.draggingIds && opts.draggingIds.size > 0) {
+      ctx.save();
+      ctx.setLineDash([5, 3]);
+      for (const srcSys of systems) {
+        if (!opts.draggingIds.has(srcSys.id)) continue;
+        const pa = toPx(srcSys);
+        for (const other of systems) {
+          if (other.id === srcSys.id) continue;
+          const du = systemDistance(srcSys, other) / unitStep;
+          if (du <= 2.0 + 1e-6) {
+            const pb = toPx(other);
+            ctx.beginPath();
+            ctx.moveTo(pa.px, pa.py);
+            ctx.lineTo(pb.px, pb.py);
+            if (du <= 1.0 + 1e-6) {
+              ctx.strokeStyle = "rgba(76, 255, 143, 0.94)";
+              ctx.lineWidth = 2.0;
+            } else {
+              ctx.strokeStyle = "rgba(255, 92, 92, 0.88)";
+              ctx.lineWidth = 1.7;
+            }
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    // Highlighted beacon connections + ghost star marker while placing a new star
+    if (opts.placePreview && typeof opts.placePreview.x === "number" && typeof opts.placePreview.y === "number") {
+      const pp = toPx(opts.placePreview);
+      ctx.save();
+      ctx.setLineDash([5, 3]);
+      for (const other of systems) {
+        const du = systemDistance(opts.placePreview, other) / unitStep;
+        if (du <= 2.0 + 1e-6) {
+          const pb = toPx(other);
+          ctx.beginPath();
+          ctx.moveTo(pp.px, pp.py);
+          ctx.lineTo(pb.px, pb.py);
+          if (du <= 1.0 + 1e-6) {
+            ctx.strokeStyle = "rgba(76, 255, 143, 0.94)";
+            ctx.lineWidth = 2.0;
+          } else {
+            ctx.strokeStyle = "rgba(255, 92, 92, 0.88)";
+            ctx.lineWidth = 1.7;
+          }
+          ctx.stroke();
+        }
+      }
+      // Ghost placement reticle
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(pp.px, pp.py, 11, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(139, 202, 242, 0.9)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(pp.px, pp.py, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(103, 214, 140, 0.85)";
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Jump Gates
     ctx.strokeStyle = "rgba(106, 212, 255, 0.55)";
     ctx.lineWidth = opts.interactive ? 1.6 : 1.1;
@@ -1620,10 +1721,52 @@
     $bar.removeAttr("hidden");
   }
 
+  function syncMapEditorCanvasSize() {
+    const canvas = document.getElementById("cmpMapSetupPreview");
+    if (!canvas) return;
+    if (state.mapFullscreen) {
+      const w = Math.max(760, window.innerWidth || 1280);
+      const h = Math.max(460, window.innerHeight || 720);
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+    } else {
+      if (canvas.width !== 760) canvas.width = 760;
+      if (canvas.height !== 460) canvas.height = 460;
+    }
+  }
+
+  function setMapPanelsHidden(hidden) {
+    state.mapPanelsHidden = !!hidden;
+    $("#campaignMapModal").toggleClass("cmp-map-panels-hidden", state.mapPanelsHidden);
+    $("#btnToggleMapPanels").text(state.mapPanelsHidden ? "Show Panels" : "Hide Panels");
+  }
+
+  function setMapFullscreen(enabled) {
+    state.mapFullscreen = !!enabled;
+    const $modal = $("#campaignMapModal");
+    $modal.toggleClass("cmp-map-fullscreen", state.mapFullscreen);
+    $("#btnToggleMapFullscreen")
+      .text(state.mapFullscreen ? "Exit Full Screen" : "Expand Map")
+      .toggleClass("is-active", state.mapFullscreen);
+    if (state.mapFullscreen) {
+      $("#btnToggleMapPanels").removeAttr("hidden");
+    } else {
+      $("#btnToggleMapPanels").attr("hidden", true);
+      setMapPanelsHidden(false);
+    }
+    syncMapEditorCanvasSize();
+    updateMapEditorCanvas();
+  }
+
   function updateMapEditorCanvas() {
     if (!state.draftMapConfig) return;
+    syncMapEditorCanvasSize();
     const canvas = document.getElementById("cmpMapSetupPreview");
     const displayCfg = getPreviewConfig(state.draftMapConfig);
+    const draggingIds = state.draggingSystemId
+      ? new Set(state.dragGroupStarts ? Array.from(state.dragGroupStarts.keys()) : [state.draggingSystemId])
+      : null;
+    const placePreview = (state.mapTool === "add" && state.hoverPlaceGrid) ? state.hoverPlaceGrid : null;
     renderMapCanvas(canvas, displayCfg, {
       interactive: true,
       selectedId: state.selectedSystemId,
@@ -1631,7 +1774,10 @@
       selectedTerrainId: state.selectedTerrainId,
       selectedTerrainIds: state.selectedTerrainIds,
       pendingGateId: state.pendingGateFromId,
-      marquee: state.marquee
+      marquee: state.marquee,
+      showAllBeacons: state.showAllBeacons,
+      draggingIds,
+      placePreview
     });
     $("#cmpMapSetupSummary").text(formatMapSummary(displayCfg));
     const sysCount = displayCfg.systems.length;
@@ -5026,7 +5172,37 @@
     });
 
     $(".cmp-tool-btn").on("click", function () {
+      state.hoverPlaceGrid = null;
       setMapTool($(this).attr("data-map-tool"));
+      updateMapEditorCanvas();
+    });
+
+    $("#btnToggleMapBeacons").on("click", function () {
+      state.showAllBeacons = !state.showAllBeacons;
+      $(this).toggleClass("cmp-mini-btn--accent is-active", state.showAllBeacons);
+      updateMapEditorCanvas();
+    });
+
+    $("#btnToggleMapFullscreen").on("click", function () {
+      setMapFullscreen(!state.mapFullscreen);
+    });
+
+    $("#btnToggleMapPanels").on("click", function () {
+      setMapPanelsHidden(!state.mapPanelsHidden);
+    });
+
+    window.addEventListener("resize", function () {
+      if (state.mapFullscreen && state.draftMapConfig) {
+        syncMapEditorCanvasSize();
+        updateMapEditorCanvas();
+      }
+    });
+
+    $(document).on("keydown", function (e) {
+      if (e.key === "Escape" && state.mapFullscreen) {
+        e.preventDefault();
+        setMapFullscreen(false);
+      }
     });
 
     const previewWrap = document.getElementById("cmpSetupMapPreviewWrap");
@@ -5597,6 +5773,26 @@
         }
       });
 
+      mapCanvas.addEventListener("mousemove", function (e) {
+        if (!state.draftMapConfig || state.panningView) return;
+        if (state.mapTool === "add" && !state.draggingSystemId && !state.marquee) {
+          const { gx, gy } = canvasEventToCoords(mapCanvas, e);
+          const nx = round1(Math.max(0.2, Math.min(state.draftMapConfig.width - 0.2, gx)));
+          const ny = round1(Math.max(0.2, Math.min(state.draftMapConfig.height - 0.2, gy)));
+          if (!state.hoverPlaceGrid || state.hoverPlaceGrid.x !== nx || state.hoverPlaceGrid.y !== ny) {
+            state.hoverPlaceGrid = { x: nx, y: ny };
+            updateMapEditorCanvas();
+          }
+        }
+      });
+
+      mapCanvas.addEventListener("mouseleave", function () {
+        if (state.hoverPlaceGrid) {
+          state.hoverPlaceGrid = null;
+          updateMapEditorCanvas();
+        }
+      });
+
       window.addEventListener("mousemove", function (e) {
         if (!state.draftMapConfig) return;
 
@@ -5676,6 +5872,7 @@
           updateMapEditorCanvas();
         }
 
+        const wasDraggingSystem = !!state.draggingSystemId;
         if (state.draggingSystemId && state.dragMoved && state.selectedSystemIds.size > 1) {
           captureGroupScaleBase();
         }
@@ -5688,6 +5885,9 @@
         state.draggingTerrainId = null;
         state.draggingStartZoneSlot = null;
         state.dragStartGrid = null;
+        if (wasDraggingSystem && state.draftMapConfig) {
+          updateMapEditorCanvas();
+        }
         state.dragGroupStarts = null;
       });
     }

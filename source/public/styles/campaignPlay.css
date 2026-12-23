@@ -1838,3 +1838,95 @@ body.cp-body {
   gap: 4px;
   margin-top: 2px;
 }
+
+/* ── Queued Movement Order Card & Info Breakdown in Fleet Details ─────────── */
+.cp-order-card {
+  background: rgba(5, 20, 34, 0.85);
+  border: 1px solid rgba(106, 212, 255, 0.35);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.cp-order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cp-order-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: #e6f2ff;
+}
+
+.cp-order-meta {
+  font-size: 10.5px;
+  color: var(--fv-text-dim);
+}
+
+.cp-order-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid #6ad4ff;
+  background: rgba(106, 212, 255, 0.14);
+  color: #8ee0ff;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cp-order-info-btn:hover,
+.cp-order-info-btn.is-open {
+  background: rgba(106, 212, 255, 0.32);
+  color: #ffffff;
+}
+
+.cp-order-legs {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(106, 212, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cp-order-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  padding: 4px 6px;
+  background: rgba(2, 11, 20, 0.72);
+  border-radius: 3px;
+  border-left: 3px solid #6ad4ff;
+}
+
+.cp-order-leg-row--hsb1 {
+  border-left-color: #4cff8f;
+}
+
+.cp-order-leg-row--hsb2 {
+  border-left-color: #ff9f43;
+}
+
+.cp-order-leg-row--gate {
+  border-left-color: #5cd0ff;
+}
+
+.cp-order-leg-risk {
+  font-family: var(--fv-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}

@@ -10,11 +10,15 @@
     fleet: { label: "Fleet", short: "Fleet" },
     jump_gate: { label: "Jump Gate", short: "Jump Gate" },
     hyperspace_beacon: { label: "Hyperspace Beacon", short: "HSB" },
+    colony: { label: "Colony", short: "Colony" },
+    outpost: { label: "Outpost", short: "Outpost" },
+    bureaucracy: { label: "Bureaucracy", short: "Bureaucracy" },
+    fleet_hq: { label: "Fleet HQ", short: "Fleet HQ" },
     star_base: { label: "Star Base", short: "Star Base" },
     shipyard: { label: "Ship Yard", short: "Ship Yard" },
     sensor_station: { label: "Long Range Sensor Station", short: "Sensor Station" },
     supply_base: { label: "Supply Base", short: "Supply Base" },
-    mining_facility: { label: "Mining Facility", short: "Mining Facility" },
+    mining_facility: { label: "Mining Station", short: "Mining Station" },
     freighter: { label: "Freighter", short: "Freighter" },
     mine_field: { label: "Mine Field", short: "Mine Field" }
   };
@@ -29,17 +33,17 @@
     },
     FAST_MOVE: {
       key: "FAST_MOVE",
-      label: "Run Quiet",
-      short: "Run Quiet",
+      label: "Run Silent",
+      short: "Run Silent",
       tone: "fast",
-      description: "Low emissions; sensors and weapons powered down to minimize detection."
+      description: "Low emissions; pathfinding routes the quietest path (maximizing 1u stealth jumps and minimizing detection risk)."
     },
     EXPLORATION: {
       key: "EXPLORATION",
-      label: "Active Scan",
-      short: "Active Scan",
+      label: "Flank Speed",
+      short: "Flank Speed",
       tone: "explore",
-      description: "Sensors to max; weapons offline, power diverted to active scanning."
+      description: "Maximum drive output; pathfinding plots the quickest route (Jump Gates / 2u-3u) regardless of exposure."
     }
   };
   const FLEET_STANCE_ORDER = ["COMBAT_READY", "FAST_MOVE", "EXPLORATION"];
@@ -85,6 +89,23 @@
         const saved = (res && res.stance) ? res.stance : meta.key;
         const fl = (state.campaign.fleets || []).find(f => f.id === fleetId);
         if (fl) fl.stance = saved;
+        if (state.movingFleetId === fleetId) {
+          if (saved === "EXPLORATION") state.movePathMode = "FASTEST";
+          else if (saved === "FAST_MOVE") state.movePathMode = "STEALTH";
+          if (fl) {
+            state.moveTargets = computeValidMoveTargets(fl);
+            renderMap();
+          }
+        }
+        // If this fleet already has a queued move, automatically re-plot it for Run Silent (STEALTH) or Flank Speed (FASTEST)
+        if (fl && fl.pendingMove && fl.pendingMove.toSystemId && (saved === "FAST_MOVE" || saved === "EXPLORATION")) {
+          const desiredMode = saved === "FAST_MOVE" ? "STEALTH" : "FASTEST";
+          if (fl.pendingMove.pathMode !== desiredMode) {
+            state.movePathMode = desiredMode;
+            submitFleetMoveOrder(fleetId, fl.pendingMove.toSystemId);
+            return;
+          }
+        }
         if (refreshDetailsEnt && refreshDetailsEnt.data) {
           refreshDetailsEnt.data.stance = saved;
           openObjectDetails(refreshDetailsEnt);
@@ -129,7 +150,10 @@
     sysMgmtShipSearch: "",
     sysMgmtShipCat: "",
     movingFleetId: null,
+    movePathMode: "FASTEST",
     moveTargets: new Map(),
+    activeDetailsFleetId: null,
+    orderLegsExpanded: false,
     mapIconHits: [],
     hexCells: [],
     hexObjectHits: [],
@@ -180,11 +204,15 @@
 
   function normalizeBuildingIconType(bType) {
     const t = String(bType || "").toLowerCase();
+    if (t === "colony") return "colony";
+    if (t === "outpost") return "outpost";
+    if (t === "bureaucracy") return "bureaucracy";
+    if (t === "fleet_hq" || t === "fleethq") return "fleet_hq";
     if (t === "shipyard" || t === "ship_yard") return "shipyard";
     if (t === "sensor_station" || t === "sensorstation" || t === "sensor") return "sensor_station";
     if (t === "supply_base" || t === "supplybase" || t === "supply") return "supply_base";
     if (t === "star_base" || t === "starbase") return "star_base";
-    if (t === "mining_facility" || t === "mining") return "mining_facility";
+    if (t === "mining_facility" || t === "mining" || t === "mining_station") return "mining_facility";
     if (t === "mine_field" || t === "minefield") return "mine_field";
     return "star_base";
   }
@@ -831,6 +859,100 @@
       ctx.moveTo(0, -r * 0.45);
       ctx.lineTo(0, r * 0.76);
       ctx.stroke();
+    } else if (type === "colony") {
+      // Planetary Colony dome & spire icon
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, r * 0.25, r * 0.68, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.fillStyle = "#d8e6f4";
+      ctx.fillRect(-r * 0.72, r * 0.25, r * 1.44, r * 0.34);
+    } else if (type === "outpost") {
+      // Frontier Outpost diamond & sensor mast icon
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.82);
+      ctx.lineTo(r * 0.65, 0);
+      ctx.lineTo(0, r * 0.82);
+      ctx.lineTo(-r * 0.65, 0);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    } else if (type === "bureaucracy") {
+      // Imperial Bureaucracy pillars & pediment icon
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.82);
+      ctx.lineTo(r * 0.74, -r * 0.28);
+      ctx.lineTo(-r * 0.74, -r * 0.28);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.fillStyle = "#dce8f5";
+      ctx.fillRect(-r * 0.56, -r * 0.22, r * 0.22, r * 0.68);
+      ctx.fillRect(-r * 0.11, -r * 0.22, r * 0.22, r * 0.68);
+      ctx.fillRect(r * 0.34, -r * 0.22, r * 0.22, r * 0.68);
+      ctx.fillStyle = col;
+      ctx.fillRect(-r * 0.72, r * 0.48, r * 1.44, r * 0.22);
+    } else if (type === "fleet_hq") {
+      // Fleet HQ command chevron & star icon
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(3, 12, 20, 0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(198, 226, 255, 0.22)";
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1.8, r * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, r * 0.18);
+      ctx.lineTo(0, -r * 0.52);
+      ctx.lineTo(r * 0.62, r * 0.18);
+      ctx.moveTo(-r * 0.52, r * 0.62);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(r * 0.52, r * 0.62);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.72, r * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff3b0";
+      ctx.fill();
     } else if (type === "mine_field") {
       ctx.beginPath();
       ctx.arc(0, 0, r + 2.2, 0, Math.PI * 2);
@@ -891,6 +1013,14 @@
       inner = `<rect x="4" y="13" width="16" height="6.8" fill="${c}" stroke="#ffffff" stroke-width="0.8"/><polyline points="6.2,13 8.5,3.5 10.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><polyline points="13.2,13 15.5,3.5 17.8,13" fill="none" stroke="${c}" stroke-width="1.9"/><rect x="7.5" y="15" width="3" height="2.4" fill="#fff3b0"/><rect x="13.5" y="15" width="3" height="2.4" fill="#fff3b0"/>`;
     } else if (type === "freighter") {
       inner = `<polygon points="12,3 15.8,8 8.2,8" fill="${c}"/><rect x="4.5" y="8.6" width="5.4" height="4.6" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="14.1" y="8.6" width="5.4" height="4.6" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="4.5" y="14.2" width="5.4" height="4.8" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><rect x="14.1" y="14.2" width="5.4" height="4.8" fill="${c}" stroke="rgba(255,255,255,0.7)" stroke-width="0.8"/><line x1="12" y1="8" x2="12" y2="20" stroke="#ffffff" stroke-width="1.5"/>`;
+    } else if (type === "colony") {
+      inner = `<path d="M4,15 A8,8 0 0 1 20,15 Z" fill="${c}" stroke="#ffffff" stroke-width="0.9"/><rect x="3.5" y="15" width="17" height="3.8" rx="0.8" fill="#c7daee" stroke="#ffffff" stroke-width="0.6"/><circle cx="12" cy="11.5" r="2" fill="#fff3b0"/>`;
+    } else if (type === "outpost") {
+      inner = `<polygon points="12,3 19.5,12 12,21 4.5,12" fill="${c}" stroke="#ffffff" stroke-width="0.95"/><circle cx="12" cy="12" r="2.8" fill="#ffffff"/><circle cx="12" cy="12" r="9.8" fill="none" stroke="${c}" stroke-width="0.9" stroke-dasharray="2.4 2"/>`;
+    } else if (type === "bureaucracy") {
+      inner = `<polygon points="12,3.2 20,8.8 4,8.8" fill="${c}" stroke="#ffffff" stroke-width="0.7"/><rect x="5.5" y="9.6" width="2.6" height="7.6" fill="#dce8f5"/><rect x="10.7" y="9.6" width="2.6" height="7.6" fill="#dce8f5"/><rect x="15.9" y="9.6" width="2.6" height="7.6" fill="#dce8f5"/><rect x="4" y="17.8" width="16" height="2.6" rx="0.5" fill="${c}"/>`;
+    } else if (type === "fleet_hq") {
+      inner = `<polyline points="5,13.5 12,6.5 19,13.5" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="6.5,18.5 12,13 17.5,18.5" fill="none" stroke="#dce8f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="4.2" r="1.8" fill="#fff3b0"/>`;
     } else if (type === "mine_field") {
       inner = `<path d="M7.5,4 L7.5,13 M3,8.5 L12,8.5 M4.5,5.5 L10.5,11.5 M10.5,5.5 L4.5,11.5 M16.5,5.5 L16.5,14.5 M12,10 L21,10 M13.5,7 L19.5,13 M19.5,7 L13.5,13 M12,12 L12,21 M7.5,16.5 L16.5,16.5 M9,13.5 L15,19.5 M15,13.5 L9,19.5" stroke="${c}" stroke-width="1.2"/><circle cx="7.5" cy="8.5" r="2.7" fill="${c}"/><circle cx="16.5" cy="10" r="2.7" fill="${c}"/><circle cx="12" cy="16.5" r="2.9" fill="${c}"/><circle cx="7.5" cy="8.5" r="1.1" fill="#ffffff"/><circle cx="16.5" cy="10" r="1.1" fill="#ffffff"/><circle cx="12" cy="16.5" r="1.2" fill="#ffffff"/>`;
     } else {
@@ -1042,17 +1172,30 @@
     const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
     state.mapIconHits = [];
 
-    // Jump Gates
+    // Jump Gates: draw links between ALL Jump Gate systems within 3u (plus any explicit gate edges)
     ctx.strokeStyle = "rgba(106, 212, 255, 0.55)";
     ctx.lineWidth = 1.5;
-    for (const g of cfg.jumpGates || []) {
-      const a = sysById.get(g.from);
-      const b = sysById.get(g.to);
-      if (!a || !b) continue;
+    const drawnGatePairs = new Set();
+    const drawGateLink = (a, b) => {
+      if (!a || !b || a.id === b.id) return;
+      const key = a.id < b.id ? `${a.id}:${b.id}` : `${b.id}:${a.id}`;
+      if (drawnGatePairs.has(key)) return;
+      drawnGatePairs.add(key);
       ctx.beginPath();
       ctx.moveTo(geom.originX + a.x * geom.scaleX, geom.originY + a.y * geom.scaleY);
       ctx.lineTo(geom.originX + b.x * geom.scaleX, geom.originY + b.y * geom.scaleY);
       ctx.stroke();
+    };
+    const gatedSystems = systems.filter(s => systemHasJumpGate(s));
+    for (let i = 0; i < gatedSystems.length; i++) {
+      for (let j = i + 1; j < gatedSystems.length; j++) {
+        if (getSystemDistanceUnits(gatedSystems[i], gatedSystems[j]) <= 3.0 + 1e-6) {
+          drawGateLink(gatedSystems[i], gatedSystems[j]);
+        }
+      }
+    }
+    for (const g of cfg.jumpGates || []) {
+      drawGateLink(sysById.get(g.from), sysById.get(g.to));
     }
 
     // Per-player Fog-of-War & Sensor Range Rings (active campaigns)
@@ -1102,7 +1245,7 @@
       if (state.showSensorRings) {
         ringsToDraw = sensorSources;
       } else if (state.hoveredSystemId) {
-        ringsToDraw = sensorSources.filter(src => src.systemId === state.hoveredSystemId && (src.kind === "system" || src.kind === "sensor_station"));
+        ringsToDraw = sensorSources.filter(src => src.systemId === state.hoveredSystemId && (src.kind === "system" || src.kind === "outpost" || src.kind === "sensor_station"));
       } else if (state.hoveredMapIconKey) {
         const hk = state.hoveredMapIconKey;
         if (hk.startsWith("fleet:")) {
@@ -1114,9 +1257,9 @@
           }
         } else if (hk.startsWith("building:")) {
           const bid = parseInt(hk.slice(9), 10);
-          const bObj = (state.campaign.buildings || []).find(b => b.id === bid && b.buildingType === "sensor_station");
+          const bObj = (state.campaign.buildings || []).find(b => b.id === bid && (b.buildingType === "sensor_station" || b.buildingType === "outpost"));
           if (bObj) {
-            ringsToDraw = sensorSources.filter(src => src.systemId === bObj.systemId && src.kind === "sensor_station");
+            ringsToDraw = sensorSources.filter(src => src.systemId === bObj.systemId && (src.kind === "sensor_station" || src.kind === "outpost"));
           }
         }
       }
@@ -1154,8 +1297,8 @@
       }
     }
 
-    // Hyperspace Beacon (HSB) hover range lines: green dashed <= 1u, red dashed <= 2u
-    if (state.hoveredSystemId) {
+    // Hyperspace Beacon (HSB) hover range lines: green dashed <= 1u, amber dashed <= 2u (suppressed while assessing fleet move targets)
+    if (state.hoveredSystemId && !state.movingFleetId) {
       const hoveredSys = sysById.get(state.hoveredSystemId);
       if (hoveredSys) {
         const hx = geom.originX + hoveredSys.x * geom.scaleX;
@@ -1175,7 +1318,7 @@
               ctx.strokeStyle = "rgba(76, 255, 143, 0.88)";
               ctx.lineWidth = 1.7;
             } else {
-              ctx.strokeStyle = "rgba(255, 92, 92, 0.80)";
+              ctx.strokeStyle = "rgba(255, 159, 67, 0.82)";
               ctx.lineWidth = 1.4;
             }
             ctx.stroke();
@@ -1185,71 +1328,289 @@
       }
     }
 
-    // Pending Fleet Movement Order Arrows (dashed path & destination ring in the player's color)
+    // Helper: draw intermediate turn demarcation ticks & badges along any leg requiring > 1 turn
+    function drawMultiTurnDemarcations(x1, y1, x2, y2, legTurns, endTurn, legCol, prefix) {
+      if (!legTurns || legTurns <= 1) return;
+      const startTurn = Math.max(0, endTurn - legTurns);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const perpX = -Math.sin(ang);
+      const perpY = Math.cos(ang);
+      ctx.save();
+      ctx.setLineDash([]);
+      for (let k = 1; k < legTurns; k++) {
+        const frac = k / legTurns;
+        const mx = x1 + (x2 - x1) * frac;
+        const my = y1 + (y2 - y1) * frac;
+        const tickLen = 7;
+
+        // Perpendicular turn demarcation bar across the route line
+        ctx.beginPath();
+        ctx.moveTo(mx - perpX * tickLen, my - perpY * tickLen);
+        ctx.lineTo(mx + perpX * tickLen, my + perpY * tickLen);
+        ctx.strokeStyle = legCol;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Turn demarcation badge offset slightly off the line
+        const bx = mx + perpX * 13;
+        const by = my + perpY * 13;
+        ctx.beginPath();
+        ctx.arc(bx, by, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(4, 14, 24, 0.95)";
+        ctx.fill();
+        ctx.strokeStyle = legCol;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        ctx.font = "bold 8.5px Consolas, monospace";
+        ctx.fillStyle = legCol;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${prefix}${startTurn + k}`, bx, by + 0.5);
+      }
+      ctx.restore();
+    }
+
+    // Pending Fleet Movement Order Paths (multi-waypoint legs, numbered waypoints, ETA badge)
     const myMoveFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && f.pendingMove && f.pendingMove.toSystemId);
     if (myMoveFleets.length > 0) {
       ctx.save();
       myMoveFleets.forEach(fl => {
-        const fromSys = sysById.get(fl.systemId);
-        const toSys = sysById.get(fl.pendingMove.toSystemId);
-        if (!fromSys || !toSys) return;
-        const x1 = geom.originX + fromSys.x * geom.scaleX;
-        const y1 = geom.originY + fromSys.y * geom.scaleY;
-        const x2 = geom.originX + toSys.x * geom.scaleX;
-        const y2 = geom.originY + toSys.y * geom.scaleY;
-        const arrowCol = getPlayerColor(fl.playerId, "#5cd0ff");
+        const pm = fl.pendingMove;
+        const playerCol = getPlayerColor(fl.playerId, "#5cd0ff");
+        const legs = (Array.isArray(pm.waypoints) && pm.waypoints.length > 0)
+          ? pm.waypoints
+          : [{ fromSystemId: fl.systemId, toSystemId: pm.toSystemId, routeType: pm.routeType || "GATE", distanceUnits: pm.distanceUnits || 0, turn: 1 }];
 
-        ctx.beginPath();
-        ctx.setLineDash([7, 4]);
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = arrowCol;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
+        legs.forEach((leg, idx) => {
+          const fromSys = sysById.get(leg.fromSystemId);
+          const toSys = sysById.get(leg.toSystemId);
+          if (!fromSys || !toSys) return;
+          const x1 = geom.originX + fromSys.x * geom.scaleX;
+          const y1 = geom.originY + fromSys.y * geom.scaleY;
+          const x2 = geom.originX + toSys.x * geom.scaleX;
+          const y2 = geom.originY + toSys.y * geom.scaleY;
+          const legCol = (leg.routeType === "HSB_1" || leg.routeType === "HSB_SILENT_2")
+            ? "#4cff8f"
+            : (leg.routeType === "HSB_2" ? "#ff9f43" : "#5cd0ff");
 
-        // Dashed destination ring around target system in player's color
-        ctx.beginPath();
-        ctx.setLineDash([4, 3]);
-        ctx.arc(x2, y2, 18, 0, Math.PI * 2);
-        ctx.strokeStyle = arrowCol;
-        ctx.lineWidth = 2.0;
-        ctx.stroke();
+          ctx.beginPath();
+          ctx.setLineDash(leg.routeType === "HSB_1" ? [] : [7, 4]);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = legCol;
+          ctx.lineWidth = 2.3;
+          ctx.stroke();
 
-        // Arrowhead near destination
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        const ax = x2 - Math.cos(ang) * 19;
-        const ay = y2 - Math.sin(ang) * 19;
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(ax - Math.cos(ang - 0.45) * 9, ay - Math.sin(ang - 0.45) * 9);
-        ctx.lineTo(ax - Math.cos(ang + 0.45) * 9, ay - Math.sin(ang + 0.45) * 9);
-        ctx.closePath();
-        ctx.fillStyle = arrowCol;
-        ctx.fill();
+          const legTurns = leg.turnsRemaining || leg.turns || (leg.routeType === "HSB_SILENT_2" ? 2 : 1);
+          const stepNum = leg.turn || (idx + 1);
+          if (legTurns > 1) {
+            drawMultiTurnDemarcations(x1, y1, x2, y2, legTurns, stepNum, legCol, "T");
+          }
+
+          // Arrowhead near waypoint destination
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const ax = x2 - Math.cos(ang) * 18;
+          const ay = y2 - Math.sin(ang) * 18;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(ax - Math.cos(ang - 0.45) * 8, ay - Math.sin(ang - 0.45) * 8);
+          ctx.lineTo(ax - Math.cos(ang + 0.45) * 8, ay - Math.sin(ang + 0.45) * 8);
+          ctx.closePath();
+          ctx.fillStyle = legCol;
+          ctx.fill();
+
+          // Numbered waypoint pip for each turn stop
+          ctx.beginPath();
+          ctx.arc(x2 + 13, y2 - 13, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(4, 14, 24, 0.94)";
+          ctx.fill();
+          ctx.strokeStyle = legCol;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.font = "bold 9px Consolas, monospace";
+          ctx.fillStyle = legCol;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`T${stepNum}`, x2 + 13, y2 - 12.5);
+        });
+
+        // Final destination ring & ETA pill
+        const finalSys = sysById.get(pm.toSystemId);
+        if (finalSys) {
+          const fx = geom.originX + finalSys.x * geom.scaleX;
+          const fy = geom.originY + finalSys.y * geom.scaleY;
+          ctx.beginPath();
+          ctx.setLineDash([4, 3]);
+          ctx.arc(fx, fy, 18.5, 0, Math.PI * 2);
+          ctx.strokeStyle = playerCol;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          const eta = pm.etaTurns || legs.length || 1;
+          ctx.setLineDash([]);
+          ctx.font = "bold 9.5px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "alphabetic";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(2, 8, 14, 0.95)";
+          const etaTxt = `ETA ${eta}t`;
+          ctx.strokeText(etaTxt, fx, fy + 31);
+          ctx.fillStyle = "#8ee0ff";
+          ctx.fillText(etaTxt, fx, fy + 31);
+        }
       });
       ctx.restore();
     }
 
-    // Move Target Mode rings when selecting a fleet destination
-    if (state.movingFleetId && state.moveTargets && state.moveTargets.size > 0) {
-      ctx.save();
-      state.moveTargets.forEach((info, targetSysId) => {
-        const ts = sysById.get(targetSysId);
-        if (!ts) return;
-        const tx = geom.originX + ts.x * geom.scaleX;
-        const ty = geom.originY + ts.y * geom.scaleY;
-        const ringCol = info.routeType === "GATE"
-          ? "#5cd0ff"
-          : (info.routeType === "HSB_1" ? "#4cff8f" : "#ff6b6b");
-        ctx.beginPath();
-        ctx.arc(tx, ty, 20, 0, Math.PI * 2);
-        ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = ringCol;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-      });
-      ctx.restore();
+    // Move Target Mode rings & live multi-hop hover route preview
+    let moveHoverOverlay = null;
+    if (state.movingFleetId) {
+      const movingFleet = (state.campaign.fleets || []).find(f => f.id === state.movingFleetId);
+      const fromSys = movingFleet ? sysById.get(movingFleet.systemId) : null;
+
+      if (state.moveTargets && state.moveTargets.size > 0) {
+        ctx.save();
+        state.moveTargets.forEach((info, targetSysId) => {
+          // Highlight 1-turn direct targets with distinct rings so immediate range stays crystal clear
+          if (info.etaTurns > 1) return;
+          const ts = sysById.get(targetSysId);
+          if (!ts) return;
+          const tx = geom.originX + ts.x * geom.scaleX;
+          const ty = geom.originY + ts.y * geom.scaleY;
+
+          if (info.routeType === "HSB_1") {
+            ctx.beginPath();
+            ctx.arc(tx, ty, 20, 0, Math.PI * 2);
+            ctx.setLineDash([]);
+            ctx.strokeStyle = "#4cff8f";
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          } else if (info.routeType === "HSB_2") {
+            ctx.beginPath();
+            ctx.arc(tx, ty, 21, 0, Math.PI * 2);
+            ctx.setLineDash([5, 3]);
+            ctx.strokeStyle = "#ff9f43";
+            ctx.lineWidth = 2.3;
+            ctx.stroke();
+          } else if (info.routeType === "GATE") {
+            ctx.beginPath();
+            ctx.arc(tx, ty, 19, 0, Math.PI * 2);
+            ctx.setLineDash([4, 3]);
+            ctx.strokeStyle = "#5cd0ff";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(tx, ty, 23.5, 0, Math.PI * 2);
+            ctx.setLineDash([2, 3]);
+            ctx.strokeStyle = "rgba(92, 208, 255, 0.72)";
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          }
+        });
+        ctx.restore();
+      }
+
+      if (movingFleet && fromSys && state.hoveredSystemId && state.hoveredSystemId !== fromSys.id) {
+        const hoveredSys = sysById.get(state.hoveredSystemId);
+        if (hoveredSys) {
+          const pathRes = findFleetPath(movingFleet, hoveredSys, state.movePathMode);
+          const tx = geom.originX + hoveredSys.x * geom.scaleX;
+          const ty = geom.originY + hoveredSys.y * geom.scaleY;
+
+          if (pathRes.valid && pathRes.waypoints.length > 0) {
+            ctx.save();
+            pathRes.waypoints.forEach((leg, idx) => {
+              const ls = sysById.get(leg.fromSystemId);
+              const le = sysById.get(leg.toSystemId);
+              if (!ls || !le) return;
+              const x1 = geom.originX + ls.x * geom.scaleX;
+              const y1 = geom.originY + ls.y * geom.scaleY;
+              const x2 = geom.originX + le.x * geom.scaleX;
+              const y2 = geom.originY + le.y * geom.scaleY;
+              const legCol = (leg.routeType === "HSB_1" || leg.routeType === "HSB_SILENT_2")
+                ? "#4cff8f"
+                : (leg.routeType === "HSB_2" ? "#ff9f43" : "#5cd0ff");
+
+              ctx.beginPath();
+              ctx.setLineDash(leg.routeType === "HSB_1" ? [] : [6, 4]);
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.strokeStyle = legCol;
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+
+              const legTurns = leg.turnsRemaining || leg.turns || (leg.routeType === "HSB_SILENT_2" ? 2 : 1);
+              const endTurn = leg.turn || (idx + 1);
+              if (legTurns > 1) {
+                drawMultiTurnDemarcations(x1, y1, x2, y2, legTurns, endTurn, legCol, "T");
+              }
+
+              // Turn waypoint badge on each stop
+              ctx.setLineDash([]);
+              ctx.beginPath();
+              ctx.arc(x2, y2, 11, 0, Math.PI * 2);
+              ctx.strokeStyle = legCol;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(x2 + 13, y2 - 13, 8, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(4, 14, 24, 0.95)";
+              ctx.fill();
+              ctx.strokeStyle = legCol;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              ctx.font = "bold 9px Consolas, monospace";
+              ctx.fillStyle = legCol;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(`T${leg.turn || (idx + 1)}`, x2 + 13, y2 - 12.5);
+            });
+            ctx.restore();
+
+            const modeLabel = pathRes.pathMode === "STEALTH" ? "Run Silent" : "Flank Speed";
+            const detLabel = pathRes.overallDetectionChance === 0
+              ? "0% Stealth"
+              : (pathRes.overallDetectionChance >= 100 ? "100% Alert" : `${pathRes.overallDetectionChance}% Detection`);
+            const pillCol = pathRes.overallDetectionChance === 0
+              ? "#4cff8f"
+              : (pathRes.overallDetectionChance >= 100 ? "#5cd0ff" : "#ff9f43");
+            moveHoverOverlay = {
+              x: tx,
+              y: ty,
+              text: `ETA ${pathRes.etaTurns}t · ${pathRes.totalDistanceUnits.toFixed(2)}u · ${detLabel} (${modeLabel})`,
+              color: pillCol
+            };
+          } else {
+            const fx = geom.originX + fromSys.x * geom.scaleX;
+            const fy = geom.originY + fromSys.y * geom.scaleY;
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([5, 4]);
+            ctx.moveTo(fx, fy);
+            ctx.lineTo(tx, ty);
+            ctx.strokeStyle = "#ff5c5c";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.arc(tx, ty, 21, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255, 92, 92, 0.9)";
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+            ctx.restore();
+            moveHoverOverlay = {
+              x: tx,
+              y: ty,
+              text: `Unreachable · ${pathRes.reason || "No valid route"}`,
+              color: "#ff5c5c"
+            };
+          }
+        }
+      }
     }
 
     // Systems + Color-Coded Orbiting Map Icons
@@ -1412,6 +1773,32 @@
       ctx.strokeText(ent.name, hx, hy + backdropR + 12);
       ctx.fillStyle = "#ffffff";
       ctx.fillText(ent.name, hx, hy + backdropR + 12);
+      ctx.restore();
+    }
+
+    // Draw live fleet move assessment pill above hovered system during move mode
+    if (moveHoverOverlay) {
+      ctx.save();
+      ctx.font = "bold 11px Consolas, monospace";
+      const padX = 8;
+      const pillH = 22;
+      const textW = ctx.measureText(moveHoverOverlay.text).width;
+      const pillW = textW + padX * 2;
+      const px = Math.max(8, Math.min(w - pillW - 8, moveHoverOverlay.x - pillW / 2));
+      const py = Math.max(54, moveHoverOverlay.y - 44);
+
+      ctx.fillStyle = "rgba(4, 14, 24, 0.94)";
+      ctx.strokeStyle = moveHoverOverlay.color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.rect(px, py, pillW, pillH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = moveHoverOverlay.color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(moveHoverOverlay.text, px + pillW / 2, py + pillH / 2 + 0.5);
       ctx.restore();
     }
   }
@@ -2946,7 +3333,12 @@
         });
       }
     } else {
-      addItem(`View ${meta.label} Details`, () => openObjectDetails(ent), true);
+      if (ent.iconType === "shipyard" && ent.playerId === state.userId && ent.systemId && canBuildInSystem() && (!ent.data || (ent.data.status || "ACTIVE") === "ACTIVE")) {
+        addItem("Build Ships (FV Fleet Selector)", () => {
+          window.location.href = `gamelobby.php?campaignId=${state.campaignId}&buildSystemId=${ent.systemId}`;
+        }, true);
+      }
+      addItem(`View ${meta.label} Details`, () => openObjectDetails(ent), ent.iconType !== "shipyard");
       if (ent.systemId) {
         addItem("Open System Hex Map", () => {
           selectSystem(ent.systemId, true);
@@ -3071,14 +3463,34 @@
   // ── Left-Side Details Window ───────────────────────────────────────────────
   function closeDetailsPanel() {
     state.selectedIconKey = null;
+    state.activeDetailsFleetId = null;
     $("#cpDetailsPanel").attr("hidden", true);
     renderMap();
     renderSystemHexMap();
   }
 
+  function refreshOpenFleetDetails(fleetId) {
+    if (!state.campaign || $("#cpDetailsPanel").is("[hidden]")) return;
+    const targetFleetId = fleetId || state.activeDetailsFleetId;
+    if (!targetFleetId || state.activeDetailsFleetId !== targetFleetId) return;
+    const fl = (state.campaign.fleets || []).find(f => f.id === targetFleetId);
+    if (!fl) return;
+    const systems = (state.campaign.mapConfig && state.campaign.mapConfig.systems) || [];
+    const sys = systems.find(s => s.id === fl.systemId);
+    if (!sys) return;
+    const ents = buildGalaxyEntitiesForSystem(sys);
+    const freshEnt = ents.find(e => (e.iconType === "fleet" || e.iconType === "freighter") && e.data && e.data.id === targetFleetId);
+    if (freshEnt) {
+      openObjectDetails(freshEnt);
+    }
+  }
+
   function openObjectDetails(ent) {
     if (!ent) return;
     state.selectedIconKey = ent.key;
+    state.activeDetailsFleetId = ((ent.iconType === "fleet" || ent.iconType === "freighter") && ent.data && ent.data.id)
+      ? ent.data.id
+      : null;
     const meta = ICON_META[ent.iconType] || { label: ent.iconType || "Object" };
     const col = ent.color || "#6ad4ff";
 
@@ -3160,8 +3572,76 @@
         if (pm && pm.toSystemId) {
           const destSys = sysList.find(s => s.id === pm.toSystemId);
           const destName = destSys ? destSys.name : `System #${pm.toSystemId}`;
-          const routeLabel = pm.routeType === "GATE" ? "Jump Gate" : "HSB Jump";
-          $moveBox.append(`<div class="cp-stance-desc" style="color:#8ce8ff;"><strong>Queued Move:</strong> &rarr; ${escapeHtml(destName)} (${escapeHtml(routeLabel)}, ${pm.distanceUnits || 0}u)</div>`);
+          const legs = (Array.isArray(pm.waypoints) && pm.waypoints.length > 0)
+            ? pm.waypoints
+            : [{
+              fromSystemId: ent.data.systemId,
+              toSystemId: pm.toSystemId,
+              fromName: ent.systemName || "",
+              toName: destName,
+              routeType: pm.routeType || "GATE",
+              distanceUnits: pm.distanceUnits || 0,
+              detectionChance: typeof pm.detectionChance === "number" ? pm.detectionChance : (pm.routeType === "GATE" ? 100 : 0),
+              turn: 1
+            }];
+          const etaTurns = pm.etaTurns || legs.length || 1;
+          const totalDist = typeof pm.totalDistanceUnits === "number" ? pm.totalDistanceUnits : (pm.distanceUnits || 0);
+          const overallDet = typeof pm.overallDetectionChance === "number"
+            ? pm.overallDetectionChance
+            : computeCumulativeDetectionChance(legs);
+          const modeLabel = (pm.pathMode === "STEALTH") ? "Run Silent" : "Flank Speed";
+          const detBadgeCol = overallDet === 0 ? "#4cff8f" : (overallDet >= 100 ? "#5cd0ff" : "#ff9f43");
+
+          const $card = $('<div class="cp-order-card"></div>');
+          const $head = $('<div class="cp-order-head"></div>');
+          $head.append(`
+            <div class="cp-order-summary">
+              <div><strong>&rarr; ${escapeHtml(destName)}</strong> <span style="color:#8ce8ff;">(ETA ${etaTurns} ${etaTurns === 1 ? "turn" : "turns"})</span></div>
+              <div class="cp-order-meta">${escapeHtml(modeLabel)} · ${Number(totalDist).toFixed(2)}u · <span style="color:${detBadgeCol};">${overallDet}% Detection</span></div>
+            </div>
+          `);
+
+          const $legsBox = $('<div class="cp-order-legs"></div>');
+          if (!state.orderLegsExpanded) $legsBox.attr("hidden", true);
+          legs.forEach((leg, idx) => {
+            const fromN = leg.fromName || (sysList.find(s => s.id === leg.fromSystemId) || {}).name || `#${leg.fromSystemId}`;
+            const toN = leg.toName || (sysList.find(s => s.id === leg.toSystemId) || {}).name || `#${leg.toSystemId}`;
+            const rType = String(leg.routeType || "GATE").toUpperCase();
+            const rCls = (rType === "HSB_1" || rType === "HSB_SILENT_2") ? "hsb1" : (rType === "HSB_2" ? "hsb2" : "gate");
+            const legTurns = leg.turnsRemaining || leg.turns || 1;
+            const rName = rType === "HSB_1"
+              ? "1u Stealth"
+              : (rType === "HSB_SILENT_2"
+                ? `Silent 1u/t · ${legTurns}t`
+                : (rType === "HSB_2" ? "2u Jump" : "Jump Gate (3u)"));
+            const det = typeof leg.detectionChance === "number" ? leg.detectionChance : (rType === "GATE" ? 100 : 0);
+            const detCol = det === 0 ? "#4cff8f" : (det >= 100 ? "#5cd0ff" : "#ff9f43");
+            $legsBox.append(`
+              <div class="cp-order-leg-row cp-order-leg-row--${rCls}">
+                <span><strong>T${leg.turn || (idx + 1)}:</strong> ${escapeHtml(fromN)} &rarr; ${escapeHtml(toN)} <small style="color:var(--fv-text-dim);">(${escapeHtml(rName)} · ${Number(leg.distanceUnits || 0).toFixed(2)}u)</small></span>
+                <span class="cp-order-leg-risk" style="color:${detCol};">${det}%</span>
+              </div>
+            `);
+          });
+          $legsBox.append(`<div class="cp-order-meta" style="margin-top:3px;">Total ETA: <strong>${etaTurns} turn(s)</strong> · Cumulative Detection Risk: <strong style="color:${detBadgeCol};">${overallDet}%</strong></div>`);
+
+          const $infoBtn = $('<button type="button" class="cp-order-info-btn" title="Show route waypoints & detection chance details">i</button>')
+            .toggleClass("is-open", !!state.orderLegsExpanded)
+            .attr("aria-expanded", state.orderLegsExpanded ? "true" : "false")
+            .on("click", function () {
+              const isOpen = !$legsBox.is("[hidden]");
+              state.orderLegsExpanded = !isOpen;
+              if (isOpen) {
+                $legsBox.attr("hidden", true);
+                $(this).removeClass("is-open").attr("aria-expanded", "false");
+              } else {
+                $legsBox.removeAttr("hidden");
+                $(this).addClass("is-open").attr("aria-expanded", "true");
+              }
+            });
+          $head.append($infoBtn);
+          $card.append($head, $legsBox);
+          $moveBox.append($card);
         }
         const $mRow = $('<div style="display:flex;gap:6px;"></div>');
         $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="flex:1;"></button>')
@@ -4299,74 +4779,249 @@
   }
 
   // ── Fleet Movement Orders (Orders Phase: Jump Gate 3u / Jump-Capable HSB 1–2u) ──
-  function computeValidMoveTargets(fleet) {
-    const targets = new Map();
-    if (!fleet || !state.campaign || !state.campaign.mapConfig) return targets;
-    const cfg = state.campaign.mapConfig;
-    const systems = cfg.systems || [];
+  function systemHasJumpGate(sys) {
+    if (!sys) return false;
+    if (sys.hasJumpGate || sys.isHomeworld) return true;
+    const gates = (state.campaign && state.campaign.mapConfig && state.campaign.mapConfig.jumpGates) || [];
+    return gates.some(g => g.from === sys.id || g.to === sys.id);
+  }
+
+  function computeHsb2DetectionChance(distU) {
+    const frac = Math.min(1, Math.max(0, distU - 1.0));
+    return Math.round(25 + frac * 50);
+  }
+
+  function assessFleetMoveTarget(fleet, targetSys) {
+    if (!fleet || !targetSys || !state.campaign || !state.campaign.mapConfig) {
+      return { valid: false, routeType: null, distU: 0, detectionChance: 0, reason: "Invalid system" };
+    }
+    const systems = state.campaign.mapConfig.systems || [];
+    const fromSys = systems.find(s => s.id === fleet.systemId);
+    if (!fromSys || targetSys.id === fromSys.id) {
+      return { valid: false, routeType: null, distU: 0, detectionChance: 0, reason: "Current system" };
+    }
+
+    const distU = getSystemDistanceUnits(fromSys, targetSys);
+    const fromHasGate = systemHasJumpGate(fromSys);
+    const toHasGate = systemHasJumpGate(targetSys);
+    const toHasBeacon = targetSys.hasHyperspaceBeacon !== false;
+
+    if (fleet.hasJumpDrive && toHasBeacon && distU <= 1.0 + 1e-6) {
+      return { valid: true, routeType: "HSB_1", distU, detectionChance: 0, reason: "" };
+    }
+    if (fleet.hasJumpDrive && toHasBeacon && distU <= 2.0 + 1e-6) {
+      return {
+        valid: true,
+        routeType: "HSB_2",
+        distU,
+        detectionChance: computeHsb2DetectionChance(distU),
+        reason: ""
+      };
+    }
+    if (fromHasGate && toHasGate && distU <= 3.0 + 1e-6) {
+      return { valid: true, routeType: "GATE", distU, detectionChance: 100, reason: "" };
+    }
+
+    if (!fleet.hasJumpDrive) {
+      if (!fromHasGate) return { valid: false, routeType: null, distU, detectionChance: 0, reason: "No Jump Engine & no local Jump Gate" };
+      if (!toHasGate) return { valid: false, routeType: null, distU, detectionChance: 0, reason: "Requires Jump Gate (No Jump Engine)" };
+      return { valid: false, routeType: null, distU, detectionChance: 0, reason: "Jump Gate out of range (> 3u)" };
+    }
+    if (!toHasBeacon && !toHasGate) {
+      return { valid: false, routeType: null, distU, detectionChance: 0, reason: "No Hyperspace Beacon or Jump Gate" };
+    }
+    return { valid: false, routeType: null, distU, detectionChance: 0, reason: "Out of range (max 2u HSB / 3u Gate)" };
+  }
+
+  function computeCumulativeDetectionChance(waypoints) {
+    let undetected = 1.0;
+    (waypoints || []).forEach(leg => {
+      const c = Math.max(0, Math.min(100, Number(leg.detectionChance || 0)));
+      undetected *= (1.0 - c / 100.0);
+    });
+    return Math.round((1.0 - undetected) * 100);
+  }
+
+  function findFleetPath(fleet, targetSys, pathMode) {
+    const mode = String(pathMode || state.movePathMode || "FASTEST").toUpperCase() === "STEALTH" ? "STEALTH" : "FASTEST";
+    if (!fleet || !targetSys || !state.campaign || !state.campaign.mapConfig) {
+      return { valid: false, reason: "Invalid system", distU: 0, waypoints: [] };
+    }
+    const systems = state.campaign.mapConfig.systems || [];
     const sysById = new Map(systems.map(s => [s.id, s]));
     const fromSys = sysById.get(fleet.systemId);
-    if (!fromSys) return targets;
+    if (!fromSys || targetSys.id === fromSys.id) {
+      return { valid: false, reason: "Current system", distU: 0, waypoints: [] };
+    }
 
-    // 1. Jump Gate network destinations (any fleet, up to 3.0u total or direct gate hop)
-    const gateAdj = new Map();
-    (cfg.jumpGates || []).forEach(g => {
-      const a = sysById.get(g.from);
-      const b = sysById.get(g.to);
-      if (!a || !b) return;
-      const du = getSystemDistanceUnits(a, b);
-      if (!gateAdj.has(a.id)) gateAdj.set(a.id, []);
-      if (!gateAdj.has(b.id)) gateAdj.set(b.id, []);
-      gateAdj.get(a.id).push({ to: b.id, du });
-      gateAdj.get(b.id).push({ to: a.id, du });
-    });
-
-    if (gateAdj.has(fromSys.id)) {
-      const best = new Map([[fromSys.id, 0]]);
-      const visited = new Set();
-      const queue = [{ id: fromSys.id, d: 0, hops: 0 }];
-      while (queue.length > 0) {
-        queue.sort((a, b) => a.d - b.d);
-        const cur = queue.shift();
-        if (visited.has(cur.id)) continue;
-        visited.add(cur.id);
-        if (cur.id !== fromSys.id) {
-          targets.set(cur.id, { routeType: "GATE", distU: cur.d });
-        }
-        for (const nb of gateAdj.get(cur.id) || []) {
-          const nd = cur.d + nb.du;
-          const isDirectFirst = cur.hops === 0;
-          if (!isDirectFirst && nd > 3.0 + 1e-6) continue;
-          if (!best.has(nb.to) || nd < best.get(nb.to)) {
-            best.set(nb.to, nd);
-            queue.push({ id: nb.to, d: nd, hops: cur.hops + 1 });
+    // Build adjacency list of valid movement hops (1u HSB, 2u HSB [2 turns in Run Silent], or 3u Jump Gate)
+    const adj = new Map();
+    for (const a of systems) {
+      const aEdges = [];
+      const aGate = systemHasJumpGate(a);
+      for (const b of systems) {
+        if (a.id === b.id) continue;
+        const du = getSystemDistanceUnits(a, b);
+        const bGate = systemHasJumpGate(b);
+        const bBeacon = b.hasHyperspaceBeacon !== false;
+        let hop = null;
+        if (fleet.hasJumpDrive && bBeacon && du <= 1.0 + 1e-6) {
+          hop = { to: b.id, routeType: "HSB_1", distanceUnits: Math.round(du * 100) / 100, detectionChance: 0, turns: 1 };
+        } else if (fleet.hasJumpDrive && bBeacon && du <= 2.0 + 1e-6) {
+          if (mode === "STEALTH") {
+            // Run Silent: max speed 1u/turn, allowing jumps up to 2u over 2 turns at 0% detection
+            hop = { to: b.id, routeType: "HSB_SILENT_2", distanceUnits: Math.round(du * 100) / 100, detectionChance: 0, turns: 2 };
+          } else {
+            hop = { to: b.id, routeType: "HSB_2", distanceUnits: Math.round(du * 100) / 100, detectionChance: computeHsb2DetectionChance(du), turns: 1 };
           }
+        } else if (aGate && bGate && du <= 3.0 + 1e-6) {
+          hop = { to: b.id, routeType: "GATE", distanceUnits: Math.round(du * 100) / 100, detectionChance: 100, turns: 1 };
+        }
+        if (hop) aEdges.push(hop);
+      }
+      adj.set(a.id, aEdges);
+    }
+
+    const bestCost = new Map([[fromSys.id, 0]]);
+    const prev = new Map();
+    const visited = new Set();
+    const queue = [{ id: fromSys.id, cost: 0 }];
+
+    while (queue.length > 0) {
+      queue.sort((x, y) => x.cost - y.cost);
+      const cur = queue.shift();
+      if (visited.has(cur.id)) continue;
+      visited.add(cur.id);
+      if (cur.id === targetSys.id) break;
+
+      for (const edge of adj.get(cur.id) || []) {
+        if (visited.has(edge.to)) continue;
+        const legTurns = Math.max(1, edge.turns || 1);
+        let w;
+        if (mode === "STEALTH") {
+          // Minimize exact cumulative detection probability: sum of -ln(1 - p), then total turns (1u/t max), then distance
+          if (edge.routeType === "HSB_1") {
+            w = legTurns + edge.distanceUnits * 0.01;
+          } else if (edge.routeType === "HSB_SILENT_2" || edge.detectionChance <= 0) {
+            w = legTurns + 0.05 + edge.distanceUnits * 0.01;
+          } else if (edge.detectionChance >= 100) {
+            w = 100000.0 + legTurns + edge.distanceUnits * 0.01;
+          } else {
+            w = (-Math.log(1.0 - edge.detectionChance / 100.0) * 1000.0) + legTurns + edge.distanceUnits * 0.01;
+          }
+        } else {
+          // FASTEST (Flank Speed): quickest route (fewest turns, then shortest distance) regardless of exposure
+          w = 1000.0 * legTurns + edge.distanceUnits * 0.01;
+        }
+        const nc = cur.cost + w;
+        if (!bestCost.has(edge.to) || nc < bestCost.get(edge.to)) {
+          bestCost.set(edge.to, nc);
+          prev.set(edge.to, { from: cur.id, edge });
+          queue.push({ id: edge.to, cost: nc });
         }
       }
     }
 
-    // 2. HSB-to-HSB destinations (only if fleet has at least one jump-capable ship, <= 2.0u)
-    if (fleet.hasJumpDrive) {
-      for (const s of systems) {
-        if (s.id === fromSys.id || targets.has(s.id)) continue;
-        const du = getSystemDistanceUnits(fromSys, s);
-        if (du <= 2.0 + 1e-6) {
-          targets.set(s.id, { routeType: du <= 1.0 + 1e-6 ? "HSB_1" : "HSB_2", distU: du });
+    if (!prev.has(targetSys.id)) {
+      return {
+        valid: false,
+        reason: fleet.hasJumpDrive ? "No connected HSB/Gate route" : "No Jump Gate path (<= 3u/hop)",
+        distU: getSystemDistanceUnits(fromSys, targetSys),
+        waypoints: []
+      };
+    }
+
+    const legs = [];
+    let node = targetSys.id;
+    while (node !== fromSys.id && prev.has(node)) {
+      const step = prev.get(node);
+      const fObj = sysById.get(step.from);
+      const tObj = sysById.get(node);
+      const legTurns = Math.max(1, step.edge.turns || 1);
+      legs.push({
+        fromSystemId: step.from,
+        toSystemId: node,
+        fromName: fObj ? fObj.name : `#${step.from}`,
+        toName: tObj ? tObj.name : `#${node}`,
+        routeType: step.edge.routeType,
+        distanceUnits: step.edge.distanceUnits,
+        detectionChance: step.edge.detectionChance,
+        turns: legTurns,
+        turnsRemaining: legTurns
+      });
+      node = step.from;
+    }
+    legs.reverse();
+    let totalDist = 0;
+    let cumTurns = 0;
+    legs.forEach(leg => {
+      cumTurns += Math.max(1, leg.turns || 1);
+      leg.turn = cumTurns;
+      totalDist += leg.distanceUnits;
+    });
+
+    return {
+      valid: true,
+      pathMode: mode,
+      etaTurns: cumTurns,
+      totalDistanceUnits: Math.round(totalDist * 100) / 100,
+      overallDetectionChance: computeCumulativeDetectionChance(legs),
+      waypoints: legs
+    };
+  }
+
+  function computeValidMoveTargets(fleet) {
+    const targets = new Map();
+    if (!fleet || !state.campaign || !state.campaign.mapConfig) return targets;
+    const systems = state.campaign.mapConfig.systems || [];
+    for (const s of systems) {
+      if (s.id === fleet.systemId) continue;
+      const direct = assessFleetMoveTarget(fleet, s);
+      if (direct.valid) {
+        targets.set(s.id, {
+          routeType: direct.routeType,
+          distU: direct.distU,
+          detectionChance: direct.detectionChance,
+          etaTurns: 1
+        });
+      } else {
+        const multi = findFleetPath(fleet, s, state.movePathMode);
+        if (multi.valid) {
+          const first = multi.waypoints[0];
+          targets.set(s.id, {
+            routeType: first ? first.routeType : "GATE",
+            distU: multi.totalDistanceUnits,
+            detectionChance: multi.overallDetectionChance,
+            etaTurns: multi.etaTurns
+          });
         }
       }
     }
     return targets;
   }
 
-  function startFleetMoveMode(fleet) {
+  function startFleetMoveMode(fleet, opts) {
     if (!fleet || !canChangeFleetStance()) return;
+    const options = opts || {};
     state.movingFleetId = fleet.id;
+    const stanceKey = getFleetStanceMeta(fleet.stance).key;
+    if (stanceKey === "EXPLORATION") {
+      // Flank Speed stance always plots the quickest route regardless of exposure
+      state.movePathMode = "FASTEST";
+    } else if (stanceKey === "FAST_MOVE") {
+      // Run Silent stance routes the quietest path (1u/turn max)
+      state.movePathMode = "STEALTH";
+    } else if (fleet.pendingMove && fleet.pendingMove.pathMode) {
+      state.movePathMode = fleet.pendingMove.pathMode === "STEALTH" ? "STEALTH" : "FASTEST";
+    }
     state.moveTargets = computeValidMoveTargets(fleet);
-    closeContextMenu();
-    if (state.moveTargets.size === 0) {
+    if (!options.keepMenu) {
+      closeContextMenu();
+    }
+    if (state.moveTargets.size === 0 && !options.silent) {
       window.alert(fleet.hasJumpDrive
-        ? "No valid destination systems are within 2 units (HSB) or 3 units (Jump Gate)."
-        : "This fleet has no jump-capable ship and is not at a connected Jump Gate.");
+        ? "No reachable star systems found from this location."
+        : "This fleet has no jump-capable ship and has no Jump Gate within 3 units.");
       cancelFleetMoveMode();
       return;
     }
@@ -4380,6 +5035,37 @@
   }
 
   function submitFleetMoveOrder(fleetId, toSystemId) {
+    const mode = state.movePathMode || "FASTEST";
+    const fl = state.campaign ? (state.campaign.fleets || []).find(f => f.id === fleetId) : null;
+    const prevMove = fl ? fl.pendingMove : null;
+
+    // Instant optimistic update for map, outliner, and open Fleet Details panel
+    if (fl && state.campaign && state.campaign.mapConfig) {
+      const targetSys = (state.campaign.mapConfig.systems || []).find(s => s.id === toSystemId);
+      const preview = targetSys ? findFleetPath(fl, targetSys, mode) : null;
+      if (preview && preview.valid && preview.waypoints.length > 0) {
+        const first = preview.waypoints[0];
+        fl.pendingMove = {
+          fleetId,
+          fromSystemId: fl.systemId,
+          toSystemId,
+          nextSystemId: first.toSystemId,
+          pathMode: preview.pathMode,
+          routeType: first.routeType,
+          distanceUnits: first.distanceUnits,
+          totalDistanceUnits: preview.totalDistanceUnits,
+          detectionChance: first.detectionChance,
+          overallDetectionChance: preview.overallDetectionChance,
+          etaTurns: preview.etaTurns,
+          waypoints: preview.waypoints
+        };
+      }
+    }
+    cancelFleetMoveMode();
+    renderOutliner();
+    refreshOpenFleetDetails(fleetId);
+    renderMap();
+
     $.ajax({
       url: "campaignApi.php",
       method: "POST",
@@ -4388,21 +5074,57 @@
         action: "order_fleet_move",
         campaignId: state.campaignId,
         fleetId,
-        toSystemId
+        toSystemId,
+        pathMode: mode
       })
     })
-      .done(() => {
-        cancelFleetMoveMode();
+      .done(res => {
+        if (fl && res && res.ok) {
+          fl.pendingMove = {
+            orderId: res.orderId,
+            fleetId,
+            fromSystemId: res.fromSystemId,
+            toSystemId: res.toSystemId,
+            nextSystemId: res.nextSystemId || res.toSystemId,
+            pathMode: res.pathMode || mode,
+            routeType: res.routeType,
+            distanceUnits: res.distanceUnits,
+            totalDistanceUnits: res.totalDistanceUnits || res.distanceUnits,
+            detectionChance: res.detectionChance,
+            overallDetectionChance: res.overallDetectionChance,
+            etaTurns: res.etaTurns,
+            waypoints: res.waypoints || []
+          };
+          renderOutliner();
+          refreshOpenFleetDetails(fleetId);
+          renderMap();
+        }
         loadCampaign();
       })
       .fail(xhr => {
+        if (fl) {
+          fl.pendingMove = prevMove;
+          renderOutliner();
+          refreshOpenFleetDetails(fleetId);
+          renderMap();
+        }
         const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not queue fleet movement order.";
         window.alert(msg);
-        cancelFleetMoveMode();
       });
   }
 
   function cancelFleetMoveOrder(fleetId) {
+    const fl = state.campaign ? (state.campaign.fleets || []).find(f => f.id === fleetId) : null;
+    const prevMove = fl ? fl.pendingMove : null;
+
+    // Instant optimistic clear for map, outliner, and open Fleet Details panel
+    if (fl) {
+      fl.pendingMove = null;
+      renderOutliner();
+      refreshOpenFleetDetails(fleetId);
+      renderMap();
+    }
+
     $.ajax({
       url: "campaignApi.php",
       method: "POST",
@@ -4417,6 +5139,12 @@
         loadCampaign();
       })
       .fail(xhr => {
+        if (fl) {
+          fl.pendingMove = prevMove;
+          renderOutliner();
+          refreshOpenFleetDetails(fleetId);
+          renderMap();
+        }
         const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not cancel movement order.";
         window.alert(msg);
       });
@@ -4424,13 +5152,101 @@
 
   // ── System Management Modal (Shipyard & Facilities) ────────────────────────
   const DEFAULT_FACILITY_CATALOG = [
-    { type: "shipyard", label: "Starship Yard", cost: 500, turns: 2, category: "orbital", description: "Constructs and repairs starships in this system." },
-    { type: "sensor_station", label: "Long Range Sensor Station", cost: 400, turns: 1, category: "orbital", description: "Extends system sensor coverage from 1 unit to 3 units." },
-    { type: "supply_base", label: "Supply Base", cost: 450, turns: 1, category: "orbital", description: "Provides supply through the Jump Gate corridor network for fleets and structures." },
-    { type: "star_base", label: "Star Base", cost: 750, turns: 2, category: "orbital", description: "Fortified orbital defense station guarding the system." },
-    { type: "mining_facility", label: "Mining Facility", cost: 300, turns: 1, category: "planetary", description: "Extracts planetary and belt resources for your empire." },
-    { type: "mine_field", label: "Mine Field", cost: 200, turns: 1, category: "orbital", description: "Defensive orbital minefield protecting system approaches." }
+    { type: "mining_facility", label: "Mining Station", cost: 300, turns: 1, category: "orbital", requires: "colony_or_outpost", description: "Extracts planetary and asteroid resources for your empire. Can be built at Colonies or Outposts." },
+    { type: "bureaucracy", label: "Bureaucracy", cost: 350, turns: 1, category: "orbital", requires: "colony", description: "Imperial administrative hub built in orbit around a Colony." },
+    { type: "fleet_hq", label: "Fleet HQ", cost: 600, turns: 1, category: "orbital", requires: "colony", description: "Fleet command headquarters built in orbit around a Colony." },
+    { type: "sensor_station", label: "Long Range Sensor Station", cost: 400, turns: 1, category: "orbital", requires: "colony", description: "Extends system sensor coverage to 3 units. Built in orbit around a Colony." },
+    { type: "star_base", label: "Star Base", cost: 750, turns: 1, category: "orbital", requires: "colony", description: "Fortified orbital defense station guarding a Colony." },
+    { type: "shipyard", label: "Starship Yard", cost: 500, turns: 1, category: "orbital", requires: "colony", description: "Constructs and repairs starships in orbit around a Colony." },
+    { type: "supply_base", label: "Supply Base", cost: 450, turns: 1, category: "orbital", requires: "colony", description: "Provides supply through the Jump Gate corridor network for fleets and structures." },
+    { type: "mine_field", label: "Mine Field", cost: 200, turns: 1, category: "orbital", requires: "colony", description: "Defensive orbital minefield protecting Colony approaches." },
+    { type: "outpost", label: "Outpost", cost: 250, turns: 1, category: "outpost", requires: "any_body", description: "Frontier outpost around any planet or asteroid belt in an owned system. Sensor range 2; can build Mining Stations." },
+    { type: "colony", label: "Colony", cost: 400, turns: 1, category: "colony", requires: "habitable_planet", description: "Establishes a planetary Colony on a habitable world, unlocking orbital structures." }
   ];
+
+  function getSystemBuildLocations(sys) {
+    if (!sys) return [];
+    const locs = [];
+    const bodies = Array.isArray(sys.planetBodies) && sys.planetBodies.length > 0 ? sys.planetBodies : null;
+    if (bodies) {
+      bodies.slice(0, 12).forEach((b, idx) => {
+        const cat = String(b.category || "planet").toLowerCase();
+        if (cat === "jump_gate" || cat === "station") return;
+        if (cat === "asteroid_belt") {
+          locs.push({
+            name: b.name || `${sys.name} Asteroid Belt`,
+            kind: "asteroid_belt",
+            type: "Asteroid Belt",
+            habitable: false
+          });
+        } else {
+          locs.push({
+            name: b.name || `${sys.name} ${idx + 1}`,
+            kind: "planet",
+            type: b.type || (b.habitable ? "Terran" : "World"),
+            habitable: !!b.habitable
+          });
+        }
+      });
+    } else {
+      const romans = ["I", "II", "III", "IV", "V", "VI", "VII"];
+      const pCount = Math.min(sys.planets || 0, 7);
+      const habCount = sys.habitablePlanets || 0;
+      for (let i = 0; i < pCount; i++) {
+        const isHab = i < habCount;
+        locs.push({
+          name: `${sys.name} ${romans[i] || (i + 1)}`,
+          kind: "planet",
+          type: isHab ? "Terran" : (i === pCount - 1 ? "Gas Giant" : "Rocky"),
+          habitable: isHab
+        });
+      }
+      const bCount = sys.asteroidBelts || 0;
+      for (let b = 0; b < bCount; b++) {
+        locs.push({
+          name: b === 0 ? `${sys.name} Asteroid Belt` : `${sys.name} Asteroid Belt ${b + 1}`,
+          kind: "asteroid_belt",
+          type: "Asteroid Belt",
+          habitable: false
+        });
+      }
+    }
+    return locs;
+  }
+
+  function evaluateFacilityPlacement(fac, loc, sysBldgs) {
+    if (!loc) return { allowed: false, reason: "Select a planet or asteroid belt first." };
+    const locKey = loc.name.toLowerCase();
+    const atLoc = (sysBldgs || []).filter(b => b.state && String(b.state.planet || "").trim().toLowerCase() === locKey);
+    const hasActiveColony = atLoc.some(b => b.buildingType === "colony" && (b.status || "ACTIVE") === "ACTIVE");
+    const hasAnyColony = atLoc.some(b => b.buildingType === "colony");
+    const hasActiveOutpost = atLoc.some(b => b.buildingType === "outpost" && (b.status || "ACTIVE") === "ACTIVE");
+    const hasAnyOutpost = atLoc.some(b => b.buildingType === "outpost");
+    const req = fac.requires || "colony";
+
+    if (req === "any_body") {
+      if (hasAnyOutpost) return { allowed: false, reason: "An Outpost already exists or is under construction here." };
+      return { allowed: true, reason: "" };
+    }
+    if (req === "habitable_planet") {
+      if (loc.kind !== "planet" || !loc.habitable) return { allowed: false, reason: "Requires a habitable planet." };
+      if (hasAnyColony) return { allowed: false, reason: "A Colony already exists or is under construction here." };
+      return { allowed: true, reason: "" };
+    }
+    if (req === "colony_or_outpost") {
+      if (!hasActiveColony && !hasActiveOutpost) {
+        return { allowed: false, reason: "Requires an active Colony or Outpost at this location." };
+      }
+      return { allowed: true, reason: "" };
+    }
+    if (loc.kind !== "planet" || !hasActiveColony) {
+      if (hasActiveOutpost) {
+        return { allowed: false, reason: "Outposts can only build Mining Stations; requires an active Colony." };
+      }
+      return { allowed: false, reason: "Requires an active Colony on this planet." };
+    }
+    return { allowed: true, reason: "" };
+  }
 
   function getFacilityCatalog() {
     if (state.campaign && Array.isArray(state.campaign.facilityCatalog) && state.campaign.facilityCatalog.length > 0) {
@@ -4683,97 +5499,122 @@
         return;
       }
 
-      const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
-      if (myFaction && state.factionShipsLoadedFor !== myFaction) {
-        loadFactionShipCatalog(myFaction);
-        $body.append(`<div class="cp-empty">Loading ${escapeHtml(myFaction)} ship catalog&hellip;</div>`);
-        return;
-      }
+      const builderUrl = `gamelobby.php?campaignId=${state.campaignId}&buildSystemId=${sys.id}`;
+      const $launchCard = $('<div class="cp-sm-card" style="margin-bottom:12px;"></div>');
+      $launchCard.append(
+        $('<div class="cp-sm-card-head"></div>').append(
+          $('<span class="cp-sm-card-title"></span>').html(`${getIconSvg("shipyard", myColor, 16)}<span>Fiery Void Fleet Selector</span>`),
+          $('<span class="cp-pill cp-pill--gold" style="font-size:10px;padding:1px 6px;"></span>').text(`Treasury: ${treasury} pts`)
+        ),
+        $('<div class="cp-sm-card-desc"></div>').text(
+          "Select starships in the full Fiery Void Fleet Builder (with variants, enhancements, and full stats) to add them directly to this Shipyard's build queue (1 turn)."
+        ),
+        $('<div class="cp-sm-card-foot"></div>').append(
+          $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${activeYards.length} Operational Shipyard(s)`),
+          $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Open FV Fleet Selector (Build Ships)</button>')
+            .prop("disabled", !ordersOpen)
+            .attr("title", ordersOpen ? `Open FV Fleet Selector for ${sys.name}` : "Ship construction orders can only be placed during the Orders phase.")
+            .on("click", () => {
+              window.location.href = builderUrl;
+            })
+        )
+      );
+      $body.append($launchCard);
 
-      const cats = Array.from(new Set(state.factionShips.map(s => s.category))).sort();
-      const $filterRow = $('<div class="cp-sm-filter-row"></div>');
-      const $search = $('<input type="text" class="cp-sm-search" placeholder="Search ships by class or category...">')
-        .val(state.sysMgmtShipSearch)
-        .on("input", function () {
-          state.sysMgmtShipSearch = $(this).val() || "";
-          renderSystemManageModal();
+      $body.append(`<div class="cp-detail-section-title">Ships in Build Queue (${inBuildShips.length})</div>`);
+      const $qList = $('<div class="cp-sm-queue-list"></div>');
+      if (inBuildShips.length === 0) {
+        $qList.append('<div class="cp-empty">No ships currently queued at this Shipyard.</div>');
+      } else {
+        inBuildShips.forEach(sh => {
+          const $row = $('<div class="cp-sm-queue-row"></div>');
+          $row.append(
+            $('<div></div>').html(`<strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)} · ${sh.pointCost} pts · ${sh.turnsRemaining || 1} turn(s) left)</small>`)
+          );
+          if (ordersOpen) {
+            $('<button type="button" class="cp-mini-btn">Cancel &amp; Refund</button>')
+              .on("click", () => cancelShipBuild(sh.id, sh.name))
+              .appendTo($row);
+          }
+          $qList.append($row);
         });
-      const $catSel = $('<select class="cp-stance-select" style="padding:5px 8px;font-size:11.5px;"></select>')
-        .append('<option value="">All Categories</option>')
-        .on("change", function () {
-          state.sysMgmtShipCat = $(this).val() || "";
-          renderSystemManageModal();
-        });
-      cats.forEach(c => {
-        $("<option></option>").val(c).text(c).prop("selected", state.sysMgmtShipCat === c).appendTo($catSel);
-      });
-      $filterRow.append($search, $catSel);
-      $body.append($filterRow);
-
-      const q = state.sysMgmtShipSearch.trim().toLowerCase();
-      const filtered = state.factionShips.filter(s => {
-        if (state.sysMgmtShipCat && s.category !== state.sysMgmtShipCat) return false;
-        if (q && !s.shipClass.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        $body.append('<div class="cp-empty">No matching ships in your faction catalog.</div>');
-        return;
       }
-
-      const $sList = $('<div class="cp-sm-queue-list"></div>');
-      filtered.slice(0, 60).forEach(sh => {
-        const turns = sh.pointCost >= 1500 ? 3 : (sh.pointCost >= 800 ? 2 : 1);
-        const canAfford = treasury >= sh.pointCost;
-        const $row = $('<div class="cp-sm-queue-row"></div>');
-        $row.append(
-          $('<div></div>').html(`<strong>${escapeHtml(sh.shipClass)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.category)} · ${sh.pointCost} pts · ${turns}t)</small>`)
-        );
-        $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Queue Build</button>')
-          .prop("disabled", !ordersOpen || !canAfford)
-          .attr("title", !ordersOpen ? "Available during Orders phase only" : (!canAfford ? "Insufficient treasury" : `Queue ${sh.shipClass} for ${sh.pointCost} pts`))
-          .on("click", () => queueShipBuild(sys.id, sh))
-          .appendTo($row);
-        $sList.append($row);
-      });
-      $body.append($sList);
+      $body.append($qList);
       return;
     }
 
-    // Facilities & Planets tab
-    const planets = buildSystemBodies(sys).filter(b => b.kind === "planet");
+    // Facilities & Planets tab (planets & asteroid belts; enforces Colony & Outpost placement rules)
+    const locations = getSystemBuildLocations(sys);
+    const activeColonySet = new Set(
+      activeBldgs
+        .filter(b => b.buildingType === "colony" && b.state && b.state.planet)
+        .map(b => String(b.state.planet).trim().toLowerCase())
+    );
+    const activeOutpostSet = new Set(
+      activeBldgs
+        .filter(b => b.buildingType === "outpost" && b.state && b.state.planet)
+        .map(b => String(b.state.planet).trim().toLowerCase())
+    );
+
+    if (!state.sysMgmtPlanetName || !locations.some(l => l.name === state.sysMgmtPlanetName)) {
+      const firstColony = locations.find(l => activeColonySet.has(l.name.toLowerCase()));
+      const firstOutpost = locations.find(l => activeOutpostSet.has(l.name.toLowerCase()));
+      state.sysMgmtPlanetName = (firstColony || firstOutpost || locations[0] || { name: "" }).name;
+    }
+
     const $optsRow = $('<div class="cp-sm-filter-row"></div>');
     const $planetSel = $('<select id="cpSmPlanetSelect" class="cp-stance-select" style="padding:5px 8px;font-size:11.5px;"></select>')
-      .append('<option value="">System-wide / Orbital</option>');
-    planets.forEach(p => {
-      const pName = p.name || `${sys.name} ${p.roman || ""}`.trim();
+      .on("change", function () {
+        state.sysMgmtPlanetName = $(this).val() || "";
+        renderSystemManageModal();
+      });
+    locations.forEach(loc => {
+      const k = loc.name.toLowerCase();
+      const tags = [];
+      if (activeColonySet.has(k)) tags.push("Colony");
+      if (activeOutpostSet.has(k)) tags.push("Outpost");
+      if (loc.kind === "asteroid_belt") tags.push("Asteroid Belt");
+      else {
+        tags.push(loc.type || "World");
+        if (loc.habitable) tags.push("Hab");
+      }
       $("<option></option>")
-        .val(pName)
-        .text(`${pName} (${p.type || "World"}${p.habitable ? " · Hab" : ""})`)
-        .prop("selected", state.sysMgmtPlanetName === pName)
+        .val(loc.name)
+        .text(`${loc.name} (${tags.join(" · ")})`)
+        .prop("selected", state.sysMgmtPlanetName === loc.name)
         .appendTo($planetSel);
     });
     const $nameInput = $('<input id="cpSmFacilityName" type="text" class="cp-sm-search" placeholder="Optional custom facility name...">');
     $optsRow.append($planetSel, $nameInput);
     $body.append($optsRow);
 
+    const selectedLoc = locations.find(l => l.name === state.sysMgmtPlanetName) || null;
     const $grid = $('<div class="cp-sm-grid"></div>');
     getFacilityCatalog().forEach(fac => {
       const bIcon = normalizeBuildingIconType(fac.type);
       const canAfford = treasury >= fac.cost;
+      const check = evaluateFacilityPlacement(fac, selectedLoc, sysBldgs);
+      const disabled = !ordersOpen || !canAfford || !check.allowed;
+      const tip = !ordersOpen
+        ? "Available during Orders phase only"
+        : (!check.allowed ? check.reason : (!canAfford ? "Insufficient treasury" : `Queue ${fac.label} at ${selectedLoc.name} for ${fac.cost} pts`));
+
       const $card = $('<div class="cp-sm-card"></div>');
+      if (!check.allowed) $card.css("opacity", "0.62");
       $card.append(
         $('<div class="cp-sm-card-head"></div>').append(
           $('<span class="cp-sm-card-title"></span>').html(`${getIconSvg(bIcon, myColor, 16)}<span>${escapeHtml(fac.label)}</span>`),
           $('<span class="cp-pill cp-pill--gold" style="font-size:10px;padding:1px 6px;"></span>').text(`${fac.cost} pts`)
         ),
         $('<div class="cp-sm-card-desc"></div>').text(fac.description || ""),
+        !check.allowed
+          ? $('<div class="cp-outliner-meta" style="color:#ff9f43;margin:4px 0 0;"></div>').text(check.reason)
+          : "",
         $('<div class="cp-sm-card-foot"></div>').append(
-          $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`Build time: ${fac.turns} turn(s)`),
+          $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`Build time: ${fac.turns || 1} turn(s)`),
           $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Queue Build</button>')
-            .prop("disabled", !ordersOpen || !canAfford)
-            .attr("title", !ordersOpen ? "Available during Orders phase only" : (!canAfford ? "Insufficient treasury" : `Queue ${fac.label} for ${fac.cost} pts`))
+            .prop("disabled", disabled)
+            .attr("title", tip)
             .on("click", () => {
               const pLabel = $planetSel.val() || "";
               const customName = ($nameInput.val() || "").trim();
@@ -4844,6 +5685,7 @@
         if (state.selectedSystemId) {
           renderSystemHexMap();
         }
+        refreshOpenFleetDetails();
         resizeCanvas();
       })
       .fail(xhr => {
@@ -5524,6 +6366,10 @@
             state.selectedIconKey = ent.key;
             if (ent.iconType === "fleet" || ent.iconType === "freighter") {
               openObjectDetails(ent);
+              // During Orders phase, clicking your own fleet immediately enables hover-to-assess movement targets on the map
+              if (ent.playerId === state.userId && ent.data && ent.data.id && canChangeFleetStance()) {
+                startFleetMoveMode(ent.data, { silent: true, keepMenu: true });
+              }
             } else {
               renderMap();
             }
