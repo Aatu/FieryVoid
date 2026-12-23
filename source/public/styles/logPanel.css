@@ -122,16 +122,16 @@
     bottom: 0px;
 }
 
-/* The drag grip: the panel's own top edge, 5px of it, invisible until pointed at. It is
-   inside #logBody rather than above the tab strip so it does not put a second bar over
-   the map. Above the panels' z-indexes so a scroll pane cannot swallow the drag. */
+/* The drag grip: across the panel's top border, 3px above it to 5px below, invisible until
+   pointed at. In #logUI (whose lower edge is that border), so it lies over the tabs' feet and
+   over the panel: on the border itself the strip used to cover it (user, 2026-12-23). */
 #logResizeGrip {
     position: absolute;
-    top: 0;
+    bottom: -5px;
     left: 0;
     right: 0;
-    height: 5px;
-    z-index: 10002;
+    height: 9px;
+    z-index: 1;
     cursor: ns-resize;
     touch-action: none;
     background: transparent;
@@ -139,7 +139,7 @@
 
 #logResizeGrip:hover,
 #logcontainer.resizing #logResizeGrip {
-    background: linear-gradient(180deg, var(--fv-accent), transparent);
+    background: linear-gradient(180deg, transparent 3px, var(--fv-accent) 3px, transparent);
     opacity: 0.55;
 }
 
@@ -362,8 +362,8 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
-    /* padding-top matches #logResizeGrip's height exactly: the grip is a full-width strip
-       across the top of the body, so any less and it would cover the top edge of the first
+    /* padding-top is the part of #logResizeGrip that lies on the body (5px): a full-width
+       strip across its top, so any less and it would cover the top edge of the first
        row of controls and make them feel dead to the click. */
     padding: 5px 8px 4px;
     background: rgba(0, 0, 0, 0.3); /* on top of the panel's black */
@@ -1831,5 +1831,10 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     #logUI > *,
     #logBody {
         pointer-events: auto;
+    }
+
+    /* Shut, there is nothing to resize. */
+    #logcontainer:not(.large) #logResizeGrip {
+        display: none;
     }
 }

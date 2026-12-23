@@ -812,6 +812,14 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
      gaps between the tabs stay transparent to the map exactly as they were. -->
 <div id="logcontainer">
     <div id="logUI">
+        <!-- Drag the panel's top edge to resize; double-click toggles compact/tall.
+             botPanel.js persists the height to localStorage. The log panel is NOT a
+             scaled window, so unlike the ship window's grip nothing here divides by a
+             scale factor (arch_scaled_window_coordinate_spaces).
+             In the tab strip, not in #logBody: it lies across the border between the two,
+             and #logBody clips what is above its own edge. -->
+        <div id="logResizeGrip" role="separator" aria-orientation="horizontal" tabindex="-1"
+             title="Drag to resize the log panel &#183; double-click to toggle height"></div>
         <div id="logTab" data-select="#log" class="logUiEntry selected">
             <span>COMBAT LOG</span>
         </div>
@@ -839,12 +847,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     </div>
 
     <div id="logBody">
-        <!-- Drag the panel's top edge to resize; double-click toggles compact/tall.
-             botPanel.js persists the height to localStorage. The log panel is NOT a
-             scaled window, so unlike the ship window's grip nothing here divides by a
-             scale factor (arch_scaled_window_coordinate_spaces). -->
-        <div id="logResizeGrip" role="separator" aria-orientation="horizontal" tabindex="-1"
-             title="Drag to resize the log panel &#183; double-click to toggle height"></div>
 
     <div id="log" class="logPanelEntry">
     <?php include("combatLog.php"); ?>
