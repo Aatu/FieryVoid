@@ -1111,13 +1111,13 @@ body {
     font-size: 12px;
 }
 
-/* The active mover's highlight (.iniActive* or the team's inline style): behind the name, clear of the entry's border */
+/* The active mover's highlight (.iniActive* or the team's inline style): behind the name, the full height of the
+   entry with its top and bottom lines on the entry's own, square corners (user, 2026-12-23) */
 .iniBox {
     position: absolute;
-    inset: 5px 0;
+    inset: 0;
     z-index: -1;
     box-sizing: border-box;
-    border-radius: 3px;
 }
 
 /* one line each, whatever their length */
