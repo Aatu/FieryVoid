@@ -1,25 +1,4 @@
 {
-  "../php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
-    "file": "chunks/RoomEnvironment-Bzxs6xOB.js",
-    "name": "RoomEnvironment",
-    "src": "../php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-CfRud99p.js",
-      "_three.core-Dax9kNlP.js"
-    ]
-  },
-  "../php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
-    "file": "chunks/GLTFLoader-aZ8Kt9Fv.js",
-    "name": "GLTFLoader",
-    "src": "../php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-CfRud99p.js",
-      "_three.core-Dax9kNlP.js",
-      "_shipVariants-DVb8Am-9.js"
-    ]
-  },
   "_gamelobby-B1JsaJhT.js": {
     "file": "chunks/gamelobby-B1JsaJhT.js",
     "name": "gamelobby",
@@ -50,8 +29,8 @@
       "_shipVariants-DVb8Am-9.js"
     ],
     "dynamicImports": [
-      "../php-strict-types/node_modules/three/examples/jsm/loaders/GLTFLoader.js",
-      "../php-strict-types/node_modules/three/examples/jsm/environments/RoomEnvironment.js"
+      "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+      "node_modules/three/examples/jsm/environments/RoomEnvironment.js"
     ],
     "assets": [
       "assets/removeStars.worker-CIqx9PCf.js"
@@ -70,6 +49,27 @@
     "name": "three.core",
     "imports": [
       "_rolldown-runtime-CfRud99p.js"
+    ]
+  },
+  "node_modules/three/examples/jsm/environments/RoomEnvironment.js": {
+    "file": "chunks/RoomEnvironment-Bzxs6xOB.js",
+    "name": "RoomEnvironment",
+    "src": "node_modules/three/examples/jsm/environments/RoomEnvironment.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-CfRud99p.js",
+      "_three.core-Dax9kNlP.js"
+    ]
+  },
+  "node_modules/three/examples/jsm/loaders/GLTFLoader.js": {
+    "file": "chunks/GLTFLoader-aZ8Kt9Fv.js",
+    "name": "GLTFLoader",
+    "src": "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-CfRud99p.js",
+      "_three.core-Dax9kNlP.js",
+      "_shipVariants-DVb8Am-9.js"
     ]
   },
   "source/public/client-ts/entry/game.ts": {
