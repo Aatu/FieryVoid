@@ -3166,21 +3166,26 @@
 
         const $item = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
           .toggleClass("is-selected", state.selectedSystemId === sys.id)
-          .attr("title", isExpanded ? "Click to collapse" : "Click to expand")
-          .on("click", () => {
-            if (state.expandedOutlinerSystems.has(sys.id)) {
-              state.expandedOutlinerSystems.delete(sys.id);
-            } else {
-              state.expandedOutlinerSystems.add(sys.id);
-            }
-            renderOutliner();
-          });
+          .attr("title", "Click to focus & select system")
+          .on("click", () => focusSystemOnMap(sys, false));
 
         const $locBtn = $('<button type="button" class="cp-mini-btn" style="padding:3px 5px;display:inline-flex;align-items:center;justify-content:center;" title="Open in System View"></button>')
           .html(locationPinSvg)
           .on("click", function (ev) {
             ev.stopPropagation();
             focusSystemOnMap(sys, true);
+          });
+
+        const $expandBtn = $('<button type="button" class="cp-mini-btn" style="padding:1px 5px;font-size:10px;line-height:1.2;" title="Expand/Collapse System"></button>')
+          .text(isExpanded ? "▴" : "▾")
+          .on("click", function (ev) {
+            ev.stopPropagation();
+            if (state.expandedOutlinerSystems.has(sys.id)) {
+              state.expandedOutlinerSystems.delete(sys.id);
+            } else {
+              state.expandedOutlinerSystems.add(sys.id);
+            }
+            renderOutliner();
           });
 
         const $top = $('<div class="cp-outliner-item-top"></div>');
@@ -3195,7 +3200,7 @@
         if (sys.isHomeworld) {
           $badges.append('<span class="cp-home-badge">HOME</span>');
         }
-        $badges.append($locBtn);
+        $badges.append($locBtn, $expandBtn);
         $top.append($badges);
 
         const $meta = $('<div class="cp-outliner-meta"></div>').text(
@@ -3318,13 +3323,8 @@
 
         const $card = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
           .toggleClass("is-selected", state.selectedIconKey === fleetEnt.key)
-          .attr("title", isExpanded ? "Click to collapse" : "Click to expand & select fleet")
+          .attr("title", "Click to select fleet")
           .on("click", () => {
-            if (state.expandedOutlinerFleets.has(fl.id)) {
-              state.expandedOutlinerFleets.delete(fl.id);
-            } else {
-              state.expandedOutlinerFleets.add(fl.id);
-            }
             openObjectDetails(fleetEnt);
             renderOutliner();
           });
@@ -3337,14 +3337,27 @@
             openObjectDetails(fleetEnt);
           });
 
+        const $expandBtn = $('<button type="button" class="cp-mini-btn" style="padding:1px 5px;font-size:10px;line-height:1.2;" title="Expand/Collapse Ships"></button>')
+          .text(isExpanded ? "▴" : "▾")
+          .on("click", function (ev) {
+            ev.stopPropagation();
+            if (state.expandedOutlinerFleets.has(fl.id)) {
+              state.expandedOutlinerFleets.delete(fl.id);
+            } else {
+              state.expandedOutlinerFleets.add(fl.id);
+            }
+            renderOutliner();
+          });
+
         $card.append(
           $('<div class="cp-outliner-item-top"></div>').append(
             $('<span class="cp-outliner-name" style="display:inline-flex;align-items:center;gap:5px;min-width:0;"></span>')
               .html(`${getIconSvg(iconType, col, 14)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(fl.name)}</span>`),
-            $('<div style="display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;"></div>').append(
+            $('<div style="display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;"></div>').append(
               $(makeStanceBadgeHtml(fl.stance)),
               $('<span class="cp-count"></span>').text(`${ships.length}`),
-              $locBtn
+              $locBtn,
+              $expandBtn
             )
           )
         );

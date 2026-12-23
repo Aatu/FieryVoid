@@ -169,6 +169,12 @@ body.cp-body {
   display: flex;
   align-items: center;
   gap: 9px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cp-details-head-left > div {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -186,13 +192,13 @@ body.cp-body {
 
 .cp-details-title {
   font-family: var(--fv-display);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.7px;
+  line-height: 1.25;
+  letter-spacing: 0.35px;
   color: var(--fv-text-bright);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .cp-details-body {
