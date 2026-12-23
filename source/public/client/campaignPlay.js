@@ -146,6 +146,7 @@
     expandedOutlinerFleets: new Set(),
     sysMgmtSystemId: null,
     sysMgmtTab: "overview",
+    ledgerTab: "overview",
     sysMgmtPlanetName: "",
     sysMgmtShipSearch: "",
     sysMgmtShipCat: "",
@@ -3724,18 +3725,61 @@
       $body.append($list);
     } else if (ent.data && typeof ent.data.hullPercent !== "undefined") {
       const b = ent.data;
+      const facCat = ((state.campaign && state.campaign.facilityCatalog) || []).find(fc => fc.type === b.buildingType);
+      const isMineBldg = b.playerId === state.userId;
+      const bStatus = String(b.status || "ACTIVE").toUpperCase();
+      const ordersOpen = canBuildInSystem();
+      const planetOrbit = (b.state && b.state.planet) ? b.state.planet : null;
+
       $body.append(`
         <div class="cp-detail-kv-grid">
-          <div class="cp-detail-kv"><span>Status</span><strong>${escapeHtml(b.status || "ACTIVE")}</strong></div>
+          <div class="cp-detail-kv"><span>Status</span><strong>${escapeHtml(bStatus === "IN_BUILD" ? `Building (${b.turnsRemaining || 1}t)` : bStatus)}</strong></div>
           <div class="cp-detail-kv"><span>Hull Integrity</span><strong>${b.hullPercent}%</strong></div>
           <div class="cp-detail-kv"><span>Supply</span><strong>${b.inSupply ? "In Supply" : "Out of Supply"}</strong></div>
           <div class="cp-detail-kv"><span>FV Unit Class</span><strong>${escapeHtml(b.fvPhpclass || "—")}</strong></div>
+          ${planetOrbit ? `<div class="cp-detail-kv" style="grid-column: span 2;"><span>Orbiting</span><strong>${escapeHtml(planetOrbit)}</strong></div>` : ""}
         </div>
       `);
+
+      if (facCat && facCat.description) {
+        $body.append(`<div class="cp-stance-box" style="margin-top:8px;"><div class="cp-stance-desc">${escapeHtml(facCat.description)}</div></div>`);
+      }
+
+      if (isMineBldg && ent.systemId) {
+        const $bActions = $('<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;"></div>');
+        if (bStatus === "IN_BUILD" && ordersOpen) {
+          $('<button type="button" class="cp-mini-btn">Cancel &amp; Refund</button>')
+            .on("click", () => cancelFacilityBuild(b.id, b.name))
+            .appendTo($bActions);
+        } else if (bStatus === "ACTIVE") {
+          if (b.buildingType === "shipyard") {
+            $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Build Ships</button>')
+              .on("click", () => openSystemManageModal(ent.systemId, "shipyard"))
+              .appendTo($bActions);
+          } else if (b.buildingType === "fleet_hq") {
+            $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">Fleet Manager</button>')
+              .on("click", () => openFleetManager())
+              .appendTo($bActions);
+            $('<button type="button" class="cp-mini-btn">Economy Ledger</button>')
+              .on("click", () => openEconomyLedger("overview"))
+              .appendTo($bActions);
+          }
+          $('<button type="button" class="cp-mini-btn">Manage Facilities</button>')
+            .on("click", () => openSystemManageModal(ent.systemId, "facilities"))
+            .appendTo($bActions);
+        }
+        $('<button type="button" class="cp-mini-btn">&larr; System Details</button>')
+          .on("click", () => {
+            const sysObj = ((state.campaign && state.campaign.mapConfig && state.campaign.mapConfig.systems) || []).find(s => s.id === ent.systemId);
+            if (sysObj) openSystemDetails(sysObj);
+          })
+          .appendTo($bActions);
+        $body.append($bActions);
+      }
     }
 
     if (ent.systemId) {
-      const $openHex = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;">Open System Hex Map</button>')
+      const $openHex = $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;margin-top:8px;">Open System Hex Map</button>')
         .on("click", () => {
           selectSystem(ent.systemId, true);
           if (ent.hexCol && ent.hexRow) {
@@ -3749,6 +3793,188 @@
     $("#cpDetailsPanel").removeAttr("hidden");
     renderMap();
     renderSystemHexMap();
+  }
+
+  function buildBuildingEntityForDetails(b, sys) {
+    const bIcon = normalizeBuildingIconType(b.buildingType);
+    const slot = getSlotByPlayerId(b.playerId);
+    const col = getPlayerColor(b.playerId);
+    return {
+      key: `bldg:${b.id}`,
+      iconType: bIcon,
+      name: b.name,
+      playerId: b.playerId,
+      ownerName: slot ? (slot.username || "Commander") : "Commander",
+      ownerRace: slot ? (slot.faction || sys.ownerRace || "Neutral") : (sys.ownerRace || "Neutral"),
+      color: col,
+      systemId: sys.id,
+      systemName: sys.name,
+      hexCol: b.hexCol || null,
+      hexRow: b.hexRow || null,
+      data: b
+    };
+  }
+
+  function openSystemDetails(sys) {
+    if (!sys || !state.campaign) return;
+    state.selectedIconKey = null;
+    state.activeDetailsFleetId = null;
+
+    const visTier = typeof sys.visibilityTier === "number" ? sys.visibilityTier : 3;
+    const mine = isMySystem(sys);
+    const colLevel = sys.colonyLevel || (sys.isHomeworld ? "HOMEWORLD" : (sys.ownerPlayerId ? "COLONY" : "NONE"));
+    const colLabelMap = { HOMEWORLD: "Homeworld", COLONY: "Colony", OUTPOST: "Outpost", NONE: "Unclaimed Star System" };
+    const colLabel = visTier >= 1 ? (colLabelMap[colLevel] || colLevel) : "Unscanned System";
+    const ownerColor = sys.ownerPlayerId
+      ? getPlayerColor(sys.ownerPlayerId)
+      : (sys.ownerRace ? getRaceColor(sys.ownerRace) : "#6ad4ff");
+    const qLabel = sys.planetQualityLabel || "Standard";
+    const qMult = typeof sys.planetQualityMultiplier === "number" ? sys.planetQualityMultiplier : 1.0;
+    const netInc = typeof sys.netIncome === "number" ? sys.netIncome : 0;
+    const netText = netInc > 0 ? `+${netInc}/t` : (netInc < 0 ? `${netInc}/t` : "0/t");
+    const netCls = netInc > 0 ? "cp-ledger-pos" : (netInc < 0 ? "cp-ledger-neg" : "");
+
+    $("#cpDetailsIcon").html(
+      `<span class="cp-color-dot" style="width:12px;height:12px;background:${escapeHtml(ownerColor)};box-shadow:0 0 8px ${escapeHtml(ownerColor)};"></span>`
+    );
+    $("#cpDetailsKicker").text(colLabel);
+    $("#cpDetailsTitle").text(sys.name);
+
+    const $body = $("#cpDetailsBody").empty();
+
+    if (visTier === 0) {
+      $body.append(`
+        <div class="cp-detail-kv-grid">
+          <div class="cp-detail-kv"><span>Coordinates</span><strong>(${sys.x}, ${sys.y})</strong></div>
+          <div class="cp-detail-kv"><span>Sensor Status</span><strong>Out of Range</strong></div>
+        </div>
+        <div class="cp-empty" style="margin-top:8px;">Move a fleet or build a Long Range Sensor Station closer to scan this system.</div>
+      `);
+      $("#cpDetailsPanel").removeAttr("hidden");
+      return;
+    }
+
+    $body.append(`
+      <div class="cp-detail-kv-grid">
+        <div class="cp-detail-kv">
+          <span>Owner</span>
+          <strong><span class="cp-color-dot" style="background:${escapeHtml(ownerColor)};"></span>${escapeHtml(sys.ownerRace || "Neutral")}</strong>
+        </div>
+        <div class="cp-detail-kv"><span>Coordinates</span><strong>(${sys.x}, ${sys.y})</strong></div>
+        <div class="cp-detail-kv"><span>Planet Quality</span><strong>${escapeHtml(qLabel)} (${qMult.toFixed(1)}&times;)</strong></div>
+        <div class="cp-detail-kv"><span>Net Income</span><strong class="${netCls}">${escapeHtml(netText)}</strong></div>
+        <div class="cp-detail-kv"><span>Planets</span><strong>${sys.planets || 0} (${sys.habitablePlanets || 0} Hab)</strong></div>
+        <div class="cp-detail-kv"><span>Resources / Moons</span><strong>${sys.resources || 0} Res · ${sys.moons || 0} Moons</strong></div>
+      </div>
+    `);
+
+    const ordersOpen = canBuildInSystem();
+    const treasury = state.campaign.mySlot ? (state.campaign.mySlot.treasury || 0) : 0;
+    const econRules = state.campaign.economyRules || { foundOutpostCost: 200, upgradeOutpostToColonyCost: 600 };
+
+    // Quick colony tier actions (Found Outpost or Upgrade Outpost -> Colony)
+    if (!mine && !sys.ownerPlayerId && visTier >= 2) {
+      const fCost = econRules.foundOutpostCost || 200;
+      const $claimWrap = $('<div style="margin-top:8px;"></div>');
+      $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;"></button>')
+        .text(`Found Outpost (${fCost} pts)`)
+        .prop("disabled", !(ordersOpen && treasury >= fCost))
+        .attr("title", !ordersOpen ? "Available during 3. Orders phase" : (treasury < fCost ? "Insufficient treasury" : `Claim ${sys.name} as an Outpost`))
+        .on("click", () => foundOutpostAtSystem(sys))
+        .appendTo($claimWrap);
+      $body.append($claimWrap);
+    } else if (mine && colLevel === "OUTPOST") {
+      const uCost = econRules.upgradeOutpostToColonyCost || 600;
+      const $upgWrap = $('<div style="margin-top:8px;"></div>');
+      $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;"></button>')
+        .text(`Upgrade Outpost → Colony (${uCost} pts)`)
+        .prop("disabled", !(ordersOpen && treasury >= uCost))
+        .attr("title", !ordersOpen ? "Available during 3. Orders phase" : (treasury < uCost ? "Insufficient treasury" : `Upgrade ${sys.name} to a full Colony`))
+        .on("click", () => upgradeColonyAtSystem(sys))
+        .appendTo($upgWrap);
+      $body.append($upgWrap);
+    }
+
+    // All Buildings & Facilities in this system (clickable & interactive)
+    const sysBldgs = (state.campaign.buildings || []).filter(b => b.systemId === sys.id);
+    $body.append(`<div class="cp-detail-section-title" style="margin-top:10px;">Buildings &amp; Facilities (${sysBldgs.length})</div>`);
+    if (sysBldgs.length === 0) {
+      $body.append('<div class="cp-empty">No facilities built in this system yet.</div>');
+    } else {
+      const $bList = $('<div class="cp-detail-list"></div>');
+      sysBldgs.forEach(b => {
+        const bEnt = buildBuildingEntityForDetails(b, sys);
+        const bLabel = (ICON_META[bEnt.iconType] && ICON_META[bEnt.iconType].label) || b.buildingType;
+        const statusStr = String(b.status || "ACTIVE").toUpperCase() === "IN_BUILD"
+          ? `Building (${b.turnsRemaining || 1}t)`
+          : `${b.hullPercent || 100}% Hull`;
+        const $card = $('<button type="button" class="cp-detail-card"></button>')
+          .on("click", () => openObjectDetails(bEnt));
+        $card.append(
+          `<div class="cp-detail-card-left">${getIconSvg(bEnt.iconType, bEnt.color, 18)}<div><strong>${escapeHtml(b.name)}</strong><small>${escapeHtml(bLabel)} · ${escapeHtml(statusStr)}</small></div></div>`,
+          '<span class="cp-mini-btn">Open</span>'
+        );
+        $bList.append($card);
+      });
+      $body.append($bList);
+    }
+
+    // Fleets currently in this system (clickable)
+    const sysFleets = (state.campaign.fleets || []).filter(f => f.systemId === sys.id && (f.ships || []).length > 0);
+    if (sysFleets.length > 0) {
+      $body.append(`<div class="cp-detail-section-title" style="margin-top:10px;">Fleets Present (${sysFleets.length})</div>`);
+      const $fList = $('<div class="cp-detail-list"></div>');
+      sysFleets.forEach(f => {
+        const fColor = getPlayerColor(f.playerId);
+        const fSlot = getSlotByPlayerId(f.playerId);
+        const fPts = (f.ships || []).reduce((acc, sh) => acc + (Number(sh.pointCost) || 0), 0);
+        const fEnt = {
+          key: `fleet:${f.id}`,
+          iconType: classifyFleetIconType(f),
+          name: f.name,
+          playerId: f.playerId,
+          ownerName: fSlot ? (fSlot.username || "Commander") : "Unknown",
+          ownerRace: fSlot ? (fSlot.faction || "Unknown") : "Unknown",
+          color: fColor,
+          systemId: sys.id,
+          systemName: sys.name,
+          hexCol: f.hexCol || null,
+          hexRow: f.hexRow || null,
+          data: f
+        };
+        const $card = $('<button type="button" class="cp-detail-card"></button>')
+          .on("click", () => openObjectDetails(fEnt));
+        $card.append(
+          `<div class="cp-detail-card-left">${getIconSvg(fEnt.iconType, fColor, 18)}<div><strong>${escapeHtml(f.name)}</strong><small>${(f.ships || []).length} ships · ${fPts.toLocaleString()} pts</small></div></div>`,
+          '<span class="cp-mini-btn">Inspect</span>'
+        );
+        $fList.append($card);
+      });
+      $body.append($fList);
+    }
+
+    // Bottom System Management & Hex View buttons (equal-size 2-column grid)
+    const $sysActions = $('<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px;"></div>');
+    $('<button type="button" class="cp-mini-btn cp-mini-btn--accent" style="width:100%;">System Hex Map</button>')
+      .on("click", () => openSystemHexWindow())
+      .appendTo($sysActions);
+    if (mine) {
+      const hasYard = sysBldgs.some(b => b.playerId === state.userId && b.buildingType === "shipyard" && (b.status || "ACTIVE") === "ACTIVE");
+      $('<button type="button" class="cp-mini-btn" style="width:100%;">Manage System</button>')
+        .on("click", () => openSystemManageModal(sys.id, "overview"))
+        .appendTo($sysActions);
+      if (hasYard) {
+        $('<button type="button" class="cp-mini-btn" style="width:100%;">Build Ships</button>')
+          .on("click", () => openSystemManageModal(sys.id, "shipyard"))
+          .appendTo($sysActions);
+      }
+      $('<button type="button" class="cp-mini-btn" style="width:100%;">Build Facilities</button>')
+        .on("click", () => openSystemManageModal(sys.id, "facilities"))
+        .appendTo($sysActions);
+    }
+    $body.append($sysActions);
+
+    $("#cpDetailsPanel").removeAttr("hidden");
   }
 
   function openHexDetails(sys, col, row) {
@@ -3868,6 +4094,7 @@
           : `(${sys.x}, ${sys.y}) · ${sys.planets} Planets · ${sys.habitablePlanets} Habitable · ${sys.resources} Res · ${sys.moons} Moons${yardText}${sensorText}`)
     );
     $bar.removeAttr("hidden");
+    openSystemDetails(sys);
 
     if (openHexTab !== false) {
       openSystemHexWindow();
@@ -3953,13 +4180,18 @@
               const statusTxt = b.status === "IN_BUILD"
                 ? `Building (${b.turnsRemaining || 1}t)`
                 : `${b.hullPercent || 100}%`;
-              $det.append(
-                $('<div class="cp-ship-mini-row"></div>').append(
+              const $bRow = $('<div class="cp-ship-mini-row" style="cursor:pointer;" title="Click to inspect & interact with building"></div>')
+                .on("click", ev => {
+                  ev.stopPropagation();
+                  selectSystem(sys.id, false);
+                  openObjectDetails(buildBuildingEntityForDetails(b, sys));
+                })
+                .append(
                   $('<span style="display:inline-flex;align-items:center;gap:4px;min-width:0;"></span>')
                     .html(`${getIconSvg(bIcon, myColor, 12)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(b.name)}</span>`),
                   $('<span class="cp-outliner-meta" style="margin:0;flex:0 0 auto;"></span>').text(statusTxt)
-                )
-              );
+                );
+              $det.append($bRow);
             });
           } else {
             $det.append('<div class="cp-outliner-meta">No facilities built yet.</div>');
@@ -4692,12 +4924,11 @@
 
   const PHASE_FLOW_ORDER = [
     { key: "campaign_initial", short: "Initial Fleet" },
-    { key: "campaign_logistics", short: "1. Supply" },
-    { key: "campaign_deploy", short: "2. Deploy" },
-    { key: "campaign_orders", short: "3. Orders" },
-    { key: "campaign_process_orders", short: "4. Resolve" },
-    { key: "campaign_combat", short: "5. Combat" },
-    { key: "campaign_post_combat_repair", short: "6. Clean Up" }
+    { key: "campaign_deploy", short: "1. Deploy" },
+    { key: "campaign_orders", short: "2. Orders" },
+    { key: "campaign_process_orders", short: "3. Resolve" },
+    { key: "campaign_combat", short: "4. Combat" },
+    { key: "campaign_post_combat_repair", short: "5. Clean Up" }
   ];
 
   function renderPhaseFlowWidget() {
@@ -4771,10 +5002,11 @@
     }
     const mySlot = state.campaign.mySlot;
     const treasury = mySlot ? mySlot.treasury : 0;
+    const initialPts = (state.campaign.economyRules && state.campaign.economyRules.initialFleetPoints) || 3000;
     const myShips = getMyShips();
-    const spent = 3000 - treasury;
+    const spent = initialPts - treasury;
     $("#cpInitialBannerMeta").text(
-      `Current Fleet: ${myShips.length} unit(s) (${spent} / 3000 pts spent, ${treasury} pts remaining). Open the FV Fleet Builder to build or edit your fleet, then click End Initial Build.`
+      `Current Fleet: ${myShips.length} unit(s) (${spent} / ${initialPts} pts spent, ${treasury} pts remaining). Open the FV Fleet Builder to build or edit your fleet, then click End Initial Build.`
     );
   }
 
@@ -5411,9 +5643,41 @@
     });
 
     const $body = $("#cpSmBody").empty();
+    const econRules = (state.campaign && state.campaign.economyRules) || {
+      foundOutpostCost: 200,
+      upgradeOutpostToColonyCost: 600,
+      colonyBaseIncome: 150,
+    };
+    const colLevel = sys.colonyLevel || (sys.isHomeworld ? "HOMEWORLD" : (sys.ownerPlayerId ? "COLONY" : "NONE"));
+    const colLabelMap = { HOMEWORLD: "Homeworld", COLONY: "Colony", OUTPOST: "Outpost", NONE: "Unclaimed" };
+    const colLabel = colLabelMap[colLevel] || colLevel;
+    const qLabel = sys.planetQualityLabel || "Standard";
+    const qMult = typeof sys.planetQualityMultiplier === "number" ? sys.planetQualityMultiplier : 1.0;
+    const netInc = typeof sys.netIncome === "number" ? sys.netIncome : 0;
+    const netIncText = netInc > 0 ? `+${netInc} pts/turn` : (netInc < 0 ? `${netInc} pts/turn` : "0 pts/turn");
 
     if (!mine) {
-      $body.append('<div class="cp-empty">You can only manage star systems that belong to your empire.</div>');
+      if (!sys.ownerPlayerId) {
+        const potentialColonyInc = Math.round((econRules.colonyBaseIncome || 150) * qMult);
+        const foundCost = econRules.foundOutpostCost || 200;
+        const canFound = ordersOpen && treasury >= foundCost;
+        $body.append(`
+          <div class="cp-detail-kv-grid" style="margin-bottom:10px;">
+            <div class="cp-detail-kv"><span>Status</span><strong>Unclaimed</strong></div>
+            <div class="cp-detail-kv"><span>Planet Quality</span><strong>${escapeHtml(qLabel)} (${qMult.toFixed(1)}&times;)</strong></div>
+            <div class="cp-detail-kv"><span>Potential Colony Income</span><strong>+${potentialColonyInc} pts/turn</strong></div>
+            <div class="cp-detail-kv"><span>Outpost Upkeep</span><strong>-${econRules.outpostUpkeep || 50} pts/turn</strong></div>
+          </div>
+        `);
+        const $foundBtn = $('<button type="button" class="cp-btn-primary"></button>')
+          .text(`Found Outpost (${foundCost} pts)`)
+          .prop("disabled", !canFound)
+          .attr("title", !ordersOpen ? "Available during 3. Orders phase" : (treasury < foundCost ? "Insufficient treasury" : `Claim ${sys.name} as an Outpost`))
+          .on("click", () => foundOutpostAtSystem(sys));
+        $body.append($('<div style="margin-top:8px;"></div>').append($foundBtn));
+      } else {
+        $body.append('<div class="cp-empty">You can only manage star systems that belong to your empire.</div>');
+      }
       return;
     }
 
@@ -5424,12 +5688,29 @@
     if (state.sysMgmtTab === "overview") {
       $body.append(`
         <div class="cp-detail-kv-grid" style="margin-bottom:10px;">
+          <div class="cp-detail-kv"><span>Colony Tier</span><strong>${escapeHtml(colLabel)}</strong></div>
+          <div class="cp-detail-kv"><span>Planet Quality</span><strong>${escapeHtml(qLabel)} (${qMult.toFixed(1)}&times;)</strong></div>
+          <div class="cp-detail-kv"><span>Net Income</span><strong>${escapeHtml(netIncText)}</strong></div>
+          <div class="cp-detail-kv"><span>Shipyards</span><strong>${activeYards.length} Active</strong></div>
           <div class="cp-detail-kv"><span>Coordinates</span><strong>(${sys.x}, ${sys.y})</strong></div>
           <div class="cp-detail-kv"><span>Planets</span><strong>${sys.planets || 0} (${sys.habitablePlanets || 0} Hab)</strong></div>
-          <div class="cp-detail-kv"><span>Resources</span><strong>${sys.resources || 0}</strong></div>
-          <div class="cp-detail-kv"><span>Shipyards</span><strong>${activeYards.length} Active</strong></div>
         </div>
       `);
+
+      if (colLevel === "OUTPOST") {
+        const upgCost = econRules.upgradeOutpostToColonyCost || 600;
+        const projInc = Math.round((econRules.colonyBaseIncome || 150) * qMult);
+        const canUpgrade = ordersOpen && treasury >= upgCost;
+        const $upgRow = $('<div class="cp-sm-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"></div>');
+        $upgRow.append(`<span>Outpost costs <strong>-${econRules.outpostUpkeep || 50} pts/turn</strong>. Upgrade to Colony for <strong>+${projInc} pts/turn</strong>.</span>`);
+        $('<button type="button" class="cp-btn-primary"></button>')
+          .text(`Upgrade to Colony (${upgCost} pts)`)
+          .prop("disabled", !canUpgrade)
+          .attr("title", !ordersOpen ? "Available during 3. Orders phase" : (treasury < upgCost ? "Insufficient treasury" : `Upgrade ${sys.name} to a Colony`))
+          .on("click", () => upgradeColonyAtSystem(sys))
+          .appendTo($upgRow);
+        $body.append($upgRow);
+      }
 
       $body.append(`<div class="cp-detail-section-title">Active Build Queue (${inBuildShips.length + inBuildBldgs.length})</div>`);
       const $qList = $('<div class="cp-sm-queue-list"></div>');
@@ -5627,6 +5908,654 @@
     $body.append($grid);
   }
 
+  function foundOutpostAtSystem(sys) {
+    if (!sys) return;
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "found_outpost",
+        campaignId: state.campaignId,
+        systemId: sys.id,
+      }),
+    })
+      .done(res => {
+        showSmStatus(`Founded Outpost at ${sys.name} (-${res.cost} pts). Treasury: ${res.treasury} pts.`);
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Failed to found outpost.";
+        showSmStatus(msg, true);
+      });
+  }
+
+  function upgradeColonyAtSystem(sys) {
+    if (!sys) return;
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "upgrade_colony",
+        campaignId: state.campaignId,
+        systemId: sys.id,
+      }),
+    })
+      .done(res => {
+        showSmStatus(`Upgraded ${sys.name} to Colony (-${res.cost} pts, +${res.netIncome}/turn). Treasury: ${res.treasury} pts.`);
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Failed to upgrade colony.";
+        showSmStatus(msg, true);
+      });
+  }
+
+  // ── Economy Ledger Modal (Income, Expenses, Repairs, Builds & Projections) ──
+  function computeFleetHqUpkeepClient(activeHqCount, rules) {
+    const r = rules || {};
+    const maxLvl = Math.max(1, parseInt(r.fleetHqMaxLevel, 10) || 4);
+    const level = Math.max(1, Math.min(maxLvl, 1 + Math.max(0, activeHqCount)));
+    const basePts = Number(r.baseFleetPoints) || 3000;
+    const sizeBonus = Number(r.fleetHqSizeBonus) || 500;
+    const maxCapPts = Number(r.maxFleetPoints) || (basePts + (maxLvl - 1) * sizeBonus);
+    const basePct = typeof r.fleetHqUpkeepBasePct === "number" ? r.fleetHqUpkeepBasePct : 2;
+    let pct = 0;
+    if (level > 1 && basePct > 0) {
+      for (let i = 0; i < (level - 1); i++) {
+        pct += (basePct + i);
+      }
+    }
+    return {
+      fleetHqLevel: level,
+      maxFleets: level,
+      maxFleetPoints: basePts + (level - 1) * sizeBonus,
+      fleetHqUpkeepPct: Number(pct.toFixed(2)),
+      fleetHqUpkeep: Math.round(maxCapPts * (pct / 100))
+    };
+  }
+
+  function computeEconomyLedger(camp, userId) {
+    const rules = (camp && camp.economyRules) || {
+      initialFleetPoints: 3000,
+      baseFleetPoints: 3000,
+      maxFleetPoints: 4500,
+      fleetHqSizeBonus: 500,
+      fleetHqMaxLevel: 4,
+      fleetHqUpkeepBasePct: 2,
+      shipUpkeepRate: 0.10,
+      systemDefenseCap: 800,
+      outpostUpkeep: 50,
+      colonyBaseIncome: 150,
+      homeworldIncome: 400
+    };
+    const upkeepRate = typeof rules.shipUpkeepRate === "number" ? rules.shipUpkeepRate : 0.10;
+    const systems = (camp && camp.mapConfig && camp.mapConfig.systems) || [];
+    const sysNameById = new Map();
+    systems.forEach(s => sysNameById.set(s.id, s.name));
+
+    const mySystems = systems.filter(s => s.ownerPlayerId === userId);
+    const myBuildings = (camp && camp.buildings || []).filter(b => b.playerId === userId);
+    const activeBuildings = myBuildings.filter(b => (b.status || "ACTIVE") !== "IN_BUILD");
+    const inBuildBuildings = myBuildings.filter(b => b.status === "IN_BUILD");
+
+    const facCatalogMap = new Map();
+    ((camp && camp.facilityCatalog) || []).forEach(fc => facCatalogMap.set(fc.type, fc));
+
+    let homeworldIncome = 0;
+    let colonyIncome = 0;
+    let outpostUpkeep = 0;
+    let homeworldCount = 0;
+    let colonyCount = 0;
+    let outpostCount = 0;
+
+    const systemRows = mySystems.map(s => {
+      const colLevel = s.colonyLevel || (s.isHomeworld ? "HOMEWORLD" : "COLONY");
+      const netInc = typeof s.netIncome === "number"
+        ? s.netIncome
+        : (colLevel === "HOMEWORLD" ? (rules.homeworldIncome || 400) : (colLevel === "OUTPOST" ? -(rules.outpostUpkeep || 50) : (rules.colonyBaseIncome || 150)));
+      if (colLevel === "HOMEWORLD") {
+        homeworldCount++;
+        homeworldIncome += netInc;
+      } else if (colLevel === "OUTPOST") {
+        outpostCount++;
+        outpostUpkeep += Math.abs(netInc);
+      } else {
+        colonyCount++;
+        colonyIncome += netInc;
+      }
+      const bCount = activeBuildings.filter(b => b.systemId === s.id).length;
+      return {
+        id: s.id,
+        name: s.name,
+        colonyLevel: colLevel,
+        qualityLabel: s.planetQualityLabel || "Standard",
+        qualityMult: typeof s.planetQualityMultiplier === "number" ? s.planetQualityMultiplier : 1.0,
+        facilityCount: bCount,
+        netIncome: netInc
+      };
+    });
+
+    const grossIncome = homeworldIncome + colonyIncome;
+
+    // Active Fleet HQ count & stats
+    const activeHqCount = activeBuildings.filter(b => b.buildingType === "fleet_hq").length;
+    const hqStats = computeFleetHqUpkeepClient(activeHqCount, rules);
+
+    // Fleets & Ships
+    const myFleets = (camp && camp.fleets || []).filter(f => f.playerId === userId && (f.status || "ACTIVE") === "ACTIVE");
+    const myUnassigned = (camp && camp.unassignedShips || []).filter(s => s.playerId === userId);
+    const inBuildShips = myUnassigned.filter(s => s.status === "IN_BUILD");
+    const activeUnassigned = myUnassigned.filter(s => s.status !== "IN_BUILD" && s.status !== "DESTROYED");
+
+    let mobileFleetCount = 0;
+    let sdfFleetCount = 0;
+    let mobileFleetPts = 0;
+    let sdfFleetPts = 0;
+    const damagedUnits = [];
+
+    const fleetRows = myFleets.map(f => {
+      const stanceKey = String(f.stance || "COMBAT_READY").toUpperCase();
+      const isSdf = stanceKey === "SYSTEM_DEFENSE";
+      const liveShips = (f.ships || []).filter(sh => String(sh.status || "").toUpperCase() !== "DESTROYED" && String(sh.status || "").toUpperCase() !== "IN_BUILD");
+      const pts = liveShips.reduce((acc, sh) => acc + (Number(sh.pointCost) || 0), 0);
+      if (isSdf) {
+        sdfFleetCount++;
+        sdfFleetPts += pts;
+      } else {
+        mobileFleetCount++;
+        mobileFleetPts += pts;
+      }
+      liveShips.forEach(sh => {
+        const hp = typeof sh.hullPercent === "number" ? sh.hullPercent : 100;
+        const destroyedSecs = (sh.state && Array.isArray(sh.state.destroyedSections)) ? sh.state.destroyedSections : [];
+        if (hp < 100 || destroyedSecs.length > 0) {
+          const inSup = sh.inSupply !== false;
+          const atYard = activeBuildings.some(b => b.systemId === f.systemId && b.buildingType === "shipyard");
+          const needsYard = destroyedSecs.length > 0 && !atYard;
+          damagedUnits.push({
+            kind: "Ship",
+            name: sh.name,
+            detail: `${sh.shipClass} (${f.name})${destroyedSecs.length > 0 ? ` · ${destroyedSecs.length} destroyed sec` : ""}`,
+            systemName: sysNameById.get(f.systemId) || `System #${f.systemId}`,
+            hullPercent: hp,
+            inSupply: inSup,
+            needsShipyard: needsYard,
+            estTurns: (inSup && !needsYard) ? Math.max(1, Math.ceil((100 - hp) / 25)) : null
+          });
+        }
+      });
+      return {
+        id: f.id,
+        name: f.name,
+        isSdf,
+        stance: stanceKey,
+        systemName: sysNameById.get(f.systemId) || `System #${f.systemId}`,
+        shipCount: liveShips.length,
+        points: pts,
+        cap: isSdf ? (rules.systemDefenseCap || 800) : hqStats.maxFleetPoints,
+        upkeep: Math.round(pts * upkeepRate)
+      };
+    });
+
+    const unassignedActivePts = activeUnassigned.reduce((acc, sh) => acc + (Number(sh.pointCost) || 0), 0);
+    activeUnassigned.forEach(sh => {
+      const hp = typeof sh.hullPercent === "number" ? sh.hullPercent : 100;
+      if (hp < 100) {
+        const inSup = sh.inSupply !== false;
+        damagedUnits.push({
+          kind: "Ship",
+          name: sh.name,
+          detail: `${sh.shipClass} (Unassigned)`,
+          systemName: sh.systemId ? (sysNameById.get(sh.systemId) || `System #${sh.systemId}`) : "Shipyard",
+          hullPercent: hp,
+          inSupply: inSup,
+          estTurns: inSup ? Math.ceil((100 - hp) / 25) : null
+        });
+      }
+    });
+
+    activeBuildings.forEach(b => {
+      const hp = typeof b.hullPercent === "number" ? b.hullPercent : 100;
+      if (hp < 100) {
+        const inSup = b.inSupply !== false;
+        damagedUnits.push({
+          kind: "Facility",
+          name: b.name,
+          detail: (facCatalogMap.get(b.buildingType) || {}).label || b.buildingType,
+          systemName: sysNameById.get(b.systemId) || `System #${b.systemId}`,
+          hullPercent: hp,
+          inSupply: inSup,
+          estTurns: inSup ? Math.ceil((100 - hp) / 25) : null
+        });
+      }
+    });
+
+    const totalActiveShipPts = mobileFleetPts + sdfFleetPts + unassignedActivePts;
+    const mobileShipUpkeep = Math.round(mobileFleetPts * upkeepRate);
+    const sdfShipUpkeep = Math.round(sdfFleetPts * upkeepRate);
+    const unassignedShipUpkeep = Math.round(unassignedActivePts * upkeepRate);
+    const totalShipUpkeep = Math.round(totalActiveShipPts * upkeepRate);
+    const totalExpenses = outpostUpkeep + hqStats.fleetHqUpkeep + totalShipUpkeep;
+    const netIncome = grossIncome - totalExpenses;
+
+    // Construction queues
+    const shipBuildRows = inBuildShips.map(sh => ({
+      id: sh.id,
+      name: sh.name,
+      shipClass: sh.shipClass,
+      systemName: sh.systemId ? (sysNameById.get(sh.systemId) || `System #${sh.systemId}`) : "Shipyard",
+      pointCost: Number(sh.pointCost) || 0,
+      turnsRemaining: Math.max(1, Number(sh.turnsRemaining) || 1),
+      futureUpkeep: Math.round((Number(sh.pointCost) || 0) * upkeepRate)
+    }));
+
+    const facilityBuildRows = inBuildBuildings.map(b => {
+      const fc = facCatalogMap.get(b.buildingType) || {};
+      const cost = (b.state && typeof b.state.cost === "number") ? b.state.cost : (fc.cost || 0);
+      const turns = (b.state && typeof b.state.turnsRemaining === "number") ? Math.max(1, b.state.turnsRemaining) : 1;
+      return {
+        id: b.id,
+        name: b.name,
+        buildingType: b.buildingType,
+        typeLabel: fc.label || b.buildingType,
+        systemName: sysNameById.get(b.systemId) || `System #${b.systemId}`,
+        cost,
+        turnsRemaining: turns
+      };
+    });
+
+    // Operational facility counts by type
+    const facilityCounts = {};
+    activeBuildings.forEach(b => {
+      const label = (facCatalogMap.get(b.buildingType) || {}).label || b.buildingType;
+      facilityCounts[label] = (facilityCounts[label] || 0) + 1;
+    });
+
+    // 5-Turn Economy Projection (incorporating queued ship & Fleet HQ completions)
+    const currentTurn = Math.max(1, Number(camp && camp.currentTurn) || 1);
+    const currentTreasury = (camp && camp.mySlot) ? (Number(camp.mySlot.treasury) || 0) : 0;
+    let simTreasury = currentTreasury;
+    let simActiveShipPts = totalActiveShipPts;
+    let simActiveHqCount = activeHqCount;
+    const projections = [];
+
+    for (let step = 0; step < 5; step++) {
+      const turnNum = currentTurn + step;
+      const events = [];
+      if (step > 0) {
+        shipBuildRows.forEach(sb => {
+          if (sb.turnsRemaining === step) {
+            simActiveShipPts += sb.pointCost;
+            events.push(`${sb.name} ready (-${sb.futureUpkeep}/t)`);
+          }
+        });
+        facilityBuildRows.forEach(fb => {
+          if (fb.turnsRemaining === step) {
+            if (fb.buildingType === "fleet_hq") {
+              simActiveHqCount++;
+              const nextHq = computeFleetHqUpkeepClient(simActiveHqCount, rules);
+              events.push(`Fleet HQ Lv ${nextHq.fleetHqLevel} (-${nextHq.fleetHqUpkeep}/t)`);
+            } else {
+              events.push(`${fb.name} online`);
+            }
+          }
+        });
+      }
+      const stepHq = computeFleetHqUpkeepClient(simActiveHqCount, rules);
+      const stepShipUpkeep = Math.round(simActiveShipPts * upkeepRate);
+      const stepExpenses = outpostUpkeep + stepHq.fleetHqUpkeep + stepShipUpkeep;
+      const stepNet = grossIncome - stepExpenses;
+      simTreasury = Math.max(0, simTreasury + stepNet);
+      projections.push({
+        turn: turnNum,
+        events,
+        gross: grossIncome,
+        expenses: stepExpenses,
+        net: stepNet,
+        endTreasury: simTreasury
+      });
+    }
+
+    return {
+      rules,
+      upkeepRate,
+      currentTurn,
+      currentTreasury,
+      homeworldCount,
+      colonyCount,
+      outpostCount,
+      homeworldIncome,
+      colonyIncome,
+      grossIncome,
+      outpostUpkeep,
+      hqStats,
+      mobileFleetCount,
+      sdfFleetCount,
+      mobileFleetPts,
+      sdfFleetPts,
+      unassignedActivePts,
+      totalActiveShipPts,
+      mobileShipUpkeep,
+      sdfShipUpkeep,
+      unassignedShipUpkeep,
+      totalShipUpkeep,
+      totalExpenses,
+      netIncome,
+      systemRows,
+      fleetRows,
+      activeUnassigned,
+      damagedUnits,
+      shipBuildRows,
+      facilityBuildRows,
+      facilityCounts,
+      projections
+    };
+  }
+
+  function openEconomyLedger(tab) {
+    if (tab) state.ledgerTab = tab;
+    renderEconomyLedger();
+    $("#cpEconomyLedgerModal").removeAttr("hidden");
+  }
+
+  function closeEconomyLedger() {
+    $("#cpEconomyLedgerModal").attr("hidden", true);
+  }
+
+  function renderEconomyLedger() {
+    if (!state.campaign) return;
+    const d = computeEconomyLedger(state.campaign, state.userId);
+    const netSign = d.netIncome >= 0 ? "+" : "";
+    const netCls = d.netIncome >= 0 ? "cp-ledger-pos" : "cp-ledger-neg";
+    $("#cpLedgerTreasuryBadge").text(`${d.currentTreasury.toLocaleString()} pts (${netSign}${d.netIncome}/t)`);
+
+    $("#cpLedgerTabs .cp-sm-tab").each(function () {
+      $(this).toggleClass("is-active", $(this).attr("data-ledger-tab") === state.ledgerTab);
+    });
+
+    const $body = $("#cpLedgerBody").empty();
+
+    if (state.ledgerTab === "overview") {
+      const ratePct = Math.round(d.upkeepRate * 100);
+      $body.append(`
+        <div class="cp-ledger-kpi-grid">
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Current Treasury</span>
+            <span class="cp-ledger-kpi-val">${d.currentTreasury.toLocaleString()} pts</span>
+            <span class="cp-ledger-kpi-sub">Turn ${d.currentTurn} balance</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Net Income / Turn</span>
+            <span class="cp-ledger-kpi-val ${netCls}">${netSign}${d.netIncome.toLocaleString()} /t</span>
+            <span class="cp-ledger-kpi-sub">Settled in 6. Clean Up</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Fleet HQ Command</span>
+            <span class="cp-ledger-kpi-val">Lv ${d.hqStats.fleetHqLevel} (${d.mobileFleetCount}/${d.hqStats.maxFleets})</span>
+            <span class="cp-ledger-kpi-sub">Cap ${d.hqStats.maxFleetPoints.toLocaleString()} pts/fleet · ${d.sdfFleetCount} SDF</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Active Queues &amp; Repairs</span>
+            <span class="cp-ledger-kpi-val">${d.shipBuildRows.length + d.facilityBuildRows.length} Build · ${d.damagedUnits.length} Dmg</span>
+            <span class="cp-ledger-kpi-sub">${d.shipBuildRows.length} ship(s), ${d.facilityBuildRows.length} facility(s)</span>
+          </div>
+        </div>
+
+        <div class="cp-ledger-split">
+          <div class="cp-ledger-box">
+            <div class="cp-ledger-box-title">Income Sources</div>
+            <div class="cp-ledger-line"><span>Homeworld (${d.homeworldCount})</span><span class="cp-ledger-pos">+${d.homeworldIncome.toLocaleString()} /t</span></div>
+            <div class="cp-ledger-line"><span>Colonies (${d.colonyCount}, quality-scaled)</span><span class="cp-ledger-pos">+${d.colonyIncome.toLocaleString()} /t</span></div>
+            <div class="cp-ledger-line cp-ledger-line--total"><span>Total Gross Income</span><span class="cp-ledger-pos">+${d.grossIncome.toLocaleString()} /t</span></div>
+          </div>
+          <div class="cp-ledger-box">
+            <div class="cp-ledger-box-title">Recurring Expenses (Clean Up)</div>
+            <div class="cp-ledger-line"><span>Mobile Fleet Upkeep (${ratePct}% of ${d.mobileFleetPts.toLocaleString()} pts)</span><span class="cp-ledger-neg">-${d.mobileShipUpkeep.toLocaleString()} /t</span></div>
+            <div class="cp-ledger-line"><span>System Defense Upkeep (${ratePct}% of ${d.sdfFleetPts.toLocaleString()} pts)</span><span class="cp-ledger-neg">-${d.sdfShipUpkeep.toLocaleString()} /t</span></div>
+            ${d.unassignedActivePts > 0 ? `<div class="cp-ledger-line"><span>Unassigned Ships (${ratePct}% of ${d.unassignedActivePts.toLocaleString()} pts)</span><span class="cp-ledger-neg">-${d.unassignedShipUpkeep.toLocaleString()} /t</span></div>` : ""}
+            <div class="cp-ledger-line"><span>Outpost Upkeep (${d.outpostCount} &times; ${d.rules.outpostUpkeep || 50})</span><span class="cp-ledger-neg">-${d.outpostUpkeep.toLocaleString()} /t</span></div>
+            <div class="cp-ledger-line"><span>Fleet HQ Lv ${d.hqStats.fleetHqLevel} Upkeep (${d.hqStats.fleetHqUpkeepPct}%)</span><span class="cp-ledger-neg">-${d.hqStats.fleetHqUpkeep.toLocaleString()} /t</span></div>
+            <div class="cp-ledger-line cp-ledger-line--total"><span>Total Recurring Expenses</span><span class="cp-ledger-neg">-${d.totalExpenses.toLocaleString()} /t</span></div>
+          </div>
+        </div>
+
+        <div class="cp-detail-section-title">5-Turn Economy Projection (Includes Queued Builds)</div>
+        <table class="cp-ledger-table">
+          <thead>
+            <tr>
+              <th>Turn</th>
+              <th>Scheduled Completions</th>
+              <th class="num">Gross</th>
+              <th class="num">Expenses</th>
+              <th class="num">Net</th>
+              <th class="num">Projected Treasury</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.projections.map((p, idx) => {
+              const pSign = p.net >= 0 ? "+" : "";
+              const pCls = p.net >= 0 ? "cp-ledger-pos" : "cp-ledger-neg";
+              const evText = p.events.length > 0 ? escapeHtml(p.events.join(", ")) : (idx === 0 ? '<span style="color:var(--fv-text-dim);">Current turn Clean Up</span>' : '<span style="color:var(--fv-text-dim);">&mdash;</span>');
+              return `<tr>
+                <td><strong>Turn ${p.turn}</strong></td>
+                <td>${evText}</td>
+                <td class="num cp-ledger-pos">+${p.gross.toLocaleString()}</td>
+                <td class="num cp-ledger-neg">-${p.expenses.toLocaleString()}</td>
+                <td class="num ${pCls}">${pSign}${p.net.toLocaleString()}</td>
+                <td class="num"><strong>${p.endTreasury.toLocaleString()} pts</strong></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `);
+      return;
+    }
+
+    if (state.ledgerTab === "systems") {
+      if (d.systemRows.length === 0) {
+        $body.append('<div class="cp-empty">You do not currently control any star systems.</div>');
+        return;
+      }
+      const colLabelMap = { HOMEWORLD: "Homeworld", COLONY: "Colony", OUTPOST: "Outpost", NONE: "Unclaimed" };
+      const sysNetTotal = d.grossIncome - d.outpostUpkeep;
+      $body.append(`
+        <table class="cp-ledger-table">
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Tier</th>
+              <th>Planet Quality</th>
+              <th class="num">Facilities</th>
+              <th class="num">Net / Turn</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${d.systemRows.map(s => {
+              const cls = s.netIncome >= 0 ? "cp-ledger-pos" : "cp-ledger-neg";
+              const sign = s.netIncome > 0 ? "+" : "";
+              return `<tr>
+                <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td>${escapeHtml(colLabelMap[s.colonyLevel] || s.colonyLevel)}</td>
+                <td>${escapeHtml(s.qualityLabel)} (${s.qualityMult.toFixed(1)}&times;)</td>
+                <td class="num">${s.facilityCount}</td>
+                <td class="num ${cls}">${sign}${s.netIncome.toLocaleString()}</td>
+              </tr>`;
+            }).join("")}
+            <tr class="cp-ledger-total-row">
+              <td colspan="4">Total System Net (${d.homeworldCount} HW, ${d.colonyCount} Col, ${d.outpostCount} Outpost)</td>
+              <td class="num ${sysNetTotal >= 0 ? "cp-ledger-pos" : "cp-ledger-neg"}">${sysNetTotal >= 0 ? "+" : ""}${sysNetTotal.toLocaleString()}</td>
+            </tr>
+          </tbody>
+        </table>
+      `);
+      return;
+    }
+
+    if (state.ledgerTab === "fleets") {
+      $body.append(`<div class="cp-detail-section-title">Active Fleets &amp; Upkeep (${d.fleetRows.length})</div>`);
+      if (d.fleetRows.length === 0 && d.activeUnassigned.length === 0) {
+        $body.append('<div class="cp-empty">No active fleets or deployed ships.</div>');
+      } else {
+        $body.append(`
+          <table class="cp-ledger-table">
+            <thead>
+              <tr>
+                <th>Fleet</th>
+                <th>Role</th>
+                <th>Location</th>
+                <th class="num">Ships</th>
+                <th class="num">Points / Cap</th>
+                <th class="num">Upkeep / Turn</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.fleetRows.map(f => `<tr>
+                <td><strong>${escapeHtml(f.name)}</strong></td>
+                <td>${f.isSdf ? "System Defense (No Slot)" : escapeHtml(getFleetStanceMeta(f.stance).label)}</td>
+                <td>${escapeHtml(f.systemName)}</td>
+                <td class="num">${f.shipCount}</td>
+                <td class="num">${f.points.toLocaleString()} / ${f.cap.toLocaleString()}</td>
+                <td class="num cp-ledger-neg">-${f.upkeep.toLocaleString()}</td>
+              </tr>`).join("")}
+              ${d.activeUnassigned.length > 0 ? `<tr>
+                <td><strong>Unassigned / Built Ships</strong></td>
+                <td>In Dock</td>
+                <td>Shipyards</td>
+                <td class="num">${d.activeUnassigned.length}</td>
+                <td class="num">${d.unassignedActivePts.toLocaleString()}</td>
+                <td class="num cp-ledger-neg">-${d.unassignedShipUpkeep.toLocaleString()}</td>
+              </tr>` : ""}
+              <tr class="cp-ledger-total-row">
+                <td colspan="4">Total Active Ship Upkeep</td>
+                <td class="num">${d.totalActiveShipPts.toLocaleString()} pts</td>
+                <td class="num cp-ledger-neg">-${d.totalShipUpkeep.toLocaleString()}</td>
+              </tr>
+            </tbody>
+          </table>
+        `);
+      }
+
+      $body.append(`<div class="cp-detail-section-title" style="margin-top:12px;">Damaged Units &amp; Repairs (${d.damagedUnits.length})</div>`);
+      if (d.damagedUnits.length === 0) {
+        $body.append('<div class="cp-empty">All ships and facilities are at 100% hull integrity.</div>');
+      } else {
+        $body.append(`
+          <table class="cp-ledger-table">
+            <thead>
+              <tr>
+                <th>Unit</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th class="num">Hull</th>
+                <th>Supply &amp; Repair Status</th>
+                <th class="num">Est. Turns</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.damagedUnits.map(u => `<tr>
+                <td><strong>${escapeHtml(u.name)}</strong> <small style="color:var(--fv-text-dim);">${escapeHtml(u.detail)}</small></td>
+                <td>${escapeHtml(u.kind)}</td>
+                <td>${escapeHtml(u.systemName)}</td>
+                <td class="num cp-ledger-warn">${u.hullPercent}%</td>
+                <td>${!u.inSupply ? '<span class="cp-ledger-neg">Out of Supply (No Repair / Resupply)</span>' : (u.needsShipyard ? '<span class="cp-ledger-warn">In Supply (Shipyard Required for Destroyed Section)</span>' : '<span class="cp-ledger-pos">In Supply (+25%/turn · Ordnance &amp; Fighters OK)</span>')}</td>
+                <td class="num">${u.estTurns !== null ? `${u.estTurns}t` : "&mdash;"}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        `);
+      }
+      return;
+    }
+
+    if (state.ledgerTab === "builds") {
+      $body.append(`<div class="cp-detail-section-title">Ships Under Construction (${d.shipBuildRows.length})</div>`);
+      if (d.shipBuildRows.length === 0) {
+        $body.append('<div class="cp-empty">No starships currently queued in shipyards.</div>');
+      } else {
+        const totShipCost = d.shipBuildRows.reduce((a, s) => a + s.pointCost, 0);
+        const totShipUpk = d.shipBuildRows.reduce((a, s) => a + s.futureUpkeep, 0);
+        $body.append(`
+          <table class="cp-ledger-table">
+            <thead>
+              <tr>
+                <th>Ship</th>
+                <th>Class</th>
+                <th>Shipyard System</th>
+                <th class="num">Cost (Paid)</th>
+                <th class="num">Turns Left</th>
+                <th class="num">Future Upkeep</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.shipBuildRows.map(s => `<tr>
+                <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td>${escapeHtml(s.shipClass)}</td>
+                <td>${escapeHtml(s.systemName)}</td>
+                <td class="num">${s.pointCost.toLocaleString()} pts</td>
+                <td class="num">${s.turnsRemaining}t</td>
+                <td class="num cp-ledger-neg">-${s.futureUpkeep.toLocaleString()}/t</td>
+              </tr>`).join("")}
+              <tr class="cp-ledger-total-row">
+                <td colspan="3">Total Queued Ships</td>
+                <td class="num">${totShipCost.toLocaleString()} pts</td>
+                <td class="num"></td>
+                <td class="num cp-ledger-neg">-${totShipUpk.toLocaleString()}/t</td>
+              </tr>
+            </tbody>
+          </table>
+        `);
+      }
+
+      $body.append(`<div class="cp-detail-section-title" style="margin-top:12px;">Facilities &amp; Buildings Under Construction (${d.facilityBuildRows.length})</div>`);
+      if (d.facilityBuildRows.length === 0) {
+        $body.append('<div class="cp-empty">No facilities or buildings currently under construction.</div>');
+      } else {
+        const totFacCost = d.facilityBuildRows.reduce((a, b) => a + b.cost, 0);
+        $body.append(`
+          <table class="cp-ledger-table">
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Type</th>
+                <th>System</th>
+                <th class="num">Cost (Paid)</th>
+                <th class="num">Turns Left</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.facilityBuildRows.map(b => `<tr>
+                <td><strong>${escapeHtml(b.name)}</strong></td>
+                <td>${escapeHtml(b.typeLabel)}</td>
+                <td>${escapeHtml(b.systemName)}</td>
+                <td class="num">${b.cost.toLocaleString()} pts</td>
+                <td class="num">${b.turnsRemaining}t</td>
+              </tr>`).join("")}
+              <tr class="cp-ledger-total-row">
+                <td colspan="3">Total Queued Facilities</td>
+                <td class="num">${totFacCost.toLocaleString()} pts</td>
+                <td class="num"></td>
+              </tr>
+            </tbody>
+          </table>
+        `);
+      }
+
+      const facKeys = Object.keys(d.facilityCounts);
+      $body.append(`<div class="cp-detail-section-title" style="margin-top:12px;">Operational Infrastructure</div>`);
+      if (facKeys.length === 0) {
+        $body.append('<div class="cp-empty">No operational facilities.</div>');
+      } else {
+        $body.append(`
+          <div class="cp-detail-kv-grid">
+            ${facKeys.sort().map(k => `<div class="cp-detail-kv"><span>${escapeHtml(k)}</span><strong>${d.facilityCounts[k]}</strong></div>`).join("")}
+          </div>
+        `);
+      }
+    }
+  }
+
   function loadCampaign(openInitialOnLoad) {
     $.getJSON("campaignApi.php", { action: "details", id: state.campaignId })
       .done(camp => {
@@ -5642,7 +6571,22 @@
         $("#cpPhaseReadyBadge").text(`${readyCount} / ${joined.length} Ready`);
 
         const mySlot = camp.mySlot;
-        $("#cpTreasuryBadge").text(`${mySlot ? mySlot.treasury : 0} pts`);
+        const myEcon = camp.myEconomy;
+        const treasuryVal = mySlot ? mySlot.treasury : 0;
+        if (myEcon && typeof myEcon.netIncome === "number") {
+          const sign = myEcon.netIncome >= 0 ? "+" : "";
+          const hqUpkeepNote = myEcon.fleetHqUpkeep > 0
+            ? ` | Fleet HQ Lv ${myEcon.fleetHqLevel} (${myEcon.fleetHqUpkeepPct}%): -${myEcon.fleetHqUpkeep}`
+            : ` | Fleet HQ Lv ${myEcon.fleetHqLevel || 1} (Max ${myEcon.maxFleets || 1} × ${myEcon.maxFleetPoints || 3000} pts)`;
+          $("#cpTreasuryBadge")
+            .text(`${treasuryVal} pts (${sign}${myEcon.netIncome}/turn)`)
+            .attr(
+              "title",
+              `Gross Colonies: +${myEcon.grossColonyIncome} | Outpost Upkeep: -${myEcon.outpostUpkeep} | Ship Upkeep (10% of ${myEcon.fleetPoints} pts): -${myEcon.shipUpkeep}${hqUpkeepNote}`
+            );
+        } else {
+          $("#cpTreasuryBadge").text(`${treasuryVal} pts`).attr("title", "");
+        }
         if (mySlot && mySlot.faction) {
           const myCol = mySlot.color || getPlayerColor(state.userId, "#4da6ff");
           $("#cpFactionBadge").html(
@@ -5678,6 +6622,9 @@
         renderPhaseActionButton();
         if (!$("#cpFleetManagerModal").is("[hidden]")) {
           renderFleetManager();
+        }
+        if (!$("#cpEconomyLedgerModal").is("[hidden]")) {
+          renderEconomyLedger();
         }
         if (!$("#cpSystemManageModal").is("[hidden]")) {
           renderSystemManageModal();
@@ -5870,6 +6817,12 @@
     $("#btnCloseDetails").on("click", closeDetailsPanel);
     $("#btnOpenFleetManager").on("click", openFleetManager);
     $("#btnCloseFleetManager, #cpFmBackdrop").on("click", closeFleetManager);
+    $("#btnOpenEconomyLedger, #cpTreasuryBadge").on("click", () => openEconomyLedger());
+    $("#btnCloseEconomyLedger, #cpLedgerBackdrop").on("click", closeEconomyLedger);
+    $("#cpLedgerTabs").on("click", ".cp-sm-tab", function () {
+      state.ledgerTab = $(this).attr("data-ledger-tab") || "overview";
+      renderEconomyLedger();
+    });
 
     // ── Make all floating windows draggable by their title bar & bring-to-front on click ──
     let topWindowZ = 28;
@@ -5955,6 +6908,7 @@
     makeDraggableWindow("#cpSystemHexWindow", ".cp-hex-window-head", false);
     makeDraggableWindow("#cpInitialBanner", null, false);
     makeDraggableWindow("#cpFleetManagerModal .cp-modal-panel", ".cp-initial-head", true);
+    makeDraggableWindow("#cpEconomyLedgerModal .cp-modal-panel", ".cp-initial-head", true);
     makeDraggableWindow("#cpFleetInspectWindow", ".cp-inspect-head", false);
     $("#btnCloseFleetInspect").on("click", closeFleetScsInspector);
 

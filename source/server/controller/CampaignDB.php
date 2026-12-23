@@ -7,6 +7,255 @@ class CampaignDB
     /** @var mysqli */
     private $conn;
 
+    public const COLONY_LEVELS = ['NONE', 'OUTPOST', 'COLONY', 'HOMEWORLD'];
+
+    public const PLANET_QUALITIES = [
+        'poor'     => ['label' => 'Poor',     'multiplier' => 0.6],
+        'marginal' => ['label' => 'Marginal', 'multiplier' => 0.8],
+        'standard' => ['label' => 'Standard', 'multiplier' => 1.0],
+        'rich'     => ['label' => 'Rich',     'multiplier' => 1.2],
+        'pristine' => ['label' => 'Pristine', 'multiplier' => 1.4],
+    ];
+
+    public const SUPPLY_REPAIR_RULES = [
+        'requiresSupplyForOrdnance'           => true,
+        'requiresSupplyForFighters'           => true,
+        'requiresSupplyForSectionDamage'      => true,
+        'requiresShipyardForDestroyedSection' => true,
+        'hullRepairPerTurn'                   => 25,
+    ];
+
+    public const ECONOMY_RULES = [
+        'initialFleetPoints'         => CampaignPhases::INITIAL_FLEET_POINTS,
+        'baseFleetPoints'            => 3000,
+        'maxFleetPoints'             => 4500, // Lv 4 max: baseFleetPoints + (fleetHqMaxLevel - 1) * fleetHqSizeBonus
+        'fleetHqSizeBonus'           => 500,  // +500 pts max fleet size per HQ level above Lv 1
+        'fleetHqMaxLevel'            => 4,    // Max Fleet HQ level (1..4)
+        'fleetHqUpkeepBasePct'       => 2.0,  // Option 2: Lv 1 = 0%, Lv 2 = 2%, Lv 3 = 5% (+3%), Lv 4 = 9% (+4%) of maxFleetPoints
+        'shipUpkeepRate'             => 0.10,
+        'systemDefenseCap'           => 800,
+        'outpostUpkeep'              => 50,
+        'colonyBaseIncome'           => 150,
+        'homeworldIncome'            => 400,
+        'foundOutpostCost'           => 200,
+        'upgradeOutpostToColonyCost' => 600,
+    ];
+
+    /**
+     * Normalize & clamp custom per-campaign economy rules and planet quality multipliers.
+     *
+     * @return array{rules:array<string,int|float>, qualities:array<string,array{label:string,multiplier:float}>}
+     */
+    public static function normalizeEconomyConfig(?array $rawRules = null, ?array $rawQualities = null): array
+    {
+        $rules = self::ECONOMY_RULES;
+        if (is_array($rawRules)) {
+            if (isset($rawRules['initialFleetPoints'])) {
+                $rules['initialFleetPoints'] = max(500, min(20000, (int)$rawRules['initialFleetPoints']));
+            }
+            if (isset($rawRules['baseFleetPoints'])) {
+                $rules['baseFleetPoints'] = max(500, min(20000, (int)$rawRules['baseFleetPoints']));
+            }
+            if (isset($rawRules['fleetHqSizeBonus'])) {
+                $rules['fleetHqSizeBonus'] = max(0, min(5000, (int)$rawRules['fleetHqSizeBonus']));
+            }
+            if (isset($rawRules['fleetHqMaxLevel'])) {
+                $rules['fleetHqMaxLevel'] = max(1, min(8, (int)$rawRules['fleetHqMaxLevel']));
+            }
+            if (isset($rawRules['fleetHqUpkeepBasePct'])) {
+                $rules['fleetHqUpkeepBasePct'] = round(max(0.0, min(20.0, (float)$rawRules['fleetHqUpkeepBasePct'])), 2);
+            }
+            if (isset($rawRules['maxFleetPoints'])) {
+                $rules['maxFleetPoints'] = max(500, min(30000, (int)$rawRules['maxFleetPoints']));
+            } else {
+                $rules['maxFleetPoints'] = (int)$rules['baseFleetPoints'] + ((int)$rules['fleetHqMaxLevel'] - 1) * (int)$rules['fleetHqSizeBonus'];
+            }
+            if (isset($rawRules['shipUpkeepRate'])) {
+                $rate = (float)$rawRules['shipUpkeepRate'];
+                if ($rate > 1.0) {
+                    $rate = $rate / 100.0;
+                }
+                $rules['shipUpkeepRate'] = round(max(0.0, min(0.50, $rate)), 4);
+            }
+            if (isset($rawRules['systemDefenseCap'])) {
+                $rules['systemDefenseCap'] = max(0, min(5000, (int)$rawRules['systemDefenseCap']));
+            }
+            if (isset($rawRules['outpostUpkeep'])) {
+                $rules['outpostUpkeep'] = max(0, min(500, (int)$rawRules['outpostUpkeep']));
+            }
+            if (isset($rawRules['colonyBaseIncome'])) {
+                $rules['colonyBaseIncome'] = max(0, min(2000, (int)$rawRules['colonyBaseIncome']));
+            }
+            if (isset($rawRules['homeworldIncome'])) {
+                $rules['homeworldIncome'] = max(0, min(5000, (int)$rawRules['homeworldIncome']));
+            }
+            if (isset($rawRules['foundOutpostCost'])) {
+                $rules['foundOutpostCost'] = max(0, min(2000, (int)$rawRules['foundOutpostCost']));
+            }
+            if (isset($rawRules['upgradeOutpostToColonyCost'])) {
+                $rules['upgradeOutpostToColonyCost'] = max(0, min(5000, (int)$rawRules['upgradeOutpostToColonyCost']));
+            }
+        }
+
+        $qualities = self::PLANET_QUALITIES;
+        if (is_array($rawQualities)) {
+            foreach ($qualities as $key => $def) {
+                if (isset($rawQualities[$key])) {
+                    $entry = $rawQualities[$key];
+                    $mult = is_array($entry) ? ($entry['multiplier'] ?? $def['multiplier']) : $entry;
+                    $qualities[$key]['multiplier'] = round(max(0.1, min(3.0, (float)$mult)), 2);
+                }
+            }
+        }
+
+        return ['rules' => $rules, 'qualities' => $qualities];
+    }
+
+    /**
+     * Compute a player's Fleet HQ level (1..fleetHqMaxLevel), max mobile fleets, max fleet size,
+     * and fixed escalating Fleet HQ upkeep (Option 2: 0% / 2% / 5% / 9% / 14%... of maxFleetPoints).
+     * Baseline is Level 1 (1 mobile fleet, baseFleetPoints, 0 HQ upkeep).
+     *
+     * @return array{fleetHqLevel:int, maxFleets:int, maxFleetPoints:int, fleetHqUpkeepPct:float, fleetHqUpkeep:int}
+     */
+    public static function computeFleetHqStats(int $activeFleetHqCount, ?array $rules = null): array
+    {
+        $r = $rules ?: self::ECONOMY_RULES;
+        $maxLvl = max(1, (int)($r['fleetHqMaxLevel'] ?? self::ECONOMY_RULES['fleetHqMaxLevel']));
+        $level = max(1, min($maxLvl, 1 + max(0, $activeFleetHqCount)));
+        $basePts = (int)($r['baseFleetPoints'] ?? self::ECONOMY_RULES['baseFleetPoints']);
+        $sizeBonus = (int)($r['fleetHqSizeBonus'] ?? self::ECONOMY_RULES['fleetHqSizeBonus']);
+        $maxCapPts = (int)($r['maxFleetPoints'] ?? ($basePts + ($maxLvl - 1) * $sizeBonus));
+        $basePct = (float)($r['fleetHqUpkeepBasePct'] ?? self::ECONOMY_RULES['fleetHqUpkeepBasePct']);
+
+        $hqPct = 0.0;
+        if ($level > 1 && $basePct > 0.0) {
+            for ($i = 0; $i < ($level - 1); $i++) {
+                $hqPct += ($basePct + $i);
+            }
+        }
+        $hqPct = round($hqPct, 2);
+        $hqUpkeep = (int)round($maxCapPts * ($hqPct / 100.0));
+
+        return [
+            'fleetHqLevel'     => $level,
+            'maxFleets'        => $level,
+            'maxFleetPoints'   => $basePts + ($level - 1) * $sizeBonus,
+            'fleetHqUpkeepPct' => $hqPct,
+            'fleetHqUpkeep'    => $hqUpkeep,
+        ];
+    }
+
+    /** @return array{fleetHqLevel:int, maxFleets:int, maxFleetPoints:int, effectiveUpkeepRate:float} */
+    private function getPlayerFleetHqStats(int $campaignId, int $userid, array $econRules): array
+    {
+        $cnt = 0;
+        $stmt = $this->conn->prepare(
+            "SELECT COUNT(*) AS cnt FROM campaign_building
+             WHERE campaign_id = ? AND playerid = ? AND building_type = 'fleet_hq' AND status = 'ACTIVE'"
+        );
+        if ($stmt) {
+            $stmt->bind_param('ii', $campaignId, $userid);
+            $stmt->execute();
+            $cnt = (int)($stmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+            $stmt->close();
+        }
+        return self::computeFleetHqStats($cnt, $econRules);
+    }
+
+    /** @return array{rules:array<string,int|float>, qualities:array<string,array{label:string,multiplier:float}>} */
+    private function getCampaignEconomyConfig(int $campaignId): array
+    {
+        $stmt = $this->conn->prepare("SELECT fallback_config FROM campaign WHERE id = ?");
+        if (!$stmt) {
+            return self::normalizeEconomyConfig();
+        }
+        $stmt->bind_param('i', $campaignId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        $fb = json_decode((string)($row['fallback_config'] ?? '{}'), true);
+        if (!is_array($fb)) {
+            return self::normalizeEconomyConfig();
+        }
+        return self::normalizeEconomyConfig(
+            is_array($fb['economyRules'] ?? null) ? $fb['economyRules'] : null,
+            is_array($fb['planetQualities'] ?? null) ? $fb['planetQualities'] : null
+        );
+    }
+
+    public static function normalizeColonyLevel(?string $raw, bool $isHomeworld = false, ?int $ownerPlayerId = null): string
+    {
+        if ($isHomeworld) {
+            return 'HOMEWORLD';
+        }
+        $lvl = strtoupper(trim((string)$raw));
+        if ($lvl !== '' && $lvl !== 'NONE' && in_array($lvl, self::COLONY_LEVELS, true)) {
+            return $lvl;
+        }
+        if ($ownerPlayerId !== null) {
+            return 'COLONY';
+        }
+        return 'NONE';
+    }
+
+    public static function normalizePlanetQuality(?string $raw, int $resources = 5): string
+    {
+        $q = strtolower(trim((string)$raw));
+        if ($q !== '' && isset(self::PLANET_QUALITIES[$q])) {
+            return $q;
+        }
+        if ($resources <= 2) {
+            return 'poor';
+        }
+        if ($resources <= 4) {
+            return 'marginal';
+        }
+        if ($resources <= 6) {
+            return 'standard';
+        }
+        if ($resources <= 8) {
+            return 'rich';
+        }
+        return 'pristine';
+    }
+
+    public static function computeSystemIncome(
+        string $colonyLevel,
+        string $planetQuality = 'standard',
+        ?array $rules = null,
+        ?array $qualities = null
+    ): int {
+        $r = $rules ?: self::ECONOMY_RULES;
+        $qMap = $qualities ?: self::PLANET_QUALITIES;
+        $lvl = strtoupper(trim($colonyLevel));
+        if ($lvl === 'HOMEWORLD') {
+            return (int)($r['homeworldIncome'] ?? self::ECONOMY_RULES['homeworldIncome']);
+        }
+        if ($lvl === 'COLONY') {
+            $q = self::normalizePlanetQuality($planetQuality);
+            $mult = (float)($qMap[$q]['multiplier'] ?? self::PLANET_QUALITIES[$q]['multiplier']);
+            $base = (int)($r['colonyBaseIncome'] ?? self::ECONOMY_RULES['colonyBaseIncome']);
+            return (int)round($base * $mult);
+        }
+        if ($lvl === 'OUTPOST') {
+            return -(int)($r['outpostUpkeep'] ?? self::ECONOMY_RULES['outpostUpkeep']);
+        }
+        return 0;
+    }
+
+    public static function computeShipUpkeep(int $totalShipPoints, ?array $rules = null, ?float $rateOverride = null): int
+    {
+        if ($totalShipPoints <= 0) {
+            return 0;
+        }
+        $rate = $rateOverride !== null
+            ? $rateOverride
+            : (float)(($rules['shipUpkeepRate'] ?? null) ?? self::ECONOMY_RULES['shipUpkeepRate']);
+        return (int)round($totalShipPoints * $rate);
+    }
+
     public const DEFAULT_COLORS = [
         '#4da6ff',
         '#ff5c5c',
@@ -63,7 +312,7 @@ class CampaignDB
         $this->conn->set_charset('utf8mb4');
     }
 
-    private const FLEET_STANCES = ['COMBAT_READY', 'EXPLORATION', 'FAST_MOVE'];
+    private const FLEET_STANCES = ['COMBAT_READY', 'EXPLORATION', 'FAST_MOVE', 'SYSTEM_DEFENSE'];
 
     public const SENSOR_RULES = [
         'systemBaseRange' => 1.0,
@@ -332,12 +581,18 @@ class CampaignDB
         $mapSeed = (int)($map['seed'] ?? 104729);
         $resourceAbundance = (string)($map['resourceAbundance'] ?? 'standard');
         $habitableRate = max(0, min(100, (int)($map['habitableRate'] ?? 40)));
+        $econNormalized = self::normalizeEconomyConfig(
+            is_array($payload['economyRules'] ?? null) ? $payload['economyRules'] : null,
+            is_array($payload['planetQualities'] ?? null) ? $payload['planetQualities'] : null
+        );
         $fallbackConfig = json_encode([
             'fallbackTemplate' => $map['fallbackTemplate'] ?? null,
             'customFallbacks' => $map['customFallbacks'] ?? [],
             'startZones' => $map['startZones'] ?? [],
             'raceTemplates' => $map['raceTemplates'] ?? [],
             'jumpGateCorridors' => max(1, min(4, (int)($map['jumpGateCorridors'] ?? 1))),
+            'economyRules' => $econNormalized['rules'],
+            'planetQualities' => $econNormalized['qualities'],
         ], JSON_UNESCAPED_UNICODE);
 
         $acceptedJson = json_encode(array_values($acceptedRaces), JSON_UNESCAPED_UNICODE);
@@ -411,8 +666,9 @@ class CampaignDB
                 $sysStmt = $this->conn->prepare(
                     "INSERT INTO campaign_system
                      (campaign_id, local_system_id, name, x, y, owner_race, owner_playerid, is_homeworld,
+                      colony_level, planet_quality,
                       planets, habitable_planets, resources, asteroid_belts, nebulae, moons, bodies_json)
-                     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)"
+                     VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                 );
                 foreach ($systems as $s) {
                     $localId = (int)($s['id'] ?? 0);
@@ -427,10 +683,14 @@ class CampaignDB
                     $belts = (int)($s['asteroidBelts'] ?? 0);
                     $neb = (int)($s['nebulae'] ?? 0);
                     $moons = (int)($s['moons'] ?? 0);
+                    $colLevel = self::normalizeColonyLevel((string)($s['colonyLevel'] ?? ''), $isHw === 1, null);
+                    $pQuality = $isHw === 1
+                        ? 'standard'
+                        : self::normalizePlanetQuality((string)($s['planetQuality'] ?? ''), $res);
                     $bodiesJson = isset($s['planetBodies']) ? json_encode($s['planetBodies'], JSON_UNESCAPED_UNICODE) : null;
 
                     $sysStmt->bind_param(
-                        'iisddsiiiiiiis',
+                        'iisddsissiiiiiis',
                         $campaignId,
                         $localId,
                         $sName,
@@ -438,6 +698,8 @@ class CampaignDB
                         $sy,
                         $ownerRace,
                         $isHw,
+                        $colLevel,
+                        $pQuality,
                         $planets,
                         $hab,
                         $res,
@@ -819,6 +1081,15 @@ class CampaignDB
         }
         $slotStmt->close();
 
+        $fallbackCfg = json_decode($camp['fallback_config'] ?? '{}', true);
+        if (!is_array($fallbackCfg)) $fallbackCfg = [];
+        $econCfg = self::normalizeEconomyConfig(
+            is_array($fallbackCfg['economyRules'] ?? null) ? $fallbackCfg['economyRules'] : null,
+            is_array($fallbackCfg['planetQualities'] ?? null) ? $fallbackCfg['planetQualities'] : null
+        );
+        $econRules = $econCfg['rules'];
+        $econQualities = $econCfg['qualities'];
+
         $systems = [];
         $sysStmt = $this->conn->prepare("SELECT * FROM campaign_system WHERE campaign_id = ? ORDER BY local_system_id ASC");
         $sysStmt->bind_param('i', $campaignId);
@@ -826,17 +1097,31 @@ class CampaignDB
         $sysRes = $sysStmt->get_result();
         while ($sy = $sysRes->fetch_assoc()) {
             $bodies = json_decode($sy['bodies_json'] ?? '[]', true);
+            $ownerPid = $sy['owner_playerid'] !== null ? (int)$sy['owner_playerid'] : null;
+            $isHw = (int)$sy['is_homeworld'] === 1;
+            $resVal = (int)$sy['resources'];
+            $colLevel = self::normalizeColonyLevel($sy['colony_level'] ?? null, $isHw, $ownerPid);
+            $pQuality = $isHw
+                ? 'standard'
+                : self::normalizePlanetQuality($sy['planet_quality'] ?? null, $resVal);
+            $qMeta = $econQualities[$pQuality] ?? self::PLANET_QUALITIES[$pQuality];
+            $netInc = self::computeSystemIncome($colLevel, $pQuality, $econRules, $econQualities);
             $systems[] = [
                 'id' => (int)$sy['local_system_id'],
                 'name' => $sy['name'],
                 'x' => (float)$sy['x'],
                 'y' => (float)$sy['y'],
                 'ownerRace' => $sy['owner_race'] ?? '',
-                'ownerPlayerId' => $sy['owner_playerid'] !== null ? (int)$sy['owner_playerid'] : null,
-                'isHomeworld' => (int)$sy['is_homeworld'] === 1,
+                'ownerPlayerId' => $ownerPid,
+                'isHomeworld' => $isHw,
+                'colonyLevel' => $colLevel,
+                'planetQuality' => $pQuality,
+                'planetQualityLabel' => $qMeta['label'],
+                'planetQualityMultiplier' => $qMeta['multiplier'],
+                'netIncome' => $netInc,
                 'planets' => (int)$sy['planets'],
                 'habitablePlanets' => (int)$sy['habitable_planets'],
-                'resources' => (int)$sy['resources'],
+                'resources' => $resVal,
                 'asteroidBelts' => (int)$sy['asteroid_belts'],
                 'nebulae' => (int)$sy['nebulae'],
                 'moons' => (int)$sy['moons'],
@@ -1304,6 +1589,72 @@ class CampaignDB
         }
         unset($sGateRef);
 
+        // Compute viewer's economy summary (gross colony income, outpost upkeep, 10% ship upkeep, net income)
+        $myEconomy = null;
+        if ($mySlot !== null) {
+            $hwCount = 0;
+            $colCount = 0;
+            $outCount = 0;
+            $grossColonyIncome = 0;
+            $outpostUpkeep = 0;
+            foreach ($systems as $sEcon) {
+                if ($sEcon['ownerPlayerId'] !== $userid) {
+                    continue;
+                }
+                $lvl = $sEcon['colonyLevel'];
+                $inc = (int)$sEcon['netIncome'];
+                if ($lvl === 'HOMEWORLD') {
+                    $hwCount++;
+                    $grossColonyIncome += $inc;
+                } elseif ($lvl === 'COLONY') {
+                    $colCount++;
+                    $grossColonyIncome += $inc;
+                } elseif ($lvl === 'OUTPOST') {
+                    $outCount++;
+                    $outpostUpkeep += abs($inc);
+                }
+            }
+            $fleetPts = 0;
+            foreach ($fleets as $flEcon) {
+                if ($flEcon['playerId'] !== $userid) {
+                    continue;
+                }
+                foreach ($flEcon['ships'] as $shEcon) {
+                    $st = strtoupper((string)($shEcon['status'] ?? ''));
+                    if ($st !== 'DESTROYED' && $st !== 'IN_BUILD') {
+                        $fleetPts += (int)$shEcon['pointCost'];
+                    }
+                }
+            }
+            foreach ($unassignedShips as $shEcon) {
+                if ($shEcon['playerId'] !== $userid) {
+                    continue;
+                }
+                $st = strtoupper((string)($shEcon['status'] ?? ''));
+                if ($st !== 'DESTROYED' && $st !== 'IN_BUILD') {
+                    $fleetPts += (int)$shEcon['pointCost'];
+                }
+            }
+            $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econRules);
+            $shipUpkeep = self::computeShipUpkeep($fleetPts, $econRules);
+            $hqUpkeep = (int)$hqStats['fleetHqUpkeep'];
+            $myEconomy = [
+                'homeworldCount'    => $hwCount,
+                'colonyCount'       => $colCount,
+                'outpostCount'      => $outCount,
+                'grossColonyIncome' => $grossColonyIncome,
+                'outpostUpkeep'     => $outpostUpkeep,
+                'fleetPoints'       => $fleetPts,
+                'fleetHqLevel'      => $hqStats['fleetHqLevel'],
+                'maxFleets'         => $hqStats['maxFleets'],
+                'maxFleetPoints'    => $hqStats['maxFleetPoints'],
+                'fleetHqUpkeepPct'  => $hqStats['fleetHqUpkeepPct'],
+                'fleetHqUpkeep'     => $hqUpkeep,
+                'shipUpkeep'        => $shipUpkeep,
+                'netIncome'         => $grossColonyIncome - $outpostUpkeep - $hqUpkeep - $shipUpkeep,
+            ];
+        }
+
         return [
             'id' => (int)$camp['id'],
             'name' => $camp['name'],
@@ -1318,6 +1669,10 @@ class CampaignDB
             'acceptedRaces' => $acceptedRaces,
             'slots' => $slots,
             'mySlot' => $mySlot,
+            'myEconomy' => $myEconomy,
+            'economyRules' => $econRules,
+            'planetQualities' => $econQualities,
+            'supplyRepairRules' => self::SUPPLY_REPAIR_RULES,
             'buildings' => $buildings,
             'facilityCatalog' => array_values(self::FACILITY_CATALOG),
             'sensorRules' => self::SENSOR_RULES,
@@ -1546,8 +1901,9 @@ class CampaignDB
         $sysStmt = $this->conn->prepare(
             "INSERT INTO campaign_system
              (campaign_id, local_system_id, name, x, y, owner_race, owner_playerid, is_homeworld,
+              colony_level, planet_quality,
               planets, habitable_planets, resources, asteroid_belts, nebulae, moons, bodies_json)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)"
         );
 
         foreach ($tpl['systems'] as $s) {
@@ -1559,6 +1915,8 @@ class CampaignDB
             $occupiedCoords[] = ['x' => $sx, 'y' => $sy];
             $insertedStars[] = ['id' => $localId, 'x' => $sx, 'y' => $sy];
             $isHw = !empty($s['isHomeworld']) ? 1 : 0;
+            $colLevel = $isHw === 1 ? 'HOMEWORLD' : 'COLONY';
+            $pQuality = 'standard';
             $planets = (int)($s['planets'] ?? 3);
             $hab = (int)($s['habitablePlanets'] ?? 1);
             $res = (int)($s['resources'] ?? 5);
@@ -1567,7 +1925,7 @@ class CampaignDB
             $moons = (int)($s['moons'] ?? 3);
 
             $sysStmt->bind_param(
-                'iisddsiiiiiiii',
+                'iisddsiissiiiiii',
                 $campaignId,
                 $localId,
                 $sName,
@@ -1576,6 +1934,8 @@ class CampaignDB
                 $faction,
                 $userid,
                 $isHw,
+                $colLevel,
+                $pQuality,
                 $planets,
                 $hab,
                 $res,
@@ -1840,7 +2200,8 @@ class CampaignDB
      */
     public function initializeCampaignInitialPhase(int $campaignId): void
     {
-        $pts = CampaignPhases::INITIAL_FLEET_POINTS;
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $pts = (int)$econCfg['rules']['initialFleetPoints'];
         $upd = $this->conn->prepare(
             "UPDATE campaign_player SET treasury = ?, is_ready = 0, turn_submitted = 0 WHERE campaign_id = ? AND invite_status = 'JOINED'"
         );
@@ -2053,7 +2414,8 @@ class CampaignDB
             throw new Exception('Initial fleet can only be saved during the Initial Fleet Build phase.');
         }
 
-        $maxPts = CampaignPhases::INITIAL_FLEET_POINTS;
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $maxPts = (int)$econCfg['rules']['initialFleetPoints'];
         $totalCost = 0;
         foreach ($ships as $s) {
             $cost = (int)($s['pointCost'] ?? 0);
@@ -2385,10 +2747,16 @@ class CampaignDB
             }
         }
 
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+        $maxFleetPts = (int)$hqStats['maxFleetPoints'];
+        $maxFleets = (int)$hqStats['maxFleets'];
+        $hqLevel = (int)$hqStats['fleetHqLevel'];
+
         $this->conn->begin_transaction();
         try {
             $sStmt = $this->conn->prepare(
-                "SELECT id, status, fleet_id FROM campaign_ship WHERE id = ? AND campaign_id = ? AND playerid = ? FOR UPDATE"
+                "SELECT id, status, fleet_id, point_cost FROM campaign_ship WHERE id = ? AND campaign_id = ? AND playerid = ? FOR UPDATE"
             );
             $sStmt->bind_param('iii', $shipId, $campaignId, $userid);
             $sStmt->execute();
@@ -2400,12 +2768,13 @@ class CampaignDB
                 throw new Exception('This ship is not ready for deployment.');
             }
             $oldFleetId = $sRow['fleet_id'] !== null ? (int)$sRow['fleet_id'] : null;
+            $shipPointCost = (int)($sRow['point_cost'] ?? 0);
 
             $targetFleetId = 0;
             if ($fleetId !== null && $fleetId > 0) {
                 // Deploy into an existing fleet currently in this system
                 $fStmt = $this->conn->prepare(
-                    "SELECT id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? AND local_system_id = ? LIMIT 1"
+                    "SELECT id, stance FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? AND local_system_id = ? LIMIT 1"
                 );
                 $fStmt->bind_param('iiii', $fleetId, $campaignId, $userid, $systemId);
                 $fStmt->execute();
@@ -2415,7 +2784,42 @@ class CampaignDB
                     throw new Exception('Selected fleet is not in the target system.');
                 }
                 $targetFleetId = (int)$fRow['id'];
+                $isSdfFleet = strtoupper((string)($fRow['stance'] ?? '')) === 'SYSTEM_DEFENSE';
+                $effectiveCap = $isSdfFleet ? (int)$econCfg['rules']['systemDefenseCap'] : $maxFleetPts;
+
+                if ($effectiveCap > 0 && $oldFleetId !== $targetFleetId) {
+                    $fpStmt = $this->conn->prepare(
+                        "SELECT COALESCE(SUM(point_cost), 0) AS total_pts
+                         FROM campaign_ship
+                         WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED'"
+                    );
+                    $fpStmt->bind_param('ii', $campaignId, $targetFleetId);
+                    $fpStmt->execute();
+                    $curFleetPts = (int)($fpStmt->get_result()->fetch_assoc()['total_pts'] ?? 0);
+                    $fpStmt->close();
+                    if ($curFleetPts + $shipPointCost > $effectiveCap) {
+                        $label = $isSdfFleet ? 'System Defense Fleet' : 'maximum fleet size';
+                        throw new Exception("Fleet exceeds {$label} ({$effectiveCap} pts; fleet has {$curFleetPts} pts + ship {$shipPointCost} pts).");
+                    }
+                }
             } else {
+                // Enforce Fleet HQ max mobile fleet count (System Defense Fleets do not consume fleet slots)
+                $fcStmt = $this->conn->prepare(
+                    "SELECT COUNT(*) AS cnt FROM campaign_fleet
+                     WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
+                       AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
+                );
+                $fcStmt->bind_param('ii', $campaignId, $userid);
+                $fcStmt->execute();
+                $activeFleetCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+                $fcStmt->close();
+                if ($activeFleetCount >= $maxFleets) {
+                    throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqLevel} allows up to {$maxFleets} fleet(s)). Build another Fleet HQ to increase your fleet limit.");
+                }
+                if ($maxFleetPts > 0 && $shipPointCost > $maxFleetPts) {
+                    throw new Exception("Fleet exceeds maximum fleet size ({$maxFleetPts} pts at Fleet HQ Lv {$hqLevel}).");
+                }
+
                 // Create a brand new fleet at the target system
                 $now = time();
                 $cleanName = trim($newFleetName);
@@ -2571,13 +2975,19 @@ class CampaignDB
             throw new Exception('Select at least one deployed ship to group.');
         }
 
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+        $maxFleetPts = (int)$hqStats['maxFleetPoints'];
+        $maxFleets = (int)$hqStats['maxFleets'];
+        $hqLevel = (int)$hqStats['fleetHqLevel'];
+
         $this->conn->begin_transaction();
         try {
             $placeholders = implode(',', array_fill(0, count($ids), '?'));
             $types = 'ii' . str_repeat('i', count($ids));
             $params = array_merge([$campaignId, $userid], $ids);
 
-            $sql = "SELECT s.id, s.fleet_id, s.local_system_id, s.status, f.hex_col, f.hex_row
+            $sql = "SELECT s.id, s.fleet_id, s.local_system_id, s.status, s.point_cost, f.hex_col, f.hex_row
                     FROM campaign_ship s
                     JOIN campaign_fleet f ON f.id = s.fleet_id
                     WHERE s.campaign_id = ? AND s.playerid = ? AND s.id IN ($placeholders)";
@@ -2599,6 +3009,7 @@ class CampaignDB
             $hexCol = $rows[0]['hex_col'] !== null ? (int)$rows[0]['hex_col'] : 8;
             $hexRow = $rows[0]['hex_row'] !== null ? (int)$rows[0]['hex_row'] : 6;
             $oldFleetIds = [];
+            $selectedPts = 0;
 
             foreach ($rows as $r) {
                 $rSys = (int)$r['local_system_id'];
@@ -2609,6 +3020,9 @@ class CampaignDB
                 }
                 if ($r['fleet_id'] !== null) {
                     $oldFleetIds[(int)$r['fleet_id']] = true;
+                }
+                if (strtoupper((string)($r['status'] ?? '')) !== 'DESTROYED') {
+                    $selectedPts += (int)($r['point_cost'] ?? 0);
                 }
             }
 
@@ -2631,7 +3045,66 @@ class CampaignDB
                     throw new Exception('Target fleet must be in the same system and hex.');
                 }
                 $destFleetId = (int)$fRow['id'];
+
+                if ($maxFleetPts > 0) {
+                    $exStmt = $this->conn->prepare(
+                        "SELECT id, point_cost FROM campaign_ship
+                         WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED'"
+                    );
+                    $exStmt->bind_param('ii', $campaignId, $destFleetId);
+                    $exStmt->execute();
+                    $exRes = $exStmt->get_result();
+                    $existingOtherPts = 0;
+                    $idSet = array_flip($ids);
+                    while ($exRow = $exRes->fetch_assoc()) {
+                        if (!isset($idSet[(int)$exRow['id']])) {
+                            $existingOtherPts += (int)$exRow['point_cost'];
+                        }
+                    }
+                    $exStmt->close();
+                    if ($existingOtherPts + $selectedPts > $maxFleetPts) {
+                        throw new Exception("Fleet exceeds maximum fleet size ({$maxFleetPts} pts; resulting fleet would be " . ($existingOtherPts + $selectedPts) . " pts).");
+                    }
+                }
             } else {
+                if ($maxFleetPts > 0 && $selectedPts > $maxFleetPts) {
+                    throw new Exception("Fleet exceeds maximum fleet size ({$maxFleetPts} pts at Fleet HQ Lv {$hqLevel}; selected ships total {$selectedPts} pts).");
+                }
+                // Check if creating a new mobile fleet exceeds Fleet HQ maxFleets (System Defense Fleets excluded)
+                $fcStmt = $this->conn->prepare(
+                    "SELECT COUNT(*) AS cnt FROM campaign_fleet
+                     WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
+                       AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
+                );
+                $fcStmt->bind_param('ii', $campaignId, $userid);
+                $fcStmt->execute();
+                $activeFleetCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+                $fcStmt->close();
+
+                $emptiedCount = 0;
+                $idSet = array_flip($ids);
+                foreach (array_keys($oldFleetIds) as $ofid) {
+                    $remStmt = $this->conn->prepare(
+                        "SELECT id FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ?"
+                    );
+                    $remStmt->bind_param('ii', $campaignId, $ofid);
+                    $remStmt->execute();
+                    $remRes = $remStmt->get_result();
+                    $hasRemaining = false;
+                    while ($remRow = $remRes->fetch_assoc()) {
+                        if (!isset($idSet[(int)$remRow['id']])) {
+                            $hasRemaining = true;
+                            break;
+                        }
+                    }
+                    $remStmt->close();
+                    if (!$hasRemaining) {
+                        $emptiedCount++;
+                    }
+                }
+                if (($activeFleetCount - $emptiedCount + 1) > $maxFleets) {
+                    throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqLevel} allows up to {$maxFleets} fleet(s)). Build another Fleet HQ to increase your fleet limit.");
+                }
                 $cleanName = trim($newFleetName);
                 if ($cleanName === '') {
                     $cntStmt = $this->conn->prepare("SELECT COUNT(*) AS cnt FROM campaign_fleet WHERE campaign_id = ? AND playerid = ?");
@@ -2706,7 +3179,7 @@ class CampaignDB
         $cleanStance = $this->normalizeFleetStance($stance);
 
         $chk = $this->conn->prepare(
-            "SELECT id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+            "SELECT id, stance FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
         );
         $chk->bind_param('iii', $fleetId, $campaignId, $userid);
         $chk->execute();
@@ -2715,6 +3188,41 @@ class CampaignDB
 
         if (!$exists) {
             throw new Exception('Fleet not found or not owned by you.');
+        }
+
+        $oldStance = strtoupper(trim((string)($exists['stance'] ?? 'COMBAT_READY')));
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+
+        if ($cleanStance === 'SYSTEM_DEFENSE' && $oldStance !== 'SYSTEM_DEFENSE') {
+            $sdfCap = (int)$econCfg['rules']['systemDefenseCap'];
+            if ($sdfCap > 0) {
+                $fpStmt = $this->conn->prepare(
+                    "SELECT COALESCE(SUM(point_cost), 0) AS total_pts
+                     FROM campaign_ship
+                     WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED'"
+                );
+                $fpStmt->bind_param('ii', $campaignId, $fleetId);
+                $fpStmt->execute();
+                $curPts = (int)($fpStmt->get_result()->fetch_assoc()['total_pts'] ?? 0);
+                $fpStmt->close();
+                if ($curPts > $sdfCap) {
+                    throw new Exception("Fleet exceeds System Defense Fleet cap ({$sdfCap} pts; currently {$curPts} pts).");
+                }
+            }
+        } elseif ($oldStance === 'SYSTEM_DEFENSE' && $cleanStance !== 'SYSTEM_DEFENSE') {
+            $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+            $fcStmt = $this->conn->prepare(
+                "SELECT COUNT(*) AS cnt FROM campaign_fleet
+                 WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
+                   AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
+            );
+            $fcStmt->bind_param('ii', $campaignId, $userid);
+            $fcStmt->execute();
+            $mobileCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+            $fcStmt->close();
+            if ($mobileCount >= (int)$hqStats['maxFleets']) {
+                throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqStats['fleetHqLevel']} allows up to {$hqStats['maxFleets']} mobile fleet(s)).");
+            }
         }
 
         try {
@@ -3527,6 +4035,11 @@ class CampaignDB
             $pathMode = ($fleetStance === 'FAST_MOVE') ? 'STEALTH' : 'FASTEST';
         }
 
+        $fleetStanceNow = strtoupper(trim((string)($fRow['stance'] ?? 'COMBAT_READY')));
+        if ($fleetStanceNow === 'SYSTEM_DEFENSE') {
+            throw new Exception('System Defense Fleets cannot leave their assigned star system.');
+        }
+
         $fromSystemId = (int)$fRow['local_system_id'];
         if ($toSystemId <= 0 || $toSystemId === $fromSystemId) {
             throw new Exception('Please choose a different destination star system.');
@@ -4185,13 +4698,125 @@ class CampaignDB
 
     public function runSupplyRepairAndBuildTick(int $campaignId): void
     {
-        // Repair ships in supply (+25% hull up to 100)
-        $this->conn->query(
-            "UPDATE campaign_ship
-             SET hull_percent = LEAST(100, hull_percent + 25),
-                 status = CASE WHEN status = 'DAMAGED' AND hull_percent + 25 >= 100 THEN 'DEPLOYED' ELSE status END
-             WHERE campaign_id = " . (int)$campaignId . " AND in_supply = 1 AND status IN ('DEPLOYED', 'DAMAGED') AND hull_percent < 100"
+        // Build active shipyard lookup per player & system (required to replace destroyed ship sections)
+        $shipyardsByPlayer = [];
+        $yStmt = $this->conn->prepare(
+            "SELECT playerid, local_system_id FROM campaign_building
+             WHERE campaign_id = ? AND building_type = 'shipyard' AND status = 'ACTIVE'"
         );
+        if ($yStmt) {
+            $yStmt->bind_param('i', $campaignId);
+            $yStmt->execute();
+            $yRes = $yStmt->get_result();
+            while ($yr = $yRes->fetch_assoc()) {
+                $shipyardsByPlayer[(int)$yr['playerid']][(int)$yr['local_system_id']] = true;
+            }
+            $yStmt->close();
+        }
+
+        // Process ships in supply:
+        // - In supply: resupply ordnance, replace lost fighters, repair intact section/system damage (+25% hull/turn)
+        // - Destroyed sections: MUST be at an owned system with an active Shipyard to replace an entire destroyed section
+        // - Out of supply (in_supply = 0): no ordnance resupply, no fighter replacement, no repairs
+        $shStmt = $this->conn->prepare(
+            "SELECT id, playerid, local_system_id, status, hull_percent, state_json
+             FROM campaign_ship
+             WHERE campaign_id = ? AND in_supply = 1 AND status IN ('DEPLOYED', 'DAMAGED')"
+        );
+        if ($shStmt) {
+            $shStmt->bind_param('i', $campaignId);
+            $shStmt->execute();
+            $shRes = $shStmt->get_result();
+            $shipRows = [];
+            while ($sr = $shRes->fetch_assoc()) {
+                $shipRows[] = $sr;
+            }
+            $shStmt->close();
+
+            $repairStep = (int)self::SUPPLY_REPAIR_RULES['hullRepairPerTurn'];
+            foreach ($shipRows as $sr) {
+                $shipId = (int)$sr['id'];
+                $pid = (int)$sr['playerid'];
+                $sysId = $sr['local_system_id'] !== null ? (int)$sr['local_system_id'] : 0;
+                $curHull = (int)$sr['hull_percent'];
+                $curStatus = (string)$sr['status'];
+                $st = json_decode((string)($sr['state_json'] ?? '{}'), true);
+                if (!is_array($st)) {
+                    $st = [];
+                }
+
+                $stateChanged = false;
+                $atShipyard = $sysId > 0 && isset($shipyardsByPlayer[$pid][$sysId]);
+
+                // 1. Replacement ordnance (requires in_supply)
+                if (!empty($st['ordnanceExpended'])) {
+                    $st['ordnanceExpended'] = [];
+                    $stateChanged = true;
+                }
+                if (!empty($st['ordnanceNeedsResupply'])) {
+                    $st['ordnanceNeedsResupply'] = false;
+                    $stateChanged = true;
+                }
+
+                // 2. Replace lost fighters (requires in_supply)
+                if (!empty($st['lostFighters'])) {
+                    $st['lostFighters'] = is_array($st['lostFighters']) ? [] : 0;
+                    $stateChanged = true;
+                }
+
+                // 3. Repair damage to intact sections & systems (requires in_supply)
+                if (!empty($st['damagedSystems'])) {
+                    $st['damagedSystems'] = [];
+                    $stateChanged = true;
+                }
+                if (!empty($st['damagedSections'])) {
+                    $st['damagedSections'] = [];
+                    $stateChanged = true;
+                }
+
+                // 4. Destroyed sections require an active Shipyard in the ship's system
+                $destroyedSections = (isset($st['destroyedSections']) && is_array($st['destroyedSections']))
+                    ? $st['destroyedSections']
+                    : [];
+                $hasDestroyedSections = count($destroyedSections) > 0;
+
+                if ($hasDestroyedSections && $atShipyard) {
+                    $st['destroyedSections'] = [];
+                    $st['needsShipyardForSections'] = false;
+                    $hasDestroyedSections = false;
+                    $stateChanged = true;
+                } elseif ($hasDestroyedSections) {
+                    if (empty($st['needsShipyardForSections'])) {
+                        $st['needsShipyardForSections'] = true;
+                        $stateChanged = true;
+                    }
+                }
+
+                // 5. Hull repair (+25%/turn; capped below 100% if a destroyed section still awaits a Shipyard)
+                $nextHull = $curHull;
+                if ($curHull < 100) {
+                    $repaired = min(100, $curHull + $repairStep);
+                    $nextHull = $hasDestroyedSections ? min(max($curHull, 75), $repaired) : $repaired;
+                }
+
+                $nextStatus = $curStatus;
+                if ($curStatus === 'DAMAGED' && $nextHull >= 100 && !$hasDestroyedSections) {
+                    $nextStatus = 'DEPLOYED';
+                } elseif ($hasDestroyedSections && $curStatus === 'DEPLOYED') {
+                    $nextStatus = 'DAMAGED';
+                }
+
+                if ($nextHull !== $curHull || $nextStatus !== $curStatus || $stateChanged) {
+                    $newJson = json_encode($st, JSON_UNESCAPED_UNICODE);
+                    $uSh = $this->conn->prepare(
+                        "UPDATE campaign_ship SET hull_percent = ?, status = ?, state_json = ? WHERE id = ?"
+                    );
+                    $uSh->bind_param('issi', $nextHull, $nextStatus, $newJson, $shipId);
+                    $uSh->execute();
+                    $uSh->close();
+                }
+            }
+        }
 
         // Repair buildings in supply
         $this->conn->query(
@@ -4238,31 +4863,309 @@ class CampaignDB
         }
     }
 
+    /**
+     * Found an Outpost on an unclaimed system during the Orders phase (lump-sum cost).
+     * Outposts cost upkeep (-50 pts/turn) until upgraded to a Colony.
+     *
+     * @return array{systemId:int, colonyLevel:string, cost:int, treasury:int, netIncome:int}
+     */
+    public function foundOutpost(int $campaignId, int $userid, int $systemId): array
+    {
+        if ($systemId <= 0) {
+            throw new Exception('Invalid system ID.');
+        }
+
+        $cStmt = $this->conn->prepare("SELECT status, phase FROM campaign WHERE id = ?");
+        $cStmt->bind_param('i', $campaignId);
+        $cStmt->execute();
+        $camp = $cStmt->get_result()->fetch_assoc();
+        $cStmt->close();
+
+        if (!$camp || $camp['status'] !== 'ACTIVE') {
+            throw new Exception('Campaign is not active.');
+        }
+        if ($camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Outposts can only be founded during the Orders phase.');
+        }
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+        $cost = (int)$econRules['foundOutpostCost'];
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT id, treasury, faction FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED'"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to found an Outpost).");
+            }
+
+            $sStmt = $this->conn->prepare(
+                "SELECT id, name, owner_playerid, is_homeworld, colony_level, planet_quality, resources
+                 FROM campaign_system WHERE campaign_id = ? AND local_system_id = ?"
+            );
+            $sStmt->bind_param('ii', $campaignId, $systemId);
+            $sStmt->execute();
+            $sRow = $sStmt->get_result()->fetch_assoc();
+            $sStmt->close();
+            if (!$sRow) {
+                throw new Exception('Star system not found.');
+            }
+            if ($sRow['owner_playerid'] !== null) {
+                throw new Exception('That star system is already claimed.');
+            }
+
+            $newTreasury = $treasury - $cost;
+            $uPlayer = $this->conn->prepare("UPDATE campaign_player SET treasury = ? WHERE id = ?");
+            $uPlayer->bind_param('ii', $newTreasury, $pRow['id']);
+            $uPlayer->execute();
+            $uPlayer->close();
+
+            $faction = (string)($pRow['faction'] ?? '');
+            $colLevel = 'OUTPOST';
+            $uSys = $this->conn->prepare(
+                "UPDATE campaign_system SET owner_playerid = ?, owner_race = ?, colony_level = ? WHERE id = ?"
+            );
+            $uSys->bind_param('issi', $userid, $faction, $colLevel, $sRow['id']);
+            $uSys->execute();
+            $uSys->close();
+
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'FOUND_OUTPOST',
+                ucfirst(Manager::getPlayerName($userid)) . " founded an Outpost at {$sRow['name']} ({$cost} pts)."
+            );
+
+            $this->conn->commit();
+            return [
+                'systemId'    => $systemId,
+                'colonyLevel' => 'OUTPOST',
+                'cost'        => $cost,
+                'treasury'    => $newTreasury,
+                'netIncome'   => self::computeSystemIncome('OUTPOST', 'standard', $econRules),
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Upgrade an owned Outpost to a full Colony during the Orders phase (lump-sum cost).
+     *
+     * @return array{systemId:int, colonyLevel:string, cost:int, treasury:int, netIncome:int}
+     */
+    public function upgradeOutpostToColony(int $campaignId, int $userid, int $systemId): array
+    {
+        if ($systemId <= 0) {
+            throw new Exception('Invalid system ID.');
+        }
+
+        $cStmt = $this->conn->prepare("SELECT status, phase FROM campaign WHERE id = ?");
+        $cStmt->bind_param('i', $campaignId);
+        $cStmt->execute();
+        $camp = $cStmt->get_result()->fetch_assoc();
+        $cStmt->close();
+
+        if (!$camp || $camp['status'] !== 'ACTIVE') {
+            throw new Exception('Campaign is not active.');
+        }
+        if ($camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Outposts can only be upgraded to Colonies during the Orders phase.');
+        }
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+        $econQualities = $econCfg['qualities'];
+        $cost = (int)$econRules['upgradeOutpostToColonyCost'];
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT id, treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED'"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to upgrade to Colony).");
+            }
+
+            $sStmt = $this->conn->prepare(
+                "SELECT id, name, owner_playerid, is_homeworld, colony_level, planet_quality, resources
+                 FROM campaign_system WHERE campaign_id = ? AND local_system_id = ?"
+            );
+            $sStmt->bind_param('ii', $campaignId, $systemId);
+            $sStmt->execute();
+            $sRow = $sStmt->get_result()->fetch_assoc();
+            $sStmt->close();
+            if (!$sRow) {
+                throw new Exception('Star system not found.');
+            }
+            if ((int)($sRow['owner_playerid'] ?? 0) !== $userid) {
+                throw new Exception('You do not own this star system.');
+            }
+
+            $curLevel = self::normalizeColonyLevel($sRow['colony_level'] ?? null, (int)$sRow['is_homeworld'] === 1, (int)$sRow['owner_playerid']);
+            if ($curLevel !== 'OUTPOST') {
+                throw new Exception('Only an Outpost can be upgraded to a Colony.');
+            }
+
+            $pQuality = self::normalizePlanetQuality($sRow['planet_quality'] ?? null, (int)$sRow['resources']);
+            $newTreasury = $treasury - $cost;
+
+            $uPlayer = $this->conn->prepare("UPDATE campaign_player SET treasury = ? WHERE id = ?");
+            $uPlayer->bind_param('ii', $newTreasury, $pRow['id']);
+            $uPlayer->execute();
+            $uPlayer->close();
+
+            $newLevel = 'COLONY';
+            $uSys = $this->conn->prepare("UPDATE campaign_system SET colony_level = ? WHERE id = ?");
+            $uSys->bind_param('si', $newLevel, $sRow['id']);
+            $uSys->execute();
+            $uSys->close();
+
+            $netInc = self::computeSystemIncome('COLONY', $pQuality, $econRules, $econQualities);
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'UPGRADE_COLONY',
+                ucfirst(Manager::getPlayerName($userid)) . " upgraded {$sRow['name']} from Outpost to Colony ({$cost} pts; +{$netInc}/turn)."
+            );
+
+            $this->conn->commit();
+            return [
+                'systemId'    => $systemId,
+                'colonyLevel' => 'COLONY',
+                'cost'        => $cost,
+                'treasury'    => $newTreasury,
+                'netIncome'   => $netInc,
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Calculate and apply turn income & upkeep during the Clean Up phase (campaign_post_combat_repair).
+     * Homeworld (+400), Colonies (+150 * planet quality), Outposts (-50), minus 10% active ship upkeep.
+     */
+    public function runEconomyTick(int $campaignId): void
+    {
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+        $econQualities = $econCfg['qualities'];
+
+        // 1. Collect per-player system net income (Homeworld, Colonies * quality, Outposts)
+        $sysIncomeByPlayer = [];
+        $sysStmt = $this->conn->prepare(
+            "SELECT owner_playerid, is_homeworld, colony_level, planet_quality, resources
+             FROM campaign_system
+             WHERE campaign_id = ? AND owner_playerid IS NOT NULL"
+        );
+        $sysStmt->bind_param('i', $campaignId);
+        $sysStmt->execute();
+        $sysRes = $sysStmt->get_result();
+        while ($row = $sysRes->fetch_assoc()) {
+            $pid = (int)$row['owner_playerid'];
+            $isHw = (int)$row['is_homeworld'] === 1;
+            $colLevel = self::normalizeColonyLevel($row['colony_level'] ?? null, $isHw, $pid);
+            $pQuality = $isHw
+                ? 'standard'
+                : self::normalizePlanetQuality($row['planet_quality'] ?? null, (int)$row['resources']);
+            $sysIncomeByPlayer[$pid] = ($sysIncomeByPlayer[$pid] ?? 0) + self::computeSystemIncome($colLevel, $pQuality, $econRules, $econQualities);
+        }
+        $sysStmt->close();
+
+        // 2. Collect per-player active ship points (upkeep on all non-destroyed, non-in-build ships)
+        $shipPtsByPlayer = [];
+        $shStmt = $this->conn->prepare(
+            "SELECT playerid, COALESCE(SUM(point_cost), 0) AS total_pts
+             FROM campaign_ship
+             WHERE campaign_id = ? AND status NOT IN ('DESTROYED', 'IN_BUILD')
+             GROUP BY playerid"
+        );
+        if ($shStmt) {
+            $shStmt->bind_param('i', $campaignId);
+            $shStmt->execute();
+            $shRes = $shStmt->get_result();
+            while ($shRow = $shRes->fetch_assoc()) {
+                $shipPtsByPlayer[(int)$shRow['playerid']] = (int)$shRow['total_pts'];
+            }
+            $shStmt->close();
+        }
+
+        // 2b. Collect per-player active Fleet HQ counts for effective upkeep rate
+        $hqCountByPlayer = [];
+        $hqStmt = $this->conn->prepare(
+            "SELECT playerid, COUNT(*) AS cnt
+             FROM campaign_building
+             WHERE campaign_id = ? AND building_type = 'fleet_hq' AND status = 'ACTIVE'
+             GROUP BY playerid"
+        );
+        if ($hqStmt) {
+            $hqStmt->bind_param('i', $campaignId);
+            $hqStmt->execute();
+            $hqRes = $hqStmt->get_result();
+            while ($hqRow = $hqRes->fetch_assoc()) {
+                $hqCountByPlayer[(int)$hqRow['playerid']] = (int)$hqRow['cnt'];
+            }
+            $hqStmt->close();
+        }
+
+        // 3. Apply net economy delta to each joined player's treasury (clamped at >= 0)
+        $pStmt = $this->conn->prepare(
+            "SELECT id, playerid, treasury FROM campaign_player
+             WHERE campaign_id = ? AND playerid IS NOT NULL AND invite_status = 'JOINED'"
+        );
+        $pStmt->bind_param('i', $campaignId);
+        $pStmt->execute();
+        $pRes = $pStmt->get_result();
+        $players = [];
+        while ($pRow = $pRes->fetch_assoc()) {
+            $players[] = $pRow;
+        }
+        $pStmt->close();
+
+        foreach ($players as $pRow) {
+            $pid = (int)$pRow['playerid'];
+            $curTreasury = (int)$pRow['treasury'];
+            $sysNet = $sysIncomeByPlayer[$pid] ?? 0;
+            $hqStats = self::computeFleetHqStats($hqCountByPlayer[$pid] ?? 0, $econRules);
+            $hqUpkeep = (int)$hqStats['fleetHqUpkeep'];
+            $shipUpkeep = self::computeShipUpkeep($shipPtsByPlayer[$pid] ?? 0, $econRules);
+            $netDelta = $sysNet - $hqUpkeep - $shipUpkeep;
+            $newTreasury = max(0, $curTreasury + $netDelta);
+
+            $u = $this->conn->prepare("UPDATE campaign_player SET treasury = ? WHERE id = ?");
+            $u->bind_param('ii', $newTreasury, $pRow['id']);
+            $u->execute();
+            $u->close();
+        }
+    }
+
     public function runLogisticsTick(int $campaignId): void
     {
-        // Award resource income per owned system (50 pts per resource point as initial baseline)
-        $resStmt = $this->conn->prepare(
-            "SELECT owner_playerid, SUM(resources) AS total_res
-             FROM campaign_system
-             WHERE campaign_id = ? AND owner_playerid IS NOT NULL
-             GROUP BY owner_playerid"
-        );
-        $resStmt->bind_param('i', $campaignId);
-        $resStmt->execute();
-        $res = $resStmt->get_result();
-        while ($row = $res->fetch_assoc()) {
-            $pid = (int)$row['owner_playerid'];
-            $income = (int)$row['total_res'] * 50;
-            if ($income > 0) {
-                $u = $this->conn->prepare("UPDATE campaign_player SET treasury = treasury + ? WHERE campaign_id = ? AND playerid = ?");
-                $u->bind_param('iii', $income, $campaignId, $pid);
-                $u->execute();
-                $u->close();
-            }
-        }
-        $resStmt->close();
-
-        // Increment turn counter
+        // Income & upkeep are applied during Clean Up (PostCombatRepairPhase::onEnter).
+        // Logistics increments the turn counter as the campaign rolls into the next turn.
         $this->conn->query("UPDATE campaign SET current_turn = current_turn + 1 WHERE id = " . (int)$campaignId);
     }
 

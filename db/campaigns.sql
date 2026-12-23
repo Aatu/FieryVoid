@@ -62,6 +62,8 @@ CREATE TABLE IF NOT EXISTS `campaign_system` (
   `owner_race`        varchar(100) DEFAULT NULL,
   `owner_playerid`    int(11)      DEFAULT NULL,
   `is_homeworld`      tinyint(1)   NOT NULL DEFAULT 0,
+  `colony_level`      varchar(20)  NOT NULL DEFAULT 'NONE',
+  `planet_quality`    varchar(20)  NOT NULL DEFAULT 'standard',
   `planets`           int(11)      NOT NULL DEFAULT 0,
   `habitable_planets` int(11)      NOT NULL DEFAULT 0,
   `resources`         int(11)      NOT NULL DEFAULT 0,

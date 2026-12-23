@@ -18,13 +18,13 @@ require_once __DIR__ . '/phases/LogisticsPhase.php';
  *   campaign_setup   -> Lobby, race choice, ready check
  *   campaign_initial -> 3000 pt initial fleet build from race FV ship list + Homeworld Starship Yard
  *
- * Repeating Turn Loop (1-6):
- *   1. campaign_logistics          -> Check supply lines, initiate repairs & increment build orders, calculate upkeep & turn resources
- *   2. campaign_deploy             -> Players deploy built ships at shipyards
- *   3. campaign_orders             -> Player turns: build, move, scout
- *   4. campaign_process_orders     -> Process & animate orders (intel-filtered, starts at 0)
- *   5. campaign_combat             -> Combat setup & resolution in Fiery Void
- *   6. campaign_post_combat_repair -> Clean Up: assign repair orders using only remaining resources from that turn -> Turn++ -> Step 1
+ * Repeating Turn Loop (1-5, with automatic pre-deploy Supply & Build check):
+ *   (auto) campaign_logistics     -> Check supply lines, resupply ordnance/fighters, repair in-supply damage (shipyard required for destroyed sections), increment build orders & turn
+ *   1. campaign_deploy             -> Players deploy built ships at shipyards
+ *   2. campaign_orders             -> Player turns: build, move, scout
+ *   3. campaign_process_orders     -> Process & animate orders (intel-filtered, starts at 0)
+ *   4. campaign_combat             -> Combat setup & resolution in Fiery Void
+ *   5. campaign_post_combat_repair -> Clean Up: calculate turn income & upkeep, assign repair orders -> (auto Supply check) -> Step 1
  */
 class CampaignPhases
 {
@@ -61,46 +61,46 @@ class CampaignPhases
                 'description' => 'Build initial fleets (3000 pts) from your race FV ship list at your Homeworld Starship Yard.',
             ],
             self::LOGISTICS => [
-                'label' => '1. Supply & Logistics',
-                'step' => 1,
+                'label' => 'Pre-Deploy Supply Check',
+                'step' => 0,
                 'auto' => true,
                 'actionLabel' => '',
-                'description' => 'Check supply lines, initiate repairs and increment build orders, calculate upkeep and turn resources.',
+                'description' => 'Automatically checks supply lines before Deploy: resupplies ordnance & fighters, repairs in-supply damage (shipyard required to replace destroyed sections), and advances build queues.',
             ],
             self::DEPLOY => [
-                'label' => '2. Deploy Ships',
-                'step' => 2,
+                'label' => '1. Deploy Ships',
+                'step' => 1,
                 'auto' => false,
                 'actionLabel' => 'End Deploy Phase',
                 'description' => 'Deploy newly built ships at shipyards.',
             ],
             self::ORDERS => [
-                'label' => '3. Player Turns',
-                'step' => 3,
+                'label' => '2. Player Turns',
+                'step' => 2,
                 'auto' => false,
                 'actionLabel' => 'End Turn',
                 'description' => 'Place turn orders: Build, Move, and Scout.',
             ],
             self::PROCESS_ORDERS => [
-                'label' => '4. Process Orders',
-                'step' => 4,
+                'label' => '3. Process Orders',
+                'step' => 3,
                 'auto' => true,
                 'actionLabel' => '',
                 'description' => 'Execute and animate orders (visibility filtered by race intel level, starting at 0).',
             ],
             self::COMBAT => [
-                'label' => '5. Tactical Combat',
-                'step' => 5,
+                'label' => '4. Tactical Combat',
+                'step' => 4,
                 'auto' => false,
                 'actionLabel' => 'End Combat Phase',
                 'description' => 'Generate and resolve tactical battles in Fiery Void.',
             ],
             self::POST_COMBAT_REPAIR => [
-                'label' => '6. Clean Up',
-                'step' => 6,
+                'label' => '5. Clean Up',
+                'step' => 5,
                 'auto' => false,
                 'actionLabel' => 'End Clean Up',
-                'description' => 'Assign repair orders using only remaining resources from this turn and complete post-combat clean up.',
+                'description' => 'Calculate turn income & upkeep, assign repair orders, and complete post-combat clean up.',
             ],
         ];
     }

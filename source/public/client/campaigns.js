@@ -72,6 +72,42 @@
     delete: "Click any object in the system to delete it."
   };
 
+  const DEFAULT_ECONOMY_RULES = {
+    initialFleetPoints: 3000,
+    baseFleetPoints: 3000,
+    maxFleetPoints: 4500,
+    fleetHqSizeBonus: 500,
+    fleetHqMaxLevel: 4,
+    fleetHqUpkeepBasePct: 2,
+    shipUpkeepRate: 0.10,
+    systemDefenseCap: 800,
+    outpostUpkeep: 50,
+    colonyBaseIncome: 150,
+    homeworldIncome: 400,
+    foundOutpostCost: 200,
+    upgradeOutpostToColonyCost: 600
+  };
+
+  const DEFAULT_PLANET_QUALITIES = {
+    poor:     { label: "Poor",     multiplier: 0.6 },
+    marginal: { label: "Marginal", multiplier: 0.8 },
+    standard: { label: "Standard", multiplier: 1.0 },
+    rich:     { label: "Rich",     multiplier: 1.2 },
+    pristine: { label: "Pristine", multiplier: 1.4 }
+  };
+
+  function cloneDefaultEconomyRules() {
+    return Object.assign({}, DEFAULT_ECONOMY_RULES);
+  }
+
+  function cloneDefaultPlanetQualities() {
+    const out = {};
+    Object.keys(DEFAULT_PLANET_QUALITIES).forEach(k => {
+      out[k] = Object.assign({}, DEFAULT_PLANET_QUALITIES[k]);
+    });
+    return out;
+  }
+
   const state = {
     userId: 0,
     username: "",
@@ -82,6 +118,11 @@
     factions: [],
     factionsLoaded: false,
     selectedFactions: new Set(),
+    economyRules: cloneDefaultEconomyRules(),
+    planetQualities: cloneDefaultPlanetQualities(),
+    draftEconomyRules: null,
+    draftPlanetQualities: null,
+    econModelSdfMode: "border",
     mapConfig: {
       width: 12,
       height: 8,
@@ -1659,6 +1700,379 @@
     }
     renderMapCanvas(canvas, state.mapConfig, { interactive: false });
     $("#cmpSetupMapSummary").text(formatMapSummary(state.mapConfig));
+    updateSetupEconomySummary();
+  }
+
+  function qualityKeyFromResources(res) {
+    const r = Number(res) || 0;
+    if (r <= 2) return "poor";
+    if (r <= 4) return "marginal";
+    if (r <= 6) return "standard";
+    if (r <= 8) return "rich";
+    return "pristine";
+  }
+
+  function computeEconomyModel(econRules, planetQualities, mapConfig, playerCount, sdfMode) {
+    const rules = Object.assign({}, DEFAULT_ECONOMY_RULES, econRules || {});
+    const quals = cloneDefaultPlanetQualities();
+    if (planetQualities) {
+      Object.keys(quals).forEach(k => {
+        if (planetQualities[k] && typeof planetQualities[k].multiplier === "number" && !Number.isNaN(planetQualities[k].multiplier)) {
+          quals[k].multiplier = planetQualities[k].multiplier;
+        }
+      });
+    }
+
+    const players = Math.max(2, parseInt(playerCount, 10) || 4);
+    const upkeepRate = Math.max(0, Number(rules.shipUpkeepRate) || 0);
+    const initialFleet = Math.max(0, Number(rules.initialFleetPoints) || 0);
+    const baseFleet = Math.max(100, Number(rules.baseFleetPoints) || 3000);
+    const hqSizeBonus = Math.max(0, Number(rules.fleetHqSizeBonus) || 0);
+    const hqMaxLevel = Math.max(1, Math.min(8, parseInt(rules.fleetHqMaxLevel, 10) || 4));
+    const hqUpkeepBasePct = Math.max(0, Number(rules.fleetHqUpkeepBasePct) || 0);
+    const maxFleet = baseFleet + (hqMaxLevel - 1) * hqSizeBonus;
+    const sdfSize = Math.max(0, Number(rules.systemDefenseCap) || 0);
+    const hwIncome = Math.max(0, Number(rules.homeworldIncome) || 0);
+    const colBase = Math.max(0, Number(rules.colonyBaseIncome) || 0);
+
+    // Starting empire: 1 Homeworld + 2 Standard Colonies
+    const stdMult = quals.standard.multiplier;
+    const startingColonyInc = Math.round(colBase * stdMult);
+    const startingGross = hwIncome + 2 * startingColonyInc;
+    const startingUpkeep = Math.round(initialFleet * upkeepRate);
+    const startingNet = startingGross - startingUpkeep;
+    const startingRebuildTurns = startingNet > 0 ? (initialFleet / startingNet) : Infinity;
+
+    // Neutral map systems & quality distribution
+    const allSys = (mapConfig && Array.isArray(mapConfig.systems)) ? mapConfig.systems : [];
+    const neutralSys = allSys.filter(s => !s.isHomeworld && !s.ownerRace);
+    let totalNeutral = neutralSys.length;
+    let colonizableNeutral = neutralSys.filter(s => (Number(s.habitablePlanets) || 0) > 0).length;
+
+    let avgNeutralMult = stdMult;
+    if (neutralSys.length > 0) {
+      const targetPool = colonizableNeutral > 0
+        ? neutralSys.filter(s => (Number(s.habitablePlanets) || 0) > 0)
+        : neutralSys;
+      const sumMult = targetPool.reduce((acc, s) => {
+        const qk = qualityKeyFromResources(s.resources);
+        return acc + (quals[qk] ? quals[qk].multiplier : stdMult);
+      }, 0);
+      avgNeutralMult = sumMult / targetPool.length;
+    } else if (mapConfig) {
+      totalNeutral = Math.max(0, parseInt(mapConfig.starSystems, 10) || 18);
+      const habRate = Math.max(0, Math.min(100, Number(mapConfig.habitableRate) || 40));
+      colonizableNeutral = Math.round(totalNeutral * (habRate / 100));
+    }
+
+    const extraColoniesPerPlayer = Math.floor(colonizableNeutral / players);
+    const totalColoniesPerPlayer = 2 + extraColoniesPerPlayer;
+    const totalPlanetsPerPlayer = 1 + totalColoniesPerPlayer; // 1 HW + Colonies
+    const avgExtraColonyInc = Math.round(colBase * avgNeutralMult);
+    const equalShareGross = hwIncome + 2 * startingColonyInc + extraColoniesPerPlayer * avgExtraColonyInc;
+
+    // System Defense Fleets per player based on sdfMode
+    let sdfCount = 0;
+    const mode = sdfMode || "border";
+    if (mode === "all") {
+      sdfCount = totalPlanetsPerPlayer;
+    } else if (mode === "half") {
+      sdfCount = Math.ceil(totalPlanetsPerPlayer / 2);
+    } else if (mode === "border") {
+      sdfCount = Math.min(6, totalPlanetsPerPlayer);
+    } else {
+      sdfCount = 0;
+    }
+
+    const sdfUpkeepEach = Math.round(sdfSize * upkeepRate);
+    const totalSdfUpkeep = sdfCount * sdfUpkeepEach;
+    const availableForMainFleets = Math.max(0, equalShareGross - totalSdfUpkeep);
+    const oneMaxFleetUpkeep = Math.round(maxFleet * upkeepRate);
+    const warRebuildReserve = Math.round(maxFleet / 10); // rebuild 1 max-size fleet every 10 turns
+
+    const breakEvenMaxFleets = oneMaxFleetUpkeep > 0 ? (availableForMainFleets / oneMaxFleetUpkeep) : 0;
+    const warAvailable = Math.max(0, availableForMainFleets - warRebuildReserve);
+    const warMaxFleets = oneMaxFleetUpkeep > 0 ? (warAvailable / oneMaxFleetUpkeep) : 0;
+    const breakEvenFleetPts = upkeepRate > 0 ? Math.floor(availableForMainFleets / upkeepRate) : 0;
+
+    // Effective net income per additional neutral colony (accounting for SDF if mode === 'all')
+    const netPerExtraColony = mode === "all"
+      ? (avgExtraColonyInc - sdfUpkeepEach)
+      : (mode === "half" ? (avgExtraColonyInc - sdfUpkeepEach * 0.5) : avgExtraColonyInc);
+
+    const fleetTargets = [];
+    for (let lvl = 1; lvl <= hqMaxLevel; lvl++) {
+      const fleetSizeAtLvl = baseFleet + (lvl - 1) * hqSizeBonus;
+      const totalPts = lvl * fleetSizeAtLvl;
+      let hqUpkeepPct = 0;
+      if (lvl > 1 && hqUpkeepBasePct > 0) {
+        for (let i = 0; i < (lvl - 1); i++) {
+          hqUpkeepPct += (hqUpkeepBasePct + i);
+        }
+      }
+      const hqUpkeep = Math.round(maxFleet * (hqUpkeepPct / 100));
+      const shipUpkeep = Math.round(totalPts * upkeepRate);
+      const fleetUpkeep = shipUpkeep + hqUpkeep;
+      const lvlRebuildReserve = Math.round(fleetSizeAtLvl / 10);
+      const fixedSdf = (mode === "all" || mode === "half") ? 0 : totalSdfUpkeep;
+      const baseNet = (mode === "all")
+        ? (hwIncome - sdfUpkeepEach) + 2 * (startingColonyInc - sdfUpkeepEach)
+        : (mode === "half"
+          ? (hwIncome - sdfUpkeepEach * 0.5) + 2 * (startingColonyInc - sdfUpkeepEach * 0.5)
+          : (startingGross - fixedSdf));
+
+      const calcPlanetsNeeded = (extraReserve) => {
+        const deficit = (fleetUpkeep + extraReserve) - baseNet;
+        if (deficit <= 0) return 3;
+        if (netPerExtraColony <= 0) return Infinity;
+        return 3 + Math.ceil(deficit / netPerExtraColony);
+      };
+
+      const planetsBreakEven = calcPlanetsNeeded(0);
+      const planetsWar = calcPlanetsNeeded(lvlRebuildReserve);
+      let fitStatus = "no";
+      let fitText = "Unsustainable";
+      if (planetsWar !== Infinity && totalPlanetsPerPlayer >= planetsWar) {
+        fitStatus = "yes";
+        fitText = "Comfortable";
+      } else if (planetsBreakEven !== Infinity && totalPlanetsPerPlayer >= planetsBreakEven) {
+        fitStatus = "tight";
+        fitText = `Tight (+${planetsWar - totalPlanetsPerPlayer} for 10t)`;
+      } else if (planetsBreakEven !== Infinity) {
+        fitStatus = "no";
+        fitText = `Short ${planetsBreakEven - totalPlanetsPerPlayer} pl`;
+      }
+
+      fleetTargets.push({
+        hqLevel: lvl,
+        fleetCount: lvl,
+        fleetSize: fleetSizeAtLvl,
+        totalPts,
+        hqUpkeepPct,
+        hqUpkeep,
+        shipUpkeep,
+        fleetUpkeep,
+        planetsBreakEven,
+        planetsWar,
+        fitStatus,
+        fitText
+      });
+    }
+
+    return {
+      players,
+      upkeepRate,
+      initialFleet,
+      baseFleet,
+      hqSizeBonus,
+      hqMaxLevel,
+      hqUpkeepBasePct,
+      maxFleet,
+      sdfSize,
+      sdfMode: mode,
+      sdfCount,
+      sdfUpkeepEach,
+      totalSdfUpkeep,
+      hwIncome,
+      colBase,
+      startingColonyInc,
+      startingGross,
+      startingUpkeep,
+      startingNet,
+      startingRebuildTurns,
+      totalNeutral,
+      colonizableNeutral,
+      avgNeutralMult,
+      avgExtraColonyInc,
+      extraColoniesPerPlayer,
+      totalColoniesPerPlayer,
+      totalPlanetsPerPlayer,
+      equalShareGross,
+      availableForMainFleets,
+      oneMaxFleetUpkeep,
+      warRebuildReserve,
+      breakEvenMaxFleets,
+      warMaxFleets,
+      breakEvenFleetPts,
+      fleetTargets
+    };
+  }
+
+  function updateSetupEconomySummary() {
+    const $el = $("#cmpSetupEconomySummary");
+    if ($el.length === 0) return;
+    const m = computeEconomyModel(
+      state.economyRules,
+      state.planetQualities,
+      state.mapConfig,
+      state.playerCount,
+      state.econModelSdfMode
+    );
+    const rebuildStr = Number.isFinite(m.startingRebuildTurns)
+      ? `${m.startingRebuildTurns.toFixed(1)}t rebuild`
+      : "No surplus";
+    $el.html(
+      `Start: <strong>${m.initialFleet.toLocaleString()} pts</strong> (${m.startingNet >= 0 ? "+" : ""}${m.startingNet}/t, ${rebuildStr}) &middot; ` +
+      `HQ Lv 1&ndash;${m.hqMaxLevel}: <strong>${m.baseFleet.toLocaleString()}&rarr;${m.maxFleet.toLocaleString()} pts/fleet</strong> &middot; ` +
+      `Upkeep: <strong>${Math.round(m.upkeepRate * 100)}%</strong> + HQ (${m.hqUpkeepBasePct}%+ escal.)<br>` +
+      `Equal Share (${m.totalPlanetsPerPlayer} planets/player): <strong>${m.warMaxFleets.toFixed(1)}</strong> active max fleets (<strong>${m.breakEvenMaxFleets.toFixed(1)}</strong> break-even)`
+    );
+  }
+
+  function syncEconomyInputsFromDraft() {
+    const r = state.draftEconomyRules || state.economyRules;
+    const q = state.draftPlanetQualities || state.planetQualities;
+    $("#cmpEconInitialFleet").val(r.initialFleetPoints);
+    $("#cmpEconBaseFleet").val(r.baseFleetPoints);
+    $("#cmpEconHqSizeBonus").val(r.fleetHqSizeBonus);
+    $("#cmpEconHqMaxLevel").val(r.fleetHqMaxLevel);
+    $("#cmpEconUpkeepPct").val(Math.round((r.shipUpkeepRate || 0) * 100));
+    $("#cmpEconHqUpkeepBasePct").val(Number((r.fleetHqUpkeepBasePct || 0).toFixed(2)));
+    $("#cmpEconSdfSize").val(r.systemDefenseCap);
+    $("#cmpEconHwIncome").val(r.homeworldIncome);
+    $("#cmpEconColonyIncome").val(r.colonyBaseIncome);
+    $("#cmpEconOutpostUpkeep").val(r.outpostUpkeep);
+    $("#cmpEconFoundOutpost").val(r.foundOutpostCost);
+    $("#cmpEconUpgradeColony").val(r.upgradeOutpostToColonyCost);
+    $("#cmpEconQPoor").val(q.poor.multiplier);
+    $("#cmpEconQMarginal").val(q.marginal.multiplier);
+    $("#cmpEconQStandard").val(q.standard.multiplier);
+    $("#cmpEconQRich").val(q.rich.multiplier);
+    $("#cmpEconQPristine").val(q.pristine.multiplier);
+    $("#cmpEconModelSdfMode").val(state.econModelSdfMode || "border");
+  }
+
+  function readEconomyDraftFromInputs() {
+    const num = (sel, min, max, fallback) => {
+      const v = parseFloat($(sel).val());
+      if (Number.isNaN(v)) return fallback;
+      return Math.max(min, Math.min(max, v));
+    };
+    const baseFleet = Math.round(num("#cmpEconBaseFleet", 500, 20000, 3000));
+    const hqSizeBonus = Math.round(num("#cmpEconHqSizeBonus", 0, 5000, 500));
+    const hqMaxLevel = Math.round(num("#cmpEconHqMaxLevel", 1, 8, 4));
+    state.draftEconomyRules = {
+      initialFleetPoints: Math.round(num("#cmpEconInitialFleet", 500, 20000, 3000)),
+      baseFleetPoints: baseFleet,
+      fleetHqSizeBonus: hqSizeBonus,
+      fleetHqMaxLevel: hqMaxLevel,
+      maxFleetPoints: baseFleet + (hqMaxLevel - 1) * hqSizeBonus,
+      shipUpkeepRate: Number((num("#cmpEconUpkeepPct", 0, 50, 10) / 100).toFixed(4)),
+      fleetHqUpkeepBasePct: Number(num("#cmpEconHqUpkeepBasePct", 0, 20, 2).toFixed(2)),
+      systemDefenseCap: Math.round(num("#cmpEconSdfSize", 0, 5000, 800)),
+      homeworldIncome: Math.round(num("#cmpEconHwIncome", 0, 5000, 400)),
+      colonyBaseIncome: Math.round(num("#cmpEconColonyIncome", 0, 2000, 150)),
+      outpostUpkeep: Math.round(num("#cmpEconOutpostUpkeep", 0, 500, 50)),
+      foundOutpostCost: Math.round(num("#cmpEconFoundOutpost", 0, 2000, 200)),
+      upgradeOutpostToColonyCost: Math.round(num("#cmpEconUpgradeColony", 0, 5000, 600))
+    };
+    state.draftPlanetQualities = {
+      poor:     { label: "Poor",     multiplier: Number(num("#cmpEconQPoor", 0.1, 3.0, 0.6).toFixed(2)) },
+      marginal: { label: "Marginal", multiplier: Number(num("#cmpEconQMarginal", 0.1, 3.0, 0.8).toFixed(2)) },
+      standard: { label: "Standard", multiplier: Number(num("#cmpEconQStandard", 0.1, 3.0, 1.0).toFixed(2)) },
+      rich:     { label: "Rich",     multiplier: Number(num("#cmpEconQRich", 0.1, 3.0, 1.2).toFixed(2)) },
+      pristine: { label: "Pristine", multiplier: Number(num("#cmpEconQPristine", 0.1, 3.0, 1.4).toFixed(2)) }
+    };
+  }
+
+  function renderEconomyModeler() {
+    const r = state.draftEconomyRules || state.economyRules;
+    const q = state.draftPlanetQualities || state.planetQualities;
+
+    // Update live colony income previews under each quality multiplier
+    $("#cmpEconQPoorVal").text(`${Math.round(r.colonyBaseIncome * q.poor.multiplier)}/t`);
+    $("#cmpEconQMarginalVal").text(`${Math.round(r.colonyBaseIncome * q.marginal.multiplier)}/t`);
+    $("#cmpEconQStandardVal").text(`${Math.round(r.colonyBaseIncome * q.standard.multiplier)}/t`);
+    $("#cmpEconQRichVal").text(`${Math.round(r.colonyBaseIncome * q.rich.multiplier)}/t`);
+    $("#cmpEconQPristineVal").text(`${Math.round(r.colonyBaseIncome * q.pristine.multiplier)}/t`);
+
+    const m = computeEconomyModel(r, q, state.mapConfig, state.playerCount, state.econModelSdfMode);
+
+    $("#cmpEconModelMapMeta").html(
+      `<strong>${m.players} Players</strong> &middot; Map has <strong>${m.totalNeutral}</strong> neutral systems (<strong>${m.colonizableNeutral}</strong> habitable, avg quality <strong>${m.avgNeutralMult.toFixed(2)}&times;</strong> = ${m.avgExtraColonyInc}/t).<br>` +
+      `Equal share per player: <strong>1 Homeworld</strong> + <strong>2 Starting Colonies</strong> + <strong>${m.extraColoniesPerPlayer} Neutral Colonies</strong> = <strong>${m.totalPlanetsPerPlayer} Planets</strong> ` +
+      `(${m.sdfCount} defended &times; ${m.sdfSize} pts = -${m.totalSdfUpkeep}/t SDF upkeep).`
+    );
+
+    const rebuildText = Number.isFinite(m.startingRebuildTurns)
+      ? `${m.startingRebuildTurns.toFixed(1)} turns`
+      : "Stalled";
+    const startWarn = m.startingNet <= 0 ? " cmp-econ-kpi--warn" : "";
+    const warWarn = m.warMaxFleets < 1 ? " cmp-econ-kpi--warn" : "";
+
+    $("#cmpEconModelKpis").html(`
+      <div class="cmp-econ-kpi${startWarn}">
+        <span class="cmp-econ-kpi-label">Starting Rebuild Pace</span>
+        <span class="cmp-econ-kpi-val">${rebuildText}</span>
+        <span class="cmp-econ-kpi-sub">${m.startingGross} gross &minus; ${m.startingUpkeep} upkeep = ${m.startingNet >= 0 ? "+" : ""}${m.startingNet}/t</span>
+      </div>
+      <div class="cmp-econ-kpi">
+        <span class="cmp-econ-kpi-label">Equal-Share Gross Income</span>
+        <span class="cmp-econ-kpi-val">${m.equalShareGross.toLocaleString()} /t</span>
+        <span class="cmp-econ-kpi-sub">${m.availableForMainFleets.toLocaleString()}/t left after -${m.totalSdfUpkeep}/t SDFs</span>
+      </div>
+      <div class="cmp-econ-kpi">
+        <span class="cmp-econ-kpi-label">Break-Even Max Fleets</span>
+        <span class="cmp-econ-kpi-val">${m.breakEvenMaxFleets.toFixed(1)} fleets</span>
+        <span class="cmp-econ-kpi-sub">${m.breakEvenFleetPts.toLocaleString()} pts cap (${m.maxFleet.toLocaleString()} pt/fleet)</span>
+      </div>
+      <div class="cmp-econ-kpi${warWarn}">
+        <span class="cmp-econ-kpi-label">Active War Fleets (10t Rebuild)</span>
+        <span class="cmp-econ-kpi-val">${m.warMaxFleets.toFixed(1)} fleets</span>
+        <span class="cmp-econ-kpi-sub">Keeps +${m.warRebuildReserve}/t to replace 1 max fleet / 10t</span>
+      </div>
+    `);
+
+    // Stacked allocation bar at equal share (war economy)
+    const gross = Math.max(1, m.equalShareGross);
+    const usedSdf = Math.min(gross, m.totalSdfUpkeep);
+    const usedSurplus = Math.min(Math.max(0, gross - usedSdf), m.warRebuildReserve);
+    const usedFleet = Math.max(0, gross - usedSdf - usedSurplus);
+    const pFleet = ((usedFleet / gross) * 100).toFixed(1);
+    const pSdf = ((usedSdf / gross) * 100).toFixed(1);
+    const pSurplus = ((usedSurplus / gross) * 100).toFixed(1);
+
+    $("#cmpEconBarCaption").text(`${m.equalShareGross} pts/turn total`);
+    $("#cmpEconAllocBar").html(
+      `<div class="cmp-econ-bar-seg--fleet" style="width:${pFleet}%;" title="Mobile Fleet Upkeep: ${usedFleet}/t"></div>` +
+      `<div class="cmp-econ-bar-seg--sdf" style="width:${pSdf}%;" title="SDF Upkeep: ${usedSdf}/t"></div>` +
+      `<div class="cmp-econ-bar-seg--surplus" style="width:${pSurplus}%;" title="10t Rebuild Reserve: ${usedSurplus}/t"></div>`
+    );
+    $("#cmpEconAllocLegend").html(
+      `<span><i class="cmp-econ-legend-dot cmp-econ-bar-seg--fleet"></i>Mobile Fleets: ${usedFleet}/t (${pFleet}%)</span>` +
+      `<span><i class="cmp-econ-legend-dot cmp-econ-bar-seg--sdf"></i>SDF Garrisons: ${usedSdf}/t (${pSdf}%)</span>` +
+      `<span><i class="cmp-econ-legend-dot cmp-econ-bar-seg--surplus"></i>Rebuild Reserve: ${usedSurplus}/t (${pSurplus}%)</span>`
+    );
+
+    $("#cmpEconTableSub").text(`Lv 1: 1×${m.baseFleet.toLocaleString()} → Lv ${m.hqMaxLevel}: ${m.hqMaxLevel}×${m.maxFleet.toLocaleString()} (+${m.hqSizeBonus}/lvl)`);
+    const rowsHtml = m.fleetTargets.map(t => {
+      const beTxt = Number.isFinite(t.planetsBreakEven) ? `${t.planetsBreakEven} pl` : "&infin;";
+      const warTxt = Number.isFinite(t.planetsWar) ? `${t.planetsWar} pl` : "&infin;";
+      const fitCls = t.fitStatus === "yes" ? "cmp-econ-fit-yes" : (t.fitStatus === "tight" ? "cmp-econ-fit-tight" : "cmp-econ-fit-no");
+      const hqNote = t.hqUpkeep > 0 ? ` + ${t.hqUpkeep} HQ (${t.hqUpkeepPct}%)` : "";
+      return `<tr>
+        <td><strong>Lv ${t.hqLevel}:</strong> ${t.fleetCount} &times; ${t.fleetSize.toLocaleString()} <small>(${t.totalPts.toLocaleString()})</small></td>
+        <td>-${t.fleetUpkeep}/t <small>(${t.shipUpkeep}${hqNote})</small></td>
+        <td>${beTxt}</td>
+        <td>${warTxt}</td>
+        <td class="${fitCls}">${t.fitText}</td>
+      </tr>`;
+    }).join("");
+    $("#cmpEconFleetTableBody").html(rowsHtml);
+  }
+
+  function openEconomySetupModal() {
+    if (!state.mapConfig.systems || state.mapConfig.systems.length === 0) {
+      generateSystemsForConfig(state.mapConfig);
+    }
+    state.draftEconomyRules = Object.assign({}, state.economyRules);
+    state.draftPlanetQualities = {};
+    Object.keys(state.planetQualities).forEach(k => {
+      state.draftPlanetQualities[k] = Object.assign({}, state.planetQualities[k]);
+    });
+    syncEconomyInputsFromDraft();
+    renderEconomyModeler();
+    openModal("campaignEconomyModal");
   }
 
   function getPreviewConfig(cfg) {
@@ -4747,6 +5161,37 @@
 
     $("#btnNewCampaign").on("click", openCampaignSetupModal);
     $("#btnOpenMapSetup").on("click", openMapSetupModal);
+    $("#btnOpenEconomySetup").on("click", openEconomySetupModal);
+
+    $("#campaignEconomyModal").on("input change", "input[type='number']", function () {
+      readEconomyDraftFromInputs();
+      renderEconomyModeler();
+    });
+
+    $("#cmpEconModelSdfMode").on("change", function () {
+      state.econModelSdfMode = $(this).val() || "border";
+      renderEconomyModeler();
+    });
+
+    $("#btnResetEconomyDefaults").on("click", function () {
+      state.draftEconomyRules = cloneDefaultEconomyRules();
+      state.draftPlanetQualities = cloneDefaultPlanetQualities();
+      syncEconomyInputsFromDraft();
+      renderEconomyModeler();
+    });
+
+    $("#btnSaveEconomySetup").on("click", function () {
+      readEconomyDraftFromInputs();
+      state.economyRules = Object.assign({}, state.draftEconomyRules);
+      state.planetQualities = {};
+      Object.keys(state.draftPlanetQualities).forEach(k => {
+        state.planetQualities[k] = Object.assign({}, state.draftPlanetQualities[k]);
+      });
+      state.draftEconomyRules = null;
+      state.draftPlanetQualities = null;
+      updateSetupEconomySummary();
+      closeModal("campaignEconomyModal");
+    });
 
     $(document).on("click", "[data-close-modal]", function () {
       closeModal($(this).attr("data-close-modal"));
@@ -4754,7 +5199,9 @@
 
     $(document).on("keydown", function (e) {
       if (e.key !== "Escape") return;
-      if (!$("#campaignMapModal").is("[hidden]")) {
+      if (!$("#campaignEconomyModal").is("[hidden]")) {
+        closeModal("campaignEconomyModal");
+      } else if (!$("#campaignMapModal").is("[hidden]")) {
         closeModal("campaignMapModal");
       } else if (!$("#campaignSetupModal").is("[hidden]")) {
         closeModal("campaignSetupModal");
@@ -5943,7 +6390,9 @@
           playerCount: state.playerCount,
           reservedSlots: state.reservedSlots,
           acceptedRaces: Array.from(state.selectedFactions),
-          mapConfig: state.mapConfig
+          mapConfig: state.mapConfig,
+          economyRules: state.economyRules,
+          planetQualities: state.planetQualities
         })
       })
         .done(res => {

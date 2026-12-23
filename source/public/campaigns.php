@@ -203,6 +203,14 @@ $defaultCampaignName = $displayName . "'s Campaign";
             </p>
             <div id="cmpSlotsList" class="cmp-slots-list"></div>
           </div>
+
+          <div class="cmp-section-block">
+            <div class="cmp-section-head">
+              <span>Campaign Economy &amp; Fleet Caps</span>
+              <button id="btnOpenEconomySetup" type="button" class="cmp-mini-btn cmp-mini-btn--accent">Configure Economy &amp; Model</button>
+            </div>
+            <div id="cmpSetupEconomySummary" class="cmp-econ-summary-box"></div>
+          </div>
         </div>
 
         <!-- Right Column: Accepted Races + Map Preview -->
@@ -254,6 +262,184 @@ $defaultCampaignName = $displayName . "'s Campaign";
     <div class="cmp-modal-foot">
       <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="campaignSetupModal">Cancel</button>
       <button id="btnCreateCampaignSubmit" type="button" class="cmp-btn cmp-btn--create cmp-btn--inline">Generate Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Campaign Economy Setup & Modeler Modal ───────────────────────────────── -->
+<div id="campaignEconomyModal" class="cmp-modal cmp-modal--top" role="dialog" aria-modal="true" aria-labelledby="campaignEconomyTitle" hidden>
+  <div class="cmp-modal-backdrop" data-close-modal="campaignEconomyModal"></div>
+  <div class="cmp-modal-panel cmp-modal-panel--wide cmp-modal-panel--economy">
+    <div class="cmp-modal-head">
+      <div>
+        <span class="cmp-modal-kicker">Economics Layer Studio</span>
+        <h2 id="campaignEconomyTitle" class="cmp-modal-title">Campaign Economy &amp; Fleet Modeler</h2>
+      </div>
+      <div class="cmp-modal-head-actions">
+        <button id="btnResetEconomyDefaults" type="button" class="cmp-mini-btn">Reset Defaults</button>
+        <button type="button" class="cmp-modal-close" data-close-modal="campaignEconomyModal" aria-label="Close Economy Setup">&times;</button>
+      </div>
+    </div>
+
+    <div class="cmp-modal-body">
+      <div class="cmp-econ-grid">
+        <!-- Left Column: Editable Economic Parameters -->
+        <div class="cmp-econ-col">
+          <div class="cmp-section-block">
+            <div class="cmp-section-head">
+              <span>Fleet &amp; Upkeep Rules</span>
+              <span class="cmp-section-meta">Calculated in Clean Up Phase</span>
+            </div>
+            <div class="cmp-econ-form-grid">
+              <div class="cmp-field">
+                <label for="cmpEconInitialFleet" class="cmp-label">Starting Credits / Fleet (pts)</label>
+                <input id="cmpEconInitialFleet" type="number" class="cmp-input cmp-input--sm" min="500" max="20000" step="100" value="3000">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconBaseFleet" class="cmp-label">Base Fleet Limit — HQ Lv 1 (pts)</label>
+                <input id="cmpEconBaseFleet" type="number" class="cmp-input cmp-input--sm" min="500" max="20000" step="100" value="3000">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconHqSizeBonus" class="cmp-label">Fleet HQ Size Bonus (/lvl)</label>
+                <input id="cmpEconHqSizeBonus" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="100" value="500">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconHqMaxLevel" class="cmp-label">Fleet HQ Max Level</label>
+                <input id="cmpEconHqMaxLevel" type="number" class="cmp-input cmp-input--sm" min="1" max="8" step="1" value="4">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconUpkeepPct" class="cmp-label">Base Ship Upkeep (%)</label>
+                <input id="cmpEconUpkeepPct" type="number" class="cmp-input cmp-input--sm" min="0" max="50" step="1" value="10">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconHqUpkeepBasePct" class="cmp-label">Fleet HQ Upkeep Base (% at Lv 2)</label>
+                <input id="cmpEconHqUpkeepBasePct" type="number" class="cmp-input cmp-input--sm" min="0" max="20" step="0.5" value="2">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconSdfSize" class="cmp-label">System Defense Fleet (pts)</label>
+                <input id="cmpEconSdfSize" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="50" value="800">
+              </div>
+            </div>
+          </div>
+
+          <div class="cmp-section-block">
+            <div class="cmp-section-head">
+              <span>Colony Tiers &amp; Expansion</span>
+              <span class="cmp-section-meta">3 Levels: Outpost &rarr; Colony &rarr; Homeworld</span>
+            </div>
+            <div class="cmp-econ-form-grid">
+              <div class="cmp-field">
+                <label for="cmpEconHwIncome" class="cmp-label">Homeworld Income (/turn)</label>
+                <input id="cmpEconHwIncome" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="25" value="400">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconColonyIncome" class="cmp-label">Colony Base Income (/turn)</label>
+                <input id="cmpEconColonyIncome" type="number" class="cmp-input cmp-input--sm" min="0" max="2000" step="10" value="150">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconOutpostUpkeep" class="cmp-label">Outpost Upkeep (/turn)</label>
+                <input id="cmpEconOutpostUpkeep" type="number" class="cmp-input cmp-input--sm" min="0" max="500" step="10" value="50">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconFoundOutpost" class="cmp-label">Found Outpost Cost (pts)</label>
+                <input id="cmpEconFoundOutpost" type="number" class="cmp-input cmp-input--sm" min="0" max="2000" step="25" value="200">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconUpgradeColony" class="cmp-label">Outpost &rarr; Colony Cost (pts)</label>
+                <input id="cmpEconUpgradeColony" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="25" value="600">
+              </div>
+            </div>
+          </div>
+
+          <div class="cmp-section-block">
+            <div class="cmp-section-head">
+              <span>Planet Quality Multipliers</span>
+              <span class="cmp-section-meta">Applies to Colonies (HW fixed 1.0&times;)</span>
+            </div>
+            <div class="cmp-econ-quality-grid">
+              <div class="cmp-field">
+                <label for="cmpEconQPoor" class="cmp-label">Poor</label>
+                <input id="cmpEconQPoor" type="number" class="cmp-input cmp-input--sm" min="0.1" max="3.0" step="0.1" value="0.6">
+                <span id="cmpEconQPoorVal" class="cmp-econ-q-val">90/t</span>
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconQMarginal" class="cmp-label">Marginal</label>
+                <input id="cmpEconQMarginal" type="number" class="cmp-input cmp-input--sm" min="0.1" max="3.0" step="0.1" value="0.8">
+                <span id="cmpEconQMarginalVal" class="cmp-econ-q-val">120/t</span>
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconQStandard" class="cmp-label">Standard</label>
+                <input id="cmpEconQStandard" type="number" class="cmp-input cmp-input--sm" min="0.1" max="3.0" step="0.1" value="1.0">
+                <span id="cmpEconQStandardVal" class="cmp-econ-q-val">150/t</span>
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconQRich" class="cmp-label">Rich</label>
+                <input id="cmpEconQRich" type="number" class="cmp-input cmp-input--sm" min="0.1" max="3.0" step="0.1" value="1.2">
+                <span id="cmpEconQRichVal" class="cmp-econ-q-val">180/t</span>
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconQPristine" class="cmp-label">Pristine</label>
+                <input id="cmpEconQPristine" type="number" class="cmp-input cmp-input--sm" min="0.1" max="3.0" step="0.1" value="1.4">
+                <span id="cmpEconQPristineVal" class="cmp-econ-q-val">210/t</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Economy & Fleet Modeler -->
+        <div class="cmp-econ-col">
+          <div class="cmp-section-block cmp-econ-model-panel">
+            <div class="cmp-section-head">
+              <span>Live Economy Modeler (Equal Planets / Player)</span>
+              <div class="cmp-econ-sdf-select-wrap">
+                <label for="cmpEconModelSdfMode" class="cmp-label" style="margin:0;">Defense Garrisons:</label>
+                <select id="cmpEconModelSdfMode" class="cmp-input cmp-input--sm">
+                  <option value="border" selected>Border Worlds (up to 6)</option>
+                  <option value="none">None (0 SDFs)</option>
+                  <option value="half">Half of Planets</option>
+                  <option value="all">All Planets</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="cmpEconModelMapMeta" class="cmp-econ-map-meta"></div>
+            <div id="cmpEconModelKpis" class="cmp-econ-kpi-grid"></div>
+
+            <div class="cmp-econ-bar-wrap">
+              <div class="cmp-econ-bar-head">
+                <span>Equal-Share Gross Allocation (War Economy)</span>
+                <span id="cmpEconBarCaption" class="cmp-section-meta"></span>
+              </div>
+              <div id="cmpEconAllocBar" class="cmp-econ-bar"></div>
+              <div id="cmpEconAllocLegend" class="cmp-econ-bar-legend"></div>
+            </div>
+
+            <div class="cmp-econ-table-wrap">
+              <div class="cmp-section-head" style="margin-bottom:6px;">
+                <span>Fleet HQ Progression &amp; Expectations</span>
+                <span id="cmpEconTableSub" class="cmp-section-meta"></span>
+              </div>
+              <table class="cmp-econ-table">
+                <thead>
+                  <tr>
+                    <th>Fleet HQ Tier</th>
+                    <th>Upkeep</th>
+                    <th>Planets (Break-Even)</th>
+                    <th>Planets (10t Rebuild)</th>
+                    <th>Equal Share Fit</th>
+                  </tr>
+                </thead>
+                <tbody id="cmpEconFleetTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmp-modal-foot">
+      <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="campaignEconomyModal">Cancel</button>
+      <button id="btnSaveEconomySetup" type="button" class="cmp-btn cmp-btn--create cmp-btn--inline">Save Economy Settings</button>
     </div>
   </div>
 </div>

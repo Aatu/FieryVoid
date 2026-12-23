@@ -138,14 +138,15 @@ body.cp-body {
   display: none;
 }
 
-/* ── Left-Side Details Window ─────────────────────────────────────────────── */
+/* ── Left-Side Selection Details Window (defaults to far left) ────────────── */
 .cp-details-panel {
   position: fixed;
-  top: 150px;
+  top: 136px;
   left: 14px;
+  right: auto;
   z-index: 26;
-  width: 316px;
-  max-height: calc(100vh - 216px);
+  width: 328px;
+  max-height: calc(100vh - 196px);
   display: flex;
   flex-direction: column;
   background: rgba(11, 22, 32, 0.97);
@@ -1929,4 +1930,146 @@ body.cp-body {
   font-family: var(--fv-mono);
   font-size: 10px;
   white-space: nowrap;
+}
+
+/* ── Economy Ledger Modal ─────────────────────────────────────────────────── */
+.cp-pill--clickable {
+  cursor: pointer;
+  transition: filter 0.14s ease, border-color 0.14s ease;
+}
+
+.cp-pill--clickable:hover {
+  filter: brightness(1.15);
+}
+
+.cp-ledger-panel {
+  width: min(940px, 95vw);
+  max-height: 86vh;
+}
+
+.cp-ledger-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cp-ledger-kpi {
+  padding: 9px 11px;
+  border-radius: 5px;
+  border: 1px solid rgba(106, 212, 255, 0.22);
+  background: rgba(5, 19, 31, 0.78);
+}
+
+.cp-ledger-kpi-label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fv-text-dim);
+  margin-bottom: 3px;
+}
+
+.cp-ledger-kpi-val {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e6f2ff;
+}
+
+.cp-ledger-kpi-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--fv-text-dim);
+}
+
+.cp-ledger-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cp-ledger-box {
+  border: 1px solid rgba(106, 212, 255, 0.2);
+  border-radius: 5px;
+  background: rgba(4, 15, 25, 0.72);
+  padding: 10px 12px;
+}
+
+.cp-ledger-box-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8ee0ff;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(106, 212, 255, 0.16);
+}
+
+.cp-ledger-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 12px;
+  color: #d6e6f5;
+}
+
+.cp-ledger-line--total {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(106, 212, 255, 0.24);
+  font-weight: 700;
+}
+
+.cp-ledger-pos { color: #4cff8f; font-weight: 600; }
+.cp-ledger-neg { color: #ff6e6e; font-weight: 600; }
+.cp-ledger-warn { color: #ffd84d; font-weight: 600; }
+
+.cp-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-bottom: 12px;
+}
+
+.cp-ledger-table th,
+.cp-ledger-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(106, 212, 255, 0.14);
+  text-align: left;
+}
+
+.cp-ledger-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fv-text-dim);
+  background: rgba(12, 34, 52, 0.65);
+}
+
+.cp-ledger-table td.num,
+.cp-ledger-table th.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-ledger-table tr.cp-ledger-total-row td {
+  font-weight: 700;
+  border-top: 1px solid rgba(106, 212, 255, 0.3);
+  background: rgba(12, 34, 52, 0.45);
+}
+
+@media (max-width: 780px) {
+  .cp-ledger-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cp-ledger-split {
+    grid-template-columns: 1fr;
+  }
 }

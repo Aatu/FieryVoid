@@ -258,6 +258,24 @@ try {
         exit;
     }
 
+    if ($action === 'found_outpost') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $res = $db->foundOutpost($campaignId, $userid, $systemId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'upgrade_colony') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $res = $db->upgradeOutpostToColony($campaignId, $userid, $systemId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'order_fleet_move') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $fleetId = (int)($body['fleetId'] ?? 0);

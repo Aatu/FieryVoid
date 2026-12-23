@@ -2080,10 +2080,199 @@
   color: #ffdada;
 }
 
+/* ── Campaign Economy Setup & Live Modeler ──────────────────────────────── */
+.cmp-econ-summary-box {
+  padding: 9px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--fv-rule);
+  background: rgba(6, 20, 30, 0.62);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--fv-text-dim);
+}
+
+.cmp-econ-summary-box strong {
+  color: var(--fv-text-bright);
+}
+
+.cmp-modal-panel--economy {
+  max-width: 1180px;
+}
+
+.cmp-econ-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cmp-econ-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cmp-econ-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.cmp-econ-quality-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cmp-econ-q-val {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #ffd84d;
+  text-align: center;
+}
+
+.cmp-econ-sdf-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmp-econ-map-meta {
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: rgba(16, 46, 66, 0.42);
+  border: 1px solid var(--fv-rule);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fv-text-dim);
+  margin-bottom: 10px;
+}
+
+.cmp-econ-map-meta strong {
+  color: var(--fv-text-bright);
+}
+
+.cmp-econ-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cmp-econ-kpi {
+  padding: 9px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--fv-rule);
+  background: rgba(5, 18, 28, 0.72);
+}
+
+.cmp-econ-kpi--warn {
+  border-color: rgba(214, 103, 103, 0.7);
+  background: rgba(90, 22, 22, 0.35);
+}
+
+.cmp-econ-kpi-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fv-text-dim);
+  margin-bottom: 3px;
+}
+
+.cmp-econ-kpi-val {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fv-text-bright);
+}
+
+.cmp-econ-kpi-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--fv-text-dim);
+}
+
+.cmp-econ-bar-wrap {
+  margin-bottom: 12px;
+}
+
+.cmp-econ-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 5px;
+  color: var(--fv-text-bright);
+}
+
+.cmp-econ-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--fv-rule);
+}
+
+.cmp-econ-bar-seg--fleet { background: #4da6ff; }
+.cmp-econ-bar-seg--sdf { background: #ff9442; }
+.cmp-econ-bar-seg--surplus { background: #4cff8f; }
+
+.cmp-econ-bar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--fv-text-dim);
+}
+
+.cmp-econ-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.cmp-econ-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cmp-econ-table th,
+.cmp-econ-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fv-rule);
+  text-align: left;
+}
+
+.cmp-econ-table th {
+  color: var(--fv-text-dim);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cmp-econ-fit-yes { color: #4cff8f; font-weight: 600; }
+.cmp-econ-fit-tight { color: #ffd84d; font-weight: 600; }
+.cmp-econ-fit-no { color: #ff6e6e; font-weight: 600; }
+
 @media (max-width: 860px) {
   .cmp-setup-grid,
-  .cmp-map-setup-grid {
+  .cmp-map-setup-grid,
+  .cmp-econ-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cmp-econ-quality-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .cmp-races-list {

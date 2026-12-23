@@ -73,6 +73,10 @@ interface CampaignPlayExports extends Record<string, unknown> {
     computeValidMoveTargets: (fleet: Record<string, unknown>) => Map<number, Record<string, unknown>>;
     getSystemBuildLocations: (sys: Record<string, unknown>) => Array<Record<string, unknown>>;
     evaluateFacilityPlacement: (fac: Record<string, unknown>, loc: Record<string, unknown> | null, sysBldgs: Array<Record<string, unknown>>) => Record<string, unknown>;
+    computeEconomyLedger: (camp: Record<string, unknown>, userId: number) => Record<string, unknown>;
+    openEconomyLedger: (tab?: string) => void;
+    closeEconomyLedger: () => void;
+    renderEconomyLedger: () => void;
 }
 
 const EXPORT_NAMES = [
@@ -91,6 +95,7 @@ const EXPORT_NAMES = [
     'closeFleetManager', 'renderFleetManager', 'renderPhaseFlowWidget', 'renderPhaseActionButton',
     'renderInitialFleetPanel', 'loadCampaign',
     'assessFleetMoveTarget', 'findFleetPath', 'computeValidMoveTargets', 'getSystemBuildLocations', 'evaluateFacilityPlacement',
+    'computeEconomyLedger', 'openEconomyLedger', 'closeEconomyLedger', 'renderEconomyLedger',
 ];
 
 function sampleCampaign(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -386,6 +391,10 @@ describe('campaignPlay.js UI panels, deploy, fleet manager, phase flow & API', (
 
         p.renderPhaseFlowWidget();
         expect(env.getEl('cpPhaseFlow').children.length).toBeGreaterThan(7);
+        const phaseLabels = env.getEl('cpPhaseFlow').children.map(ch => ch.textContent);
+        expect(phaseLabels.join(' ')).not.toContain('Supply');
+        expect(phaseLabels.join(' ')).toContain('1. Deploy');
+        expect(phaseLabels.join(' ')).toContain('5. Clean Up');
 
         p.renderPhaseActionButton();
         expect(env.getEl('btnEndPhaseTurn').attrs.has('hidden')).toBe(false);
@@ -745,5 +754,80 @@ describe('campaignPlay.js UI panels, deploy, fleet manager, phase flow & API', (
             p.drawCampaignIcon(ctx, t, 40, 40, 12, '#4da6ff', false);
             expect(p.getIconSvg(t, '#4da6ff', 16)).toContain('<svg');
         }
+    });
+
+    it('computes and renders the Economy Ledger with income, expenses, repairs, builds, and 5-turn projections', () => {
+        const { exports: p, env } = loadPlay();
+        p.state['userId'] = 1;
+        p.state['campaign'] = {
+            currentTurn: 2,
+            mySlot: { playerId: 1, treasury: 500 },
+            economyRules: {
+                baseFleetPoints: 3000,
+                maxFleetPoints: 4500,
+                fleetHqSizeBonus: 500,
+                fleetHqMaxLevel: 4,
+                fleetHqUpkeepBasePct: 2,
+                shipUpkeepRate: 0.10,
+                systemDefenseCap: 800,
+                outpostUpkeep: 50,
+                colonyBaseIncome: 150,
+                homeworldIncome: 400,
+            },
+            facilityCatalog: [
+                { type: 'fleet_hq', label: 'Fleet HQ', cost: 600 },
+                { type: 'shipyard', label: 'Shipyard', cost: 500 },
+            ],
+            mapConfig: {
+                systems: [
+                    { id: 10, name: 'Sol', ownerPlayerId: 1, isHomeworld: true, colonyLevel: 'HOMEWORLD', planetQualityLabel: 'Standard', planetQualityMultiplier: 1.0, netIncome: 400 },
+                    { id: 11, name: 'Proxima', ownerPlayerId: 1, isHomeworld: false, colonyLevel: 'COLONY', planetQualityLabel: 'Rich', planetQualityMultiplier: 1.2, netIncome: 180 },
+                    { id: 12, name: 'Frontier', ownerPlayerId: 1, isHomeworld: false, colonyLevel: 'OUTPOST', planetQualityLabel: 'Standard', planetQualityMultiplier: 1.0, netIncome: -50 },
+                ],
+            },
+            buildings: [
+                { id: 1, playerId: 1, systemId: 10, buildingType: 'shipyard', name: 'Sol Yard', hullPercent: 75, inSupply: true, status: 'ACTIVE' },
+                { id: 2, playerId: 1, systemId: 10, buildingType: 'fleet_hq', name: 'Sol HQ 2', hullPercent: 100, inSupply: true, status: 'IN_BUILD', state: { cost: 600, turnsRemaining: 1 } },
+            ],
+            fleets: [
+                {
+                    id: 201,
+                    playerId: 1,
+                    name: '1st Fleet',
+                    systemId: 10,
+                    status: 'ACTIVE',
+                    stance: 'COMBAT_READY',
+                    ships: [
+                        { id: 301, name: 'EAS Agamemnon', shipClass: 'Omega', pointCost: 1000, status: 'DEPLOYED', hullPercent: 60, inSupply: true },
+                    ],
+                },
+            ],
+            unassignedShips: [
+                { id: 302, playerId: 1, systemId: 10, name: 'EAS Nova', shipClass: 'Nova', pointCost: 700, status: 'IN_BUILD', turnsRemaining: 2 },
+            ],
+        };
+
+        const ledger = p.computeEconomyLedger(p.state['campaign'] as Record<string, unknown>, 1);
+        expect(ledger['grossIncome']).toBe(580);      // 400 HW + 180 Rich Colony
+        expect(ledger['outpostUpkeep']).toBe(50);
+        expect(ledger['totalShipUpkeep']).toBe(100);  // 10% of 1000
+        expect(ledger['netIncome']).toBe(430);        // 580 - 50 - 100
+        expect((ledger['damagedUnits'] as unknown[]).length).toBe(2); // Agamemnon (60%) + Sol Yard (75%)
+        expect((ledger['shipBuildRows'] as unknown[]).length).toBe(1);
+        expect((ledger['facilityBuildRows'] as unknown[]).length).toBe(1);
+
+        const projections = ledger['projections'] as Array<Record<string, unknown>>;
+        expect(projections.length).toBe(5);
+        expect(projections[0]!['net']).toBe(430);     // Turn 2: before HQ & Nova finish
+        expect(projections[1]!['net']).toBe(340);     // Turn 3: Fleet HQ Lv 2 (-90/t) kicks in
+        expect(projections[2]!['net']).toBe(270);     // Turn 4: EAS Nova (-70/t) kicks in
+
+        p.openEconomyLedger('overview');
+        expect(env.getEl('cpEconomyLedgerModal').attrs.has('hidden')).toBe(false);
+        p.openEconomyLedger('systems');
+        p.openEconomyLedger('fleets');
+        p.openEconomyLedger('builds');
+        p.closeEconomyLedger();
+        expect(env.getEl('cpEconomyLedgerModal').attrs.has('hidden')).toBe(true);
     });
 });

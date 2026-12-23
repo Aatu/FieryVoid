@@ -53,8 +53,9 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       <span id="cpTurnBadge" class="cp-pill cp-pill--accent">Turn 1</span>
       <span id="cpPhaseBadge" class="cp-pill cp-pill--phase">Phase</span>
       <span id="cpPhaseReadyBadge" class="cp-pill">0 / 0 Ready</span>
-      <span id="cpTreasuryBadge" class="cp-pill cp-pill--gold">3000 pts</span>
+      <span id="cpTreasuryBadge" class="cp-pill cp-pill--gold cp-pill--clickable" title="Click to open Economy Ledger">3000 pts</span>
       <span id="cpFactionBadge" class="cp-pill">Commander: <?php echo htmlspecialchars($playerName, ENT_QUOTES, 'UTF-8'); ?></span>
+      <button id="btnOpenEconomyLedger" type="button" class="cp-mini-btn cp-mini-btn--accent" title="Open Empire Economy Ledger &amp; Projections">Ledger</button>
       <button id="btnOpenFleetManager" type="button" class="cp-mini-btn cp-mini-btn--accent">Fleet Manager</button>
       <a id="btnOpenFvFleetBuilder" href="gamelobby.php?campaignId=<?php echo $campaignId; ?>" class="cp-btn-link cp-btn-link--accent" hidden>FV Fleet Builder</a>
       <button id="btnEndPhaseTurn" type="button" class="cp-btn-primary" hidden>End Phase</button>
@@ -95,7 +96,7 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
     <div class="cp-resize-handle cp-resize-se" data-deploy-resize="se" title="Drag corner to resize"></div>
     <div class="cp-initial-head">
       <div>
-        <span class="cp-kicker">2. Deploy Ships</span>
+        <span class="cp-kicker">1. Deploy Ships</span>
         <h2 id="cpDeployTitle" class="cp-initial-title">Designate Ship Deployment</h2>
       </div>
       <div class="cp-initial-head-right">
@@ -248,6 +249,30 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       </div>
       <div id="cpSmStatus" class="cp-status-msg" hidden></div>
       <div id="cpSmBody" class="cp-fm-body"></div>
+    </div>
+  </div>
+
+  <!-- Economy Ledger Modal (income, expenses, repairs, ship/facility builds, multi-turn projection) -->
+  <div id="cpEconomyLedgerModal" class="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cpLedgerTitle" hidden>
+    <div class="cp-modal-backdrop" id="cpLedgerBackdrop"></div>
+    <div class="cp-modal-panel cp-ledger-panel">
+      <div class="cp-initial-head">
+        <div>
+          <span class="cp-kicker">Imperial Treasury</span>
+          <h2 id="cpLedgerTitle" class="cp-initial-title">Economy Ledger</h2>
+        </div>
+        <div class="cp-initial-head-right">
+          <span id="cpLedgerTreasuryBadge" class="cp-pill cp-pill--gold">0 pts</span>
+          <button id="btnCloseEconomyLedger" type="button" class="cp-mini-btn" title="Close Economy Ledger">&times;</button>
+        </div>
+      </div>
+      <div id="cpLedgerTabs" class="cp-sm-tabs" role="tablist">
+        <button type="button" class="cp-sm-tab is-active" data-ledger-tab="overview" role="tab">Overview &amp; Projection</button>
+        <button type="button" class="cp-sm-tab" data-ledger-tab="systems" role="tab">Systems &amp; Income</button>
+        <button type="button" class="cp-sm-tab" data-ledger-tab="fleets" role="tab">Fleets &amp; Repairs</button>
+        <button type="button" class="cp-sm-tab" data-ledger-tab="builds" role="tab">Construction Queue</button>
+      </div>
+      <div id="cpLedgerBody" class="cp-fm-body"></div>
     </div>
   </div>
 

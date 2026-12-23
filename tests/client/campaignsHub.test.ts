@@ -133,10 +133,18 @@ interface CampaignsExports extends Record<string, unknown> {
     renderLobbyStartingLocation: (camp: Record<string, unknown>, chosenRace: string) => void;
     renderLobbyDetails: (camp: Record<string, unknown>) => void;
     openCampaignLobby: (campaignId: number) => void;
+    computeEconomyModel: (
+        econRules: Record<string, unknown>,
+        planetQualities: Record<string, unknown>,
+        mapConfig: MapCfg,
+        playerCount: number,
+        sdfMode: string
+    ) => Record<string, unknown>;
 }
 
 const EXPORT_NAMES = [
     'state', 'mulberry32', 'clampInt', 'clampFloat', 'round1', 'escapeHtml', 'hashString',
+    'computeEconomyModel',
     'buildDefaultRaceTemplate', 'findClosestGalaxyStar', 'syncStartZones', 'ensureRaceTemplates',
     'nextSystemId', 'nextTerrainId', 'systemDistance', 'hasJumpGate', 'addJumpGate', 'toggleJumpGate',
     'generateSystemsForConfig', 'autoConnectNearestGates', 'formatMapSummary', 'getCanvasGeometry',
@@ -785,5 +793,70 @@ describe('campaigns.js Hub lists, Player Slots, Faction Filters & Lobby', () => 
         expect(c.state['mapFullscreen']).toBe(false);
         expect(c.state['mapPanelsHidden']).toBe(false);
         expect(env.getEl('campaignMapModal').classes.has('cmp-map-fullscreen')).toBe(false);
+    });
+
+    it('models campaign economy & max-size fleet expectations from map settings and equal planets', () => {
+        const { exports: c } = loadHub();
+        const cfg: MapCfg = {
+            width: 12,
+            height: 8,
+            starSystems: 20,
+            habitableRate: 50,
+            resourceAbundance: 'standard',
+            seed: 42,
+            systems: Array.from({ length: 16 }, (_, i) => ({
+                id: i + 1,
+                name: `Star ${i + 1}`,
+                x: 2 + (i % 4) * 2,
+                y: 2 + Math.floor(i / 4) * 1.5,
+                planets: 4,
+                habitablePlanets: 1,
+                resources: 5, // standard 1.0x
+                asteroidBelts: 1,
+                nebulae: 0,
+                moons: 2,
+                ownerRace: '',
+                isHomeworld: false,
+            })),
+            jumpGates: [],
+            terrainFeatures: [],
+        };
+
+        const model = c.computeEconomyModel(
+            {
+                initialFleetPoints: 3000,
+                baseFleetPoints: 3000,
+                fleetHqSizeBonus: 500,
+                fleetHqMaxLevel: 4,
+                fleetHqUpkeepBasePct: 2,
+                shipUpkeepRate: 0.10,
+                systemDefenseCap: 800,
+                homeworldIncome: 400,
+                colonyBaseIncome: 150,
+                outpostUpkeep: 50,
+            },
+            {},
+            cfg,
+            4,
+            'none'
+        );
+
+        expect(model['startingGross']).toBe(700);
+        expect(model['startingNet']).toBe(400);
+        expect(model['startingRebuildTurns']).toBeCloseTo(7.5, 5);
+        expect(model['extraColoniesPerPlayer']).toBe(4); // 16 habitable / 4 players
+        expect(model['totalPlanetsPerPlayer']).toBe(7);   // 1 HW + 2 start + 4 neutral
+        expect(model['equalShareGross']).toBe(1300);      // 400 + 6*150
+        expect(model['maxFleet']).toBe(4500);             // 3000 + 3*500
+        const targets = model['fleetTargets'] as Array<Record<string, unknown>>;
+        expect(targets.length).toBe(4);
+        expect(targets[0]['fleetSize']).toBe(3000);
+        expect(targets[0]['hqUpkeep']).toBe(0);
+        expect(targets[1]['hqUpkeep']).toBe(90);
+        expect(targets[2]['hqUpkeep']).toBe(225);
+        expect(targets[3]['fleetSize']).toBe(4500);
+        expect(targets[3]['totalPts']).toBe(18000);
+        expect(targets[3]['hqUpkeepPct']).toBe(9);
+        expect(targets[3]['hqUpkeep']).toBe(405);
     });
 });
