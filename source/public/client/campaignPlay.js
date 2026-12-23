@@ -3955,12 +3955,12 @@
 
   const PHASE_FLOW_ORDER = [
     { key: "campaign_initial", short: "Initial Fleet" },
-    { key: "campaign_deploy", short: "1. Deploy" },
-    { key: "campaign_orders", short: "2. Orders" },
-    { key: "campaign_process_orders", short: "3. Resolve" },
-    { key: "campaign_combat", short: "4. Combat" },
-    { key: "campaign_post_combat_repair", short: "5. Repair" },
-    { key: "campaign_logistics", short: "6. Supply & Logistics" }
+    { key: "campaign_logistics", short: "1. Supply" },
+    { key: "campaign_deploy", short: "2. Deploy" },
+    { key: "campaign_orders", short: "3. Orders" },
+    { key: "campaign_process_orders", short: "4. Resolve" },
+    { key: "campaign_combat", short: "5. Combat" },
+    { key: "campaign_post_combat_repair", short: "6. Clean Up" }
   ];
 
   function renderPhaseFlowWidget() {
@@ -4220,7 +4220,7 @@
     }
 
     if (!ordersOpen) {
-      $body.append('<div class="cp-sm-banner">Construction orders can only be queued or cancelled during the <strong>2. Orders</strong> phase. You can still inspect system facilities and queues below.</div>');
+      $body.append('<div class="cp-sm-banner">Construction orders can only be queued or cancelled during the <strong>3. Orders</strong> phase. You can still inspect system facilities and queues below.</div>');
     }
 
     if (state.sysMgmtTab === "overview") {

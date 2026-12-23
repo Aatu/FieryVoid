@@ -19,12 +19,12 @@ require_once __DIR__ . '/phases/LogisticsPhase.php';
  *   campaign_initial -> 3000 pt initial fleet build from race FV ship list + Homeworld Starship Yard
  *
  * Repeating Turn Loop (1-6):
- *   1. campaign_deploy             -> Players deploy built ships at shipyards
- *   2. campaign_orders             -> Player turns: build, move, scout
- *   3. campaign_process_orders     -> Process & animate orders (intel-filtered, starts at 0)
- *   4. campaign_combat             -> Combat setup & resolution in Fiery Void
- *   5. campaign_post_combat_repair -> Assign repair orders using only remaining resources from that turn
- *   6. campaign_logistics          -> Check supply lines, initiate repairs & increment build orders, calculate upkeep & next turn resources -> Turn++ -> Step 1
+ *   1. campaign_logistics          -> Check supply lines, initiate repairs & increment build orders, calculate upkeep & turn resources
+ *   2. campaign_deploy             -> Players deploy built ships at shipyards
+ *   3. campaign_orders             -> Player turns: build, move, scout
+ *   4. campaign_process_orders     -> Process & animate orders (intel-filtered, starts at 0)
+ *   5. campaign_combat             -> Combat setup & resolution in Fiery Void
+ *   6. campaign_post_combat_repair -> Clean Up: assign repair orders using only remaining resources from that turn -> Turn++ -> Step 1
  */
 class CampaignPhases
 {
@@ -32,12 +32,12 @@ class CampaignPhases
     const INITIAL            = 'campaign_initial';
     /** @deprecated Merged into LOGISTICS (kept for backward compatibility with legacy records). */
     const SUPPLY_REPAIR      = 'campaign_supply_repair';
+    const LOGISTICS          = 'campaign_logistics';
     const DEPLOY             = 'campaign_deploy';
     const ORDERS             = 'campaign_orders';
     const PROCESS_ORDERS     = 'campaign_process_orders';
     const COMBAT             = 'campaign_combat';
     const POST_COMBAT_REPAIR = 'campaign_post_combat_repair';
-    const LOGISTICS          = 'campaign_logistics';
 
     const INITIAL_FLEET_POINTS = 3000;
     const HOMEWORLD_SHIPYARD_CLASS = 'smallBase';
@@ -60,47 +60,47 @@ class CampaignPhases
                 'actionLabel' => 'End Initial Build',
                 'description' => 'Build initial fleets (3000 pts) from your race FV ship list at your Homeworld Starship Yard.',
             ],
-            self::DEPLOY => [
-                'label' => '1. Deploy Ships',
+            self::LOGISTICS => [
+                'label' => '1. Supply & Logistics',
                 'step' => 1,
+                'auto' => true,
+                'actionLabel' => '',
+                'description' => 'Check supply lines, initiate repairs and increment build orders, calculate upkeep and turn resources.',
+            ],
+            self::DEPLOY => [
+                'label' => '2. Deploy Ships',
+                'step' => 2,
                 'auto' => false,
                 'actionLabel' => 'End Deploy Phase',
                 'description' => 'Deploy newly built ships at shipyards.',
             ],
             self::ORDERS => [
-                'label' => '2. Player Turns',
-                'step' => 2,
+                'label' => '3. Player Turns',
+                'step' => 3,
                 'auto' => false,
                 'actionLabel' => 'End Turn',
                 'description' => 'Place turn orders: Build, Move, and Scout.',
             ],
             self::PROCESS_ORDERS => [
-                'label' => '3. Process Orders',
-                'step' => 3,
+                'label' => '4. Process Orders',
+                'step' => 4,
                 'auto' => true,
                 'actionLabel' => '',
                 'description' => 'Execute and animate orders (visibility filtered by race intel level, starting at 0).',
             ],
             self::COMBAT => [
-                'label' => '4. Tactical Combat',
-                'step' => 4,
+                'label' => '5. Tactical Combat',
+                'step' => 5,
                 'auto' => false,
                 'actionLabel' => 'End Combat Phase',
                 'description' => 'Generate and resolve tactical battles in Fiery Void.',
             ],
             self::POST_COMBAT_REPAIR => [
-                'label' => '5. Repair Orders',
-                'step' => 5,
-                'auto' => false,
-                'actionLabel' => 'End Repair Phase',
-                'description' => 'Assign repair orders using only remaining resources from this turn.',
-            ],
-            self::LOGISTICS => [
-                'label' => '6. Supply & Logistics',
+                'label' => '6. Clean Up',
                 'step' => 6,
-                'auto' => true,
-                'actionLabel' => '',
-                'description' => 'Check supply lines, initiate repairs and increment build orders, calculate upkeep and next turn resources.',
+                'auto' => false,
+                'actionLabel' => 'End Clean Up',
+                'description' => 'Assign repair orders using only remaining resources from this turn and complete post-combat clean up.',
             ],
         ];
     }
