@@ -3301,14 +3301,31 @@
         const hexLabel = formatHexCode(fl.hexCol || 8, fl.hexRow || 6);
         const isExpanded = state.expandedOutlinerFleets.has(fl.id);
 
+        const fleetEnt = {
+          key: `fleet:${fl.id}`,
+          iconType,
+          name: fl.name,
+          color: col,
+          systemId: fl.systemId,
+          systemName: loc ? loc.name : "Unknown",
+          playerId: fl.playerId,
+          ownerName: slot ? (slot.username || "Commander") : "Unknown",
+          ownerRace: slot ? (slot.faction || "") : "",
+          hexCol: fl.hexCol || 8,
+          hexRow: fl.hexRow || 6,
+          data: fl
+        };
+
         const $card = $('<div class="cp-outliner-item" style="cursor:pointer;"></div>')
-          .attr("title", isExpanded ? "Click to collapse" : "Click to expand")
+          .toggleClass("is-selected", state.selectedIconKey === fleetEnt.key)
+          .attr("title", isExpanded ? "Click to collapse" : "Click to expand & select fleet")
           .on("click", () => {
             if (state.expandedOutlinerFleets.has(fl.id)) {
               state.expandedOutlinerFleets.delete(fl.id);
             } else {
               state.expandedOutlinerFleets.add(fl.id);
             }
+            openObjectDetails(fleetEnt);
             renderOutliner();
           });
 
@@ -3317,20 +3334,7 @@
           .on("click", function (ev) {
             ev.stopPropagation();
             if (loc) selectSystem(loc.id, true);
-            openObjectDetails({
-              key: `fleet:${fl.id}`,
-              iconType,
-              name: fl.name,
-              color: col,
-              systemId: fl.systemId,
-              systemName: loc ? loc.name : "Unknown",
-              playerId: fl.playerId,
-              ownerName: slot ? (slot.username || "Commander") : "Unknown",
-              ownerRace: slot ? (slot.faction || "") : "",
-              hexCol: fl.hexCol || 8,
-              hexRow: fl.hexRow || 6,
-              data: fl
-            });
+            openObjectDetails(fleetEnt);
           });
 
         $card.append(
