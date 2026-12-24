@@ -76,11 +76,17 @@
     initialFleetPoints: 3000,
     baseFleetPoints: 3000,
     maxFleetPoints: 4500,
+    raidFleetPoints: 1200,
     fleetHqSizeBonus: 500,
     fleetHqMaxLevel: 4,
     fleetHqUpkeepBasePct: 2,
     shipUpkeepRate: 0.10,
     systemDefenseCap: 800,
+    cpuDefenseLevel: "normal",
+    supplyBaseCapacity: 300,
+    supplyBaseLevelBonus: 200,
+    supplyNonGateLossPct: 10,
+    supplyGateLossPct: 0,
     outpostUpkeep: 50,
     colonyBaseIncome: 150,
     homeworldIncome: 400,
@@ -1929,11 +1935,17 @@
     $("#cmpEconUpkeepPct").val(Math.round((r.shipUpkeepRate || 0) * 100));
     $("#cmpEconHqUpkeepBasePct").val(Number((r.fleetHqUpkeepBasePct || 0).toFixed(2)));
     $("#cmpEconSdfSize").val(r.systemDefenseCap);
+    $("#cmpEconRaidFleetSize").val(r.raidFleetPoints || 1200);
+    $("#cmpEconCpuDefenseLevel").val(r.cpuDefenseLevel || "normal");
     $("#cmpEconHwIncome").val(r.homeworldIncome);
     $("#cmpEconColonyIncome").val(r.colonyBaseIncome);
     $("#cmpEconOutpostUpkeep").val(r.outpostUpkeep);
     $("#cmpEconFoundOutpost").val(r.foundOutpostCost);
     $("#cmpEconUpgradeColony").val(r.upgradeOutpostToColonyCost);
+    $("#cmpEconSupplyBase").val(r.supplyBaseCapacity !== undefined ? r.supplyBaseCapacity : 300);
+    $("#cmpEconSupplyLevelBonus").val(r.supplyBaseLevelBonus !== undefined ? r.supplyBaseLevelBonus : 200);
+    $("#cmpEconSupplyNonGateLoss").val(r.supplyNonGateLossPct !== undefined ? r.supplyNonGateLossPct : 10);
+    $("#cmpEconSupplyGateLoss").val(r.supplyGateLossPct !== undefined ? r.supplyGateLossPct : 0);
     $("#cmpEconQPoor").val(q.poor.multiplier);
     $("#cmpEconQMarginal").val(q.marginal.multiplier);
     $("#cmpEconQStandard").val(q.standard.multiplier);
@@ -1957,14 +1969,20 @@
       fleetHqSizeBonus: hqSizeBonus,
       fleetHqMaxLevel: hqMaxLevel,
       maxFleetPoints: baseFleet + (hqMaxLevel - 1) * hqSizeBonus,
+      raidFleetPoints: Math.round(num("#cmpEconRaidFleetSize", 200, 10000, 1200)),
       shipUpkeepRate: Number((num("#cmpEconUpkeepPct", 0, 50, 10) / 100).toFixed(4)),
       fleetHqUpkeepBasePct: Number(num("#cmpEconHqUpkeepBasePct", 0, 20, 2).toFixed(2)),
       systemDefenseCap: Math.round(num("#cmpEconSdfSize", 0, 5000, 800)),
+      cpuDefenseLevel: String($("#cmpEconCpuDefenseLevel").val() || "normal").toLowerCase() === "hard" ? "hard" : "normal",
       homeworldIncome: Math.round(num("#cmpEconHwIncome", 0, 5000, 400)),
       colonyBaseIncome: Math.round(num("#cmpEconColonyIncome", 0, 2000, 150)),
       outpostUpkeep: Math.round(num("#cmpEconOutpostUpkeep", 0, 500, 50)),
       foundOutpostCost: Math.round(num("#cmpEconFoundOutpost", 0, 2000, 200)),
-      upgradeOutpostToColonyCost: Math.round(num("#cmpEconUpgradeColony", 0, 5000, 600))
+      upgradeOutpostToColonyCost: Math.round(num("#cmpEconUpgradeColony", 0, 5000, 600)),
+      supplyBaseCapacity: Math.round(num("#cmpEconSupplyBase", 50, 5000, 300)),
+      supplyBaseLevelBonus: Math.round(num("#cmpEconSupplyLevelBonus", 0, 2000, 200)),
+      supplyNonGateLossPct: Number(num("#cmpEconSupplyNonGateLoss", 0, 50, 10).toFixed(2)),
+      supplyGateLossPct: Number(num("#cmpEconSupplyGateLoss", 0, 25, 0).toFixed(2))
     };
     state.draftPlanetQualities = {
       poor:     { label: "Poor",     multiplier: Number(num("#cmpEconQPoor", 0.1, 3.0, 0.6).toFixed(2)) },
@@ -5191,6 +5209,83 @@
       state.draftPlanetQualities = null;
       updateSetupEconomySummary();
       closeModal("campaignEconomyModal");
+    });
+
+    $("#btnExportCampaignSettings").on("click", function () {
+      const name = ($("#cmpNameInput").val() || "").trim() || "campaign";
+      const payload = {
+        format: "fieryvoid-campaign-settings",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        name,
+        ruleSet: state.ruleSet,
+        playerCount: state.playerCount,
+        reservedSlots: state.reservedSlots,
+        acceptedRaces: Array.from(state.selectedFactions),
+        economyRules: Object.assign({}, state.economyRules),
+        planetQualities: state.planetQualities,
+        mapConfig: state.mapConfig
+      };
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "campaign";
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fv-campaign-settings-${slug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showSetupStatus(`Exported all campaign settings to fv-campaign-settings-${slug}.json.`, false);
+    });
+
+    $("#btnImportCampaignSettings").on("click", function () {
+      $("#cmpImportSettingsFile").val("").trigger("click");
+    });
+
+    $("#cmpImportSettingsFile").on("change", function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || typeof parsed !== "object") throw new Error("Invalid JSON file.");
+          if (typeof parsed.name === "string" && parsed.name.trim()) {
+            $("#cmpNameInput").val(parsed.name.trim());
+          }
+          if (typeof parsed.ruleSet === "string" && parsed.ruleSet.trim()) {
+            state.ruleSet = parsed.ruleSet.trim();
+            $("#cmpRuleSet").val(state.ruleSet);
+          }
+          if (typeof parsed.playerCount === "number" && parsed.playerCount >= 2) {
+            state.playerCount = Math.max(2, Math.min(12, Math.round(parsed.playerCount)));
+            $("#cmpPlayerCount").val(state.playerCount);
+          }
+          if (Array.isArray(parsed.reservedSlots)) {
+            state.reservedSlots = parsed.reservedSlots;
+          }
+          if (Array.isArray(parsed.acceptedRaces)) {
+            state.selectedFactions = new Set(parsed.acceptedRaces);
+            if (typeof renderRacesList === "function") renderRacesList();
+          }
+          if (parsed.economyRules && typeof parsed.economyRules === "object") {
+            state.economyRules = Object.assign(cloneDefaultEconomyRules(), parsed.economyRules);
+          }
+          if (parsed.planetQualities && typeof parsed.planetQualities === "object") {
+            state.planetQualities = Object.assign(cloneDefaultPlanetQualities(), parsed.planetQualities);
+          }
+          if (parsed.mapConfig && typeof parsed.mapConfig === "object") {
+            state.mapConfig = parsed.mapConfig;
+          }
+          if (typeof updateSetupEconomySummary === "function") updateSetupEconomySummary();
+          if (typeof renderSetupMapPreview === "function") renderSetupMapPreview();
+          showSetupStatus(`Imported campaign settings from ${file.name}.`, false);
+        } catch (err) {
+          showSetupStatus(`Could not import settings: ${err.message || err}`, true);
+        }
+      };
+      reader.readAsText(file);
     });
 
     $(document).on("click", "[data-close-modal]", function () {

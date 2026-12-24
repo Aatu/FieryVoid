@@ -237,7 +237,7 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
     <button type="button" class="cp-mini-btn" id="cpZoomReset" title="Reset View">100%</button>
     <button type="button" class="cp-mini-btn" data-cp-zoom="0.25" title="Zoom In">+</button>
     <button type="button" class="cp-mini-btn" id="btnToggleSensors" title="Toggle All Sensor Range Rings">Sensors</button>
-    <button type="button" class="cp-mini-btn" id="btnToggleSensors" title="Toggle All Sensor Range Rings">Sensors</button>
+    <button type="button" class="cp-mini-btn" id="btnToggleSupply" title="Toggle Supply Line Overlay (Loss % &amp; Pts)">Supply</button>
   </div>
 
   <!-- Bottom-Center Selected System Quick Info -->
@@ -292,6 +292,7 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
         <button type="button" class="cp-sm-tab is-active" data-ledger-tab="overview" role="tab">Overview &amp; Projection</button>
         <button type="button" class="cp-sm-tab" data-ledger-tab="systems" role="tab">Systems &amp; Income</button>
         <button type="button" class="cp-sm-tab" data-ledger-tab="fleets" role="tab">Fleets &amp; Repairs</button>
+        <button type="button" class="cp-sm-tab" data-ledger-tab="supply" role="tab">Supply Network</button>
         <button type="button" class="cp-sm-tab" data-ledger-tab="builds" role="tab">Construction Queue</button>
       </div>
       <div id="cpLedgerBody" class="cp-fm-body"></div>

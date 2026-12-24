@@ -31,15 +31,101 @@ class CampaignDB
         'requiresSupplyForSectionDamage'      => true,
         'requiresShipyardForDestroyedSection' => true,
         'hullRepairPerTurn'                   => 25,
+        'baseCapacityByLevel'                 => [300, 500, 700, 900],
+        'lossBufferByLevel'                   => [0, 2, 4, 6],
+        'upgradeCosts'                        => [0, 350, 550, 800],
+        'maxBaseLevel'                        => 4,
+        'nonGateLossPctPerUnit'               => 10.0,
+        'gateHopLossPct'                      => 0.0,
+        'raidSiphonPct'                       => 15.0,
+        'raidMinCredits'                      => 25,
+        'raidMaxGrossIncomePct'               => 30.0,
+        'fighterSupplyCost'                   => 30,
+        'ordnanceVolleyCost'                  => 15,
+        'damagedSystemCost'                   => 25,
+        'hullRepairCostFactor'                => 0.5,
     ];
+
+    /** @return array{level:int, maxLevel:int, capacity:int, lossBufferPct:int, nextUpgradeCost:?int} */
+    public static function computeSupplyBaseStats(int $level, ?array $econRules = null): array
+    {
+        $maxLvl = (int)self::SUPPLY_REPAIR_RULES['maxBaseLevel'];
+        $lvl = max(1, min($maxLvl, $level));
+        $bufs = self::SUPPLY_REPAIR_RULES['lossBufferByLevel'];
+        $costs = self::SUPPLY_REPAIR_RULES['upgradeCosts'];
+        $baseCap = (int)(($econRules['supplyBaseCapacity'] ?? null) ?? self::ECONOMY_RULES['supplyBaseCapacity']);
+        $lvlBonus = (int)(($econRules['supplyBaseLevelBonus'] ?? null) ?? self::ECONOMY_RULES['supplyBaseLevelBonus']);
+        $capacity = $baseCap + ($lvl - 1) * $lvlBonus;
+        return [
+            'level'           => $lvl,
+            'maxLevel'        => $maxLvl,
+            'capacity'        => $capacity,
+            'lossBufferPct'   => (int)($bufs[$lvl - 1] ?? 0),
+            'nextUpgradeCost' => $lvl < $maxLvl ? (int)($costs[$lvl] ?? 500) : null,
+        ];
+    }
+
+    /**
+     * Compute a single ship's turn supply demand in supply points (fighters + missiles/ordnance + standard repairs).
+     */
+    public static function computeShipSupplyDemand(int $pointCost, int $hullPercent, array $state): int
+    {
+        $demand = 0;
+        // 1. Standard hull repair (+25% hull/turn)
+        if ($hullPercent < 100) {
+            $missing = max(0, 100 - $hullPercent);
+            $repairStep = min($missing, (int)self::SUPPLY_REPAIR_RULES['hullRepairPerTurn']);
+            $demand += (int)ceil($pointCost * ($repairStep / 100.0) * (float)self::SUPPLY_REPAIR_RULES['hullRepairCostFactor']);
+        }
+        // 2. Fighter replacement
+        $lostFtr = $state['lostFighters'] ?? 0;
+        if (is_array($lostFtr)) {
+            $demand += count($lostFtr) * (int)self::SUPPLY_REPAIR_RULES['fighterSupplyCost'];
+        } elseif ((int)$lostFtr > 0) {
+            $demand += (int)$lostFtr * (int)self::SUPPLY_REPAIR_RULES['fighterSupplyCost'];
+        }
+        // 3. Missile / ordnance resupply
+        $ordExp = $state['ordnanceExpended'] ?? [];
+        if (is_array($ordExp) && count($ordExp) > 0) {
+            $volleys = 0;
+            foreach ($ordExp as $v) {
+                $volleys += is_numeric($v) ? max(1, (int)$v) : 1;
+            }
+            $demand += $volleys * (int)self::SUPPLY_REPAIR_RULES['ordnanceVolleyCost'];
+        } elseif (!empty($state['ordnanceNeedsResupply'])) {
+            $demand += 45;
+        }
+        // 4. Damaged intact systems
+        $dmgSys = $state['damagedSystems'] ?? [];
+        if (is_array($dmgSys) && count($dmgSys) > 0) {
+            $demand += count($dmgSys) * (int)self::SUPPLY_REPAIR_RULES['damagedSystemCost'];
+        }
+        return $demand;
+    }
 
     public const ECONOMY_RULES = [
         'initialFleetPoints'         => CampaignPhases::INITIAL_FLEET_POINTS,
         'baseFleetPoints'            => 3000,
         'maxFleetPoints'             => 4500, // Lv 4 max: baseFleetPoints + (fleetHqMaxLevel - 1) * fleetHqSizeBonus
-        'fleetHqSizeBonus'           => 500,  // +500 pts max fleet size per HQ level above Lv 1
+        'raidFleetPoints'            => 1200, // Max fleet size controlled by a Raid Commander
+        'fleetHqSizeBonus'           => 500,  // +500 pts max Admiral fleet size per HQ level above Lv 1
         'fleetHqMaxLevel'            => 4,    // Max Fleet HQ level (1..4)
+        'fleetHqUpgradeCosts'        => [0, 600, 900, 1200],
         'fleetHqUpkeepBasePct'       => 2.0,  // Option 2: Lv 1 = 0%, Lv 2 = 2%, Lv 3 = 5% (+3%), Lv 4 = 9% (+4%) of maxFleetPoints
+        'govCapitalMaxLevel'         => 4,
+        'govCapitalBpByLevel'        => [8, 14, 22, 32],
+        'govCapitalUpgradeCosts'     => [0, 400, 750, 1200],
+        'govCapitalUpkeepByLevel'    => [0, 40, 100, 180],
+        'outpostAdminBurden'         => 1,
+        'colonyAdminBurden'          => 3,
+        'bureaucracyReduction'       => 1,
+        'overextensionPenaltyPctPerBp' => 15,
+        'overextensionMaxPenaltyPct' => 75,
+        'cpuDefenseLevel'            => 'normal', // 'normal' or 'hard' for uncommanded CPU defenders
+        'supplyBaseCapacity'         => 300,      // Lv 1 Supply Base capacity (fighters, missiles, std repairs)
+        'supplyBaseLevelBonus'       => 200,      // +200 supply pts per Supply Base upgrade level (300/500/700/900)
+        'supplyNonGateLossPct'       => 10.0,     // 10% loss per 1.0u non-gate transit
+        'supplyGateLossPct'          => 0.0,      // 0% loss per jump-gate-to-jump-gate connection
         'shipUpkeepRate'             => 0.10,
         'systemDefenseCap'           => 800,
         'outpostUpkeep'              => 50,
@@ -52,7 +138,7 @@ class CampaignDB
     /**
      * Normalize & clamp custom per-campaign economy rules and planet quality multipliers.
      *
-     * @return array{rules:array<string,int|float>, qualities:array<string,array{label:string,multiplier:float}>}
+     * @return array{rules:array<string,mixed>, qualities:array<string,array{label:string,multiplier:float}>}
      */
     public static function normalizeEconomyConfig(?array $rawRules = null, ?array $rawQualities = null): array
     {
@@ -63,6 +149,9 @@ class CampaignDB
             }
             if (isset($rawRules['baseFleetPoints'])) {
                 $rules['baseFleetPoints'] = max(500, min(20000, (int)$rawRules['baseFleetPoints']));
+            }
+            if (isset($rawRules['raidFleetPoints'])) {
+                $rules['raidFleetPoints'] = max(200, min(10000, (int)$rawRules['raidFleetPoints']));
             }
             if (isset($rawRules['fleetHqSizeBonus'])) {
                 $rules['fleetHqSizeBonus'] = max(0, min(5000, (int)$rawRules['fleetHqSizeBonus']));
@@ -77,6 +166,33 @@ class CampaignDB
                 $rules['maxFleetPoints'] = max(500, min(30000, (int)$rawRules['maxFleetPoints']));
             } else {
                 $rules['maxFleetPoints'] = (int)$rules['baseFleetPoints'] + ((int)$rules['fleetHqMaxLevel'] - 1) * (int)$rules['fleetHqSizeBonus'];
+            }
+            if (isset($rawRules['outpostAdminBurden'])) {
+                $rules['outpostAdminBurden'] = max(0, min(10, (int)$rawRules['outpostAdminBurden']));
+            }
+            if (isset($rawRules['colonyAdminBurden'])) {
+                $rules['colonyAdminBurden'] = max(0, min(20, (int)$rawRules['colonyAdminBurden']));
+            }
+            if (isset($rawRules['bureaucracyReduction'])) {
+                $rules['bureaucracyReduction'] = max(0, min(10, (int)$rawRules['bureaucracyReduction']));
+            }
+            if (isset($rawRules['cpuDefenseLevel'])) {
+                $lvl = strtolower(trim((string)$rawRules['cpuDefenseLevel']));
+                if (in_array($lvl, ['easy', 'normal', 'hard'], true)) {
+                    $rules['cpuDefenseLevel'] = $lvl;
+                }
+            }
+            if (isset($rawRules['supplyBaseCapacity'])) {
+                $rules['supplyBaseCapacity'] = max(50, min(5000, (int)$rawRules['supplyBaseCapacity']));
+            }
+            if (isset($rawRules['supplyBaseLevelBonus'])) {
+                $rules['supplyBaseLevelBonus'] = max(0, min(2000, (int)$rawRules['supplyBaseLevelBonus']));
+            }
+            if (isset($rawRules['supplyNonGateLossPct'])) {
+                $rules['supplyNonGateLossPct'] = round(max(0.0, min(50.0, (float)$rawRules['supplyNonGateLossPct'])), 2);
+            }
+            if (isset($rawRules['supplyGateLossPct'])) {
+                $rules['supplyGateLossPct'] = round(max(0.0, min(25.0, (float)$rawRules['supplyGateLossPct'])), 2);
             }
             if (isset($rawRules['shipUpkeepRate'])) {
                 $rate = (float)$rawRules['shipUpkeepRate'];
@@ -120,21 +236,25 @@ class CampaignDB
     }
 
     /**
-     * Compute a player's Fleet HQ level (1..fleetHqMaxLevel), max mobile fleets, max fleet size,
-     * and fixed escalating Fleet HQ upkeep (Option 2: 0% / 2% / 5% / 9% / 14%... of maxFleetPoints).
-     * Baseline is Level 1 (1 mobile fleet, baseFleetPoints, 0 HQ upkeep).
+     * Compute a player's Fleet HQ level (1..fleetHqMaxLevel), Admiral & Raid Commander caps,
+     * max fleet sizes, and fixed escalating Fleet HQ upkeep (0% / 2% / 5% / 9%... of maxFleetPoints).
+     * Parameter $upgradesAboveBase is (fleetHqLevel - 1), keeping backward compatibility with legacy count callers.
      *
-     * @return array{fleetHqLevel:int, maxFleets:int, maxFleetPoints:int, fleetHqUpkeepPct:float, fleetHqUpkeep:int}
+     * @return array{fleetHqLevel:int, maxLevel:int, maxFleets:int, maxAdmirals:int, maxRaidCommanders:int, maxFleetPoints:int, raidFleetPoints:int, fleetHqUpkeepPct:float, fleetHqUpkeep:int, nextUpgradeCost:?int}
      */
-    public static function computeFleetHqStats(int $activeFleetHqCount, ?array $rules = null): array
+    public static function computeFleetHqStats(int $upgradesAboveBase, ?array $rules = null): array
     {
         $r = $rules ?: self::ECONOMY_RULES;
         $maxLvl = max(1, (int)($r['fleetHqMaxLevel'] ?? self::ECONOMY_RULES['fleetHqMaxLevel']));
-        $level = max(1, min($maxLvl, 1 + max(0, $activeFleetHqCount)));
+        $level = max(1, min($maxLvl, 1 + max(0, $upgradesAboveBase)));
         $basePts = (int)($r['baseFleetPoints'] ?? self::ECONOMY_RULES['baseFleetPoints']);
         $sizeBonus = (int)($r['fleetHqSizeBonus'] ?? self::ECONOMY_RULES['fleetHqSizeBonus']);
         $maxCapPts = (int)($r['maxFleetPoints'] ?? ($basePts + ($maxLvl - 1) * $sizeBonus));
+        $raidPts = (int)($r['raidFleetPoints'] ?? self::ECONOMY_RULES['raidFleetPoints']);
         $basePct = (float)($r['fleetHqUpkeepBasePct'] ?? self::ECONOMY_RULES['fleetHqUpkeepBasePct']);
+        $costs = is_array($r['fleetHqUpgradeCosts'] ?? null)
+            ? $r['fleetHqUpgradeCosts']
+            : self::ECONOMY_RULES['fleetHqUpgradeCosts'];
 
         $hqPct = 0.0;
         if ($level > 1 && $basePct > 0.0) {
@@ -144,31 +264,199 @@ class CampaignDB
         }
         $hqPct = round($hqPct, 2);
         $hqUpkeep = (int)round($maxCapPts * ($hqPct / 100.0));
+        $nextCost = ($level < $maxLvl)
+            ? (int)($costs[$level] ?? (600 + ($level - 1) * 300))
+            : null;
 
         return [
-            'fleetHqLevel'     => $level,
-            'maxFleets'        => $level,
-            'maxFleetPoints'   => $basePts + ($level - 1) * $sizeBonus,
-            'fleetHqUpkeepPct' => $hqPct,
-            'fleetHqUpkeep'    => $hqUpkeep,
+            'fleetHqLevel'      => $level,
+            'maxLevel'          => $maxLvl,
+            'maxFleets'         => $level,
+            'maxAdmirals'       => $level,
+            'maxRaidCommanders' => $level,
+            'maxFleetPoints'    => $basePts + ($level - 1) * $sizeBonus,
+            'raidFleetPoints'   => $raidPts,
+            'fleetHqUpkeepPct'  => $hqPct,
+            'fleetHqUpkeep'     => $hqUpkeep,
+            'nextUpgradeCost'   => $nextCost,
         ];
     }
 
-    /** @return array{fleetHqLevel:int, maxFleets:int, maxFleetPoints:int, effectiveUpkeepRate:float} */
+    /**
+     * Compute a player's Homeworld Government Capital stats (Lv 1..govCapitalMaxLevel).
+     *
+     * @return array{govCapitalLevel:int, maxLevel:int, bpCap:int, govCapitalUpkeep:int, nextUpgradeCost:?int}
+     */
+    public static function computeGovCapitalStats(int $govCapitalLevel, ?array $rules = null): array
+    {
+        $r = $rules ?: self::ECONOMY_RULES;
+        $maxLvl = max(1, (int)($r['govCapitalMaxLevel'] ?? self::ECONOMY_RULES['govCapitalMaxLevel']));
+        $level = max(1, min($maxLvl, $govCapitalLevel));
+        $bpTable = is_array($r['govCapitalBpByLevel'] ?? null)
+            ? $r['govCapitalBpByLevel']
+            : self::ECONOMY_RULES['govCapitalBpByLevel'];
+        $costTable = is_array($r['govCapitalUpgradeCosts'] ?? null)
+            ? $r['govCapitalUpgradeCosts']
+            : self::ECONOMY_RULES['govCapitalUpgradeCosts'];
+        $upkeepTable = is_array($r['govCapitalUpkeepByLevel'] ?? null)
+            ? $r['govCapitalUpkeepByLevel']
+            : self::ECONOMY_RULES['govCapitalUpkeepByLevel'];
+
+        $idx = $level - 1;
+        $bpCap = (int)($bpTable[$idx] ?? (8 + $idx * 8));
+        $upkeep = (int)($upkeepTable[$idx] ?? ($idx * 60));
+        $nextCost = ($level < $maxLvl)
+            ? (int)($costTable[$level] ?? (400 + ($level - 1) * 400))
+            : null;
+
+        return [
+            'govCapitalLevel'  => $level,
+            'maxLevel'         => $maxLvl,
+            'bpCap'            => $bpCap,
+            'govCapitalUpkeep' => $upkeep,
+            'nextUpgradeCost'  => $nextCost,
+        ];
+    }
+
+    /**
+     * Compute Bureaucracy Point usage, capacity, and soft overextension penalty.
+     *
+     * @return array{govCapitalLevel:int, maxLevel:int, bpCap:int, bpUsed:int, bpRemaining:int, bpExcess:int, colonyBurden:int, outpostBurden:int, bureaucracyReduction:int, bureaucracyCount:int, govCapitalUpkeep:int, govCapitalNextCost:?int, overextensionPenaltyPct:int}
+     */
+    public static function computeBureaucracySummary(
+        int $govCapitalLevel,
+        int $colonyCount,
+        int $outpostCount,
+        int $bureaucracyBuildingCount,
+        ?array $rules = null
+    ): array {
+        $r = $rules ?: self::ECONOMY_RULES;
+        $gov = self::computeGovCapitalStats($govCapitalLevel, $r);
+        $colBurden = (int)($r['colonyAdminBurden'] ?? self::ECONOMY_RULES['colonyAdminBurden']);
+        $outBurden = (int)($r['outpostAdminBurden'] ?? self::ECONOMY_RULES['outpostAdminBurden']);
+        $bRed = (int)($r['bureaucracyReduction'] ?? self::ECONOMY_RULES['bureaucracyReduction']);
+        $penPerBp = (int)($r['overextensionPenaltyPctPerBp'] ?? self::ECONOMY_RULES['overextensionPenaltyPctPerBp']);
+        $maxPen = (int)($r['overextensionMaxPenaltyPct'] ?? self::ECONOMY_RULES['overextensionMaxPenaltyPct']);
+
+        $effectiveBCount = min(max(0, $colonyCount), max(0, $bureaucracyBuildingCount));
+        $rawBurden = max(0, $colonyCount) * $colBurden + max(0, $outpostCount) * $outBurden;
+        // Each colony keeps at least 1 BP burden even if reduced
+        $maxRedPerColony = max(0, $colBurden - 1);
+        $actualReduction = $effectiveBCount * min($bRed, $maxRedPerColony);
+        $bpUsed = max(0, $rawBurden - $actualReduction);
+        $bpCap = $gov['bpCap'];
+        $bpExcess = max(0, $bpUsed - $bpCap);
+        $penaltyPct = min($maxPen, $bpExcess * $penPerBp);
+
+        return [
+            'govCapitalLevel'         => $gov['govCapitalLevel'],
+            'maxLevel'                => $gov['maxLevel'],
+            'bpCap'                   => $bpCap,
+            'bpUsed'                  => $bpUsed,
+            'bpRemaining'             => max(0, $bpCap - $bpUsed),
+            'bpExcess'                => $bpExcess,
+            'colonyBurden'            => $colBurden,
+            'outpostBurden'           => $outBurden,
+            'bureaucracyReduction'    => $actualReduction,
+            'bureaucracyCount'        => $effectiveBCount,
+            'govCapitalUpkeep'        => $gov['govCapitalUpkeep'],
+            'govCapitalNextCost'      => $gov['nextUpgradeCost'],
+            'overextensionPenaltyPct' => $penaltyPct,
+        ];
+    }
+
+    /** @return array{govCapitalLevel:int, fleetHqLevel:int} */
+    private function getPlayerUpgradeLevels(int $campaignId, int $userid): array
+    {
+        $govLvl = 1;
+        $hqLvl = null;
+        try {
+            $stmt = $this->conn->prepare(
+                "SELECT gov_capital_level, fleet_hq_level FROM campaign_player
+                 WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' LIMIT 1"
+            );
+            if ($stmt) {
+                $stmt->bind_param('ii', $campaignId, $userid);
+                $stmt->execute();
+                $row = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+                if ($row) {
+                    $govLvl = max(1, (int)($row['gov_capital_level'] ?? 1));
+                    $hqLvl = max(1, (int)($row['fleet_hq_level'] ?? 1));
+                }
+            }
+        } catch (Throwable $e) {
+            // Fallback when DB migration has not been applied yet
+            $hqLvl = null;
+        }
+
+        if ($hqLvl === null) {
+            $cnt = 0;
+            $stmt = $this->conn->prepare(
+                "SELECT COUNT(*) AS cnt FROM campaign_building
+                 WHERE campaign_id = ? AND playerid = ? AND building_type = 'fleet_hq' AND status = 'ACTIVE'"
+            );
+            if ($stmt) {
+                $stmt->bind_param('ii', $campaignId, $userid);
+                $stmt->execute();
+                $cnt = (int)($stmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+                $stmt->close();
+            }
+            $hqLvl = 1 + $cnt;
+        }
+
+        return ['govCapitalLevel' => $govLvl, 'fleetHqLevel' => $hqLvl];
+    }
+
+    /** @return array{fleetHqLevel:int, maxLevel:int, maxFleets:int, maxAdmirals:int, maxRaidCommanders:int, maxFleetPoints:int, raidFleetPoints:int, fleetHqUpkeepPct:float, fleetHqUpkeep:int, nextUpgradeCost:?int} */
     private function getPlayerFleetHqStats(int $campaignId, int $userid, array $econRules): array
     {
-        $cnt = 0;
-        $stmt = $this->conn->prepare(
-            "SELECT COUNT(*) AS cnt FROM campaign_building
-             WHERE campaign_id = ? AND playerid = ? AND building_type = 'fleet_hq' AND status = 'ACTIVE'"
+        $lvls = $this->getPlayerUpgradeLevels($campaignId, $userid);
+        return self::computeFleetHqStats(max(0, $lvls['fleetHqLevel'] - 1), $econRules);
+    }
+
+    /** @return array<string,mixed> */
+    private function getPlayerBureaucracySummary(int $campaignId, int $userid, array $econRules): array
+    {
+        $lvls = $this->getPlayerUpgradeLevels($campaignId, $userid);
+        $colCount = 0;
+        $outCount = 0;
+        $sStmt = $this->conn->prepare(
+            "SELECT is_homeworld, colony_level FROM campaign_system
+             WHERE campaign_id = ? AND owner_playerid = ?"
         );
-        if ($stmt) {
-            $stmt->bind_param('ii', $campaignId, $userid);
-            $stmt->execute();
-            $cnt = (int)($stmt->get_result()->fetch_assoc()['cnt'] ?? 0);
-            $stmt->close();
+        if ($sStmt) {
+            $sStmt->bind_param('ii', $campaignId, $userid);
+            $sStmt->execute();
+            $sRes = $sStmt->get_result();
+            while ($sr = $sRes->fetch_assoc()) {
+                $cl = self::normalizeColonyLevel($sr['colony_level'] ?? null, (int)$sr['is_homeworld'] === 1, $userid);
+                if ($cl === 'COLONY') {
+                    $colCount++;
+                } elseif ($cl === 'OUTPOST') {
+                    $outCount++;
+                }
+            }
+            $sStmt->close();
         }
-        return self::computeFleetHqStats($cnt, $econRules);
+
+        // Count distinct colonies with an active Bureaucracy building
+        $bCount = 0;
+        $bStmt = $this->conn->prepare(
+            "SELECT COUNT(DISTINCT b.local_system_id) AS cnt
+             FROM campaign_building b
+             JOIN campaign_system s ON s.campaign_id = b.campaign_id AND s.local_system_id = b.local_system_id
+             WHERE b.campaign_id = ? AND b.playerid = ? AND b.building_type = 'bureaucracy' AND b.status = 'ACTIVE'
+               AND s.owner_playerid = ? AND s.is_homeworld = 0"
+        );
+        if ($bStmt) {
+            $bStmt->bind_param('iii', $campaignId, $userid, $userid);
+            $bStmt->execute();
+            $bCount = (int)($bStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+            $bStmt->close();
+        }
+
+        return self::computeBureaucracySummary($lvls['govCapitalLevel'], $colCount, $outCount, $bCount, $econRules);
     }
 
     /** @return array{rules:array<string,int|float>, qualities:array<string,array{label:string,multiplier:float}>} */
@@ -264,6 +552,477 @@ class CampaignDB
         return (int)round($totalShipPoints * $rate);
     }
 
+    public const COMMANDER_PORTRAITS = [
+        ['key' => 'earth_alliance', 'label' => 'Earth Alliance', 'path' => 'img/campaign/portraits/earth_alliance.jpg'],
+        ['key' => 'minbari',        'label' => 'Minbari',        'path' => 'img/campaign/portraits/minbari.jpg'],
+        ['key' => 'centauri',       'label' => 'Centauri',       'path' => 'img/campaign/portraits/centauri.jpg'],
+        ['key' => 'narn',           'label' => 'Narn',           'path' => 'img/campaign/portraits/narn.jpg'],
+        ['key' => 'drazi',          'label' => 'Drazi',          'path' => 'img/campaign/portraits/drazi.jpg'],
+        ['key' => 'brakiri',        'label' => 'Brakiri',        'path' => 'img/campaign/portraits/brakiri.jpg'],
+        ['key' => 'abbai',          'label' => 'Abbai',          'path' => 'img/campaign/portraits/abbai.jpg'],
+        ['key' => 'dilgar',         'label' => 'Dilgar',         'path' => 'img/campaign/portraits/dilgar.jpg'],
+        ['key' => 'vree',           'label' => 'Vree',           'path' => 'img/campaign/portraits/vree.jpg'],
+        ['key' => 'raiders',        'label' => 'Raiders',        'path' => 'img/campaign/portraits/raiders.jpg'],
+        ['key' => 'orieni',         'label' => 'Orieni',         'path' => 'img/campaign/portraits/orieni.jpg'],
+        ['key' => 'generic',        'label' => 'Fleet Officer',  'path' => 'img/campaign/portraits/generic.jpg'],
+    ];
+
+    public static function resolveDefaultCommanderPortrait(string $faction): string
+    {
+        $f = strtolower(trim($faction));
+        $map = [
+            'earth'    => 'img/campaign/portraits/earth_alliance.jpg',
+            'minbari'  => 'img/campaign/portraits/minbari.jpg',
+            'centauri' => 'img/campaign/portraits/centauri.jpg',
+            'narn'     => 'img/campaign/portraits/narn.jpg',
+            'drazi'    => 'img/campaign/portraits/drazi.jpg',
+            'brakiri'  => 'img/campaign/portraits/brakiri.jpg',
+            'abbai'    => 'img/campaign/portraits/abbai.jpg',
+            'dilgar'   => 'img/campaign/portraits/dilgar.jpg',
+            'vree'     => 'img/campaign/portraits/vree.jpg',
+            'raider'   => 'img/campaign/portraits/raiders.jpg',
+            'privateer'=> 'img/campaign/portraits/raiders.jpg',
+            'belt'     => 'img/campaign/portraits/raiders.jpg',
+            'orieni'   => 'img/campaign/portraits/orieni.jpg',
+        ];
+        foreach ($map as $needle => $path) {
+            if ($f !== '' && strpos($f, $needle) !== false) {
+                return $path;
+            }
+        }
+        return 'img/campaign/portraits/generic.jpg';
+    }
+
+    private function ensureStarterCommanders(int $campaignId, int $userid, string $faction = ''): void
+    {
+        try {
+            $chk = $this->conn->prepare(
+                "SELECT COUNT(*) AS cnt FROM campaign_commander WHERE campaign_id = ? AND playerid = ?"
+            );
+            if (!$chk) return;
+            $chk->bind_param('ii', $campaignId, $userid);
+            $chk->execute();
+            $cnt = (int)($chk->get_result()->fetch_assoc()['cnt'] ?? 0);
+            $chk->close();
+            if ($cnt > 0) return;
+
+            $portrait = self::resolveDefaultCommanderPortrait($faction);
+            $now = time();
+
+            // Attach starter Admiral to player's first active non-convoy, non-SDF fleet if one exists
+            $starterFleetId = null;
+            $fStmt = $this->conn->prepare(
+                "SELECT id FROM campaign_fleet
+                 WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
+                   AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')
+                 ORDER BY id ASC LIMIT 1"
+            );
+            if ($fStmt) {
+                $fStmt->bind_param('ii', $campaignId, $userid);
+                $fStmt->execute();
+                $fRow = $fStmt->get_result()->fetch_assoc();
+                $fStmt->close();
+                if ($fRow) {
+                    $starterFleetId = (int)$fRow['id'];
+                }
+            }
+
+            $admName = 'Fleet Admiral';
+            $raidName = 'Raid Commander';
+            $ins = $this->conn->prepare(
+                "INSERT INTO campaign_commander (campaign_id, playerid, rank, name, portrait, fleet_id, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)"
+            );
+            if ($ins) {
+                $r1 = 'ADMIRAL';
+                $ins->bind_param('iisssii', $campaignId, $userid, $r1, $admName, $portrait, $starterFleetId, $now);
+                $ins->execute();
+                $r2 = 'RAID_COMMANDER';
+                $nullFleet = null;
+                $ins->bind_param('iisssii', $campaignId, $userid, $r2, $raidName, $portrait, $nullFleet, $now);
+                $ins->execute();
+                $ins->close();
+            }
+        } catch (Throwable $e) {
+            // Table not migrated yet
+        }
+    }
+
+    public function createCommander(
+        int $campaignId,
+        int $userid,
+        string $rank,
+        string $name = '',
+        string $portrait = ''
+    ): array {
+        $cleanRank = strtoupper(trim($rank)) === 'RAID_COMMANDER' ? 'RAID_COMMANDER' : 'ADMIRAL';
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+        $cap = $cleanRank === 'ADMIRAL' ? (int)$hqStats['maxAdmirals'] : (int)$hqStats['maxRaidCommanders'];
+
+        $pStmt = $this->conn->prepare(
+            "SELECT faction FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' LIMIT 1"
+        );
+        $pStmt->bind_param('ii', $campaignId, $userid);
+        $pStmt->execute();
+        $pRow = $pStmt->get_result()->fetch_assoc();
+        $pStmt->close();
+        if (!$pRow) {
+            throw new Exception('You are not a joined player in this campaign.');
+        }
+
+        $cntStmt = $this->conn->prepare(
+            "SELECT COUNT(*) AS cnt FROM campaign_commander WHERE campaign_id = ? AND playerid = ? AND rank = ?"
+        );
+        if (!$cntStmt) {
+            throw new Exception('Commanders table is missing. Please run db/campaigns_add_bureaucracy_commanders.sql.');
+        }
+        $cntStmt->bind_param('iis', $campaignId, $userid, $cleanRank);
+        $cntStmt->execute();
+        $curCnt = (int)($cntStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
+        $cntStmt->close();
+
+        if ($curCnt >= $cap) {
+            $label = $cleanRank === 'ADMIRAL' ? 'Admiral' : 'Raid Commander';
+            throw new Exception("{$label} limit reached (Fleet HQ Lv {$hqStats['fleetHqLevel']} allows up to {$cap}). Upgrade Fleet HQ to add more.");
+        }
+
+        $cleanName = trim($name);
+        if ($cleanName === '') {
+            $cleanName = ($cleanRank === 'ADMIRAL' ? 'Admiral #' : 'Raid Cmdr #') . ($curCnt + 1);
+        }
+        $cleanName = mb_substr($cleanName, 0, 80);
+
+        $validPaths = array_column(self::COMMANDER_PORTRAITS, 'path');
+        $cleanPortrait = in_array(trim($portrait), $validPaths, true)
+            ? trim($portrait)
+            : self::resolveDefaultCommanderPortrait((string)($pRow['faction'] ?? ''));
+
+        $now = time();
+        $ins = $this->conn->prepare(
+            "INSERT INTO campaign_commander (campaign_id, playerid, rank, name, portrait, fleet_id, created_at)
+             VALUES (?, ?, ?, ?, ?, NULL, ?)"
+        );
+        $ins->bind_param('iisssi', $campaignId, $userid, $cleanRank, $cleanName, $cleanPortrait, $now);
+        $ins->execute();
+        $id = (int)$this->conn->insert_id;
+        $ins->close();
+
+        $this->touchCampaign($campaignId);
+        return [
+            'id' => $id,
+            'playerId' => $userid,
+            'rank' => $cleanRank,
+            'name' => $cleanName,
+            'portrait' => $cleanPortrait,
+            'fleetId' => null,
+        ];
+    }
+
+    public function updateCommander(
+        int $campaignId,
+        int $userid,
+        int $commanderId,
+        string $name,
+        string $portrait = ''
+    ): array {
+        $cleanName = mb_substr(trim($name), 0, 80);
+        if ($cleanName === '') {
+            throw new Exception('Commander name cannot be empty.');
+        }
+        $chk = $this->conn->prepare(
+            "SELECT id, rank, portrait, fleet_id FROM campaign_commander WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+        );
+        $chk->bind_param('iii', $commanderId, $campaignId, $userid);
+        $chk->execute();
+        $row = $chk->get_result()->fetch_assoc();
+        $chk->close();
+        if (!$row) {
+            throw new Exception('Commander not found.');
+        }
+
+        $validPaths = array_column(self::COMMANDER_PORTRAITS, 'path');
+        $cleanPortrait = in_array(trim($portrait), $validPaths, true)
+            ? trim($portrait)
+            : (string)($row['portrait'] ?: 'img/campaign/portraits/generic.jpg');
+
+        $u = $this->conn->prepare("UPDATE campaign_commander SET name = ?, portrait = ? WHERE id = ?");
+        $u->bind_param('ssi', $cleanName, $cleanPortrait, $commanderId);
+        $u->execute();
+        $u->close();
+
+        $this->touchCampaign($campaignId);
+        return [
+            'id' => $commanderId,
+            'rank' => (string)$row['rank'],
+            'name' => $cleanName,
+            'portrait' => $cleanPortrait,
+            'fleetId' => $row['fleet_id'] !== null ? (int)$row['fleet_id'] : null,
+        ];
+    }
+
+    public function assignCommander(int $campaignId, int $userid, int $commanderId, ?int $fleetId): array
+    {
+        $chk = $this->conn->prepare(
+            "SELECT id, rank, name, portrait, fleet_id FROM campaign_commander WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+        );
+        if (!$chk) {
+            throw new Exception('Commanders table is missing. Please run db/campaigns_add_bureaucracy_commanders.sql.');
+        }
+        $chk->bind_param('iii', $commanderId, $campaignId, $userid);
+        $chk->execute();
+        $cmd = $chk->get_result()->fetch_assoc();
+        $chk->close();
+        if (!$cmd) {
+            throw new Exception('Commander not found.');
+        }
+
+        $rank = strtoupper((string)$cmd['rank']) === 'RAID_COMMANDER' ? 'RAID_COMMANDER' : 'ADMIRAL';
+
+        $this->conn->begin_transaction();
+        try {
+            if ($fleetId !== null && $fleetId > 0) {
+                $fStmt = $this->conn->prepare(
+                    "SELECT id, name, stance, reinforce_target_fleet_id FROM campaign_fleet
+                     WHERE id = ? AND campaign_id = ? AND playerid = ? AND status = 'ACTIVE' LIMIT 1"
+                );
+                $fStmt->bind_param('iii', $fleetId, $campaignId, $userid);
+                $fStmt->execute();
+                $fRow = $fStmt->get_result()->fetch_assoc();
+                $fStmt->close();
+                if (!$fRow) {
+                    throw new Exception('Target fleet not found.');
+                }
+                if ($fRow['reinforce_target_fleet_id'] !== null) {
+                    throw new Exception('Cannot assign a commander to an automated Reinforcement Convoy.');
+                }
+
+                // Validate fleet size against commander rank cap
+                $econCfg = $this->getCampaignEconomyConfig($campaignId);
+                $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+                $cap = $rank === 'RAID_COMMANDER' ? (int)$hqStats['raidFleetPoints'] : (int)$hqStats['maxFleetPoints'];
+
+                $ptsStmt = $this->conn->prepare(
+                    "SELECT COALESCE(SUM(point_cost), 0) AS pts FROM campaign_ship
+                     WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED'"
+                );
+                $ptsStmt->bind_param('ii', $campaignId, $fleetId);
+                $ptsStmt->execute();
+                $fleetPts = (int)($ptsStmt->get_result()->fetch_assoc()['pts'] ?? 0);
+                $ptsStmt->close();
+
+                if ($cap > 0 && $fleetPts > $cap) {
+                    $label = $rank === 'RAID_COMMANDER' ? 'Raid Commander' : 'Admiral';
+                    throw new Exception("Fleet '{$fRow['name']}' ({$fleetPts} pts) exceeds {$label} command cap ({$cap} pts).");
+                }
+
+                // Unassign any other commander currently on that fleet
+                $clr = $this->conn->prepare(
+                    "UPDATE campaign_commander SET fleet_id = NULL WHERE campaign_id = ? AND fleet_id = ? AND id != ?"
+                );
+                $clr->bind_param('iii', $campaignId, $fleetId, $commanderId);
+                $clr->execute();
+                $clr->close();
+
+                $u = $this->conn->prepare("UPDATE campaign_commander SET fleet_id = ? WHERE id = ?");
+                $u->bind_param('ii', $fleetId, $commanderId);
+                $u->execute();
+                $u->close();
+            } else {
+                $u = $this->conn->prepare("UPDATE campaign_commander SET fleet_id = NULL WHERE id = ?");
+                $u->bind_param('i', $commanderId);
+                $u->execute();
+                $u->close();
+                $fleetId = null;
+            }
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'id' => $commanderId,
+                'rank' => $rank,
+                'name' => (string)$cmd['name'],
+                'portrait' => (string)$cmd['portrait'],
+                'fleetId' => $fleetId,
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    public function dismissCommander(int $campaignId, int $userid, int $commanderId): bool
+    {
+        $del = $this->conn->prepare(
+            "DELETE FROM campaign_commander WHERE id = ? AND campaign_id = ? AND playerid = ?"
+        );
+        if (!$del) return false;
+        $del->bind_param('iii', $commanderId, $campaignId, $userid);
+        $del->execute();
+        $ok = $del->affected_rows > 0;
+        $del->close();
+        if ($ok) {
+            $this->touchCampaign($campaignId);
+        }
+        return $ok;
+    }
+
+    /**
+     * Upgrade the player's Homeworld Government Capital (Lv 1 -> 4) during Orders phase.
+     */
+    public function upgradeGovCapital(int $campaignId, int $userid): array
+    {
+        $cStmt = $this->conn->prepare("SELECT status, phase FROM campaign WHERE id = ?");
+        $cStmt->bind_param('i', $campaignId);
+        $cStmt->execute();
+        $camp = $cStmt->get_result()->fetch_assoc();
+        $cStmt->close();
+        if (!$camp || $camp['status'] !== 'ACTIVE') {
+            throw new Exception('Campaign is not active.');
+        }
+        if ($camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Government Capital can only be upgraded during the Orders phase.');
+        }
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT id, treasury, gov_capital_level FROM campaign_player
+                 WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            if (!$pStmt) {
+                throw new Exception("Database column 'gov_capital_level' is missing. Please run db/campaigns_add_bureaucracy_commanders.sql.");
+            }
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+
+            $curLvl = max(1, (int)($pRow['gov_capital_level'] ?? 1));
+            $curStats = self::computeGovCapitalStats($curLvl, $econRules);
+            if ($curStats['nextUpgradeCost'] === null) {
+                throw new Exception("Government Capital is already at maximum level (Lv {$curStats['maxLevel']}).");
+            }
+            $cost = (int)$curStats['nextUpgradeCost'];
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to upgrade Government Capital to Lv " . ($curLvl + 1) . ").");
+            }
+
+            $nextLvl = $curLvl + 1;
+            $newTreasury = $treasury - $cost;
+            $u = $this->conn->prepare("UPDATE campaign_player SET treasury = ?, gov_capital_level = ? WHERE id = ?");
+            $u->bind_param('iii', $newTreasury, $nextLvl, $pRow['id']);
+            $u->execute();
+            $u->close();
+
+            $nextStats = self::computeGovCapitalStats($nextLvl, $econRules);
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'UPGRADE_GOV_CAPITAL',
+                ucfirst(Manager::getPlayerName($userid)) . " upgraded Homeworld Government Capital to Lv {$nextLvl} ({$nextStats['bpCap']} BP cap, {$cost} pts)."
+            );
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'govCapitalLevel' => $nextLvl,
+                'bpCap' => $nextStats['bpCap'],
+                'cost' => $cost,
+                'treasury' => $newTreasury,
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Upgrade the player's Homeworld Fleet HQ (Lv 1 -> 4) during Orders phase.
+     */
+    public function upgradeFleetHq(int $campaignId, int $userid): array
+    {
+        $cStmt = $this->conn->prepare("SELECT status, phase FROM campaign WHERE id = ?");
+        $cStmt->bind_param('i', $campaignId);
+        $cStmt->execute();
+        $camp = $cStmt->get_result()->fetch_assoc();
+        $cStmt->close();
+        if (!$camp || $camp['status'] !== 'ACTIVE') {
+            throw new Exception('Campaign is not active.');
+        }
+        if ($camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Fleet HQ can only be upgraded during the Orders phase.');
+        }
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+
+        $this->conn->begin_transaction();
+        try {
+            $pStmt = $this->conn->prepare(
+                "SELECT id, treasury, fleet_hq_level FROM campaign_player
+                 WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            if (!$pStmt) {
+                throw new Exception("Database column 'fleet_hq_level' is missing. Please run db/campaigns_add_bureaucracy_commanders.sql.");
+            }
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+
+            $curLvl = max(1, (int)($pRow['fleet_hq_level'] ?? 1));
+            $curStats = self::computeFleetHqStats($curLvl - 1, $econRules);
+            if ($curStats['nextUpgradeCost'] === null) {
+                throw new Exception("Fleet HQ is already at maximum level (Lv {$curStats['maxLevel']}).");
+            }
+            $cost = (int)$curStats['nextUpgradeCost'];
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to upgrade Fleet HQ to Lv " . ($curLvl + 1) . ").");
+            }
+
+            $nextLvl = $curLvl + 1;
+            $newTreasury = $treasury - $cost;
+            $u = $this->conn->prepare("UPDATE campaign_player SET treasury = ?, fleet_hq_level = ? WHERE id = ?");
+            $u->bind_param('iii', $newTreasury, $nextLvl, $pRow['id']);
+            $u->execute();
+            $u->close();
+
+            $nextStats = self::computeFleetHqStats($nextLvl - 1, $econRules);
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'UPGRADE_FLEET_HQ',
+                ucfirst(Manager::getPlayerName($userid)) . " upgraded Homeworld Fleet HQ to Lv {$nextLvl} ({$nextStats['maxAdmirals']} Admirals, {$nextStats['maxRaidCommanders']} Raid Cmdrs, {$nextStats['maxFleetPoints']} pts cap, {$cost} pts)."
+            );
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'fleetHqLevel' => $nextLvl,
+                'maxAdmirals' => $nextStats['maxAdmirals'],
+                'maxRaidCommanders' => $nextStats['maxRaidCommanders'],
+                'maxFleetPoints' => $nextStats['maxFleetPoints'],
+                'cost' => $cost,
+                'treasury' => $newTreasury,
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
     public const DEFAULT_COLORS = [
         '#4da6ff',
         '#ff5c5c',
@@ -354,7 +1113,7 @@ class CampaignDB
             'turns' => 1,
             'category' => 'orbital',
             'requires' => 'colony',
-            'description' => 'Imperial administrative hub built in orbit around a Colony.',
+            'description' => 'Imperial administrative hub built in orbit around a Colony. Reduces this Colony\'s Admin Burden by 1 BP (3 → 2 BP).',
         ],
         'fleet_hq' => [
             'type' => 'fleet_hq',
@@ -364,7 +1123,8 @@ class CampaignDB
             'turns' => 1,
             'category' => 'orbital',
             'requires' => 'colony',
-            'description' => 'Fleet command headquarters built in orbit around a Colony.',
+            'upgradeOnly' => true,
+            'description' => 'Upgraded from your Homeworld panel (Lv 1–4) to increase Admiral & Raid Commander caps and max fleet size.',
         ],
         'sensor_station' => [
             'type' => 'sensor_station',
@@ -1221,10 +1981,19 @@ class CampaignDB
         $fStmt = false;
         try {
             $fStmt = $this->conn->prepare(
-                "SELECT id, playerid, name, local_system_id, status, stance, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
+                "SELECT id, playerid, name, local_system_id, status, stance, reinforce_target_fleet_id, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
             );
         } catch (Throwable $e) {
             $fStmt = false;
+        }
+        if (!$fStmt) {
+            try {
+                $fStmt = $this->conn->prepare(
+                    "SELECT id, playerid, name, local_system_id, status, stance, hex_col, hex_row FROM campaign_fleet WHERE campaign_id = ? ORDER BY id ASC"
+                );
+            } catch (Throwable $e) {
+                $fStmt = false;
+            }
         }
         if (!$fStmt) {
             // Backward compatibility if DB migration has not been applied yet
@@ -1242,6 +2011,9 @@ class CampaignDB
                 if (!in_array($rawStance, self::FLEET_STANCES, true)) {
                     $rawStance = 'COMBAT_READY';
                 }
+                $reinfTarget = (isset($f['reinforce_target_fleet_id']) && $f['reinforce_target_fleet_id'] !== null)
+                    ? (int)$f['reinforce_target_fleet_id']
+                    : null;
                 $fleetObj = [
                     'id' => $fid,
                     'playerId' => (int)$f['playerid'],
@@ -1249,6 +2021,8 @@ class CampaignDB
                     'systemId' => (int)$f['local_system_id'],
                     'status' => $f['status'],
                     'stance' => $rawStance,
+                    'reinforceTargetFleetId' => $reinfTarget,
+                    'commander' => null,
                     'hexCol' => $f['hex_col'] !== null ? (int)$f['hex_col'] : null,
                     'hexRow' => $f['hex_row'] !== null ? (int)$f['hex_row'] : null,
                     'ships' => [],
@@ -1259,12 +2033,59 @@ class CampaignDB
             $fStmt->close();
         }
 
+        // Load Commanders (Admirals & Raid Commanders)
+        $myCommanders = [];
+        if ($camp['status'] === 'ACTIVE' && $mySlot !== null) {
+            $this->ensureStarterCommanders($campaignId, $userid, (string)($mySlot['faction'] ?? ''));
+        }
+        try {
+            $cmdStmt = $this->conn->prepare(
+                "SELECT id, playerid, rank, name, portrait, fleet_id FROM campaign_commander WHERE campaign_id = ? ORDER BY FIELD(rank, 'ADMIRAL', 'RAID_COMMANDER'), id ASC"
+            );
+            if ($cmdStmt) {
+                $cmdStmt->bind_param('i', $campaignId);
+                $cmdStmt->execute();
+                $cmdRes = $cmdStmt->get_result();
+                while ($cr = $cmdRes->fetch_assoc()) {
+                    $cmdObj = [
+                        'id' => (int)$cr['id'],
+                        'playerId' => (int)$cr['playerid'],
+                        'rank' => strtoupper((string)$cr['rank']) === 'RAID_COMMANDER' ? 'RAID_COMMANDER' : 'ADMIRAL',
+                        'name' => (string)$cr['name'],
+                        'portrait' => (string)($cr['portrait'] ?: 'img/campaign/portraits/generic.jpg'),
+                        'fleetId' => $cr['fleet_id'] !== null ? (int)$cr['fleet_id'] : null,
+                    ];
+                    if ($cmdObj['fleetId'] !== null && isset($fleetMap[$cmdObj['fleetId']])) {
+                        $fleets[$fleetMap[$cmdObj['fleetId']]]['commander'] = $cmdObj;
+                    }
+                    if ($cmdObj['playerId'] === $userid) {
+                        $myCommanders[] = $cmdObj;
+                    }
+                }
+                $cmdStmt->close();
+            }
+        } catch (Throwable $e) {
+            // Table not migrated yet — degrade gracefully
+        }
+
         $unassignedShips = [];
-        $shStmt = $this->conn->prepare(
-            "SELECT id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost,
-                    status, hull_percent, turns_remaining, in_supply, state_json
-             FROM campaign_ship WHERE campaign_id = ? ORDER BY id ASC"
-        );
+        $shStmt = false;
+        try {
+            $shStmt = $this->conn->prepare(
+                "SELECT id, playerid, fleet_id, reinforce_target_fleet_id, local_system_id, phpclass, ship_class, name, point_cost,
+                        status, hull_percent, turns_remaining, in_supply, state_json
+                 FROM campaign_ship WHERE campaign_id = ? ORDER BY id ASC"
+            );
+        } catch (Throwable $e) {
+            $shStmt = false;
+        }
+        if (!$shStmt) {
+            $shStmt = $this->conn->prepare(
+                "SELECT id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost,
+                        status, hull_percent, turns_remaining, in_supply, state_json
+                 FROM campaign_ship WHERE campaign_id = ? ORDER BY id ASC"
+            );
+        }
         if ($shStmt) {
             $shStmt->bind_param('i', $campaignId);
             $shStmt->execute();
@@ -1274,6 +2095,9 @@ class CampaignDB
                     'id' => (int)$sh['id'],
                     'playerId' => (int)$sh['playerid'],
                     'fleetId' => $sh['fleet_id'] !== null ? (int)$sh['fleet_id'] : null,
+                    'reinforceTargetFleetId' => (isset($sh['reinforce_target_fleet_id']) && $sh['reinforce_target_fleet_id'] !== null)
+                        ? (int)$sh['reinforce_target_fleet_id']
+                        : null,
                     'systemId' => $sh['local_system_id'] !== null ? (int)$sh['local_system_id'] : null,
                     'phpclass' => $sh['phpclass'],
                     'shipClass' => $sh['ship_class'],
@@ -1647,22 +2471,42 @@ class CampaignDB
                 }
             }
             $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econRules);
+            $bureau = $this->getPlayerBureaucracySummary($campaignId, $userid, $econRules);
             $shipUpkeep = self::computeShipUpkeep($fleetPts, $econRules);
             $hqUpkeep = (int)$hqStats['fleetHqUpkeep'];
+            $govUpkeep = (int)$bureau['govCapitalUpkeep'];
+            $overextPenalty = (int)round($grossColonyIncome * ($bureau['overextensionPenaltyPct'] / 100.0));
             $myEconomy = [
-                'homeworldCount'    => $hwCount,
-                'colonyCount'       => $colCount,
-                'outpostCount'      => $outCount,
-                'grossColonyIncome' => $grossColonyIncome,
-                'outpostUpkeep'     => $outpostUpkeep,
-                'fleetPoints'       => $fleetPts,
-                'fleetHqLevel'      => $hqStats['fleetHqLevel'],
-                'maxFleets'         => $hqStats['maxFleets'],
-                'maxFleetPoints'    => $hqStats['maxFleetPoints'],
-                'fleetHqUpkeepPct'  => $hqStats['fleetHqUpkeepPct'],
-                'fleetHqUpkeep'     => $hqUpkeep,
-                'shipUpkeep'        => $shipUpkeep,
-                'netIncome'         => $grossColonyIncome - $outpostUpkeep - $hqUpkeep - $shipUpkeep,
+                'homeworldCount'          => $hwCount,
+                'colonyCount'             => $colCount,
+                'outpostCount'            => $outCount,
+                'grossColonyIncome'       => $grossColonyIncome,
+                'outpostUpkeep'           => $outpostUpkeep,
+                'fleetPoints'             => $fleetPts,
+                'fleetHqLevel'            => $hqStats['fleetHqLevel'],
+                'fleetHqMaxLevel'         => $hqStats['maxLevel'],
+                'fleetHqNextCost'         => $hqStats['nextUpgradeCost'],
+                'maxFleets'               => $hqStats['maxFleets'],
+                'maxAdmirals'             => $hqStats['maxAdmirals'],
+                'maxRaidCommanders'       => $hqStats['maxRaidCommanders'],
+                'maxFleetPoints'          => $hqStats['maxFleetPoints'],
+                'raidFleetPoints'         => $hqStats['raidFleetPoints'],
+                'fleetHqUpkeepPct'        => $hqStats['fleetHqUpkeepPct'],
+                'fleetHqUpkeep'           => $hqUpkeep,
+                'govCapitalLevel'         => $bureau['govCapitalLevel'],
+                'govCapitalMaxLevel'      => $bureau['maxLevel'],
+                'govCapitalNextCost'      => $bureau['govCapitalNextCost'],
+                'govCapitalUpkeep'        => $govUpkeep,
+                'bpUsed'                  => $bureau['bpUsed'],
+                'bpCap'                   => $bureau['bpCap'],
+                'bpRemaining'             => $bureau['bpRemaining'],
+                'bpExcess'                => $bureau['bpExcess'],
+                'bureaucracyCount'        => $bureau['bureaucracyCount'],
+                'bureaucracyReduction'    => $bureau['bureaucracyReduction'],
+                'overextensionPenaltyPct' => $bureau['overextensionPenaltyPct'],
+                'overextensionPenalty'    => $overextPenalty,
+                'shipUpkeep'              => $shipUpkeep,
+                'netIncome'               => $grossColonyIncome - $overextPenalty - $outpostUpkeep - $hqUpkeep - $govUpkeep - $shipUpkeep,
             ];
         }
 
@@ -1681,6 +2525,11 @@ class CampaignDB
             'slots' => $slots,
             'mySlot' => $mySlot,
             'myEconomy' => $myEconomy,
+            'mySupply' => ($camp['status'] === 'ACTIVE' && $mySlot !== null)
+                ? ($this->computeSupplyNetwork($campaignId, $userid)[$userid] ?? null)
+                : null,
+            'myCommanders' => $myCommanders,
+            'commanderPortraits' => self::COMMANDER_PORTRAITS,
             'economyRules' => $econRules,
             'planetQualities' => $econQualities,
             'supplyRepairRules' => self::SUPPLY_REPAIR_RULES,
@@ -2822,19 +3671,7 @@ class CampaignDB
                     }
                 }
             } else {
-                // Enforce Fleet HQ max mobile fleet count (System Defense Fleets do not consume fleet slots)
-                $fcStmt = $this->conn->prepare(
-                    "SELECT COUNT(*) AS cnt FROM campaign_fleet
-                     WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
-                       AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
-                );
-                $fcStmt->bind_param('ii', $campaignId, $userid);
-                $fcStmt->execute();
-                $activeFleetCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
-                $fcStmt->close();
-                if ($activeFleetCount >= $maxFleets) {
-                    throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqLevel} allows up to {$maxFleets} fleet(s)). Build another Fleet HQ to increase your fleet limit.");
-                }
+                // No fleet count cap — mobile movement & player tactical control are gated by Admirals & Raid Commanders.
                 if ($maxFleetPts > 0 && $shipPointCost > $maxFleetPts) {
                     throw new Exception("Fleet exceeds maximum fleet size ({$maxFleetPts} pts at Fleet HQ Lv {$hqLevel}).");
                 }
@@ -2969,6 +3806,16 @@ class CampaignDB
         $r = $chk->get_result()->fetch_assoc();
         $chk->close();
         if ($r && (int)$r['cnt'] === 0) {
+            try {
+                $clr = $this->conn->prepare("UPDATE campaign_commander SET fleet_id = NULL WHERE fleet_id = ?");
+                if ($clr) {
+                    $clr->bind_param('i', $fleetId);
+                    $clr->execute();
+                    $clr->close();
+                }
+            } catch (Throwable $e) {
+                // ignore if table not migrated yet
+            }
             $del = $this->conn->prepare("DELETE FROM campaign_fleet WHERE id = ?");
             $del->bind_param('i', $fleetId);
             $del->execute();
@@ -3089,41 +3936,6 @@ class CampaignDB
                 if ($maxFleetPts > 0 && $selectedPts > $maxFleetPts) {
                     throw new Exception("Fleet exceeds maximum fleet size ({$maxFleetPts} pts at Fleet HQ Lv {$hqLevel}; selected ships total {$selectedPts} pts).");
                 }
-                // Check if creating a new mobile fleet exceeds Fleet HQ maxFleets (System Defense Fleets excluded)
-                $fcStmt = $this->conn->prepare(
-                    "SELECT COUNT(*) AS cnt FROM campaign_fleet
-                     WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
-                       AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
-                );
-                $fcStmt->bind_param('ii', $campaignId, $userid);
-                $fcStmt->execute();
-                $activeFleetCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
-                $fcStmt->close();
-
-                $emptiedCount = 0;
-                $idSet = array_flip($ids);
-                foreach (array_keys($oldFleetIds) as $ofid) {
-                    $remStmt = $this->conn->prepare(
-                        "SELECT id FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ?"
-                    );
-                    $remStmt->bind_param('ii', $campaignId, $ofid);
-                    $remStmt->execute();
-                    $remRes = $remStmt->get_result();
-                    $hasRemaining = false;
-                    while ($remRow = $remRes->fetch_assoc()) {
-                        if (!isset($idSet[(int)$remRow['id']])) {
-                            $hasRemaining = true;
-                            break;
-                        }
-                    }
-                    $remStmt->close();
-                    if (!$hasRemaining) {
-                        $emptiedCount++;
-                    }
-                }
-                if (($activeFleetCount - $emptiedCount + 1) > $maxFleets) {
-                    throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqLevel} allows up to {$maxFleets} fleet(s)). Build another Fleet HQ to increase your fleet limit.");
-                }
                 $cleanName = trim($newFleetName);
                 if ($cleanName === '') {
                     $cntStmt = $this->conn->prepare("SELECT COUNT(*) AS cnt FROM campaign_fleet WHERE campaign_id = ? AND playerid = ?");
@@ -3228,20 +4040,6 @@ class CampaignDB
                     throw new Exception("Fleet exceeds System Defense Fleet cap ({$sdfCap} pts; currently {$curPts} pts).");
                 }
             }
-        } elseif ($oldStance === 'SYSTEM_DEFENSE' && $cleanStance !== 'SYSTEM_DEFENSE') {
-            $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
-            $fcStmt = $this->conn->prepare(
-                "SELECT COUNT(*) AS cnt FROM campaign_fleet
-                 WHERE campaign_id = ? AND playerid = ? AND status = 'ACTIVE'
-                   AND (stance IS NULL OR stance != 'SYSTEM_DEFENSE')"
-            );
-            $fcStmt->bind_param('ii', $campaignId, $userid);
-            $fcStmt->execute();
-            $mobileCount = (int)($fcStmt->get_result()->fetch_assoc()['cnt'] ?? 0);
-            $fcStmt->close();
-            if ($mobileCount >= (int)$hqStats['maxFleets']) {
-                throw new Exception("Fleet limit reached (Fleet HQ Lv {$hqStats['fleetHqLevel']} allows up to {$hqStats['maxFleets']} mobile fleet(s)).");
-            }
         }
 
         try {
@@ -3271,7 +4069,8 @@ class CampaignDB
         string $phpclass,
         string $shipClass,
         string $name,
-        int $pointCost
+        int $pointCost,
+        ?int $reinforceTargetFleetId = null
     ): array {
         $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
         $campStmt->bind_param('i', $campaignId);
@@ -3348,15 +4147,33 @@ class CampaignDB
             $uStmt->close();
 
             $now = time();
-            $ins = $this->conn->prepare(
-                "INSERT INTO campaign_ship
-                    (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, created_at)
-                 VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?)"
-            );
-            $ins->bind_param('iiisssiii', $campaignId, $userid, $localSystemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
-            $ins->execute();
-            $shipId = (int)$this->conn->insert_id;
-            $ins->close();
+            $cleanTargetFleetId = $this->validateReinforceTargetFleet($campaignId, $userid, $reinforceTargetFleetId);
+            $ins = false;
+            try {
+                $ins = $this->conn->prepare(
+                    "INSERT INTO campaign_ship
+                        (campaign_id, playerid, fleet_id, reinforce_target_fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, created_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?)"
+                );
+            } catch (Throwable $e) {
+                $ins = false;
+            }
+            if ($ins) {
+                $ins->bind_param('iiiisssiii', $campaignId, $userid, $cleanTargetFleetId, $localSystemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
+                $ins->execute();
+                $shipId = (int)$this->conn->insert_id;
+                $ins->close();
+            } else {
+                $ins = $this->conn->prepare(
+                    "INSERT INTO campaign_ship
+                        (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, created_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?)"
+                );
+                $ins->bind_param('iiisssiii', $campaignId, $userid, $localSystemId, $cleanPhp, $cleanClass, $cleanName, $cost, $turns, $now);
+                $ins->execute();
+                $shipId = (int)$this->conn->insert_id;
+                $ins->close();
+            }
 
             $this->touchCampaign($campaignId);
             $this->conn->commit();
@@ -3371,8 +4188,13 @@ class CampaignDB
      * Queue multiple starships (selected in the FV Fleet Builder) into a Shipyard's build queue
      * during the Orders phase in a single atomic transaction.
      */
-    public function queueShipBuildsBatch(int $campaignId, int $userid, int $systemId, array $ships): array
-    {
+    public function queueShipBuildsBatch(
+        int $campaignId,
+        int $userid,
+        int $systemId,
+        array $ships,
+        ?int $reinforceTargetFleetId = null
+    ): array {
         $campStmt = $this->conn->prepare("SELECT phase FROM campaign WHERE id = ?");
         $campStmt->bind_param('i', $campaignId);
         $campStmt->execute();
@@ -3474,30 +4296,63 @@ class CampaignDB
             $uStmt->close();
 
             $now = time();
+            $cleanTargetFleetId = $this->validateReinforceTargetFleet($campaignId, $userid, $reinforceTargetFleetId);
             $shipIds = [];
-            $ins = $this->conn->prepare(
-                "INSERT INTO campaign_ship
-                    (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, state_json, created_at)
-                 VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?, ?)"
-            );
-            foreach ($cleanShips as $cs) {
-                $ins->bind_param(
-                    'iiisssiisi',
-                    $campaignId,
-                    $userid,
-                    $localSystemId,
-                    $cs['phpclass'],
-                    $cs['shipClass'],
-                    $cs['name'],
-                    $cs['pointCost'],
-                    $turns,
-                    $cs['stateJson'],
-                    $now
+            $ins = false;
+            try {
+                $ins = $this->conn->prepare(
+                    "INSERT INTO campaign_ship
+                        (campaign_id, playerid, fleet_id, reinforce_target_fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, state_json, created_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?, ?)"
                 );
-                $ins->execute();
-                $shipIds[] = (int)$this->conn->insert_id;
+            } catch (Throwable $e) {
+                $ins = false;
             }
-            $ins->close();
+            if ($ins) {
+                foreach ($cleanShips as $cs) {
+                    $ins->bind_param(
+                        'iiiisssiisi',
+                        $campaignId,
+                        $userid,
+                        $cleanTargetFleetId,
+                        $localSystemId,
+                        $cs['phpclass'],
+                        $cs['shipClass'],
+                        $cs['name'],
+                        $cs['pointCost'],
+                        $turns,
+                        $cs['stateJson'],
+                        $now
+                    );
+                    $ins->execute();
+                    $shipIds[] = (int)$this->conn->insert_id;
+                }
+                $ins->close();
+            } else {
+                $ins = $this->conn->prepare(
+                    "INSERT INTO campaign_ship
+                        (campaign_id, playerid, fleet_id, local_system_id, phpclass, ship_class, name, point_cost, status, hull_percent, turns_remaining, in_supply, state_json, created_at)
+                     VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'IN_BUILD', 100, ?, 1, ?, ?)"
+                );
+                foreach ($cleanShips as $cs) {
+                    $ins->bind_param(
+                        'iiisssiisi',
+                        $campaignId,
+                        $userid,
+                        $localSystemId,
+                        $cs['phpclass'],
+                        $cs['shipClass'],
+                        $cs['name'],
+                        $cs['pointCost'],
+                        $turns,
+                        $cs['stateJson'],
+                        $now
+                    );
+                    $ins->execute();
+                    $shipIds[] = (int)$this->conn->insert_id;
+                }
+                $ins->close();
+            }
 
             $this->touchCampaign($campaignId);
             $this->conn->commit();
@@ -3593,6 +4448,9 @@ class CampaignDB
         }
 
         $typeKey = strtolower(trim($buildingType));
+        if ($typeKey === 'fleet_hq') {
+            throw new Exception('Fleet HQ is upgraded from your Homeworld panel (not built as a separate orbital station).');
+        }
         if (!isset(self::FACILITY_CATALOG[$typeKey])) {
             throw new Exception('Unknown facility type.');
         }
@@ -4035,15 +4893,29 @@ class CampaignDB
         $mapW = (int)($camp['map_width'] ?? 12);
         $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
 
-        $fStmt = $this->conn->prepare(
-            "SELECT id, local_system_id, stance FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
-        );
+        $fStmt = false;
+        try {
+            $fStmt = $this->conn->prepare(
+                "SELECT id, local_system_id, stance, reinforce_target_fleet_id FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+            );
+        } catch (Throwable $e) {
+            $fStmt = false;
+        }
+        if (!$fStmt) {
+            $fStmt = $this->conn->prepare(
+                "SELECT id, local_system_id, stance FROM campaign_fleet WHERE id = ? AND campaign_id = ? AND playerid = ? LIMIT 1"
+            );
+        }
         $fStmt->bind_param('iii', $fleetId, $campaignId, $userid);
         $fStmt->execute();
         $fRow = $fStmt->get_result()->fetch_assoc();
         $fStmt->close();
         if (!$fRow) {
             throw new Exception('Fleet not found or not owned by you.');
+        }
+
+        if (isset($fRow['reinforce_target_fleet_id']) && $fRow['reinforce_target_fleet_id'] !== null) {
+            throw new Exception('Reinforcement Convoys automatically plot their own flank-speed course and cannot be manually redirected.');
         }
 
         // Default routing mode from fleet stance when not explicitly overridden:
@@ -4059,12 +4931,35 @@ class CampaignDB
             throw new Exception('System Defense Fleets cannot leave their assigned star system.');
         }
 
+        // Require an assigned Admiral or Raid Commander to move a fleet
+        $assignedRank = null;
+        try {
+            $cmdStmt = $this->conn->prepare(
+                "SELECT rank FROM campaign_commander WHERE campaign_id = ? AND playerid = ? AND fleet_id = ? LIMIT 1"
+            );
+            if ($cmdStmt) {
+                $cmdStmt->bind_param('iii', $campaignId, $userid, $fleetId);
+                $cmdStmt->execute();
+                $cmdRow = $cmdStmt->get_result()->fetch_assoc();
+                $cmdStmt->close();
+                if ($cmdRow) {
+                    $assignedRank = strtoupper((string)$cmdRow['rank']) === 'RAID_COMMANDER' ? 'RAID_COMMANDER' : 'ADMIRAL';
+                }
+            }
+        } catch (Throwable $e) {
+            // Table not migrated yet — allow movement for legacy DB
+            $assignedRank = 'ADMIRAL';
+        }
+        if ($assignedRank === null) {
+            throw new Exception('Fleets must have an assigned Admiral or Raid Commander in the Fleet Manager before they can move.');
+        }
+
         $fromSystemId = (int)$fRow['local_system_id'];
         if ($toSystemId <= 0 || $toSystemId === $fromSystemId) {
             throw new Exception('Please choose a different destination star system.');
         }
 
-        // Load ships in this fleet to check jump capability
+        // Load ships in this fleet to check jump capability and commander point cap
         $shStmt = $this->conn->prepare(
             "SELECT phpclass, ship_class, point_cost, status, state_json FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ?"
         );
@@ -4072,10 +4967,12 @@ class CampaignDB
         $shStmt->execute();
         $shRes = $shStmt->get_result();
         $shipCount = 0;
+        $fleetTotalPts = 0;
         $hasJumpDrive = false;
         while ($sr = $shRes->fetch_assoc()) {
             if (strtoupper((string)$sr['status']) === 'DESTROYED') continue;
             $shipCount++;
+            $fleetTotalPts += (int)$sr['point_cost'];
             $shipArr = [
                 'phpclass' => $sr['phpclass'],
                 'shipClass' => $sr['ship_class'],
@@ -4089,6 +4986,14 @@ class CampaignDB
         $shStmt->close();
         if ($shipCount === 0) {
             throw new Exception('Cannot move an empty fleet.');
+        }
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econCfg['rules']);
+        $cmdCap = $assignedRank === 'RAID_COMMANDER' ? (int)$hqStats['raidFleetPoints'] : (int)$hqStats['maxFleetPoints'];
+        if ($cmdCap > 0 && $fleetTotalPts > $cmdCap) {
+            $rankLabel = $assignedRank === 'RAID_COMMANDER' ? 'Raid Commander' : 'Admiral';
+            throw new Exception("This fleet ({$fleetTotalPts} pts) exceeds its {$rankLabel}'s command cap ({$cmdCap} pts). Split ships or assign an Admiral.");
         }
 
         // Load systems & jump gates
@@ -4258,7 +5163,9 @@ class CampaignDB
         }
         $stmt->close();
 
-        if (empty($orders)) return 0;
+        if (empty($orders)) {
+            return $this->processReinforcementConvoys($campaignId);
+        }
 
         // Preload system names, fleet names, and player factions for movement alert messages
         $sysNames = [];
@@ -4434,7 +5341,312 @@ class CampaignDB
             $uO->execute();
             $uO->close();
         }
+        $executed += $this->processReinforcementConvoys($campaignId);
         return $executed;
+    }
+
+    private function validateReinforceTargetFleet(int $campaignId, int $userid, ?int $targetFleetId): ?int
+    {
+        if ($targetFleetId === null || $targetFleetId <= 0) {
+            return null;
+        }
+        $stmt = false;
+        try {
+            $stmt = $this->conn->prepare(
+                "SELECT f.id, f.reinforce_target_fleet_id, c.id AS cmd_id
+                 FROM campaign_fleet f
+                 LEFT JOIN campaign_commander c ON c.fleet_id = f.id AND c.campaign_id = f.campaign_id
+                 WHERE f.id = ? AND f.campaign_id = ? AND f.playerid = ? AND f.status = 'ACTIVE'
+                 LIMIT 1"
+            );
+        } catch (Throwable $e) {
+            return null;
+        }
+        if (!$stmt) return null;
+        $stmt->bind_param('iii', $targetFleetId, $campaignId, $userid);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$row) {
+            throw new Exception('Selected reinforcement target fleet was not found.');
+        }
+        if ($row['reinforce_target_fleet_id'] !== null) {
+            throw new Exception('Cannot designate another Reinforcement Convoy as a reinforcement target.');
+        }
+        if (empty($row['cmd_id'])) {
+            throw new Exception('Reinforcements can only be directed to a fleet led by an Admiral or Raid Commander.');
+        }
+        return (int)$row['id'];
+    }
+
+    /**
+     * Move all active Reinforcement Convoys at flank speed (re-pathing each turn toward their
+     * target fleet's current system) and auto-merge them upon arrival.
+     */
+    private function processReinforcementConvoys(int $campaignId): int
+    {
+        $convoys = [];
+        try {
+            $cStmt = $this->conn->prepare(
+                "SELECT id, playerid, name, local_system_id, reinforce_target_fleet_id
+                 FROM campaign_fleet
+                 WHERE campaign_id = ? AND status = 'ACTIVE' AND reinforce_target_fleet_id IS NOT NULL
+                 ORDER BY id ASC"
+            );
+            if (!$cStmt) return 0;
+            $cStmt->bind_param('i', $campaignId);
+            $cStmt->execute();
+            $cRes = $cStmt->get_result();
+            while ($r = $cRes->fetch_assoc()) {
+                $convoys[] = $r;
+            }
+            $cStmt->close();
+        } catch (Throwable $e) {
+            return 0;
+        }
+
+        if (empty($convoys)) return 0;
+
+        $campRow = null;
+        $cm = $this->conn->prepare("SELECT map_width FROM campaign WHERE id = ?");
+        if ($cm) {
+            $cm->bind_param('i', $campaignId);
+            $cm->execute();
+            $campRow = $cm->get_result()->fetch_assoc();
+            $cm->close();
+        }
+        $mapW = (int)($campRow['map_width'] ?? 12);
+        $gridStep = $mapW > 50 ? 10.0 : ($mapW > 25 ? 5.0 : 1.0);
+
+        $sysInfo = [];
+        $gatedSysIds = [];
+        $sStmt = $this->conn->prepare("SELECT local_system_id, name, x, y, is_homeworld FROM campaign_system WHERE campaign_id = ?");
+        $sStmt->bind_param('i', $campaignId);
+        $sStmt->execute();
+        $sRes = $sStmt->get_result();
+        while ($sr = $sRes->fetch_assoc()) {
+            $sid = (int)$sr['local_system_id'];
+            $sysInfo[$sid] = ['id' => $sid, 'name' => (string)$sr['name'], 'x' => (float)$sr['x'], 'y' => (float)$sr['y']];
+            if ((int)$sr['is_homeworld'] === 1) {
+                $gatedSysIds[$sid] = true;
+            }
+        }
+        $sStmt->close();
+
+        $gStmt = $this->conn->prepare("SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?");
+        $gStmt->bind_param('i', $campaignId);
+        $gStmt->execute();
+        $gRes = $gStmt->get_result();
+        while ($g = $gRes->fetch_assoc()) {
+            $gatedSysIds[(int)$g['from_system_id']] = true;
+            $gatedSysIds[(int)$g['to_system_id']] = true;
+        }
+        $gStmt->close();
+
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $moved = 0;
+
+        foreach ($convoys as $cv) {
+            $convoyId = (int)$cv['id'];
+            $pid = (int)$cv['playerid'];
+            $curSys = (int)$cv['local_system_id'];
+            $targetId = (int)$cv['reinforce_target_fleet_id'];
+
+            // Verify target fleet still exists & is active
+            $tStmt = $this->conn->prepare(
+                "SELECT id, name, local_system_id FROM campaign_fleet
+                 WHERE id = ? AND campaign_id = ? AND playerid = ? AND status = 'ACTIVE' LIMIT 1"
+            );
+            $tStmt->bind_param('iii', $targetId, $campaignId, $pid);
+            $tStmt->execute();
+            $tRow = $tStmt->get_result()->fetch_assoc();
+            $tStmt->close();
+
+            if (!$tRow) {
+                $clr = $this->conn->prepare("UPDATE campaign_fleet SET reinforce_target_fleet_id = NULL, stance = 'COMBAT_READY' WHERE id = ?");
+                $clr->bind_param('i', $convoyId);
+                $clr->execute();
+                $clr->close();
+                continue;
+            }
+
+            $targetSys = (int)$tRow['local_system_id'];
+            if ($curSys === $targetSys) {
+                $this->mergeConvoyIntoTargetFleet($campaignId, $pid, $convoyId, $targetId, (string)$tRow['name'], $econCfg['rules']);
+                continue;
+            }
+
+            // Check if convoy has a jump-capable ship
+            $hasJump = false;
+            $shStmt = $this->conn->prepare(
+                "SELECT phpclass, ship_class, point_cost, status, state_json FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ?"
+            );
+            $shStmt->bind_param('ii', $campaignId, $convoyId);
+            $shStmt->execute();
+            $shRes = $shStmt->get_result();
+            $shipCnt = 0;
+            while ($sr = $shRes->fetch_assoc()) {
+                if (strtoupper((string)$sr['status']) === 'DESTROYED') continue;
+                $shipCnt++;
+                if ($this->isShipJumpCapable([
+                    'phpclass' => $sr['phpclass'],
+                    'shipClass' => $sr['ship_class'],
+                    'pointCost' => (int)$sr['point_cost'],
+                    'state' => json_decode($sr['state_json'] ?? '{}', true) ?: [],
+                ])) {
+                    $hasJump = true;
+                }
+            }
+            $shStmt->close();
+            if ($shipCnt === 0) {
+                $this->deleteFleetIfEmpty($convoyId);
+                continue;
+            }
+
+            // Re-compute fastest route each turn to target fleet's current system
+            try {
+                $route = $this->computeFleetRoute($sysInfo, $gatedSysIds, $curSys, $targetSys, $hasJump, $gridStep, 'FASTEST');
+            } catch (Throwable $e) {
+                continue;
+            }
+            $waypoints = $route['waypoints'] ?? [];
+            if (empty($waypoints)) continue;
+
+            // Flank speed: advance along waypoints up to flankSpeed (3.0u) per turn, stopping if entering a hostile system
+            $budget = (float)self::SENSOR_RULES['flankSpeed'];
+            $spent = 0.0;
+            $nextSys = $curSys;
+            foreach ($waypoints as $wp) {
+                $legDist = max(0.5, (float)($wp['distanceUnits'] ?? 1.0));
+                if ($spent > 0.0 && ($spent + $legDist) > $budget + 1e-6) {
+                    break;
+                }
+                $nextSys = (int)$wp['toSystemId'];
+                $spent += $legDist;
+                if ($nextSys === $targetSys) {
+                    break;
+                }
+                // Stop if an enemy fleet is present in $nextSys (interception)
+                $enStmt = $this->conn->prepare(
+                    "SELECT id FROM campaign_fleet WHERE campaign_id = ? AND local_system_id = ? AND status = 'ACTIVE' AND playerid != ? LIMIT 1"
+                );
+                $enStmt->bind_param('iii', $campaignId, $nextSys, $pid);
+                $enStmt->execute();
+                $hasEnemy = (bool)$enStmt->get_result()->fetch_assoc();
+                $enStmt->close();
+                if ($hasEnemy) {
+                    break;
+                }
+            }
+
+            if ($nextSys !== $curSys) {
+                $uF = $this->conn->prepare("UPDATE campaign_fleet SET local_system_id = ?, stance = 'FAST_MOVE' WHERE id = ?");
+                $uF->bind_param('ii', $nextSys, $convoyId);
+                $uF->execute();
+                $uF->close();
+
+                $uS = $this->conn->prepare("UPDATE campaign_ship SET local_system_id = ? WHERE fleet_id = ?");
+                $uS->bind_param('ii', $nextSys, $convoyId);
+                $uS->execute();
+                $uS->close();
+                $moved++;
+
+                // If arrived at target system and no enemy interception, merge immediately
+                if ($nextSys === $targetSys) {
+                    $enStmt = $this->conn->prepare(
+                        "SELECT id FROM campaign_fleet WHERE campaign_id = ? AND local_system_id = ? AND status = 'ACTIVE' AND playerid != ? LIMIT 1"
+                    );
+                    $enStmt->bind_param('iii', $campaignId, $nextSys, $pid);
+                    $enStmt->execute();
+                    $hasEnemy = (bool)$enStmt->get_result()->fetch_assoc();
+                    $enStmt->close();
+                    if (!$hasEnemy) {
+                        $this->mergeConvoyIntoTargetFleet($campaignId, $pid, $convoyId, $targetId, (string)$tRow['name'], $econCfg['rules']);
+                    }
+                }
+            }
+        }
+        return $moved;
+    }
+
+    private function mergeConvoyIntoTargetFleet(
+        int $campaignId,
+        int $userid,
+        int $convoyId,
+        int $targetFleetId,
+        string $targetFleetName,
+        array $econRules
+    ): void {
+        $hqStats = $this->getPlayerFleetHqStats($campaignId, $userid, $econRules);
+        $maxCap = (int)$hqStats['maxFleetPoints'];
+
+        // Check if target fleet is led by a Raid Commander (lower cap)
+        try {
+            $cStmt = $this->conn->prepare(
+                "SELECT rank FROM campaign_commander WHERE campaign_id = ? AND fleet_id = ? LIMIT 1"
+            );
+            if ($cStmt) {
+                $cStmt->bind_param('ii', $campaignId, $targetFleetId);
+                $cStmt->execute();
+                $cr = $cStmt->get_result()->fetch_assoc();
+                $cStmt->close();
+                if ($cr && strtoupper((string)$cr['rank']) === 'RAID_COMMANDER') {
+                    $maxCap = (int)$hqStats['raidFleetPoints'];
+                }
+            }
+        } catch (Throwable $e) {
+            // ignore
+        }
+
+        $pStmt = $this->conn->prepare(
+            "SELECT COALESCE(SUM(point_cost), 0) AS pts FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED'"
+        );
+        $pStmt->bind_param('ii', $campaignId, $targetFleetId);
+        $pStmt->execute();
+        $curPts = (int)($pStmt->get_result()->fetch_assoc()['pts'] ?? 0);
+        $pStmt->close();
+
+        $sStmt = $this->conn->prepare(
+            "SELECT id, point_cost FROM campaign_ship WHERE campaign_id = ? AND fleet_id = ? AND status != 'DESTROYED' ORDER BY point_cost ASC, id ASC"
+        );
+        $sStmt->bind_param('ii', $campaignId, $convoyId);
+        $sStmt->execute();
+        $sRes = $sStmt->get_result();
+        $ships = [];
+        while ($sr = $sRes->fetch_assoc()) {
+            $ships[] = $sr;
+        }
+        $sStmt->close();
+
+        $mergedCount = 0;
+        $uShip = $this->conn->prepare("UPDATE campaign_ship SET fleet_id = ?, reinforce_target_fleet_id = NULL WHERE id = ?");
+        foreach ($ships as $sh) {
+            $pts = (int)$sh['point_cost'];
+            if ($maxCap <= 0 || ($curPts + $pts) <= $maxCap) {
+                $sid = (int)$sh['id'];
+                $uShip->bind_param('ii', $targetFleetId, $sid);
+                $uShip->execute();
+                $curPts += $pts;
+                $mergedCount++;
+            }
+        }
+        $uShip->close();
+
+        if ($mergedCount > 0) {
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'REINFORCEMENTS_ARRIVED',
+                "{$mergedCount} reinforcement ship(s) joined {$targetFleetName}."
+            );
+        }
+
+        // Delete convoy if empty; otherwise halt overflow ships as a stationary uncommanded fleet
+        $this->deleteFleetIfEmpty($convoyId);
+        $clr = $this->conn->prepare("UPDATE campaign_fleet SET reinforce_target_fleet_id = NULL, stance = 'COMBAT_READY' WHERE id = ?");
+        $clr->bind_param('i', $convoyId);
+        $clr->execute();
+        $clr->close();
     }
 
     public function completeInitialFleet(int $campaignId, int $userid, bool $ready): array
@@ -4753,6 +5965,42 @@ class CampaignDB
         }
         $shStmt->close();
 
+        // Determine which involved players have a Commander (Admiral or Raid Commander) in this system.
+        // Players with NO commander present are controlled by the FV CPU opponent (if available).
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $cpuLevel = (string)($econCfg['rules']['cpuDefenseLevel'] ?? 'normal');
+        $commandedPids = [];
+        try {
+            $cmdStmt = $this->conn->prepare(
+                "SELECT DISTINCT c.playerid
+                 FROM campaign_commander c
+                 JOIN campaign_fleet f ON f.id = c.fleet_id AND f.campaign_id = c.campaign_id
+                 WHERE c.campaign_id = ? AND f.local_system_id = ? AND f.status = 'ACTIVE'"
+            );
+            if ($cmdStmt) {
+                $cmdStmt->bind_param('ii', $campaignId, $systemId);
+                $cmdStmt->execute();
+                $cmdRes = $cmdStmt->get_result();
+                while ($cr = $cmdRes->fetch_assoc()) {
+                    $commandedPids[(int)$cr['playerid']] = true;
+                }
+                $cmdStmt->close();
+            }
+        } catch (Throwable $e) {
+            // Table not migrated yet — treat all players as human-commanded
+            foreach ($involvedPids as $p) {
+                $commandedPids[(int)$p] = true;
+            }
+        }
+
+        // Ensure a human-commanded player is always Slot 1 ($creatorPid) because AISeats requires CPU seats to be slot > 1
+        usort($involvedPids, function ($a, $b) use ($commandedPids) {
+            $aHuman = isset($commandedPids[(int)$a]) ? 0 : 1;
+            $bHuman = isset($commandedPids[(int)$b]) ? 0 : 1;
+            if ($aHuman !== $bHuman) return $aHuman <=> $bHuman;
+            return (int)$a <=> (int)$b;
+        });
+
         // Build FV slot definitions for 2+ players with opposing deployment boxes
         $playerCount = count($involvedPids);
         $gamespace = $playerCount > 2 ? '60x40' : '42x30';
@@ -4773,10 +6021,11 @@ class CampaignDB
             $slotNum = $idx + 1;
             $box = $deployBoxes[$idx % count($deployBoxes)];
             $pName = ucfirst(Manager::getPlayerName($pid));
+            $isCpuSlot = ($idx > 0) && !isset($commandedPids[(int)$pid]);
             $slotsJson[] = [
                 'id'           => $slotNum,
                 'team'         => $slotNum,
-                'name'         => $pName . ' Fleet',
+                'name'         => $pName . ($isCpuSlot ? ' (CPU Defense)' : ' Fleet'),
                 'points'       => max(500, $pointsByPlayer[$pid]),
                 'depx'         => $box[0],
                 'depy'         => $box[1],
@@ -4804,10 +6053,32 @@ class CampaignDB
             throw new Exception('Failed to create Fiery Void tactical game.');
         }
 
-        // Seat every remaining involved player in their slot
+        // Seat remaining players: human if commander present, otherwise FV CPU opponent via AISeats
+        $seatPlayerIdByCampaignPid = [$creatorPid => $creatorPid];
+        $cpuControlledPlayerIds = [];
         foreach ($involvedPids as $idx => $pid) {
             if ($idx === 0) continue; // Creator already seated in slot 1 by Manager::createGame
-            Manager::takeSlot($pid, $tacGameId, $idx + 1);
+            $slotNum = $idx + 1;
+            $wantsCpu = !isset($commandedPids[(int)$pid]);
+            $seatedCpu = false;
+            if ($wantsCpu && class_exists('AISeats') && class_exists('AIConfig')) {
+                try {
+                    $botPid = (int)AISeats::seat($tacGameId, $slotNum, $cpuLevel, AIConfig::DEFAULT_PERSONALITY);
+                    if ($botPid > 0) {
+                        $seatPlayerIdByCampaignPid[(int)$pid] = $botPid;
+                        $cpuControlledPlayerIds[] = (int)$pid;
+                        $seatedCpu = true;
+                    }
+                } catch (Throwable $cpuErr) {
+                    if (class_exists('Debug')) {
+                        Debug::log("CampaignDB::createTacticalBattle: CPU seat fallback to human for player {$pid}: " . $cpuErr->getMessage());
+                    }
+                }
+            }
+            if (!$seatedCpu) {
+                Manager::takeSlot($pid, $tacGameId, $slotNum);
+                $seatPlayerIdByCampaignPid[(int)$pid] = (int)$pid;
+            }
         }
 
         // Transfer every ship as-is (enhancements/upgrades, existing damage, criticals, ammo)
@@ -4816,6 +6087,7 @@ class CampaignDB
         $shipMap = []; // tacShipId => campaignShipId
         foreach ($involvedPids as $idx => $pid) {
             $slotNum = $idx + 1;
+            $seatPid = (int)($seatPlayerIdByCampaignPid[(int)$pid] ?? $pid);
             foreach ($shipsByPlayer[$pid] as $cShip) {
                 $rawPhp = trim((string)$cShip['phpclass']);
                 $phpclass = self::resolveFvShipPhpClass($rawPhp, (string)($cShip['ship_class'] ?? ''));
@@ -4829,11 +6101,11 @@ class CampaignDB
                 $state = json_decode((string)($cShip['state_json'] ?? '{}'), true);
                 if (!is_array($state)) $state = [];
 
-                $fvShip = new $phpclass(0, $pid, $shipName, $slotNum);
+                $fvShip = new $phpclass(0, $seatPid, $shipName, $slotNum);
                 $fvShip->slot = $slotNum;
                 $tacShipId = 0;
                 try {
-                    $tacShipId = (int)$fvDb->submitShip($tacGameId, $fvShip, $pid);
+                    $tacShipId = (int)$fvDb->submitShip($tacGameId, $fvShip, $seatPid);
                 } catch (Throwable $shipErr) {
                     if (stripos($shipErr->getMessage(), "Unknown column 'reinforcement'") !== false) {
                         // Backward-compatible insert when db/reinforcements.sql has not been applied to B5CGM.tac_ship yet
@@ -4847,7 +6119,7 @@ class CampaignDB
                         if (!$legacyStmt) {
                             throw $shipErr;
                         }
-                        $legacyStmt->bind_param('iissii', $pid, $tacGameId, $safeName, $phpclass, $slotNum, $enhTotal);
+                        $legacyStmt->bind_param('iissii', $seatPid, $tacGameId, $safeName, $phpclass, $slotNum, $enhTotal);
                         $legacyStmt->execute();
                         $tacShipId = (int)$this->conn->insert_id;
                         $legacyStmt->close();
@@ -4935,7 +6207,8 @@ class CampaignDB
             $buyingPhase->process($fvGameData, $fvDb, []);
             foreach ($involvedPids as $idx => $pid) {
                 if ($idx === 0) continue;
-                $fvDb->updatePlayerStatus($tacGameId, $pid, -2, 0, [$idx + 1]);
+                $seatPid = (int)($seatPlayerIdByCampaignPid[(int)$pid] ?? $pid);
+                $fvDb->updatePlayerStatus($tacGameId, $seatPid, -2, 0, [$idx + 1]);
             }
             // Places all preloaded ships & terrain onto starting hexes and writes initial movement + systemdata
             $buyingPhase->advance($fvGameData, $fvDb);
@@ -4943,19 +6216,24 @@ class CampaignDB
             $fvGameData->phase = -1; // Deployment phase
             $fvGameData->status = 'ACTIVE';
             $fvDb->updateGamedata($fvGameData);
+            if (!empty($cpuControlledPlayerIds) && class_exists('AISeats')) {
+                AISeats::forget($tacGameId);
+            }
         }
 
         $gameUrl = "game.php?gameid={$tacGameId}";
         $battlePayload = [
-            'systemId'          => $systemId,
-            'systemName'        => (string)$sysRow['name'],
-            'tacGameId'         => $tacGameId,
-            'gameUrl'           => $gameUrl,
-            'terrainMode'       => $mode,
-            'terrainSummary'    => $terrainSummary,
-            'involvedPlayerIds' => $involvedPids,
-            'shipMap'           => $shipMap,
-            'resultSummary'     => null,
+            'systemId'               => $systemId,
+            'systemName'             => (string)$sysRow['name'],
+            'tacGameId'              => $tacGameId,
+            'gameUrl'                => $gameUrl,
+            'terrainMode'            => $mode,
+            'terrainSummary'         => $terrainSummary,
+            'involvedPlayerIds'      => $involvedPids,
+            'cpuControlledPlayerIds' => $cpuControlledPlayerIds,
+            'cpuDefenseLevel'        => $cpuLevel,
+            'shipMap'                => $shipMap,
+            'resultSummary'          => null,
         ];
         $now = time();
         $jsonPayload = json_encode($battlePayload, JSON_UNESCAPED_UNICODE);
@@ -6182,12 +7460,113 @@ class CampaignDB
      * A unit is in supply if its system is owned by its player and connected via jump gates
      * through owned systems to that player's homeworld.
      */
-    public function checkSupplyLines(int $campaignId): void
+    /**
+     * Upgrade an active Supply Base (Lv 1 -> 4) during the Orders phase to increase
+     * supply capacity and absorb transit loss over more jumps.
+     */
+    public function upgradeSupplyBase(int $campaignId, int $userid, int $buildingId): array
     {
-        $ownedByPlayer = [];
-        $homesByPlayer = [];
-        $ownedCoords = [];
+        $cStmt = $this->conn->prepare("SELECT status, phase FROM campaign WHERE id = ?");
+        $cStmt->bind_param('i', $campaignId);
+        $cStmt->execute();
+        $camp = $cStmt->get_result()->fetch_assoc();
+        $cStmt->close();
+        if (!$camp || $camp['status'] !== 'ACTIVE') {
+            throw new Exception('Campaign is not active.');
+        }
+        if ($camp['phase'] !== CampaignPhases::ORDERS) {
+            throw new Exception('Supply Bases can only be upgraded during the Orders phase.');
+        }
 
+        $this->conn->begin_transaction();
+        try {
+            $bStmt = $this->conn->prepare(
+                "SELECT id, name, local_system_id, status, state_json FROM campaign_building
+                 WHERE id = ? AND campaign_id = ? AND playerid = ? AND building_type = 'supply_base' FOR UPDATE"
+            );
+            $bStmt->bind_param('iii', $buildingId, $campaignId, $userid);
+            $bStmt->execute();
+            $bRow = $bStmt->get_result()->fetch_assoc();
+            $bStmt->close();
+            if (!$bRow || $bRow['status'] !== 'ACTIVE') {
+                throw new Exception('Active Supply Base not found.');
+            }
+
+            $st = json_decode((string)($bRow['state_json'] ?? '{}'), true);
+            if (!is_array($st)) $st = [];
+            $econCfg = $this->getCampaignEconomyConfig($campaignId);
+            $curLvl = max(1, (int)($st['level'] ?? 1));
+            $curStats = self::computeSupplyBaseStats($curLvl, $econCfg['rules']);
+            if ($curStats['nextUpgradeCost'] === null) {
+                throw new Exception("Supply Base is already at maximum level (Lv {$curStats['maxLevel']}).");
+            }
+            $cost = (int)$curStats['nextUpgradeCost'];
+
+            $pStmt = $this->conn->prepare(
+                "SELECT id, treasury FROM campaign_player WHERE campaign_id = ? AND playerid = ? AND invite_status = 'JOINED' FOR UPDATE"
+            );
+            $pStmt->bind_param('ii', $campaignId, $userid);
+            $pStmt->execute();
+            $pRow = $pStmt->get_result()->fetch_assoc();
+            $pStmt->close();
+            if (!$pRow) {
+                throw new Exception('You are not a joined player in this campaign.');
+            }
+            $treasury = (int)$pRow['treasury'];
+            if ($treasury < $cost) {
+                throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to upgrade Supply Base to Lv " . ($curLvl + 1) . ").");
+            }
+
+            $nextLvl = $curLvl + 1;
+            $st['level'] = $nextLvl;
+            $newJson = json_encode($st, JSON_UNESCAPED_UNICODE);
+            $newTreasury = $treasury - $cost;
+
+            $uP = $this->conn->prepare("UPDATE campaign_player SET treasury = ? WHERE id = ?");
+            $uP->bind_param('ii', $newTreasury, $pRow['id']);
+            $uP->execute();
+            $uP->close();
+
+            $uB = $this->conn->prepare("UPDATE campaign_building SET state_json = ? WHERE id = ?");
+            $uB->bind_param('si', $newJson, $buildingId);
+            $uB->execute();
+            $uB->close();
+
+            $nextStats = self::computeSupplyBaseStats($nextLvl, $econCfg['rules']);
+            $this->logActivity(
+                $campaignId,
+                $userid,
+                'UPGRADE_SUPPLY_BASE',
+                ucfirst(Manager::getPlayerName($userid)) . " upgraded {$bRow['name']} to Lv {$nextLvl} ({$nextStats['capacity']} supply pts, -{$nextStats['lossBufferPct']}% transit loss buffer, {$cost} pts)."
+            );
+
+            $this->touchCampaign($campaignId);
+            $this->conn->commit();
+            return [
+                'buildingId' => $buildingId,
+                'level' => $nextLvl,
+                'capacity' => $nextStats['capacity'],
+                'lossBufferPct' => $nextStats['lossBufferPct'],
+                'cost' => $cost,
+                'treasury' => $newTreasury,
+            ];
+        } catch (Throwable $e) {
+            $this->conn->rollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Compute the full shortest-loss uninterrupted supply network for all joined players (or one player).
+     * - 5% loss per Jump Gate -> Jump Gate hop
+     * - 10% loss per 1.0u non-gate hop (within 2.0u)
+     * - Supply Base levels (1..4) absorb 0% / 10% / 20% / 30% transit loss & scale capacity (1000/1500/2200/3200)
+     * - Blocked by enemy-owned systems or enemy Admiral fleets; raided (siphoned) by enemy Raid Commander fleets.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function computeSupplyNetwork(int $campaignId, ?int $filterPlayerId = null): array
+    {
         $wStmt = $this->conn->prepare("SELECT map_width FROM campaign WHERE id = ?");
         $wStmt->bind_param('i', $campaignId);
         $wStmt->execute();
@@ -6196,58 +7575,75 @@ class CampaignDB
         $mw = (int)($mwRow['map_width'] ?? 12);
         $gridStep = $mw > 50 ? 10.0 : ($mw > 25 ? 5.0 : 1.0);
 
+        $systems = [];
+        $homesByPlayer = [];
         $sStmt = $this->conn->prepare(
-            "SELECT id, local_system_id, x, y, owner_playerid, is_homeworld FROM campaign_system WHERE campaign_id = ? AND owner_playerid IS NOT NULL"
+            "SELECT local_system_id, name, x, y, owner_playerid, is_homeworld FROM campaign_system WHERE campaign_id = ?"
         );
         $sStmt->bind_param('i', $campaignId);
         $sStmt->execute();
         $sRes = $sStmt->get_result();
-        while ($row = $sRes->fetch_assoc()) {
-            $sid = (int)$row['id'];
-            $pid = (int)$row['owner_playerid'];
-            $ownedByPlayer[$pid][$sid] = true;
-            $ownedCoords[$pid][] = ['id' => $sid, 'x' => (float)$row['x'], 'y' => (float)$row['y']];
-            if ((int)$row['is_homeworld'] === 1) {
-                $homesByPlayer[$pid][] = $sid;
+        while ($sr = $sRes->fetch_assoc()) {
+            $sid = (int)$sr['local_system_id'];
+            $owner = $sr['owner_playerid'] !== null ? (int)$sr['owner_playerid'] : null;
+            $systems[$sid] = [
+                'id' => $sid,
+                'name' => (string)$sr['name'],
+                'x' => (float)$sr['x'],
+                'y' => (float)$sr['y'],
+                'ownerPlayerId' => $owner,
+                'isHomeworld' => (int)$sr['is_homeworld'] === 1,
+            ];
+            if ($owner !== null && (int)$sr['is_homeworld'] === 1) {
+                $homesByPlayer[$owner][] = $sid;
             }
         }
         $sStmt->close();
 
+        // Build directed/undirected supply graph edges using per-campaign economy rules:
+        // Gate hops = supplyGateLossPct (default 0%), Non-gate HSB hops (<= 2.0u) = supplyNonGateLossPct * dist_u (default 10%/u)
+        $econCfg = $this->getCampaignEconomyConfig($campaignId);
+        $econRules = $econCfg['rules'];
+        $gateLoss = (float)($econRules['supplyGateLossPct'] ?? self::SUPPLY_REPAIR_RULES['gateHopLossPct']);
+        $hsbLossPerU = (float)($econRules['supplyNonGateLossPct'] ?? self::SUPPLY_REPAIR_RULES['nonGateLossPctPerUnit']);
         $adj = [];
-        $gStmt = $this->conn->prepare(
-            "SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?"
-        );
+        $gatePairs = [];
+        $gStmt = $this->conn->prepare("SELECT from_system_id, to_system_id FROM campaign_jump_gate WHERE campaign_id = ?");
         $gStmt->bind_param('i', $campaignId);
         $gStmt->execute();
         $gRes = $gStmt->get_result();
         while ($g = $gRes->fetch_assoc()) {
             $a = (int)$g['from_system_id'];
             $b = (int)$g['to_system_id'];
-            $adj[$a][] = $b;
-            $adj[$b][] = $a;
+            if (!isset($systems[$a]) || !isset($systems[$b])) continue;
+            $du = round(hypot($systems[$a]['x'] - $systems[$b]['x'], $systems[$a]['y'] - $systems[$b]['y']) / $gridStep, 2);
+            $adj[$a][] = ['to' => $b, 'loss' => $gateLoss, 'kind' => 'GATE', 'dist' => $du];
+            $adj[$b][] = ['to' => $a, 'loss' => $gateLoss, 'kind' => 'GATE', 'dist' => $du];
+            $gatePairs["{$a}:{$b}"] = true;
+            $gatePairs["{$b}:{$a}"] = true;
         }
         $gStmt->close();
 
-        // Hyperspace Beacon (HSB) supply links within 2.0 distance units between owned systems
-        foreach ($ownedCoords as $pid => $coords) {
-            $cnt = count($coords);
-            for ($i = 0; $i < $cnt; $i++) {
-                for ($j = $i + 1; $j < $cnt; $j++) {
-                    $du = hypot($coords[$i]['x'] - $coords[$j]['x'], $coords[$i]['y'] - $coords[$j]['y']) / $gridStep;
-                    if ($du <= 2.0 + 1e-6) {
-                        $a = $coords[$i]['id'];
-                        $b = $coords[$j]['id'];
-                        $adj[$a][] = $b;
-                        $adj[$b][] = $a;
-                    }
+        $sysIds = array_keys($systems);
+        $cnt = count($sysIds);
+        for ($i = 0; $i < $cnt; $i++) {
+            $a = $sysIds[$i];
+            for ($j = $i + 1; $j < $cnt; $j++) {
+                $b = $sysIds[$j];
+                if (isset($gatePairs["{$a}:{$b}"])) continue;
+                $du = hypot($systems[$a]['x'] - $systems[$b]['x'], $systems[$a]['y'] - $systems[$b]['y']) / $gridStep;
+                if ($du <= 2.0 + 1e-6) {
+                    $loss = round($du * $hsbLossPerU, 1);
+                    $adj[$a][] = ['to' => $b, 'loss' => $loss, 'kind' => 'HSB', 'dist' => round($du, 2)];
+                    $adj[$b][] = ['to' => $a, 'loss' => $loss, 'kind' => 'HSB', 'dist' => round($du, 2)];
                 }
             }
         }
 
-        // Seed supply BFS from active Supply Bases (with homeworld fallback for legacy campaigns)
-        $supplyBaseSeeds = [];
+        // Load active Supply Bases
+        $basesByPlayer = [];
         $sbStmt = $this->conn->prepare(
-            "SELECT playerid, local_system_id FROM campaign_building
+            "SELECT id, playerid, local_system_id, name, state_json FROM campaign_building
              WHERE campaign_id = ? AND building_type = 'supply_base' AND status = 'ACTIVE'"
         );
         if ($sbStmt) {
@@ -6255,44 +7651,503 @@ class CampaignDB
             $sbStmt->execute();
             $sbRes = $sbStmt->get_result();
             while ($sb = $sbRes->fetch_assoc()) {
-                $supplyBaseSeeds[(int)$sb['playerid']][] = (int)$sb['local_system_id'];
+                $pid = (int)$sb['playerid'];
+                $st = json_decode((string)($sb['state_json'] ?? '{}'), true);
+                if (!is_array($st)) $st = [];
+                $lvl = max(1, (int)($st['level'] ?? 1));
+                $stats = self::computeSupplyBaseStats($lvl, $econRules);
+                $basesByPlayer[$pid][] = [
+                    'buildingId' => (int)$sb['id'],
+                    'systemId' => (int)$sb['local_system_id'],
+                    'systemName' => $systems[(int)$sb['local_system_id']]['name'] ?? ('System #' . (int)$sb['local_system_id']),
+                    'name' => (string)$sb['name'],
+                    'level' => $stats['level'],
+                    'maxLevel' => $stats['maxLevel'],
+                    'capacity' => $stats['capacity'],
+                    'lossBufferPct' => $stats['lossBufferPct'],
+                    'nextUpgradeCost' => $stats['nextUpgradeCost'],
+                    'used' => 0,
+                    'lost' => 0,
+                ];
             }
             $sbStmt->close();
         }
 
-        // BFS from each player's Supply Bases / homeworld(s) across Jump Gate corridors & owned HSB clusters
-        $suppliedByPlayer = [];
-        foreach ($ownedByPlayer as $pid => $ownedSet) {
-            $seeds = array_unique(array_merge(
-                $supplyBaseSeeds[$pid] ?? [],
-                $homesByPlayer[$pid] ?? []
-            ));
-            if (empty($seeds)) {
-                $seeds = array_keys($ownedSet);
+        // Load fleets, their commanders (to distinguish Admiral blockades vs Raid Commander siphoning), and ships
+        $fleetsById = [];
+        $fleetsByPlayer = [];
+        $admiralSysByPlayer = []; // [sysId][pid] = true
+        $raiderSysByPlayer = [];  // [sysId][pid] = fleetName
+        $cmdByFleet = [];
+        try {
+            $cStmt = $this->conn->prepare(
+                "SELECT fleet_id, rank, name FROM campaign_commander WHERE campaign_id = ? AND fleet_id IS NOT NULL"
+            );
+            if ($cStmt) {
+                $cStmt->bind_param('i', $campaignId);
+                $cStmt->execute();
+                $cRes = $cStmt->get_result();
+                while ($cr = $cRes->fetch_assoc()) {
+                    $cmdByFleet[(int)$cr['fleet_id']] = [
+                        'rank' => strtoupper((string)$cr['rank']) === 'RAID_COMMANDER' ? 'RAID_COMMANDER' : 'ADMIRAL',
+                        'name' => (string)$cr['name'],
+                    ];
+                }
+                $cStmt->close();
             }
-            $visited = [];
-            $queue = [];
-            foreach ($seeds as $seed) {
-                if (!isset($visited[$seed])) {
-                    $visited[$seed] = true;
-                    $queue[] = $seed;
+        } catch (Throwable $e) {
+            // table not migrated yet
+        }
+
+        $fStmt = $this->conn->prepare(
+            "SELECT id, playerid, name, local_system_id FROM campaign_fleet WHERE campaign_id = ? AND status = 'ACTIVE'"
+        );
+        if ($fStmt) {
+            $fStmt->bind_param('i', $campaignId);
+            $fStmt->execute();
+            $fRes = $fStmt->get_result();
+            while ($fr = $fRes->fetch_assoc()) {
+                $fid = (int)$fr['id'];
+                $pid = (int)$fr['playerid'];
+                $sid = (int)$fr['local_system_id'];
+                $cmd = $cmdByFleet[$fid] ?? null;
+                $fleetsById[$fid] = [
+                    'id' => $fid,
+                    'playerId' => $pid,
+                    'name' => (string)$fr['name'],
+                    'systemId' => $sid,
+                    'systemName' => $systems[$sid]['name'] ?? ("System #{$sid}"),
+                    'demand' => 0,
+                    'shipPoints' => 0,
+                    'shipCount' => 0,
+                ];
+                $fleetsByPlayer[$pid][] = $fid;
+                if ($cmd && $cmd['rank'] === 'RAID_COMMANDER') {
+                    $raiderSysByPlayer[$sid][$pid] = (string)$fr['name'];
+                } elseif ($cmd && $cmd['rank'] === 'ADMIRAL') {
+                    $admiralSysByPlayer[$sid][$pid] = true;
                 }
             }
-            while (!empty($queue)) {
-                $curr = array_shift($queue);
-                foreach ($adj[$curr] ?? [] as $nbr) {
-                    if (isset($ownedSet[$nbr]) && !isset($visited[$nbr])) {
-                        $visited[$nbr] = true;
-                        $queue[] = $nbr;
+            $fStmt->close();
+        }
+
+        // Accumulate per-fleet supply demand (fighters + missiles/ordnance + standard repairs)
+        $shStmt = $this->conn->prepare(
+            "SELECT fleet_id, point_cost, hull_percent, state_json FROM campaign_ship
+             WHERE campaign_id = ? AND fleet_id IS NOT NULL AND status IN ('DEPLOYED', 'DAMAGED')"
+        );
+        if ($shStmt) {
+            $shStmt->bind_param('i', $campaignId);
+            $shStmt->execute();
+            $shRes = $shStmt->get_result();
+            while ($sr = $shRes->fetch_assoc()) {
+                $fid = (int)$sr['fleet_id'];
+                if (!isset($fleetsById[$fid])) continue;
+                $st = json_decode((string)($sr['state_json'] ?? '{}'), true);
+                if (!is_array($st)) $st = [];
+                $pts = (int)$sr['point_cost'];
+                $hp = (int)$sr['hull_percent'];
+                $fleetsById[$fid]['shipPoints'] += $pts;
+                $fleetsById[$fid]['shipCount']++;
+                $fleetsById[$fid]['demand'] += self::computeShipSupplyDemand($pts, $hp, $st);
+            }
+            $shStmt->close();
+        }
+
+        // Determine players to compute
+        $playerIds = [];
+        if ($filterPlayerId !== null && $filterPlayerId > 0) {
+            $playerIds = [$filterPlayerId];
+        } else {
+            $pStmt = $this->conn->prepare(
+                "SELECT playerid FROM campaign_player WHERE campaign_id = ? AND playerid IS NOT NULL AND invite_status = 'JOINED'"
+            );
+            if ($pStmt) {
+                $pStmt->bind_param('i', $campaignId);
+                $pStmt->execute();
+                $pRes = $pStmt->get_result();
+                while ($pr = $pRes->fetch_assoc()) {
+                    $playerIds[] = (int)$pr['playerid'];
+                }
+                $pStmt->close();
+            }
+        }
+
+        $raidSiphonPct = (float)self::SUPPLY_REPAIR_RULES['raidSiphonPct'];
+        $raidMinCredits = (int)self::SUPPLY_REPAIR_RULES['raidMinCredits'];
+        $results = [];
+
+        foreach ($playerIds as $pid) {
+            $bases = $basesByPlayer[$pid] ?? [];
+            // Fallback to Homeworld virtual Lv 1 supply base if none exists
+            if (empty($bases) && !empty($homesByPlayer[$pid])) {
+                $hwSid = (int)$homesByPlayer[$pid][0];
+                $st1 = self::computeSupplyBaseStats(1, $econRules);
+                $bases[] = [
+                    'buildingId' => 0,
+                    'systemId' => $hwSid,
+                    'systemName' => $systems[$hwSid]['name'] ?? ("System #{$hwSid}"),
+                    'name' => 'Homeworld Supply Depot',
+                    'level' => 1,
+                    'maxLevel' => $st1['maxLevel'],
+                    'capacity' => $st1['capacity'],
+                    'lossBufferPct' => 0,
+                    'nextUpgradeCost' => null,
+                    'used' => 0,
+                    'lost' => 0,
+                ];
+            }
+
+            // Dijkstra from each base across uninterrupted systems (enemy-owned systems & enemy Admiral fleets block transit)
+            $isBlocked = function (int $sid, int $destSid) use ($systems, $admiralSysByPlayer, $pid): bool {
+                if ($sid === $destSid) return false;
+                $owner = $systems[$sid]['ownerPlayerId'] ?? null;
+                if ($owner !== null && $owner !== $pid) return true;
+                if (!empty($admiralSysByPlayer[$sid])) {
+                    foreach ($admiralSysByPlayer[$sid] as $otherPid => $_) {
+                        if ((int)$otherPid !== $pid) return true;
+                    }
+                }
+                return false;
+            };
+
+            $runDijkstra = function (int $startSid) use ($adj, $systems, $isBlocked): array {
+                $dist = [$startSid => 0.0];
+                $prev = [];
+                $visited = [];
+                while (true) {
+                    $u = null;
+                    $best = INF;
+                    foreach ($dist as $node => $d) {
+                        if (!isset($visited[$node]) && $d < $best) {
+                            $best = $d;
+                            $u = $node;
+                        }
+                    }
+                    if ($u === null) break;
+                    $visited[$u] = true;
+                    if ($u !== $startSid && $isBlocked($u, -1)) {
+                        continue;
+                    }
+                    foreach ($adj[$u] ?? [] as $edge) {
+                        $v = (int)$edge['to'];
+                        $alt = $best + (float)$edge['loss'];
+                        if ($alt < ($dist[$v] ?? INF)) {
+                            $dist[$v] = $alt;
+                            $prev[$v] = ['from' => $u, 'kind' => $edge['kind'], 'loss' => $edge['loss'], 'dist' => $edge['dist']];
+                        }
+                    }
+                }
+                return ['dist' => $dist, 'prev' => $prev];
+            };
+
+            $basePaths = [];
+            foreach ($bases as $bIdx => $base) {
+                $basePaths[$bIdx] = $runDijkstra((int)$base['systemId']);
+            }
+
+            // Evaluate best supply base & route for every active fleet of this player
+            $fleetRoutes = [];
+            $fids = $fleetsByPlayer[$pid] ?? [];
+            foreach ($fids as $fid) {
+                $fl = $fleetsById[$fid];
+                if ($fl['shipCount'] <= 0) continue;
+                $destSid = (int)$fl['systemId'];
+
+                $candidates = [];
+                foreach ($bases as $bIdx => $base) {
+                    $dMap = $basePaths[$bIdx]['dist'];
+                    if (!isset($dMap[$destSid])) continue;
+                    $rawLoss = round((float)$dMap[$destSid], 1);
+
+                    // Reconstruct path & detect enemy Raid Commander fleets along transit systems
+                    $pathNodes = [$destSid];
+                    $cur = $destSid;
+                    $pMap = $basePaths[$bIdx]['prev'];
+                    $guard = 0;
+                    while ($cur !== (int)$base['systemId'] && isset($pMap[$cur]) && $guard < 64) {
+                        $cur = (int)$pMap[$cur]['from'];
+                        array_unshift($pathNodes, $cur);
+                        $guard++;
+                    }
+
+                    $raidersOnPath = [];
+                    foreach ($pathNodes as $pSid) {
+                        if (!empty($raiderSysByPlayer[$pSid])) {
+                            foreach ($raiderSysByPlayer[$pSid] as $rPid => $rFleetName) {
+                                if ((int)$rPid !== $pid) {
+                                    $raidersOnPath[] = [
+                                        'systemId' => $pSid,
+                                        'systemName' => $systems[$pSid]['name'] ?? ("System #{$pSid}"),
+                                        'raiderPlayerId' => (int)$rPid,
+                                        'raiderFleetName' => $rFleetName,
+                                    ];
+                                }
+                            }
+                        }
+                    }
+
+                    $raidPenalty = count($raidersOnPath) * $raidSiphonPct;
+                    $effLoss = min(95.0, round(max(0.0, $rawLoss - (float)$base['lossBufferPct']) + $raidPenalty, 1));
+                    $candidates[] = [
+                        'baseIdx' => $bIdx,
+                        'baseBuildingId' => $base['buildingId'],
+                        'baseSystemId' => $base['systemId'],
+                        'baseName' => $base['name'],
+                        'baseLevel' => $base['level'],
+                        'path' => $pathNodes,
+                        'hops' => max(0, count($pathNodes) - 1),
+                        'rawLossPct' => $rawLoss,
+                        'lossPct' => $effLoss,
+                        'raidedBy' => $raidersOnPath,
+                    ];
+                }
+                usort($candidates, fn($a, $b) => $a['lossPct'] <=> $b['lossPct']);
+                $primary = $candidates[0] ?? null;
+
+                $fleetRoutes[] = [
+                    'fleetId' => $fid,
+                    'fleetName' => $fl['name'],
+                    'systemId' => $destSid,
+                    'systemName' => $fl['systemName'],
+                    'shipCount' => $fl['shipCount'],
+                    'shipPoints' => $fl['shipPoints'],
+                    'demand' => $fl['demand'],
+                    'baseIdx' => $primary ? $primary['baseIdx'] : null,
+                    'baseBuildingId' => $primary ? $primary['baseBuildingId'] : null,
+                    'baseSystemId' => $primary ? $primary['baseSystemId'] : null,
+                    'baseName' => $primary ? $primary['baseName'] : null,
+                    'baseLevel' => $primary ? $primary['baseLevel'] : null,
+                    'path' => $primary ? $primary['path'] : [],
+                    'hops' => $primary ? $primary['hops'] : 0,
+                    'rawLossPct' => $primary ? $primary['rawLossPct'] : 100.0,
+                    'lossPct' => $primary ? $primary['lossPct'] : 100.0,
+                    'raidedBy' => $primary ? $primary['raidedBy'] : [],
+                    'candidates' => $candidates,
+                    'contributions' => [],
+                    'usedSupply' => 0,
+                    'lostSupply' => 0,
+                    'supplied' => false,
+                    'status' => $primary === null ? 'CUT_OFF' : 'SUPPLIED',
+                ];
+            }
+
+            // Allocate base capacity to fleets (lowest primary loss % first), allowing multiple bases to converge
+            usort($fleetRoutes, fn($a, $b) => $a['lossPct'] <=> $b['lossPct']);
+            $siphonsByRaider = [];
+            foreach ($fleetRoutes as &$fr) {
+                $cands = $fr['candidates'];
+                unset($fr['candidates']);
+                if (empty($cands)) {
+                    $fr['supplied'] = false;
+                    $fr['status'] = 'CUT_OFF';
+                    continue;
+                }
+
+                $demand = (int)$fr['demand'];
+                if ($demand <= 0) {
+                    // Fleet has 0 repair/fighter/missile demand this turn; primary corridor is intact
+                    $c0 = $cands[0];
+                    $fr['contributions'][] = [
+                        'baseBuildingId' => $c0['baseBuildingId'],
+                        'baseSystemId' => $c0['baseSystemId'],
+                        'baseName' => $c0['baseName'],
+                        'baseLevel' => $c0['baseLevel'],
+                        'path' => $c0['path'],
+                        'lossPct' => $c0['lossPct'],
+                        'usedSupply' => 0,
+                        'lostSupply' => 0,
+                        'raidedBy' => $c0['raidedBy'],
+                    ];
+                    $fr['supplied'] = true;
+                    $fr['status'] = !empty($c0['raidedBy']) ? 'RAIDED' : 'SUPPLIED';
+                    if (!empty($c0['raidedBy'])) {
+                        foreach ($c0['raidedBy'] as $rb) {
+                            $rPid = (int)$rb['raiderPlayerId'];
+                            $siphonsByRaider[$rPid] = ($siphonsByRaider[$rPid] ?? 0) + $raidMinCredits;
+                        }
+                    }
+                    continue;
+                }
+
+                // Converge across reachable Supply Bases in order of lowest loss % until demand is satisfied
+                $remainingDemand = $demand;
+                $totalUsed = 0;
+                $totalLost = 0;
+                $allRaiders = [];
+
+                foreach ($cands as $cand) {
+                    if ($remainingDemand <= 0) break;
+                    $bIdx = $cand['baseIdx'];
+                    $avail = max(0, $bases[$bIdx]['capacity'] - $bases[$bIdx]['used'] - $bases[$bIdx]['lost']);
+                    if ($avail <= 0) continue;
+
+                    $effFactor = max(0.05, 1.0 - ($cand['lossPct'] / 100.0));
+                    $rawDraw = (int)ceil($remainingDemand / $effFactor);
+                    if ($avail >= $rawDraw) {
+                        $used = $remainingDemand;
+                        $lost = max(0, $rawDraw - $used);
+                    } else {
+                        $used = (int)floor($avail * $effFactor);
+                        $lost = max(0, $avail - $used);
+                    }
+                    if ($used <= 0 && $lost <= 0) continue;
+
+                    $bases[$bIdx]['used'] += $used;
+                    $bases[$bIdx]['lost'] += $lost;
+                    $totalUsed += $used;
+                    $totalLost += $lost;
+                    $remainingDemand = max(0, $remainingDemand - $used);
+
+                    $fr['contributions'][] = [
+                        'baseBuildingId' => $cand['baseBuildingId'],
+                        'baseSystemId' => $cand['baseSystemId'],
+                        'baseName' => $cand['baseName'],
+                        'baseLevel' => $cand['baseLevel'],
+                        'path' => $cand['path'],
+                        'lossPct' => $cand['lossPct'],
+                        'usedSupply' => $used,
+                        'lostSupply' => $lost,
+                        'raidedBy' => $cand['raidedBy'],
+                    ];
+
+                    if (!empty($cand['raidedBy'])) {
+                        $corridorVal = $used + $lost;
+                        $siphonPts = max($raidMinCredits, (int)round($corridorVal * ($raidSiphonPct / 100.0)));
+                        foreach ($cand['raidedBy'] as $rb) {
+                            $allRaiders[] = $rb;
+                            $rPid = (int)$rb['raiderPlayerId'];
+                            $siphonsByRaider[$rPid] = ($siphonsByRaider[$rPid] ?? 0) + $siphonPts;
+                        }
+                    }
+                }
+
+                $fr['usedSupply'] = $totalUsed;
+                $fr['lostSupply'] = $totalLost;
+                $fr['raidedBy'] = $allRaiders;
+                if (($totalUsed + $totalLost) > 0) {
+                    $fr['lossPct'] = round(($totalLost / ($totalUsed + $totalLost)) * 100.0, 1);
+                }
+                if (count($fr['contributions']) > 1) {
+                    $fr['baseName'] = implode(' + ', array_map(fn($c) => $c['baseName'] . ' (Lv ' . $c['baseLevel'] . ')', $fr['contributions']));
+                    $fr['baseLevel'] = null;
+                } elseif (count($fr['contributions']) === 1) {
+                    $fr['baseName'] = $fr['contributions'][0]['baseName'];
+                    $fr['baseLevel'] = $fr['contributions'][0]['baseLevel'];
+                    $fr['path'] = $fr['contributions'][0]['path'];
+                }
+
+                if ($remainingDemand <= 0) {
+                    $fr['supplied'] = true;
+                    $fr['status'] = !empty($allRaiders) ? 'RAIDED' : 'SUPPLIED';
+                } elseif ($totalUsed > 0) {
+                    $fr['supplied'] = true;
+                    $fr['status'] = 'SHORT';
+                } else {
+                    $fr['supplied'] = false;
+                    $fr['status'] = 'SHORT';
+                }
+            }
+            unset($fr);
+
+            // Compute total deliverable supply points present at each fleet's system across all reachable bases
+            foreach ($fleetRoutes as &$frP) {
+                $presentPts = 0;
+                $presentLost = 0;
+                $reachCount = 0;
+                $destSid = (int)$frP['systemId'];
+                foreach ($bases as $bIdx => $base) {
+                    $dMap = $basePaths[$bIdx]['dist'];
+                    if (!isset($dMap[$destSid])) continue;
+                    $rawLoss = round((float)$dMap[$destSid], 1);
+                    $pathNodes = [$destSid];
+                    $cur = $destSid;
+                    $pMap = $basePaths[$bIdx]['prev'];
+                    $guard = 0;
+                    while ($cur !== (int)$base['systemId'] && isset($pMap[$cur]) && $guard < 64) {
+                        $cur = (int)$pMap[$cur]['from'];
+                        array_unshift($pathNodes, $cur);
+                        $guard++;
+                    }
+                    $rCnt = 0;
+                    foreach ($pathNodes as $pSid) {
+                        if (!empty($raiderSysByPlayer[$pSid])) {
+                            foreach ($raiderSysByPlayer[$pSid] as $rPid => $_) {
+                                if ((int)$rPid !== $pid) $rCnt++;
+                            }
+                        }
+                    }
+                    $effLoss = min(95.0, round(max(0.0, $rawLoss - (float)$base['lossBufferPct']) + ($rCnt * $raidSiphonPct), 1));
+                    $effFactor = max(0.05, 1.0 - ($effLoss / 100.0));
+                    $bCap = (int)$base['capacity'];
+                    $deliv = (int)floor($bCap * $effFactor);
+                    $presentPts += $deliv;
+                    $presentLost += max(0, $bCap - $deliv);
+                    $reachCount++;
+                }
+                $frP['presentSupply'] = $presentPts;
+                $frP['presentLostSupply'] = $presentLost;
+                $frP['reachableBaseCount'] = $reachCount;
+            }
+            unset($frP);
+
+            $totalCap = 0;
+            $totalUsed = 0;
+            $totalLost = 0;
+            foreach ($bases as &$bRef) {
+                $bRef['available'] = max(0, $bRef['capacity'] - $bRef['used'] - $bRef['lost']);
+                $totalCap += $bRef['capacity'];
+                $totalUsed += $bRef['used'];
+                $totalLost += $bRef['lost'];
+            }
+            unset($bRef);
+
+            // Build supplied system set for buildings & unassigned ships
+            $suppliedSystems = [];
+            foreach ($basePaths as $bp) {
+                foreach ($bp['dist'] as $sid => $loss) {
+                    if ($loss < 95.0) {
+                        $suppliedSystems[(int)$sid] = true;
                     }
                 }
             }
-            $suppliedByPlayer[$pid] = $visited;
+
+            $results[$pid] = [
+                'totalCapacity' => $totalCap,
+                'usedSupply' => $totalUsed,
+                'lostSupply' => $totalLost,
+                'availableSupply' => max(0, $totalCap - $totalUsed - $totalLost),
+                'bases' => $bases,
+                'fleetRoutes' => $fleetRoutes,
+                'suppliedSystems' => array_keys($suppliedSystems),
+                'siphonsByRaider' => $siphonsByRaider,
+                'totalRaidedCredits' => array_sum($siphonsByRaider),
+            ];
         }
 
-        // Update ships with a local system position
+        return $results;
+    }
+
+    public function checkSupplyLines(int $campaignId): void
+    {
+        $network = $this->computeSupplyNetwork($campaignId);
+
+        $suppliedFleetIds = [];
+        $suppliedSystemsByPlayer = [];
+        foreach ($network as $pid => $pNet) {
+            foreach ($pNet['suppliedSystems'] as $sid) {
+                $suppliedSystemsByPlayer[$pid][(int)$sid] = true;
+            }
+            foreach ($pNet['fleetRoutes'] as $fr) {
+                if (!empty($fr['supplied'])) {
+                    $suppliedFleetIds[(int)$fr['fleetId']] = true;
+                }
+            }
+        }
+
+        // Update ships based on their fleet's supply allocation (or system reach if unassigned)
         $shipStmt = $this->conn->prepare(
-            "SELECT id, playerid, local_system_id, in_supply
+            "SELECT id, playerid, fleet_id, local_system_id, in_supply
              FROM campaign_ship
              WHERE campaign_id = ? AND status IN ('DEPLOYED', 'DAMAGED') AND local_system_id IS NOT NULL"
         );
@@ -6302,8 +8157,11 @@ class CampaignDB
         $shipUpdates = [];
         while ($sh = $shipRes->fetch_assoc()) {
             $pid = (int)$sh['playerid'];
+            $fid = $sh['fleet_id'] !== null ? (int)$sh['fleet_id'] : 0;
             $sid = (int)$sh['local_system_id'];
-            $nextSupply = isset($suppliedByPlayer[$pid][$sid]) ? 1 : 0;
+            $nextSupply = $fid > 0
+                ? (isset($suppliedFleetIds[$fid]) ? 1 : 0)
+                : (isset($suppliedSystemsByPlayer[$pid][$sid]) ? 1 : 0);
             if ((int)$sh['in_supply'] !== $nextSupply) {
                 $shipUpdates[] = [(int)$sh['id'], $nextSupply];
             }
@@ -6317,7 +8175,7 @@ class CampaignDB
             $u->close();
         }
 
-        // Update buildings with a system position
+        // Update buildings based on reachable uninterrupted supply corridor
         $bStmt = $this->conn->prepare(
             "SELECT id, playerid, local_system_id, in_supply
              FROM campaign_building
@@ -6330,7 +8188,7 @@ class CampaignDB
         while ($b = $bRes->fetch_assoc()) {
             $pid = (int)$b['playerid'];
             $sid = (int)$b['local_system_id'];
-            $nextSupply = isset($suppliedByPlayer[$pid][$sid]) ? 1 : 0;
+            $nextSupply = isset($suppliedSystemsByPlayer[$pid][$sid]) ? 1 : 0;
             if ((int)$b['in_supply'] !== $nextSupply) {
                 $bUpdates[] = [(int)$b['id'], $nextSupply];
             }
@@ -6482,6 +8340,98 @@ class CampaignDB
              WHERE campaign_id = " . (int)$campaignId . " AND status = 'IN_BUILD'"
         );
 
+        // Auto-form flank-speed Reinforcement Convoys for newly BUILT ships designated to reinforce a fleet
+        try {
+            $rfStmt = $this->conn->prepare(
+                "SELECT id, playerid, local_system_id, reinforce_target_fleet_id
+                 FROM campaign_ship
+                 WHERE campaign_id = ? AND status = 'BUILT' AND fleet_id IS NULL AND reinforce_target_fleet_id IS NOT NULL
+                 ORDER BY id ASC"
+            );
+            if ($rfStmt) {
+                $rfStmt->bind_param('i', $campaignId);
+                $rfStmt->execute();
+                $rfRes = $rfStmt->get_result();
+                $groups = [];
+                while ($r = $rfRes->fetch_assoc()) {
+                    $key = (int)$r['playerid'] . ':' . (int)$r['local_system_id'] . ':' . (int)$r['reinforce_target_fleet_id'];
+                    if (!isset($groups[$key])) {
+                        $groups[$key] = [
+                            'playerid' => (int)$r['playerid'],
+                            'systemId' => (int)$r['local_system_id'],
+                            'targetFleetId' => (int)$r['reinforce_target_fleet_id'],
+                            'shipIds' => [],
+                        ];
+                    }
+                    $groups[$key]['shipIds'][] = (int)$r['id'];
+                }
+                $rfStmt->close();
+
+                if (!empty($groups)) {
+                    $econCfg = $this->getCampaignEconomyConfig($campaignId);
+                    $now = time();
+                    foreach ($groups as $grp) {
+                        $pid = $grp['playerid'];
+                        $sysId = $grp['systemId'];
+                        $targetId = $grp['targetFleetId'];
+
+                        $tStmt = $this->conn->prepare(
+                            "SELECT id, name, local_system_id FROM campaign_fleet
+                             WHERE id = ? AND campaign_id = ? AND playerid = ? AND status = 'ACTIVE' LIMIT 1"
+                        );
+                        $tStmt->bind_param('iii', $targetId, $campaignId, $pid);
+                        $tStmt->execute();
+                        $tRow = $tStmt->get_result()->fetch_assoc();
+                        $tStmt->close();
+
+                        if (!$tRow) {
+                            // Target fleet no longer exists; leave ships as normal BUILT ships
+                            $clr = $this->conn->prepare("UPDATE campaign_ship SET reinforce_target_fleet_id = NULL WHERE id = ?");
+                            foreach ($grp['shipIds'] as $sid) {
+                                $clr->bind_param('i', $sid);
+                                $clr->execute();
+                            }
+                            $clr->close();
+                            continue;
+                        }
+
+                        $convoyName = mb_substr('Reinforcements → ' . $tRow['name'], 0, 100);
+                        $insF = $this->conn->prepare(
+                            "INSERT INTO campaign_fleet (campaign_id, playerid, name, local_system_id, status, stance, reinforce_target_fleet_id, hex_col, hex_row, created_at)
+                             VALUES (?, ?, ?, ?, 'ACTIVE', 'FAST_MOVE', ?, 14, 14, ?)"
+                        );
+                        $insF->bind_param('iisiii', $campaignId, $pid, $convoyName, $sysId, $targetId, $now);
+                        $insF->execute();
+                        $convoyId = (int)$this->conn->insert_id;
+                        $insF->close();
+
+                        $uSh = $this->conn->prepare(
+                            "UPDATE campaign_ship SET fleet_id = ?, status = 'DEPLOYED', reinforce_target_fleet_id = NULL WHERE id = ?"
+                        );
+                        foreach ($grp['shipIds'] as $sid) {
+                            $uSh->bind_param('ii', $convoyId, $sid);
+                            $uSh->execute();
+                        }
+                        $uSh->close();
+
+                        if ((int)$tRow['local_system_id'] === $sysId) {
+                            $this->mergeConvoyIntoTargetFleet($campaignId, $pid, $convoyId, $targetId, (string)$tRow['name'], $econCfg['rules']);
+                        } else {
+                            $cnt = count($grp['shipIds']);
+                            $this->logActivity(
+                                $campaignId,
+                                $pid,
+                                'REINFORCEMENT_LAUNCHED',
+                                "Launched {$cnt} reinforcement ship(s) at flank speed toward {$tRow['name']}."
+                            );
+                        }
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            // Column not migrated yet — skip convoy bundling
+        }
+
         // Increment facility build orders stored in campaign_building.state_json
         $bBuildStmt = $this->conn->prepare(
             "SELECT id, state_json FROM campaign_building WHERE campaign_id = ? AND status = 'IN_BUILD'"
@@ -6557,6 +8507,13 @@ class CampaignDB
             $treasury = (int)$pRow['treasury'];
             if ($treasury < $cost) {
                 throw new Exception("Insufficient treasury ({$treasury} pts available, {$cost} pts required to found an Outpost).");
+            }
+
+            // Enforce Bureaucracy Point (BP) hard cap for voluntary expansion
+            $bureau = $this->getPlayerBureaucracySummary($campaignId, $userid, $econRules);
+            $outpostBp = (int)$bureau['outpostBurden'];
+            if ($bureau['bpUsed'] + $outpostBp > $bureau['bpCap']) {
+                throw new Exception("Bureaucracy cap reached ({$bureau['bpUsed']}/{$bureau['bpCap']} BP; founding an Outpost requires +{$outpostBp} BP). Upgrade your Homeworld Government Capital or build a Bureaucracy hub on a Colony.");
             }
 
             $sStmt = $this->conn->prepare(
@@ -6677,6 +8634,13 @@ class CampaignDB
                 throw new Exception('Only an Outpost can be upgraded to a Colony.');
             }
 
+            // Enforce Bureaucracy Point (BP) hard cap for upgrading Outpost -> Colony
+            $bureau = $this->getPlayerBureaucracySummary($campaignId, $userid, $econRules);
+            $deltaBp = max(0, (int)$bureau['colonyBurden'] - (int)$bureau['outpostBurden']);
+            if ($bureau['bpUsed'] + $deltaBp > $bureau['bpCap']) {
+                throw new Exception("Bureaucracy cap reached ({$bureau['bpUsed']}/{$bureau['bpCap']} BP; upgrading to Colony requires +{$deltaBp} net BP). Upgrade your Homeworld Government Capital or build a Bureaucracy hub on a Colony.");
+            }
+
             $pQuality = self::normalizePlanetQuality($sRow['planet_quality'] ?? null, (int)$sRow['resources']);
             $newTreasury = $treasury - $cost;
 
@@ -6723,8 +8687,9 @@ class CampaignDB
         $econRules = $econCfg['rules'];
         $econQualities = $econCfg['qualities'];
 
-        // 1. Collect per-player system net income (Homeworld, Colonies * quality, Outposts)
-        $sysIncomeByPlayer = [];
+        // 1. Collect per-player system gross colony income & outpost upkeep
+        $grossColonyIncomeByPlayer = [];
+        $outpostUpkeepByPlayer = [];
         $sysStmt = $this->conn->prepare(
             "SELECT owner_playerid, is_homeworld, colony_level, planet_quality, resources
              FROM campaign_system
@@ -6740,7 +8705,12 @@ class CampaignDB
             $pQuality = $isHw
                 ? 'standard'
                 : self::normalizePlanetQuality($row['planet_quality'] ?? null, (int)$row['resources']);
-            $sysIncomeByPlayer[$pid] = ($sysIncomeByPlayer[$pid] ?? 0) + self::computeSystemIncome($colLevel, $pQuality, $econRules, $econQualities);
+            $inc = self::computeSystemIncome($colLevel, $pQuality, $econRules, $econQualities);
+            if ($colLevel === 'OUTPOST') {
+                $outpostUpkeepByPlayer[$pid] = ($outpostUpkeepByPlayer[$pid] ?? 0) + abs($inc);
+            } else {
+                $grossColonyIncomeByPlayer[$pid] = ($grossColonyIncomeByPlayer[$pid] ?? 0) + $inc;
+            }
         }
         $sysStmt->close();
 
@@ -6762,24 +8732,6 @@ class CampaignDB
             $shStmt->close();
         }
 
-        // 2b. Collect per-player active Fleet HQ counts for effective upkeep rate
-        $hqCountByPlayer = [];
-        $hqStmt = $this->conn->prepare(
-            "SELECT playerid, COUNT(*) AS cnt
-             FROM campaign_building
-             WHERE campaign_id = ? AND building_type = 'fleet_hq' AND status = 'ACTIVE'
-             GROUP BY playerid"
-        );
-        if ($hqStmt) {
-            $hqStmt->bind_param('i', $campaignId);
-            $hqStmt->execute();
-            $hqRes = $hqStmt->get_result();
-            while ($hqRow = $hqRes->fetch_assoc()) {
-                $hqCountByPlayer[(int)$hqRow['playerid']] = (int)$hqRow['cnt'];
-            }
-            $hqStmt->close();
-        }
-
         // 3. Apply net economy delta to each joined player's treasury (clamped at >= 0)
         $pStmt = $this->conn->prepare(
             "SELECT id, playerid, treasury FROM campaign_player
@@ -6794,14 +8746,45 @@ class CampaignDB
         }
         $pStmt->close();
 
+        // Compute enemy Raid Fleet supply siphoning transfers (victim treasury -> raider treasury)
+        $supplyNet = $this->computeSupplyNetwork($campaignId);
+        $siphonLossByVictim = [];
+        $siphonGainByRaider = [];
+        $maxRaidPct = (float)self::SUPPLY_REPAIR_RULES['raidMaxGrossIncomePct'] / 100.0;
+        foreach ($supplyNet as $victimPid => $vNet) {
+            $siphons = $vNet['siphonsByRaider'] ?? [];
+            if (empty($siphons)) continue;
+            $grossCap = max(25, (int)round(($grossColonyIncomeByPlayer[$victimPid] ?? 0) * $maxRaidPct));
+            $remainingCap = $grossCap;
+            foreach ($siphons as $raiderPid => $amt) {
+                $take = min($remainingCap, (int)$amt);
+                if ($take <= 0) continue;
+                $remainingCap -= $take;
+                $siphonLossByVictim[$victimPid] = ($siphonLossByVictim[$victimPid] ?? 0) + $take;
+                $siphonGainByRaider[$raiderPid] = ($siphonGainByRaider[$raiderPid] ?? 0) + $take;
+                $this->logActivity(
+                    $campaignId,
+                    null,
+                    'SUPPLY_RAIDED',
+                    ucfirst(Manager::getPlayerName((int)$raiderPid)) . "'s Raid Fleet siphoned {$take} pts from " . ucfirst(Manager::getPlayerName((int)$victimPid)) . "'s supply lines."
+                );
+            }
+        }
+
         foreach ($players as $pRow) {
             $pid = (int)$pRow['playerid'];
             $curTreasury = (int)$pRow['treasury'];
-            $sysNet = $sysIncomeByPlayer[$pid] ?? 0;
-            $hqStats = self::computeFleetHqStats($hqCountByPlayer[$pid] ?? 0, $econRules);
+            $grossIncome = $grossColonyIncomeByPlayer[$pid] ?? 0;
+            $outpostUpkeep = $outpostUpkeepByPlayer[$pid] ?? 0;
+            $hqStats = $this->getPlayerFleetHqStats($campaignId, $pid, $econRules);
+            $bureau = $this->getPlayerBureaucracySummary($campaignId, $pid, $econRules);
             $hqUpkeep = (int)$hqStats['fleetHqUpkeep'];
+            $govUpkeep = (int)$bureau['govCapitalUpkeep'];
+            $overextPenalty = (int)round($grossIncome * ($bureau['overextensionPenaltyPct'] / 100.0));
             $shipUpkeep = self::computeShipUpkeep($shipPtsByPlayer[$pid] ?? 0, $econRules);
-            $netDelta = $sysNet - $hqUpkeep - $shipUpkeep;
+            $raidedOut = $siphonLossByVictim[$pid] ?? 0;
+            $raidedIn = $siphonGainByRaider[$pid] ?? 0;
+            $netDelta = $grossIncome + $raidedIn - $overextPenalty - $outpostUpkeep - $hqUpkeep - $govUpkeep - $shipUpkeep - $raidedOut;
             $newTreasury = max(0, $curTreasury + $netDelta);
 
             $u = $this->conn->prepare("UPDATE campaign_player SET treasury = ? WHERE id = ?");

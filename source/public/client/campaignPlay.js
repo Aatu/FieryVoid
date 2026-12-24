@@ -135,6 +135,7 @@
     selectedSystemId: null,
     hoveredSystemId: null,
     showSensorRings: false,
+    showSupplyOverlay: false,
     selectedIconKey: null,
     hoveredMapIconKey: null,
     selectedHex: null,
@@ -1303,6 +1304,103 @@
         });
         ctx.restore();
       }
+      // Supply Line Overlay: draw shortest-loss corridor lines now; defer text labels until after icons so they adaptively avoid overlaps
+      var deferredSupplyLabels = [];
+      var occupiedBoxes = [];
+      if (state.showSupplyOverlay && state.campaign && state.campaign.mySupply) {
+        const sup = state.campaign.mySupply;
+        const routes = sup.fleetRoutes || [];
+        ctx.save();
+        routes.forEach(fr => {
+          const destSys = sysById.get(fr.systemId);
+          if (!destSys) return;
+          const dx = geom.originX + destSys.x * geom.scaleX;
+          const dy = geom.originY + destSys.y * geom.scaleY;
+
+          if (!fr.path || fr.path.length === 0 || fr.status === "CUT_OFF") {
+            deferredSupplyLabels.push({
+              x: dx,
+              y: dy,
+              text: "SUPPLY CUT OFF",
+              color: "#ff5c5c",
+              prefer: "top"
+            });
+            return;
+          }
+
+          const corridors = (fr.contributions && fr.contributions.length > 0) ? fr.contributions : [fr];
+          const raidedSeen = new Set();
+          corridors.forEach(corr => {
+            const isRaided = (corr.raidedBy && corr.raidedBy.length > 0);
+            const loss = Number(corr.lossPct) || 0;
+            const color = isRaided || loss > 35
+              ? "rgba(255, 92, 92, 0.92)"
+              : (loss > 15 ? "rgba(255, 184, 77, 0.90)" : "rgba(76, 255, 160, 0.88)");
+
+            if (corr.path && corr.path.length >= 2) {
+              ctx.beginPath();
+              corr.path.forEach((sid, idx) => {
+                const sNode = sysById.get(sid);
+                if (!sNode) return;
+                const nx = geom.originX + sNode.x * geom.scaleX;
+                const ny = geom.originY + sNode.y * geom.scaleY;
+                if (idx === 0) ctx.moveTo(nx, ny);
+                else ctx.lineTo(nx, ny);
+              });
+              ctx.setLineDash(isRaided ? [6, 4] : [8, 3]);
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2.4;
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            if (isRaided) {
+              corr.raidedBy.forEach(rb => {
+                if (raidedSeen.has(rb.systemId)) return;
+                raidedSeen.add(rb.systemId);
+                const rSys = sysById.get(rb.systemId);
+                if (!rSys) return;
+                const rx = geom.originX + rSys.x * geom.scaleX;
+                const ry = geom.originY + rSys.y * geom.scaleY;
+                ctx.beginPath();
+                ctx.arc(rx, ry, 16, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(255, 92, 92, 0.95)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                deferredSupplyLabels.push({
+                  x: rx,
+                  y: ry,
+                  text: "RAIDED",
+                  color: "#ff6b6b",
+                  prefer: "bottom"
+                });
+              });
+            }
+          });
+
+          // Defer total supply points present + lost %/pts label so it adaptively avoids fleets, combat badges, and system text
+          const anyRaided = (fr.raidedBy && fr.raidedBy.length > 0);
+          const totLoss = Number(fr.lossPct) || 0;
+          const lblColor = anyRaided || totLoss > 35
+            ? "rgba(255, 92, 92, 0.98)"
+            : (totLoss > 15 ? "rgba(255, 184, 77, 0.98)" : "rgba(76, 255, 160, 0.98)");
+          const presentPts = typeof fr.presentSupply === "number" ? fr.presentSupply : (sup.availableSupply || 0);
+          const lostPts = typeof fr.presentLostSupply === "number" && (fr.lostSupply || 0) === 0
+            ? fr.presentLostSupply
+            : (fr.lostSupply || 0);
+          const baseCnt = Math.max(corridors.length, Number(fr.reachableBaseCount) || 0);
+          const convTag = baseCnt > 1 ? ` [${baseCnt} bases]` : "";
+          const lossPart = totLoss > 0 || lostPts > 0 ? ` (-${totLoss}% / -${lostPts})` : " (-0%)";
+          deferredSupplyLabels.push({
+            x: dx,
+            y: dy,
+            text: `Supply: ${presentPts.toLocaleString()} pts${lossPart}${convTag}`,
+            color: lblColor,
+            prefer: "top"
+          });
+        });
+        ctx.restore();
+      }
     }
 
     // Hyperspace Beacon (HSB) hover range lines: green dashed <= 1u, amber dashed <= 2u (suppressed while assessing fleet move targets)
@@ -1705,18 +1803,28 @@
       ctx.strokeText(s.name, px, py + 23);
       ctx.fillStyle = isHoveredSys ? "#ffe99e" : (visTier === 0 ? "rgba(165, 190, 212, 0.58)" : "#ffffff");
       ctx.fillText(s.name, px, py + 23);
+      if (typeof occupiedBoxes !== "undefined") {
+        const nameW = ctx.measureText(s.name).width;
+        occupiedBoxes.push({ x1: px - 14, y1: py - 14, x2: px + 14, y2: py + 14 });
+        occupiedBoxes.push({ x1: px - nameW / 2 - 4, y1: py + 12, x2: px + nameW / 2 + 4, y2: py + 27 });
+      }
       ctx.restore();
 
-      // Split entities: Fleet icons stay prominent around the star; all other icons sit in a compact icon bar directly under the system name
+      // Split entities: Fleet icons stay prominent around the star with adaptive non-overlapping spacing; all other icons sit in a compact bar under the system name
       const entities = buildGalaxyEntitiesForSystem(s);
       const fleetEnts = entities.filter(e => e.iconType === "fleet");
       const barEnts = entities.filter(e => e.iconType !== "fleet");
 
       if (fleetEnts.length > 0) {
         const fleetR = 8;
-        const orbitR = 21;
+        const minGap = 24; // guarantees >= 24px center-to-center so adjacent fleet badges never overlap
+        const orbitR = fleetEnts.length > 3
+          ? Math.max(24, Math.ceil((fleetEnts.length * minGap) / (Math.PI * 1.15)))
+          : 23;
+        const angStep = minGap / orbitR;
+        const startAng = -Math.PI / 2 - ((fleetEnts.length - 1) * angStep) / 2;
         fleetEnts.forEach((ent, idx) => {
-          const angle = -Math.PI * 0.72 + (idx * 0.62);
+          const angle = startAng + idx * angStep;
           const ix = px + Math.cos(angle) * orbitR;
           const iy = py + Math.sin(angle) * orbitR;
           const isSel = state.selectedIconKey === ent.key;
@@ -1724,6 +1832,9 @@
             hoveredIconOverlay = { ent, x: ix, y: iy, isSel, hoverR: 22 };
           } else {
             drawCampaignIcon(ctx, ent.iconType, ix, iy, fleetR, ent.color, isSel, ent);
+          }
+          if (typeof occupiedBoxes !== "undefined") {
+            occupiedBoxes.push({ x1: ix - 13, y1: iy - 13, x2: ix + 13, y2: iy + 13 });
           }
           state.mapIconHits.push({
             x: ix,
@@ -1739,6 +1850,10 @@
         const spacing = 16;
         const barY = py + 35;
         const startX = px - ((barEnts.length - 1) * spacing) / 2;
+        if (typeof occupiedBoxes !== "undefined") {
+          const barHalfW = ((barEnts.length - 1) * spacing) / 2 + 10;
+          occupiedBoxes.push({ x1: px - barHalfW, y1: barY - 9, x2: px + barHalfW, y2: barY + 9 });
+        }
         barEnts.forEach((ent, idx) => {
           const ix = startX + idx * spacing;
           const iy = barY;
@@ -1895,6 +2010,9 @@
         }
         ctx.restore();
 
+        if (typeof occupiedBoxes !== "undefined") {
+          occupiedBoxes.push({ x1: px - btnR - 4, y1: cy - btnR - 4, x2: px + btnR + 4, y2: cy + btnR + 4 });
+        }
         state.combatIconHits.push({
           x: px,
           y: cy,
@@ -1903,6 +2021,74 @@
           contested: cs
         });
       });
+    }
+
+    // Draw deferred Supply Overlay text labels adaptively in the first non-overlapping spot around each system
+    if (typeof deferredSupplyLabels !== "undefined" && deferredSupplyLabels.length > 0) {
+      const boxesOverlap = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+      ctx.save();
+      ctx.font = "bold 10px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      deferredSupplyLabels.forEach(item => {
+        const padX = 6;
+        const pillH = 16;
+        const pillW = Math.ceil(ctx.measureText(item.text).width) + padX * 2;
+        const halfW = pillW / 2;
+        const halfH = pillH / 2;
+
+        const candidates = item.prefer === "bottom"
+          ? [
+              { x: item.x, y: item.y + 52 },
+              { x: item.x, y: item.y + 70 },
+              { x: item.x + halfW + 24, y: item.y },
+              { x: item.x - halfW - 24, y: item.y },
+              { x: item.x, y: item.y - 44 },
+              { x: item.x, y: item.y - 64 },
+              { x: item.x + halfW + 28, y: item.y - 26 },
+              { x: item.x - halfW - 28, y: item.y - 26 }
+            ]
+          : [
+              { x: item.x, y: item.y - 44 },
+              { x: item.x, y: item.y - 64 },
+              { x: item.x + halfW + 24, y: item.y - 10 },
+              { x: item.x - halfW - 24, y: item.y - 10 },
+              { x: item.x, y: item.y + 52 },
+              { x: item.x, y: item.y + 70 },
+              { x: item.x + halfW + 24, y: item.y + 28 },
+              { x: item.x - halfW - 24, y: item.y + 28 },
+              { x: item.x, y: item.y - 84 }
+            ];
+
+        let chosen = candidates[0];
+        for (const cand of candidates) {
+          const box = { x1: cand.x - halfW - 2, y1: cand.y - halfH - 2, x2: cand.x + halfW + 2, y2: cand.y + halfH + 2 };
+          if (!occupiedBoxes.some(ob => boxesOverlap(box, ob))) {
+            chosen = cand;
+            break;
+          }
+        }
+        occupiedBoxes.push({ x1: chosen.x - halfW - 2, y1: chosen.y - halfH - 2, x2: chosen.x + halfW + 2, y2: chosen.y + halfH + 2 });
+
+        // Crisp dark pill backdrop so text is always readable over lines/grid
+        const rx = chosen.x - halfW;
+        const ry = chosen.y - halfH;
+        ctx.fillStyle = "rgba(4, 12, 22, 0.88)";
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(rx, ry, pillW, pillH, 4);
+        } else {
+          ctx.rect(rx, ry, pillW, pillH);
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.text, chosen.x, chosen.y + 0.5);
+      });
+      ctx.restore();
     }
 
     // Draw hovered map icon (fleet or system bar icon) enlarged on top of all other map elements
@@ -4877,8 +5063,161 @@
     const systems = state.campaign.mapConfig.systems || [];
     const sysById = new Map(systems.map(s => [s.id, s]));
     const myFleets = (state.campaign.fleets || []).filter(f => f.playerId === state.userId && (f.ships || []).length > 0);
+    const fleetById = new Map(myFleets.map(f => [f.id, f]));
     const myReserve = (state.campaign.unassignedShips || []).filter(s => s.playerId === state.userId);
     const myCol = getPlayerColor(state.userId, "#4da6ff");
+    const myEcon = state.campaign.myEconomy || {};
+    const myCommanders = state.campaign.myCommanders || [];
+    const portraits = state.campaign.commanderPortraits || [];
+    const maxAdmirals = myEcon.maxAdmirals || myEcon.fleetHqLevel || 1;
+    const maxRaids = myEcon.maxRaidCommanders || myEcon.fleetHqLevel || 1;
+    const maxFleetPts = myEcon.maxFleetPoints || 3000;
+    const raidFleetPts = myEcon.raidFleetPoints || 1200;
+    const curAdmirals = myCommanders.filter(c => c.rank === "ADMIRAL").length;
+    const curRaids = myCommanders.filter(c => c.rank === "RAID_COMMANDER").length;
+
+    // ── Commanders Roster (Admirals & Raid Commanders) ──────────────────────
+    const $cmdSection = $('<div class="cp-fm-group cp-cmd-section"></div>');
+    const $cmdHead = $('<div class="cp-fm-group-head"></div>');
+    $cmdHead.append(
+      `<span class="cp-fm-group-title">Fleet Commanders (Fleet HQ Lv ${myEcon.fleetHqLevel || 1})</span>`,
+      `<span class="cp-outliner-meta" style="margin:0;">Admirals: ${curAdmirals}/${maxAdmirals} (≤${maxFleetPts} pts) · Raid Cmdrs: ${curRaids}/${maxRaids} (≤${raidFleetPts} pts)</span>`
+    );
+    const $cmdActions = $('<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>');
+    $('<button type="button" class="cp-mini-btn cp-mini-btn--accent">+ Add Admiral</button>')
+      .prop("disabled", curAdmirals >= maxAdmirals)
+      .attr("title", curAdmirals >= maxAdmirals ? "Upgrade Fleet HQ to add more Admirals." : "Add a free Admiral to your roster")
+      .on("click", () => {
+        const name = window.prompt("New Admiral name:", `Admiral #${curAdmirals + 1}`);
+        if (name === null) return;
+        $.ajax({
+          url: "campaignApi.php",
+          method: "POST",
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify({ action: "create_commander", campaignId: state.campaignId, rank: "ADMIRAL", name: name.trim() })
+        })
+          .done(() => loadCampaign(false))
+          .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not create Admiral."));
+      })
+      .appendTo($cmdActions);
+    $('<button type="button" class="cp-mini-btn">+ Add Raid Commander</button>')
+      .prop("disabled", curRaids >= maxRaids)
+      .attr("title", curRaids >= maxRaids ? "Upgrade Fleet HQ to add more Raid Commanders." : "Add a free Raid Commander to your roster")
+      .on("click", () => {
+        const name = window.prompt("New Raid Commander name:", `Raid Cmdr #${curRaids + 1}`);
+        if (name === null) return;
+        $.ajax({
+          url: "campaignApi.php",
+          method: "POST",
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify({ action: "create_commander", campaignId: state.campaignId, rank: "RAID_COMMANDER", name: name.trim() })
+        })
+          .done(() => loadCampaign(false))
+          .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not create Raid Commander."));
+      })
+      .appendTo($cmdActions);
+    $cmdActions.append(
+      '<span class="cp-outliner-meta" style="margin:0;align-self:center;">Fleets require an Admiral or Raid Commander to move and be player-controlled in battle; uncommanded fleets defend via CPU.</span>'
+    );
+
+    const $cmdGrid = $('<div class="cp-cmd-grid"></div>');
+    if (myCommanders.length === 0) {
+      $cmdGrid.append('<div class="cp-empty" style="margin:0;">No commanders in roster yet. Add an Admiral or Raid Commander above.</div>');
+    } else {
+      const assignableFleets = myFleets.filter(f => !f.reinforceTargetFleetId);
+      myCommanders.forEach(cmd => {
+        const isAdm = cmd.rank === "ADMIRAL";
+        const rankLabel = isAdm ? "Admiral" : "Raid Cmdr";
+        const rankCls = isAdm ? "cp-cmd-rank--admiral" : "cp-cmd-rank--raid";
+        const $card = $('<div class="cp-cmd-card"></div>');
+        const $img = $('<img class="cp-cmd-portrait" alt="Commander Portrait">').attr("src", cmd.portrait || "img/campaign/portraits/generic.jpg");
+        const $info = $('<div class="cp-cmd-info"></div>');
+        $info.append(
+          `<div class="cp-cmd-name-row"><strong>${escapeHtml(cmd.name)}</strong><span class="cp-cmd-rank ${rankCls}">${rankLabel}</span></div>`
+        );
+
+        const $assignSel = $('<select class="cp-stance-select cp-cmd-select" title="Assign commander to a fleet"></select>')
+          .on("change", function () {
+            const val = $(this).val();
+            const targetFid = val ? parseInt(val, 10) : null;
+            showFmStatus("");
+            $.ajax({
+              url: "campaignApi.php",
+              method: "POST",
+              contentType: "application/json; charset=utf-8",
+              data: JSON.stringify({ action: "assign_commander", campaignId: state.campaignId, commanderId: cmd.id, fleetId: targetFid })
+            })
+              .done(() => loadCampaign(false))
+              .fail(xhr => {
+                showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not assign commander.");
+                renderFleetManager();
+              });
+          });
+        $('<option value="">Unassigned (Reserve)</option>').prop("selected", !cmd.fleetId).appendTo($assignSel);
+        assignableFleets.forEach(fl => {
+          const pts = (fl.ships || []).reduce((s, sh) => s + (sh.pointCost || 0), 0);
+          const sys = sysById.get(fl.systemId);
+          const sName = sys ? sys.name : `Sys #${fl.systemId}`;
+          $("<option></option>")
+            .val(fl.id)
+            .text(`${fl.name} (${pts} pts · ${sName})`)
+            .prop("selected", cmd.fleetId === fl.id)
+            .appendTo($assignSel);
+        });
+
+        const $ctrlRow = $('<div class="cp-cmd-ctrls"></div>');
+        if (portraits.length > 0) {
+          const $pSel = $('<select class="cp-stance-select cp-cmd-portrait-sel" title="Change portrait"></select>')
+            .on("change", function () {
+              $.ajax({
+                url: "campaignApi.php",
+                method: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({ action: "update_commander", campaignId: state.campaignId, commanderId: cmd.id, name: cmd.name, portrait: $(this).val() })
+              })
+                .done(() => loadCampaign(false))
+                .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not update portrait."));
+            });
+          portraits.forEach(p => {
+            $("<option></option>").val(p.path).text(p.label).prop("selected", cmd.portrait === p.path).appendTo($pSel);
+          });
+          $ctrlRow.append($pSel);
+        }
+        $('<button type="button" class="cp-mini-btn">Rename</button>')
+          .on("click", () => {
+            const nextName = window.prompt("Rename commander:", cmd.name);
+            if (!nextName || !nextName.trim()) return;
+            $.ajax({
+              url: "campaignApi.php",
+              method: "POST",
+              contentType: "application/json; charset=utf-8",
+              data: JSON.stringify({ action: "update_commander", campaignId: state.campaignId, commanderId: cmd.id, name: nextName.trim(), portrait: cmd.portrait })
+            })
+              .done(() => loadCampaign(false))
+              .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not rename commander."));
+          })
+          .appendTo($ctrlRow);
+        $('<button type="button" class="cp-mini-btn">Dismiss</button>')
+          .on("click", () => {
+            if (!window.confirm(`Dismiss ${cmd.name}?`)) return;
+            $.ajax({
+              url: "campaignApi.php",
+              method: "POST",
+              contentType: "application/json; charset=utf-8",
+              data: JSON.stringify({ action: "dismiss_commander", campaignId: state.campaignId, commanderId: cmd.id })
+            })
+              .done(() => loadCampaign(false))
+              .fail(xhr => showFmStatus((xhr.responseJSON && xhr.responseJSON.error) || "Could not dismiss commander."));
+          })
+          .appendTo($ctrlRow);
+
+        $info.append($assignSel, $ctrlRow);
+        $card.append($img, $info);
+        $cmdGrid.append($card);
+      });
+    }
+    $cmdSection.append($cmdHead, $cmdActions, $cmdGrid);
+    $body.append($cmdSection);
 
     if (myFleets.length === 0 && myReserve.length === 0) {
       $body.append('<div class="cp-empty">You have no fleets or ships yet. Build your fleet first, then deploy ships into fleets.</div>');
@@ -4921,12 +5260,13 @@
           const slot = getSlotByPlayerId(fl.playerId);
 
           const stanceMeta = getFleetStanceMeta(fl.stance);
-          const stanceEditable = canChangeFleetStance();
+          const isConvoy = !!fl.reinforceTargetFleetId;
+          const stanceEditable = canChangeFleetStance() && !isConvoy;
           const $stanceSel = $('<select class="cp-stance-select"></select>')
             .prop("disabled", !stanceEditable)
-            .attr("title", stanceEditable ? "Change fleet stance" : "Fleet stance can only be changed during the Orders phase.")
+            .attr("title", isConvoy ? "Reinforcement Convoys move automatically at Flank Speed." : (stanceEditable ? "Change fleet stance" : "Fleet stance can only be changed during the Orders phase."))
             .on("change", function () {
-              if (canChangeFleetStance()) {
+              if (canChangeFleetStance() && !isConvoy) {
                 setFleetStance(fl.id, $(this).val());
               }
             });
@@ -4937,10 +5277,25 @@
 
           const $fCard = $('<div class="cp-fm-fleet-card"></div>');
           const $fHead = $('<div class="cp-fm-fleet-head"></div>');
+          let $cmdBadge;
+          if (isConvoy) {
+            const tFl = fleetById.get(fl.reinforceTargetFleetId);
+            $cmdBadge = $('<span class="cp-cmd-badge cp-cmd-badge--convoy"></span>')
+              .text(`Auto-Reinforcing → ${tFl ? tFl.name : ("Fleet #" + fl.reinforceTargetFleetId)} (Flank · CPU Defense)`);
+          } else if (fl.commander) {
+            const rLbl = fl.commander.rank === "RAID_COMMANDER" ? "Raid Cmdr" : "Admiral";
+            $cmdBadge = $('<span class="cp-cmd-badge cp-cmd-badge--led"></span>').append(
+              $('<img class="cp-cmd-mini-portrait" alt="">').attr("src", fl.commander.portrait || "img/campaign/portraits/generic.jpg"),
+              $("<span></span>").text(`${rLbl} ${fl.commander.name}`)
+            );
+          } else {
+            $cmdBadge = $('<span class="cp-cmd-badge cp-cmd-badge--cpu"></span>').text("Uncommanded · Stationary / CPU Defense");
+          }
+
           const $fLeft = $('<div class="cp-fm-fleet-left"></div>').append(
             getIconSvg(iconType, myCol, 18),
             $("<strong></strong>").text(fl.name),
-            $('<span class="cp-yard-badge"></span>').text(fl.status || "ACTIVE"),
+            $cmdBadge,
             $stanceSel,
             $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${ships.length} ship(s) · ${pts} pts`)
           );
@@ -6307,7 +6662,19 @@
         return;
       }
 
-      const builderUrl = `gamelobby.php?campaignId=${state.campaignId}&buildSystemId=${sys.id}`;
+      const commandedFleets = (state.campaign.fleets || []).filter(
+        f => f.playerId === state.userId && f.commander && !f.reinforceTargetFleetId && (f.status || "ACTIVE") === "ACTIVE"
+      );
+      const $reinfSel = $('<select id="cpSmReinforceTarget" class="cp-stance-select" style="max-width:260px;"></select>');
+      $('<option value="">Deploy at Shipyard (Manual)</option>').appendTo($reinfSel);
+      commandedFleets.forEach(fl => {
+        const rLbl = fl.commander.rank === "RAID_COMMANDER" ? "Raid" : "Adm";
+        $("<option></option>")
+          .val(fl.id)
+          .text(`Auto-Reinforce → ${fl.name} (${rLbl}: ${fl.commander.name})`)
+          .appendTo($reinfSel);
+      });
+
       const $launchCard = $('<div class="cp-sm-card" style="margin-bottom:12px;"></div>');
       $launchCard.append(
         $('<div class="cp-sm-card-head"></div>').append(
@@ -6315,7 +6682,11 @@
           $('<span class="cp-pill cp-pill--gold" style="font-size:10px;padding:1px 6px;"></span>').text(`Treasury: ${treasury} pts`)
         ),
         $('<div class="cp-sm-card-desc"></div>').text(
-          "Select starships in the full Fiery Void Fleet Builder (with variants, enhancements, and full stats) to add them directly to this Shipyard's build queue (1 turn)."
+          "Select starships in the full Fiery Void Fleet Builder (1 turn). Optionally designate a Commander-led fleet to auto-launch completed ships as a flank-speed Reinforcement Convoy (defends via CPU if intercepted)."
+        ),
+        $('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px;"></div>').append(
+          '<span class="cp-outliner-meta" style="margin:0;">Destination on Completion:</span>',
+          $reinfSel
         ),
         $('<div class="cp-sm-card-foot"></div>').append(
           $('<span class="cp-outliner-meta" style="margin:0;"></span>').text(`${activeYards.length} Operational Shipyard(s)`),
@@ -6323,6 +6694,8 @@
             .prop("disabled", !ordersOpen)
             .attr("title", ordersOpen ? `Open FV Fleet Selector for ${sys.name}` : "Ship construction orders can only be placed during the Orders phase.")
             .on("click", () => {
+              const targetFid = $reinfSel.val();
+              const builderUrl = `gamelobby.php?campaignId=${state.campaignId}&buildSystemId=${sys.id}${targetFid ? `&reinforceTargetFleetId=${encodeURIComponent(targetFid)}` : ""}`;
               window.location.href = builderUrl;
             })
         )
@@ -6334,10 +6707,15 @@
       if (inBuildShips.length === 0) {
         $qList.append('<div class="cp-empty">No ships currently queued at this Shipyard.</div>');
       } else {
+        const allMyFleetsMap = new Map((state.campaign.fleets || []).filter(f => f.playerId === state.userId).map(f => [f.id, f]));
         inBuildShips.forEach(sh => {
+          const tFl = sh.reinforceTargetFleetId ? allMyFleetsMap.get(sh.reinforceTargetFleetId) : null;
+          const reinfNote = sh.reinforceTargetFleetId
+            ? ` · <span style="color:#6ad4ff;">→ Reinforce ${escapeHtml(tFl ? tFl.name : ("Fleet #" + sh.reinforceTargetFleetId))}</span>`
+            : "";
           const $row = $('<div class="cp-sm-queue-row"></div>');
           $row.append(
-            $('<div></div>').html(`<strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)} · ${sh.pointCost} pts · ${sh.turnsRemaining || 1} turn(s) left)</small>`)
+            $('<div></div>').html(`<strong>${escapeHtml(sh.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sh.shipClass)} · ${sh.pointCost} pts · ${sh.turnsRemaining || 1} turn(s) left${reinfNote})</small>`)
           );
           if (ordersOpen) {
             $('<button type="button" class="cp-mini-btn">Cancel &amp; Refund</button>')
@@ -6398,7 +6776,7 @@
 
     const selectedLoc = locations.find(l => l.name === state.sysMgmtPlanetName) || null;
     const $grid = $('<div class="cp-sm-grid"></div>');
-    getFacilityCatalog().forEach(fac => {
+    getFacilityCatalog().filter(fac => !fac.upgradeOnly && fac.type !== "fleet_hq").forEach(fac => {
       const bIcon = normalizeBuildingIconType(fac.type);
       const canAfford = treasury >= fac.cost;
       const check = evaluateFacilityPlacement(fac, selectedLoc, sysBldgs);
@@ -6566,9 +6944,41 @@
 
     const grossIncome = homeworldIncome + colonyIncome;
 
-    // Active Fleet HQ count & stats
-    const activeHqCount = activeBuildings.filter(b => b.buildingType === "fleet_hq").length;
+    // Active Fleet HQ & Government Capital stats (prefer server-computed myEconomy when available)
+    const srvEcon = (camp && camp.myEconomy && camp.mySlot && camp.mySlot.playerId === userId) ? camp.myEconomy : null;
+    const activeHqCount = srvEcon && typeof srvEcon.fleetHqLevel === "number"
+      ? Math.max(0, srvEcon.fleetHqLevel - 1)
+      : activeBuildings.filter(b => b.buildingType === "fleet_hq").length;
     const hqStats = computeFleetHqUpkeepClient(activeHqCount, rules);
+    if (srvEcon) {
+      hqStats.maxAdmirals = srvEcon.maxAdmirals || hqStats.fleetHqLevel;
+      hqStats.maxRaidCommanders = srvEcon.maxRaidCommanders || hqStats.fleetHqLevel;
+      hqStats.raidFleetPoints = srvEcon.raidFleetPoints || (rules.raidFleetPoints || 1200);
+      hqStats.fleetHqNextCost = srvEcon.fleetHqNextCost !== undefined ? srvEcon.fleetHqNextCost : null;
+    }
+    const govStats = srvEcon ? {
+      govCapitalLevel: srvEcon.govCapitalLevel || 1,
+      govCapitalMaxLevel: srvEcon.govCapitalMaxLevel || 4,
+      govCapitalNextCost: srvEcon.govCapitalNextCost !== undefined ? srvEcon.govCapitalNextCost : null,
+      govCapitalUpkeep: srvEcon.govCapitalUpkeep || 0,
+      bpUsed: srvEcon.bpUsed || 0,
+      bpCap: srvEcon.bpCap || 8,
+      bpExcess: srvEcon.bpExcess || 0,
+      bureaucracyCount: srvEcon.bureaucracyCount || 0,
+      overextensionPenaltyPct: srvEcon.overextensionPenaltyPct || 0,
+      overextensionPenalty: srvEcon.overextensionPenalty || 0
+    } : {
+      govCapitalLevel: 1,
+      govCapitalMaxLevel: 4,
+      govCapitalNextCost: 400,
+      govCapitalUpkeep: 0,
+      bpUsed: colonyCount * 3 + outpostCount,
+      bpCap: 8,
+      bpExcess: 0,
+      bureaucracyCount: 0,
+      overextensionPenaltyPct: 0,
+      overextensionPenalty: 0
+    };
 
     // Fleets & Ships
     const myFleets = (camp && camp.fleets || []).filter(f => f.playerId === userId && (f.status || "ACTIVE") === "ACTIVE");
@@ -6664,7 +7074,7 @@
     const sdfShipUpkeep = Math.round(sdfFleetPts * upkeepRate);
     const unassignedShipUpkeep = Math.round(unassignedActivePts * upkeepRate);
     const totalShipUpkeep = Math.round(totalActiveShipPts * upkeepRate);
-    const totalExpenses = outpostUpkeep + hqStats.fleetHqUpkeep + totalShipUpkeep;
+    const totalExpenses = outpostUpkeep + hqStats.fleetHqUpkeep + govStats.govCapitalUpkeep + govStats.overextensionPenalty + totalShipUpkeep;
     const netIncome = grossIncome - totalExpenses;
 
     // Construction queues
@@ -6732,7 +7142,7 @@
       }
       const stepHq = computeFleetHqUpkeepClient(simActiveHqCount, rules);
       const stepShipUpkeep = Math.round(simActiveShipPts * upkeepRate);
-      const stepExpenses = outpostUpkeep + stepHq.fleetHqUpkeep + stepShipUpkeep;
+      const stepExpenses = outpostUpkeep + stepHq.fleetHqUpkeep + govStats.govCapitalUpkeep + govStats.overextensionPenalty + stepShipUpkeep;
       const stepNet = grossIncome - stepExpenses;
       simTreasury = Math.max(0, simTreasury + stepNet);
       projections.push({
@@ -6758,6 +7168,7 @@
       grossIncome,
       outpostUpkeep,
       hqStats,
+      govStats,
       mobileFleetCount,
       sdfFleetCount,
       mobileFleetPts,
@@ -7217,6 +7628,11 @@
 
     if (state.ledgerTab === "overview") {
       const ratePct = Math.round(d.upkeepRate * 100);
+      const gov = d.govStats || { govCapitalLevel: 1, govCapitalMaxLevel: 4, govCapitalNextCost: null, govCapitalUpkeep: 0, bpUsed: 0, bpCap: 8, bpExcess: 0, bureaucracyCount: 0, overextensionPenaltyPct: 0, overextensionPenalty: 0 };
+      const ordersOpen = state.campaign && state.campaign.phase === "campaign_orders";
+      const bpCls = gov.bpExcess > 0 ? "cp-ledger-neg" : (gov.bpUsed >= gov.bpCap ? "cp-ledger-warn" : "");
+      const canUpGov = ordersOpen && gov.govCapitalNextCost !== null && d.currentTreasury >= gov.govCapitalNextCost;
+      const canUpHq = ordersOpen && d.hqStats.fleetHqNextCost !== null && d.currentTreasury >= d.hqStats.fleetHqNextCost;
       $body.append(`
         <div class="cp-ledger-kpi-grid">
           <div class="cp-ledger-kpi">
@@ -7230,14 +7646,35 @@
             <span class="cp-ledger-kpi-sub">Settled in 6. Clean Up</span>
           </div>
           <div class="cp-ledger-kpi">
-            <span class="cp-ledger-kpi-label">Fleet HQ Command</span>
-            <span class="cp-ledger-kpi-val">Lv ${d.hqStats.fleetHqLevel} (${d.mobileFleetCount}/${d.hqStats.maxFleets})</span>
-            <span class="cp-ledger-kpi-sub">Cap ${d.hqStats.maxFleetPoints.toLocaleString()} pts/fleet · ${d.sdfFleetCount} SDF</span>
+            <span class="cp-ledger-kpi-label">Bureaucracy (Gov Cap Lv ${gov.govCapitalLevel})</span>
+            <span class="cp-ledger-kpi-val ${bpCls}">${gov.bpUsed} / ${gov.bpCap} BP</span>
+            <span class="cp-ledger-kpi-sub">${gov.bpExcess > 0 ? `Overextended (-${gov.overextensionPenaltyPct}% colony income)` : `${gov.bureaucracyCount} Bureaucracy hub(s) · Colony 3 BP, Outpost 1 BP`}</span>
           </div>
           <div class="cp-ledger-kpi">
-            <span class="cp-ledger-kpi-label">Active Queues &amp; Repairs</span>
-            <span class="cp-ledger-kpi-val">${d.shipBuildRows.length + d.facilityBuildRows.length} Build · ${d.damagedUnits.length} Dmg</span>
-            <span class="cp-ledger-kpi-sub">${d.shipBuildRows.length} ship(s), ${d.facilityBuildRows.length} facility(s)</span>
+            <span class="cp-ledger-kpi-label">Fleet HQ Command (Lv ${d.hqStats.fleetHqLevel})</span>
+            <span class="cp-ledger-kpi-val">${d.hqStats.maxAdmirals || d.hqStats.fleetHqLevel} Adm · ${d.hqStats.maxRaidCommanders || d.hqStats.fleetHqLevel} Raid</span>
+            <span class="cp-ledger-kpi-sub">Admiral ≤${d.hqStats.maxFleetPoints.toLocaleString()} · Raid ≤${(d.hqStats.raidFleetPoints || 1200).toLocaleString()} pts</span>
+          </div>
+        </div>
+
+        <div class="cp-hw-upgrades-row">
+          <div class="cp-hw-upgrade-card">
+            <div>
+              <strong>Homeworld Government Capital &mdash; Lv ${gov.govCapitalLevel} / ${gov.govCapitalMaxLevel}</strong>
+              <div class="cp-outliner-meta" style="margin:2px 0 0;">Current Cap: ${gov.bpCap} BP · Upkeep: ${gov.govCapitalUpkeep} pts/t</div>
+            </div>
+            <button type="button" id="btnUpgradeGovCapital" class="cp-mini-btn cp-mini-btn--accent" ${canUpGov ? "" : "disabled"}>
+              ${gov.govCapitalNextCost !== null ? `Upgrade to Lv ${gov.govCapitalLevel + 1} (${gov.govCapitalNextCost} pts)` : "Max Level"}
+            </button>
+          </div>
+          <div class="cp-hw-upgrade-card">
+            <div>
+              <strong>Homeworld Fleet HQ &mdash; Lv ${d.hqStats.fleetHqLevel} / ${d.hqStats.maxLevel || 4}</strong>
+              <div class="cp-outliner-meta" style="margin:2px 0 0;">${d.hqStats.maxAdmirals || d.hqStats.fleetHqLevel} Admirals, ${d.hqStats.maxRaidCommanders || d.hqStats.fleetHqLevel} Raid Cmdrs · Upkeep: ${d.hqStats.fleetHqUpkeep} pts/t</div>
+            </div>
+            <button type="button" id="btnUpgradeFleetHq" class="cp-mini-btn cp-mini-btn--accent" ${canUpHq ? "" : "disabled"}>
+              ${d.hqStats.fleetHqNextCost !== null ? `Upgrade to Lv ${d.hqStats.fleetHqLevel + 1} (${d.hqStats.fleetHqNextCost} pts)` : "Max Level"}
+            </button>
           </div>
         </div>
 
@@ -7255,6 +7692,8 @@
             ${d.unassignedActivePts > 0 ? `<div class="cp-ledger-line"><span>Unassigned Ships (${ratePct}% of ${d.unassignedActivePts.toLocaleString()} pts)</span><span class="cp-ledger-neg">-${d.unassignedShipUpkeep.toLocaleString()} /t</span></div>` : ""}
             <div class="cp-ledger-line"><span>Outpost Upkeep (${d.outpostCount} &times; ${d.rules.outpostUpkeep || 50})</span><span class="cp-ledger-neg">-${d.outpostUpkeep.toLocaleString()} /t</span></div>
             <div class="cp-ledger-line"><span>Fleet HQ Lv ${d.hqStats.fleetHqLevel} Upkeep (${d.hqStats.fleetHqUpkeepPct}%)</span><span class="cp-ledger-neg">-${d.hqStats.fleetHqUpkeep.toLocaleString()} /t</span></div>
+            ${gov.govCapitalUpkeep > 0 ? `<div class="cp-ledger-line"><span>Gov Capital Lv ${gov.govCapitalLevel} Upkeep</span><span class="cp-ledger-neg">-${gov.govCapitalUpkeep.toLocaleString()} /t</span></div>` : ""}
+            ${gov.overextensionPenalty > 0 ? `<div class="cp-ledger-line"><span>Bureaucracy Overextension (-${gov.overextensionPenaltyPct}%)</span><span class="cp-ledger-neg">-${gov.overextensionPenalty.toLocaleString()} /t</span></div>` : ""}
             <div class="cp-ledger-line cp-ledger-line--total"><span>Total Recurring Expenses</span><span class="cp-ledger-neg">-${d.totalExpenses.toLocaleString()} /t</span></div>
           </div>
         </div>
@@ -7288,6 +7727,26 @@
           </tbody>
         </table>
       `);
+      $body.find("#btnUpgradeGovCapital").on("click", () => {
+        $.ajax({
+          url: "campaignApi.php",
+          method: "POST",
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify({ action: "upgrade_gov_capital", campaignId: state.campaignId })
+        })
+          .done(() => loadCampaign(false))
+          .fail(xhr => window.alert((xhr.responseJSON && xhr.responseJSON.error) || "Could not upgrade Government Capital."));
+      });
+      $body.find("#btnUpgradeFleetHq").on("click", () => {
+        $.ajax({
+          url: "campaignApi.php",
+          method: "POST",
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify({ action: "upgrade_fleet_hq", campaignId: state.campaignId })
+        })
+          .done(() => loadCampaign(false))
+          .fail(xhr => window.alert((xhr.responseJSON && xhr.responseJSON.error) || "Could not upgrade Fleet HQ."));
+      });
       return;
     }
 
@@ -7407,6 +7866,135 @@
       return;
     }
 
+    if (state.ledgerTab === "supply") {
+      const sup = state.campaign && state.campaign.mySupply ? state.campaign.mySupply : null;
+      if (!sup) {
+        $body.append('<div class="cp-empty">Supply network data is available once the campaign is active.</div>');
+        return;
+      }
+      const ordersOpen = state.campaign && state.campaign.phase === "campaign_orders";
+      const bases = sup.bases || [];
+      const routes = sup.fleetRoutes || [];
+      const raidedNote = sup.totalRaidedCredits > 0
+        ? `<div class="cp-status-msg" style="margin-bottom:10px;border-color:rgba(255,92,92,0.5);color:#ff8a8a;">Enemy Raid Fleets are siphoning ~<strong>${sup.totalRaidedCredits} pts/turn</strong> from your supply corridors into their treasury!</div>`
+        : "";
+
+      $body.append(`
+        ${raidedNote}
+        <div class="cp-ledger-kpi-grid">
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Total Supply Capacity</span>
+            <span class="cp-ledger-kpi-val">${sup.totalCapacity.toLocaleString()} pts</span>
+            <span class="cp-ledger-kpi-sub">${bases.length} active Supply Base(s)</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Supply Used (Delivered)</span>
+            <span class="cp-ledger-kpi-val">${sup.usedSupply.toLocaleString()} pts</span>
+            <span class="cp-ledger-kpi-sub">Fighters, missiles &amp; std repairs</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Supply Lost (Transit)</span>
+            <span class="cp-ledger-kpi-val ${sup.lostSupply > 0 ? "cp-ledger-neg" : ""}">-${sup.lostSupply.toLocaleString()} pts</span>
+            <span class="cp-ledger-kpi-sub">${(d.rules.supplyNonGateLossPct !== undefined ? d.rules.supplyNonGateLossPct : 10)}%/u non-gate · ${(d.rules.supplyGateLossPct !== undefined ? d.rules.supplyGateLossPct : 0)}%/gate hop</span>
+          </div>
+          <div class="cp-ledger-kpi">
+            <span class="cp-ledger-kpi-label">Supply Available</span>
+            <span class="cp-ledger-kpi-val cp-ledger-pos">${sup.availableSupply.toLocaleString()} pts</span>
+            <span class="cp-ledger-kpi-sub">Remaining reserve capacity</span>
+          </div>
+        </div>
+
+        <div class="cp-detail-section-title">Supply Bases (Upgrade to Extend Reach &amp; Capacity)</div>
+        <table class="cp-ledger-table" style="margin-bottom:14px;">
+          <thead>
+            <tr>
+              <th>Supply Base</th>
+              <th>System</th>
+              <th class="num">Level</th>
+              <th class="num">Loss Buffer</th>
+              <th class="num">Capacity</th>
+              <th class="num">Used / Lost</th>
+              <th class="num">Available</th>
+              <th class="num">Upgrade</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bases.map(b => {
+              const canUp = ordersOpen && b.buildingId > 0 && b.nextUpgradeCost !== null && d.currentTreasury >= b.nextUpgradeCost;
+              const upBtn = b.buildingId > 0
+                ? (b.nextUpgradeCost !== null
+                  ? `<button type="button" class="cp-mini-btn cp-mini-btn--accent cp-up-supply-btn" data-bid="${b.buildingId}" ${canUp ? "" : "disabled"}>Lv ${b.level + 1} (${b.nextUpgradeCost} pts)</button>`
+                  : `<span style="color:var(--fv-text-dim);">Max Lv</span>`)
+                : `<span style="color:var(--fv-text-dim);">Depot</span>`;
+              return `<tr>
+                <td><strong>${escapeHtml(b.name)}</strong></td>
+                <td>${escapeHtml(b.systemName)}</td>
+                <td class="num">Lv ${b.level}/${b.maxLevel}</td>
+                <td class="num cp-ledger-pos">-${b.lossBufferPct}%</td>
+                <td class="num">${b.capacity.toLocaleString()} pts</td>
+                <td class="num">${b.used.toLocaleString()} / <span class="cp-ledger-neg">${b.lost.toLocaleString()}</span></td>
+                <td class="num cp-ledger-pos">${b.available.toLocaleString()} pts</td>
+                <td class="num">${upBtn}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+
+        <div class="cp-detail-section-title">Fleet Supply Corridors (${routes.length})</div>
+        ${routes.length === 0 ? '<div class="cp-empty">No active fleets on the map.</div>' : `
+          <table class="cp-ledger-table">
+            <thead>
+              <tr>
+                <th>Fleet</th>
+                <th>System</th>
+                <th>Source Base</th>
+                <th class="num">Hops</th>
+                <th class="num">Lost %</th>
+                <th class="num">Lost (pts)</th>
+                <th class="num">Used / Demand</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${routes.map(fr => {
+                const stBadge = fr.status === "CUT_OFF"
+                  ? '<span class="cp-ledger-neg"><strong>Cut Off</strong></span>'
+                  : (fr.status === "RAIDED"
+                    ? '<span class="cp-ledger-neg"><strong>Raided (Siphoned)</strong></span>'
+                    : (fr.status === "SHORT"
+                      ? '<span class="cp-ledger-warn"><strong>Short Supply</strong></span>'
+                      : '<span class="cp-ledger-pos">Supplied</span>'));
+                return `<tr>
+                  <td><strong>${escapeHtml(fr.fleetName)}</strong></td>
+                  <td>${escapeHtml(fr.systemName)}</td>
+                  <td>${fr.baseName ? `${escapeHtml(fr.baseName)}${fr.baseLevel ? ` (Lv ${fr.baseLevel})` : ""}` : '<span class="cp-ledger-neg">None</span>'}</td>
+                  <td class="num">${fr.hops}</td>
+                  <td class="num ${fr.lossPct > 25 ? "cp-ledger-neg" : ""}">${fr.lossPct}%</td>
+                  <td class="num cp-ledger-neg">-${(fr.lostSupply || 0).toLocaleString()}</td>
+                  <td class="num">${(fr.usedSupply || 0).toLocaleString()} / ${(fr.demand || 0).toLocaleString()} pts</td>
+                  <td>${stBadge}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        `}
+      `);
+
+      $body.find(".cp-up-supply-btn").on("click", function () {
+        const bid = parseInt($(this).attr("data-bid"), 10);
+        if (!bid) return;
+        $.ajax({
+          url: "campaignApi.php",
+          method: "POST",
+          contentType: "application/json; charset=utf-8",
+          data: JSON.stringify({ action: "upgrade_supply_base", campaignId: state.campaignId, buildingId: bid })
+        })
+          .done(() => loadCampaign(false))
+          .fail(xhr => window.alert((xhr.responseJSON && xhr.responseJSON.error) || "Could not upgrade Supply Base."));
+      });
+      return;
+    }
+
     if (state.ledgerTab === "builds") {
       $body.append(`<div class="cp-detail-section-title">Ships Under Construction (${d.shipBuildRows.length})</div>`);
       if (d.shipBuildRows.length === 0) {
@@ -7513,14 +8101,17 @@
         const treasuryVal = mySlot ? mySlot.treasury : 0;
         if (myEcon && typeof myEcon.netIncome === "number") {
           const sign = myEcon.netIncome >= 0 ? "+" : "";
+          const bpTxt = typeof myEcon.bpCap === "number" ? ` · BP ${myEcon.bpUsed}/${myEcon.bpCap}` : "";
           const hqUpkeepNote = myEcon.fleetHqUpkeep > 0
             ? ` | Fleet HQ Lv ${myEcon.fleetHqLevel} (${myEcon.fleetHqUpkeepPct}%): -${myEcon.fleetHqUpkeep}`
-            : ` | Fleet HQ Lv ${myEcon.fleetHqLevel || 1} (Max ${myEcon.maxFleets || 1} × ${myEcon.maxFleetPoints || 3000} pts)`;
+            : ` | Fleet HQ Lv ${myEcon.fleetHqLevel || 1} (${myEcon.maxAdmirals || 1} Adm, ${myEcon.maxRaidCommanders || 1} Raid)`;
+          const govNote = myEcon.govCapitalUpkeep > 0 ? ` | Gov Cap Lv ${myEcon.govCapitalLevel}: -${myEcon.govCapitalUpkeep}` : "";
+          const overNote = myEcon.overextensionPenalty > 0 ? ` | Overextension (-${myEcon.overextensionPenaltyPct}%): -${myEcon.overextensionPenalty}` : "";
           $("#cpTreasuryBadge")
-            .text(`${treasuryVal} pts (${sign}${myEcon.netIncome}/turn)`)
+            .text(`${treasuryVal} pts (${sign}${myEcon.netIncome}/t${bpTxt})`)
             .attr(
               "title",
-              `Gross Colonies: +${myEcon.grossColonyIncome} | Outpost Upkeep: -${myEcon.outpostUpkeep} | Ship Upkeep (10% of ${myEcon.fleetPoints} pts): -${myEcon.shipUpkeep}${hqUpkeepNote}`
+              `Gross Colonies: +${myEcon.grossColonyIncome} | Outpost Upkeep: -${myEcon.outpostUpkeep} | Ship Upkeep: -${myEcon.shipUpkeep}${hqUpkeepNote}${govNote}${overNote}`
             );
         } else {
           $("#cpTreasuryBadge").text(`${treasuryVal} pts`).attr("title", "");
@@ -8225,6 +8816,12 @@
     $("#btnToggleSensors").on("click", function () {
       state.showSensorRings = !state.showSensorRings;
       $(this).toggleClass("cp-mini-btn--accent", state.showSensorRings);
+      renderMap();
+    });
+
+    $("#btnToggleSupply").on("click", function () {
+      state.showSupplyOverlay = !state.showSupplyOverlay;
+      $(this).toggleClass("cp-mini-btn--accent", state.showSupplyOverlay);
       renderMap();
     });
 

@@ -260,6 +260,11 @@ $defaultCampaignName = $displayName . "'s Campaign";
     </div>
 
     <div class="cmp-modal-foot">
+      <div style="display:flex;gap:6px;margin-right:auto;">
+        <button id="btnExportCampaignSettings" type="button" class="cmp-mini-btn" title="Export all campaign setup, map, and economy/supply settings to JSON">Export Settings</button>
+        <button id="btnImportCampaignSettings" type="button" class="cmp-mini-btn" title="Import campaign settings from a previously exported JSON file">Import Settings</button>
+        <input id="cmpImportSettingsFile" type="file" accept=".json,application/json" hidden>
+      </div>
       <button type="button" class="cmp-btn cmp-btn--inline" data-close-modal="campaignSetupModal">Cancel</button>
       <button id="btnCreateCampaignSubmit" type="button" class="cmp-btn cmp-btn--create cmp-btn--inline">Generate Campaign</button>
     </div>
@@ -319,6 +324,17 @@ $defaultCampaignName = $displayName . "'s Campaign";
                 <label for="cmpEconSdfSize" class="cmp-label">System Defense Fleet (pts)</label>
                 <input id="cmpEconSdfSize" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="50" value="800">
               </div>
+              <div class="cmp-field">
+                <label for="cmpEconRaidFleetSize" class="cmp-label">Raid Commander Cap (pts)</label>
+                <input id="cmpEconRaidFleetSize" type="number" class="cmp-input cmp-input--sm" min="200" max="10000" step="100" value="1200">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconCpuDefenseLevel" class="cmp-label">CPU Defense Difficulty</label>
+                <select id="cmpEconCpuDefenseLevel" class="cmp-input cmp-input--sm">
+                  <option value="normal" selected>Normal</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -347,6 +363,31 @@ $defaultCampaignName = $displayName . "'s Campaign";
               <div class="cmp-field">
                 <label for="cmpEconUpgradeColony" class="cmp-label">Outpost &rarr; Colony Cost (pts)</label>
                 <input id="cmpEconUpgradeColony" type="number" class="cmp-input cmp-input--sm" min="0" max="5000" step="25" value="600">
+              </div>
+            </div>
+          </div>
+
+          <div class="cmp-section-block">
+            <div class="cmp-section-head">
+              <span>Supply Network &amp; Logistics</span>
+              <span class="cmp-section-meta">Fighters, missiles &amp; std repairs &middot; Buffer: 0/2/4/6%</span>
+            </div>
+            <div class="cmp-econ-form-grid">
+              <div class="cmp-field">
+                <label for="cmpEconSupplyBase" class="cmp-label">Supply Base Lv 1 (pts)</label>
+                <input id="cmpEconSupplyBase" type="number" class="cmp-input cmp-input--sm" min="50" max="5000" step="25" value="300">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconSupplyLevelBonus" class="cmp-label">Supply Bonus / Level (pts)</label>
+                <input id="cmpEconSupplyLevelBonus" type="number" class="cmp-input cmp-input--sm" min="0" max="2000" step="25" value="200">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconSupplyNonGateLoss" class="cmp-label">Non-Gate Loss (%/1u)</label>
+                <input id="cmpEconSupplyNonGateLoss" type="number" class="cmp-input cmp-input--sm" min="0" max="50" step="1" value="10">
+              </div>
+              <div class="cmp-field">
+                <label for="cmpEconSupplyGateLoss" class="cmp-label">Jump Gate Loss (%/hop)</label>
+                <input id="cmpEconSupplyGateLoss" type="number" class="cmp-input cmp-input--sm" min="0" max="25" step="1" value="0">
               </div>
             </div>
           </div>

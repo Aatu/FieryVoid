@@ -212,7 +212,10 @@ try {
         $shipClass = (string)($body['shipClass'] ?? '');
         $name = (string)($body['name'] ?? '');
         $pointCost = (int)($body['pointCost'] ?? 0);
-        $res = $db->queueShipBuild($campaignId, $userid, $systemId, $phpclass, $shipClass, $name, $pointCost);
+        $reinforceTargetFleetId = isset($body['reinforceTargetFleetId']) && (int)$body['reinforceTargetFleetId'] > 0
+            ? (int)$body['reinforceTargetFleetId']
+            : null;
+        $res = $db->queueShipBuild($campaignId, $userid, $systemId, $phpclass, $shipClass, $name, $pointCost, $reinforceTargetFleetId);
         if (ob_get_length()) ob_clean();
         echo json_encode(['ok' => true, 'shipId' => $res['shipId'], 'turnsRemaining' => $res['turnsRemaining'], 'treasury' => $res['treasury']], JSON_UNESCAPED_UNICODE);
         exit;
@@ -222,7 +225,10 @@ try {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $systemId = (int)($body['systemId'] ?? 0);
         $ships = is_array($body['ships'] ?? null) ? $body['ships'] : [];
-        $res = $db->queueShipBuildsBatch($campaignId, $userid, $systemId, $ships);
+        $reinforceTargetFleetId = isset($body['reinforceTargetFleetId']) && (int)$body['reinforceTargetFleetId'] > 0
+            ? (int)$body['reinforceTargetFleetId']
+            : null;
+        $res = $db->queueShipBuildsBatch($campaignId, $userid, $systemId, $ships, $reinforceTargetFleetId);
         if (ob_get_length()) ob_clean();
         echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
         exit;
@@ -273,6 +279,72 @@ try {
         $res = $db->upgradeOutpostToColony($campaignId, $userid, $systemId);
         if (ob_get_length()) ob_clean();
         echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'upgrade_gov_capital') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $res = $db->upgradeGovCapital($campaignId, $userid);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'upgrade_fleet_hq') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $res = $db->upgradeFleetHq($campaignId, $userid);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'upgrade_supply_base') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $buildingId = (int)($body['buildingId'] ?? 0);
+        $res = $db->upgradeSupplyBase($campaignId, $userid, $buildingId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'create_commander') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $rank = (string)($body['rank'] ?? 'ADMIRAL');
+        $name = (string)($body['name'] ?? '');
+        $portrait = (string)($body['portrait'] ?? '');
+        $res = $db->createCommander($campaignId, $userid, $rank, $name, $portrait);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'commander' => $res], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'update_commander') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $commanderId = (int)($body['commanderId'] ?? 0);
+        $name = (string)($body['name'] ?? '');
+        $portrait = (string)($body['portrait'] ?? '');
+        $res = $db->updateCommander($campaignId, $userid, $commanderId, $name, $portrait);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'commander' => $res], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'assign_commander') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $commanderId = (int)($body['commanderId'] ?? 0);
+        $fleetId = isset($body['fleetId']) && (int)$body['fleetId'] > 0 ? (int)$body['fleetId'] : null;
+        $res = $db->assignCommander($campaignId, $userid, $commanderId, $fleetId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => true, 'commander' => $res], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'dismiss_commander') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $commanderId = (int)($body['commanderId'] ?? 0);
+        $ok = $db->dismissCommander($campaignId, $userid, $commanderId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(['ok' => $ok], JSON_UNESCAPED_UNICODE);
         exit;
     }
 

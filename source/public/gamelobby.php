@@ -42,6 +42,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 	$gameid = null;
 	$campaignId = isset($_GET["campaignId"]) ? (int)$_GET["campaignId"] : 0;
 	$buildSystemId = isset($_GET["buildSystemId"]) ? (int)$_GET["buildSystemId"] : 0;
+	$reinforceTargetFleetId = isset($_GET["reinforceTargetFleetId"]) ? (int)$_GET["reinforceTargetFleetId"] : 0;
 	$isCampaignBuilder = ($campaignId > 0);
 	$isCampaignBuildQueue = ($isCampaignBuilder && $buildSystemId > 0);
 	$campaignFaction = '';
@@ -405,6 +406,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
                         action: 'queue_ship_builds',
                         campaignId: <?php echo (int)$campaignId; ?>,
                         systemId: <?php echo (int)$buildSystemId; ?>,
+                        reinforceTargetFleetId: <?php echo (int)$reinforceTargetFleetId; ?> || null,
                         ships: list
                     }
                     : {

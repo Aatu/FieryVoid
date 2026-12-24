@@ -2234,3 +2234,144 @@ body.cp-body {
 .cp-ship-outcome-row:last-child {
   border-bottom: none;
 }
+
+
+/* ── Commanders Roster, Portraits & Homeworld Upgrades ───────────────────── */
+.cp-cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.cp-cmd-card {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(14, 24, 38, 0.85);
+  border: 1px solid rgba(110, 175, 240, 0.25);
+  align-items: flex-start;
+}
+
+.cp-cmd-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(212, 175, 95, 0.55);
+  flex-shrink: 0;
+  background: #0a1019;
+}
+
+.cp-cmd-mini-portrait {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 215, 110, 0.7);
+  vertical-align: middle;
+}
+
+.cp-cmd-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cp-cmd-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cp-cmd-rank {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cp-cmd-rank--admiral {
+  background: rgba(255, 200, 75, 0.18);
+  color: #ffd86b;
+  border: 1px solid rgba(255, 200, 75, 0.45);
+}
+
+.cp-cmd-rank--raid {
+  background: rgba(77, 195, 255, 0.16);
+  color: #7ee0ff;
+  border: 1px solid rgba(77, 195, 255, 0.4);
+}
+
+.cp-cmd-select {
+  width: 100%;
+  font-size: 11px;
+}
+
+.cp-cmd-ctrls {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cp-cmd-portrait-sel {
+  flex: 1;
+  min-width: 90px;
+  font-size: 11px;
+}
+
+.cp-cmd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.cp-cmd-badge--led {
+  background: rgba(255, 200, 75, 0.14);
+  color: #ffe28a;
+  border: 1px solid rgba(255, 200, 75, 0.35);
+}
+
+.cp-cmd-badge--cpu {
+  background: rgba(255, 130, 80, 0.14);
+  color: #ffb085;
+  border: 1px solid rgba(255, 130, 80, 0.35);
+}
+
+.cp-cmd-badge--convoy {
+  background: rgba(77, 195, 255, 0.15);
+  color: #8be4ff;
+  border: 1px solid rgba(77, 195, 255, 0.4);
+}
+
+.cp-hw-upgrades-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cp-hw-upgrade-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(16, 28, 44, 0.85);
+  border: 1px solid rgba(110, 175, 240, 0.28);
+}
+
+.cp-ledger-warn {
+  color: #ffb84d;
+}
