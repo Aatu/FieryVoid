@@ -147,6 +147,9 @@
     sysMgmtSystemId: null,
     sysMgmtTab: "overview",
     ledgerTab: "overview",
+    historyTab: "battles",
+    historyLogRows: [],
+    expandedBattleKey: null,
     sysMgmtPlanetName: "",
     sysMgmtShipSearch: "",
     sysMgmtShipCat: "",
@@ -156,6 +159,9 @@
     activeDetailsFleetId: null,
     orderLegsExpanded: false,
     mapIconHits: [],
+    combatIconHits: [],
+    hoveredCombatSysId: null,
+    combatModalSysId: null,
     hexCells: [],
     hexObjectHits: [],
     hexObjectsByKey: new Map(),
@@ -1172,6 +1178,7 @@
     const sysById = new Map(systems.map(s => [s.id, s]));
     const myFaction = state.campaign.mySlot ? state.campaign.mySlot.faction : null;
     state.mapIconHits = [];
+    state.combatIconHits = [];
 
     // Jump Gates: draw links between ALL Jump Gate systems within 3u (plus any explicit gate edges)
     ctx.strokeStyle = "rgba(106, 212, 255, 0.55)";
@@ -1749,6 +1756,153 @@
           });
         });
       }
+    }
+
+    // Draw clickable Combat Icon above every contested system (compact by default like other map icons, grows on hover)
+    const contestedList = (state.campaign && Array.isArray(state.campaign.contestedSystems))
+      ? state.campaign.contestedSystems
+      : [];
+    const curPhase = state.campaign ? state.campaign.phase : "";
+    if (contestedList.length > 0 && (curPhase === "campaign_combat" || curPhase === "campaign_combat_resolution")) {
+      // Draw Retreat Preview vector lines on the galaxy map for any system where viewer declared RETREAT
+      if (curPhase === "campaign_combat") {
+        contestedList.forEach(cs => {
+          if (cs.myChoice !== "RETREAT" || !cs.myRetreatPreview || !cs.myRetreatPreview.toSystemId) return;
+          const fromSys = systems.find(s => s.id === cs.systemId);
+          const toSys = systems.find(s => s.id === cs.myRetreatPreview.toSystemId);
+          if (!fromSys || !toSys) return;
+          const x1 = geom.originX + fromSys.x * geom.scaleX;
+          const y1 = geom.originY + fromSys.y * geom.scaleY;
+          const x2 = geom.originX + toSys.x * geom.scaleX;
+          const y2 = geom.originY + toSys.y * geom.scaleY;
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const endX = x2 - Math.cos(ang) * 16;
+          const endY = y2 - Math.sin(ang) * 16;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([7, 5]);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(endX, endY);
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = "#5cd0ff";
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Arrowhead pointing to retreat destination
+          const headLen = 10;
+          ctx.beginPath();
+          ctx.moveTo(endX, endY);
+          ctx.lineTo(endX - headLen * Math.cos(ang - Math.PI / 6), endY - headLen * Math.sin(ang - Math.PI / 6));
+          ctx.lineTo(endX - headLen * Math.cos(ang + Math.PI / 6), endY - headLen * Math.sin(ang + Math.PI / 6));
+          ctx.closePath();
+          ctx.fillStyle = "#5cd0ff";
+          ctx.fill();
+
+          // Midpoint label
+          const mx = (x1 + endX) / 2;
+          const my = (y1 + endY) / 2 - 8;
+          const rtMap = { GATE: "Jump Gate", HSB_2: "2u HSB", HSB_1: "1u HSB" };
+          const rtLabel = rtMap[cs.myRetreatPreview.routeType] || cs.myRetreatPreview.routeType;
+          const txt = `↩ RETREAT (${rtLabel} · ${cs.myRetreatPreview.distanceUnits}u)`;
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(2, 9, 16, 0.94)";
+          ctx.strokeText(txt, mx, my);
+          ctx.fillStyle = "#8ee0ff";
+          ctx.fillText(txt, mx, my);
+          ctx.restore();
+        });
+      }
+
+      contestedList.forEach(cs => {
+        if (curPhase === "campaign_combat_resolution" && !cs.hasAttack) return;
+        const sysObj = systems.find(s => s.id === cs.systemId);
+        if (!sysObj) return;
+        const px = geom.originX + sysObj.x * geom.scaleX;
+        const py = geom.originY + sysObj.y * geom.scaleY;
+        const cy = py - 46;
+        const isHov = state.hoveredCombatSysId === cs.systemId;
+        const btnR = isHov ? 18 : 9;
+
+        const isBattle = curPhase === "campaign_combat_resolution" || cs.outcome === "BATTLE";
+        const myChoice = cs.myChoice;
+        const isUndeclared = !isBattle && !myChoice;
+        const fillCol = isBattle
+          ? "rgba(175, 28, 34, 0.94)"
+          : (isUndeclared
+            ? "rgba(58, 70, 84, 0.92)"
+            : (myChoice === "RETREAT" ? "rgba(24, 78, 118, 0.94)" : "rgba(150, 32, 24, 0.94)"));
+        const ringCol = isBattle
+          ? "#ff5c5c"
+          : (isUndeclared
+            ? "#9aa8b8"
+            : (myChoice === "RETREAT" ? "#6ad4ff" : "#ff6e6e"));
+        const glowCol = isBattle
+          ? "rgba(255, 72, 72, 0.28)"
+          : (isUndeclared
+            ? "rgba(154, 168, 184, 0.22)"
+            : (myChoice === "RETREAT" ? "rgba(106, 212, 255, 0.24)" : "rgba(255, 110, 110, 0.26)"));
+
+        ctx.save();
+        // Subtle glow ring (expands on hover)
+        ctx.beginPath();
+        ctx.arc(px, cy, btnR + (isHov ? 4.5 : 2.5), 0, Math.PI * 2);
+        ctx.fillStyle = glowCol;
+        ctx.fill();
+
+        // Main circular combat badge
+        ctx.beginPath();
+        ctx.arc(px, cy, btnR, 0, Math.PI * 2);
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.lineWidth = isHov ? 2.4 : 1.5;
+        ctx.strokeStyle = ringCol;
+        ctx.stroke();
+
+        // Crossed swords vector icon inside badge
+        const s = btnR * 0.48;
+        ctx.strokeStyle = isUndeclared ? "#d4dee8" : "#ffffff";
+        ctx.lineWidth = isHov ? 2.2 : 1.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(px - s, cy - s);
+        ctx.lineTo(px + s, cy + s);
+        ctx.moveTo(px + s, cy - s);
+        ctx.lineTo(px - s, cy + s);
+        // Crossguards
+        ctx.moveTo(px - s * 0.95, cy + s * 0.35);
+        ctx.lineTo(px - s * 0.35, cy + s * 0.95);
+        ctx.moveTo(px + s * 0.95, cy + s * 0.35);
+        ctx.lineTo(px + s * 0.35, cy + s * 0.95);
+        ctx.stroke();
+
+        // Show label when hovered (keeps map uncluttered at rest)
+        if (isHov) {
+          const isOwnerMine = cs.ownerPlayerId && cs.ownerPlayerId === state.userId;
+          const attackWord = isOwnerMine ? "DEFEND" : "ATTACK";
+          const pillText = isBattle
+            ? "BATTLE"
+            : (myChoice === "ATTACK" ? `✓ ${attackWord}` : (myChoice === "RETREAT" ? "✓ RETREAT" : "DECLARE"));
+          ctx.font = "bold 10px Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "rgba(4, 10, 18, 0.95)";
+          ctx.strokeText(pillText, px, cy - btnR - 6);
+          ctx.fillStyle = ringCol;
+          ctx.fillText(pillText, px, cy - btnR - 6);
+        }
+        ctx.restore();
+
+        state.combatIconHits.push({
+          x: px,
+          y: cy,
+          r: isHov ? btnR + 6 : 14,
+          systemId: cs.systemId,
+          contested: cs
+        });
+      });
     }
 
     // Draw hovered map icon (fleet or system bar icon) enlarged on top of all other map elements
@@ -4927,8 +5081,9 @@
     { key: "campaign_deploy", short: "1. Deploy" },
     { key: "campaign_orders", short: "2. Orders" },
     { key: "campaign_process_orders", short: "3. Resolve" },
-    { key: "campaign_combat", short: "4. Combat" },
-    { key: "campaign_post_combat_repair", short: "5. Clean Up" }
+    { key: "campaign_combat", short: "4. Declare" },
+    { key: "campaign_combat_resolution", short: "5. Combat" },
+    { key: "campaign_post_combat_repair", short: "6. Clean Up" }
   ];
 
   function renderPhaseFlowWidget() {
@@ -4980,9 +5135,381 @@
         .toggleClass("is-open", isOpen)
         .text((isOpen ? "▾ " : "▸ ") + baseText + suffix);
       $bar.removeAttr("hidden");
+    } else if (phase === "campaign_combat") {
+      const isOpen = !state.phaseActionClosed;
+      const myContested = (state.campaign.contestedSystems || []).filter(cs => cs.myInvolved);
+      const pendingCnt = myContested.filter(cs => !cs.myChoice).length;
+      const label = pendingCnt > 0
+        ? `Combat Declarations (${pendingCnt} pending)`
+        : `Combat Declarations (${myContested.length}/${myContested.length} ready)`;
+      $btn
+        .toggleClass("is-open", isOpen)
+        .text((isOpen ? "▾ " : "▸ ") + label);
+      $bar.removeAttr("hidden");
+    } else if (phase === "campaign_combat_resolution") {
+      const isOpen = !state.phaseActionClosed;
+      const battles = getCurrentTurnBattles();
+      const activeCnt = battles.filter(b => b.status !== "RESOLVED").length;
+      const label = activeCnt > 0 ? `Active Combats (${activeCnt}/${battles.length})` : `Combats (${battles.length})`;
+      $btn
+        .toggleClass("is-open", isOpen)
+        .text((isOpen ? "▾ " : "▸ ") + label);
+      $bar.removeAttr("hidden");
     } else {
       $bar.attr("hidden", true);
     }
+  }
+
+  function getCurrentTurnBattles() {
+    if (!state.campaign) return [];
+    const curTurn = state.campaign.currentTurn || 1;
+    const contested = (state.campaign.contestedSystems || []).filter(cs => cs.hasAttack);
+    const hist = (state.campaign.battleHistory || []).filter(bh => bh.turn === curTurn);
+
+    const bySys = new Map();
+    hist.forEach(bh => {
+      bySys.set(bh.systemId, {
+        key: `${bh.turn}:${bh.systemId}:${bh.tacGameId}`,
+        turn: bh.turn,
+        systemId: bh.systemId,
+        systemName: bh.systemName,
+        tacGameId: bh.tacGameId,
+        gameUrl: bh.gameUrl,
+        status: bh.status,
+        terrainSummary: bh.terrainSummary,
+        fvTurn: bh.fvTurn,
+        fvPhase: bh.fvPhase,
+        fvStatus: bh.fvStatus,
+        involvedPlayerIds: bh.involvedPlayerIds || [],
+        myInvolved: (bh.involvedPlayerIds || []).includes(state.userId),
+        fleets: [],
+        resultSummary: bh.resultSummary || null
+      });
+    });
+
+    contested.forEach(cs => {
+      const existing = bySys.get(cs.systemId);
+      const b = cs.battle || {};
+      bySys.set(cs.systemId, {
+        key: existing ? existing.key : `${curTurn}:${cs.systemId}:${b.tacGameId || 0}`,
+        turn: curTurn,
+        systemId: cs.systemId,
+        systemName: cs.systemName,
+        tacGameId: b.tacGameId || (existing ? existing.tacGameId : 0),
+        gameUrl: b.gameUrl || (existing ? existing.gameUrl : ""),
+        status: b.status || (existing ? existing.status : "PENDING"),
+        terrainSummary: b.terrainSummary || (existing ? existing.terrainSummary : ""),
+        fvTurn: b.fvTurn !== undefined && b.fvTurn !== null ? b.fvTurn : (existing ? existing.fvTurn : null),
+        fvPhase: b.fvPhase !== undefined && b.fvPhase !== null ? b.fvPhase : (existing ? existing.fvPhase : null),
+        fvStatus: b.fvStatus || (existing ? existing.fvStatus : null),
+        involvedPlayerIds: cs.involvedPlayerIds || (existing ? existing.involvedPlayerIds : []),
+        myInvolved: !!cs.myInvolved,
+        fleets: cs.fleets || [],
+        resultSummary: b.resultSummary || (existing ? existing.resultSummary : null)
+      });
+    });
+
+    return Array.from(bySys.values());
+  }
+
+  function renderBattleOutcomeBlock(b) {
+    const rs = b.resultSummary;
+    if (!rs) return "";
+    const winnerNames = (rs.winnerPlayerIds || []).map(pid => {
+      const sl = getSlotByPlayerId(pid);
+      return sl ? `${sl.username} (${sl.faction || ""})` : `Player #${pid}`;
+    });
+    const winText = winnerNames.length > 0 ? winnerNames.join(", ") : "Mutual Destruction / Draw";
+    const retHtml = (rs.retreatedFleets || []).map(rf =>
+      `<div style="font-size:11.5px;margin-top:3px;">&#8617; <strong>${escapeHtml(rf.fleetName)}</strong> retreated to <strong>${escapeHtml(rf.toSystemName)}</strong> (${escapeHtml(rf.routeType)})</div>`
+    ).join("");
+    const trapHtml = (rs.trappedDestroyedFleets || []).map(tf =>
+      `<div style="font-size:11.5px;margin-top:3px;color:#ff6e6e;">&#9760; <strong>${escapeHtml(tf.fleetName)}</strong> unable to retreat &mdash; <strong>DESTROYED</strong></div>`
+    ).join("");
+
+    const outcomes = Array.isArray(rs.shipOutcomes) ? rs.shipOutcomes : [];
+    let shipsHtml = "";
+    if (outcomes.length > 0) {
+      shipsHtml = `<div class="cp-detail-section-title" style="margin-top:8px;">Resulting Fleet Status (${outcomes.length} ships)</div>` +
+        outcomes.map(so => {
+          const col = getPlayerColor(so.playerId, "#6ad4ff");
+          const isDest = so.status === "DESTROYED";
+          const secNote = (Array.isArray(so.destroyedSections) && so.destroyedSections.length > 0)
+            ? ` · ${so.destroyedSections.length} destroyed sec`
+            : "";
+          const badge = isDest
+            ? '<span class="cp-ledger-neg">DESTROYED</span>'
+            : (so.hullPercent < 100
+              ? `<span class="cp-ledger-warn">${so.hullPercent}% Hull${escapeHtml(secNote)}</span>`
+              : '<span class="cp-ledger-pos">100% Intact</span>');
+          return `<div class="cp-ship-outcome-row">
+            <span><span class="cp-color-dot" style="background:${escapeHtml(col)};"></span><strong>${escapeHtml(so.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(so.shipClass)})</small></span>
+            <span>${badge}</span>
+          </div>`;
+        }).join("");
+    }
+
+    return `
+      <div class="cp-stance-box" style="margin-top:8px;">
+        <div class="cp-stance-desc">
+          <strong>Outcome:</strong> Winner &mdash; <strong>${escapeHtml(winText)}</strong><br>
+          Ships Destroyed: <strong class="cp-ledger-neg">${rs.destroyedShipCount || 0}</strong> &middot;
+          Surviving Damaged: <strong class="cp-ledger-warn">${rs.damagedShipCount || 0}</strong>
+          ${retHtml}${trapHtml}
+        </div>
+      </div>
+      ${shipsHtml}
+    `;
+  }
+
+  function getCombatChoiceIconSvg(kind, size) {
+    const sz = size || 16;
+    if (kind === "DEFEND") {
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M10 2L3.5 4.8v4.7c0 4.2 2.8 7.6 6.5 8.8 3.7-1.2 6.5-4.6 6.5-8.8V4.8L10 2z" fill="rgba(255,110,110,0.22)" stroke="#ff8a65" stroke-width="1.6"/><path d="M10 5.5v8M7 9.5h6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    }
+    if (kind === "ATTACK") {
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:block;flex-shrink:0;"><circle cx="10" cy="10" r="8.5" fill="rgba(175,28,34,0.45)" stroke="#ff6e6e" stroke-width="1.4"/><path d="M6 6l8 8M14 6l-8 8M5.8 11.8l2.4 2.4M14.2 11.8l-2.4 2.4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    }
+    if (kind === "RETREAT") {
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:block;flex-shrink:0;"><circle cx="10" cy="10" r="8.5" fill="rgba(24,78,118,0.55)" stroke="#6ad4ff" stroke-width="1.4"/><path d="M8 7L4.8 10.2 8 13.4M5.4 10.2h6.8c1.6 0 2.8 1.1 2.8 2.6" stroke="#8ee0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    // UNDECLARED (gray)
+    return `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="display:block;flex-shrink:0;"><circle cx="10" cy="10" r="8.5" fill="rgba(58,70,84,0.75)" stroke="#9aa8b8" stroke-width="1.4"/><path d="M6.5 6.5l7 7M13.5 6.5l-7 7" stroke="#c8d4e0" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+
+  function renderCombatListPanel() {
+    const $panel = $("#cpCombatListPanel");
+    if (!state.campaign) {
+      $panel.attr("hidden", true);
+      return;
+    }
+    const phase = state.campaign.phase;
+    if (phase !== "campaign_combat" && phase !== "campaign_combat_resolution") {
+      $panel.attr("hidden", true);
+      return;
+    }
+    if (state.phaseActionClosed) {
+      $panel.attr("hidden", true);
+      return;
+    }
+    $panel.removeAttr("hidden");
+
+    const $body = $("#cpCombatListBody").empty();
+
+    if (phase === "campaign_combat") {
+      $panel.find(".cp-kicker").text("4. Combat Declaration");
+      $panel.find(".cp-initial-title").text("Combat Decisions");
+
+      const allContested = state.campaign.contestedSystems || [];
+      const myContested = allContested.filter(cs => cs.myInvolved);
+      if (myContested.length === 0) {
+        $body.append('<div class="cp-empty">You have no contested systems requiring a decision this turn.</div>');
+        return;
+      }
+
+      myContested.forEach(cs => {
+        const isOwner = !!(cs.ownerPlayerId && cs.ownerPlayerId === state.userId);
+        const choiceKind = cs.myChoice === "ATTACK"
+          ? (isOwner ? "DEFEND" : "ATTACK")
+          : (cs.myChoice === "RETREAT" ? "RETREAT" : "UNDECLARED");
+        const choiceColor = choiceKind === "UNDECLARED"
+          ? "#9aa8b8"
+          : (choiceKind === "RETREAT" ? "#6ad4ff" : "#ff6e6e");
+        const rp = cs.myRetreatPreview;
+        const canRetreat = !!(rp && rp.available && rp.toSystemName);
+        const retreatHint = (choiceKind === "RETREAT" && canRetreat)
+          ? ` &rarr; ${escapeHtml(rp.toSystemName)} (${rp.distanceUnits}u)`
+          : "";
+
+        const $item = $('<div class="cp-battle-item"></div>');
+        const $head = $('<div class="cp-battle-item-head"></div>')
+          .on("click", () => {
+            const sysObj = ((state.campaign.mapConfig && state.campaign.mapConfig.systems) || []).find(s => s.id === cs.systemId);
+            if (sysObj) focusSystemOnMap(sysObj, false);
+            openCombatDeclareModal(cs.systemId);
+          });
+        $head.append(
+          `<div style="display:flex;align-items:center;gap:8px;min-width:0;">${getCombatChoiceIconSvg(choiceKind, 20)}<div><strong>${escapeHtml(cs.systemName)}</strong><div class="cp-outliner-meta" style="margin:0;">${(cs.fleets || []).length} fleet(s) present${retreatHint}</div></div></div>`,
+          `<span class="cp-diplo-badge" style="color:${choiceColor};">${escapeHtml(choiceKind)}</span>`
+        );
+        $item.append($head);
+
+        const $quick = $('<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px 10px;border-top:1px solid rgba(106,212,255,0.12);"></div>');
+        $('<button type="button" class="cp-mini-btn"></button>')
+          .toggleClass("cp-mini-btn--accent", cs.myChoice === "ATTACK")
+          .html(isOwner ? "&#128737; Defend" : "&#9876; Attack")
+          .on("click", ev => { ev.stopPropagation(); submitCombatDeclaration(cs.systemId, "ATTACK"); })
+          .appendTo($quick);
+        $('<button type="button" class="cp-mini-btn"></button>')
+          .toggleClass("cp-mini-btn--accent", cs.myChoice === "RETREAT")
+          .prop("disabled", !canRetreat)
+          .attr("title", canRetreat ? `Retreat to ${rp.toSystemName} (${rp.distanceUnits}u)` : "No enemy-free retreat system reachable")
+          .html("&#8617; Retreat")
+          .on("click", ev => { ev.stopPropagation(); if (canRetreat) submitCombatDeclaration(cs.systemId, "RETREAT"); })
+          .appendTo($quick);
+        $('<button type="button" class="cp-mini-btn">Details</button>')
+          .on("click", ev => { ev.stopPropagation(); openCombatDeclareModal(cs.systemId); })
+          .appendTo($quick);
+
+        $item.append($quick);
+        $body.append($item);
+      });
+      return;
+    }
+
+    $panel.find(".cp-kicker").text("5. Combat Resolution");
+    $panel.find(".cp-initial-title").text("Current Turn Combats");
+
+    const battles = getCurrentTurnBattles();
+    if (battles.length === 0) {
+      $body.append('<div class="cp-empty">No tactical battles scheduled for this turn.</div>');
+      return;
+    }
+
+    if (!state.expandedBattleKey && battles.length === 1) {
+      state.expandedBattleKey = battles[0].key;
+    }
+
+    battles.forEach(b => {
+      const isExpanded = state.expandedBattleKey === b.key;
+      const isResolved = b.status === "RESOLVED";
+      const fvTurnStr = b.fvTurn !== null ? `FV Turn ${b.fvTurn}` : "FV Pending";
+      const fvStStr = b.fvStatus || (isResolved ? "RESOLVED" : "ACTIVE");
+      const statusBadge = isResolved
+        ? '<span class="cp-diplo-badge" style="color:#4cff8f;">RESOLVED</span>'
+        : `<span class="cp-diplo-badge" style="color:${fvStStr === "FINISHED" || fvStStr === "SURRENDERED" ? "#ffd84d" : "#ff6e6e"};">${escapeHtml(fvTurnStr)} · ${escapeHtml(fvStStr)}</span>`;
+
+      const $item = $('<div class="cp-battle-item"></div>');
+      const $head = $('<div class="cp-battle-item-head"></div>')
+        .on("click", () => {
+          state.expandedBattleKey = isExpanded ? null : b.key;
+          renderCombatListPanel();
+        });
+      $head.append(
+        `<div><strong>${escapeHtml(b.systemName)}</strong> <small style="color:var(--fv-text-dim);">${b.tacGameId ? `FV Game #${b.tacGameId}` : "Pending Creation"}</small></div>`,
+        statusBadge
+      );
+      $item.append($head);
+
+      if (isExpanded) {
+        const $det = $('<div class="cp-battle-item-body"></div>');
+        if (b.terrainSummary) {
+          $det.append(`<div class="cp-outliner-meta" style="margin:0 0 8px;">${escapeHtml(b.terrainSummary)}</div>`);
+        }
+
+        if (b.fleets && b.fleets.length > 0) {
+          $det.append('<div class="cp-detail-section-title">Forces Engaged</div>');
+          b.fleets.forEach(fl => {
+            const sl = getSlotByPlayerId(fl.playerId);
+            const col = getPlayerColor(fl.playerId);
+            $det.append(`
+              <div class="cp-combat-fleet-row">
+                <span><span class="cp-color-dot" style="background:${escapeHtml(col)};"></span><strong>${escapeHtml(fl.name)}</strong> <small style="color:var(--fv-text-dim);">(${escapeHtml(sl ? sl.username : `P${fl.playerId}`)}${sl && sl.faction ? ` · ${escapeHtml(sl.faction)}` : ""})</small></span>
+                <span>${fl.shipCount} ships · ${Number(fl.pointCost || 0).toLocaleString()} pts</span>
+              </div>
+            `);
+          });
+        }
+
+        if (isResolved && b.resultSummary) {
+          $det.append(renderBattleOutcomeBlock(b));
+          if (b.tacGameId) {
+            $det.append(`<div style="margin-top:8px;"><a href="${escapeHtml(b.gameUrl || `game.php?gameid=${b.tacGameId}`)}" target="_blank" class="cp-btn-link" style="display:inline-block;">View FV Game #${b.tacGameId}</a></div>`);
+          }
+        } else if (b.tacGameId) {
+          const $act = $(`<div style="display:grid;grid-template-columns:${b.myInvolved ? "repeat(2,minmax(0,1fr))" : "1fr"};gap:6px;margin-top:8px;"></div>`);
+          $(`<a href="${escapeHtml(b.gameUrl || `game.php?gameid=${b.tacGameId}`)}" target="_blank" class="cp-mini-btn cp-mini-btn--accent" style="text-align:center;text-decoration:none;">&#9876; Go to FV Game #${b.tacGameId}</a>`).appendTo($act);
+          if (b.myInvolved) {
+            $('<button type="button" class="cp-mini-btn">&#10003; Declare Finished</button>')
+              .on("click", () => syncTacticalBattle(b.systemId))
+              .appendTo($act);
+          }
+          $det.append($act);
+        }
+        $item.append($det);
+      }
+
+      $body.append($item);
+    });
+  }
+
+  // ── Campaign & Battle History Modal ────────────────────────────────────────
+  function openHistoryModal(tab) {
+    if (tab) state.historyTab = tab;
+    $("#cpHistoryModal").removeAttr("hidden");
+    renderHistoryModal();
+    loadHistoryLog();
+  }
+
+  function closeHistoryModal() {
+    $("#cpHistoryModal").attr("hidden", true);
+  }
+
+  function loadHistoryLog() {
+    $.getJSON("campaignApi.php", { action: "history", id: state.campaignId })
+      .done(res => {
+        state.historyLogRows = (res && Array.isArray(res.history)) ? res.history : [];
+        if (res && Array.isArray(res.battleHistory) && state.campaign) {
+          state.campaign.battleHistory = res.battleHistory;
+        }
+        if (!$("#cpHistoryModal").is("[hidden]")) {
+          renderHistoryModal();
+        }
+      });
+  }
+
+  function renderHistoryModal() {
+    if (!state.campaign) return;
+    $("#cpHistoryTabs .cp-sm-tab").each(function () {
+      $(this).toggleClass("is-active", $(this).attr("data-history-tab") === state.historyTab);
+    });
+    const $body = $("#cpHistoryBody").empty();
+
+    if (state.historyTab === "battles") {
+      const battles = state.campaign.battleHistory || [];
+      if (battles.length === 0) {
+        $body.append('<div class="cp-empty">No tactical battles have been fought in this campaign yet.</div>');
+        return;
+      }
+      battles.forEach(b => {
+        const isRes = b.status === "RESOLVED";
+        const badge = isRes
+          ? '<span class="cp-diplo-badge" style="color:#4cff8f;">RESOLVED</span>'
+          : `<span class="cp-diplo-badge" style="color:#ff6e6e;">ACTIVE · FV Turn ${b.fvTurn || 1}</span>`;
+        const $card = $('<div class="cp-battle-item"></div>');
+        $card.append(`
+          <div class="cp-battle-item-head" style="cursor:default;">
+            <div><strong>Turn ${b.turn} &mdash; ${escapeHtml(b.systemName)}</strong> <small style="color:var(--fv-text-dim);">FV Game #${b.tacGameId} · ${escapeHtml(b.terrainSummary || "")}</small></div>
+            ${badge}
+          </div>
+        `);
+        const $inner = $('<div class="cp-battle-item-body"></div>');
+        if (isRes && b.resultSummary) {
+          $inner.append(renderBattleOutcomeBlock(b));
+        } else {
+          $inner.append(`<div class="cp-outliner-meta" style="margin:0;">Battle still in progress (${escapeHtml(b.fvStatus || "ACTIVE")}).</div>`);
+        }
+        if (b.tacGameId) {
+          $inner.append(`<div style="margin-top:8px;"><a href="${escapeHtml(b.gameUrl || `game.php?gameid=${b.tacGameId}`)}" target="_blank" class="cp-btn-link" style="display:inline-block;">Open FV Game #${b.tacGameId}</a></div>`);
+        }
+        $card.append($inner);
+        $body.append($card);
+      });
+      return;
+    }
+
+    // Campaign Activity Log tab
+    const rows = state.historyLogRows || [];
+    if (rows.length === 0) {
+      $body.append('<div class="cp-empty">No campaign activity logged yet.</div>');
+      return;
+    }
+    const $tbl = $('<table class="cp-ledger-table"><thead><tr><th>Event</th><th>Details</th></tr></thead><tbody></tbody></table>');
+    const $tb = $tbl.find("tbody");
+    rows.forEach(r => {
+      $tb.append(`<tr><td><strong>${escapeHtml(r.eventType || "")}</strong></td><td>${escapeHtml(r.message || "")}</td></tr>`);
+    });
+    $body.append($tbl);
   }
 
   function renderInitialFleetPanel() {
@@ -6254,6 +6781,417 @@
     };
   }
 
+  // ── Combat Declaration / Resolution Modal ──────────────────────────────────
+  function openCombatDeclareModal(systemId) {
+    state.combatModalSysId = systemId;
+    $("#cpCombatStatus").attr("hidden", true).text("");
+    renderCombatDeclareModal();
+    $("#cpCombatDeclareModal").removeAttr("hidden");
+  }
+
+  function closeCombatDeclareModal() {
+    $("#cpCombatDeclareModal").attr("hidden", true);
+    state.combatModalSysId = null;
+  }
+
+  function submitCombatDeclaration(systemId, choice) {
+    const isUndo = (choice === "UNDO");
+    const $st = $("#cpCombatStatus").removeAttr("hidden").text(isUndo ? "Undoing declaration..." : `Setting ${choice} declaration...`);
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "submit_combat_declaration",
+        campaignId: state.campaignId,
+        systemId,
+        choice
+      })
+    })
+      .done(res => {
+        if (res && res.advanced) {
+          closeCombatDeclareModal();
+        } else if (isUndo) {
+          $st.text("Declaration cleared. Choose Attack or Retreat before clicking End Combat Declaration.");
+        } else if (choice === "RETREAT") {
+          $st.text("Retreat selected and previewed on the galaxy map. You can undo or change until you click End Combat Declaration.");
+        } else {
+          $st.text("Attack selected. You can undo or change until you click End Combat Declaration.");
+        }
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Failed to update combat declaration.";
+        $st.text(msg);
+      });
+  }
+
+  function createTacticalBattle(systemId, terrainMode) {
+    const $st = $("#cpCombatStatus").removeAttr("hidden").text("Generating Fiery Void tactical battle (12-cat simultaneous movement)...");
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "create_tactical_battle",
+        campaignId: state.campaignId,
+        systemId,
+        terrainMode: terrainMode || "system"
+      })
+    })
+      .done(res => {
+        $st.text(`Created Fiery Void Battle #${res.tacGameId} (${res.shipCount || 0} ships transferred).`);
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Failed to create Fiery Void tactical battle.";
+        $st.text(msg);
+      });
+  }
+
+  function syncTacticalBattle(systemId) {
+    const $st = $("#cpCombatStatus").removeAttr("hidden").text("Checking Fiery Void game state & syncing battle results...");
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "sync_tactical_battle",
+        campaignId: state.campaignId,
+        systemId
+      })
+    })
+      .done(res => {
+        const retCnt = (res.retreatedFleets || []).length;
+        const trapCnt = (res.trappedDestroyedFleets || []).length;
+        $st.text(`Battle synced: ${res.destroyedShipCount || 0} ship(s) destroyed, ${res.damagedShipCount || 0} damaged, ${retCnt} fleet(s) retreated${trapCnt > 0 ? `, ${trapCnt} trapped & destroyed` : ""}.`);
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Cannot declare combat finished: the Fiery Void game is not yet complete.";
+        $st.text(msg);
+        window.alert(msg);
+      });
+  }
+
+  function renderCombatDeclareModal() {
+    if (!state.campaign || !state.combatModalSysId) return;
+    const contested = (state.campaign.contestedSystems || []).find(cs => cs.systemId === state.combatModalSysId);
+    const $body = $("#cpCombatBody").empty();
+    if (!contested) {
+      $body.append('<div class="cp-empty">This star system is no longer contested.</div>');
+      return;
+    }
+
+    const isResolution = state.campaign.phase === "campaign_combat_resolution";
+    $("#cpCombatKicker").text(isResolution ? "5. Combat Resolution" : "4. Combat Declaration");
+    $("#cpCombatTitle").text(`Conflict at ${contested.systemName}`);
+
+    $body.append(`<div class="cp-detail-section-title">Fleets in ${escapeHtml(contested.systemName)}</div>`);
+    (contested.fleets || []).forEach(fl => {
+      const slot = getSlotByPlayerId(fl.playerId);
+      const pName = slot ? (slot.username || "Commander") : `Player #${fl.playerId}`;
+      const pFac = slot ? (slot.faction || "") : "";
+      const col = getPlayerColor(fl.playerId);
+      const isMineFl = fl.playerId === state.userId;
+      const isFlOwner = contested.ownerPlayerId && fl.playerId === contested.ownerPlayerId;
+      const decl = (isResolution || isMineFl) && contested.declarations ? contested.declarations[fl.playerId] : null;
+      const declDisplay = decl === "ATTACK" ? (isFlOwner ? "DEFEND" : "ATTACK") : decl;
+      const declTag = declDisplay
+        ? `<span class="cp-info-tag" style="border-color:${decl === "ATTACK" ? "#ff6e6e" : "#6ad4ff"};color:${decl === "ATTACK" ? "#ff9b9b" : "#8ee0ff"};">${escapeHtml(declDisplay)}</span>`
+        : `<span class="cp-outliner-meta" style="margin:0;">${isMineFl ? "Pending" : "Hidden"}</span>`;
+      $body.append(`
+        <div class="cp-combat-fleet-row">
+          <div>
+            <strong><span class="cp-color-dot" style="background:${escapeHtml(col)};"></span>${escapeHtml(fl.name)}</strong>
+            <div class="cp-outliner-meta" style="margin:0;">${escapeHtml(pName)}${pFac ? ` · ${escapeHtml(pFac)}` : ""} · ${fl.shipCount} ship(s) · ${Number(fl.pointCost || 0).toLocaleString()} pts</div>
+          </div>
+          ${declTag}
+        </div>
+      `);
+    });
+
+    if (isResolution) {
+      const battle = contested.battle;
+      if (!battle || !battle.tacGameId) {
+        $body.append(`
+          <div class="cp-stance-box" style="margin-top:10px;">
+            <div class="cp-stance-desc">
+              <strong>Tactical Battle Initializing:</strong> Fiery Void battles are generated automatically at the start of <strong>5. Combat Resolution</strong>. Click Refresh if the game link has not appeared yet.
+            </div>
+          </div>
+        `);
+        const $refRow = $('<div style="margin-top:10px;"></div>');
+        $('<button type="button" class="cp-mini-btn" style="width:100%;">&#8635; Refresh Battle Status</button>')
+          .on("click", () => loadCampaign(false))
+          .appendTo($refRow);
+        $body.append($refRow);
+      } else if (battle.status === "RESOLVED" && battle.resultSummary) {
+        const rs = battle.resultSummary;
+        const retHtml = (rs.retreatedFleets || []).map(rf =>
+          `<div>&#8617; <strong>${escapeHtml(rf.fleetName)}</strong> retreated to <strong>${escapeHtml(rf.toSystemName)}</strong> (${escapeHtml(rf.routeType)})</div>`
+        ).join("");
+        const trapHtml = (rs.trappedDestroyedFleets || []).map(tf =>
+          `<div style="color:#ff6e6e;">&#9760; <strong>${escapeHtml(tf.fleetName)}</strong> unable to retreat &mdash; <strong>DESTROYED</strong></div>`
+        ).join("");
+        $body.append(`
+          <div class="cp-stance-box" style="margin-top:10px;">
+            <div class="cp-stance-desc">
+              <strong>Battle #${battle.tacGameId} Finished &amp; Imported</strong> (${escapeHtml(battle.terrainSummary || "")})<br>
+              Ships Destroyed: <strong>${rs.destroyedShipCount || 0}</strong> &middot; Surviving Damaged: <strong>${rs.damagedShipCount || 0}</strong>
+              ${retHtml}${trapHtml}
+            </div>
+          </div>
+        `);
+        $body.append(
+          `<div style="margin-top:8px;"><a href="${escapeHtml(battle.gameUrl || `game.php?gameid=${battle.tacGameId}`)}" target="_blank" class="cp-btn-link" style="display:inline-block;">View Completed FV Game #${battle.tacGameId}</a></div>`
+        );
+      } else {
+        $body.append(`
+          <div class="cp-stance-box" style="margin-top:10px;">
+            <div class="cp-stance-desc">
+              <strong>Fiery Void Battle #${battle.tacGameId} Active</strong><br>
+              <span>${escapeHtml(battle.terrainSummary || "12-Cat Simultaneous Movement")}</span><br>
+              ${contested.myInvolved
+                ? "Click <strong>Go to Battle</strong> to play in Fiery Void. Once the game is over, click <strong>Declare Combat Finished</strong> to pull all ship damage, losses, and retreats back into the campaign."
+                : "Click <strong>Go to Battle</strong> to view or spectate this tactical engagement in Fiery Void."}
+            </div>
+          </div>
+        `);
+        const $actRow = $(`<div style="display:grid;grid-template-columns:${contested.myInvolved ? "repeat(2,minmax(0,1fr))" : "1fr"};gap:8px;margin-top:10px;"></div>`);
+        $(`<a href="${escapeHtml(battle.gameUrl || `game.php?gameid=${battle.tacGameId}`)}" target="_blank" class="cp-combat-btn cp-combat-btn--attack" style="text-decoration:none;"></a>`)
+          .html(`<strong>&#9876; Go to FV Game #${battle.tacGameId}</strong><small>${contested.myInvolved ? "Open the tactical battle in Fiery Void." : "Spectate this battle in Fiery Void."}</small>`)
+          .appendTo($actRow);
+        if (contested.myInvolved) {
+          $('<button type="button" class="cp-combat-btn cp-combat-btn--retreat"></button>')
+            .html('<strong>&#10003; Declare Combat Finished</strong><small>Pulls all ship damage, destroyed units &amp; forced retreats into the campaign.</small>')
+            .on("click", () => syncTacticalBattle(contested.systemId))
+            .appendTo($actRow);
+        }
+        $body.append($actRow);
+      }
+      return;
+    }
+
+    if (!contested.myInvolved) {
+      $body.append('<div class="cp-empty" style="margin-top:10px;">You do not have a fleet participating in this conflict. Waiting for involved commanders to declare.</div>');
+      return;
+    }
+
+    const rp = contested.myRetreatPreview;
+    const canRetreat = !!(rp && rp.available && rp.toSystemName);
+    const rtNames = { GATE: "Jump Gate", HSB_2: "2u HSB Jump", HSB_1: "1u HSB Jump" };
+    let retreatDescHtml = "Retreat not possible — no enemy-free system is reachable (combat must occur).";
+    if (canRetreat) {
+      const via = rtNames[rp.routeType] || rp.routeType;
+      const towardNote = (rp.closestOwnedName && rp.closestOwnedName !== rp.toSystemName)
+        ? ` (toward <strong>${escapeHtml(rp.closestOwnedName)}</strong>)`
+        : "";
+      retreatDescHtml = `Retreats to <strong>${escapeHtml(rp.toSystemName)}</strong> via <strong>${escapeHtml(via)}</strong> (${rp.distanceUnits}u)${towardNote}. Locked for next Orders phase.`;
+    }
+
+    $body.append(`
+      <div class="cp-stance-box" style="margin-top:10px;">
+        <div class="cp-stance-desc">
+          Choose <strong>Attack</strong> or <strong>Retreat</strong>. If <em>either</em> commander chooses <strong>Attack</strong>, battle ensues in <strong>5. Combat Resolution</strong>.
+          Retreat moves toward your nearest owned system into an enemy-free system; if none is reachable, combat must occur.
+          Selections can be changed or undone until locked in via <strong>End Combat Declaration</strong>.
+        </div>
+      </div>
+    `);
+
+    const isSystemOwner = !!(contested.ownerPlayerId && contested.ownerPlayerId === state.userId);
+    const primaryLabel = isSystemOwner ? "&#128737; Defend" : "&#9876; Attack";
+    const primarySmall = isSystemOwner
+      ? "Defend your star system at your fleet's hex location (determines battle terrain) and force Tactical Combat."
+      : "Engage enemy forces and force Tactical Combat in Combat Resolution.";
+    const myChoiceDisplay = contested.myChoice === "ATTACK" ? (isSystemOwner ? "DEFEND" : "ATTACK") : contested.myChoice;
+
+    const $choices = $('<div class="cp-combat-choices"></div>');
+    $('<button type="button" class="cp-combat-btn cp-combat-btn--attack"></button>')
+      .toggleClass("is-chosen", contested.myChoice === "ATTACK")
+      .html(`<strong>${primaryLabel}</strong><small>${primarySmall}</small>`)
+      .on("click", () => submitCombatDeclaration(contested.systemId, "ATTACK"))
+      .appendTo($choices);
+
+    $('<button type="button" class="cp-combat-btn cp-combat-btn--retreat"></button>')
+      .toggleClass("is-chosen", contested.myChoice === "RETREAT")
+      .prop("disabled", !canRetreat)
+      .css("opacity", canRetreat ? "1" : "0.45")
+      .html(`<strong>&#8617; Retreat</strong><small>${retreatDescHtml}</small>`)
+      .on("click", () => {
+        if (canRetreat) submitCombatDeclaration(contested.systemId, "RETREAT");
+      })
+      .appendTo($choices);
+
+    $body.append($choices);
+
+    if (contested.myChoice) {
+      const $choiceRow = $('<div style="margin-top:10px;"></div>');
+      $choiceRow.append(
+        `<span class="cp-outliner-meta" style="margin:0;">Current selection: <strong style="color:${contested.myChoice === "ATTACK" ? "#ff9b9b" : "#8ee0ff"};">${escapeHtml(myChoiceDisplay)}</strong>${contested.myChoice === "RETREAT" ? " (route previewed on map)" : ""}</span>`
+      );
+      $body.append($choiceRow);
+    }
+  }
+
+  // ── Diplomacy Modal (Players, Races & Declared Standings) ──────────────────
+  const DEFAULT_DIPLOMACY_STANDINGS = {
+    ALLIED:         { label: "Allied",              color: "#4cff8f" },
+    NON_AGGRESSION: { label: "Non-Aggression Pact", color: "#6ad4ff" },
+    NEUTRAL:        { label: "Neutral",             color: "#c7d8e8" },
+    HOSTILE:        { label: "Hostile",             color: "#ffb84d" },
+    WAR:            { label: "At War",              color: "#ff5c5c" }
+  };
+
+  function getDiplomacyStandingMeta(key) {
+    const map = (state.campaign && state.campaign.diplomacyStandings) || DEFAULT_DIPLOMACY_STANDINGS;
+    const k = String(key || "NEUTRAL").toUpperCase();
+    return { key: map[k] ? k : "NEUTRAL", ...(map[k] || DEFAULT_DIPLOMACY_STANDINGS.NEUTRAL) };
+  }
+
+  function getDeclaredStanding(fromPlayerId, toPlayerId) {
+    const diplo = (state.campaign && state.campaign.diplomacy) || {};
+    const row = diplo[String(fromPlayerId)] || diplo[fromPlayerId] || {};
+    return row[String(toPlayerId)] || row[toPlayerId] || "NEUTRAL";
+  }
+
+  function openDiplomacyModal() {
+    $("#cpDiplomacyStatus").attr("hidden", true).text("");
+    renderDiplomacyModal();
+    $("#cpDiplomacyModal").removeAttr("hidden");
+  }
+
+  function closeDiplomacyModal() {
+    $("#cpDiplomacyModal").attr("hidden", true);
+  }
+
+  function setDiplomacyStanding(targetPlayerId, standing) {
+    const $st = $("#cpDiplomacyStatus").removeAttr("hidden").text("Updating diplomatic standing...");
+    $.ajax({
+      url: "campaignApi.php",
+      method: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({
+        action: "set_diplomacy_standing",
+        campaignId: state.campaignId,
+        targetPlayerId,
+        standing
+      })
+    })
+      .done(res => {
+        $st.text(`Declared standing updated to ${(res && res.label) || standing}.`);
+        loadCampaign(false);
+      })
+      .fail(xhr => {
+        const msg = (xhr.responseJSON && xhr.responseJSON.error) || "Failed to update diplomatic standing.";
+        $st.text(msg);
+      });
+  }
+
+  function renderDiplomacyModal() {
+    if (!state.campaign) return;
+    const $body = $("#cpDiplomacyBody").empty();
+    const joined = (state.campaign.slots || []).filter(sl => sl.inviteStatus === "JOINED" && sl.playerId);
+    const standingDefs = state.campaign.diplomacyStandings || DEFAULT_DIPLOMACY_STANDINGS;
+    const standingKeys = Object.keys(standingDefs);
+
+    if (joined.length === 0) {
+      $body.append('<div class="cp-empty">No commanders have joined this campaign yet.</div>');
+      return;
+    }
+
+    $body.append(`<div class="cp-detail-section-title">Campaign Powers (${joined.length})</div>`);
+    const $table = $(`
+      <table class="cp-ledger-table">
+        <thead>
+          <tr>
+            <th>Commander</th>
+            <th>Race / Faction</th>
+            <th>Their Standing Toward You</th>
+            <th>Your Declared Standing</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    `);
+    const $tbody = $table.find("tbody");
+
+    joined.forEach(sl => {
+      const pid = sl.playerId;
+      const isMe = pid === state.userId;
+      const col = sl.color || getPlayerColor(pid, "#6ad4ff");
+      const roleTag = sl.role === "CM" ? ' <span class="cp-home-badge" style="font-size:9px;padding:1px 4px;">CM</span>' : "";
+      const meTag = isMe ? ' <small style="color:var(--fv-text-dim);">(You)</small>' : "";
+
+      const $tr = $("<tr></tr>");
+      $tr.append(
+        `<td><strong><span class="cp-color-dot" style="background:${escapeHtml(col)};"></span>${escapeHtml(sl.username || `Player #${pid}`)}</strong>${roleTag}${meTag}</td>`
+      );
+      $tr.append(`<td>${escapeHtml(sl.faction || "Unassigned")}</td>`);
+
+      if (isMe) {
+        $tr.append('<td style="color:var(--fv-text-dim);">&mdash;</td>');
+        $tr.append('<td style="color:var(--fv-text-dim);">Your Empire</td>');
+      } else {
+        const theirMeta = getDiplomacyStandingMeta(getDeclaredStanding(pid, state.userId));
+        const myKey = getDeclaredStanding(state.userId, pid);
+        $tr.append(
+          `<td><span class="cp-diplo-badge" style="color:${escapeHtml(theirMeta.color)};">${escapeHtml(theirMeta.label)}</span></td>`
+        );
+        const $sel = $('<select class="cp-diplo-select"></select>');
+        standingKeys.forEach(k => {
+          const optLabel = (standingDefs[k] && standingDefs[k].label) || k;
+          $("<option></option>").val(k).text(optLabel).prop("selected", k === myKey).appendTo($sel);
+        });
+        $sel.on("change", function () {
+          setDiplomacyStanding(pid, $(this).val());
+        });
+        $tr.append($("<td></td>").append($sel));
+      }
+      $tbody.append($tr);
+    });
+
+    $body.append($table);
+
+    // Full Diplomatic Matrix: every player's declared standing toward all other players
+    if (joined.length >= 2) {
+      $body.append('<div class="cp-detail-section-title" style="margin-top:14px;">Declared Standings Matrix (Row &rarr; Column)</div>');
+      const $matWrap = $('<div style="overflow-x:auto;"></div>');
+      const $mat = $('<table class="cp-ledger-table"><thead><tr><th>From \\ To</th></tr></thead><tbody></tbody></table>');
+      const $headRow = $mat.find("thead tr");
+      joined.forEach(colSl => {
+        const colColor = colSl.color || getPlayerColor(colSl.playerId, "#6ad4ff");
+        $headRow.append(
+          `<th><span class="cp-color-dot" style="background:${escapeHtml(colColor)};"></span>${escapeHtml(colSl.username || `P${colSl.playerId}`)}</th>`
+        );
+      });
+
+      const $matBody = $mat.find("tbody");
+      joined.forEach(rowSl => {
+        const rowColor = rowSl.color || getPlayerColor(rowSl.playerId, "#6ad4ff");
+        const $mtr = $("<tr></tr>");
+        $mtr.append(
+          `<td><strong><span class="cp-color-dot" style="background:${escapeHtml(rowColor)};"></span>${escapeHtml(rowSl.username || `P${rowSl.playerId}`)}</strong></td>`
+        );
+        joined.forEach(colSl => {
+          if (rowSl.playerId === colSl.playerId) {
+            $mtr.append('<td style="color:var(--fv-text-dim);text-align:center;">&mdash;</td>');
+          } else {
+            const stMeta = getDiplomacyStandingMeta(getDeclaredStanding(rowSl.playerId, colSl.playerId));
+            $mtr.append(
+              `<td><span class="cp-diplo-badge" style="color:${escapeHtml(stMeta.color)};">${escapeHtml(stMeta.label)}</span></td>`
+            );
+          }
+        });
+        $matBody.append($mtr);
+      });
+
+      $matWrap.append($mat);
+      $body.append($matWrap);
+    }
+  }
+
   function openEconomyLedger(tab) {
     if (tab) state.ledgerTab = tab;
     renderEconomyLedger();
@@ -6619,12 +7557,22 @@
         renderPhaseFlowWidget();
         renderInitialFleetPanel();
         renderDeployPanel();
+        renderCombatListPanel();
         renderPhaseActionButton();
         if (!$("#cpFleetManagerModal").is("[hidden]")) {
           renderFleetManager();
         }
         if (!$("#cpEconomyLedgerModal").is("[hidden]")) {
           renderEconomyLedger();
+        }
+        if (!$("#cpCombatDeclareModal").is("[hidden]")) {
+          renderCombatDeclareModal();
+        }
+        if (!$("#cpDiplomacyModal").is("[hidden]")) {
+          renderDiplomacyModal();
+        }
+        if (!$("#cpHistoryModal").is("[hidden]")) {
+          renderHistoryModal();
         }
         if (!$("#cpSystemManageModal").is("[hidden]")) {
           renderSystemManageModal();
@@ -6661,6 +7609,19 @@
     function submitCurrentPhaseReady() {
       if (!state.campaign || !state.campaign.mySlot) return;
       const nextReady = !state.campaign.mySlot.isReady;
+
+      // Client-side guard with immediate popup if player tries to end Combat Resolution while combats are still active
+      if (nextReady && state.campaign.phase === "campaign_combat_resolution") {
+        const activeBattles = (state.campaign.contestedSystems || []).filter(
+          cs => cs.hasAttack && (!cs.battle || cs.battle.status !== "RESOLVED")
+        );
+        if (activeBattles.length > 0) {
+          const names = activeBattles.map(cs => cs.systemName).join(", ");
+          window.alert(`You still have active combats (${names}). Finish your battle(s) and click "Declare Combat Finished" on the combat icon before ending Combat Resolution.`);
+          return;
+        }
+      }
+
       $.ajax({
         url: "campaignApi.php",
         method: "POST",
@@ -6674,7 +7635,11 @@
         .done(() => loadCampaign(false))
         .fail(xhr => {
           const msg = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : "Could not update phase ready state.";
-          showInitialStatus(msg);
+          if (state.campaign && state.campaign.phase === "campaign_initial") {
+            showInitialStatus(msg);
+          } else {
+            window.alert(msg);
+          }
         });
     }
 
@@ -6766,12 +7731,15 @@
       state.phaseActionClosed = !state.phaseActionClosed;
       renderInitialFleetPanel();
       renderDeployPanel();
+      renderCombatListPanel();
       renderPhaseActionButton();
       if (!state.phaseActionClosed && state.campaign) {
         if (state.campaign.phase === "campaign_deploy") {
           bringWindowToFront(document.getElementById("cpDeployPanel"));
         } else if (state.campaign.phase === "campaign_initial") {
           bringWindowToFront(document.getElementById("cpInitialBanner"));
+        } else if (state.campaign.phase === "campaign_combat" || state.campaign.phase === "campaign_combat_resolution") {
+          bringWindowToFront(document.getElementById("cpCombatListPanel"));
         }
       }
     });
@@ -6815,10 +7783,45 @@
     });
     $("#btnCloseSysPlanet").on("click", closeSysPlanetView);
     $("#btnCloseDetails").on("click", closeDetailsPanel);
-    $("#btnOpenFleetManager").on("click", openFleetManager);
+    $("#btnOpenFleetManager").on("click", () => { $("#cpCommandMenu").attr("hidden", true); openFleetManager(); });
     $("#btnCloseFleetManager, #cpFmBackdrop").on("click", closeFleetManager);
-    $("#btnOpenEconomyLedger, #cpTreasuryBadge").on("click", () => openEconomyLedger());
+    $("#btnOpenEconomyLedger, #cpTreasuryBadge").on("click", () => { $("#cpCommandMenu").attr("hidden", true); openEconomyLedger(); });
     $("#btnCloseEconomyLedger, #cpLedgerBackdrop").on("click", closeEconomyLedger);
+    $("#btnOpenDiplomacy").on("click", () => { $("#cpCommandMenu").attr("hidden", true); openDiplomacyModal(); });
+    $("#btnCloseDiplomacy, #cpDiplomacyBackdrop").on("click", closeDiplomacyModal);
+    $("#btnOpenHistory").on("click", () => { $("#cpCommandMenu").attr("hidden", true); openHistoryModal(); });
+    $("#btnCloseHistory, #cpHistoryBackdrop").on("click", closeHistoryModal);
+    $("#btnRefreshHistory").on("click", () => { loadCampaign(false); loadHistoryLog(); });
+    $("#cpHistoryTabs").on("click", ".cp-sm-tab", function () {
+      state.historyTab = $(this).attr("data-history-tab") || "battles";
+      renderHistoryModal();
+    });
+    $("#btnRefreshCombats").on("click", () => loadCampaign(false));
+    $("#btnCloseCombatListPanel").on("click", () => {
+      state.phaseActionClosed = true;
+      renderCombatListPanel();
+      renderPhaseActionButton();
+    });
+    $("#btnCommandMenu").on("click", function (e) {
+      e.stopPropagation();
+      const $menu = $("#cpCommandMenu");
+      const opening = $menu.is("[hidden]");
+      $("#cpCmMenu").attr("hidden", true);
+      if (opening) {
+        $menu.removeAttr("hidden");
+        $(this).attr("aria-expanded", "true");
+      } else {
+        $menu.attr("hidden", true);
+        $(this).attr("aria-expanded", "false");
+      }
+    });
+    $(document).on("click", function (e) {
+      if (!$(e.target).closest("#cpCommandMenuWrap").length) {
+        $("#cpCommandMenu").attr("hidden", true);
+        $("#btnCommandMenu").attr("aria-expanded", "false");
+      }
+    });
+    $("#btnCloseCombatModal, #cpCombatBackdrop").on("click", closeCombatDeclareModal);
     $("#cpLedgerTabs").on("click", ".cp-sm-tab", function () {
       state.ledgerTab = $(this).attr("data-ledger-tab") || "overview";
       renderEconomyLedger();
@@ -6904,11 +7907,14 @@
 
     makeDraggableWindow("#cpDetailsPanel", ".cp-details-head", false);
     makeDraggableWindow("#cpDeployPanel", ".cp-initial-head", false);
+    makeDraggableWindow("#cpCombatListPanel", ".cp-initial-head", false);
     makeDraggableWindow("#cpOutliner", ".cp-outliner-head", false);
     makeDraggableWindow("#cpSystemHexWindow", ".cp-hex-window-head", false);
     makeDraggableWindow("#cpInitialBanner", null, false);
     makeDraggableWindow("#cpFleetManagerModal .cp-modal-panel", ".cp-initial-head", true);
     makeDraggableWindow("#cpEconomyLedgerModal .cp-modal-panel", ".cp-initial-head", true);
+    makeDraggableWindow("#cpDiplomacyModal .cp-modal-panel", ".cp-initial-head", true);
+    makeDraggableWindow("#cpHistoryModal .cp-modal-panel", ".cp-initial-head", true);
     makeDraggableWindow("#cpFleetInspectWindow", ".cp-inspect-head", false);
     $("#btnCloseFleetInspect").on("click", closeFleetScsInspector);
 
@@ -7237,20 +8243,29 @@
         const rect = canvas.getBoundingClientRect();
         const px = e.clientX - rect.left;
         const py = e.clientY - rect.top;
+        let nextCombatSysId = null;
+        for (const ch of state.combatIconHits) {
+          if (Math.hypot(px - ch.x, py - ch.y) <= ch.r) {
+            nextCombatSysId = ch.systemId;
+            break;
+          }
+        }
         let nextKey = null;
         let bestD = Infinity;
-        for (const h of state.mapIconHits) {
-          if (!h.entity) continue;
-          const activeHitR = h.entity.iconType === "fleet" ? 24 : 18;
-          const hitR = state.hoveredMapIconKey === h.entity.key ? Math.max(h.r, activeHitR) : h.r;
-          const d = Math.hypot(px - h.x, py - h.y);
-          if (d <= hitR && d < bestD) {
-            bestD = d;
-            nextKey = h.entity.key;
+        if (!nextCombatSysId) {
+          for (const h of state.mapIconHits) {
+            if (!h.entity) continue;
+            const activeHitR = h.entity.iconType === "fleet" ? 24 : 18;
+            const hitR = state.hoveredMapIconKey === h.entity.key ? Math.max(h.r, activeHitR) : h.r;
+            const d = Math.hypot(px - h.x, py - h.y);
+            if (d <= hitR && d < bestD) {
+              bestD = d;
+              nextKey = h.entity.key;
+            }
           }
         }
         let nextSysId = null;
-        if (!nextKey) {
+        if (!nextCombatSysId && !nextKey) {
           const geom = getGeometry(canvas, state.campaign.mapConfig);
           let bestSysDist = 18;
           for (const s of state.campaign.mapConfig.systems || []) {
@@ -7263,10 +8278,11 @@
             }
           }
         }
-        if (nextKey !== state.hoveredMapIconKey || nextSysId !== state.hoveredSystemId) {
+        if (nextCombatSysId !== state.hoveredCombatSysId || nextKey !== state.hoveredMapIconKey || nextSysId !== state.hoveredSystemId) {
+          state.hoveredCombatSysId = nextCombatSysId;
           state.hoveredMapIconKey = nextKey;
           state.hoveredSystemId = nextSysId;
-          canvas.style.cursor = (nextKey || nextSysId) ? "pointer" : "";
+          canvas.style.cursor = (nextCombatSysId || nextKey || nextSysId) ? "pointer" : "";
           renderMap();
         }
       });
@@ -7303,6 +8319,16 @@
           const rect = canvas.getBoundingClientRect();
           const px = e.clientX - rect.left;
           const py = e.clientY - rect.top;
+
+          // 0. Check large Combat Declaration / Resolution icon above contested systems first
+          for (const ch of state.combatIconHits) {
+            if (Math.hypot(px - ch.x, py - ch.y) <= ch.r) {
+              openCombatDeclareModal(ch.systemId);
+              state.dragging = false;
+              canvas.classList.remove("is-dragging");
+              return;
+            }
+          }
 
           // 1. Check clickable map icons first (Fleet, Jump Gate, Star Base, Ship Yard, Mining Facility, Freighter, Mine Field)
           let iconHit = null;

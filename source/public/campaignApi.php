@@ -296,6 +296,45 @@ try {
         exit;
     }
 
+    if ($action === 'submit_combat_declaration') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $choice = (string)($body['choice'] ?? '');
+        $res = $db->submitCombatDeclaration($campaignId, $userid, $systemId, $choice);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'set_diplomacy_standing') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $targetPlayerId = (int)($body['targetPlayerId'] ?? 0);
+        $standing = (string)($body['standing'] ?? 'NEUTRAL');
+        $res = $db->setDiplomacyStanding($campaignId, $userid, $targetPlayerId, $standing);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'create_tactical_battle') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $terrainMode = (string)($body['terrainMode'] ?? 'system');
+        $res = $db->createTacticalBattle($campaignId, $userid, $systemId, $terrainMode);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'sync_tactical_battle') {
+        $campaignId = (int)($body['campaignId'] ?? 0);
+        $systemId = (int)($body['systemId'] ?? 0);
+        $res = $db->syncTacticalBattleResult($campaignId, $userid, $systemId);
+        if (ob_get_length()) ob_clean();
+        echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'complete_initial_fleet' || $action === 'submit_phase_ready') {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $ready = !empty($body['ready']);

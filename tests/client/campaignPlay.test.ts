@@ -394,7 +394,9 @@ describe('campaignPlay.js UI panels, deploy, fleet manager, phase flow & API', (
         const phaseLabels = env.getEl('cpPhaseFlow').children.map(ch => ch.textContent);
         expect(phaseLabels.join(' ')).not.toContain('Supply');
         expect(phaseLabels.join(' ')).toContain('1. Deploy');
-        expect(phaseLabels.join(' ')).toContain('5. Clean Up');
+        expect(phaseLabels.join(' ')).toContain('4. Declare');
+        expect(phaseLabels.join(' ')).toContain('5. Combat');
+        expect(phaseLabels.join(' ')).toContain('6. Clean Up');
 
         p.renderPhaseActionButton();
         expect(env.getEl('btnEndPhaseTurn').attrs.has('hidden')).toBe(false);

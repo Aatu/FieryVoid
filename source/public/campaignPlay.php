@@ -55,8 +55,15 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       <span id="cpPhaseReadyBadge" class="cp-pill">0 / 0 Ready</span>
       <span id="cpTreasuryBadge" class="cp-pill cp-pill--gold cp-pill--clickable" title="Click to open Economy Ledger">3000 pts</span>
       <span id="cpFactionBadge" class="cp-pill">Commander: <?php echo htmlspecialchars($playerName, ENT_QUOTES, 'UTF-8'); ?></span>
-      <button id="btnOpenEconomyLedger" type="button" class="cp-mini-btn cp-mini-btn--accent" title="Open Empire Economy Ledger &amp; Projections">Ledger</button>
-      <button id="btnOpenFleetManager" type="button" class="cp-mini-btn cp-mini-btn--accent">Fleet Manager</button>
+      <div id="cpCommandMenuWrap" class="cp-dropdown-wrap">
+        <button id="btnCommandMenu" type="button" class="cp-mini-btn cp-mini-btn--accent" aria-expanded="false" aria-controls="cpCommandMenu">Command &#9662;</button>
+        <div id="cpCommandMenu" class="cp-dropdown-menu" hidden>
+          <button id="btnOpenEconomyLedger" type="button" class="cp-dropdown-item">Economy Ledger</button>
+          <button id="btnOpenDiplomacy" type="button" class="cp-dropdown-item">Diplomacy &amp; Standings</button>
+          <button id="btnOpenFleetManager" type="button" class="cp-dropdown-item">Fleet Manager</button>
+          <button id="btnOpenHistory" type="button" class="cp-dropdown-item">Campaign &amp; Battle History</button>
+        </div>
+      </div>
       <a id="btnOpenFvFleetBuilder" href="gamelobby.php?campaignId=<?php echo $campaignId; ?>" class="cp-btn-link cp-btn-link--accent" hidden>FV Fleet Builder</a>
       <button id="btnEndPhaseTurn" type="button" class="cp-btn-primary" hidden>End Phase</button>
       <div id="cpCmMenuWrap" class="cp-dropdown-wrap" hidden>
@@ -112,6 +119,21 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
       </p>
       <div id="cpDeployList" class="cp-ship-catalog cp-deploy-list"></div>
     </div>
+  </section>
+
+  <!-- Combat Resolution Panel (shown during 5. Combat Resolution via Phase Action button) -->
+  <section id="cpCombatListPanel" class="cp-deploy-panel cp-combat-list-panel" aria-label="Active Combats" hidden>
+    <div class="cp-initial-head">
+      <div>
+        <span class="cp-kicker">5. Combat Resolution</span>
+        <h2 class="cp-initial-title">Current Turn Combats</h2>
+      </div>
+      <div class="cp-initial-head-right">
+        <button id="btnRefreshCombats" type="button" class="cp-mini-btn" title="Refresh live FV battle turn &amp; status">&#8635; Refresh</button>
+        <button id="btnCloseCombatListPanel" type="button" class="cp-mini-btn" title="Close">&times;</button>
+      </div>
+    </div>
+    <div id="cpCombatListBody" class="cp-deploy-body"></div>
   </section>
 
   <!-- Left-Side Object / Hex Details Window -->
@@ -273,6 +295,64 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
         <button type="button" class="cp-sm-tab" data-ledger-tab="builds" role="tab">Construction Queue</button>
       </div>
       <div id="cpLedgerBody" class="cp-fm-body"></div>
+    </div>
+  </div>
+
+  <!-- Campaign & Battle History Modal (accessible anytime from Command -> History) -->
+  <div id="cpHistoryModal" class="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cpHistoryTitle" hidden>
+    <div class="cp-modal-backdrop" id="cpHistoryBackdrop"></div>
+    <div class="cp-modal-panel cp-ledger-panel">
+      <div class="cp-initial-head">
+        <div>
+          <span class="cp-kicker">Imperial Archives</span>
+          <h2 id="cpHistoryTitle" class="cp-initial-title">Campaign &amp; Battle History</h2>
+        </div>
+        <div class="cp-initial-head-right">
+          <button id="btnRefreshHistory" type="button" class="cp-mini-btn" title="Refresh History">&#8635; Refresh</button>
+          <button id="btnCloseHistory" type="button" class="cp-mini-btn" title="Close History">&times;</button>
+        </div>
+      </div>
+      <div id="cpHistoryTabs" class="cp-sm-tabs" role="tablist">
+        <button type="button" class="cp-sm-tab is-active" data-history-tab="battles" role="tab">Battle History</button>
+        <button type="button" class="cp-sm-tab" data-history-tab="log" role="tab">Campaign Activity Log</button>
+      </div>
+      <div id="cpHistoryBody" class="cp-fm-body"></div>
+    </div>
+  </div>
+
+  <!-- Diplomacy Modal (Players, Races, and Declared Diplomatic Standings) -->
+  <div id="cpDiplomacyModal" class="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cpDiplomacyTitle" hidden>
+    <div class="cp-modal-backdrop" id="cpDiplomacyBackdrop"></div>
+    <div class="cp-modal-panel cp-diplomacy-panel">
+      <div class="cp-initial-head">
+        <div>
+          <span class="cp-kicker">Diplomatic Corps</span>
+          <h2 id="cpDiplomacyTitle" class="cp-initial-title">Diplomacy &amp; Standings</h2>
+        </div>
+        <div class="cp-initial-head-right">
+          <button id="btnCloseDiplomacy" type="button" class="cp-mini-btn" title="Close Diplomacy">&times;</button>
+        </div>
+      </div>
+      <div id="cpDiplomacyStatus" class="cp-status-msg" hidden></div>
+      <div id="cpDiplomacyBody" class="cp-fm-body"></div>
+    </div>
+  </div>
+
+  <!-- Combat Declaration / Resolution Modal (Attack or Retreat on contested systems) -->
+  <div id="cpCombatDeclareModal" class="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cpCombatTitle" hidden>
+    <div class="cp-modal-backdrop" id="cpCombatBackdrop"></div>
+    <div class="cp-modal-panel cp-combat-panel">
+      <div class="cp-initial-head">
+        <div>
+          <span id="cpCombatKicker" class="cp-kicker">4. Combat Declaration</span>
+          <h2 id="cpCombatTitle" class="cp-initial-title">Contested Star System</h2>
+        </div>
+        <div class="cp-initial-head-right">
+          <button id="btnCloseCombatModal" type="button" class="cp-mini-btn" title="Close">&times;</button>
+        </div>
+      </div>
+      <div id="cpCombatStatus" class="cp-status-msg" hidden></div>
+      <div id="cpCombatBody" class="cp-fm-body"></div>
     </div>
   </div>
 

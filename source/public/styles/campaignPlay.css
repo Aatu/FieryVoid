@@ -2073,3 +2073,164 @@ body.cp-body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Combat Declaration / Resolution Modal ────────────────────────────────── */
+.cp-combat-panel {
+  width: min(560px, 94vw);
+}
+
+.cp-combat-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cp-combat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(106, 212, 255, 0.35);
+  background: rgba(12, 32, 48, 0.88);
+  color: #e6f2ff;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.cp-combat-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.cp-combat-btn strong {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cp-combat-btn small {
+  font-size: 11px;
+  color: var(--fv-text-dim);
+  line-height: 1.35;
+}
+
+.cp-combat-btn--attack {
+  border-color: rgba(255, 92, 92, 0.7);
+  background: rgba(110, 22, 26, 0.65);
+}
+
+.cp-combat-btn--attack:hover:not(:disabled),
+.cp-combat-btn--attack.is-chosen {
+  border-color: #ff6e6e;
+  background: rgba(155, 28, 34, 0.85);
+  box-shadow: 0 0 14px rgba(255, 92, 92, 0.35);
+}
+
+.cp-combat-btn--retreat {
+  border-color: rgba(106, 212, 255, 0.6);
+  background: rgba(16, 48, 72, 0.72);
+}
+
+.cp-combat-btn--retreat:hover:not(:disabled),
+.cp-combat-btn--retreat.is-chosen {
+  border-color: #6ad4ff;
+  background: rgba(24, 72, 108, 0.88);
+  box-shadow: 0 0 14px rgba(106, 212, 255, 0.3);
+}
+
+.cp-combat-fleet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(106, 212, 255, 0.18);
+  background: rgba(5, 17, 28, 0.75);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+/* ── Diplomacy Modal ──────────────────────────────────────────────────────── */
+.cp-diplomacy-panel {
+  width: min(740px, 95vw);
+  max-height: 84vh;
+}
+
+.cp-diplo-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid currentColor;
+  background: rgba(4, 14, 24, 0.75);
+  white-space: nowrap;
+}
+
+.cp-diplo-select {
+  background: rgba(6, 20, 32, 0.92);
+  color: #e6f2ff;
+  border: 1px solid rgba(106, 212, 255, 0.35);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.cp-diplo-select:focus {
+  outline: none;
+  border-color: #6ad4ff;
+}
+
+/* ── Combat Resolution List Panel & Battle Outcome Cards ─────────────────── */
+.cp-combat-list-panel {
+  width: min(560px, 92vw);
+  max-height: calc(100vh - 180px);
+}
+
+.cp-battle-item {
+  border: 1px solid rgba(106, 212, 255, 0.24);
+  border-radius: 5px;
+  background: rgba(5, 18, 30, 0.85);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.cp-battle-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  background: rgba(16, 42, 64, 0.45);
+}
+
+.cp-battle-item-head:hover {
+  background: rgba(24, 58, 86, 0.6);
+}
+
+.cp-battle-item-body {
+  padding: 10px 11px;
+  border-top: 1px solid rgba(106, 212, 255, 0.16);
+}
+
+.cp-ship-outcome-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 7px;
+  font-size: 11.5px;
+  border-bottom: 1px solid rgba(106, 212, 255, 0.1);
+}
+
+.cp-ship-outcome-row:last-child {
+  border-bottom: none;
+}

@@ -8,6 +8,7 @@ require_once __DIR__ . '/phases/DeployPhase.php';
 require_once __DIR__ . '/phases/OrdersPhase.php';
 require_once __DIR__ . '/phases/ProcessOrdersPhase.php';
 require_once __DIR__ . '/phases/CombatPhase.php';
+require_once __DIR__ . '/phases/CombatResolutionPhase.php';
 require_once __DIR__ . '/phases/PostCombatRepairPhase.php';
 require_once __DIR__ . '/phases/LogisticsPhase.php';
 
@@ -18,13 +19,14 @@ require_once __DIR__ . '/phases/LogisticsPhase.php';
  *   campaign_setup   -> Lobby, race choice, ready check
  *   campaign_initial -> 3000 pt initial fleet build from race FV ship list + Homeworld Starship Yard
  *
- * Repeating Turn Loop (1-5, with automatic pre-deploy Supply & Build check):
+ * Repeating Turn Loop (1-6, with automatic pre-deploy Supply & Build check):
  *   (auto) campaign_logistics     -> Check supply lines, resupply ordnance/fighters, repair in-supply damage (shipyard required for destroyed sections), increment build orders & turn
  *   1. campaign_deploy             -> Players deploy built ships at shipyards
  *   2. campaign_orders             -> Player turns: build, move, scout
  *   3. campaign_process_orders     -> Process & animate orders (intel-filtered, starts at 0)
- *   4. campaign_combat             -> Combat setup & resolution in Fiery Void
- *   5. campaign_post_combat_repair -> Clean Up: calculate turn income & upkeep, assign repair orders -> (auto Supply check) -> Step 1
+ *   4. campaign_combat             -> Combat Declaration: Attack or Retreat in contested systems (auto-skipped if none)
+ *   5. campaign_combat_resolution  -> Combat Resolution: resolve tactical battles in Fiery Void (auto-skipped if all retreated)
+ *   6. campaign_post_combat_repair -> Clean Up: calculate turn income & upkeep, assign repair orders -> (auto Supply check) -> Step 1
  */
 class CampaignPhases
 {
@@ -37,6 +39,7 @@ class CampaignPhases
     const ORDERS             = 'campaign_orders';
     const PROCESS_ORDERS     = 'campaign_process_orders';
     const COMBAT             = 'campaign_combat';
+    const COMBAT_RESOLUTION  = 'campaign_combat_resolution';
     const POST_COMBAT_REPAIR = 'campaign_post_combat_repair';
 
     const INITIAL_FLEET_POINTS = 3000;
@@ -89,15 +92,22 @@ class CampaignPhases
                 'description' => 'Execute and animate orders (visibility filtered by race intel level, starting at 0).',
             ],
             self::COMBAT => [
-                'label' => '4. Tactical Combat',
+                'label' => '4. Combat Declaration',
                 'step' => 4,
                 'auto' => false,
-                'actionLabel' => 'End Combat Phase',
-                'description' => 'Generate and resolve tactical battles in Fiery Void.',
+                'actionLabel' => 'End Combat Declaration',
+                'description' => 'Choose Attack or Retreat in every contested star system. If either player chooses Attack, combat ensues in Combat Resolution.',
+            ],
+            self::COMBAT_RESOLUTION => [
+                'label' => '5. Combat Resolution',
+                'step' => 5,
+                'auto' => false,
+                'actionLabel' => 'End Combat Resolution',
+                'description' => 'Generate and resolve tactical battles in Fiery Void for every contested system where Attack was declared.',
             ],
             self::POST_COMBAT_REPAIR => [
-                'label' => '5. Clean Up',
-                'step' => 5,
+                'label' => '6. Clean Up',
+                'step' => 6,
                 'auto' => false,
                 'actionLabel' => 'End Clean Up',
                 'description' => 'Calculate turn income & upkeep, assign repair orders, and complete post-combat clean up.',
@@ -114,7 +124,8 @@ class CampaignPhases
             self::DEPLOY             => self::ORDERS,
             self::ORDERS             => self::PROCESS_ORDERS,
             self::PROCESS_ORDERS     => self::COMBAT,
-            self::COMBAT             => self::POST_COMBAT_REPAIR,
+            self::COMBAT             => self::COMBAT_RESOLUTION,
+            self::COMBAT_RESOLUTION  => self::POST_COMBAT_REPAIR,
             self::POST_COMBAT_REPAIR => self::LOGISTICS,
             self::LOGISTICS          => self::DEPLOY,
         ];
@@ -131,6 +142,7 @@ class CampaignPhases
             case self::ORDERS:             return new OrdersPhase();
             case self::PROCESS_ORDERS:     return new ProcessOrdersPhase();
             case self::COMBAT:             return new CombatPhase();
+            case self::COMBAT_RESOLUTION:  return new CombatResolutionPhase();
             case self::POST_COMBAT_REPAIR: return new PostCombatRepairPhase();
             case self::LOGISTICS:          return new LogisticsPhase();
             default:                       return new OrdersPhase();
