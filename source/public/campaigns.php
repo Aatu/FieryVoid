@@ -32,6 +32,8 @@ $defaultCampaignName = $displayName . "'s Campaign";
   <link href="<?php echo AssetLoader::getAssetUrl('styles/campaigns.css'); ?>" rel="stylesheet" type="text/css">
   <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>"></script>
   <script defer src="<?php echo AssetLoader::getAssetUrl('client/zipCsv.js'); ?>"></script>
+  <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaigns/mapGenerator.js'); ?>"></script>
+  <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaigns/economyModeler.js'); ?>"></script>
   <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaigns.js'); ?>"></script>
 </head>
 

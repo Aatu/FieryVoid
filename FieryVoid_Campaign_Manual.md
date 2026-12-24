@@ -11,12 +11,12 @@
 4. [Campaign Economy & Fleet Modeler (Setup)](#4-campaign-economy--fleet-modeler-setup)
 5. [Campaign Play Interface (`campaignPlay.php`)](#5-campaign-play-interface-campaignplayphp)
 6. [The Campaign Turn Loop & Phases](#6-the-campaign-turn-loop--phases)
-7. [Economy, Colony Tiers & Planet Quality](#7-economy-colony-tiers--planet-quality)
-8. [Fleet HQ Progression & System Defense Fleets](#8-fleet-hq-progression--system-defense-fleets)
+7. [Economy, Bureaucracy, Colony Tiers & Planet Quality](#7-economy-bureaucracy-colony-tiers--planet-quality)
+8. [Fleet HQ Upgrades, Admirals, Raid Commanders & Reinforcements](#8-fleet-hq-upgrades-admirals-raid-commanders--reinforcements)
 9. [Facilities & Orbital Construction](#9-facilities--orbital-construction)
 10. [Movement, Hyperspace, Stances & Fog of War](#10-movement-hyperspace-stances--fog-of-war)
-11. [Supply Lines, Resupply & Repairs](#11-supply-lines-resupply--repairs)
-12. [Combat Declaration, FV Tactical Bridge & Retreats](#12-combat-declaration-fv-tactical-bridge--retreats)
+11. [Supply Network, Convergence, Raiding & Repairs](#11-supply-network-convergence-raiding--repairs)
+12. [Combat Declaration, FV Tactical Bridge & CPU Defense](#12-combat-declaration-fv-tactical-bridge--cpu-defense)
 13. [Diplomacy & Campaign History](#13-diplomacy--campaign-history)
 
 ---
@@ -45,6 +45,7 @@ The **Campaign Hub** is the entry point for all campaigns:
 * **Accepted Races / Factions:** Filter by **Tier 1 / 2 / 3 / Ancient / Other**, toggle **Show Custom Races**, search by name, or click **All / None**.
 * **Campaign Map Preview:** Live miniature galaxy preview with a **Setup Campaign Map** button opening the Map Layer Studio.
 * **Campaign Economy & Fleet Caps:** Live summary of starting credits, Fleet HQ caps, upkeep, and equal-share fleet estimates, with a **Configure Economy & Model** button opening the Economy & Fleet Modeler.
+* **Export / Import Settings (JSON):** Save your entire campaign configuration (name, rule set, players, accepted races, map config, economy/supply/bureaucracy rules, CPU defense difficulty, and planet qualities) to a `.json` file or re-import it later to recreate or share balanced templates.
 
 ### Campaign Lobby (Pre-Start)
 Once generated, campaigns open in **Setup & Lobby**:
@@ -79,7 +80,13 @@ Opened via **Configure Economy & Model** in Campaign Setup. Every economic param
 | **Fleet HQ Max Level** | `4` | Maximum Fleet HQ tier (`1..8`) |
 | **Base Ship Upkeep** | `10%` | Per-turn upkeep on all active ship points |
 | **Fleet HQ Upkeep Base (% at Lv 2)** | `2%` | Escalating fixed HQ upkeep (`0% / 2% / 5% / 9%...` of max fleet size) |
-| **System Defense Fleet** | `800 pts` | Point cap for slot-exempt `SYSTEM_DEFENSE` garrisons |
+| **System Defense Fleet** | `800 pts` | Point cap for `SYSTEM_DEFENSE` garrisons |
+| **Raid Commander Cap** | `1,200 pts` | Max fleet size controlled by a Raid Commander |
+| **CPU Defense Difficulty** | `Normal` | FV CPU opponent difficulty (`Normal` or `Hard`) for uncommanded defenses |
+| **Supply Base Lv 1 (pts)** | `300 pts` | Base supply capacity for fighters, missiles & std repairs |
+| **Supply Bonus / Level** | `+200 pts/lvl` | Additional supply capacity per Supply Base upgrade (`300 / 500 / 700 / 900`) |
+| **Non-Gate Supply Loss** | `10% / 1u` | Supply transit loss per `1.0u` between non-gate systems |
+| **Jump Gate Supply Loss** | `0% / hop` | Supply transit loss across Jump Gate → Jump Gate hops |
 | **Homeworld Income** | `400 / turn` | Fixed Homeworld income (`1.0×` quality) |
 | **Colony Base Income** | `150 / turn` | Multiplied by Planet Quality |
 | **Outpost Upkeep** | `50 / turn` | Flat upkeep (`-50/t`) for Outposts |
@@ -104,12 +111,12 @@ Updates in real time as you adjust economy settings, map settings, or player cou
 * **Turn Badge (`Turn N`):** Current campaign turn number.
 * **Phase Badge:** Current phase name (hover for description).
 * **Ready Counter (`X / Y Ready`):** How many joined players have ended the current interactive phase.
-* **Treasury Pill (`650 pts (+455/turn)`):** Current credits and projected net income/turn. Hover for an itemized breakdown; **click to open the Economy Ledger**.
+* **Treasury Pill (`650 pts (+455/t · BP 6/8)`):** Current credits, projected net income/turn, and current **Bureaucracy Points (`BP Used / Cap`)**. Hover for an itemized breakdown; **click to open the Economy Ledger**.
 * **Commander & Faction Badge:** Your color dot, username, and faction.
 * **`Command ▾` Dropdown Menu** *(always visible)*:
-  * **Economy Ledger:** Opens the 4-tab Empire Economy Ledger & 5-Turn Projection.
+  * **Economy Ledger:** Opens the 5-tab Empire Economy Ledger (Overview & Homeworld Upgrades, Systems, Fleets, Supply Network, Construction Queue).
   * **Diplomacy & Standings:** Opens the Diplomatic Relations & Declared Standings Matrix.
-  * **Fleet Manager:** Opens the Fleet Manager (group/merge fleets, rename, inspect SCS, change stances).
+  * **Fleet Manager:** Opens the Fleet Manager (manage **Admirals & Raid Commanders** with racial portraits, assign commanders to fleets, group/merge fleets, rename, inspect SCS, change stances).
   * **Campaign & Battle History:** Opens the Imperial Archives (all tactical battle records & full campaign activity log).
 * **FV Fleet Builder** *(shown during Initial Fleet Build)*: Opens Fiery Void's Fleet Builder (`gamelobby.php?campaignId=...`) to assemble your starting fleet.
 * **End Phase / End Turn Button:** Marks you ready for the current interactive phase (click again to undo before all players lock in).
@@ -127,11 +134,15 @@ Updates in real time as you adjust economy settings, map settings, or player cou
 ### Galaxy Map Canvas
 * **Pan & Zoom:** Click-drag empty space to pan; scroll wheel or bottom-left **`-` / `100%` / `+`** buttons to zoom.
 * **Sensors Button:** Toggles all friendly sensor range rings on the galaxy map.
+* **Supply Button:** Toggles the **Supply Line Overlay**, drawing shortest-loss supply corridors from your Supply Bases to every active fleet, showing **total supply points present**, transit loss (`%` and `pts`), multi-base convergence (`[N bases]`), `SUPPLY CUT OFF`, and `RAIDED` system rings.
 * **Star Systems:** Colored by owner, with subtle resource/homeworld halos. Clicking a system focuses it and opens **System Details** on the far left.
-* **Fleet Icons:** Orbit around the upper rim of their star system; enlarge on mouseover with name label. Clicking opens Fleet Details and (during Orders) activates hover-to-assess movement pathing.
-* **System Facility Bar:** Compact icon bar beneath each system's name (Shipyards, Star Bases, Fleet HQs, Sensor Stations, Supply Bases, Mining Stations, etc.).
+* **Adaptive Fleet Icons & Supply Pills:** Fleet badges fan out symmetrically around the upper arc of each star with guaranteed non-overlapping spacing; Supply Overlay pills adaptively shift to the first unobstructed position around each system so they never cover fleet icons, combat badges, or system labels.
+* **System Facility Bar:** Compact icon bar beneath each system's name (Shipyards, Star Bases, Sensor Stations, Supply Bases, Bureaucracy Hubs, Mining Stations, etc.).
 * **Combat Icons:** Positioned centered above contested systems (clearing orbiting fleet icons). **Gray** when undeclared, **red** on Attack/Defend or active Battle, **blue** on Retreat; enlarges on mouseover. Clicking opens the Combat Declaration / Resolution dialog.
 * **Retreat Preview Arrow:** Dashed cyan vector line showing your exact retreat leg while Retreat is selected in `4. Combat Declaration`.
+
+![Galaxy Map Supply Overlay, Adaptive Fleet Icons & Contested Combat Badge](docs/campaign-manual/supply-overlay.jpg)
+*Galaxy Map with the Supply Overlay enabled: green dashed Jump Gate supply corridor from Minbari Prime to Contested Crossroads, adaptive side-by-side fleet icons, combat declaration badge, and non-overlapping supply pill.*
 
 ### Right-Side Outliner (`Empire Overview`)
 * **Your Systems:** Lists all owned systems with `HOME` / `YARD` / build-queue badges, a **pin icon** (opens System Hex View), and an **expand chevron (`▾`)** listing clickable buildings, build queues, and quick action buttons (`Manage`, `Build Ships`, `Facilities`, `System View`).
@@ -148,8 +159,8 @@ Defaults to the **far left side** of the screen (draggable by its title bar):
 * **Star System Hex Map (`15×9`):** Numbered tactical hexes (`0805` center star), planets, moons, asteroid belts, orbital stations, and fleets. Clicking a planet opens the inline **Planet View** sidebar.
 * **System Management Modal (`3 Tabs`):**
   1. **Overview & Queue:** Colony tier, planet quality, net income, Outpost → Colony upgrade button, active build queues (with **Cancel & Refund**), and operational facilities.
-  2. **Shipyard (Build Ships):** Browse your faction's FV ship catalog or launch the FV Fleet Builder to queue new ships.
-  3. **Facilities & Planets:** Select any planet or asteroid belt in the system and queue orbital structures or colonies/outposts.
+  2. **Shipyard (Build Ships):** Launch the full Fiery Void Fleet Selector to queue new ships. Optionally pick a **Destination on Completion** (any Commander-led fleet) so all ships finishing together auto-launch as a flank-speed **Reinforcement Convoy**.
+  3. **Facilities & Planets:** Select any planet or asteroid belt in the system and queue orbital structures or colonies/outposts (Homeworld Government Capital and Fleet HQ are upgraded directly from the Economy Ledger Overview).
 
 ---
 
@@ -189,12 +200,30 @@ Defaults to the **far left side** of the screen (draggable by its title bar):
 
 ---
 
-## 7. Economy, Colony Tiers & Planet Quality
+## 7. Economy, Bureaucracy, Colony Tiers & Planet Quality
 
-$$\text{Net Income / Turn} = \underbrace{(\text{Homeworld} + \sum \text{Colonies} \times \text{Quality})}_{\text{Gross}} - \underbrace{(50 \times \text{Outposts})}_{\text{Outpost Upkeep}} - \underbrace{\text{Fleet HQ Upkeep}}_{\text{0 / 90 / 225 / 405}} - \underbrace{(10\% \times \text{Active Ship Pts})}_{\text{Mobile + SDF Upkeep}}$$
+$$\text{Net Income / Turn} = \underbrace{(\text{Homeworld} + \sum \text{Colonies} \times \text{Quality})}_{\text{Gross}} - \underbrace{\text{Overextension}}_{\text{if BP > Cap}} - \underbrace{(50 \times \text{Outposts})}_{\text{Outpost Upkeep}} - \underbrace{\text{Gov Cap + Fleet HQ Upkeep}}_{\text{Homeworld Upgrades}} - \underbrace{(10\% \times \text{Active Ship Pts})}_{\text{Mobile + SDF Upkeep}} \pm \underbrace{\text{Raid Siphons}}_{\text{Supply Raiding}}$$
 
 * **Settlement:** Applied once per turn on entering **6. Clean Up**. Destroyed ships and ships still `IN_BUILD` do not pay upkeep. Treasury clamps at `≥ 0`.
-* **Starting Empire:** `1 Homeworld (+400)` + `2 Standard Colonies (+150 each)` = `700 gross` − `300 starting fleet upkeep` = **`+400/turn` net** (rebuilds a 3,000 pt fleet in 7.5 turns, or 10 turns while funding 2 frontier Outposts).
+
+### Bureaucracy & Homeworld Government Capital
+Imperial expansion is governed by **Bureaucracy Points (BP)** produced by your Homeworld's **Government Capital** (upgraded directly in **Economy Ledger → Overview**, not built as separate stations):
+
+| Territory / Facility | Admin Burden (BP) | Notes |
+|---|---:|---|
+| **Homeworld** | **`0 BP`** | Seat of government; always free |
+| **Outpost** | **`1 BP`** | Frontier claim / sensor post |
+| **Colony** | **`3 BP`** | Base administrative burden |
+| **Colony + Bureaucracy Hub (`350 pts`)** | **`2 BP` (`-1 BP`)** | Reduces that Colony's burden from `3 → 2 BP` |
+
+| Gov Capital Level | Bureaucracy Cap (BP) | Upgrade Cost | Turn Upkeep |
+|---|---:|---:|---:|
+| **Lv 1** *(Starter)* | **`8 BP`** | Free | `0 / turn` |
+| **Lv 2** | **`14 BP`** (`+6`) | `400 pts` | `-40 / turn` |
+| **Lv 3** | **`22 BP`** (`+8`) | `750 pts` | `-100 / turn` |
+| **Lv 4** *(Max)* | **`32 BP`** (`+10`) | `1,200 pts` | `-180 / turn` |
+
+* **Hard Cap vs. Soft Overextension:** Founding a new Outpost (`+1 BP`) or upgrading an Outpost → Colony (`+2 net BP`) is blocked if it would exceed your BP cap. If conquest or losing a Bureaucracy hub pushes you involuntarily over cap, an **Overextension Penalty** of **`-15%` gross colony income per excess BP** (capped at `-75%`) applies until you upgrade your Government Capital or build Bureaucracy hubs.
 
 ### Colony Tiers (3 Levels + Unclaimed)
 | Tier | Net Income (at `1.0×`) | Expansion Cost | Notes |
@@ -214,29 +243,52 @@ $$\text{Net Income / Turn} = \underbrace{(\text{Homeworld} + \sum \text{Colonies
 | **Pristine** | `1.4×` | `+210 / turn` |
 
 ### Economy Ledger (`Command ▾ → Economy Ledger`, or click the Treasury Pill)
-* **Overview & Projection:** 4 KPI cards, Income vs. Recurring Expenses balance sheet, and a **5-Turn Projection Table** that automatically factors in queued ships and `Fleet HQ` buildings coming online as their build timers reach 0.
+* **Overview & Projection:** 4 KPI cards (Treasury, Net Income, **Bureaucracy BP**, **Fleet HQ Command**), **Homeworld Upgrades** cards (**Government Capital Lv 1→4** & **Fleet HQ Lv 1→4**), Income vs. Recurring Expenses balance sheet, and a **5-Turn Projection Table**.
 * **Systems & Income:** Itemized table of every owned system, tier, quality, facility count, and net income.
 * **Fleets & Repairs:** Itemized upkeep per mobile fleet, SDF, and unassigned ship, plus a **Damaged Units & Repairs** table showing hull %, supply status, shipyard requirement, and estimated turns to 100%.
+* **Supply Network:** Capacity / Used / Lost / Available KPIs, active **Supply Bases** with **Upgrade (Lv 1→4)** buttons, and **Fleet Supply Corridors** (source bases, hops, loss %, lost pts, demand, and `Supplied` / `Raided` / `Short` / `Cut Off` status).
 * **Construction Queue:** Itemized `IN_BUILD` ships (cost, turns left, future upkeep), `IN_BUILD` facilities, and operational infrastructure counts.
 
 ---
 
-## 8. Fleet HQ Progression & System Defense Fleets
+## 8. Fleet HQ Upgrades, Admirals, Raid Commanders & Reinforcements
 
-Every player starts at **Fleet HQ Level 1**. Each active **Fleet HQ** orbital building (`600 pts`) increases your Fleet HQ level by `+1` up to **Level 4** (configurable up to 8):
+There is **no longer a hard limit on the number of fleets** you can create. Instead, interstellar movement and human control in tactical battles are governed by your **Admirals** and **Raid Commanders**, whose caps scale with your Homeworld **Fleet HQ** upgrade level (`Lv 1 → Lv 4`, upgraded in **Economy Ledger → Overview**):
 
-| Fleet HQ Level | Mobile Fleets | Max Fleet Size | Total Mobile Navy Cap | Full-Navy Ship Upkeep (10%) | Fixed Fleet HQ Upkeep | Combined Full-Navy Cost |
+| Fleet HQ Level | Upgrade Cost | Max Admirals | Admiral Fleet Cap | Max Raid Commanders | Raid Fleet Cap | Fixed Fleet HQ Upkeep |
 |---|---:|---:|---:|---:|---:|---:|
-| **Lv 1** *(Starter)* | 1 | `3,000 pts` | `3,000 pts` | `-300 / turn` | `0%` (`0 / turn`) | **`-300 / turn`** |
-| **Lv 2** (+1 HQ) | 2 | `3,500 pts` | `7,000 pts` | `-700 / turn` | `2%` (`-90 / turn`) | **`-790 / turn`** |
-| **Lv 3** (+2 HQs) | 3 | `4,000 pts` | `12,000 pts` | `-1,200 / turn` | `5%` (`-225 / turn`) | **`-1,425 / turn`** |
-| **Lv 4** *(Max)* | 4 | `4,500 pts` | `18,000 pts` | `-1,800 / turn` | `9%` (`-405 / turn`) | **`-2,205 / turn`** |
+| **Lv 1** *(Starter)* | Free | **1** | `3,000 pts` | **1** | `1,200 pts` | `0%` (`0 / turn`) |
+| **Lv 2** | `600 pts` | **2** | `3,500 pts` | **2** | `1,200 pts` | `2%` (`-90 / turn`) |
+| **Lv 3** | `900 pts` | **3** | `4,000 pts` | **3** | `1,200 pts` | `5%` (`-225 / turn`) |
+| **Lv 4** *(Max)* | `1,200 pts` | **4** | `4,500 pts` | **4** | `1,200 pts` | `9%` (`-405 / turn`) |
+
+### Admirals & Raid Commanders (Fleet Manager)
+* **Free Assignable Roster:** Recruit, rename, assign, unassign, or dismiss Admirals and Raid Commanders for free (up to your Fleet HQ cap) in **Command ▾ → Fleet Manager** during `Initial`, `Deploy`, or `Orders` phases. (Locked during Combat phases to prevent teleporting commanders into active battles.)
+* **Movement Requirement:** A fleet **must** have an assigned **Admiral** (up to `maxFleetPoints`) or **Raid Commander** (up to `raidFleetPoints`) to receive manual movement orders. Uncommanded fleets remain stationary (garrisons / SDFs).
+* **Tactical Battle Control:** If you have at least one Admiral or Raid Commander present in a contested system, **you control all of your forces** in the Fiery Void tactical battle. If you have **no commander present** (e.g., an uncommanded SDF or garrison), your defending forces are automatically controlled by the **Fiery Void CPU Opponent** (`Normal` or `Hard` difficulty).
+* **Fleet Destruction:** If a commanded fleet is destroyed in battle, its commander safely returns to your reserve pool.
+
+### Racially Accurate Commander Portraits
+Commanders automatically receive a portrait matched to your chosen faction (and can be customized in the Fleet Manager):
+
+| Earth Alliance | Minbari | Centauri | Narn | Drazi | Brakiri |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| ![Earth Alliance](source/public/img/campaign/portraits/earth_alliance.jpg) | ![Minbari](source/public/img/campaign/portraits/minbari.jpg) | ![Centauri](source/public/img/campaign/portraits/centauri.jpg) | ![Narn](source/public/img/campaign/portraits/narn.jpg) | ![Drazi](source/public/img/campaign/portraits/drazi.jpg) | ![Brakiri](source/public/img/campaign/portraits/brakiri.jpg) |
+
+| Abbai | Dilgar | Vree | Orieni | Raiders | Fleet Officer |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| ![Abbai](source/public/img/campaign/portraits/abbai.jpg) | ![Dilgar](source/public/img/campaign/portraits/dilgar.jpg) | ![Vree](source/public/img/campaign/portraits/vree.jpg) | ![Orieni](source/public/img/campaign/portraits/orieni.jpg) | ![Raiders](source/public/img/campaign/portraits/raiders.jpg) | ![Generic](source/public/img/campaign/portraits/generic.jpg) |
+
+### Flank-Speed Auto-Reinforcement Convoys
+* When queuing ships at a Shipyard, you may select a **Commander-led fleet** under **Destination on Completion**.
+* All ships finishing on the same turn at that shipyard with the same target fleet automatically bundle into a single **Reinforcement Convoy** (`FAST_MOVE` / Flank Speed `3.0u/turn`).
+* **Automated Tracking:** Convoys are not player-controlled; each turn during `3. Process Orders`, the convoy dynamically recalculates the fastest route to its target fleet's *current* system and auto-merges on arrival (respecting the target fleet's point cap).
+* **Interception:** If an enemy intercepts a convoy en route, you still choose **Fight** or **Retreat** in Combat Declaration — if you choose not to retreat, the uncommanded convoy defends using the **CPU Opponent**.
 
 ### System Defense Fleets (`SYSTEM_DEFENSE` Stance)
 * Capped at **`800 pts`** per fleet (`-80 / turn` upkeep at 10%).
-* **Do NOT consume Fleet HQ mobile fleet slots.**
 * Cannot be given interstellar movement orders (bound to their assigned star system).
-* Converting a `SYSTEM_DEFENSE` fleet back to a mobile stance requires an open Fleet HQ mobile fleet slot.
+* Defended by the **CPU Opponent** unless you station an Admiral or Raid Commander in that system.
 
 ---
 
@@ -249,11 +301,12 @@ Queued during **`2. Player Turns (Orders)`** via **System Management → Facilit
 | **Colony** | `400 pts` | Habitable Planet | Establishes a planetary Colony, unlocking orbital structures |
 | **Outpost** | `250 pts` | Any Planet / Asteroid Belt | Frontier outpost (`2u` sensor range); allows Mining Stations |
 | **Mining Station** | `300 pts` | Colony or Outpost | Extracts planetary/asteroid resources |
-| **Bureaucracy** | `350 pts` | Colony | Imperial administrative hub |
-| **Fleet HQ** | `600 pts` | Colony | Raises Fleet HQ Level by `+1` (+1 mobile fleet, +500 pt fleet cap) |
+| **Bureaucracy** | `350 pts` | Colony | Imperial administrative hub; reduces this Colony's Admin Burden by **`-1 BP`** (`3 → 2 BP`) |
 | **Long Range Sensor Station** | `400 pts` | Colony | Extends system sensor coverage to `3u` |
 | **Starship Yard** | `500 pts` | Colony | Constructs ships, deploys Turn 2+ ships, and replaces destroyed ship sections |
-| **Supply Base** | `450 pts` | Colony | Anchors supply lines through the Jump Gate corridor network |
+| **Supply Base** | `450 pts` | Colony | Provides supply (`300 pts` at Lv 1; upgradable to Lv 4 in Supply Ledger) for repairs, fighters & missiles |
+
+*(Note: **Government Capital** and **Fleet HQ** are upgraded directly from your Homeworld via **Economy Ledger → Overview**, not built as separate orbital stations.)*
 | **Star Base** | `750 pts` | Colony | Fortified orbital defense station |
 | **Mine Field** | `200 pts` | Colony | Defensive orbital minefield protecting Colony approaches |
 
@@ -283,11 +336,34 @@ Queued during **`2. Player Turns (Orders)`** via **System Management → Facilit
 
 ---
 
-## 11. Supply Lines, Resupply & Repairs
+## 11. Supply Network, Convergence, Raiding & Repairs
 
-Checked automatically right before **`1. Deploy Ships`** every turn:
+Supply covers **fighter replacements (`30 pts/fighter`)**, **missile/ordnance resupply (`15 pts/volley`)**, and **standard hull/system repairs (`+25%` hull/turn at `0.5×` hull cost)** — not whole-ship point costs.
 
-* **Supply Network:** Owned systems and systems connected to an active **Supply Base** through the Jump Gate network are **In Supply** (`in_supply = 1`).
+### Uninterrupted Paths & Distance Attrition
+* Every active fleet draws supply along the **lowest-loss uninterrupted path** from your active **Supply Bases**:
+  * **Jump Gate → Jump Gate hop:** **`0%` supply loss** *(configurable in Campaign Setup)*.
+  * **Non-Gate hop (up to `2.0u`):** **`10%` supply loss per `1.0u`** of distance *(configurable)*.
+* **Blockades:** Enemy-owned systems and systems occupied by an enemy **Admiral** fleet block supply transit (forcing rerouting or cutting the fleet off).
+
+### Supply Base Levels & Multi-Base Convergence
+Supply Bases can be upgraded (`Lv 1 → Lv 4`) in **Economy Ledger → Supply Network** to increase capacity and absorb transit loss over more jumps:
+
+| Supply Base Level | Cost | Default Capacity | Transit Loss Buffer |
+|---|---:|---:|---:|
+| **Lv 1** *(Build)* | `450 pts` | **`300 pts`** | `0%` |
+| **Lv 2** *(Upgrade)* | `350 pts` | **`500 pts`** | **`-2%`** |
+| **Lv 3** *(Upgrade)* | `550 pts` | **`700 pts`** | **`-4%`** |
+| **Lv 4** *(Upgrade)* | `800 pts` | **`900 pts`** | **`-6%`** |
+
+* **Multi-Base Convergence:** When a single Supply Base does not have enough remaining capacity to meet a fleet's demand, **multiple reachable Supply Bases automatically converge** (lowest-loss base first) to add more available supply.
+
+### Enemy Raid Fleet Commerce Raiding (Siphoning)
+* If an enemy **Raid Commander** fleet sits in a transit system along your supply corridor, it does not sever the corridor — instead it **raids** it:
+  * Adds **`+15%` transit supply loss** along that corridor.
+  * **Siphons `15%` of the corridor's supply value** (minimum `25 pts/turn` per unique raided system, capped at `30%` of the victim's turn gross colony income) directly from the victim's treasury into the raider's treasury during **6. Clean Up**.
+
+### Resupply & Repair Rules (Checked Automatically Before `1. Deploy Ships`)
 * **In Supply (`in_supply = 1`) is REQUIRED for:**
   * **Replacement Ordnance:** Expended missiles/ordnance are automatically resupplied.
   * **Fighter Replacement:** Lost fighters are automatically replaced.
@@ -299,7 +375,7 @@ Checked automatically right before **`1. Deploy Ships`** every turn:
 
 ---
 
-## 12. Combat Declaration, FV Tactical Bridge & Retreats
+## 12. Combat Declaration, FV Tactical Bridge & CPU Defense
 
 ### Phase 4 — Combat Declaration
 * Triggered whenever active fleets from **2 or more players** occupy the same system after `3. Process Orders` (otherwise auto-skipped).
@@ -316,6 +392,7 @@ Checked automatically right before **`1. Deploy Ships`** every turn:
   * **Simultaneous Movement with 12 Initiative Categories** (`initiativeCategories: 12`).
   * **Terrain:** If the system is **owned**, terrain is derived from the **defending owner's fleet hex** in the system map. If the system is **neutral**, a **random hex** within the system determines the terrain (asteroids, moons, nebula, or open space).
   * **Preloaded As-Is:** Skips the Buying lobby and launches directly into **Turn 1 Deployment** with all 2+ players seated and every ship preloaded with its exact **upgrades/enhancements, carryover damage, and criticals**.
+  * **CPU-Controlled Uncommanded Defense:** Any defending side with **no Admiral or Raid Commander** present in the contested system (e.g., an SDF garrison or an intercepted Reinforcement Convoy whose owner chose not to retreat) is automatically seated with Fiery Void's built-in **CPU Opponent** (`Normal` or `Hard` difficulty). Post-battle results sync back seamlessly to the real campaign player's fleets and ships.
 * **Current Turn Combats Panel** *(via the `Active Combats` phase button under the phase bar)*:
   * Lists every combat this turn with its live **FV Turn & Status** (click **↻ Refresh** to poll live progress).
   * **Any player** can click **`⚔ Go to FV Game #ID`** (to play or spectate).

@@ -755,6 +755,26 @@ export function loadCampaignScript<T extends Record<string, unknown>>(
         TextDecoder,
     });
 
+    // Preload extracted companion modules for modularized campaignPlay.js / campaigns.js
+    const companionModules: Record<string, string[]> = {
+        'source/public/client/campaignPlay.js': [
+            'source/public/client/campaignPlay/utils.js',
+            'source/public/client/campaignPlay/icons.js',
+            'source/public/client/campaignPlay/celestial.js',
+        ],
+        'source/public/client/campaigns.js': [
+            'source/public/client/campaigns/mapGenerator.js',
+            'source/public/client/campaigns/economyModeler.js',
+        ],
+    };
+    const normRel = relScriptPath.replace(/\\/g, '/');
+    for (const depRel of companionModules[normRel] ?? []) {
+        const depAbs = path.resolve(REPO_ROOT, depRel);
+        if (fs.existsSync(depAbs)) {
+            vm.runInContext(fs.readFileSync(depAbs, 'utf8'), ctx, { filename: path.basename(depRel) });
+        }
+    }
+
     vm.runInContext(instrumented, ctx, { filename: path.basename(relScriptPath) });
 
     if (runReady) {

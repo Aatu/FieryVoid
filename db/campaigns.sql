@@ -45,8 +45,10 @@ CREATE TABLE IF NOT EXISTS `campaign_player` (
   `faction`        varchar(100) DEFAULT NULL,
   `color`          varchar(20)  DEFAULT NULL,
   `is_ready`       tinyint(1)   NOT NULL DEFAULT 0,
-  `turn_submitted` tinyint(1)   NOT NULL DEFAULT 0,
-  `treasury`       int(11)      NOT NULL DEFAULT 0,
+  `turn_submitted`    tinyint(1)   NOT NULL DEFAULT 0,
+  `treasury`          int(11)      NOT NULL DEFAULT 0,
+  `gov_capital_level` tinyint(4)   NOT NULL DEFAULT 1,
+  `fleet_hq_level`    tinyint(4)   NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `idx_campaign_slot` (`campaign_id`, `slot_number`),
   KEY `idx_campaign_player_user` (`playerid`)
@@ -122,21 +124,37 @@ CREATE TABLE IF NOT EXISTS `campaign_fleet` (
   `playerid`        int(11)      NOT NULL,
   `name`            varchar(100) NOT NULL,
   `local_system_id` int(11)      NOT NULL,
-  `status`          varchar(20)  NOT NULL DEFAULT 'ACTIVE',
-  `stance`          varchar(24)  NOT NULL DEFAULT 'COMBAT_READY',
-  `hex_col`         int(11)      DEFAULT NULL,
-  `hex_row`         int(11)      DEFAULT NULL,
-  `created_at`      int(11)      NOT NULL,
+  `status`                    varchar(20)  NOT NULL DEFAULT 'ACTIVE',
+  `stance`                    varchar(24)  NOT NULL DEFAULT 'COMBAT_READY',
+  `reinforce_target_fleet_id` int(11)      DEFAULT NULL,
+  `hex_col`                   int(11)      DEFAULT NULL,
+  `hex_row`                   int(11)      DEFAULT NULL,
+  `created_at`                int(11)      NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_campaign_fleet_camp` (`campaign_id`, `playerid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
+CREATE TABLE IF NOT EXISTS `campaign_commander` (
+  `id`          int(11)      NOT NULL AUTO_INCREMENT,
+  `campaign_id` int(11)      NOT NULL,
+  `playerid`    int(11)      NOT NULL,
+  `rank`        varchar(24)  NOT NULL DEFAULT 'ADMIRAL',
+  `name`        varchar(80)  NOT NULL,
+  `portrait`    varchar(120) DEFAULT NULL,
+  `fleet_id`    int(11)      DEFAULT NULL,
+  `created_at`  int(11)      NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cmd_camp_player` (`campaign_id`, `playerid`),
+  KEY `idx_cmd_fleet` (`fleet_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
 CREATE TABLE IF NOT EXISTS `campaign_ship` (
-  `id`              int(11)      NOT NULL AUTO_INCREMENT,
-  `campaign_id`     int(11)      NOT NULL,
-  `playerid`        int(11)      NOT NULL,
-  `fleet_id`        int(11)      DEFAULT NULL,
-  `local_system_id` int(11)      DEFAULT NULL,
+  `id`                        int(11)      NOT NULL AUTO_INCREMENT,
+  `campaign_id`               int(11)      NOT NULL,
+  `playerid`                  int(11)      NOT NULL,
+  `fleet_id`                  int(11)      DEFAULT NULL,
+  `reinforce_target_fleet_id` int(11)      DEFAULT NULL,
+  `local_system_id`           int(11)      DEFAULT NULL,
   `phpclass`        varchar(100) NOT NULL,
   `ship_class`      varchar(120) NOT NULL,
   `name`            varchar(120) NOT NULL,
@@ -190,13 +208,20 @@ ALTER TABLE `campaign`
   ADD COLUMN IF NOT EXISTS `fallback_config` text        DEFAULT NULL AFTER `habitable_rate`;
 
 ALTER TABLE `campaign_player`
-  ADD COLUMN IF NOT EXISTS `is_ready` tinyint(1)  NOT NULL DEFAULT 0 AFTER `faction`,
-  ADD COLUMN IF NOT EXISTS `color`    varchar(20) DEFAULT NULL AFTER `faction`;
+  ADD COLUMN IF NOT EXISTS `is_ready`          tinyint(1)  NOT NULL DEFAULT 0 AFTER `faction`,
+  ADD COLUMN IF NOT EXISTS `color`             varchar(20) DEFAULT NULL AFTER `faction`,
+  ADD COLUMN IF NOT EXISTS `gov_capital_level` tinyint(4)  NOT NULL DEFAULT 1 AFTER `treasury`,
+  ADD COLUMN IF NOT EXISTS `fleet_hq_level`    tinyint(4)  NOT NULL DEFAULT 1 AFTER `gov_capital_level`;
 
 ALTER TABLE `campaign_building`
   ADD COLUMN IF NOT EXISTS `hex_col` int(11) DEFAULT NULL AFTER `status`,
   ADD COLUMN IF NOT EXISTS `hex_row` int(11) DEFAULT NULL AFTER `hex_col`;
 
 ALTER TABLE `campaign_fleet`
-  ADD COLUMN IF NOT EXISTS `hex_col` int(11) DEFAULT NULL AFTER `status`,
-  ADD COLUMN IF NOT EXISTS `hex_row` int(11) DEFAULT NULL AFTER `hex_col`;
+  ADD COLUMN IF NOT EXISTS `stance`                    varchar(24) NOT NULL DEFAULT 'COMBAT_READY' AFTER `status`,
+  ADD COLUMN IF NOT EXISTS `reinforce_target_fleet_id` int(11)     DEFAULT NULL AFTER `stance`,
+  ADD COLUMN IF NOT EXISTS `hex_col`                   int(11)     DEFAULT NULL AFTER `status`,
+  ADD COLUMN IF NOT EXISTS `hex_row`                   int(11)     DEFAULT NULL AFTER `hex_col`;
+
+ALTER TABLE `campaign_ship`
+  ADD COLUMN IF NOT EXISTS `reinforce_target_fleet_id` int(11) DEFAULT NULL AFTER `fleet_id`;

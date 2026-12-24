@@ -33,6 +33,9 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
   <link href="<?php echo AssetLoader::getAssetUrl('styles/gamesNew.css'); ?>" rel="stylesheet" type="text/css">
   <link href="<?php echo AssetLoader::getAssetUrl('styles/campaignPlay.css'); ?>" rel="stylesheet" type="text/css">
   <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>"></script>
+  <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaignPlay/utils.js'); ?>"></script>
+  <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaignPlay/icons.js'); ?>"></script>
+  <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaignPlay/celestial.js'); ?>"></script>
   <script defer src="<?php echo AssetLoader::getAssetUrl('client/campaignPlay.js'); ?>"></script>
 </head>
 <body class="cp-body"
