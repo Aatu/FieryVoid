@@ -420,6 +420,11 @@ if ($gb) {
     call($p2, 'replay (not in the game)', 'GET', "replay.php?gameid=$gb&turn=1");
     poll($p2, $gb, 'spectator poll');
     call($p2, 'game.php spectator', 'GET', "game.php?gameid=$gb", null, 'html');
+    // a visitor who is not logged in may watch too (also a player whose session has run out)
+    $guest = new Client('guest', $TMP);
+    call($guest, 'game.php, not logged in', 'GET', "game.php?gameid=$gb", null, 'html');
+    $gd = poll($guest, $gb, 'poll, not logged in');
+    if (is_array($gd) && empty($gd['ships'])) fail('[guest] the poll of a visitor who is not logged in has no ships: ' . substr((string)json_encode($gd), 0, 200));
 }
 call($p1, 'logout', 'GET', 'logout.php', null, 'any');
 

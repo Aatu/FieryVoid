@@ -889,7 +889,7 @@ class Manager{
         }
     }
 
-    public static function getTacGamedataJSON(int $gameid, int $userid, ?int $turn, int $phase, array|int|string $activeship, bool $force = false): ?string{
+    public static function getTacGamedataJSON(int $gameid, ?int $userid, ?int $turn, int $phase, array|int|string $activeship, bool $force = false): ?string{
         
         try{
             // APCu Optimization: Inject Timestamp & Check JSON Cache
