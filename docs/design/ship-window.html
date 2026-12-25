@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<!-- Design document of the ship window (2026-12-23), built in commit f3289523b. Pictures only, drawn from the
+     made-up data below; uses no game code. Open the file in a browser: the icons come from source/public/img. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ship window: design document</title>
+<script src="ship-window-before.js"></script>
+<base href="../../source/public/">
+<link rel="stylesheet" href="styles/tokens.css">
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 28px 48px; background: #0b1016; color: #dfe8f2; font: 13px/1.45 arial, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    h2 { margin: 36px 0 12px; font-size: 15px; color: #ffd37a; }
+    p { margin: 0 0 8px; max-width: 760px; color: #9fb0c3; }
+    .row { display: flex; flex-wrap: wrap; gap: 24px 18px; align-items: flex-start; }
+    figure { margin: 0; }
+    figure.pair { display: grid; grid-template-columns: 500px 492px; gap: 4px 28px; align-items: start; }
+    .pair figcaption { grid-column: 1 / -1; font-size: 14px; }
+    .pair small.when { color: #9fb0c3; font-size: 11px; }
+    figcaption { margin-bottom: 6px; font-weight: bold; }
+
+    .win { position: relative; width: 492px; background: #060c14; border: 1px solid #496791; box-shadow: 0 6px 18px #000; }
+    .title { height: 26px; padding: 0 8px; line-height: 26px; background: #0a1a20; border-bottom: 1px solid #496791; text-transform: uppercase; font-size: 12px; white-space: nowrap; }
+    .title small { margin-left: 4px; font-size: 10px; color: #a9c4e4; }
+    .title b { float: right; font-size: 15px; font-weight: normal; color: #7fa3cf; }
+    .tools { display: flex; gap: 4px; padding: 5px 6px; border-bottom: 1px solid #2b415f; }
+    .tools span { flex: 1; height: 20px; line-height: 18px; text-align: center; font-size: 9px; font-weight: bold; letter-spacing: .8px; text-transform: uppercase; background: #142233; border: 1px solid #496791; }
+    .body { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 0 8px; }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .tools .open { background: #2c4d78; border-color: #7fa3cf; }
+
+    /* The EW tab, open over the systems like the Hit chart: the ship's own numbers in a row like the buttons on top, its targets in two columns under them */
+    .ew { position: absolute; z-index: 2; top: 59px; left: 6px; right: 6px; background: #0a1420; border: 1px solid #7fa3cf; box-shadow: 0 6px 14px #000; padding: 5px 6px 6px; font-size: 10px; }
+    .ew b { font: normal 11px consolas, menlo, monospace; color: #fff; }
+    .ew .own { display: flex; gap: 4px; }
+    .ew .own div { flex: 1; display: flex; justify-content: center; align-items: center; gap: 7px; height: 18px; background: #142233; border: 1px solid #2b415f; font-size: 9px; letter-spacing: .6px; white-space: nowrap; }
+    .ew .targets { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; max-height: 119px; margin-top: 4px; overflow-y: auto; }
+    .ew .targets div { display: flex; align-items: center; gap: 6px; height: 16px; padding: 0 4px; border-bottom: 1px solid #16273c; }
+    .ew .targets i { width: 30px; font-style: normal; font-size: 9px; letter-spacing: .6px; }
+    .ew .targets span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c6d8ec; }
+
+    .sec { width: 156px; border: 1px solid #2b415f; background: rgba(20, 32, 48, .55); }
+    .sec.side { width: 128px; }
+    .head { display: flex; justify-content: space-between; align-items: center; height: 15px; padding: 0 4px; border-bottom: 1px solid #2b415f; background: #16273c; font-size: 8px; letter-spacing: .8px; text-transform: uppercase; text-shadow: 0 0 4px #000; }
+    .head i { font: normal 10px consolas, menlo, monospace; letter-spacing: 0; }
+    .icons { display: flex; flex-wrap: wrap; justify-content: space-around; padding: 1px 0 2px; }
+    .sec.gone { border-color: #4a1512; background: rgba(0, 0, 0, .4); }
+    .sec.gone .head { background: #4a1512; }
+    .sec.gone .head i { color: #ff8a80; }
+
+    .ic { position: relative; width: 32px; height: 32px; margin: 3px 0; background: #000 center / cover no-repeat; }
+    .ic span { position: absolute; z-index: 1; left: 0; right: 0; bottom: 6px; text-align: center; font: 10px/12px tahoma, sans-serif; color: #fff; text-shadow: 0 0 6px #000, 0 0 6px #000; }
+    .ic .hp { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-top: 1px solid #000; }
+    .fire { background-color: #e06f01; box-shadow: 0 0 10px #eb5c15; }
+    .intercept { background-color: #2f7a3a; box-shadow: 0 0 10px #52b352; }
+    .boost { background-color: #cca300; }
+    .select { background-color: #4e6c91; box-shadow: 0 0 10px #0099ff; }
+    .called { background-color: #e06f01; box-shadow: 0 0 6px 2px #ff3399; }
+    .off::before { content: ""; position: absolute; inset: 0; opacity: .5; background: #000 url(img/offline.png); } /* as before */
+    .off span { display: none; }
+    .gone .ic, .ic.dead { filter: grayscale(1) brightness(.4); }
+    .gone .ic span, .ic.dead span { display: none; }
+
+    /* A flight: the old cards with the picture, dressed as the ship sections */
+    .win.flight { width: 402px; }
+    .crafts { display: flex; flex-wrap: wrap; justify-content: space-around; padding: 3px 6px 6px; }
+    .craft { position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 118px; height: 150px; margin: 4px 0; background: #000; border: 1px solid #2b415f; }
+    .craft.short { height: 124px; } /* no systems under the picture */
+    .craft .pic { position: absolute; inset: 16px 0 0; background: center / 91px no-repeat; }
+    .craft.short .pic { background-position: center 24px; }
+    .craft .icons { position: relative; padding: 0 1px; justify-content: space-evenly; }
+    .craft .icons { margin-bottom: auto; }
+    .craft .icons + .icons { margin-bottom: 0; }
+    /* No black squares over the picture: only an order gives an icon a background, and loading darkens the weapon alone */
+    .craft .ic:not(.fire, .intercept, .called, .select, .boost) { background-color: transparent; }
+    .craft .ic.load { background-image: none !important; }
+    .craft .ic.load::before { background: var(--img) center / cover no-repeat; filter: brightness(.28); }
+    .craft .health { position: relative; height: 15px; border-bottom: 1px solid #2b415f; background: #16273c; text-align: center; font: 10px/15px consolas, menlo, monospace; text-shadow: 0 0 4px #000; }
+    .craft .label { position: absolute; left: 0; right: 0; top: 52%; text-align: center; font-size: 11px; font-weight: bold; letter-spacing: .8px; color: #ff8a80; text-shadow: 0 0 5px #000, 0 0 5px #000; }
+    .craft.gone { border-color: #4a1512; } .craft.gone .health { background: #4a1512; border-color: #4a1512; }
+    .craft.left { border-color: #54400f; } .craft.left .health { background: #3d2e0a; border-color: #54400f; } .craft.left .label { color: #ffb52e; }
+    .gone .pic, .left .pic, .left .ic { filter: grayscale(1) brightness(.4); }
+    .left .ic span { display: none; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px 6px; }
+    .legend > div { width: 96px; text-align: center; font-size: 11px; }
+    .legend .ic { margin: 0 auto 6px; }
+
+    /* A weapon still loading */
+    .load::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .72); }
+    .load span { color: #ffb52e; }
+    .meteor { background-color: #5c4318; box-shadow: 0 0 10px #d9a441; }
+    .meteor::after, .storm::after { content: "\2604"; position: absolute; top: 0; right: 1px; font-size: 11px; line-height: 11px; color: #ffd27a; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+    .storm::after { content: "\26A1"; color: #9fe3ff; }
+    .docked::before { content: ""; position: absolute; inset: 0; background: #1a4a6e; opacity: .5; }
+    .docking { box-shadow: 0 0 10px 1px #00e5ff; }
+    .overload { box-shadow: 0 0 10px 1px #e1b000; }
+    .sabotage { box-shadow: 0 0 10px 1px #ff0000; }
+    .fire span, .intercept span, .called span { display: none; } /* always loaded, as before */
+</style>
+</head>
+<body>
+<h1>Ship window: design document</h1>
+<p>Left: the ship window before the redesign, as the game drew it. Right: the new design, in the same situation. This is the design as agreed on 23 December 2026; the game's window may have changed since.</p>
+<p>Pictures only; nothing here can be clicked. The damage and orders are made up. An icon's background shows its orders, the bar at its bottom what is wrong with it: yellow for damage, red for a critical.</p>
+
+<h2>Hyperion Heavy Cruiser</h2>
+<div class="row" id="hyperion"></div>
+<h2>Base with 7 sections (Orion)</h2>
+<div class="row" id="orion"></div>
+<h2>Base with 9 sections (Kaedashkada)</h2>
+<div class="row" id="llort"></div>
+<h2>Fighter flights</h2>
+<div class="row" id="flight"></div>
+<h2>What each icon means</h2>
+<div class="legend" id="legend"></div>
+
+<script>
+// A section: [name, structure, armour, 'icon=text ...']
+const HYPERION = { name: 'Hyperion A', type: 'Hyperion Heavy Cruiser (Theta)', dew: 6, cols: [
+    [['Port', 60, 4, 'heavyLaser=4/4 heavyLaser=4/4 thruster3=5 mediumPulse=2/2']],
+    [['Forward', 52, 5, 'thruster1=3 mediumPlasma=3/3 mediumPlasma=3/3 thruster1=3 interceptor=1/1 mediumPulse=2/2 interceptor=1/1'],
+     ['Primary', 54, 5, 'stdParticleBeam=1/1 stdParticleBeam=1/1 reactor=0 stdParticleBeam=1/1 cnC=0 scanner=6 engine=7 hangar=8'],
+     ['Aft', 42, 4, 'thruster2=2 interceptor=1/1 interceptor=1/1 thruster2=2 thruster2=3 jumpEngine1=24/24']],
+    [['Starboard', 60, 4, 'thruster4=5 heavyLaser=4/4 heavyLaser=4/4 mediumPulse=2/2']],
+] };
+const RING = 'interceptor=1/1 hvyParticleCannon=6/6 heavyPulse=3/3 interceptor=1/1 missile3=1/1 quadParticleBeam=1/1 hangar=6 reactor=0';
+const ORION = { name: 'Orion Station', type: 'Upgraded Orion Starbase (Epsilon)', dew: 14, wide: true, cols: [
+    [['Port Fwd', 100, 4, RING], ['Port Aft', 100, 4, RING]],
+    [['Forward', 100, 4, RING],
+     ['Primary', 150, 7, 'missile3=1/1 missile3=1/1 missile3=1/1 missile3=1/1 scanner=7 AmmunitionMagazineTechnical=600 reactor=0 scanner=7 cnC=0 hangar=6 cargoBay=0'],
+     ['Aft', 100, 4, RING]],
+    [['Stbd Fwd', 100, 4, RING], ['Stbd Aft', 100, 4, RING]],
+] };
+const LLORT = { name: 'Kaedashkada', type: 'Kaedashkada Starbase', dew: 14, cols: [
+    [['Port Fwd', 100, 4, 'scatterGun=1/1 scatterGun=1/1 scatterGun=1/1 reactor=0 hangar=6'],
+     ['Port', 100, 4, 'hangar=6 twinArray=1/1 particleCannon=2/2 reactor=0'],
+     ['Port Aft', 110, 4, 'stdParticleBeam=1/1 stdParticleBeam=1/1 hangar=6 missile1=2/2 reactor=0']],
+    [['Forward', 100, 4, 'missile1=2/2 particleCannon=2/2 hangar=6 cargoBay=0 reactor=0'],
+     ['Primary', 180, 4, 'scanner=7 missile1=2/2 missile1=2/2 scanner=7 stdParticleBeam=1/1 AmmunitionMagazineTechnical=200 reactor=0 stdParticleBeam=1/1 cnC=0 hangar=1 missileReload=1/1 cargoBay=0'],
+     ['Aft', 130, 4, 'stdParticleBeam=1/1 missile1=2/2 particleCannon=2/2 stdParticleBeam=1/1 twinArray=1/1 hangar=6 cargoBay=0 reactor=0']],
+    [['Stbd Fwd', 100, 4, 'hangar=6 reactor=0 twinArray=1/1 particleCannon=2/2'],
+     ['Starboard', 110, 4, 'missile1=2/2 stdParticleBeam=1/1 stdParticleBeam=1/1 hangar=6 cargoBay=0 reactor=0'],
+     ['Stbd Aft', 100, 4, 'scatterGun=1/1 scatterGun=1/1 scatterGun=1/1 hangar=6 reactor=0']],
+] };
+
+// An icon's state: class names, and a number for the health left in %, e.g. 'crit 45'. A critical always shows its bar, in red
+function icon(image, text, state = '') {
+    const words = state.split(' ').filter((word) => word && !word.startsWith('='));
+    text = state.match(/=(\S+)/)?.[1] ?? text; // '=7': another number than the usual
+    const crit = words.includes('crit');
+    const hp = words.find((word) => /^\d+$/.test(word)) ?? (crit ? '100' : undefined);
+    const cyan = words.includes('cyan'); // docked
+    const [full, empty] = cyan ? ['#00ffff', '#064a4a'] : crit ? ['#ff2d20', '#4d0b07'] : ['#ffc83d', '#4a3305'];
+    const bar = hp ? `<div class="hp" style="background:linear-gradient(90deg,${full} ${hp}%,${empty} ${hp}%)"></div>` : '';
+    return `<div class="ic ${words.filter((word) => word !== hp).join(' ')}" style="--img:url(img/systemicons/${image}.png);background-image:var(--img)"><span>${text}</span>${bar}</div>`;
+}
+
+// state: { Forward: 'gone', Port: { hp: 62, 0: 'crit 45' } }; the numbers are the icons' places in the section
+function section([name, max, armour, icons], state = {}, side) {
+    const gone = state === 'gone';
+    const hp = state.hp;
+    const fill = hp ? ` style="background:linear-gradient(90deg,#7d5a10 ${hp}%,#16273c ${hp}%)"` : '';
+    const left = Math.round(max * (hp ?? 100) / 100);
+    return `<div class="sec ${side ? 'side' : ''} ${gone ? 'gone' : ''}"><div class="head"${fill}>${name}<i>${gone ? 'DESTROYED' : `${left}/${max} A${armour}`}</i></div>`
+        + `<div class="icons">${icons.split(' ').map((entry, i) => icon(...entry.split('='), state[i])).join('')}</div></div>`;
+}
+
+const EW_COLORS = { DEW: '#aecdea', CCEW: '#fff', SDEW: '#9ac1e5', OEW: '#acd7a8', BDEW: '#8ac785', 'Detect mines': '#bfa3db', 'Detect stealth': '#ccb6e2', DIST: '#e6b98f', SOEW: '#fff' }; // as today
+
+// ew: { DEW: 2, CCEW: 1, targets: ['OEW Name=3', ...] }
+function ewTable({ targets = [], ...own }) {
+    const label = (type) => `style="color:${EW_COLORS[type]}">${type}`;
+    return `<div class="ew"><div class="own">${Object.entries(own).map(([type, value]) => `<div><span ${label(type)}</span><b>${value}</b></div>`).join('')}</div>`
+        + (targets.length ? `<div class="targets">${targets.map((entry) => {
+            const [, type, name, value] = entry.match(/^(\S+) (.*)=(.*)$/);
+            return `<div><i ${label(type)}</i><span>${name}</span><b>${value}</b></div>`;
+        }).join('')}</div>` : '') + '</div>';
+}
+
+// The Ship stats tab, in the look of the EW tab: ['Label=value', ...]
+function statsTable(rows) {
+    return `<div class="ew"><div class="targets" style="margin:0">${rows.map((row) => row.split('=')).map(([label, value]) => `<div><span>${label}</span><b>${value}</b></div>`).join('')}</div></div>`;
+}
+
+// The old window, in a shadow root, so the game's styles and this page's stay apart
+function showOld(row, key, css) {
+    row.lastElementChild.querySelector('.old').attachShadow({ mode: 'open' }).innerHTML = `<style>${css}
+        [data-ship-window] { position: relative !important; inset: auto !important; transform: none !important; margin: 0 !important; pointer-events: none !important; }</style>${OLD[key]}`;
+}
+
+// states: { 0: { hp: 54, crit: true, 0: 'fire' }, 1: 'gone', 2: 'left' }, by craft; the numbers inside are the craft's systems, first those above the picture
+function flightWindow(caption, { name, type, size, health, picture, above, below = '' }, states = {}) {
+    const row = document.getElementById('flight'), top = above.split(' '), bottom = below ? below.split(' ') : [];
+    const crafts = Array.from({ length: size }, (_, i) => {
+        const state = states[i] ?? {}, lost = typeof state === 'string';
+        const hp = state.hp ?? 100;
+        const [full, empty] = state.crit ? ['#b3261c', '#4d0b07'] : ['#7d5a10', '#16273c'];
+        const bar = !lost && (state.crit || hp < 100) ? ` style="background:linear-gradient(90deg,${full} ${hp}%,${empty} ${hp}%)"` : '';
+        const icons = (list, first) => `<div class="icons">${list.map((entry, n) => icon(...entry.split('='), lost ? '' : state[first + n])).join('')}</div>`;
+        return `<div class="craft ${lost ? state : ''} ${bottom.length ? '' : 'short'}"><div class="health"${bar}>${lost ? '' : `${Math.round(health * hp / 100)}/${health}`}</div><div class="pic" style="background-image:url(img/ships/${picture}.png)"></div>${icons(top, 0)}${bottom.length ? icons(bottom, top.length) : ''}`
+            + `${lost ? `<div class="label">${state === 'gone' ? 'DESTROYED' : 'DROPOUT'}</div>` : ''}</div>`;
+    });
+    row.insertAdjacentHTML('beforeend', `<figure class="pair"><figcaption>${caption}</figcaption><small class="when">Before</small><small class="when">New</small><div class="old"></div><div class="win flight">
+        <div class="title">${name} <small>${type}</small><b>&#x2715;</b></div><div class="crafts">${crafts.join('')}</div></div></figure>`);
+    showOld(row, 'f' + (row.children.length - 1), OLD_FLIGHT_CSS);
+}
+
+function shipWindow(target, caption, ship, states = {}) {
+    const cols = ship.cols.map((col, i) => `<div class="col">${col.map((sec) => section(sec, states[sec[0]], i !== 1 && !ship.wide)).join('')}</div>`);
+    const row = document.getElementById(target);
+    row.insertAdjacentHTML('beforeend', `<figure class="pair"><figcaption>${caption}</figcaption><small class="when">Before</small><small class="when">New</small><div class="old"></div><div class="win">
+        <div class="title">${ship.name} <small>${ship.type}</small><b>&#x2715;</b></div>
+        <div class="tools"><span>Hit chart</span><span>Ship art</span><span class="${states.stats ? 'open' : ''}">Ship stats</span><span class="${states.ew ? 'open' : ''}">EW</span><span>Notes</span></div>
+        <div class="body">${cols.join('')}</div>${states.ew ? ewTable(states.ew) : ''}${states.stats ? statsTable(states.stats) : ''}</div></figure>`);
+    if (states.stats) showOld(row, 'stats', OLD_STATS_CSS);
+    else showOld(row, { hyperion: 'h', orion: 'o', llort: 'k' }[target] + (row.children.length - 1), OLD_CSS);
+}
+
+shipWindow('hyperion', 'Undamaged', HYPERION);
+shipWindow('hyperion', 'Damaged', HYPERION, { Forward: { hp: 23, 0: '40', 1: 'dead', 4: 'dead' }, Port: { hp: 62, 0: '60' }, Primary: { 6: '50' } });
+shipWindow('hyperion', 'Criticals and orders', HYPERION, {
+    Forward: { 1: 'fire', 2: 'fire crit', 5: '50' }, Port: { hp: 62, 0: 'crit 45', 1: 'intercept' },
+    Primary: { 0: 'select', 5: 'boost =7', 6: 'crit' }, Starboard: { 1: 'intercept', 3: 'off' } });
+shipWindow('hyperion', 'Whole forward section destroyed', HYPERION, { Forward: 'gone', Port: { hp: 62, 1: 'dead' }, Primary: { 6: 'crit 50' } });
+
+shipWindow('orion', 'Undamaged', ORION);
+shipWindow('orion', 'In battle', ORION, {
+    Forward: { hp: 22, 0: 'dead', 1: 'dead', 4: 'crit 40' }, 'Port Fwd': 'gone', 'Port Aft': { hp: 71, 2: '50' },
+    Primary: { 4: 'crit', 0: 'off', 1: 'off' }, 'Stbd Fwd': { 0: 'fire', 1: 'fire', 4: 'fire crit' }, 'Stbd Aft': { 0: 'intercept', 3: 'intercept' } });
+
+shipWindow('llort', 'Undamaged', LLORT);
+shipWindow('llort', 'In battle', LLORT, {
+    'Port Fwd': 'gone', Port: { hp: 25, 1: 'dead', 2: 'crit 50' }, Forward: { hp: 64, 0: 'fire', 1: 'fire crit' },
+    Primary: { 0: 'boost =8', 8: 'crit' }, 'Stbd Fwd': { 2: 'fire', 3: 'fire 50' }, 'Stbd Aft': { 0: 'intercept', 1: 'intercept' } });
+
+const AURORA = { name: 'Alpha Wing', type: 'Starfury: Aurora Heavy flight', size: 6, health: 13, picture: 'auroraStarfury_largei', above: 'pairedParticleGun=1/1' };
+flightWindow('Undamaged', AURORA);
+flightWindow('In battle: 1, 3 and 5 damaged, 2 destroyed, 3 dropped out, 4 has a critical, 5 and 6 firing', AURORA,
+    { 0: { hp: 54 }, 1: 'gone', 2: 'left', 3: { crit: true }, 4: { hp: 77, 0: 'fire' }, 5: { 0: 'fire' } });
+flightWindow('Fighters with missiles', { name: 'Bravo Wing', type: 'Thunderbolt Assault flight', size: 6, health: 15, picture: 'thunderboltStarfury_large', above: 'gatlingPulseCannon=1/1 fighterMissile=1/1 fighterMissile=1/1', below: 'AmmunitionMagazineTechnical=0' },
+    { 0: { 0: 'fire' }, 1: { 0: 'fire', 1: 'fire' }, 2: { hp: 40 }, 3: 'gone' });
+flightWindow('A big flight, ion bolts loading', { name: 'Razor Wing', type: 'Rutarian Strike Fighters', size: 12, health: 11, picture: 'rutarian_large', above: 'ionBolt=2/2 pairedParticleGun=1/1', below: 'stealth=1' },
+    { ...Object.fromEntries([0, 2, 3, 5, 6, 9, 10].map((n) => [n, { 0: 'load =1/2' }])), 1: 'gone', 4: { hp: 45, 0: 'load =1/2' }, 7: 'gone', 8: { hp: 64, 0: 'load =1/2' }, 11: 'left' });
+
+document.getElementById('legend').innerHTML = [
+    ['Healthy', ''], ['Damaged', '50'], ['Critical', 'crit'], ['Critical and damaged', 'crit 50'], ['Destroyed', 'dead'],
+    ['Loading', 'load', '2/3'], ['Loading, damaged', 'load 50', '2/3'], ['Loading, critical', 'load crit', '2/3'],
+    ['Selected', 'select'], ['Firing', 'fire'], ['Firing, critical', 'fire crit'], ['Firing, critical and damaged', 'fire crit 50'],
+    ['Called shot', 'called'], ['Intercepting', 'intercept'], ['Boosted', 'boost'], ['Boosted, loading', 'boost load', '2/3'], ['Switched off', 'off'],
+    ['Meteor defence', 'meteor', '1/1', 'interceptor'], ['Storm defence', 'storm', '3', 'shield'],
+    ['Docked Orbital', 'docked cyan 100', '-', 'KirishiacOrbitalC1'], ['Orbital docking or deploying next turn', 'docking', '-', 'KirishiacOrbitalC1'], ['Docked, weapon still works', 'cyan 100', '1/1', 'AntigravityBeam'],
+    ['Overloading', 'overload'], ['Sabotaged', 'sabotage crit'],
+].map(([label, state, text = '3/3', image = 'mediumPlasma']) => `<div>${icon(image, text, state)}${label}</div>`).join('');
+
+// The Hyperion the turn after a full salvo: lasers and plasma cannons loading, one laser destroyed, one pulse cannon firing
+const reload = (section, loads) => [...section.slice(0, 3), section[3].split(' ').map((entry, i) => loads[i] ? `${entry.split('=')[0]}=${loads[i]}` : entry).join(' ')];
+const FIRED = { ...HYPERION, cols: [
+    [reload(HYPERION.cols[0][0], { 0: '1/4', 1: '1/4' })],
+    [reload(HYPERION.cols[1][0], { 1: '1/3', 2: '2/3', 5: '1/2' }), HYPERION.cols[1][1], HYPERION.cols[1][2]],
+    [reload(HYPERION.cols[2][0], { 1: '3/4', 2: '3/4' })],
+] };
+shipWindow('hyperion', 'The turn after a full salvo: weapons loading', FIRED, {
+    Port: { 0: 'load', 1: 'dead', 3: 'fire' }, Forward: { 1: 'load', 2: 'load crit', 5: 'load' }, Starboard: { 1: 'load', 2: 'load 50' } });
+shipWindow('hyperion', 'EW tab open', HYPERION, { ew: { DEW: 1, CCEW: 2, targets: ['OEW Var\'Nic=2', 'OEW G\'Quan=1'] } });
+shipWindow('hyperion', 'EW tab open: a very long list, as a scout could have', { ...HYPERION, name: 'Oracle' }, { ew: {
+    DEW: 2, CCEW: 1, BDEW: 1.5, 'Detect mines': 1, 'Detect stealth': 2, targets: ['OEW Var\'Nic=3', 'OEW G\'Quan=2', 'OEW Bin\'Tak Dreadnought=2', 'OEW Shining Star Hunter-Killer flight #3=1',
+        'OEW Shining Star Hunter-Killer flight #4=1', 'SOEW Hyperion A=1', 'SOEW Hyperion B=1', 'SOEW Omega Alexander=1', 'SOEW Nova Dreadnought Vengeance=1', 'SDEW Hyperion A=0.5', 'SDEW Omega Alexander=1',
+        'DIST Var\'Nic=0.33', 'DIST G\'Quan=0.33', 'DIST Ka\'Toc=0.33'] } });
+shipWindow('hyperion', 'Ship stats open, with the ramming damage', HYPERION, { stats: ['Turn cost=5 (1.00)', 'Turn delay=5 (1.00)', 'Accel/decel=3', 'Pivot=3', 'Roll=2', 'Profile front / side=70/80', 'Initiative=0', 'Ramming damage=74-295'] });
+</script>
+</body>
+</html>
