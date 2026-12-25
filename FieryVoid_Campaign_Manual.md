@@ -367,7 +367,7 @@ Supply Bases can be upgraded (`Lv 1 → Lv 4`) in **Economy Ledger → Supply Ne
 * **In Supply (`in_supply = 1`) is REQUIRED for:**
   * **Replacement Ordnance:** Expended missiles/ordnance are automatically resupplied.
   * **Fighter Replacement:** Lost fighters are automatically replaced.
-  * **Intact Section & System Repairs:** Damaged systems and intact hull sections repair at **`+25%` hull per turn**.
+  * **Intact Section & System Repairs:** Damaged systems, intact hull sections, and **damaged/inoperative facilities** repair at **`+25%` hull per turn** (damaged facilities automatically return to `ACTIVE` status once repaired to `100%`).
 * **Destroyed Sections Require a Shipyard:**
   * If a ship loses an entire **Structure section** (`destroyedSections` non-empty) in tactical combat, it **must be in an owned system with an active Starship Yard** to replace the destroyed section and return to `100%` / `DEPLOYED` status.
   * While in supply *without* a Shipyard, the ship still resupplies ordnance/fighters and repairs intact sections, but remains `DAMAGED` (flagged `Shipyard Required for Destroyed Section` in the Economy Ledger).
@@ -380,7 +380,7 @@ Supply Bases can be upgraded (`Lv 1 → Lv 4`) in **Economy Ledger → Supply Ne
 ### Phase 4 — Combat Declaration
 * Triggered whenever active fleets from **2 or more players** occupy the same system after `3. Process Orders` (otherwise auto-skipped).
 * **Choices:**
-  * **Attack** (or **🛡 Defend** if you own the star system): Forces Tactical Combat in `5. Combat Resolution`.
+  * **⚔ Attack (Pick Target)** *(or **🛡 Defend** if you own the star system)*: Forces Tactical Combat in `5. Combat Resolution`. When an **attacker** clicks **⚔ Attack**, the **Star System Map** automatically opens so the attacker can choose the exact **target hex or enemy building/facility** within the system (determining the battle's terrain and raid target). You can click **⚔ Attack** again to change your target before locking in.
   * **↩ Retreat:** Available only if an **enemy-free** system (neutral or friendly; does not have to be owned) is reachable in 1 leg toward your nearest owned system using the fastest available method (**Jump Gate ≤ 3u → 2u HSB → 1u HSB**). If no enemy-free system is reachable, Retreat is disabled and combat must occur.
 * **Simultaneous Secrecy:** Opponents' choices show as **`Hidden`** until all players click **End Combat Declaration**.
 * **Outcome on Lock-In:**
@@ -390,7 +390,7 @@ Supply Bases can be upgraded (`Lv 1 → Lv 4`) in **Economy Ledger → Supply Ne
 ### Phase 5 — Combat Resolution & Fiery Void Tactical Bridge
 * **Auto-Generated FV Game (`game.php?gameid=...`):**
   * **Simultaneous Movement with 12 Initiative Categories** (`initiativeCategories: 12`).
-  * **Terrain:** If the system is **owned**, terrain is derived from the **defending owner's fleet hex** in the system map. If the system is **neutral**, a **random hex** within the system determines the terrain (asteroids, moons, nebula, or open space).
+  * **Terrain:** Derived directly from the **attacker's chosen target hex/building** on the Star System Map (asteroids, moons, nebula, or open space). If no specific target was selected, falls back to the defender's fleet hex (owned system) or a random hex (neutral system).
   * **Preloaded As-Is:** Skips the Buying lobby and launches directly into **Turn 1 Deployment** with all 2+ players seated and every ship preloaded with its exact **upgrades/enhancements, carryover damage, and criticals**.
   * **CPU-Controlled Uncommanded Defense:** Any defending side with **no Admiral or Raid Commander** present in the contested system (e.g., an SDF garrison or an intercepted Reinforcement Convoy whose owner chose not to retreat) is automatically seated with Fiery Void's built-in **CPU Opponent** (`Normal` or `Hard` difficulty). Post-battle results sync back seamlessly to the real campaign player's fleets and ships.
 * **Current Turn Combats Panel** *(via the `Active Combats` phase button under the phase bar)*:
@@ -399,6 +399,7 @@ Supply Bases can be upgraded (`Lv 1 → Lv 4`) in **Economy Ledger → Supply Ne
   * **Participants** click **`✓ Declare Combat Finished`** once the FV game is `FINISHED` or `SURRENDERED` (clicking early while the FV game is still active pops up a warning and refuses to proceed).
 * **Post-Battle Sync & Forced Losing Fleet Retreat:**
   * Writes back every ship's final outcome: destroyed ships marked `DESTROYED`, surviving ships updated with exact remaining hull %, `destroyedSections`, `damagedSystems`, raw `tacDamage`, `tacCriticals`, and `enhancements`.
+  * **Targeted Facility Damage:** If the attacker wins the battle and targeted an enemy building/facility (e.g., Shipyard, Supply Base, Bureaucracy Hub, Sensor Station), that facility is heavily damaged (**`25%` hull**, **`DAMAGED` / inoperative**) and ceases operating until repaired to `100%` while in supply (`+25%`/turn).
   * **Losing Fleet(s):** Must immediately retreat via **Jump Gate** or **Jump Engine** toward their closest owned enemy-free system. **If unable to retreat, the losing fleet is completely DESTROYED.**
 * **End-Phase Guard:** Clicking **End Combat Resolution** while any battle is still unresolved pops up a warning (`You still have active combats...`) and blocks advancing.
 

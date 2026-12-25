@@ -205,6 +205,7 @@ body.cp-body {
 .cp-details-body {
   padding: 10px 12px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -270,6 +271,7 @@ body.cp-body {
 
 .cp-detail-card {
   width: 100%;
+  box-sizing: border-box;
   text-align: left;
   display: flex;
   align-items: center;
@@ -281,6 +283,7 @@ body.cp-body {
   border-radius: 3px;
   color: var(--fv-text);
   cursor: pointer;
+  overflow: hidden;
 }
 
 .cp-detail-card:hover {
@@ -292,7 +295,23 @@ body.cp-body {
   display: flex;
   align-items: center;
   gap: 7px;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+}
+
+.cp-detail-card-left > svg {
+  flex: 0 0 auto;
+}
+
+.cp-detail-card-left > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cp-detail-card > .cp-mini-btn {
+  flex: 0 0 auto;
 }
 
 .cp-detail-card-left strong {
@@ -309,6 +328,9 @@ body.cp-body {
   font-family: var(--fv-mono);
   font-size: 10px;
   color: var(--fv-text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cp-deploy-panel {

@@ -112,14 +112,56 @@ trait CampaignCombatTrait
         $nebulae = (int)($sysRow['nebulae'] ?? 0);
         $planets = (int)($sysRow['planets'] ?? 0);
 
-        // Determine battle location hex in the 15x9 system hex map:
-        // - Owned system: uses the defending owner's fleet hex coordinates in this system
-        // - Neutral system: picks a random hex location within the system
+        // Check if an attacker declared a specific system hex / building target in COMBAT_DECLARE
+        $chosenAttackTarget = null;
+        $declStmt = $this->conn->prepare(
+            "SELECT playerid, payload_json FROM campaign_order
+             WHERE campaign_id = ? AND turn = ? AND order_type = 'COMBAT_DECLARE'
+             ORDER BY id ASC"
+        );
+        if ($declStmt) {
+            $declStmt->bind_param('ii', $campaignId, $turn);
+            $declStmt->execute();
+            $declRes = $declStmt->get_result();
+            while ($dr = $declRes->fetch_assoc()) {
+                $dpl = json_decode((string)($dr['payload_json'] ?? '{}'), true);
+                if (!is_array($dpl) || (int)($dpl['systemId'] ?? 0) !== $systemId) continue;
+                if (strtoupper((string)($dpl['choice'] ?? '')) !== 'ATTACK') continue;
+                if (!empty($dpl['attackTarget']) && is_array($dpl['attackTarget'])) {
+                    $at = $dpl['attackTarget'];
+                    $dPid = (int)$dr['playerid'];
+                    // Prefer non-owner attacker's target if both sides declared ATTACK
+                    if ($chosenAttackTarget === null || ($sysOwnerPid !== null && $dPid !== $sysOwnerPid)) {
+                        $chosenAttackTarget = [
+                            'attackerPlayerId' => $dPid,
+                            'hexCol'           => isset($at['hexCol']) ? (int)$at['hexCol'] : null,
+                            'hexRow'           => isset($at['hexRow']) ? (int)$at['hexRow'] : null,
+                            'buildingId'       => !empty($at['buildingId']) ? (int)$at['buildingId'] : null,
+                            'targetName'       => isset($at['targetName']) ? (string)$at['targetName'] : null,
+                            'targetType'       => isset($at['targetType']) ? (string)$at['targetType'] : null,
+                        ];
+                    }
+                }
+            }
+            $declStmt->close();
+        }
+
+        // Determine battle location hex in the system hex map (28x24, star at 14,12):
+        // 1. Attacker's chosen target hex/building (determines terrain & raid target)
+        // 2. Fallback: defender's fleet hex (owned system) or random hex (neutral system)
         $battleHexCol = null;
         $battleHexRow = null;
+        $starCenterCol = 14;
+        $starCenterRow = 12;
         $locationNote = '';
 
-        if ($sysOwnerPid !== null) {
+        if ($chosenAttackTarget && $chosenAttackTarget['hexCol'] !== null && $chosenAttackTarget['hexRow'] !== null) {
+            $battleHexCol = max(1, min(28, (int)$chosenAttackTarget['hexCol']));
+            $battleHexRow = max(1, min(24, (int)$chosenAttackTarget['hexRow']));
+            $hexCode = sprintf('%02d%02d', $battleHexCol, $battleHexRow);
+            $tLbl = !empty($chosenAttackTarget['targetName']) ? ($chosenAttackTarget['targetName'] . ' · ') : '';
+            $locationNote = "Target: {$tLbl}Hex {$hexCode}";
+        } elseif ($sysOwnerPid !== null) {
             $dfStmt = $this->conn->prepare(
                 "SELECT hex_col, hex_row FROM campaign_fleet
                  WHERE campaign_id = ? AND playerid = ? AND local_system_id = ? AND status = 'ACTIVE'
@@ -133,26 +175,26 @@ trait CampaignCombatTrait
                 $battleHexCol = (int)$dfRow['hex_col'];
                 $battleHexRow = (int)$dfRow['hex_row'];
             } else {
-                $battleHexCol = 8;
-                $battleHexRow = 5;
+                $battleHexCol = 14;
+                $battleHexRow = 10;
             }
             $hexCode = sprintf('%02d%02d', $battleHexCol, $battleHexRow);
             $locationNote = "Defender Hex {$hexCode}";
         } else {
-            $battleHexCol = random_int(2, 14);
-            $battleHexRow = random_int(2, 8);
+            $battleHexCol = random_int(4, 24);
+            $battleHexRow = random_int(4, 20);
             $hexCode = sprintf('%02d%02d', $battleHexCol, $battleHexRow);
             $locationNote = "Neutral Random Hex {$hexCode}";
         }
 
-        // Build FV GameRules: Simultaneous Movement (12 categories) + Terrain derived from system hex location
+        // Build FV GameRules: Simultaneous Movement (12 categories) + Terrain derived from chosen target hex location
         $rulesArr = [
             'initiativeCategories' => 12,
         ];
         $terrainParts = [$locationNote, '12-Cat Sim Move'];
 
-        // Distance from system center star (8, 5) determines orbital zone (inner planets / asteroid belt / outer moons)
-        $distFromStar = hypot($battleHexCol - 8, $battleHexRow - 5);
+        // Distance from system center star (14, 12) determines orbital zone (inner planets / asteroid belt / outer moons)
+        $distFromStar = hypot($battleHexCol - $starCenterCol, $battleHexRow - $starCenterRow);
         $bodies = json_decode((string)($sysRow['bodies_json'] ?? '[]'), true);
         if (!is_array($bodies)) $bodies = [];
 
@@ -498,6 +540,7 @@ trait CampaignCombatTrait
             'gameUrl'                => $gameUrl,
             'terrainMode'            => $mode,
             'terrainSummary'         => $terrainSummary,
+            'attackTarget'           => $chosenAttackTarget,
             'involvedPlayerIds'      => $involvedPids,
             'cpuControlledPlayerIds' => $cpuControlledPlayerIds,
             'seatToCampaignPlayer'   => $seatToCampaignPlayer,
@@ -884,6 +927,46 @@ trait CampaignCombatTrait
             }
         }
 
+        // If the attacker targeted a specific building/facility and WON the battle, damage it (25% hull, DAMAGED/inoperative, requires repair)
+        $damagedTargetBuilding = null;
+        $attackTarget = is_array($battlePayload['attackTarget'] ?? null) ? $battlePayload['attackTarget'] : null;
+        if ($attackTarget && !empty($attackTarget['buildingId']) && !empty($attackTarget['attackerPlayerId'])) {
+            $atkPid = (int)$attackTarget['attackerPlayerId'];
+            $targetBid = (int)$attackTarget['buildingId'];
+            if (in_array($atkPid, $winnerPids, true) && $targetBid > 0) {
+                $tbStmt = $this->conn->prepare(
+                    "SELECT id, name, building_type, playerid FROM campaign_building WHERE id = ? AND campaign_id = ? LIMIT 1"
+                );
+                if ($tbStmt) {
+                    $tbStmt->bind_param('ii', $targetBid, $campaignId);
+                    $tbStmt->execute();
+                    $tbRow = $tbStmt->get_result()->fetch_assoc();
+                    $tbStmt->close();
+                    if ($tbRow && (int)$tbRow['playerid'] !== $atkPid) {
+                        $uB = $this->conn->prepare(
+                            "UPDATE campaign_building SET status = 'DAMAGED', hull_percent = 25 WHERE id = ?"
+                        );
+                        $uB->bind_param('i', $targetBid);
+                        $uB->execute();
+                        $uB->close();
+                        $damagedTargetBuilding = [
+                            'buildingId'   => $targetBid,
+                            'name'         => (string)$tbRow['name'],
+                            'buildingType' => (string)$tbRow['building_type'],
+                            'hullPercent'  => 25,
+                            'status'       => 'DAMAGED',
+                        ];
+                        $this->logActivity(
+                            $campaignId,
+                            $atkPid,
+                            'FACILITY_DAMAGED',
+                            "Attacker victory at {$battlePayload['systemName']}: {$tbRow['name']} was heavily damaged (25% hull, inoperative) and requires repair."
+                        );
+                    }
+                }
+            }
+        }
+
         $resultSummary = [
             'tacGameId'              => $tacGameId,
             'winnerPlayerIds'        => $winnerPids,
@@ -893,6 +976,7 @@ trait CampaignCombatTrait
             'shipOutcomes'           => $shipOutcomes,
             'retreatedFleets'        => $retreatedFleets,
             'trappedDestroyedFleets' => $trappedDestroyedFleets,
+            'damagedTargetBuilding'  => $damagedTargetBuilding,
             'syncedAt'               => time(),
         ];
 
@@ -1064,6 +1148,7 @@ trait CampaignCombatTrait
         $sStmt->close();
 
         $declBySys = [];
+        $targetBySys = [];
         $dStmt = $this->conn->prepare(
             "SELECT playerid, payload_json FROM campaign_order
              WHERE campaign_id = ? AND turn = ? AND order_type = 'COMBAT_DECLARE' AND status IN ('PENDING', 'RESOLVED')"
@@ -1078,7 +1163,11 @@ trait CampaignCombatTrait
                 $sid = (int)($pl['systemId'] ?? 0);
                 $choice = strtoupper(trim((string)($pl['choice'] ?? '')));
                 if ($sid > 0 && ($choice === 'ATTACK' || $choice === 'RETREAT')) {
-                    $declBySys[$sid][(int)$dr['playerid']] = $choice;
+                    $dpid = (int)$dr['playerid'];
+                    $declBySys[$sid][$dpid] = $choice;
+                    if ($choice === 'ATTACK' && !empty($pl['attackTarget']) && is_array($pl['attackTarget'])) {
+                        $targetBySys[$sid][$dpid] = $pl['attackTarget'];
+                    }
                 }
             }
             $dStmt->close();
@@ -1172,6 +1261,7 @@ trait CampaignCombatTrait
                 'fleets'            => $fleetsBySys[$sid],
                 'myInvolved'        => $myInvolved,
                 'myChoice'          => ($viewerUserId !== null && isset($decls[$viewerUserId])) ? $decls[$viewerUserId] : null,
+                'myAttackTarget'    => ($viewerUserId !== null && isset($targetBySys[$sid][$viewerUserId])) ? $targetBySys[$sid][$viewerUserId] : null,
                 'myRetreatPreview'  => $myRetreatPreview,
                 'allSubmitted'      => $allSubmitted,
                 'hasAttack'         => $exposeOutcome ? $hasAttack : false,
@@ -1190,7 +1280,7 @@ trait CampaignCombatTrait
      *
      * @return array{systemId:int, choice:?string, advanced:bool, phase:string, outcome:string}
      */
-    public function submitCombatDeclaration(int $campaignId, int $userid, int $systemId, string $choice): array
+    public function submitCombatDeclaration(int $campaignId, int $userid, int $systemId, string $choice, ?array $attackTarget = null): array
     {
         $cleanChoice = strtoupper(trim($choice));
         $isUndo = ($cleanChoice === 'UNDO' || $cleanChoice === 'CLEAR' || $cleanChoice === '');
@@ -1256,7 +1346,43 @@ trait CampaignCombatTrait
             }
         } else {
             $now = time();
-            $payload = json_encode(['systemId' => $systemId, 'choice' => $cleanChoice], JSON_UNESCAPED_UNICODE);
+            $payloadArr = ['systemId' => $systemId, 'choice' => $cleanChoice];
+            if ($cleanChoice === 'ATTACK' && is_array($attackTarget)) {
+                $cleanTarget = [];
+                if (isset($attackTarget['hexCol']) && isset($attackTarget['hexRow'])) {
+                    $cleanTarget['hexCol'] = max(1, min(28, (int)$attackTarget['hexCol']));
+                    $cleanTarget['hexRow'] = max(1, min(24, (int)$attackTarget['hexRow']));
+                }
+                if (!empty($attackTarget['buildingId'])) {
+                    $bid = (int)$attackTarget['buildingId'];
+                    $bChk = $this->conn->prepare(
+                        "SELECT id, name, building_type, playerid, hex_col, hex_row FROM campaign_building
+                         WHERE id = ? AND campaign_id = ? AND local_system_id = ? LIMIT 1"
+                    );
+                    if ($bChk) {
+                        $bChk->bind_param('iii', $bid, $campaignId, $systemId);
+                        $bChk->execute();
+                        $bRow = $bChk->get_result()->fetch_assoc();
+                        $bChk->close();
+                        if ($bRow && (int)$bRow['playerid'] !== $userid) {
+                            $cleanTarget['buildingId'] = (int)$bRow['id'];
+                            $cleanTarget['targetName'] = (string)$bRow['name'];
+                            $cleanTarget['targetType'] = (string)$bRow['building_type'];
+                            if (!isset($cleanTarget['hexCol']) && $bRow['hex_col'] !== null) {
+                                $cleanTarget['hexCol'] = (int)$bRow['hex_col'];
+                                $cleanTarget['hexRow'] = (int)$bRow['hex_row'];
+                            }
+                        }
+                    }
+                } elseif (!empty($attackTarget['targetName'])) {
+                    $cleanTarget['targetName'] = mb_substr(trim((string)$attackTarget['targetName']), 0, 80);
+                    $cleanTarget['targetType'] = mb_substr(trim((string)($attackTarget['targetType'] ?? 'hex')), 0, 32);
+                }
+                if (!empty($cleanTarget)) {
+                    $payloadArr['attackTarget'] = $cleanTarget;
+                }
+            }
+            $payload = json_encode($payloadArr, JSON_UNESCAPED_UNICODE);
             if ($existingId > 0) {
                 $uStmt = $this->conn->prepare("UPDATE campaign_order SET payload_json = ?, created_at = ? WHERE id = ?");
                 $uStmt->bind_param('sii', $payload, $now, $existingId);

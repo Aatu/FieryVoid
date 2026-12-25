@@ -4,6 +4,10 @@
   const HEX_ROWS = 24;
   const STAR_COL = 14;
   const STAR_ROW = 12;
+  let _getSlotByPlayerId = () => null;
+  let _getPlayerColor = (_, fallback) => fallback || "#6ad4ff";
+  function getSlotByPlayerId(playerId) { return _getSlotByPlayerId(playerId); }
+  function getPlayerColor(playerId, fallbackColor) { return _getPlayerColor(playerId, fallbackColor); }
 
   function escapeHtml(str) {
     return String(str == null ? "" : str)
@@ -423,6 +427,10 @@
   }
 
   global.FVCampaignPlayUtils = {
+    setPlayerLookups(getSlotFn, getColorFn) {
+      _getSlotByPlayerId = typeof getSlotFn === "function" ? getSlotFn : (() => null);
+      _getPlayerColor = typeof getColorFn === "function" ? getColorFn : ((_, fb) => fb || "#6ad4ff");
+    },
     escapeHtml,
     normalizeBuildingIconType,
     getCanvasDpr,

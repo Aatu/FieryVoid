@@ -4,9 +4,22 @@
   let _getPlanetSprite = () => null;
   function getPlanetSprite(key) { return _getPlanetSprite(key); }
 
+  const ASTEROID_VARIANT_COUNT = 12;
   const PLANET_VARIANT_COUNTS = {
     terran: 5, ocean: 5, desert: 5, ice: 5, volcanic: 5, rocky: 5, gas_giant: 10, asteroid: 12
   };
+  const GAS_GIANT_HALOS = [
+    { halo: "rgba(255, 178, 72, 0.34)",  ringColor: "rgba(255, 224, 150, 0.78)" }, // 1: Jupiter amber
+    { halo: "rgba(245, 220, 160, 0.34)", ringColor: "rgba(250, 232, 184, 0.82)" }, // 2: Saturn champagne
+    { halo: "rgba(72, 178, 255, 0.38)",  ringColor: "rgba(160, 224, 255, 0.72)" }, // 3: Neptune cobalt
+    { halo: "rgba(116, 232, 236, 0.36)", ringColor: "rgba(192, 246, 248, 0.72)" }, // 4: Uranus aqua
+    { halo: "rgba(255, 108, 64, 0.38)",  ringColor: "rgba(255, 188, 138, 0.76)" }, // 5: Crimson hot jupiter
+    { halo: "rgba(182, 118, 248, 0.38)", ringColor: "rgba(226, 198, 255, 0.76)" }, // 6: Amethyst violet
+    { halo: "rgba(68, 222, 176, 0.36)",  ringColor: "rgba(176, 246, 222, 0.74)" }, // 7: Emerald teal
+    { halo: "rgba(218, 148, 86, 0.34)",  ringColor: "rgba(232, 188, 142, 0.74)" }, // 8: Obsidian bronze
+    { halo: "rgba(248, 154, 148, 0.36)", ringColor: "rgba(255, 212, 202, 0.76)" }, // 9: Rose coral
+    { halo: "rgba(148, 194, 242, 0.36)", ringColor: "rgba(212, 232, 252, 0.74)" }  // 10: Storm slate
+  ];
   const STAR_TYPES = {
     blue:   { spriteKey: "star_blue",   spectral: "Class B · Blue Giant",   color: "#6ec6ff", mid: "#2d8cff", scale: 1.12 },
     white:  { spriteKey: "star_white",  spectral: "Class A · White Star",   color: "#eef8ff", mid: "#b8dcff", scale: 1.04 },

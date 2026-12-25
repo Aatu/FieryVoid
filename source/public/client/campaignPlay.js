@@ -8,6 +8,7 @@
   const {
     drawHexAsteroids, drawCircularAsteroidBelt, drawBrightPlanet, renderSysPlanetCanvas, getStarMeta, pickPlanetVariant, getPlanetPalette
   } = window.FVCampaignPlayCelestial;
+  window.FVCampaignPlayUtils.setPlayerLookups(getSlotByPlayerId, getPlayerColor);
   window.FVCampaignPlayIcons.setShipSpriteGetter(getShipSprite);
   window.FVCampaignPlayCelestial.setPlanetSpriteGetter(getPlanetSprite);
 
@@ -146,6 +147,7 @@
     hoveredSystemId: null,
     showSensorRings: false,
     showSupplyOverlay: false,
+    pickingAttackTarget: null,
     selectedIconKey: null,
     hoveredMapIconKey: null,
     selectedHex: null,
@@ -4151,8 +4153,11 @@
             if (sysObj) focusSystemOnMap(sysObj, false);
             openCombatDeclareModal(cs.systemId);
           });
+        const targetHint = (choiceKind === "ATTACK" && cs.myAttackTarget)
+          ? ` · Target: ${escapeHtml(cs.myAttackTarget.targetName || ("Hex " + formatHexCode(cs.myAttackTarget.hexCol || 14, cs.myAttackTarget.hexRow || 12)))}`
+          : "";
         $head.append(
-          `<div style="display:flex;align-items:center;gap:8px;min-width:0;">${getCombatChoiceIconSvg(choiceKind, 20)}<div><strong>${escapeHtml(cs.systemName)}</strong><div class="cp-outliner-meta" style="margin:0;">${(cs.fleets || []).length} fleet(s) present${retreatHint}</div></div></div>`,
+          `<div style="display:flex;align-items:center;gap:8px;min-width:0;">${getCombatChoiceIconSvg(choiceKind, 20)}<div><strong>${escapeHtml(cs.systemName)}</strong><div class="cp-outliner-meta" style="margin:0;">${(cs.fleets || []).length} fleet(s) present${retreatHint}${targetHint}</div></div></div>`,
           `<span class="cp-diplo-badge" style="color:${choiceColor};">${escapeHtml(choiceKind)}</span>`
         );
         $item.append($head);
@@ -4161,7 +4166,11 @@
         $('<button type="button" class="cp-mini-btn"></button>')
           .toggleClass("cp-mini-btn--accent", cs.myChoice === "ATTACK")
           .html(isOwner ? "&#128737; Defend" : "&#9876; Attack")
-          .on("click", ev => { ev.stopPropagation(); submitCombatDeclaration(cs.systemId, "ATTACK"); })
+          .on("click", ev => {
+            ev.stopPropagation();
+            if (isOwner) submitCombatDeclaration(cs.systemId, "ATTACK");
+            else beginAttackTargetPick(cs.systemId, cs.systemName);
+          })
           .appendTo($quick);
         $('<button type="button" class="cp-mini-btn"></button>')
           .toggleClass("cp-mini-btn--accent", cs.myChoice === "RETREAT")
@@ -5585,7 +5594,27 @@
     state.combatModalSysId = null;
   }
 
-  function submitCombatDeclaration(systemId, choice) {
+  function beginAttackTargetPick(systemId, systemName) {
+    state.pickingAttackTarget = { systemId, systemName: systemName || `System #${systemId}` };
+    closeCombatDeclareModal();
+    selectSystem(systemId, true);
+    $("#cpAttackTargetText").html(
+      `<strong>&#127919; SELECT ATTACK TARGET in ${escapeHtml(state.pickingAttackTarget.systemName)}:</strong> Click an enemy building/facility or any hex on the system map to set the battle location &amp; terrain. Winning damages the targeted facility (inoperative until repaired).`
+    );
+    $("#cpAttackTargetBanner").removeAttr("hidden");
+  }
+
+  function cancelAttackTargetPick(reopenModal) {
+    const prev = state.pickingAttackTarget;
+    state.pickingAttackTarget = null;
+    $("#cpAttackTargetBanner").attr("hidden", true);
+    if (reopenModal && prev && prev.systemId) {
+      closeSystemHexWindow();
+      openCombatDeclareModal(prev.systemId);
+    }
+  }
+
+  function submitCombatDeclaration(systemId, choice, attackTarget) {
     const isUndo = (choice === "UNDO");
     const $st = $("#cpCombatStatus").removeAttr("hidden").text(isUndo ? "Undoing declaration..." : `Setting ${choice} declaration...`);
     $.ajax({
@@ -5596,7 +5625,8 @@
         action: "submit_combat_declaration",
         campaignId: state.campaignId,
         systemId,
-        choice
+        choice,
+        attackTarget: attackTarget || null
       })
     })
       .done(res => {
@@ -5725,12 +5755,15 @@
         const trapHtml = (rs.trappedDestroyedFleets || []).map(tf =>
           `<div style="color:#ff6e6e;">&#9760; <strong>${escapeHtml(tf.fleetName)}</strong> unable to retreat &mdash; <strong>DESTROYED</strong></div>`
         ).join("");
+        const dmgBldgHtml = rs.damagedTargetBuilding
+          ? `<div style="color:#ffb84d;">&#128165; Target facility <strong>${escapeHtml(rs.damagedTargetBuilding.name)}</strong> damaged (${rs.damagedTargetBuilding.hullPercent}% hull, inoperative &mdash; requires repair)</div>`
+          : "";
         $body.append(`
           <div class="cp-stance-box" style="margin-top:10px;">
             <div class="cp-stance-desc">
               <strong>Battle #${battle.tacGameId} Finished &amp; Imported</strong> (${escapeHtml(battle.terrainSummary || "")})<br>
               Ships Destroyed: <strong>${rs.destroyedShipCount || 0}</strong> &middot; Surviving Damaged: <strong>${rs.damagedShipCount || 0}</strong>
-              ${retHtml}${trapHtml}
+              ${retHtml}${trapHtml}${dmgBldgHtml}
             </div>
           </div>
         `);
@@ -5792,17 +5825,34 @@
     `);
 
     const isSystemOwner = !!(contested.ownerPlayerId && contested.ownerPlayerId === state.userId);
-    const primaryLabel = isSystemOwner ? "&#128737; Defend" : "&#9876; Attack";
+    const primaryLabel = isSystemOwner ? "&#128737; Defend" : "&#9876; Attack (Pick Target)";
     const primarySmall = isSystemOwner
-      ? "Defend your star system at your fleet's hex location (determines battle terrain) and force Tactical Combat."
-      : "Engage enemy forces and force Tactical Combat in Combat Resolution.";
+      ? "Defend your star system and force Tactical Combat in Combat Resolution."
+      : "Opens the System Hex Map to pick your target location/building (sets battle terrain; winning damages targeted facility).";
     const myChoiceDisplay = contested.myChoice === "ATTACK" ? (isSystemOwner ? "DEFEND" : "ATTACK") : contested.myChoice;
+
+    if (!isSystemOwner && contested.myChoice === "ATTACK" && contested.myAttackTarget) {
+      const mt = contested.myAttackTarget;
+      const hx = (mt.hexCol && mt.hexRow) ? `Hex ${formatHexCode(mt.hexCol, mt.hexRow)}` : "";
+      const tName = mt.targetName ? `${mt.targetName}${hx ? " · " + hx : ""}` : hx;
+      $body.append(`
+        <div class="cp-stance-box" style="margin-top:8px;border-color:rgba(255,110,110,0.45);">
+          <div class="cp-stance-desc">
+            <strong>&#127919; Selected Attack Target:</strong> ${escapeHtml(tName)}
+            <span style="color:var(--fv-text-dim);">(Click Attack again to change target)</span>
+          </div>
+        </div>
+      `);
+    }
 
     const $choices = $('<div class="cp-combat-choices"></div>');
     $('<button type="button" class="cp-combat-btn cp-combat-btn--attack"></button>')
       .toggleClass("is-chosen", contested.myChoice === "ATTACK")
       .html(`<strong>${primaryLabel}</strong><small>${primarySmall}</small>`)
-      .on("click", () => submitCombatDeclaration(contested.systemId, "ATTACK"))
+      .on("click", () => {
+        if (isSystemOwner) submitCombatDeclaration(contested.systemId, "ATTACK");
+        else beginAttackTargetPick(contested.systemId, contested.systemName);
+      })
       .appendTo($choices);
 
     $('<button type="button" class="cp-combat-btn cp-combat-btn--retreat"></button>')
@@ -7131,6 +7181,29 @@
 
         if (!isSystemHexGridEnabled(sys)) {
           const obj = findSystemObjectAtEvent(e);
+          if (state.pickingAttackTarget && sys.id === state.pickingAttackTarget.systemId) {
+            const rect = hexCanvas.getBoundingClientRect();
+            const fracX = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const fracY = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+            const approxCol = (obj && obj.hexCol) ? obj.hexCol : Math.max(1, Math.min(28, Math.round(fracX * 27) + 1));
+            const approxRow = (obj && obj.hexRow) ? obj.hexRow : Math.max(1, Math.min(24, Math.round(fracY * 23) + 1));
+            const isEnemyBldg = !!(obj && obj.data && obj.data.buildingType && obj.playerId !== state.userId);
+            const attackTarget = {
+              hexCol: approxCol,
+              hexRow: approxRow,
+              buildingId: isEnemyBldg ? obj.data.id : null,
+              targetName: isEnemyBldg
+                ? obj.name
+                : (obj && obj.name ? obj.name : `Open Space (${formatHexCode(approxCol, approxRow)})`),
+              targetType: isEnemyBldg ? obj.data.buildingType : (obj ? obj.iconType : "hex")
+            };
+            state.pickingAttackTarget = null;
+            $("#cpAttackTargetBanner").attr("hidden", true);
+            closeSystemHexWindow();
+            openCombatDeclareModal(sys.id);
+            submitCombatDeclaration(sys.id, "ATTACK", attackTarget);
+            return;
+          }
           if (!obj) {
             closeContextMenu();
             return;
@@ -7155,6 +7228,27 @@
           closeContextMenu();
           return;
         }
+        if (state.pickingAttackTarget && sys.id === state.pickingAttackTarget.systemId) {
+          const code = formatHexCode(hit.col, hit.row);
+          const objs = state.hexObjectsByKey.get(code) || [];
+          const enemyBldg = objs.find(o => o.data && o.data.buildingType && o.playerId !== state.userId);
+          const bodyObj = objs.find(o => o.iconType === "planet" || o.iconType === "asteroid_belt");
+          const attackTarget = {
+            hexCol: hit.col,
+            hexRow: hit.row,
+            buildingId: enemyBldg ? enemyBldg.data.id : null,
+            targetName: enemyBldg
+              ? enemyBldg.name
+              : (bodyObj ? bodyObj.name : `Open Space (${code})`),
+            targetType: enemyBldg ? enemyBldg.data.buildingType : (bodyObj ? bodyObj.iconType : "hex")
+          };
+          state.pickingAttackTarget = null;
+          $("#cpAttackTargetBanner").attr("hidden", true);
+          closeSystemHexWindow();
+          openCombatDeclareModal(sys.id);
+          submitCombatDeclaration(sys.id, "ATTACK", attackTarget);
+          return;
+        }
         state.selectedHex = { col: hit.col, row: hit.row };
         renderSystemHexMap();
 
@@ -7177,6 +7271,8 @@
         }
       });
     }
+
+    $("#btnCancelAttackTarget").on("click", () => cancelAttackTargetPick(true));
 
     $(document).on("click", "[data-cp-zoom]", function () {
       const delta = parseFloat($(this).attr("data-cp-zoom")) || 0;

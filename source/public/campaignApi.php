@@ -372,7 +372,8 @@ try {
         $campaignId = (int)($body['campaignId'] ?? 0);
         $systemId = (int)($body['systemId'] ?? 0);
         $choice = (string)($body['choice'] ?? '');
-        $res = $db->submitCombatDeclaration($campaignId, $userid, $systemId, $choice);
+        $attackTarget = is_array($body['attackTarget'] ?? null) ? $body['attackTarget'] : null;
+        $res = $db->submitCombatDeclaration($campaignId, $userid, $systemId, $choice, $attackTarget);
         if (ob_get_length()) ob_clean();
         echo json_encode(array_merge(['ok' => true], $res), JSON_UNESCAPED_UNICODE);
         exit;

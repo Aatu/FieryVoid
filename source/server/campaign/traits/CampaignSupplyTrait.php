@@ -939,10 +939,11 @@ trait CampaignSupplyTrait
             }
         }
 
-        // Repair buildings in supply
+        // Repair buildings in supply (restore DAMAGED/inoperative buildings to ACTIVE once hull reaches 100%)
         $this->conn->query(
             "UPDATE campaign_building
-             SET hull_percent = LEAST(100, hull_percent + 25)
+             SET hull_percent = LEAST(100, hull_percent + 25),
+                 status = CASE WHEN status = 'DAMAGED' AND hull_percent + 25 >= 100 THEN 'ACTIVE' ELSE status END
              WHERE campaign_id = " . (int)$campaignId . " AND in_supply = 1 AND hull_percent < 100"
         );
 

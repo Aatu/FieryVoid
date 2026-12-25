@@ -1,6 +1,6 @@
 (function (global) {
   "use strict";
-  const { hexToRgba, getFleetLeadImagePath, getCanvasDpr } = global.FVCampaignPlayUtils;
+  const { escapeHtml, hexToRgba, getFleetLeadImagePath, getCanvasDpr } = global.FVCampaignPlayUtils;
   let _getShipSprite = () => null;
   function getShipSprite(imagePath) { return _getShipSprite(imagePath); }
 

@@ -2,17 +2,11 @@
   "use strict";
 
   const {
-    mulberry32, clampInt, clampFloat, round1, escapeHtml, hashString, buildDefaultRaceTemplate, findClosestGalaxyStar, getStartZoneRadius, validateStartZoneGateLinks, ensureStartZoneGatewayStars, relocateStarsOutsideStartZones, syncStartZones, ensureRaceTemplates, nextSystemId, systemDistance, hasJumpGate, addJumpGate, toggleJumpGate, segmentsIntersect, autoConnectNearestGates, formatMapSummary, qualityKeyFromResources, resolvePlanetSpriteType, assignUniquePlanetSprites, ensurePlanetMoonList, nextTerrainId, formatActivityTime, formatRuleSetLabel
+    RESOURCE_LABELS, PLANET_SPRITE_COUNTS, mulberry32, clampInt, clampFloat, round1, escapeHtml, hashString, buildDefaultRaceTemplate, findClosestGalaxyStar, getStartZoneRadius, validateStartZoneGateLinks, ensureStartZoneGatewayStars, relocateStarsOutsideStartZones, syncStartZones, ensureRaceTemplates, nextSystemId, systemDistance, hasJumpGate, addJumpGate, toggleJumpGate, segmentsIntersect, autoConnectNearestGates, buildJumpGateCorridors: _buildJumpGateCorridors, formatMapSummary, qualityKeyFromResources, resolvePlanetSpriteType, assignUniquePlanetSprites, ensurePlanetMoonList, nextTerrainId, formatActivityTime, formatRuleSetLabel
   } = window.FVCampaignMapGen;
-  const { computeEconomyModel } = window.FVCampaignEconomyModeler;
-
-  const RESOURCE_LABELS = {
-    scarce: "Scarce",
-    low: "Low",
-    standard: "Standard",
-    rich: "Rich",
-    abundant: "Abundant"
-  };
+  const {
+    DEFAULT_ECONOMY_RULES, DEFAULT_PLANET_QUALITIES, cloneDefaultEconomyRules, cloneDefaultPlanetQualities, computeEconomyModel
+  } = window.FVCampaignEconomyModeler;
 
   const RESOURCE_BASE_SCORE = {
     scarce: 2,
@@ -76,48 +70,6 @@
     jump_gate: "Click anywhere in the system to place a Jump Gate.",
     delete: "Click any object in the system to delete it."
   };
-
-  const DEFAULT_ECONOMY_RULES = {
-    initialFleetPoints: 3000,
-    baseFleetPoints: 3000,
-    maxFleetPoints: 4500,
-    raidFleetPoints: 1200,
-    fleetHqSizeBonus: 500,
-    fleetHqMaxLevel: 4,
-    fleetHqUpkeepBasePct: 2,
-    shipUpkeepRate: 0.10,
-    systemDefenseCap: 800,
-    cpuDefenseLevel: "normal",
-    supplyBaseCapacity: 300,
-    supplyBaseLevelBonus: 200,
-    supplyNonGateLossPct: 10,
-    supplyGateLossPct: 0,
-    outpostUpkeep: 50,
-    colonyBaseIncome: 150,
-    homeworldIncome: 400,
-    foundOutpostCost: 200,
-    upgradeOutpostToColonyCost: 600
-  };
-
-  const DEFAULT_PLANET_QUALITIES = {
-    poor:     { label: "Poor",     multiplier: 0.6 },
-    marginal: { label: "Marginal", multiplier: 0.8 },
-    standard: { label: "Standard", multiplier: 1.0 },
-    rich:     { label: "Rich",     multiplier: 1.2 },
-    pristine: { label: "Pristine", multiplier: 1.4 }
-  };
-
-  function cloneDefaultEconomyRules() {
-    return Object.assign({}, DEFAULT_ECONOMY_RULES);
-  }
-
-  function cloneDefaultPlanetQualities() {
-    const out = {};
-    Object.keys(DEFAULT_PLANET_QUALITIES).forEach(k => {
-      out[k] = Object.assign({}, DEFAULT_PLANET_QUALITIES[k]);
-    });
-    return out;
-  }
 
   const state = {
     userId: 0,
@@ -376,230 +328,8 @@
     systems.forEach(s => ensurePlanetBodies(s, rng, cfg));
   }
 
-  /**
-   * Builds a sparse Jump Gate corridor network between home systems / start zones:
-   * - Every system has a Hyperspace Beacon (HSB); only home systems and corridor relay hubs get Jump Gates.
-   * - Jump Gates have a range of 3 distance units and prefer stepping at ~3 units to keep gates sparse.
-   * - Primary corridor pass maximizes gate sharing across all player-to-player routes;
-   *   additional corridors (cfg.jumpGateCorridors > 1) add distinct secondary routes.
-   * - Finally, any two gated systems within 3 distance units are interconnected.
-   */
   function buildJumpGateCorridors(systems, jumpGates, cfg) {
-    if (!Array.isArray(systems) || systems.length < 2) return;
-    if (cfg && Array.isArray(cfg.startZones) && cfg.startZones.length > 0) {
-      ensureStartZoneGatewayStars(cfg);
-    }
-    const width = (cfg && cfg.width) || 12;
-    const unitStep = width > 50 ? 10 : (width > 25 ? 5 : 1);
-    const maxGateUnits = 3.0;
-    const corridors = clampInt(cfg && cfg.jumpGateCorridors, 1, 4, 1);
-    const sysById = new Map(systems.map(s => [s.id, s]));
-    const distU = (a, b) => systemDistance(a, b) / unitStep;
-
-    // 1. Collect homeworld / start-zone anchor stars
-    const anchorIds = [];
-    const anchorSet = new Set();
-    const pushAnchor = id => {
-      if (id != null && sysById.has(id) && !anchorSet.has(id)) {
-        anchorSet.add(id);
-        anchorIds.push(id);
-      }
-    };
-
-    systems.forEach(s => {
-      if (s.isHomeworld) pushAnchor(s.id);
-    });
-
-    const startZones = (cfg && Array.isArray(cfg.startZones)) ? cfg.startZones : [];
-    startZones.forEach(z => {
-      // Pick the closest star to this Start Zone as its corridor gateway star (update z.gatewaySystemId too)
-      let best = (z.gatewaySystemId && sysById.has(z.gatewaySystemId)) ? sysById.get(z.gatewaySystemId) : null;
-      if (!best) {
-        let bestD = Infinity;
-        for (const s of systems) {
-          const d = Math.hypot(s.x - z.x, s.y - z.y);
-          if (d < bestD) { bestD = d; best = s; }
-        }
-      }
-      if (best) {
-        z.gatewaySystemId = best.id;
-        pushAnchor(best.id);
-      }
-    });
-
-    // If fewer than 2 anchors exist yet (e.g. initial galaxy generation), pick well-spaced farthest-point anchors
-    const desiredAnchors = Math.min(systems.length, Math.max(2, parseInt((cfg && cfg.playerCount) || state.playerCount, 10) || 4));
-    if (anchorIds.length === 0) {
-      let cx = 0, cy = 0;
-      systems.forEach(s => { cx += s.x; cy += s.y; });
-      cx /= systems.length;
-      cy /= systems.length;
-      let first = systems[0], bestD = -1;
-      systems.forEach(s => {
-        const d = Math.hypot(s.x - cx, s.y - cy);
-        if (d > bestD) { bestD = d; first = s; }
-      });
-      pushAnchor(first.id);
-    }
-    while (anchorIds.length < desiredAnchors) {
-      let best = null, bestMinD = -1;
-      for (const s of systems) {
-        if (anchorSet.has(s.id)) continue;
-        let minD = Infinity;
-        for (const aid of anchorIds) {
-          const d = systemDistance(s, sysById.get(aid));
-          if (d < minD) minD = d;
-        }
-        if (minD > bestMinD) { bestMinD = minD; best = s; }
-      }
-      if (!best) break;
-      pushAnchor(best.id);
-    }
-
-    // Build adjacency list of allowed hops (<= 3.0 units, plus closest-neighbor fallback for isolated stars)
-    const adj = new Map(systems.map(s => [s.id, []]));
-    for (let i = 0; i < systems.length; i++) {
-      let hasWithin = false;
-      let nearestIdx = -1, nearestD = Infinity;
-      for (let j = 0; j < systems.length; j++) {
-        if (i === j) continue;
-        const du = distU(systems[i], systems[j]);
-        if (du < nearestD) { nearestD = du; nearestIdx = j; }
-        if (du <= maxGateUnits + 1e-6) {
-          adj.get(systems[i].id).push({ to: systems[j].id, du });
-          hasWithin = true;
-        }
-      }
-      if (!hasWithin && nearestIdx >= 0) {
-        adj.get(systems[i].id).push({ to: systems[nearestIdx].id, du: nearestD });
-        adj.get(systems[nearestIdx].id).push({ to: systems[i].id, du: nearestD });
-      }
-    }
-
-    const gatedSet = new Set(anchorIds);
-    const usedEdges = new Set();
-    const edgeKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
-
-    function findCorridorPath(startId, goalSet, reuseEdgePenalty) {
-      const dist = new Map([[startId, 0]]);
-      const prev = new Map();
-      const visited = new Set();
-      const queue = [{ id: startId, cost: 0 }];
-
-      while (queue.length > 0) {
-        queue.sort((a, b) => a.cost - b.cost);
-        const cur = queue.shift();
-        if (visited.has(cur.id)) continue;
-        visited.add(cur.id);
-        if (cur.id !== startId && goalSet.has(cur.id)) {
-          const path = [];
-          let p = cur.id;
-          while (p != null) {
-            path.unshift(p);
-            p = prev.has(p) ? prev.get(p) : null;
-          }
-          return path;
-        }
-        for (const nb of adj.get(cur.id) || []) {
-          if (visited.has(nb.to)) continue;
-          // Prefer hops close to 3.0 units so fewer gates are needed
-          let stepCost = 1.0 + Math.abs(maxGateUnits - Math.min(maxGateUnits, nb.du)) * 0.30;
-          if (nb.du > maxGateUnits) stepCost += (nb.du - maxGateUnits) * 2.0;
-          const ek = edgeKey(cur.id, nb.to);
-          if (usedEdges.has(ek)) {
-            stepCost *= reuseEdgePenalty;
-          } else if (gatedSet.has(nb.to) && !goalSet.has(nb.to)) {
-            stepCost *= reuseEdgePenalty > 1 ? 2.5 : 0.35;
-          }
-          const nextCost = cur.cost + stepCost;
-          if (!dist.has(nb.to) || nextCost < dist.get(nb.to)) {
-            dist.set(nb.to, nextCost);
-            prev.set(nb.to, cur.id);
-            queue.push({ id: nb.to, cost: nextCost });
-          }
-        }
-      }
-      return null;
-    }
-
-    // Pass 1: Shared-hub Steiner backbone connecting ALL home anchors into ONE connected network
-    const connectedGated = new Set([anchorIds[0]]);
-    for (let k = 1; k < anchorIds.length; k++) {
-      const targetAnchor = anchorIds[k];
-      if (connectedGated.has(targetAnchor)) continue;
-      let path = findCorridorPath(targetAnchor, connectedGated, 0.12);
-      if (!path || path.length < 2) {
-        // Fallback: bridge directly to the closest star in connectedGated so NO player is ever disconnected
-        let closestInNet = null, bestD = Infinity;
-        const aStar = sysById.get(targetAnchor);
-        connectedGated.forEach(gid => {
-          const gs = sysById.get(gid);
-          if (!aStar || !gs) return;
-          const d = distU(aStar, gs);
-          if (d < bestD) { bestD = d; closestInNet = gid; }
-        });
-        if (closestInNet != null) {
-          path = [targetAnchor, closestInNet];
-        }
-      }
-      if (path && path.length >= 2) {
-        for (let i = 0; i < path.length; i++) {
-          connectedGated.add(path[i]);
-          gatedSet.add(path[i]);
-          if (i > 0) {
-            usedEdges.add(edgeKey(path[i - 1], path[i]));
-            addJumpGate(jumpGates, path[i - 1], path[i]);
-          }
-        }
-      }
-    }
-
-    // Extra corridor passes (corridors >= 2): add alternate routes between home pairs penalizing reused edges & hubs
-    for (let pass = 2; pass <= corridors; pass++) {
-      if (anchorIds.length === 2) {
-        const path = findCorridorPath(anchorIds[0], new Set([anchorIds[1]]), 6.0);
-        if (path && path.length >= 2) {
-          for (let j = 0; j < path.length; j++) {
-            gatedSet.add(path[j]);
-            if (j > 0) {
-              usedEdges.add(edgeKey(path[j - 1], path[j]));
-              addJumpGate(jumpGates, path[j - 1], path[j]);
-            }
-          }
-        }
-      } else {
-        for (let i = 0; i < anchorIds.length; i++) {
-          const aId = anchorIds[i];
-          const offset = 1 + ((pass - 2) % (anchorIds.length - 1));
-          const bId = anchorIds[(i + offset) % anchorIds.length];
-          if (aId === bId) continue;
-          const path = findCorridorPath(aId, new Set([bId]), 6.0);
-          if (path && path.length >= 2) {
-            for (let j = 0; j < path.length; j++) {
-              gatedSet.add(path[j]);
-              if (j > 0) {
-                usedEdges.add(edgeKey(path[j - 1], path[j]));
-                addJumpGate(jumpGates, path[j - 1], path[j]);
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Final rule: any two Jump Gates within 3 distance units connect to each other
-    const gatedList = Array.from(gatedSet).map(id => sysById.get(id)).filter(Boolean);
-    for (let i = 0; i < gatedList.length; i++) {
-      for (let j = i + 1; j < gatedList.length; j++) {
-        if (distU(gatedList[i], gatedList[j]) <= maxGateUnits + 1e-6) {
-          addJumpGate(jumpGates, gatedList[i].id, gatedList[j].id);
-        }
-      }
-    }
-
-    systems.forEach(s => {
-      s.hasJumpGate = gatedSet.has(s.id);
-    });
+    return _buildJumpGateCorridors(systems, jumpGates, cfg, state.playerCount);
   }
 
   function getCanvasGeometry(canvas, cfg, useView) {
@@ -1880,16 +1610,6 @@
     renderHomeworldsList();
     updateMapEditorCanvas();
   }
-
-  const PLANET_SPRITE_COUNTS = {
-    terran: 5,
-    ocean: 5,
-    gas_giant: 10,
-    desert: 5,
-    volcanic: 5,
-    ice: 5,
-    rocky: 5
-  };
 
   function ensurePlanetBodies(sys, rng, cfgOverride) {
     if (Array.isArray(sys.planetBodies)) {

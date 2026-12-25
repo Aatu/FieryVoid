@@ -2,6 +2,48 @@
   "use strict";
   const { qualityKeyFromResources } = global.FVCampaignMapGen;
 
+  const DEFAULT_ECONOMY_RULES = {
+    initialFleetPoints: 3000,
+    baseFleetPoints: 3000,
+    maxFleetPoints: 4500,
+    raidFleetPoints: 1200,
+    fleetHqSizeBonus: 500,
+    fleetHqMaxLevel: 4,
+    fleetHqUpkeepBasePct: 2,
+    shipUpkeepRate: 0.10,
+    systemDefenseCap: 800,
+    cpuDefenseLevel: "normal",
+    supplyBaseCapacity: 300,
+    supplyBaseLevelBonus: 200,
+    supplyNonGateLossPct: 10,
+    supplyGateLossPct: 0,
+    outpostUpkeep: 50,
+    colonyBaseIncome: 150,
+    homeworldIncome: 400,
+    foundOutpostCost: 200,
+    upgradeOutpostToColonyCost: 600
+  };
+
+  const DEFAULT_PLANET_QUALITIES = {
+    poor:     { label: "Poor",     multiplier: 0.6 },
+    marginal: { label: "Marginal", multiplier: 0.8 },
+    standard: { label: "Standard", multiplier: 1.0 },
+    rich:     { label: "Rich",     multiplier: 1.2 },
+    pristine: { label: "Pristine", multiplier: 1.4 }
+  };
+
+  function cloneDefaultEconomyRules() {
+    return Object.assign({}, DEFAULT_ECONOMY_RULES);
+  }
+
+  function cloneDefaultPlanetQualities() {
+    const out = {};
+    Object.keys(DEFAULT_PLANET_QUALITIES).forEach(k => {
+      out[k] = Object.assign({}, DEFAULT_PLANET_QUALITIES[k]);
+    });
+    return out;
+  }
+
   function computeEconomyModel(econRules, planetQualities, mapConfig, playerCount, sdfMode) {
     const rules = Object.assign({}, DEFAULT_ECONOMY_RULES, econRules || {});
     const quals = cloneDefaultPlanetQualities();
@@ -189,6 +231,10 @@
   }
 
   global.FVCampaignEconomyModeler = {
+    DEFAULT_ECONOMY_RULES,
+    DEFAULT_PLANET_QUALITIES,
+    cloneDefaultEconomyRules,
+    cloneDefaultPlanetQualities,
     computeEconomyModel
   };
 })(window);

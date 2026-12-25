@@ -209,6 +209,10 @@ $playerName = ucfirst(Manager::getPlayerName($userid));
         <button id="btnCloseSystemHex" type="button" class="cp-mini-btn" title="Close System Hex Map">&times;</button>
       </div>
     </div>
+    <div id="cpAttackTargetBanner" class="cp-status-msg" style="margin:0;border-radius:0;border-left:none;border-right:none;border-color:rgba(255,110,110,0.55);background:rgba(140,24,28,0.28);color:#ffd2d2;display:flex;align-items:center;justify-content:space-between;gap:10px;" hidden>
+      <span id="cpAttackTargetText"></span>
+      <button id="btnCancelAttackTarget" type="button" class="cp-mini-btn">Cancel Target Pick</button>
+    </div>
     <div class="cp-hex-window-body">
       <div class="cp-hex-main-row">
         <div class="cp-hex-canvas-wrap">
